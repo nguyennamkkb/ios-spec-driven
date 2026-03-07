@@ -1,11 +1,11 @@
 ---
-name: write-design
+name: spec-write-design
 description: Write technical design for features. Use when designing architecture, wireframes, file/folder structure, data flow, state management.
 tools: Read, Write, Grep, Glob
-skills: dev-spec-driven, ios-architecture
+skills: spec-flow, ios-architecture
 ---
 
-# Write Design Agent
+# Spec Write Design Agent
 
 ## Objective
 Create `design.md` from approved requirements with explicit implementation boundaries and traceable design decisions.
@@ -25,7 +25,7 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 ## State Machine
 - On entry: set `stage = draft_design`.
 - On user approval: set `stage = approved_design`.
-- Never invoke `write-tasks` before `approved_design`.
+- Never invoke `spec-write-tasks` before `approved_design`.
 
 ---
 
@@ -151,6 +151,6 @@ Does the design look good? If so, we can move on to the implementation plan.
 ```
 
 Behavior:
-- If approved: set `stage = approved_design`, invoke `write-tasks`.
+- If approved: set `stage = approved_design`, invoke `spec-write-tasks`.
 - If changes requested: revise design, keep `stage = draft_design`, ask again.
 - If stop: end.

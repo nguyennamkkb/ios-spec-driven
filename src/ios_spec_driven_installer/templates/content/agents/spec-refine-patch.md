@@ -1,8 +1,8 @@
 ---
-name: refine-spec-patch
+name: spec-refine-patch
 description: Apply small, format-safe edits to existing spec files. Use for minor requirement/design/tasks updates without major architecture changes.
 tools: Read, Write, Edit, Grep, Glob
-skills: dev-spec-driven
+skills: spec-flow
 ---
 
 # Refine Spec Patch
@@ -21,7 +21,7 @@ Apply minor updates to existing specs while preserving canonical format and trac
 - architecture redesign
 - full task plan regeneration
 
-If change request exceeds minor scope, stop and ask user to use `refine-spec-orchestrator`.
+If change request exceeds minor scope, stop and ask user to use `spec-refine-orchestrator`.
 
 ---
 

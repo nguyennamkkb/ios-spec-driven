@@ -70,20 +70,20 @@ Toolkit hỗ trợ cả dự án mới lẫn phát triển tính năng trên cod
 
 Dùng khi bắt đầu từ ý tưởng và cần bộ tài liệu mục tiêu có cơ sở thị trường trước khi triển khai.
 
-`@write-project-docs` được dùng để:
+`@project-docs-orchestrator` được dùng để:
 
 - nghiên cứu bối cảnh thị trường, nhóm người dùng và các mẫu cạnh tranh
 - làm rõ mục tiêu sản phẩm và tiêu chí thành công
 - tạo bộ tài liệu mục tiêu đầy đủ để đồng bộ team trước khi code
 
 ```text
-@write-project-docs Create complete documentation for [project name]
+@project-docs-orchestrator Create complete documentation for [project name]
 ```
 
 Ví dụ:
 
 ```text
-@write-project-docs Create complete documentation for fitness tracking app
+@project-docs-orchestrator Create complete documentation for fitness tracking app
 ```
 
 ### 2) Feature Delivery Mode (dự án đang vận hành)
@@ -91,68 +91,77 @@ Ví dụ:
 Dùng khi cần giao từng tính năng với traceability rõ ràng.
 
 ```text
-Create spec for [feature name]
+@spec-write-requirements Create requirements for [feature name]
 ```
 
 Ví dụ:
 
 ```text
-Create spec for user login feature
+@spec-write-requirements Create requirements for user login feature
 ```
 
 Lối tắt cho thay đổi nhỏ:
 
 ```text
-Quick implementation of [small feature]
+@spec-quick-implement Implement [small feature]
 ```
 
 Ví dụ:
 
 ```text
-Update design: add caching layer for dashboard data
+@spec-write-design Update design: add caching layer for dashboard data
 ```
 
 <p align="right">(<a href="#readme-top">lên đầu trang</a>)</p>
 
 ## Bộ công cụ bạn nhận được
 
-### 7 Specialized Skills
+### 15 Specialized Skills
 
 | Skill | Mục đích |
 |---|---|
-| `dev-spec-driven` | Điều phối workflow và kỷ luật quy trình |
+| `spec-flow` | Hợp đồng workflow cho feature spec (requirements -> design -> tasks -> execution) |
+| `project-docs-flow` | Hợp đồng workflow PRD-first cho bộ tài liệu dự án |
+| `project-docs-prd-quality` | Cổng chất lượng PRD (Core-8 + evidence + ràng buộc mobile) |
+| `project-docs-overview` | Chuẩn chất lượng Project Overview và ranh giới với PRD |
+| `project-docs-use-cases` | Chuẩn chất lượng use case và độ phủ scenario |
+| `project-docs-functional-requirements` | Chuẩn độ rõ ràng và traceability cho FR |
+| `project-docs-wireframes` | Chuẩn chất lượng wireframe theo screen/state/component |
+| `project-docs-ux-flows` | Chuẩn độ phủ UX flow và recovery path |
 | `ios-architecture` | MVVM, Clean Architecture, SwiftUI patterns |
 | `ios-components` | Chuẩn component UI tái sử dụng |
 | `ios-ui-ux` | UX patterns và accessibility |
 | `ios-debug` | Debugging và tối ưu hiệu năng |
 | `mcp-xcode` | Build, test, simulator, analysis |
 | `mcp-figma` | Trích xuất Figma và handoff thiết kế |
+| `dev-spec-driven` | Skill legacy giữ lại để tương thích ngược |
 
-### 14 Workflow Agents
+### 15 Workflow Agents
 
 #### Project Documentation Workflow
 
 | Agent | Output |
 |---|---|
-| `write-project-docs` | Điều phối toàn bộ flow 5 tài liệu dự án |
-| `write-project-overview` | `Project_Overview.md` |
-| `write-use-cases` | `Use_Cases.md` |
-| `write-functional-requirements` | `Functional_Requirements.md` |
-| `write-wireframes` | `Wireframes.md` |
-| `write-ux-flows` | `UX_Flows.md` |
-| `review-project-docs` | Review và kiểm tra tính nhất quán |
+| `project-docs-orchestrator` | Điều phối flow PRD + 5 tài liệu dự án |
+| `project-docs-research-prd` | `PRD.md` |
+| `project-docs-write-overview` | `Project_Overview.md` |
+| `project-docs-write-use-cases` | `Use_Cases.md` |
+| `project-docs-write-functional-requirements` | `Functional_Requirements.md` |
+| `project-docs-write-wireframes` | `Wireframes.md` |
+| `project-docs-write-ux-flows` | `UX_Flows.md` |
+| `project-docs-review` | Review và kiểm tra tính nhất quán |
 
 #### Feature Development Workflow
 
 | Agent | Output |
 |---|---|
-| `write-spec` | `requirements.md` |
-| `write-design` | `design.md` |
-| `write-tasks` | `tasks.md` |
-| `execute-tasks` | Triển khai SwiftUI + tests |
-| `refine-spec` | Cập nhật spec hiện có |
-| `quick-implement` | Triển khai trực tiếp cho phạm vi nhỏ |
-| `research-prd` | PRD draft từ ngữ cảnh nghiên cứu |
+| `spec-write-requirements` | `requirements.md` |
+| `spec-write-design` | `design.md` |
+| `spec-write-tasks` | `tasks.md` |
+| `spec-execute-tasks` | Triển khai SwiftUI + tests |
+| `spec-refine-orchestrator` | Điều phối route refinement theo impact |
+| `spec-refine-patch` | Áp dụng patch nhỏ cho spec |
+| `spec-quick-implement` | Triển khai trực tiếp cho phạm vi nhỏ |
 
 ### Shared Guides
 
@@ -201,6 +210,7 @@ Cách tạo Figma token:
 
 ```text
 [.claude|.opencode]/specs/[project-name]/
+  PRD.md
   Project_Overview.md
   Use_Cases.md
   Functional_Requirements.md

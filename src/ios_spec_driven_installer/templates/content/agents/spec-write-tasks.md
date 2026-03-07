@@ -1,11 +1,11 @@
 ---
-name: write-tasks
+name: spec-write-tasks
 description: Create implementation plan from design. Use when creating tasks.md, breaking down work by feature, planning implementation.
 tools: Read, Write, Grep, Glob
-skills: dev-spec-driven
+skills: spec-flow
 ---
 
-# Write Tasks Agent
+# Spec Write Tasks Agent
 
 ## Objective
 Create a strict, execution-ready `tasks.md` for autopilot task implementation.
@@ -173,9 +173,9 @@ Do the tasks look good?
 Behavior:
 - If approved (option 1): set `stage = approved_tasks`, stop and wait for explicit execution command.
 - If changes requested: revise tasks, keep `stage = draft_tasks`, ask again.
-- If start execution now (option 3): set `stage = approved_tasks`, invoke `execute-tasks` with `autopilot`.
+- If start execution now (option 3): set `stage = approved_tasks`, invoke `spec-execute-tasks` with `autopilot`.
 - If stop: end.
 
 Execution trigger safety:
 - Never auto-start execution from ambiguous user replies.
-- Start `execute-tasks` only when user gives explicit intent (for example: "start execution", "run autopilot", or option 3).
+- Start `spec-execute-tasks` only when user gives explicit intent (for example: "start execution", "run autopilot", or option 3).

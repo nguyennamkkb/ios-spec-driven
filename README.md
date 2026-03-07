@@ -70,20 +70,20 @@ It supports both new product definition and feature-by-feature delivery in exist
 
 Use this when starting from an idea and you need market-backed target documentation before implementation.
 
-`@write-project-docs` is used to:
+`@project-docs-orchestrator` is used to:
 
 - research market context, user segments, and competing patterns
 - clarify product goals and success criteria
 - produce a complete target documentation set for delivery alignment
 
 ```text
-@write-project-docs Create complete documentation for [project name]
+@project-docs-orchestrator Create complete documentation for [project name]
 ```
 
 Example:
 
 ```text
-@write-project-docs Create complete documentation for fitness tracking app
+@project-docs-orchestrator Create complete documentation for fitness tracking app
 ```
 
 ### 2) Feature Delivery Mode (existing products)
@@ -91,68 +91,77 @@ Example:
 Use this to ship one feature at a time with clear traceability.
 
 ```text
-Create spec for [feature name]
+@spec-write-requirements Create requirements for [feature name]
 ```
 
 Example:
 
 ```text
-Create spec for user login feature
+@spec-write-requirements Create requirements for user login feature
 ```
 
 Fast path for small changes:
 
 ```text
-Quick implementation of [small feature]
+@spec-quick-implement Implement [small feature]
 ```
 
 Example:
 
 ```text
-Update design: add caching layer for dashboard data
+@spec-write-design Update design: add caching layer for dashboard data
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## What You Get
 
-### 7 Specialized Skills
+### 15 Specialized Skills
 
 | Skill | Purpose |
 |---|---|
-| `dev-spec-driven` | Workflow orchestration and process discipline |
+| `spec-flow` | Feature-spec workflow contract (requirements -> design -> tasks -> execution) |
+| `project-docs-flow` | PRD-first project documentation workflow contract |
+| `project-docs-prd-quality` | PRD quality gate (Core-8 + evidence + mobile constraints) |
+| `project-docs-overview` | Project overview quality boundary and PRD alignment |
+| `project-docs-use-cases` | Use case quality and scenario coverage |
+| `project-docs-functional-requirements` | Functional requirement clarity and traceability |
+| `project-docs-wireframes` | Screen/state/component wireframe quality |
+| `project-docs-ux-flows` | UX flow completeness and recovery paths |
 | `ios-architecture` | MVVM, Clean Architecture, SwiftUI patterns |
 | `ios-components` | Reusable UI component standards |
 | `ios-ui-ux` | UX patterns and accessibility |
 | `ios-debug` | Debugging and performance optimization |
 | `mcp-xcode` | Build, test, simulator, analysis |
 | `mcp-figma` | Figma extraction and design handoff |
+| `dev-spec-driven` | Legacy skill kept for backward compatibility |
 
-### 14 Workflow Agents
+### 15 Workflow Agents
 
 #### Project Documentation Workflow
 
 | Agent | Output |
 |---|---|
-| `write-project-docs` | Orchestrates complete 5-document project flow |
-| `write-project-overview` | `Project_Overview.md` |
-| `write-use-cases` | `Use_Cases.md` |
-| `write-functional-requirements` | `Functional_Requirements.md` |
-| `write-wireframes` | `Wireframes.md` |
-| `write-ux-flows` | `UX_Flows.md` |
-| `review-project-docs` | Review and consistency checks |
+| `project-docs-orchestrator` | Orchestrates PRD + 5-document project flow |
+| `project-docs-research-prd` | `PRD.md` |
+| `project-docs-write-overview` | `Project_Overview.md` |
+| `project-docs-write-use-cases` | `Use_Cases.md` |
+| `project-docs-write-functional-requirements` | `Functional_Requirements.md` |
+| `project-docs-write-wireframes` | `Wireframes.md` |
+| `project-docs-write-ux-flows` | `UX_Flows.md` |
+| `project-docs-review` | Review and consistency checks |
 
 #### Feature Development Workflow
 
 | Agent | Output |
 |---|---|
-| `write-spec` | `requirements.md` |
-| `write-design` | `design.md` |
-| `write-tasks` | `tasks.md` |
-| `execute-tasks` | SwiftUI implementation + tests |
-| `refine-spec` | Update existing specs |
-| `quick-implement` | Direct implementation for small scope |
-| `research-prd` | PRD draft from research context |
+| `spec-write-requirements` | `requirements.md` |
+| `spec-write-design` | `design.md` |
+| `spec-write-tasks` | `tasks.md` |
+| `spec-execute-tasks` | SwiftUI implementation + tests |
+| `spec-refine-orchestrator` | Route refinement by impact |
+| `spec-refine-patch` | Apply minor spec patches |
+| `spec-quick-implement` | Direct implementation for small scope |
 
 ### Shared Guides
 
@@ -207,6 +216,7 @@ How to create a Figma token:
 
 ```text
 [.claude|.opencode]/specs/[project-name]/
+  PRD.md
   Project_Overview.md
   Use_Cases.md
   Functional_Requirements.md

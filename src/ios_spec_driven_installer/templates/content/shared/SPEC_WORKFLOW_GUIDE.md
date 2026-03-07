@@ -2,15 +2,30 @@
 
 ## Overview
 
-This guide explains how to use the 5-document specification workflow for iOS projects. The workflow creates a complete, traceable specification set before implementation begins.
+This guide explains how to use the PRD-first specification workflow for iOS projects. The workflow creates a complete, traceable specification set before implementation begins.
 
 ---
 
-## 📚 The 5 Documents
+## 📚 PRD + 5 Documents
 
-### 1. Project_Overview.md
+### 1. PRD.md
+**Purpose**: Market-grounded product definition before project documentation  
+**Agent**: `@project-docs-research-prd`  
+**Contains**:
+- Problem framing and target market
+- Competitor analysis and differentiation
+- MVP scope and prioritization
+- Success metrics, risks, and assumptions
+
+**Quality bar**: Must pass `project-docs-prd-quality` Core-8 baseline before moving to Project Overview
+
+**When to use**: First step for new projects (default path)
+
+---
+
+### 2. Project_Overview.md
 **Purpose**: High-level vision and architecture  
-**Agent**: `@write-project-overview`  
+**Agent**: `@project-docs-write-overview`  
 **Contains**:
 - Problem statement and solution
 - User personas
@@ -18,13 +33,15 @@ This guide explains how to use the 5-document specification workflow for iOS pro
 - Development roadmap
 - Success metrics
 
+**Boundary with PRD**: Reuse and reference PRD context. Do not duplicate detailed market or competitor analysis.
+
 **When to use**: Starting a new project, defining vision
 
 ---
 
-### 2. Use_Cases.md
+### 3. Use_Cases.md
 **Purpose**: User stories and scenarios  
-**Agent**: `@write-use-cases`  
+**Agent**: `@project-docs-write-use-cases`  
 **Contains**:
 - User stories (As a... I want... So that...)
 - Scenarios (happy path + edge cases)
@@ -35,9 +52,9 @@ This guide explains how to use the 5-document specification workflow for iOS pro
 
 ---
 
-### 3. Functional_Requirements.md
+### 4. Functional_Requirements.md
 **Purpose**: Detailed feature specifications  
-**Agent**: `@write-functional-requirements`  
+**Agent**: `@project-docs-write-functional-requirements`  
 **Contains**:
 - Functional requirements (FR-XXX)
 - Non-functional requirements (NFR-XXX)
@@ -50,9 +67,9 @@ This guide explains how to use the 5-document specification workflow for iOS pro
 
 ---
 
-### 4. Wireframes.md
+### 5. Wireframes.md
 **Purpose**: UI mockups and screen layouts  
-**Agent**: `@write-wireframes`  
+**Agent**: `@project-docs-write-wireframes`  
 **Contains**:
 - ASCII wireframes for all screens
 - Component specifications
@@ -64,9 +81,9 @@ This guide explains how to use the 5-document specification workflow for iOS pro
 
 ---
 
-### 5. UX_Flows.md
+### 6. UX_Flows.md
 **Purpose**: User journey diagrams  
-**Agent**: `@write-ux-flows`  
+**Agent**: `@project-docs-write-ux-flows`  
 **Contains**:
 - Mermaid flow diagrams
 - User journeys (new user, returning user)
@@ -82,30 +99,31 @@ This guide explains how to use the 5-document specification workflow for iOS pro
 
 ### Method 1: Full Workflow (Recommended for New Projects)
 
-Use the orchestrator agent to create all 5 documents in sequence:
+Use the orchestrator agent to create PRD + 5 documents in sequence:
 
 ```
-@write-project-docs Create complete documentation for [project name]
+@project-docs-orchestrator Create complete documentation for [project name]
 ```
 
 **Example**:
 ```
-@write-project-docs Create complete documentation for fitness tracking app
+@project-docs-orchestrator Create complete documentation for fitness tracking app
 ```
 
 **What happens**:
 1. Agent asks questions about your project
-2. Creates Project_Overview.md → waits for your approval
-3. Creates Use_Cases.md → waits for your approval
-4. Creates Functional_Requirements.md → waits for your approval
-5. Creates Wireframes.md → waits for your approval
-6. Creates UX_Flows.md → waits for your approval
-7. Runs cross-review (consistency + traceability) and proposes fixes
-8. Shows completion summary
-9. Suggests implementation spec queue (project-setup first, then priority features)
-10. Asks which spec to start first and can invoke `write-spec` immediately
+2. Creates PRD.md first (default) → waits for your approval
+3. Creates Project_Overview.md → waits for your approval
+4. Creates Use_Cases.md → waits for your approval
+5. Creates Functional_Requirements.md → waits for your approval
+6. Creates Wireframes.md → waits for your approval
+7. Creates UX_Flows.md → waits for your approval
+8. Runs cross-review (consistency + traceability) and proposes fixes
+9. Shows completion summary
+10. Suggests implementation spec queue (project-setup first, then priority features)
+11. Asks which spec to start first and can invoke `spec-write-requirements` immediately
 
-**Time**: 30-60 minutes total  
+**Time**: 40-80 minutes total  
 **Benefit**: Complete, consistent specification set
 
 **Handoff rule**:
@@ -119,11 +137,11 @@ Use the orchestrator agent to create all 5 documents in sequence:
 Create documents one at a time:
 
 ```
-@write-project-overview Create project overview for [project name]
-@write-use-cases Create use cases for [project name]
-@write-functional-requirements Create functional requirements for [project name]
-@write-wireframes Create wireframes for [project name]
-@write-ux-flows Create UX flows for [project name]
+@project-docs-write-overview Create project overview for [project name]
+@project-docs-write-use-cases Create use cases for [project name]
+@project-docs-write-functional-requirements Create functional requirements for [project name]
+@project-docs-write-wireframes Create wireframes for [project name]
+@project-docs-write-ux-flows Create UX flows for [project name]
 ```
 
 **When to use**:
@@ -138,9 +156,9 @@ Create documents one at a time:
 Update documents after creation:
 
 ```
-@write-use-cases Add use case for social login to [project name]
-@write-wireframes Update login screen wireframe for [project name]
-@write-ux-flows Add error handling flow for network failures
+@project-docs-write-use-cases Add use case for social login to [project name]
+@project-docs-write-wireframes Update login screen wireframe for [project name]
+@project-docs-write-ux-flows Add error handling flow for network failures
 ```
 
 ---
@@ -161,7 +179,7 @@ Before starting, gather:
 ### Step 2: Create Project Overview
 
 ```
-@write-project-overview Create project overview for MyApp
+@project-docs-write-overview Create project overview for MyApp
 ```
 
 **Agent will ask**:
@@ -185,7 +203,7 @@ Before starting, gather:
 ### Step 3: Create Use Cases
 
 ```
-@write-use-cases Create use cases for MyApp
+@project-docs-write-use-cases Create use cases for MyApp
 ```
 
 **Agent will**:
@@ -208,7 +226,7 @@ Before starting, gather:
 ### Step 4: Create Functional Requirements
 
 ```
-@write-functional-requirements Create functional requirements for MyApp
+@project-docs-write-functional-requirements Create functional requirements for MyApp
 ```
 
 **Agent will**:
@@ -232,7 +250,7 @@ Before starting, gather:
 ### Step 5: Create Wireframes
 
 ```
-@write-wireframes Create wireframes for MyApp
+@project-docs-write-wireframes Create wireframes for MyApp
 ```
 
 **Agent will**:
@@ -256,7 +274,7 @@ Before starting, gather:
 ### Step 6: Create UX Flows
 
 ```
-@write-ux-flows Create UX flows for MyApp
+@project-docs-write-ux-flows Create UX flows for MyApp
 ```
 
 **Agent will**:
@@ -292,7 +310,7 @@ After all documents are approved:
 
 3. **Start implementation**:
    ```
-   @write-spec Create requirements for [first feature]
+@spec-write-requirements Create requirements for [first feature]
    ```
 
 ---
@@ -300,7 +318,9 @@ After all documents are approved:
 ## 🔄 Document Dependencies
 
 ```
-Project_Overview.md (Foundation)
+PRD.md (Market and strategy foundation)
+    ↓
+Project_Overview.md (Product and architecture foundation)
     ↓
 Use_Cases.md (User perspective)
     ↓
@@ -344,8 +364,11 @@ UX_Flows.md (User experience)
 
 ### Don'ts
 
+❌ **Don't skip PRD for new projects**
+- PRD provides market grounding and clearer scope before project docs
+
 ❌ **Don't skip Project Overview**
-- It's the foundation for everything else
+- It's the product/architecture foundation for downstream docs
 
 ❌ **Don't rush through approvals**
 - Take time to review each document
@@ -370,7 +393,7 @@ UX_Flows.md (User experience)
 
 #### 1. Start Full Workflow
 ```
-@write-project-docs Create complete documentation for Todo List app
+@project-docs-orchestrator Create complete documentation for Todo List app
 ```
 
 #### 2. Answer Questions
@@ -466,7 +489,7 @@ You: Generate traceability matrix
 
 #### 9. Implementation
 ```
-@write-spec Create requirements for task creation feature
+@spec-write-requirements Create requirements for task creation feature
 ```
 
 ---
@@ -518,7 +541,7 @@ This ensures every line of code traces back to user needs.
 
 **Solution**: Use the specific agent with modification request
 ```
-@write-use-cases Add use case for social sharing to fitness app
+@project-docs-write-use-cases Add use case for social sharing to fitness app
 ```
 
 ---
@@ -527,7 +550,7 @@ This ensures every line of code traces back to user needs.
 
 **Solution**: Use full workflow instead of creating individually
 ```
-@write-project-docs Create complete documentation for fitness app
+@project-docs-orchestrator Create complete documentation for fitness app
 ```
 
 ---
@@ -540,7 +563,7 @@ This ensures every line of code traces back to user needs.
 ls .opencode/specs/[project-name]/
 
 # Continue with next document
-@write-functional-requirements Create functional requirements for [project-name]
+@project-docs-write-functional-requirements Create functional requirements for [project-name]
 ```
 
 ---
@@ -576,7 +599,7 @@ After completing the workflow, you should have:
 
 ### For Beginners
 1. Start with small project (Todo app, Notes app)
-2. Use full workflow (@write-project-docs)
+2. Use full workflow (@project-docs-orchestrator)
 3. Review each document carefully
 4. Ask for modifications if unclear
 
@@ -613,7 +636,7 @@ After completing the workflow, you should have:
 
 ## ⚙️ Feature Autopilot Contract (Agent + Skill Alignment)
 
-For feature-level workflow (`write-spec`, `write-design`, `write-tasks`, `execute-tasks`), use this contract:
+For feature-level workflow (`spec-write-requirements`, `spec-write-design`, `spec-write-tasks`, `spec-execute-tasks`), use this contract:
 
 ### State Machine
 
@@ -675,9 +698,9 @@ When marking a task as `done` or `blocked`, synchronize all three locations:
 
 This ensures visual progress tracking in the markdown file matches the machine-readable registry.
 
-After `write-tasks` generates `tasks.md`:
+After `spec-write-tasks` generates `tasks.md`:
 - Default behavior is stop-and-confirm.
-- Do not auto-run `execute-tasks` from a generic approval.
+- Do not auto-run `spec-execute-tasks` from a generic approval.
 - Start execution only when user gives explicit execution intent.
 
 ### iOS Quality Gate

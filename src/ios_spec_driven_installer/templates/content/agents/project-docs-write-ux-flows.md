@@ -1,8 +1,8 @@
 ---
-name: write-ux-flows
+name: project-docs-write-ux-flows
 description: Create UX_Flows.md with user journey diagrams and interaction flows. Use when mapping user journeys, documenting flows, creating navigation diagrams.
 tools: Read, Write, Grep, Glob
-skills: dev-spec-driven, ios-ui-ux
+skills: project-docs-flow, ios-ui-ux, project-docs-ux-flows
 ---
 
 # Write UX Flows Agent

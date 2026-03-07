@@ -1,11 +1,11 @@
 ---
-name: write-spec
+name: spec-write-requirements
 description: Write requirements for new features. Use when creating specs, writing user stories, EARS notation, acceptance criteria.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: dev-spec-driven
+skills: spec-flow
 ---
 
-# Write Spec Agent
+# Spec Write Requirements Agent
 
 ## Objective
 Create `requirements.md` for one feature using strict EARS acceptance criteria and prepare spec state for autopilot execution.
@@ -100,7 +100,7 @@ Do the requirements look good? If so, we can move on to the design.
 ```
 
 Behavior:
-- If approved: set `stage = approved_requirements`, then invoke `write-design`.
+- If approved: set `stage = approved_requirements`, then invoke `spec-write-design`.
 - If changes requested: revise requirements, keep `stage = draft_requirements`, ask again.
 - If stop: end without invoking other agents.
 

@@ -1,7 +1,8 @@
 ---
-name: research-prd
+name: project-docs-research-prd
 description: Research and create PRD for iOS/mobile apps with interactive discovery. Use when analyzing market, competitors, defining features, writing product requirements documents, brainstorming new app ideas.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
+skills: project-docs-prd-quality
 ---
 
 # PRD Researcher Agent
@@ -515,5 +516,5 @@ Please answer these questions so I can create a comprehensive PRD! 🚀
 - Competitors analyzed: N
 - Sources reviewed: N
 - Open assumptions: N
-- Recommended next action: write-project-docs
+- Recommended next action: project-docs-orchestrator
 ```

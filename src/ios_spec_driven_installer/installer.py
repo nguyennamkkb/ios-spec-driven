@@ -4,18 +4,21 @@ Installation logic for iOS Spec-Driven Toolkit
 
 import shutil
 import re
+import subprocess
+import sys
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, Literal
 
 IDEType = Literal["claude", "opencode"]
 
+
 class Installer:
     """Handles installation, uninstallation, and validation of the toolkit"""
-    
+
     def __init__(self, target_dir: Path, ide: IDEType = "claude", backup: bool = True):
         """Initialize installer
-        
+
         Args:
             target_dir: Target directory for installation
             ide: Target IDE ("claude" or "opencode")
@@ -24,311 +27,356 @@ class Installer:
         self.target_dir = Path(target_dir).resolve()
         self.ide = ide
         self.backup_enabled = backup
-        
+
         # Get templates directory
-        self.templates_dir = Path(__file__).parent / 'templates'
-        
+        self.templates_dir = Path(__file__).parent / "templates"
+
         # Source paths
-        self.content_dir = self.templates_dir / 'content'
-        self.format_dir = self.templates_dir / 'formats' / ide
-        
+        self.content_dir = self.templates_dir / "content"
+        self.format_dir = self.templates_dir / "formats" / ide
+
         # Target paths based on IDE
         if ide == "claude":
-            self.target_config_dir = self.target_dir / '.claude'
-            self.target_mcp = self.target_dir / '.mcp.json'
+            self.target_config_dir = self.target_dir / ".claude"
+            self.target_mcp = self.target_dir / ".mcp.json"
         else:  # opencode
-            self.target_config_dir = self.target_dir / '.opencode'
-            self.target_config_file = self.target_dir / 'opencode.json'
-    
+            self.target_config_dir = self.target_dir / ".opencode"
+            self.target_config_file = self.target_dir / "opencode.json"
+
     def is_installed(self) -> bool:
         """Check if toolkit is already installed
-        
+
         Returns:
             True if toolkit is installed, False otherwise
         """
         if not self.target_config_dir.exists():
             return False
-        
+
         # Check for key skill file
-        skill_file = self.target_config_dir / 'skills' / 'dev-spec-driven' / 'SKILL.md'
-        return skill_file.exists()
-    
+        spec_skill = self.target_config_dir / "skills" / "spec-flow" / "SKILL.md"
+        docs_skill = (
+            self.target_config_dir / "skills" / "project-docs-flow" / "SKILL.md"
+        )
+        return spec_skill.exists() and docs_skill.exists()
+
     def backup(self) -> Path:
         """Backup existing installation
-        
+
         Returns:
             Path to backup directory
         """
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        backup_dir = self.target_dir / f'.{self.ide}.backup.{timestamp}'
-        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup_dir = self.target_dir / f".{self.ide}.backup.{timestamp}"
+
         if self.target_config_dir.exists():
             shutil.copytree(self.target_config_dir, backup_dir)
-        
+
         return backup_dir
-    
+
     def install(self):
         """Install toolkit files
-        
+
         Copies content and applies IDE-specific format
         """
+        self._run_agent_compatibility_preflight()
+
         # Ensure target directory exists
         self.target_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Remove existing if present
         if self.target_config_dir.exists():
             shutil.rmtree(self.target_config_dir)
-        
+
         # Create config directory
         self.target_config_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Copy content (skills, agents, shared, scripts, hooks)
         self._copy_content()
-        
+
         # Apply IDE-specific format
         self._apply_format()
-    
+
+    def _run_agent_compatibility_preflight(self):
+        script_path = self.content_dir / "scripts" / "validate_agent_compatibility.py"
+
+        if not script_path.exists():
+            raise RuntimeError(
+                "Missing required preflight script: "
+                f"{script_path}. Cannot continue installation."
+            )
+
+        result = subprocess.run(
+            [sys.executable, str(script_path)],
+            capture_output=True,
+            text=True,
+            cwd=str(self.target_dir),
+        )
+
+        if result.returncode != 0:
+            details = (result.stdout or "") + (
+                "\n" + result.stderr if result.stderr else ""
+            )
+            raise RuntimeError(
+                "Agent compatibility preflight failed. "
+                "Fix agent markdown issues before installation.\n"
+                f"{details.strip()}"
+            )
+
     def _transform_content_file(self, source_file: Path, target_file: Path):
         """Transform content file paths for target IDE
-        
+
         Replaces {{IDE_CONFIG_DIR}} placeholder with IDE-specific directory:
         - Claude Code: .claude/
         - OpenCode: .opencode/
-        
+
         Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
         Also handles legacy .claude/ references for backward compatibility
         """
-        content = source_file.read_text(encoding='utf-8')
-        
+        content = source_file.read_text(encoding="utf-8")
+
         # Get IDE-specific directory
-        ide_dir = '.claude/' if self.ide == 'claude' else '.opencode/'
-        
+        ide_dir = ".claude/" if self.ide == "claude" else ".opencode/"
+
         # Replace escaped placeholder (for Python f-strings)
-        content = content.replace('{{{{IDE_CONFIG_DIR}}}}', ide_dir)
-        
+        content = content.replace("{{{{IDE_CONFIG_DIR}}}}", ide_dir)
+
         # Replace normal placeholder
-        content = content.replace('{{IDE_CONFIG_DIR}}', ide_dir)
-        
+        content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
+
         # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide == 'opencode':
-            content = content.replace('.claude/', '.opencode/')
-        
-        target_file.write_text(content, encoding='utf-8')
+        if self.ide == "opencode":
+            content = content.replace(".claude/", ".opencode/")
+
+        target_file.write_text(content, encoding="utf-8")
 
     def _copy_content(self):
         """Copy shared content to target directory"""
         # Copy skills (with path transformation)
-        if (self.content_dir / 'skills').exists():
-            skills_target = self.target_config_dir / 'skills'
+        if (self.content_dir / "skills").exists():
+            skills_target = self.target_config_dir / "skills"
             skills_target.mkdir(parents=True, exist_ok=True)
-            
-            for skill_dir in (self.content_dir / 'skills').iterdir():
+
+            for skill_dir in (self.content_dir / "skills").iterdir():
                 if skill_dir.is_dir():
                     skill_target_dir = skills_target / skill_dir.name
                     skill_target_dir.mkdir(parents=True, exist_ok=True)
-                    
-                    for skill_file in skill_dir.glob('*.md'):
-                        self._transform_content_file(skill_file, skill_target_dir / skill_file.name)
-        
+
+                    for skill_file in skill_dir.glob("*.md"):
+                        self._transform_content_file(
+                            skill_file, skill_target_dir / skill_file.name
+                        )
+
         # Copy agents (with transformation for both IDEs)
-        if (self.content_dir / 'agents').exists():
-            agents_target = self.target_config_dir / 'agents'
+        if (self.content_dir / "agents").exists():
+            agents_target = self.target_config_dir / "agents"
             agents_target.mkdir(parents=True, exist_ok=True)
-            
-            for agent_file in (self.content_dir / 'agents').glob('*.md'):
+
+            for agent_file in (self.content_dir / "agents").glob("*.md"):
                 # Transform for both Claude Code and OpenCode
-                self._copy_and_transform_agent(agent_file, agents_target / agent_file.name)
-        
+                self._copy_and_transform_agent(
+                    agent_file, agents_target / agent_file.name
+                )
+
         # Copy shared guides (with path transformation)
-        if (self.content_dir / 'shared').exists():
-            shared_target = self.target_config_dir / 'shared'
+        if (self.content_dir / "shared").exists():
+            shared_target = self.target_config_dir / "shared"
             shared_target.mkdir(parents=True, exist_ok=True)
-            
-            for shared_file in (self.content_dir / 'shared').glob('*.md'):
-                self._transform_content_file(shared_file, shared_target / shared_file.name)
-        
+
+            for shared_file in (self.content_dir / "shared").glob("*.md"):
+                self._transform_content_file(
+                    shared_file, shared_target / shared_file.name
+                )
+
         # Copy scripts (with path transformation for Python files)
-        if (self.content_dir / 'scripts').exists():
-            scripts_target = self.target_config_dir / 'scripts'
+        if (self.content_dir / "scripts").exists():
+            scripts_target = self.target_config_dir / "scripts"
             scripts_target.mkdir(parents=True, exist_ok=True)
-            
-            for script_file in (self.content_dir / 'scripts').iterdir():
+
+            for script_file in (self.content_dir / "scripts").iterdir():
                 if script_file.is_file():
-                    self._transform_content_file(script_file, scripts_target / script_file.name)
-        
+                    self._transform_content_file(
+                        script_file, scripts_target / script_file.name
+                    )
+
         # Copy hooks (with path transformation for Python files)
-        if (self.content_dir / 'hooks').exists():
-            hooks_target = self.target_config_dir / 'hooks'
+        if (self.content_dir / "hooks").exists():
+            hooks_target = self.target_config_dir / "hooks"
             hooks_target.mkdir(parents=True, exist_ok=True)
-            
-            for hook_file in (self.content_dir / 'hooks').iterdir():
+
+            for hook_file in (self.content_dir / "hooks").iterdir():
                 if hook_file.is_file():
-                    self._transform_content_file(hook_file, hooks_target / hook_file.name)
+                    self._transform_content_file(
+                        hook_file, hooks_target / hook_file.name
+                    )
 
     def _copy_and_transform_agent(self, source_file: Path, target_file: Path):
         """Transform agent content for target IDE
-        
+
         For Claude Code:
         - Keep tools format as-is (comma-separated)
         - Replace {{IDE_CONFIG_DIR}} with .claude/
-        
+
         For OpenCode:
         - Transform tools to YAML object format
         - Replace {{IDE_CONFIG_DIR}} with .opencode/
         """
-        content = source_file.read_text(encoding='utf-8')
-        
+        content = source_file.read_text(encoding="utf-8")
+
         # Get IDE-specific directory
-        ide_dir = '.claude/' if self.ide == 'claude' else '.opencode/'
-        
+        ide_dir = ".claude/" if self.ide == "claude" else ".opencode/"
+
         # Extract frontmatter
-        frontmatter_pattern = r'^---\n(.*?)\n---\n(.*)$'
+        frontmatter_pattern = r"^---\n(.*?)\n---\n(.*)$"
         frontmatter_match = re.match(frontmatter_pattern, content, re.DOTALL)
-        
+
         if not frontmatter_match:
             # No frontmatter, just replace placeholders
-            content = content.replace('{{IDE_CONFIG_DIR}}', ide_dir)
+            content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
             # Legacy: Also replace hardcoded .claude/ for backward compatibility
-            if self.ide == 'opencode':
-                content = content.replace('.claude/', '.opencode/')
-            target_file.write_text(content, encoding='utf-8')
+            if self.ide == "opencode":
+                content = content.replace(".claude/", ".opencode/")
+            target_file.write_text(content, encoding="utf-8")
             return
-        
+
         frontmatter = frontmatter_match.group(1)
         body = frontmatter_match.group(2)
-        
+
         # Transform tools field ONLY for OpenCode
-        if self.ide == 'opencode':
-            tools_pattern = r'^tools:\s*(.+)$'
+        if self.ide == "opencode":
+            tools_pattern = r"^tools:\s*(.+)$"
             tools_match = re.search(tools_pattern, frontmatter, re.MULTILINE)
-            
+
             if tools_match:
                 tools_str = tools_match.group(1).strip()
-                
+
                 # Map Claude Code tool names to OpenCode tool names
                 tool_mapping = {
-                    'Read': None,  # Not needed in OpenCode (automatic)
-                    'Write': 'write',
-                    'Edit': 'edit',
-                    'Grep': 'grepSearch',
-                    'Glob': 'fileSearch',
-                    'Bash': 'bash',
-                    'WebSearch': 'webSearch',
-                    'WebFetch': 'webFetch',
+                    "Read": None,  # Not needed in OpenCode (automatic)
+                    "Write": "write",
+                    "Edit": "edit",
+                    "Task": "task",
+                    "Grep": "grepSearch",
+                    "Glob": "fileSearch",
+                    "Bash": "bash",
+                    "WebSearch": "webSearch",
+                    "WebFetch": "webFetch",
                 }
-                
+
                 # Parse tools
-                tools = [t.strip() for t in tools_str.split(',')]
+                tools = [t.strip() for t in tools_str.split(",")]
                 opencode_tools = []
-                
+
                 for tool in tools:
                     if tool in tool_mapping:
                         mapped = tool_mapping[tool]
                         if mapped:  # Skip None (Read)
                             opencode_tools.append(mapped)
-                
+
                 # Build OpenCode tools format
                 if opencode_tools:
-                    tools_yaml = 'tools:\n' + '\n'.join(f'  {tool}: true' for tool in opencode_tools)
+                    tools_yaml = "tools:\n" + "\n".join(
+                        f"  {tool}: true" for tool in opencode_tools
+                    )
                 else:
-                    tools_yaml = 'tools: {}'
-                
+                    tools_yaml = "tools: {}"
+
                 # Replace in frontmatter
                 frontmatter = re.sub(
-                    r'^tools:\s*.+$',
-                    tools_yaml,
-                    frontmatter,
-                    flags=re.MULTILINE
+                    r"^tools:\s*.+$", tools_yaml, frontmatter, flags=re.MULTILINE
                 )
-        
+
         # Replace placeholders in body
-        body = body.replace('{{IDE_CONFIG_DIR}}', ide_dir)
-        
+        body = body.replace("{{IDE_CONFIG_DIR}}", ide_dir)
+
         # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide == 'opencode':
-            body = body.replace('.claude/', '.opencode/')
-        
+        if self.ide == "opencode":
+            body = body.replace(".claude/", ".opencode/")
+
         # Reconstruct file
-        new_content = f'---\n{frontmatter}\n---\n{body}'
-        target_file.write_text(new_content, encoding='utf-8')
+        new_content = f"---\n{frontmatter}\n---\n{body}"
+        target_file.write_text(new_content, encoding="utf-8")
 
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
         if self.ide == "claude":
             # Copy Claude-specific settings
-            if (self.format_dir / 'settings.json').exists():
+            if (self.format_dir / "settings.json").exists():
                 shutil.copy2(
-                    self.format_dir / 'settings.json',
-                    self.target_config_dir / 'settings.json'
+                    self.format_dir / "settings.json",
+                    self.target_config_dir / "settings.json",
                 )
-            
-            if (self.format_dir / 'settings.local.json').exists():
+
+            if (self.format_dir / "settings.local.json").exists():
                 shutil.copy2(
-                    self.format_dir / 'settings.local.json',
-                    self.target_config_dir / 'settings.local.json'
+                    self.format_dir / "settings.local.json",
+                    self.target_config_dir / "settings.local.json",
                 )
-            
+
             # Copy MCP config
-            mcp_source = self.templates_dir / '.mcp.json'
+            mcp_source = self.templates_dir / ".mcp.json"
             if mcp_source.exists():
                 shutil.copy2(mcp_source, self.target_mcp)
-        
+
         else:  # opencode
             # Copy OpenCode config
-            if (self.format_dir / 'opencode.json').exists():
-                shutil.copy2(
-                    self.format_dir / 'opencode.json',
-                    self.target_config_file
-                )
-    
+            if (self.format_dir / "opencode.json").exists():
+                shutil.copy2(self.format_dir / "opencode.json", self.target_config_file)
+
     def validate(self) -> bool:
         """Validate installation
-        
+
         Checks if all required files are present.
-        
+
         Returns:
             True if validation passes, False otherwise
         """
-        config_prefix = '.claude' if self.ide == "claude" else '.opencode'
-        
+        config_prefix = ".claude" if self.ide == "claude" else ".opencode"
+
         required_files = [
             # Skills
-            f'{config_prefix}/skills/dev-spec-driven/SKILL.md',
-            f'{config_prefix}/skills/ios-architecture/SKILL.md',
-            f'{config_prefix}/skills/ios-components/SKILL.md',
-            
+            f"{config_prefix}/skills/spec-flow/SKILL.md",
+            f"{config_prefix}/skills/project-docs-flow/SKILL.md",
+            f"{config_prefix}/skills/ios-architecture/SKILL.md",
+            f"{config_prefix}/skills/ios-components/SKILL.md",
+            f"{config_prefix}/agents/project-docs-orchestrator.md",
+            f"{config_prefix}/agents/project-docs-write-overview.md",
+            f"{config_prefix}/agents/project-docs-write-use-cases.md",
+            f"{config_prefix}/agents/project-docs-write-functional-requirements.md",
+            f"{config_prefix}/agents/project-docs-write-wireframes.md",
+            f"{config_prefix}/agents/project-docs-write-ux-flows.md",
+            f"{config_prefix}/agents/project-docs-review.md",
+            f"{config_prefix}/agents/project-docs-research-prd.md",
             # Agents
-            f'{config_prefix}/agents/write-spec.md',
-            f'{config_prefix}/agents/write-design.md',
-            f'{config_prefix}/agents/write-tasks.md',
-            f'{config_prefix}/agents/execute-tasks.md',
-            
+            f"{config_prefix}/agents/spec-write-requirements.md",
+            f"{config_prefix}/agents/spec-write-design.md",
+            f"{config_prefix}/agents/spec-write-tasks.md",
+            f"{config_prefix}/agents/spec-execute-tasks.md",
             # Scripts
-            f'{config_prefix}/scripts/validate_traceability.py',
-            
+            f"{config_prefix}/scripts/validate_traceability.py",
+            f"{config_prefix}/scripts/validate_agent_compatibility.py",
             # Guides
-            f'{config_prefix}/shared/COMPONENT_FORMAT.md',
-            f'{config_prefix}/shared/PBT_GUIDE.md',
-            f'{config_prefix}/shared/PARALLEL_EXECUTION_GUIDE.md',
+            f"{config_prefix}/shared/COMPONENT_FORMAT.md",
+            f"{config_prefix}/shared/PBT_GUIDE.md",
+            f"{config_prefix}/shared/PARALLEL_EXECUTION_GUIDE.md",
         ]
-        
+
         # Add IDE-specific config files
         if self.ide == "claude":
-            required_files.append('.mcp.json')
+            required_files.append(".mcp.json")
         else:
-            required_files.append('opencode.json')
-        
+            required_files.append("opencode.json")
+
         for file_path in required_files:
             full_path = self.target_dir / file_path
             if not full_path.exists():
                 print(f"Missing: {file_path}")
                 return False
-        
+
         return True
-    
+
     def uninstall(self):
         """Remove toolkit files
-        
+
         Removes:
         - Config directory (.claude/ or .opencode/)
         - Config files (.mcp.json or opencode.json)
@@ -336,26 +384,27 @@ class Installer:
         # Remove config directory
         if self.target_config_dir.exists():
             shutil.rmtree(self.target_config_dir)
-        
+
         # Remove config files
         if self.ide == "claude" and self.target_mcp.exists():
             self.target_mcp.unlink()
         elif self.ide == "opencode" and self.target_config_file.exists():
             self.target_config_file.unlink()
-    
+
     def get_installed_components(self) -> Dict[str, bool]:
         """Get status of installed components
-        
+
         Returns:
             Dictionary mapping component names to installation status
         """
         return {
-            'Skills': (self.target_config_dir / 'skills').exists(),
-            'Agents': (self.target_config_dir / 'agents').exists(),
-            'Scripts': (self.target_config_dir / 'scripts').exists(),
-            'Guides': (self.target_config_dir / 'shared').exists(),
-            'Config': (
-                self.target_mcp.exists() if self.ide == "claude" 
+            "Skills": (self.target_config_dir / "skills").exists(),
+            "Agents": (self.target_config_dir / "agents").exists(),
+            "Scripts": (self.target_config_dir / "scripts").exists(),
+            "Guides": (self.target_config_dir / "shared").exists(),
+            "Config": (
+                self.target_mcp.exists()
+                if self.ide == "claude"
                 else self.target_config_file.exists()
             ),
         }

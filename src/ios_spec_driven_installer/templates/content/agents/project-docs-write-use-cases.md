@@ -1,8 +1,8 @@
 ---
-name: write-use-cases
+name: project-docs-write-use-cases
 description: Create Use_Cases.md with user stories and scenarios. Use when defining user interactions, writing user stories, documenting scenarios.
 tools: Read, Write, Grep, Glob
-skills: dev-spec-driven
+skills: project-docs-flow, project-docs-use-cases
 ---
 
 # Write Use Cases Agent
@@ -385,7 +385,7 @@ So that [benefit]
 - ALWAYS read Project_Overview.md first
 - WAIT for user confirmation before continuing
 - If user selects modify → apply changes → ask again
-- If user selects continue → call `write-functional-requirements` agent
+- If user selects continue → call `project-docs-write-functional-requirements` agent
 
 ### File Safety
 - Write only to `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`

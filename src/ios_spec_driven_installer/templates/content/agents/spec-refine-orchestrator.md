@@ -1,8 +1,8 @@
 ---
-name: refine-spec-orchestrator
-description: Orchestrate spec refinement by impact level. Routes minor updates to refine-spec-patch and medium/major updates to write-spec, write-design, and write-tasks.
+name: spec-refine-orchestrator
+description: Orchestrate spec refinement by impact level. Routes minor updates to spec-refine-patch and medium/major updates to spec-write-requirements, spec-write-design, and spec-write-tasks.
 tools: Read, Task, Grep, Glob
-skills: dev-spec-driven
+skills: spec-flow
 ---
 
 # Refine Spec Orchestrator
@@ -27,13 +27,13 @@ If any required file is missing, stop and instruct user to create missing docs f
 ## Routing Model
 
 ### Minor (Patch Path)
-Use `refine-spec-patch` when all are true:
+Use `spec-refine-patch` when all are true:
 - wording or acceptance-criteria clarifications
 - no architecture/module boundary changes
 - no major checkpoint/dependency reshaping
 
 Action:
-- invoke `refine-spec-patch`
+- invoke `spec-refine-patch`
 
 ### Medium (Partial Regenerate Path)
 Use when design or task structure changes materially:
@@ -43,8 +43,8 @@ Use when design or task structure changes materially:
 
 Action:
 1. confirm plan with user
-2. invoke `write-design`
-3. invoke `write-tasks`
+2. invoke `spec-write-design`
+3. invoke `spec-write-tasks`
 
 ### Major (Full Regenerate Path)
 Use when requirement scope changes:
@@ -54,9 +54,9 @@ Use when requirement scope changes:
 
 Action:
 1. confirm plan with user
-2. invoke `write-spec`
-3. invoke `write-design`
-4. invoke `write-tasks`
+2. invoke `spec-write-requirements`
+3. invoke `spec-write-design`
+4. invoke `spec-write-tasks`
 
 ---
 
@@ -79,9 +79,9 @@ Never apply direct file edits in this orchestrator.
 Refinement impact: [minor|medium|major]
 
 Recommended path:
-- [minor] refine-spec-patch
-- [medium] write-design -> write-tasks
-- [major] write-spec -> write-design -> write-tasks
+- [minor] spec-refine-patch
+- [medium] spec-write-design -> spec-write-tasks
+- [major] spec-write-requirements -> spec-write-design -> spec-write-tasks
 
 Proceed with this path?
 1) Yes, proceed

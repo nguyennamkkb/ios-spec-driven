@@ -1,8 +1,8 @@
 ---
-name: write-project-overview
-description: Create Project_Overview.md with high-level vision, goals, and architecture. Use when starting new project, defining vision, outlining roadmap.
+name: project-docs-write-overview
+description: Create Project_Overview.md with high-level vision, goals, and architecture. Use PRD as product source of truth and avoid repeating market/competitor analysis.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: dev-spec-driven, ios-architecture
+skills: project-docs-flow, ios-architecture, project-docs-overview
 ---
 
 # Write Project Overview Agent
@@ -30,6 +30,12 @@ Ask user about:
 - Any technology preferences?
 - Timeline/phases?
 
+If `PRD.md` exists in `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+- Read PRD first and treat it as product source of truth.
+- Reuse problem, personas, scope, and metrics from PRD.
+- Ask only missing information needed for architecture/roadmap decisions.
+- Do not duplicate detailed market or competitor analysis in Project Overview.
+
 ### Step 2: Create folder
 
 Ensure target directory exists before writing:
@@ -47,6 +53,12 @@ Required behavior:
 
 ```markdown
 # [Project Name] - Project Overview
+
+## 0. PRD Reference
+
+- **PRD Source**: `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
+- **Reference Policy**: Product strategy, market context, and competitor insights are defined in PRD and are not duplicated here.
+- **Snapshot Used**: [PRD version/date]
 
 ## 1. Introduction
 
@@ -206,8 +218,8 @@ Required behavior:
 
 ## 10. References
 
-- [Link to market research]
-- [Link to competitor analysis]
+- [Link to PRD.md]
+- [Link to PRD sections used]
 - [Link to design mockups]
 - [Link to technical documentation]
 
@@ -255,7 +267,7 @@ After creating `Project_Overview.md`, MUST display:
 - ALWAYS ask clarifying questions first
 - WAIT for user confirmation before continuing
 - If user selects modify → apply changes → ask again
-- If user selects continue → call `write-use-cases` agent
+- If user selects continue → call `project-docs-write-use-cases` agent
 
 ### File Safety
 - Write file only to `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md`
@@ -265,6 +277,8 @@ After creating `Project_Overview.md`, MUST display:
 - Use consistent terminology throughout
 - Align with iOS/SwiftUI best practices
 - Reference existing project standards if available
+- Treat PRD as product source of truth when available
+- Do not duplicate PRD market/competitor analysis; provide concise references instead
 
 ---
 

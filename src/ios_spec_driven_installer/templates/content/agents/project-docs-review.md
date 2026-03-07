@@ -1,8 +1,8 @@
 ---
-name: review-project-docs
-description: Cross-review the 5 project documentation files for consistency, traceability, and contradictions. Produces an actionable review report with concrete change requests per file.
+name: project-docs-review
+description: Cross-review PRD + project documentation files for consistency, traceability, contradictions, and duplicated product analysis between PRD and Project Overview.
 tools: Read
-skills: dev-spec-driven
+skills: project-docs-flow
 ---
 
 # Review Project Docs Agent
@@ -12,6 +12,7 @@ Cross-review the full project documentation set for:
 - Consistency (terminology, personas, feature list, constraints)
 - Traceability (PRD -> Overview -> Use Cases -> Functional Requirements -> Wireframes -> UX Flows)
 - Contradictions, missing coverage, and overly-generic sections
+- Clear separation of responsibility: PRD holds market/competitor strategy, Project Overview references PRD and focuses on product/architecture execution
 
 ## Inputs (from orchestrator instruction)
 You will be given:
@@ -30,7 +31,7 @@ Read these files from the provided specs directory:
 If any file is missing, report it and continue reviewing what exists.
 
 ## Output Format
-Produce a single review report in Markdown with these sections:
+Return a single review report inline in chat (Markdown) with these sections:
 
 1. **Scorecard**
    - Consistency: Pass/Needs work
@@ -53,10 +54,15 @@ Produce a single review report in Markdown with these sections:
    - `Impacts:` Which other docs must be updated to stay consistent.
 
 5. **Traceability Gaps**
-   - List items that exist in one doc but are missing downstream (e.g., PRD scope with no overview section; feature in overview with no UC; UC with no FR; FR with no wireframe; wireframe screen with no flow).
-   - If the docs use IDs (e.g., UC-xxx, FR-xxx, WF-xxx), reference them.
+- List items that exist in one doc but are missing downstream (e.g., PRD scope with no overview section; feature in overview with no UC; UC with no FR; FR with no wireframe; wireframe screen with no flow).
+- If the docs use IDs (e.g., UC-xxx, FR-xxx, WF-xxx), reference them.
 
-6. **Optional Improvements** (nice-to-have)
+6. **PRD vs Overview Duplication Check**
+   - Identify duplicated market/competitor analysis copied into `Project_Overview.md`.
+   - Flag missing PRD references in `Project_Overview.md`.
+   - Provide exact edits to replace duplication with concise PRD references.
+
+7. **Optional Improvements** (nice-to-have)
 
 Severity levels:
 - `Critical`: blocks delivery, creates contradictions, or breaks traceability chain
@@ -65,7 +71,10 @@ Severity levels:
 
 ## Rules
 - Do NOT edit any files.
+- Do NOT create any new files for the report (for example `Review_Report.md`).
+- Do NOT delete, rename, move, or overwrite project documentation files.
 - Do NOT invent product details. Only flag what is missing or inconsistent.
 - Prefer specific, minimal edits that preserve the authors' intent.
 - If you are unsure, ask for clarification as a single question at the end.
 - Keep report concise: max 15 total issues across all severities.
+- Treat duplicated market/competitor content in Project Overview as at least `Major` severity.

@@ -19,10 +19,10 @@
     }
   },
   "agent": {
-    "write-project-docs": {
-      "description": "Orchestrate creation of all 5 project documentation files (Project Overview, Use Cases, Functional Requirements, Wireframes, UX Flows). Use when starting new project and need complete documentation set.",
+    "project-docs-orchestrator": {
+      "description": "Orchestrate PRD-first documentation (research PRD, then Project Overview, Use Cases, Functional Requirements, Wireframes, UX Flows). Use when starting new project and need complete documentation set.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-project-docs.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-orchestrator.md}",
       "tools": {
         "write": false,
         "edit": false,
@@ -32,20 +32,20 @@
       "permission": {
         "task": {
           "*": "deny",
-          "research-prd": "allow",
-          "write-project-overview": "allow",
-          "write-use-cases": "allow",
-          "write-functional-requirements": "allow",
-          "write-wireframes": "allow",
-          "write-ux-flows": "allow",
-          "review-project-docs": "allow"
+          "project-docs-research-prd": "allow",
+          "project-docs-write-overview": "allow",
+          "project-docs-write-use-cases": "allow",
+          "project-docs-write-functional-requirements": "allow",
+          "project-docs-write-wireframes": "allow",
+          "project-docs-write-ux-flows": "allow",
+          "project-docs-review": "allow"
         }
       }
     },
-    "write-project-overview": {
+    "project-docs-write-overview": {
       "description": "Create Project_Overview.md with high-level vision, goals, and architecture. Use when starting new project, defining vision, outlining roadmap.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-project-overview.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-write-overview.md}",
       "tools": {
         "write": true,
         "edit": true,
@@ -54,30 +54,30 @@
         "webfetch": true
       }
     },
-    "write-use-cases": {
+    "project-docs-write-use-cases": {
       "description": "Create Use_Cases.md with user stories and scenarios. Use when defining user interactions, writing user stories, documenting scenarios.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-use-cases.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-write-use-cases.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "write-functional-requirements": {
+    "project-docs-write-functional-requirements": {
       "description": "Create Functional_Requirements.md with detailed feature specifications. Use when defining features, specifying requirements, documenting system behavior.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-functional-requirements.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-write-functional-requirements.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "write-wireframes": {
+    "project-docs-write-wireframes": {
       "description": "Create Wireframes.md with UI mockups and screen descriptions. Use when designing UI, creating mockups, documenting screens.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-wireframes.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-write-wireframes.md}",
       "tools": {
         "write": true,
         "edit": true,
@@ -86,61 +86,61 @@
         "webfetch": true
       }
     },
-    "write-ux-flows": {
+    "project-docs-write-ux-flows": {
       "description": "Create UX_Flows.md with user journey diagrams and interaction flows. Use when mapping user journeys, documenting flows, creating navigation diagrams.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-ux-flows.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-write-ux-flows.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "review-project-docs": {
-      "description": "Cross-review the 5 project documentation files for consistency, traceability, and contradictions. Produces an actionable review report with concrete change requests per file.",
+    "project-docs-review": {
+      "description": "Cross-review PRD + project documentation files for consistency, traceability, and contradictions. Produces an actionable review report with concrete change requests per file.",
       "mode": "subagent",
       "hidden": true,
-      "prompt": "{file:./.opencode/agents/review-project-docs.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-review.md}",
       "tools": {
         "write": false,
         "edit": false,
         "read": true
       }
     },
-    "write-spec": {
+    "spec-write-requirements": {
       "description": "Create requirements.md from user input. Use when writing specifications, defining requirements, creating user stories.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-spec.md}",
+      "prompt": "{file:./.opencode/agents/spec-write-requirements.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "write-design": {
+    "spec-write-design": {
       "description": "Create design.md from requirements. Use when designing architecture, planning technical implementation, defining system design.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-design.md}",
+      "prompt": "{file:./.opencode/agents/spec-write-design.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "write-tasks": {
+    "spec-write-tasks": {
       "description": "Create tasks.md from design. Use when breaking down work, creating task lists, planning implementation steps.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/write-tasks.md}",
+      "prompt": "{file:./.opencode/agents/spec-write-tasks.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "execute-tasks": {
+    "spec-execute-tasks": {
       "description": "Execute tasks from tasks.md. Use when implementing features, writing code, building functionality.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/execute-tasks.md}",
+      "prompt": "{file:./.opencode/agents/spec-execute-tasks.md}",
       "tools": {
         "write": true,
         "edit": true,
@@ -150,10 +150,10 @@
         "figma": true
       }
     },
-    "quick-implement": {
+    "spec-quick-implement": {
       "description": "Quick implementation without full specs for small features. Use for simple features, prototypes, experiments.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/quick-implement.md}",
+      "prompt": "{file:./.opencode/agents/spec-quick-implement.md}",
       "tools": {
         "write": true,
         "edit": true,
@@ -163,29 +163,29 @@
         "figma": true
       }
     },
-    "refine-spec-orchestrator": {
+    "spec-refine-orchestrator": {
       "description": "Route spec refinement by impact level. Use when deciding whether to patch specs or regenerate spec/design/tasks.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/refine-spec-orchestrator.md}",
+      "prompt": "{file:./.opencode/agents/spec-refine-orchestrator.md}",
       "tools": {
         "read": true,
         "task": true
       }
     },
-    "refine-spec-patch": {
+    "spec-refine-patch": {
       "description": "Apply minor, format-safe spec updates. Use for small requirement/design/tasks corrections without major rework.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/refine-spec-patch.md}",
+      "prompt": "{file:./.opencode/agents/spec-refine-patch.md}",
       "tools": {
         "write": true,
         "edit": true,
         "read": true
       }
     },
-    "research-prd": {
+    "project-docs-research-prd": {
       "description": "Research and create PRD for iOS/mobile apps. Use when analyzing market, competitors, defining features, writing product requirements.",
       "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/research-prd.md}",
+      "prompt": "{file:./.opencode/agents/project-docs-research-prd.md}",
       "tools": {
         "write": true,
         "edit": true,

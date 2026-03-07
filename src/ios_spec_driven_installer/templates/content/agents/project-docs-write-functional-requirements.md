@@ -1,8 +1,8 @@
 ---
-name: write-functional-requirements
+name: project-docs-write-functional-requirements
 description: Create Functional_Requirements.md with detailed feature specifications. Use when defining features, specifying requirements, documenting system behavior.
 tools: Read, Write, Grep, Glob
-skills: dev-spec-driven, ios-architecture
+skills: project-docs-flow, ios-architecture, project-docs-functional-requirements
 ---
 
 # Write Functional Requirements Agent
@@ -516,7 +516,7 @@ After creating `Functional_Requirements.md`, MUST display:
 - ALWAYS read Project_Overview.md and Use_Cases.md first
 - WAIT for user confirmation before continuing
 - If user selects modify → apply changes → ask again
-- If user selects continue → call `write-wireframes` agent
+- If user selects continue → call `project-docs-write-wireframes` agent
 
 ### File Safety
 - Write only to `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md`

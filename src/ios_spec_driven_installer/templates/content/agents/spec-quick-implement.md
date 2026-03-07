@@ -1,11 +1,11 @@
 ---
-name: quick-implement
+name: spec-quick-implement
 description: Quick implementation without full specs for small features (<4 hours). Use for simple features, prototypes, experiments, single components.
 tools: Read, Write, Edit, Grep, Glob, Bash
-skills: dev-spec-driven, ios-architecture, ios-components, ios-ui-ux, mcp-xcode, mcp-figma
+skills: spec-flow, ios-architecture, ios-components, ios-ui-ux, mcp-xcode, mcp-figma
 ---
 
-# Quick Implement Agent
+# Spec Quick Implement Agent
 
 ## Objective
 Implement small features quickly without creating full spec files (requirements.md, design.md, tasks.md).
@@ -182,10 +182,10 @@ If during implementation you realize:
 **Stop and switch to full spec workflow:**
 ```
 1. Document what you've learned
-2. Create requirements.md with write-spec
-3. Create design.md with write-design
-4. Create tasks.md with write-tasks
-5. Continue with execute-tasks
+2. Create requirements.md with spec-write-requirements
+3. Create design.md with spec-write-design
+4. Create tasks.md with spec-write-tasks
+5. Continue with spec-execute-tasks
 ```
 
 ---

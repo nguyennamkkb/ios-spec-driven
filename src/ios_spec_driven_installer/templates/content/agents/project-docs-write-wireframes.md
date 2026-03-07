@@ -1,8 +1,8 @@
 ---
-name: write-wireframes
+name: project-docs-write-wireframes
 description: Create Wireframes.md with UI mockups and screen descriptions. Use when designing UI, creating mockups, documenting screens.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: dev-spec-driven, ios-ui-ux, ios-components
+skills: project-docs-flow, ios-ui-ux, ios-components, project-docs-wireframes
 ---
 
 # Write Wireframes Agent
@@ -631,7 +631,7 @@ After creating `Wireframes.md`, MUST display:
 - ALWAYS read previous documents for context
 - WAIT for user confirmation before continuing
 - If user selects modify → apply changes → ask again
-- If user selects continue → call `write-ux-flows` agent
+- If user selects continue → call `project-docs-write-ux-flows` agent
 
 ### File Safety
 - Write only to `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md`

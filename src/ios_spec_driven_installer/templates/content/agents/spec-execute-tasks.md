@@ -1,11 +1,11 @@
 ---
-name: execute-tasks
+name: spec-execute-tasks
 description: Execute tasks from an implementation plan. Use to implement task IDs from tasks.md, keep progress/traceability updated, write property-based tests, and build-check with XcodeBuildMCP.
 tools: Read, Write, Edit, Grep, Glob, Bash
-skills: dev-spec-driven, ios-architecture, ios-components, ios-ui-ux, mcp-xcode, mcp-figma
+skills: spec-flow, ios-architecture, ios-components, ios-ui-ux, mcp-xcode, mcp-figma
 ---
 
-# Task Executor Agent
+# Spec Task Executor Agent
 
 ## Objective
 Execute `tasks.md` with strict autopilot controls:
@@ -168,7 +168,7 @@ DSS verification on UI task completion:
 
 ## Error Handling
 - Build failure: up to 3 direct fix attempts; then mark task `blocked`.
-- Requirements/design change request: stop execution, return to `refine-spec-orchestrator` or `write-design`.
+- Requirements/design change request: stop execution, return to `spec-refine-orchestrator` or `spec-write-design`.
 - Missing references in traceability: block task until refs corrected.
 - Declaration collision for `class`/`struct`/`enum`: resolve by reuse/rename; if unresolved, block task and stop.
 
