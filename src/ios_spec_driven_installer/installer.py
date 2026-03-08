@@ -52,12 +52,19 @@ class Installer:
         if not self.target_config_dir.exists():
             return False
 
-        # Check for key skill file
-        spec_skill = self.target_config_dir / "skills" / "spec-flow" / "SKILL.md"
-        docs_skill = (
-            self.target_config_dir / "skills" / "project-docs-flow" / "SKILL.md"
+        # Check for key skill files (3 orchestrator system)
+        docs_contract = (
+            self.target_config_dir / "skills" / "project-docs-contract" / "SKILL.md"
         )
-        return spec_skill.exists() and docs_skill.exists()
+        spec_contract = (
+            self.target_config_dir / "skills" / "spec-creation-contract" / "SKILL.md"
+        )
+        exec_contract = (
+            self.target_config_dir / "skills" / "execution-contract" / "SKILL.md"
+        )
+        return (
+            docs_contract.exists() and spec_contract.exists() and exec_contract.exists()
+        )
 
     def backup(self) -> Path:
         """Backup existing installation
@@ -333,24 +340,49 @@ class Installer:
         config_prefix = ".claude" if self.ide == "claude" else ".opencode"
 
         required_files = [
-            # Skills
-            f"{config_prefix}/skills/spec-flow/SKILL.md",
-            f"{config_prefix}/skills/project-docs-flow/SKILL.md",
+            # 3 Orchestrator System - Primary Orchestrators
+            f"{config_prefix}/agents/project-docs-orchestrator.md",
+            f"{config_prefix}/agents/spec-orchestrator.md",
+            f"{config_prefix}/agents/execution-orchestrator.md",
+            # Contract Skills
+            f"{config_prefix}/skills/project-docs-contract/SKILL.md",
+            f"{config_prefix}/skills/spec-creation-contract/SKILL.md",
+            f"{config_prefix}/skills/execution-contract/SKILL.md",
+            # Project Docs Creators
+            f"{config_prefix}/agents/project-docs-prd-creator.md",
+            f"{config_prefix}/agents/project-docs-overview-creator.md",
+            f"{config_prefix}/agents/project-docs-uc-creator.md",
+            f"{config_prefix}/agents/project-docs-fr-creator.md",
+            f"{config_prefix}/agents/project-docs-wireframes-creator.md",
+            f"{config_prefix}/agents/project-docs-flows-creator.md",
+            f"{config_prefix}/agents/project-docs-review.md",
+            # Spec Creators
+            f"{config_prefix}/agents/spec-creator-requirements.md",
+            f"{config_prefix}/agents/spec-creator-design.md",
+            f"{config_prefix}/agents/spec-creator-tasks.md",
+            # Executors
+            f"{config_prefix}/agents/executor-implement.md",
+            f"{config_prefix}/agents/executor-verify.md",
+            f"{config_prefix}/agents/executor-quick.md",
+            # Refiners
+            f"{config_prefix}/agents/spec-refiner-impact.md",
+            f"{config_prefix}/agents/spec-refiner-patch.md",
+            # UI/UX Analyzer
+            f"{config_prefix}/agents/spec-uiux-analyzer.md",
+            # Quality Gates
+            f"{config_prefix}/skills/quality-gate-prd/SKILL.md",
+            f"{config_prefix}/skills/quality-gate-overview/SKILL.md",
+            f"{config_prefix}/skills/quality-gate-use-cases/SKILL.md",
+            f"{config_prefix}/skills/quality-gate-functional-requirements/SKILL.md",
+            f"{config_prefix}/skills/quality-gate-wireframes/SKILL.md",
+            f"{config_prefix}/skills/quality-gate-ux-flows/SKILL.md",
+            # iOS Skills
             f"{config_prefix}/skills/ios-architecture/SKILL.md",
             f"{config_prefix}/skills/ios-components/SKILL.md",
-            f"{config_prefix}/agents/project-docs-orchestrator.md",
-            f"{config_prefix}/agents/project-docs-write-overview.md",
-            f"{config_prefix}/agents/project-docs-write-use-cases.md",
-            f"{config_prefix}/agents/project-docs-write-functional-requirements.md",
-            f"{config_prefix}/agents/project-docs-write-wireframes.md",
-            f"{config_prefix}/agents/project-docs-write-ux-flows.md",
-            f"{config_prefix}/agents/project-docs-review.md",
-            f"{config_prefix}/agents/project-docs-research-prd.md",
-            # Agents
-            f"{config_prefix}/agents/spec-write-requirements.md",
-            f"{config_prefix}/agents/spec-write-design.md",
-            f"{config_prefix}/agents/spec-write-tasks.md",
-            f"{config_prefix}/agents/spec-execute-tasks.md",
+            f"{config_prefix}/skills/ios-ui-ux/SKILL.md",
+            f"{config_prefix}/skills/ios-debug/SKILL.md",
+            f"{config_prefix}/skills/mcp-xcode/SKILL.md",
+            f"{config_prefix}/skills/mcp-figma/SKILL.md",
             # Scripts
             f"{config_prefix}/scripts/validate_traceability.py",
             f"{config_prefix}/scripts/validate_agent_compatibility.py",
@@ -358,6 +390,8 @@ class Installer:
             f"{config_prefix}/shared/COMPONENT_FORMAT.md",
             f"{config_prefix}/shared/PBT_GUIDE.md",
             f"{config_prefix}/shared/PARALLEL_EXECUTION_GUIDE.md",
+            f"{config_prefix}/shared/SPEC_WORKFLOW_GUIDE.md",
+            f"{config_prefix}/shared/AGENT_COMPATIBILITY_CHECKLIST.md",
         ]
 
         # Add IDE-specific config files
