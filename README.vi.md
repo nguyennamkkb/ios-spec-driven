@@ -30,6 +30,7 @@
   <ol>
     <li><a href="#gioi-thieu">Giới thiệu</a></li>
     <li><a href="#vi-sao-hieu-qua">Vì sao hiệu quả</a></li>
+    <li><a href="#kien-truc-3-orchestrator">Kiến trúc 3-Orchestrator</a></li>
     <li><a href="#cac-che-do-workflow">Các chế độ workflow</a></li>
     <li><a href="#bo-cong-cu-ban-nhan-duoc">Bộ công cụ bạn nhận được</a></li>
     <li><a href="#bat-dau-nhanh">Bắt đầu nhanh</a></li>
@@ -41,7 +42,7 @@
 
 ## Giới thiệu
 
-Nhiều phiên làm việc với AI bị giảm chất lượng ở bước handoff: yêu cầu chưa rõ, quyết định thiết kế rời rạc, và khó kiểm tra tính đúng đắn khi triển khai.
+Nhiều phiên làm việc với AI bị giảm chất lượng ở bước handoff: yêu cầu chưa rõ, quyết định thiết kế rồi rạc, và khó kiểm tra tính đúng đắn khi triển khai.
 
 Bộ toolkit này đưa vào một mô hình thực thi có kỷ luật cho đội iOS:
 
@@ -56,7 +57,7 @@ Toolkit hỗ trợ cả dự án mới lẫn phát triển tính năng trên cod
 
 ## Vì sao hiệu quả
 
-- **Một luồng giao hàng thống nhất** từ ý tưởng tới triển khai, giảm chuyển ngữ cảnh
+- **Kiến trúc 3-Orchestrator** cung cấp điểm handoff rõ ràng giữa định nghĩa dự án, tạo spec và triển khai
 - **Spec có thể truy vết** giữa requirements, design và tasks
 - **Chuẩn dùng lại được** cho architecture, UI components, testing và execution
 - **Hỗ trợ 2 IDE** với chuyển đổi template tự động cho Claude Code và OpenCode
@@ -64,20 +65,54 @@ Toolkit hỗ trợ cả dự án mới lẫn phát triển tính năng trên cod
 
 <p align="right">(<a href="#readme-top">lên đầu trang</a>)</p>
 
+## Kiến trúc 3-Orchestrator
+
+Toolkit được tổ chức xoay quanh **3 Primary Orchestrators** quản lý các giai đoạn khác nhau của vòng đợi phát triển:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    WORKFLOW 3-ORCHESTRATOR                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────────┐    ┌──────────────────┐    ┌─────────────┐│
+│  │ Project Docs      │───>│ Spec Creation    │───>│ Execution   ││
+│  │ Orchestrator      │    │ Orchestrator     │    │ Orchestrator││
+│  └──────────────────┘    └──────────────────┘    └─────────────┘│
+│           │                       │                      │       │
+│           ▼                       ▼                      ▼       │
+│    PRD → Overview          requirements          implementation │
+│    Use Cases → FR          design.md               verification  │
+│    Wireframes → UX Flows   tasks.md                  archive     │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Trách nhiệm từng Orchestrator
+
+| Orchestrator | Giai đoạn | Output | Invoke |
+|--------------|-----------|--------|--------|
+| `project-docs-orchestrator` | Định nghĩa dự án | PRD + 5 tài liệu dự án | `project-docs-*-creator` agents |
+| `spec-orchestrator` | Spec tính năng | requirements + design + tasks | `spec-creator-*` agents |
+| `execution-orchestrator` | Triển khai | Code hoạt động + tests | `executor-*` agents |
+
+### Handoff giữa các Orchestrator
+
+Các orchestrator tự động handoff cho nhau khi hoàn thành:
+
+1. **Project Docs → Spec**: Sau khi hoàn thành PRD + 5 docs, đề xuất tạo feature spec đầu tiên
+2. **Spec → Execution**: Sau khi requirements + design + tasks được duyệt, đề xuất bắt đầu triển khai
+3. **Execution → Archive**: Sau khi implementation được xác minh, đề xuất archive hoặc chuyển sang feature tiếp theo
+
+<p align="right">(<a href="#readme-top">lên đầu trang</a>)</p>
+
 ## Các chế độ workflow
 
-### 1) Full Documentation Mode (dự án mới)
+### Chế độ 1: Tài liệu dự án đầy đủ (dự án mới)
 
-Dùng khi bắt đầu từ ý tưởng và cần bộ tài liệu mục tiêu có cơ sở thị trường trước khi triển khai.
-
-`@project-docs-orchestrator` được dùng để:
-
-- nghiên cứu bối cảnh thị trường, nhóm người dùng và các mẫu cạnh tranh
-- làm rõ mục tiêu sản phẩm và tiêu chí thành công
-- tạo bộ tài liệu mục tiêu đầy đủ để đồng bộ team trước khi code
+Dùng khi bắt đầu từ ý tưởng và cần bộ tài liệu có cơ sở thị trường trước khi triển khai.
 
 ```text
-@project-docs-orchestrator Create complete documentation for [project name]
+@project-docs-orchestrator Create complete documentation for [tên dự án]
 ```
 
 Ví dụ:
@@ -86,48 +121,79 @@ Ví dụ:
 @project-docs-orchestrator Create complete documentation for fitness tracking app
 ```
 
-### 2) Feature Delivery Mode (dự án đang vận hành)
+**Workflow:**
+1. PRD (nghiên cứu thị trường, đối thủ, phạm vi MVP)
+2. Project_Overview.md (tầm nhìn, kiến trúc)
+3. Use_Cases.md (user stories)
+4. Functional_Requirements.md (đặc tả tính năng)
+5. Wireframes.md (UI mockups)
+6. UX_Flows.md (user journeys)
 
-Dùng khi cần giao từng tính năng với traceability rõ ràng.
+### Chế độ 2: Spec tính năng (dự án hiện có)
+
+Dùng để tạo spec khả thi cho tính năng trước khi triển khai.
 
 ```text
-@spec-write-requirements Create requirements for [feature name]
+@spec-orchestrator Create spec for [tên tính năng]
 ```
 
 Ví dụ:
 
 ```text
-@spec-write-requirements Create requirements for user login feature
+@spec-orchestrator Create spec for user-authentication feature
 ```
 
-Lối tắt cho thay đổi nhỏ:
+**Workflow:**
+1. requirements.md (user stories, acceptance criteria)
+2. design.md (kiến trúc, components)
+3. tasks.md (checklist triển khai)
+
+### Chế độ 3: Triển khai tính năng
+
+Dùng khi spec đã hoàn thành và sẵn sàng triển khai.
 
 ```text
-@spec-quick-implement Implement [small feature]
+@execution-orchestrator Implement [tên tính năng]
 ```
 
 Ví dụ:
 
 ```text
-@spec-write-design Update design: add caching layer for dashboard data
+@execution-orchestrator Implement user-authentication in autopilot mode
+```
+
+**Workflow:**
+1. Kiểm tra spec readiness
+2. Thực thi tasks (chế độ autopilot hoặc manual)
+3. Chạy phase gates (build, test, traceability)
+4. Xác minh triển khai
+5. Archive hoặc chuyển sang feature tiếp theo
+
+### Chế độ 4: Triển khai nhanh (thay đổi nhỏ)
+
+Lối tắt cho tính năng nhỏ không cần workflow spec đầy đủ.
+
+```text
+@executor-quick Implement [mô tả tính năng nhỏ]
 ```
 
 <p align="right">(<a href="#readme-top">lên đầu trang</a>)</p>
 
 ## Bộ công cụ bạn nhận được
 
-### 15 Specialized Skills
+### 18 Specialized Skills
 
 | Skill | Mục đích |
 |---|---|
-| `spec-flow` | Hợp đồng workflow cho feature spec (requirements -> design -> tasks -> execution) |
-| `project-docs-flow` | Hợp đồng workflow PRD-first cho bộ tài liệu dự án |
-| `project-docs-prd-quality` | Cổng chất lượng PRD (Core-8 + evidence + ràng buộc mobile) |
-| `project-docs-overview` | Chuẩn chất lượng Project Overview và ranh giới với PRD |
-| `project-docs-use-cases` | Chuẩn chất lượng use case và độ phủ scenario |
-| `project-docs-functional-requirements` | Chuẩn độ rõ ràng và traceability cho FR |
-| `project-docs-wireframes` | Chuẩn chất lượng wireframe theo screen/state/component |
-| `project-docs-ux-flows` | Chuẩn độ phủ UX flow và recovery path |
+| `project-docs-contract` | Hợp đồng workflow PRD-first cho bộ tài liệu dự án |
+| `spec-creation-contract` | Hợp đồng workflow feature-spec (requirements → design → tasks) |
+| `execution-contract` | Workflow triển khai với phase gates |
+| `quality-gate-prd` | Cổng chất lượng PRD (Core-8 + evidence + ràng buộc mobile) |
+| `quality-gate-overview` | Cổng chất lượng Project Overview |
+| `quality-gate-use-cases` | Cổng chất lượng use case và độ phủ scenario |
+| `quality-gate-functional-requirements` | Cổng chất lượng functional requirement |
+| `quality-gate-wireframes` | Cổng chất lượng wireframe |
+| `quality-gate-ux-flows` | Cổng chất lượng UX flow |
 | `ios-architecture` | MVVM, Clean Architecture, SwiftUI patterns |
 | `ios-components` | Chuẩn component UI tái sử dụng |
 | `ios-ui-ux` | UX patterns và accessibility |
@@ -136,39 +202,64 @@ Ví dụ:
 | `mcp-figma` | Trích xuất Figma và handoff thiết kế |
 | `dev-spec-driven` | Skill legacy giữ lại để tương thích ngược |
 
-### 15 Workflow Agents
+### 17 Workflow Agents
 
-#### Project Documentation Workflow
+#### Primary Orchestrators (3)
 
-| Agent | Output |
-|---|---|
-| `project-docs-orchestrator` | Điều phối flow PRD + 5 tài liệu dự án |
-| `project-docs-research-prd` | `PRD.md` |
-| `project-docs-write-overview` | `Project_Overview.md` |
-| `project-docs-write-use-cases` | `Use_Cases.md` |
-| `project-docs-write-functional-requirements` | `Functional_Requirements.md` |
-| `project-docs-write-wireframes` | `Wireframes.md` |
-| `project-docs-write-ux-flows` | `UX_Flows.md` |
-| `project-docs-review` | Review và kiểm tra tính nhất quán |
+| Agent | Mode | Mục đích |
+|---|---|---|
+| `project-docs-orchestrator` | primary | Điều phối flow PRD + 5 tài liệu dự án |
+| `spec-orchestrator` | primary | Điều phối requirements → design → tasks |
+| `execution-orchestrator` | primary | Điều phối implementation → verification → archive |
 
-#### Feature Development Workflow
+#### Project Documentation Agents (7)
 
 | Agent | Output |
 |---|---|
-| `spec-write-requirements` | `requirements.md` |
-| `spec-write-design` | `design.md` |
-| `spec-write-tasks` | `tasks.md` |
-| `spec-execute-tasks` | Triển khai SwiftUI + tests |
-| `spec-refine-orchestrator` | Điều phối route refinement theo impact |
-| `spec-refine-patch` | Áp dụng patch nhỏ cho spec |
-| `spec-quick-implement` | Triển khai trực tiếp cho phạm vi nhỏ |
+| `project-docs-prd-creator` | `PRD.md` |
+| `project-docs-overview-creator` | `Project_Overview.md` |
+| `project-docs-uc-creator` | `Use_Cases.md` |
+| `project-docs-fr-creator` | `Functional_Requirements.md` |
+| `project-docs-wireframes-creator` | `Wireframes.md` |
+| `project-docs-flows-creator` | `UX_Flows.md` |
+| `project-docs-review` | Review liên tài liệu |
+
+#### Spec Creation Agents (3)
+
+| Agent | Output |
+|---|---|
+| `spec-creator-requirements` | `requirements.md` |
+| `spec-creator-design` | `design.md` |
+| `spec-creator-tasks` | `tasks.md` |
+
+#### Execution Agents (3)
+
+| Agent | Mục đích |
+|---|---|
+| `executor-implement` | Thực thi tasks với build verification |
+| `executor-verify` | Xác minh triển khai theo spec |
+| `executor-quick` | Triển khai nhanh cho phạm vi nhỏ |
+
+#### Refinement Agents (2)
+
+| Agent | Mục đích |
+|---|---|
+| `spec-refiner-impact` | Điều phối route refinement theo impact |
+| `spec-refiner-patch` | Áp dụng patch nhỏ cho spec |
 
 ### Shared Guides
 
-- `COMPONENT_FORMAT.md`
-- `PBT_GUIDE.md`
-- `PARALLEL_EXECUTION_GUIDE.md`
-- `SPEC_WORKFLOW_GUIDE.md`
+- `COMPONENT_FORMAT.md` - Chuẩn UI component
+- `PBT_GUIDE.md` - Hướng dẫn property-based testing
+- `PARALLEL_EXECUTION_GUIDE.md` - Thực thi task song song
+- `SPEC_WORKFLOW_GUIDE.md` - Tài liệu tham khảo workflow đầy đủ
+- `AGENT_COMPATIBILITY_CHECKLIST.md` - Hướng dẫn viết agent
+
+### Design Style System (DSS)
+
+- DSS trong toolkit này nghĩa là shared UI style tokens và usage conventions, không phải overall system architecture design.
+- Runtime style tokens được quản lý trong `shared/Styles/` (ví dụ: `AppColors.swift`, `AppFonts.swift`, `AppSpacing.swift`).
+- `COMPONENT_FORMAT.md` định nghĩa style usage conventions và code patterns cho UI implementation nhất quán.
 
 <p align="right">(<a href="#readme-top">lên đầu trang</a>)</p>
 
@@ -206,7 +297,7 @@ Cách tạo Figma token:
 
 ## Sản phẩm đầu ra
 
-### Output của Full Documentation Mode
+### Output của Tài liệu dự án đầy đủ
 
 ```text
 [.claude|.opencode]/specs/[project-name]/
@@ -218,41 +309,44 @@ Cách tạo Figma token:
   UX_Flows.md
 ```
 
-### Output của Feature Delivery Mode
+### Output của Spec tính năng
 
 ```text
 [.claude|.opencode]/specs/[feature-name]/
   requirements.md
   design.md
   tasks.md
+  spec-state.json    # Theo dõi trạng thái workflow
 ```
 
-Trình tự giao hàng điển hình:
+### Output của Triển khai
+
+```text
+  Source files (Swift)
+  Test files
+  Updated spec-state.json (stage: done)
+```
+
+### Trình tự giao hàng hoàn chỉnh
 
 ```text
 Ý tưởng
-  -> nghiên cứu thị trường và định vị
-  -> bộ tài liệu mục tiêu
-  -> lập kế hoạch feature
-  -> triển khai
-  -> xác minh
-```
-
-Trình tự cho từng feature:
-
-```text
-Ý tưởng
-  -> requirements
-  -> design
-  -> tasks
-  -> triển khai
-  -> xác minh
+  -> @project-docs-orchestrator
+       -> PRD + Project Docs
+            -> @spec-orchestrator
+                 -> requirements + design + tasks
+                      -> @execution-orchestrator
+                           -> implementation + verification
+                                -> Archive / Feature tiếp theo
 ```
 
 <p align="right">(<a href="#readme-top">lên đầu trang</a>)</p>
 
 ## Roadmap
 
+- [x] Kiến trúc 3-Orchestrator (project-docs, spec, execution)
+- [x] Chuẩn hóa naming convention cho agents và skills
+- [x] Task permissions cho bảo mật orchestrator
 - [ ] Cải thiện automated tests cho installer và template transformations
 - [ ] Bổ sung release channels (`stable` và `dev`)
 - [ ] Mở rộng tài liệu onboarding đa ngôn ngữ

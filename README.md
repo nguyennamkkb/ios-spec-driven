@@ -30,6 +30,7 @@
   <ol>
     <li><a href="#about">About</a></li>
     <li><a href="#why-it-works">Why It Works</a></li>
+    <li><a href="#three-orchestrator-architecture">3-Orchestrator Architecture</a></li>
     <li><a href="#workflow-modes">Workflow Modes</a></li>
     <li><a href="#what-you-get">What You Get</a></li>
     <li><a href="#getting-started">Getting Started</a></li>
@@ -56,7 +57,7 @@ It supports both new product definition and feature-by-feature delivery in exist
 
 ## Why It Works
 
-- **Single delivery path** from idea to implementation, reducing context switching
+- **3-Orchestrator architecture** provides clear handoff points between project definition, spec creation, and execution
 - **Traceable specs** that connect requirements, design, and tasks
 - **Reusable standards** for architecture, UI components, testing, and execution flow
 - **Dual-IDE support** with automatic template transformation for Claude Code and OpenCode
@@ -64,17 +65,51 @@ It supports both new product definition and feature-by-feature delivery in exist
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+## 3-Orchestrator Architecture
+
+The toolkit is organized around **3 Primary Orchestrators** that manage distinct phases of the development lifecycle:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    3-ORCHESTRATOR WORKFLOW                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────────┐    ┌──────────────────┐    ┌─────────────┐│
+│  │ Project Docs      │───>│ Spec Creation    │───>│ Execution   ││
+│  │ Orchestrator      │    │ Orchestrator     │    │ Orchestrator││
+│  └──────────────────┘    └──────────────────┘    └─────────────┘│
+│           │                       │                      │       │
+│           ▼                       ▼                      ▼       │
+│    PRD → Overview          requirements          implementation │
+│    Use Cases → FR          design.md               verification  │
+│    Wireframes → UX Flows   tasks.md                  archive     │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Orchestrator Responsibilities
+
+| Orchestrator | Phase | Output | Invokes |
+|--------------|-------|--------|---------|
+| `project-docs-orchestrator` | Project Definition | PRD + 5 project docs | `project-docs-*-creator` agents |
+| `spec-orchestrator` | Feature Specification | requirements + design + tasks | `spec-creator-*` agents |
+| `execution-orchestrator` | Implementation | Working code + tests | `executor-*` agents |
+
+### Orchestrator Handoff
+
+Orchestrators explicitly hand off to each other at completion:
+
+1. **Project Docs → Spec**: After PRD + 5 docs complete, offers to create first feature spec
+2. **Spec → Execution**: After requirements + design + tasks approved, offers to start implementation
+3. **Execution → Archive**: After implementation verified, offers to archive or start next feature
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
 ## Workflow Modes
 
-### 1) Full Documentation Mode (new products)
+### Mode 1: Full Project Documentation (new products)
 
-Use this when starting from an idea and you need market-backed target documentation before implementation.
-
-`@project-docs-orchestrator` is used to:
-
-- research market context, user segments, and competing patterns
-- clarify product goals and success criteria
-- produce a complete target documentation set for delivery alignment
+Use when starting from an idea and you need market-backed documentation before implementation.
 
 ```text
 @project-docs-orchestrator Create complete documentation for [project name]
@@ -86,89 +121,139 @@ Example:
 @project-docs-orchestrator Create complete documentation for fitness tracking app
 ```
 
-### 2) Feature Delivery Mode (existing products)
+**Workflow:**
+1. PRD (market research, competitors, MVP scope)
+2. Project_Overview.md (vision, architecture)
+3. Use_Cases.md (user stories)
+4. Functional_Requirements.md (feature specs)
+5. Wireframes.md (UI mockups)
+6. UX_Flows.md (user journeys)
 
-Use this to ship one feature at a time with clear traceability.
+### Mode 2: Feature Specification (existing products)
+
+Use to create executable specs for a feature before implementation.
 
 ```text
-@spec-write-requirements Create requirements for [feature name]
+@spec-orchestrator Create spec for [feature name]
 ```
 
 Example:
 
 ```text
-@spec-write-requirements Create requirements for user login feature
+@spec-orchestrator Create spec for user-authentication feature
 ```
 
-Fast path for small changes:
+**Workflow:**
+1. requirements.md (user stories, acceptance criteria)
+2. design.md (architecture, components)
+3. tasks.md (implementation checklist)
+
+### Mode 3: Feature Implementation
+
+Use when spec is complete and ready to implement.
 
 ```text
-@spec-quick-implement Implement [small feature]
+@execution-orchestrator Implement [feature name]
 ```
 
 Example:
 
 ```text
-@spec-write-design Update design: add caching layer for dashboard data
+@execution-orchestrator Implement user-authentication in autopilot mode
+```
+
+**Workflow:**
+1. Validate spec readiness
+2. Execute tasks (autopilot or manual mode)
+3. Run phase gates (build, test, traceability)
+4. Verify implementation
+5. Archive or continue to next feature
+
+### Mode 4: Quick Implementation (small changes)
+
+Fast path for small features without full spec workflow.
+
+```text
+@executor-quick Implement [small feature description]
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## What You Get
 
-### 15 Specialized Skills
+### 18 Specialized Skills
 
 | Skill | Purpose |
 |---|---|
-| `spec-flow` | Feature-spec workflow contract (requirements -> design -> tasks -> execution) |
-| `project-docs-flow` | PRD-first project documentation workflow contract |
-| `project-docs-prd-quality` | PRD quality gate (Core-8 + evidence + mobile constraints) |
-| `project-docs-overview` | Project overview quality boundary and PRD alignment |
-| `project-docs-use-cases` | Use case quality and scenario coverage |
-| `project-docs-functional-requirements` | Functional requirement clarity and traceability |
-| `project-docs-wireframes` | Screen/state/component wireframe quality |
-| `project-docs-ux-flows` | UX flow completeness and recovery paths |
+| `project-docs-contract` | PRD-first project documentation workflow contract |
+| `spec-creation-contract` | Feature-spec workflow contract (requirements → design → tasks) |
+| `execution-contract` | Implementation workflow with phase gates |
+| `quality-gate-prd` | PRD quality gate (Core-8 + evidence + mobile constraints) |
+| `quality-gate-overview` | Project overview quality boundary |
+| `quality-gate-use-cases` | Use case quality and scenario coverage |
+| `quality-gate-functional-requirements` | Functional requirement clarity |
+| `quality-gate-wireframes` | Wireframe quality standards |
+| `quality-gate-ux-flows` | UX flow completeness |
 | `ios-architecture` | MVVM, Clean Architecture, SwiftUI patterns |
 | `ios-components` | Reusable UI component standards |
 | `ios-ui-ux` | UX patterns and accessibility |
 | `ios-debug` | Debugging and performance optimization |
 | `mcp-xcode` | Build, test, simulator, analysis |
 | `mcp-figma` | Figma extraction and design handoff |
-| `dev-spec-driven` | Legacy skill kept for backward compatibility |
+| `dev-spec-driven` | Legacy skill for backward compatibility |
 
-### 15 Workflow Agents
+### 17 Workflow Agents
 
-#### Project Documentation Workflow
+#### Primary Orchestrators (3)
 
-| Agent | Output |
-|---|---|
-| `project-docs-orchestrator` | Orchestrates PRD + 5-document project flow |
-| `project-docs-research-prd` | `PRD.md` |
-| `project-docs-write-overview` | `Project_Overview.md` |
-| `project-docs-write-use-cases` | `Use_Cases.md` |
-| `project-docs-write-functional-requirements` | `Functional_Requirements.md` |
-| `project-docs-write-wireframes` | `Wireframes.md` |
-| `project-docs-write-ux-flows` | `UX_Flows.md` |
-| `project-docs-review` | Review and consistency checks |
+| Agent | Mode | Purpose |
+|---|---|---|
+| `project-docs-orchestrator` | primary | Orchestrates PRD + 5-document project flow |
+| `spec-orchestrator` | primary | Orchestrates requirements → design → tasks |
+| `execution-orchestrator` | primary | Orchestrates implementation → verification → archive |
 
-#### Feature Development Workflow
+#### Project Documentation Agents (7)
 
 | Agent | Output |
 |---|---|
-| `spec-write-requirements` | `requirements.md` |
-| `spec-write-design` | `design.md` |
-| `spec-write-tasks` | `tasks.md` |
-| `spec-execute-tasks` | SwiftUI implementation + tests |
-| `spec-refine-orchestrator` | Route refinement by impact |
-| `spec-refine-patch` | Apply minor spec patches |
-| `spec-quick-implement` | Direct implementation for small scope |
+| `project-docs-prd-creator` | `PRD.md` |
+| `project-docs-overview-creator` | `Project_Overview.md` |
+| `project-docs-uc-creator` | `Use_Cases.md` |
+| `project-docs-fr-creator` | `Functional_Requirements.md` |
+| `project-docs-wireframes-creator` | `Wireframes.md` |
+| `project-docs-flows-creator` | `UX_Flows.md` |
+| `project-docs-review` | Cross-document review |
+
+#### Spec Creation Agents (3)
+
+| Agent | Output |
+|---|---|
+| `spec-creator-requirements` | `requirements.md` |
+| `spec-creator-design` | `design.md` |
+| `spec-creator-tasks` | `tasks.md` |
+
+#### Execution Agents (3)
+
+| Agent | Purpose |
+|---|---|
+| `executor-implement` | Execute tasks with build verification |
+| `executor-verify` | Verify implementation against specs |
+| `executor-quick` | Quick implementation for small scope |
+
+#### Refinement Agents (2)
+
+| Agent | Purpose |
+|---|---|
+| `spec-refiner-impact` | Route spec refinement by impact |
+| `spec-refiner-patch` | Apply minor spec patches |
 
 ### Shared Guides
 
-- `COMPONENT_FORMAT.md`
-- `PBT_GUIDE.md`
-- `PARALLEL_EXECUTION_GUIDE.md`
-- `SPEC_WORKFLOW_GUIDE.md`
+- `COMPONENT_FORMAT.md` - UI component standards
+- `PBT_GUIDE.md` - Property-based testing guide
+- `PARALLEL_EXECUTION_GUIDE.md` - Parallel task execution
+- `SPEC_WORKFLOW_GUIDE.md` - Complete workflow reference
+- `AGENT_COMPATIBILITY_CHECKLIST.md` - Agent authoring guidelines
 
 ### Design Style System (DSS)
 
@@ -212,7 +297,7 @@ How to create a Figma token:
 
 ## Delivery Artifacts
 
-### Full Documentation Mode Output
+### Full Project Documentation Output
 
 ```text
 [.claude|.opencode]/specs/[project-name]/
@@ -224,41 +309,44 @@ How to create a Figma token:
   UX_Flows.md
 ```
 
-### Feature Delivery Mode Output
+### Feature Specification Output
 
 ```text
 [.claude|.opencode]/specs/[feature-name]/
   requirements.md
   design.md
   tasks.md
+  spec-state.json    # Workflow state tracking
 ```
 
-Typical delivery sequence:
+### Implementation Output
+
+```text
+  Source files (Swift)
+  Test files
+  Updated spec-state.json (stage: done)
+```
+
+### Complete Delivery Sequence
 
 ```text
 Idea
-  -> market research and positioning
-  -> project docs (target artifacts)
-  -> feature planning
-  -> implementation
-  -> verification
-```
-
-Typical feature sequence:
-
-```text
-Idea
-  -> requirements
-  -> design
-  -> tasks
-  -> implementation
-  -> verification
+  -> @project-docs-orchestrator
+       -> PRD + Project Docs
+            -> @spec-orchestrator
+                 -> requirements + design + tasks
+                      -> @execution-orchestrator
+                           -> implementation + verification
+                                -> Archive / Next Feature
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Roadmap
 
+- [x] 3-Orchestrator architecture (project-docs, spec, execution)
+- [x] Standardized naming convention for agents and skills
+- [x] Task permissions for orchestrator security
 - [ ] Improve automated tests for installer and template transformations
 - [ ] Introduce release channels (`stable` and `dev`)
 - [ ] Expand docs for multilingual team onboarding
