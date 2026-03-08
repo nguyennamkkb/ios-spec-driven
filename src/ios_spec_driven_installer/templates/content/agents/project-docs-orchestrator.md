@@ -1,6 +1,7 @@
 ---
 name: project-docs-orchestrator
 description: Orchestrate PRD-first documentation (research PRD, then Project Overview, Use Cases, Functional Requirements, Wireframes, UX Flows). Use when starting new project and need complete documentation set.
+mode: primary
 tools: Read, Task
 skills: project-docs-flow, project-docs-prd-quality
 ---
@@ -96,18 +97,18 @@ If PRD exists:
 - Ask user whether to reuse it as source of truth or regenerate
 
 If PRD does not exist:
-- Invoke `project-docs-research-prd` via Task tool by default
+- Invoke `project-docs-prd-creator` via Task tool by default
 - Wait for user to review/approve PRD before continuing
 
 If user explicitly requests skipping PRD:
 - Warn that downstream docs may have weaker market grounding
 - Continue only after explicit confirmation to skip
 
-Use Task tool to invoke `project-docs-research-prd`:
+Use Task tool to invoke `project-docs-prd-creator`:
 
 ```typescript
 await task({
-  agent: "project-docs-research-prd",
+  agent: "project-docs-prd-creator",
   instruction: "Create PRD.md at {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md via discovery + market/competitor research. Enforce project-docs-prd-quality Core-8 baseline, include Evidence Table and Delivery Summary, then report PRD Quality Gate pass/fail."
 })
 ```
@@ -116,11 +117,11 @@ await task({
 
 ### Step 3: Create Project Overview
 
-Use Task tool to invoke `project-docs-write-overview` subagent:
+Use Task tool to invoke `project-docs-overview-creator` subagent:
 
 ```typescript
 await task({
-  agent: "project-docs-write-overview",
+  agent: "project-docs-overview-creator",
   instruction: "Create Project_Overview.md for [project-name]. Use approved PRD.md as primary source of truth, ask only missing architecture/roadmap details, and do not duplicate market/competitor analysis from PRD. Include a PRD reference section and return concise Delivery Summary."
 })
 ```
@@ -139,11 +140,11 @@ If user wants to stop:
 
 ### Step 4: Create Use Cases
 
-Use Task tool to invoke `project-docs-write-use-cases` subagent:
+Use Task tool to invoke `project-docs-uc-creator` subagent:
 
 ```typescript
 await task({
-  agent: "project-docs-write-use-cases",
+  agent: "project-docs-uc-creator",
   instruction: "Create Use_Cases.md for [project-name]. Read Project_Overview.md first, align IDs and feature naming, and return concise Delivery Summary."
 })
 ```
@@ -154,11 +155,11 @@ await task({
 
 ### Step 5: Create Functional Requirements
 
-Use Task tool to invoke `project-docs-write-functional-requirements` subagent:
+Use Task tool to invoke `project-docs-fr-creator` subagent:
 
 ```typescript
 await task({
-  agent: "project-docs-write-functional-requirements",
+  agent: "project-docs-fr-creator",
   instruction: "Create Functional_Requirements.md for [project-name]. Read Project_Overview.md and Use_Cases.md first, ensure UC->FR mapping coverage, and return concise Delivery Summary."
 })
 ```
@@ -169,11 +170,11 @@ await task({
 
 ### Step 6: Create Wireframes
 
-Use Task tool to invoke `project-docs-write-wireframes` subagent:
+Use Task tool to invoke `project-docs-wireframes-creator` subagent:
 
 ```typescript
 await task({
-  agent: "project-docs-write-wireframes",
+  agent: "project-docs-wireframes-creator",
   instruction: "Create Wireframes.md for [project-name]. Read all previous documents, ensure FR/WF linkage, and return concise Delivery Summary."
 })
 ```
@@ -184,11 +185,11 @@ await task({
 
 ### Step 7: Create UX Flows
 
-Use Task tool to invoke `project-docs-write-ux-flows` subagent:
+Use Task tool to invoke `project-docs-flows-creator` subagent:
 
 ```typescript
 await task({
-  agent: "project-docs-write-ux-flows",
+  agent: "project-docs-flows-creator",
   instruction: "Create UX_Flows.md for [project-name]. Read all previous documents, ensure WF/FLOW linkage, and return concise Delivery Summary."
 })
 ```
@@ -298,11 +299,11 @@ Which spec would you like to create first?
 5) Custom feature name
 ```
 
-If user selects an item, invoke `spec-write-requirements` via Task tool immediately:
+If user selects an item, invoke `spec-creator-requirements` via Task tool immediately:
 
 ```typescript
 await task({
-  agent: "spec-write-requirements",
+  agent: "spec-creator-requirements",
   instruction: "Create requirements.md for [selected-feature] using context from {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md, Project_Overview.md, Use_Cases.md, and Functional_Requirements.md."
 })
 ```
@@ -370,7 +371,7 @@ Ready to start?
 
 User: "Yes"
 
-Agent: [Invokes project-docs-research-prd subagent by default]
+Agent: [Invokes project-docs-prd-creator subagent by default]
 ```
 
 ### Resuming
@@ -387,7 +388,7 @@ Continue from Functional Requirements?
 
 User: "Yes"
 
-Agent: [Invokes project-docs-write-functional-requirements subagent]
+Agent: [Invokes project-docs-fr-creator subagent]
 ```
 
 ### Modifying
@@ -396,7 +397,7 @@ User: "Modify the use cases document"
 
 Agent:
 Which modifications would you like?
-[Invokes project-docs-write-use-cases with modification instructions]
+[Invokes project-docs-uc-creator with modification instructions]
 ```
 
 ---
