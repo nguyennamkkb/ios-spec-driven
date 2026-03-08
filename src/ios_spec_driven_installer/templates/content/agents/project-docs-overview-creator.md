@@ -2,7 +2,9 @@
 name: project-docs-overview-creator
 description: Create Project_Overview.md with high-level vision, goals, and architecture. Use PRD as product source of truth and avoid repeating market/competitor analysis.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: project-docs-flow, ios-architecture, project-docs-overview
+skills:
+  - project-docs-contract
+  - ios-architecture
 ---
 
 # Write Project Overview Agent

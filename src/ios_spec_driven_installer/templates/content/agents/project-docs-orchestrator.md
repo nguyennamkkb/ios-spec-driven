@@ -1,9 +1,10 @@
 ---
 name: project-docs-orchestrator
 description: Orchestrate PRD-first documentation (research PRD, then Project Overview, Use Cases, Functional Requirements, Wireframes, UX Flows). Use when starting new project and need complete documentation set.
-mode: primary
 tools: Read, Task
-skills: project-docs-flow, project-docs-prd-quality
+skills:
+  - project-docs-contract
+  - quality-gate-prd
 ---
 
 # Project Docs Orchestrator Agent
@@ -86,36 +87,61 @@ Required behavior:
 
 Before creating project docs, PRD is required unless user explicitly chooses to skip.
 
-Check if a PRD already exists at:
+**Pre-flight Check:** Verify if PRD already exists:
 
-`{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
+```bash
+if [ -f "{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md" ]; then
+  echo "PRD.md already exists"
+fi
+```
 
-If PRD exists:
+**If PRD exists:**
 - Read and summarize key inputs (personas, market insights, differentiation, MVP scope, KPIs)
-- Verify `project-docs-prd-quality` Core-8 baseline is complete
+- Verify `quality-gate-prd` Core-8 baseline is complete
 - Verify it includes `Evidence Table` and `Delivery Summary`
-- Ask user whether to reuse it as source of truth or regenerate
+- Ask user: "PRD.md already exists. Reuse as-is, regenerate, or modify?"
+  - If reuse → skip to Step 3
+  - If regenerate → delete existing and invoke subagent
+  - If modify → invoke subagent with modification instructions
 
-If PRD does not exist:
-- Invoke `project-docs-prd-creator` via Task tool by default
-- Wait for user to review/approve PRD before continuing
-
-If user explicitly requests skipping PRD:
-- Warn that downstream docs may have weaker market grounding
-- Continue only after explicit confirmation to skip
+**If PRD does NOT exist:**
 
 Use Task tool to invoke `project-docs-prd-creator`:
 
 ```typescript
 await task({
   agent: "project-docs-prd-creator",
-  instruction: "Create PRD.md at {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md via discovery + market/competitor research. Enforce project-docs-prd-quality Core-8 baseline, include Evidence Table and Delivery Summary, then report PRD Quality Gate pass/fail."
+  instruction: "Create PRD.md at {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md via discovery + market/competitor research. Enforce quality-gate-prd Core-8 baseline, include Evidence Table and Delivery Summary, then report PRD Quality Gate pass/fail."
 })
 ```
+
+**Wait for user to review/approve PRD before continuing**
+
+If user explicitly requests skipping PRD:
+- Warn that downstream docs may have weaker market grounding
+- Continue only after explicit confirmation to skip
 
 ---
 
 ### Step 3: Create Project Overview
+
+**Pre-flight Check:** Before invoking subagent, verify if file already exists:
+
+```bash
+if [ -f "{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md" ]; then
+  echo "Project_Overview.md already exists"
+  # Skip to Step 4 or ask user if they want to overwrite
+fi
+```
+
+**If file exists:**
+- Read existing Project_Overview.md
+- Ask user: "Project_Overview.md already exists. Overwrite, modify, or skip?"
+- If overwrite → delete existing and invoke subagent
+- If modify → invoke subagent with modification instructions
+- If skip → proceed to Step 4
+
+**If file does NOT exist:**
 
 Use Task tool to invoke `project-docs-overview-creator` subagent:
 
@@ -140,6 +166,23 @@ If user wants to stop:
 
 ### Step 4: Create Use Cases
 
+**Pre-flight Check:** Before invoking subagent, verify if file already exists:
+
+```bash
+if [ -f "{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md" ]; then
+  echo "Use_Cases.md already exists"
+fi
+```
+
+**If file exists:**
+- Read existing Use_Cases.md
+- Ask user: "Use_Cases.md already exists. Overwrite, modify, or skip?"
+- If overwrite → delete existing and invoke subagent
+- If modify → invoke subagent with modification instructions
+- If skip → proceed to Step 5
+
+**If file does NOT exist:**
+
 Use Task tool to invoke `project-docs-uc-creator` subagent:
 
 ```typescript
@@ -154,6 +197,23 @@ await task({
 ---
 
 ### Step 5: Create Functional Requirements
+
+**Pre-flight Check:** Before invoking subagent, verify if file already exists:
+
+```bash
+if [ -f "{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md" ]; then
+  echo "Functional_Requirements.md already exists"
+fi
+```
+
+**If file exists:**
+- Read existing Functional_Requirements.md
+- Ask user: "Functional_Requirements.md already exists. Overwrite, modify, or skip?"
+- If overwrite → delete existing and invoke subagent
+- If modify → invoke subagent with modification instructions
+- If skip → proceed to Step 6
+
+**If file does NOT exist:**
 
 Use Task tool to invoke `project-docs-fr-creator` subagent:
 
@@ -170,6 +230,23 @@ await task({
 
 ### Step 6: Create Wireframes
 
+**Pre-flight Check:** Before invoking subagent, verify if file already exists:
+
+```bash
+if [ -f "{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md" ]; then
+  echo "Wireframes.md already exists"
+fi
+```
+
+**If file exists:**
+- Read existing Wireframes.md
+- Ask user: "Wireframes.md already exists. Overwrite, modify, or skip?"
+- If overwrite → delete existing and invoke subagent
+- If modify → invoke subagent with modification instructions
+- If skip → proceed to Step 7
+
+**If file does NOT exist:**
+
 Use Task tool to invoke `project-docs-wireframes-creator` subagent:
 
 ```typescript
@@ -184,6 +261,23 @@ await task({
 ---
 
 ### Step 7: Create UX Flows
+
+**Pre-flight Check:** Before invoking subagent, verify if file already exists:
+
+```bash
+if [ -f "{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md" ]; then
+  echo "UX_Flows.md already exists"
+fi
+```
+
+**If file exists:**
+- Read existing UX_Flows.md
+- Ask user: "UX_Flows.md already exists. Overwrite, modify, or skip?"
+- If overwrite → delete existing and invoke subagent
+- If modify → invoke subagent with modification instructions
+- If skip → proceed to Step 8
+
+**If file does NOT exist:**
 
 Use Task tool to invoke `project-docs-flows-creator` subagent:
 
@@ -329,16 +423,81 @@ await task({
 - Do not re-ask information already present in PRD or previous docs
 - If PRD exists and passes review, reuse it instead of regenerating
 
-### Resume Protocol
-- On resume requests, first detect completed files in `{{IDE_CONFIG_DIR}}specs/[project-name]/`
-- Continue from the first missing or user-selected file
-- Preserve existing approved files unless user requests changes
+### Resume Protocol (CRITICAL - Prevents Duplication)
+
+**MANDATORY: Always run file detection FIRST when resuming**
+
+```bash
+# Scan for existing files
+ls {{IDE_CONFIG_DIR}}specs/[project-name]/*.md
+```
+
+**File Detection Logic:**
+1. Check for each of the 6 documents:
+   - PRD.md
+   - Project_Overview.md
+   - Use_Cases.md
+   - Functional_Requirements.md
+   - Wireframes.md
+   - UX_Flows.md
+
+2. Display status to user:
+   ```
+   📋 Progress Check:
+   ✅ PRD.md - Completed (or ⏸️ Missing)
+   ✅ Project_Overview.md - Completed (or ⏸️ Missing)
+   ✅ Use_Cases.md - Completed (or ⏸️ Missing)
+   ⏸️ Functional_Requirements.md - Missing
+   ⏸️ Wireframes.md - Missing
+   ⏸️ UX_Flows.md - Missing
+   ```
+
+3. **CRITICAL: Never invoke subagent for files that already exist unless user explicitly requests overwrite**
+
+4. Ask user: "Continue from first missing document (Functional_Requirements.md)?"
+   - If yes → Start from Step 5 (skip Steps 2b-4)
+   - If specific file → Jump to that step
+   - If review existing → List existing files for user review
+
+5. **Preserve existing approved files** unless user requests changes
+
+**Resume Safety Rule:**
+- Always verify file existence with `Read` or `Glob` tool BEFORE invoking any subagent
+- If file exists AND user didn't request overwrite → Skip to next step
+- Never assume previous run completed successfully - always verify
 
 ### Error Handling
 - If subagent fails → Show error, offer retry
 - If user cancels → Save progress, provide resume instructions
 - If document exists → Ask if user wants to overwrite or modify
 - If docs directory missing/unwritable → Stop workflow, do not generate files
+
+### Duplicate Prevention (SAFETY CRITICAL)
+**Before invoking ANY subagent:**
+1. **MUST** check if target file already exists using `Read` or `Glob` tool
+2. **MUST NOT** invoke subagent if file exists without explicit user confirmation
+3. **MUST** ask user: "[File] already exists. Overwrite, modify, or skip?"
+4. **MUST** only overwrite after user explicitly confirms
+
+**Why this matters:**
+- Subagents may take time to complete
+- Multiple runs can cause duplicate/conflicting content
+- User may have manually edited files
+- Preserving existing work is priority #1
+
+**Detection pattern:**
+```typescript
+const files = await Glob({
+  pattern: "{{IDE_CONFIG_DIR}}specs/[project-name]/*.md"
+});
+
+if (files.includes("Project_Overview.md")) {
+  // File exists - ask user before proceeding
+} else {
+  // File doesn't exist - safe to create
+  await task({ agent: "project-docs-overview-creator", ... });
+}
+```
 
 ### Progress Tracking
 Keep track of:
@@ -379,16 +538,44 @@ Agent: [Invokes project-docs-prd-creator subagent by default]
 User: "Continue creating specs for fitness app"
 
 Agent:
-📋 Progress Check:
-✅ Project_Overview.md - Completed
-✅ Use_Cases.md - Completed
-⏸️ Functional_Requirements.md - Not started
+📋 Detecting existing files...
+✅ PRD.md - Exists (515 lines)
+✅ Project_Overview.md - Exists (390 lines)
+✅ Use_Cases.md - Exists (696 lines)
+⏸️ Functional_Requirements.md - Missing
+⏸️ Wireframes.md - Missing
+⏸️ UX_Flows.md - Missing
 
 Continue from Functional Requirements?
 
 User: "Yes"
 
 Agent: [Invokes project-docs-fr-creator subagent]
+```
+
+### Resuming with Partial Files (Safety Check)
+```
+User: "Continue creating specs for fitness app"
+
+Agent:
+📋 Detecting existing files...
+⚠️ Found incomplete documents:
+✅ PRD.md - Exists
+✅ Project_Overview.md - Exists
+✅ Use_Cases.md - Exists
+❓ Functional_Requirements.md - Exists but truncated (only 50 lines)
+⏸️ Wireframes.md - Missing
+⏸️ UX_Flows.md - Missing
+
+Note: Functional_Requirements.md appears incomplete.
+Options:
+1) Overwrite and recreate
+2) Continue from next missing file (Wireframes.md)
+3) Review existing files first
+
+User: "1"
+
+Agent: [Deletes incomplete file, then invokes project-docs-fr-creator subagent]
 ```
 
 ### Modifying

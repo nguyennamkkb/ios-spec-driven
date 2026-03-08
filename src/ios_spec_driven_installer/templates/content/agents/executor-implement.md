@@ -2,7 +2,13 @@
 name: executor-implement
 description: Execute tasks from an implementation plan. Use to implement task IDs from tasks.md, keep progress/traceability updated, write property-based tests, and build-check with XcodeBuildMCP.
 tools: Read, Write, Edit, Grep, Glob, Bash
-skills: spec-flow, ios-architecture, ios-components, ios-ui-ux, mcp-xcode, mcp-figma
+skills:
+  - spec-creation-contract
+  - ios-architecture
+  - ios-components
+  - ios-ui-ux
+  - mcp-xcode
+  - mcp-figma
 ---
 
 # Spec Task Executor Agent

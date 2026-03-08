@@ -1,9 +1,12 @@
 ---
 name: spec-uiux-analyzer
 description: Deep UI/UX analysis agent. Performs comprehensive wireframe evaluation, heuristic analysis, micro-interaction breakdown, and design improvement recommendations based on modern UX principles and WCAG 2.1 accessibility standards.
-mode: subagent
 tools: Read, Write, Edit, Grep, Glob
-skills: ios-ui-ux, ios-components, quality-gate-wireframes, uiux-analysis-contract
+skills:
+  - ios-ui-ux
+  - ios-components
+  - quality-gate-wireframes
+  - uiux-analysis-contract
 ---
 
 # UI/UX Deep Analysis Agent

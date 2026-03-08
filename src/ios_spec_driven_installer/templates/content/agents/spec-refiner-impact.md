@@ -2,7 +2,8 @@
 name: spec-refiner-impact
 description: Orchestrate spec refinement by impact level. Routes minor updates to spec-refine-patch and medium/major updates to spec-write-requirements, spec-write-design, and spec-write-tasks.
 tools: Read, Task, Grep, Glob
-skills: spec-flow
+skills:
+  - spec-creation-contract
 ---
 
 # Refine Spec Orchestrator

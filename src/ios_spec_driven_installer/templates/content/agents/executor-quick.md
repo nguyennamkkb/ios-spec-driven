@@ -2,7 +2,13 @@
 name: executor-quick
 description: Quick implementation without full specs for small features (<4 hours). Use for simple features, prototypes, experiments, single components.
 tools: Read, Write, Edit, Grep, Glob, Bash
-skills: spec-flow, ios-architecture, ios-components, ios-ui-ux, mcp-xcode, mcp-figma
+skills:
+  - spec-creation-contract
+  - ios-architecture
+  - ios-components
+  - ios-ui-ux
+  - mcp-xcode
+  - mcp-figma
 ---
 
 # Spec Quick Implement Agent

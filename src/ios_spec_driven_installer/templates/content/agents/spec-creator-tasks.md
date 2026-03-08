@@ -2,7 +2,8 @@
 name: spec-creator-tasks
 description: Create implementation plan from design. Use when creating tasks.md, breaking down work by feature, planning implementation.
 tools: Read, Write, Grep, Glob
-skills: spec-flow
+skills:
+  - spec-creation-contract
 ---
 
 # Spec Write Tasks Agent

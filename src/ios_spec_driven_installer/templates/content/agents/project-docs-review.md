@@ -2,7 +2,8 @@
 name: project-docs-review
 description: Cross-review PRD + project documentation files for consistency, traceability, contradictions, and duplicated product analysis between PRD and Project Overview.
 tools: Read
-skills: project-docs-flow
+skills:
+  - project-docs-contract
 ---
 
 # Review Project Docs Agent

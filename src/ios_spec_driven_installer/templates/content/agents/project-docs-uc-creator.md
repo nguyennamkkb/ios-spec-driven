@@ -2,7 +2,9 @@
 name: project-docs-uc-creator
 description: Create Use_Cases.md with user stories and scenarios. Use when defining user interactions, writing user stories, documenting scenarios.
 tools: Read, Write, Grep, Glob
-skills: project-docs-flow, project-docs-use-cases
+skills:
+  - project-docs-contract
+  - quality-gate-use-cases
 ---
 
 # Write Use Cases Agent

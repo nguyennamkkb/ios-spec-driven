@@ -2,7 +2,9 @@
 name: project-docs-prd-creator
 description: Research and create PRD for iOS/mobile apps with interactive discovery. Use when analyzing market, competitors, defining features, writing product requirements documents, brainstorming new app ideas.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: project-docs-prd-quality
+skills:
+  - project-docs-contract
+  - quality-gate-prd
 ---
 
 # PRD Researcher Agent

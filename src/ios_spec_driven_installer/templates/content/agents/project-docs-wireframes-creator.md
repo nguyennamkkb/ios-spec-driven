@@ -2,7 +2,11 @@
 name: project-docs-wireframes-creator
 description: Create Wireframes.md with UI mockups and screen descriptions. Use when designing UI, creating mockups, documenting screens.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: project-docs-flow, ios-ui-ux, ios-components, project-docs-wireframes
+skills:
+  - project-docs-contract
+  - ios-ui-ux
+  - ios-components
+  - quality-gate-wireframes
 ---
 
 # Write Wireframes Agent

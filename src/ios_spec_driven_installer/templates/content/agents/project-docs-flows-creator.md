@@ -2,7 +2,10 @@
 name: project-docs-flows-creator
 description: Create UX_Flows.md with user journey diagrams and interaction flows. Use when mapping user journeys, documenting flows, creating navigation diagrams.
 tools: Read, Write, Grep, Glob
-skills: project-docs-flow, ios-ui-ux, project-docs-ux-flows
+skills:
+  - project-docs-contract
+  - ios-ui-ux
+  - quality-gate-ux-flows
 ---
 
 # Write UX Flows Agent

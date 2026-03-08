@@ -2,7 +2,8 @@
 name: spec-refiner-patch
 description: Apply small, format-safe edits to existing spec files. Use for minor requirement/design/tasks updates without major architecture changes.
 tools: Read, Write, Edit, Grep, Glob
-skills: spec-flow
+skills:
+  - spec-creation-contract
 ---
 
 # Refine Spec Patch

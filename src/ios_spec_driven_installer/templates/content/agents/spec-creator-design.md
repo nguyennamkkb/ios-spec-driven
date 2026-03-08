@@ -2,7 +2,9 @@
 name: spec-creator-design
 description: Write technical design for features. Use when designing architecture, wireframes, file/folder structure, data flow, state management.
 tools: Read, Write, Grep, Glob
-skills: spec-flow, ios-architecture
+skills:
+  - spec-creation-contract
+  - ios-architecture
 ---
 
 # Spec Write Design Agent

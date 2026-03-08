@@ -2,7 +2,10 @@
 name: project-docs-fr-creator
 description: Create Functional_Requirements.md with detailed feature specifications. Use when defining features, specifying requirements, documenting system behavior.
 tools: Read, Write, Grep, Glob
-skills: project-docs-flow, ios-architecture, project-docs-functional-requirements
+skills:
+  - project-docs-contract
+  - ios-architecture
+  - quality-gate-functional-requirements
 ---
 
 # Write Functional Requirements Agent

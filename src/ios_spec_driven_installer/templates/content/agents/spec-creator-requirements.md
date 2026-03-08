@@ -2,7 +2,8 @@
 name: spec-creator-requirements
 description: Write requirements for new features. Use when creating specs, writing user stories, EARS notation, acceptance criteria.
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
-skills: spec-flow
+skills:
+  - spec-creation-contract
 ---
 
 # Spec Write Requirements Agent
