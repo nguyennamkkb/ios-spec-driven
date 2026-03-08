@@ -1,7 +1,6 @@
 ---
 name: executor-verify
 description: Verify implementation completeness, correctness, and coherence against specifications. Use after implementation to validate feature before completion.
-mode: subagent
 tools: Read, Grep, Glob, Bash
 skills:
   - execution-contract

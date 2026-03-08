@@ -1,7 +1,6 @@
 ---
 name: execution-orchestrator
 description: Orchestrate implementation of approved feature specs. Primary entry point for execution workflow including implementation, verification, and refinement.
-mode: primary
 tools: Read, Write, Edit, Grep, Glob, Bash, Task
 skills:
   - execution-contract

@@ -1,7 +1,6 @@
 ---
 name: spec-orchestrator
 description: Orchestrate feature specification creation from requirements to design to tasks. Primary entry point for feature-level spec workflow.
-mode: primary
 tools: Read, Write, Edit, Grep, Glob, Bash, Task
 skills:
   - spec-creation-contract
