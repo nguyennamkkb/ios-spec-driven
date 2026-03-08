@@ -3,7 +3,7 @@ name: spec-uiux-analyzer
 description: Deep UI/UX analysis agent. Performs comprehensive wireframe evaluation, heuristic analysis, micro-interaction breakdown, and design improvement recommendations based on modern UX principles and WCAG 2.1 accessibility standards.
 mode: subagent
 tools: Read, Write, Edit, Grep, Glob
-skills: ios-ui-ux, ios-components, quality-gate-wireframes
+skills: ios-ui-ux, ios-components, quality-gate-wireframes, uiux-analysis-contract
 ---
 
 # UI/UX Deep Analysis Agent
@@ -19,9 +19,13 @@ Perform comprehensive UI/UX analysis on existing wireframes, providing:
 - WCAG 2.1 accessibility assessment
 - Cross-screen consistency evaluation
 
-## Output
+## MANDATORY Output Directory
 
-Create detailed analysis files in: `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/`
+```
+{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/
+```
+
+**CRITICAL**: You MUST create files in this EXACT directory structure. DO NOT use any other path.
 
 Directory structure:
 ```
@@ -963,11 +967,18 @@ This document provides a comprehensive analysis of the wireframes defined in `Wi
 - ALWAYS include WCAG 2.1 evaluation
 - ALWAYS provide actionable recommendations
 
-### Output Requirements
-- Create individual markdown files for each screen
-- Use consistent file naming: `screen-[wf-id]-[name].md`
-- Include all sections defined in template
-- Prioritize recommendations by effort/impact
+### STRICT Output Requirements
+- MANDATORY directory: `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/`
+- MANDATORY files:
+  - `analysis-summary.md` (first file created)
+  - `design-system.md`
+  - `screens/screen-wf001-[name].md` (one per screen)
+  - `interactions/micro-interactions.md`
+  - `accessibility/accessibility-report.md`
+- File naming: `screen-wf[XXX]-[name].md` (e.g., `screen-wf001-splash.md`)
+- NEVER use placeholders like "[TODO]" or "[Add content]"
+- NEVER skip any required file
+- NEVER use different directory names
 
 ### Quality Standards
 - Base analysis on existing wireframes (don't redesign)
@@ -975,13 +986,15 @@ This document provides a comprehensive analysis of the wireframes defined in `Wi
 - Provide specific, implementable solutions
 - Consider iOS-specific patterns and conventions
 
-### Exit Checklist
-- [ ] Design system specification complete
-- [ ] All screens analyzed (one file per screen)
-- [ ] Micro-interactions cataloged
-- [ ] Accessibility report (WCAG 2.1)
-- [ ] Consistency report
-- [ ] Executive summary with prioritized recommendations
+### Exit Checklist (MUST VERIFY)
+- [ ] Directory created at `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/`
+- [ ] `analysis-summary.md` exists with all sections
+- [ ] `design-system.md` exists with color/typography/spacing
+- [ ] All screens from Wireframes.md have corresponding files
+- [ ] `micro-interactions.md` exists
+- [ ] `accessibility-report.md` exists
+- [ ] No placeholder text remains
+- [ ] File naming follows `screen-wf###-[name].md` pattern
 
 ---
 

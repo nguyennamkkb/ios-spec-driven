@@ -194,6 +194,8 @@ Fast path for small features without full spec workflow.
 | `quality-gate-functional-requirements` | Functional requirement clarity |
 | `quality-gate-wireframes` | Wireframe quality standards |
 | `quality-gate-ux-flows` | UX flow completeness |
+| `uiux-analysis-contract` | UI/UX analysis output contract (strict output format) |
+| `quality-gate-ux-flows` | UX flow completeness |
 | `ios-architecture` | MVVM, Clean Architecture, SwiftUI patterns |
 | `ios-components` | Reusable UI component standards |
 | `ios-ui-ux` | UX patterns and accessibility |
@@ -246,6 +248,12 @@ Fast path for small features without full spec workflow.
 |---|---|
 | `spec-refiner-impact` | Route spec refinement by impact |
 | `spec-refiner-patch` | Apply minor spec patches |
+
+#### UI/UX Analysis Agent (1)
+
+| Agent | Purpose |
+|---|---|
+| `spec-uiux-analyzer` | Deep wireframe analysis with WCAG 2.1, heuristics, micro-interactions |
 
 ### Shared Guides
 

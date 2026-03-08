@@ -193,6 +193,8 @@ Lối tắt cho tính năng nhỏ không cần workflow spec đầy đủ.
 | `quality-gate-use-cases` | Cổng chất lượng use case và độ phủ scenario |
 | `quality-gate-functional-requirements` | Cổng chất lượng functional requirement |
 | `quality-gate-wireframes` | Cổng chất lượng wireframe |
+| `quality-gate-ux-flows` | Tính đầy đủ của UX flows |
+| `uiux-analysis-contract` | Hợp đồng output phân tích UI/UX (định dạng output nghiêm ngặt) |
 | `quality-gate-ux-flows` | Cổng chất lượng UX flow |
 | `ios-architecture` | MVVM, Clean Architecture, SwiftUI patterns |
 | `ios-components` | Chuẩn component UI tái sử dụng |
@@ -246,6 +248,12 @@ Lối tắt cho tính năng nhỏ không cần workflow spec đầy đủ.
 |---|---|
 | `spec-refiner-impact` | Điều phối route refinement theo impact |
 | `spec-refiner-patch` | Áp dụng patch nhỏ cho spec |
+
+#### Agent Phân Tích UI/UX (1)
+
+| Agent | Mục đích |
+|---|---|
+| `spec-uiux-analyzer` | Phân tích sâu wireframe với WCAG 2.1, heuristics, micro-interactions |
 
 ### Shared Guides
 

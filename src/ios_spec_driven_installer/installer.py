@@ -376,6 +376,7 @@ class Installer:
             f"{config_prefix}/skills/quality-gate-functional-requirements/SKILL.md",
             f"{config_prefix}/skills/quality-gate-wireframes/SKILL.md",
             f"{config_prefix}/skills/quality-gate-ux-flows/SKILL.md",
+            f"{config_prefix}/skills/uiux-analysis-contract/SKILL.md",
             # iOS Skills
             f"{config_prefix}/skills/ios-architecture/SKILL.md",
             f"{config_prefix}/skills/ios-components/SKILL.md",
