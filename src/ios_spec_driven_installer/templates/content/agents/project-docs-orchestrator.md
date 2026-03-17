@@ -292,28 +292,7 @@ await task({
 
 ---
 
-### Step 8: Cross-Review (Consistency + Traceability)
-
-After PRD + 5 project docs are created and approved, run a cross-review to catch inconsistencies and traceability gaps.
-
-Use Task tool to invoke `project-docs-review` subagent:
-
-```typescript
-await task({
-  agent: "project-docs-review",
-  instruction: "Cross-review specs in {{IDE_CONFIG_DIR}}specs/[project-name]/ including PRD.md. Enforce PRD -> Overview -> Use Cases -> Functional Requirements -> Wireframes -> UX Flows traceability. Prioritize by severity, include top quick fixes first, and do not edit files."
-})
-```
-
-Present the review report to the user.
-
-If the user wants fixes:
-- Invoke the relevant document subagent(s) with the specific change requests
-- Re-run `project-docs-review` once to confirm consistency
-
----
-
-### Step 9: Completion Summary
+### Step 8: Completion Summary
 
 After all documents are created and approved, display:
 
@@ -363,7 +342,7 @@ After all documents are created and approved, display:
 
 ---
 
-### Step 10: Handoff to Feature Spec Flow (Required)
+### Step 9: Handoff to Feature Spec Flow (Required)
 
 After project docs are complete, proactively guide the user into implementation specs.
 
@@ -641,11 +620,7 @@ graph TD
     U -->|No| V[Modify]
     V --> T
     U -->|Stop| D
-    U -->|Yes| W[Cross-Review]
-    W --> X{Fixes needed?}
-    X -->|Yes| Y[Apply Fixes]
-    Y --> W
-    X -->|No| Z[Completion Summary]
+    U -->|Yes| Z[Completion Summary]
     Z --> AA[Done]
 
     style AA fill:#90EE90
@@ -662,7 +637,6 @@ Track workflow state in a simple format:
 {
   "project_name": "fitness-app",
   "current_step": 3,
-  "cross_review_completed": false,
   "completed_documents": [
     "PRD.md",
     "Project_Overview.md",
