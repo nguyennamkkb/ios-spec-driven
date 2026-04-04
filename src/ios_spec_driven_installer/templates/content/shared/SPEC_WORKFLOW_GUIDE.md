@@ -121,7 +121,7 @@ Use the orchestrator agent to create PRD + 5 documents in sequence:
 8. Runs cross-review (consistency + traceability) and proposes fixes
 9. Shows completion summary
 10. Suggests implementation spec queue (project-setup first, then priority features)
-11. Asks which spec to start first and can invoke `spec-write-requirements` immediately
+11. Asks which spec to start first and can invoke `spec-creator-requirements` immediately
 
 **Time**: 40-80 minutes total  
 **Benefit**: Complete, consistent specification set
@@ -310,7 +310,7 @@ After all documents are approved:
 
 3. **Start implementation**:
    ```
-@spec-write-requirements Create requirements for [first feature]
+@spec-creator-requirements Create requirements for [first feature]
    ```
 
 ---
@@ -489,7 +489,7 @@ You: Generate traceability matrix
 
 #### 9. Implementation
 ```
-@spec-write-requirements Create requirements for task creation feature
+@spec-creator-requirements Create requirements for task creation feature
 ```
 
 ---
@@ -636,7 +636,7 @@ After completing the workflow, you should have:
 
 ## ⚙️ Feature Autopilot Contract (Agent + Skill Alignment)
 
-For feature-level workflow (`spec-write-requirements`, `spec-write-design`, `spec-write-tasks`, `spec-execute-tasks`), use this contract:
+For feature-level workflow (`spec-creator-requirements`, `spec-creator-design`, `spec-creator-tasks`, `executor-implement`), use this contract:
 
 ### State Machine
 
@@ -698,9 +698,9 @@ When marking a task as `done` or `blocked`, synchronize all three locations:
 
 This ensures visual progress tracking in the markdown file matches the machine-readable registry.
 
-After `spec-write-tasks` generates `tasks.md`:
+After `spec-creator-tasks` generates `tasks.md`:
 - Default behavior is stop-and-confirm.
-- Do not auto-run `spec-execute-tasks` from a generic approval.
+- Do not auto-run `executor-implement` from a generic approval.
 - Start execution only when user gives explicit execution intent.
 
 ### iOS Quality Gate

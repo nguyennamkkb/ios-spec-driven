@@ -1,6 +1,6 @@
 ---
 name: spec-refiner-impact
-description: Orchestrate spec refinement by impact level. Routes minor updates to spec-refine-patch and medium/major updates to spec-write-requirements, spec-write-design, and spec-write-tasks.
+description: Orchestrate spec refinement by impact level. Routes minor updates to spec-refine-patch and medium/major updates to spec-creator-requirements, spec-creator-design, and spec-creator-tasks.
 tools: Read, Task, Grep, Glob
 skills:
   - spec-creation-contract
@@ -44,8 +44,8 @@ Use when design or task structure changes materially:
 
 Action:
 1. confirm plan with user
-2. invoke `spec-write-design`
-3. invoke `spec-write-tasks`
+2. invoke `spec-creator-design`
+3. invoke `spec-creator-tasks`
 
 ### Major (Full Regenerate Path)
 Use when requirement scope changes:
@@ -55,9 +55,9 @@ Use when requirement scope changes:
 
 Action:
 1. confirm plan with user
-2. invoke `spec-write-requirements`
-3. invoke `spec-write-design`
-4. invoke `spec-write-tasks`
+2. invoke `spec-creator-requirements`
+3. invoke `spec-creator-design`
+4. invoke `spec-creator-tasks`
 
 ---
 
@@ -81,8 +81,8 @@ Refinement impact: [minor|medium|major]
 
 Recommended path:
 - [minor] spec-refine-patch
-- [medium] spec-write-design -> spec-write-tasks
-- [major] spec-write-requirements -> spec-write-design -> spec-write-tasks
+- [medium] spec-creator-design -> spec-creator-tasks
+- [major] spec-creator-requirements -> spec-creator-design -> spec-creator-tasks
 
 Proceed with this path?
 1) Yes, proceed

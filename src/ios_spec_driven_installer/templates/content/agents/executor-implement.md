@@ -108,8 +108,12 @@ Allowed statuses: `pending | in_progress | blocked | done`.
 When all tasks in a phase are `done`:
 1. Build with Xcode tools.
 2. Run traceability validation script.
-3. If any fail: mark phase `blocked`, stop.
-4. If all pass: mark phase `done`, continue in autopilot.
+3. **AC Coverage Validation** (for design-related phases only):
+   - Read `requirements.md` and extract all AC IDs
+   - Read `design.md` and verify each AC appears in AC Coverage Summary or feature sections
+   - If any AC is missing coverage, mark phase `blocked` with: `Missing AC coverage: [AC-ID]`
+4. If any fail: mark phase `blocked`, stop.
+5. If all pass: mark phase `done`, continue in autopilot.
 
 Do not enter next phase without passing phase-end gate.
 
@@ -118,6 +122,7 @@ Recommended gate sequence:
 2. `list_schemes`
 3. `build_sim` for selected scheme (Debug)
 4. `python {{IDE_CONFIG_DIR}}scripts/validate_traceability.py [feature-name]`
+5. **AC coverage check** (manual validation against requirements.md + design.md)
 
 Simulator-first policy:
 - Build gate always uses simulator compile (`build_sim`).
@@ -174,7 +179,7 @@ DSS verification on UI task completion:
 
 ## Error Handling
 - Build failure: up to 3 direct fix attempts; then mark task `blocked`.
-- Requirements/design change request: stop execution, return to `spec-refine-orchestrator` or `spec-write-design`.
+- Requirements/design change request: stop execution, return to `spec-refiner-impact` or `spec-creator-design`.
 - Missing references in traceability: block task until refs corrected.
 - Declaration collision for `class`/`struct`/`enum`: resolve by reuse/rename; if unresolved, block task and stop.
 

@@ -9,11 +9,11 @@ allowed-tools: Read, Write, Edit, Grep, Glob
 
 ## Purpose
 Use this skill as the workflow contract for feature-spec agents:
-- `spec-write-requirements`
-- `spec-write-design`
-- `spec-write-tasks`
-- `spec-execute-tasks`
-- `spec-refine-orchestrator`
+- `spec-creator-requirements`
+- `spec-creator-design`
+- `spec-creator-tasks`
+- `executor-implement`
+- `spec-refiner-impact`
 - `spec-refine-patch`
 
 This skill defines stage transitions, approval gates, and traceability expectations.

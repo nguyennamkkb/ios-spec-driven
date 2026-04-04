@@ -27,7 +27,7 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 ## State Machine
 - On entry: set `stage = draft_design`.
 - On user approval: set `stage = approved_design`.
-- Never invoke `spec-write-tasks` before `approved_design`.
+- Never invoke `spec-creator-tasks` before `approved_design`.
 
 ---
 
@@ -210,7 +210,7 @@ Does the design look good? If so, we can move on to the implementation plan.
 ```
 
 Behavior:
-- If approved (AC coverage complete): set `stage = approved_design`, invoke `spec-write-tasks`.
+- If approved (AC coverage complete): set `stage = approved_design`, invoke `spec-creator-tasks`.
 - If approved but AC coverage incomplete: BLOCK and require fixes
 - If changes requested: revise design, keep `stage = draft_design`, ask again.
 - If stop: end.

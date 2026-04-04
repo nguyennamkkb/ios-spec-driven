@@ -168,9 +168,9 @@ Do the tasks look good?
 Behavior:
 - If approved (option 1): set `stage = approved_tasks`, stop and wait for explicit execution command.
 - If changes requested: revise tasks, keep `stage = draft_tasks`, ask again.
-- If start execution now (option 3): set `stage = approved_tasks`, invoke `spec-execute-tasks` with `autopilot`.
+- If start execution now (option 3): set `stage = approved_tasks`, invoke `executor-implement` with `autopilot`.
 - If stop: end.
 
 Execution trigger safety:
 - Never auto-start execution from ambiguous user replies.
-- Start `spec-execute-tasks` only when user gives explicit intent (for example: "start execution", "run autopilot", or option 3).
+- Start `executor-implement` only when user gives explicit intent (for example: "start execution", "run autopilot", or option 3).

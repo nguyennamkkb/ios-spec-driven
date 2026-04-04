@@ -22,7 +22,7 @@ Apply minor updates to existing specs while preserving canonical format and trac
 - architecture redesign
 - full task plan regeneration
 
-If change request exceeds minor scope, stop and ask user to use `spec-refine-orchestrator`.
+If change request exceeds minor scope, stop and ask user to use `spec-refiner-impact`.
 
 ---
 

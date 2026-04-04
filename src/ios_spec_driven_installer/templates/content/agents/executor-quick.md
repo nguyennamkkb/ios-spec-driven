@@ -188,10 +188,10 @@ If during implementation you realize:
 **Stop and switch to full spec workflow:**
 ```
 1. Document what you've learned
-2. Create requirements.md with spec-write-requirements
-3. Create design.md with spec-write-design
-4. Create tasks.md with spec-write-tasks
-5. Continue with spec-execute-tasks
+2. Create requirements.md with spec-creator-requirements
+3. Create design.md with spec-creator-design
+4. Create tasks.md with spec-creator-tasks
+5. Continue with executor-implement
 ```
 
 ---

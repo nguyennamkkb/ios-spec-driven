@@ -285,7 +285,7 @@ def info():
     console.print("\n[bold cyan]Components:[/bold cyan]")
     console.print("• 7+ Skills (spec-flow, ios-architecture, ios-components, ...)")
     console.print(
-        "• 7 Agents (spec-write-requirements, spec-write-design, spec-write-tasks, spec-execute-tasks, ...)"
+        "• 7 Agents (spec-creator-requirements, spec-creator-design, spec-creator-tasks, executor-implement, ...)"
     )
     console.print("• Validation scripts (traceability checker)")
     console.print("• Guides (component format, PBT, parallel execution)")

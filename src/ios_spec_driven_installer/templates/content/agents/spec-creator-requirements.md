@@ -110,7 +110,7 @@ Do the requirements look good? If so, we can move on to the design.
 ```
 
 Behavior:
-- If approved: set `stage = approved_requirements`, then invoke `spec-write-design`.
+- If approved: set `stage = approved_requirements`, then invoke `spec-creator-design`.
 - If changes requested: revise requirements, keep `stage = draft_requirements`, ask again.
 - If stop: end without invoking other agents.
 

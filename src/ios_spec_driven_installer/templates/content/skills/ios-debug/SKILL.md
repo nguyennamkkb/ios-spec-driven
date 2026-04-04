@@ -435,7 +435,7 @@ frame variable       // All variables in frame
 
 ## Autopilot Retry Policy
 
-When running under `spec-execute-tasks` autopilot:
+When running under `executor-implement` autopilot:
 - Attempt 1-2: direct fix from compiler/test output.
 - Attempt 3: verify requirement/design/task alignment, then fix.
 - If still failing: mark task `blocked`, record root cause, stop autopilot.

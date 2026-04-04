@@ -279,7 +279,7 @@ Tests/
   - Optional: Yes
 ```
 
-### In spec-execute-tasks agent
+### In executor-implement agent
 
 When implementing PBT task:
 1. Read property statement from design.md

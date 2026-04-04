@@ -75,18 +75,24 @@ For each task in dependency order:
 // Get next ready task from tasks.md
 const nextTask = getNextReadyTask();
 
+// Load FR/UC source from requirements for traceability context
+const requirements = readFile("{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md");
+const frUcSources = extractFrUcMappings(requirements); // Maps AC -> FR/UC
+
 // Execute via implementation agent
 await task({
   agent: "executor-implement",
   instruction: `Implement task ${nextTask.id}: ${nextTask.title}
     - AC: ${nextTask.acceptanceCriteria}
     - Design: ${nextTask.designRef}
+    - Source FR/UC: ${frUcSources[nextTask.acceptanceCriteria] || 'See requirements.md'}
     - Files: ${nextTask.files.join(', ')}
     
     Validate on completion:
     1. Code compiles (Xcode build check)
     2. AC satisfied
     3. Follows design decisions
+    4. FR/UC traceability maintained
     
     Mode: ${specState.mode}`
 })
@@ -210,6 +216,7 @@ Present completion:
 | `build` | Xcode build passes, no errors |
 | `test` | Unit tests pass |
 | `traceability` | All ACs have implementation |
+| `ac_coverage` | All ACs from requirements.md are covered in design.md |
 | `integration` | Feature integrates with existing code |
 
 ### Gate Execution
@@ -223,6 +230,14 @@ xcodebuild test -scheme [Scheme] -destination 'platform=iOS Simulator,name=iPhon
 
 # Traceability gate
 python {{IDE_CONFIG_DIR}}scripts/validate_traceability.py [feature-name]
+
+# AC Coverage gate (manual validation)
+# 1. Read requirements.md → extract all AC IDs (AC-XXX.Y)
+# 2. Read design.md → verify each AC appears in:
+#    - Section 1: AC Coverage Summary
+#    - Section 7: ACs Implemented fields in each feature
+#    - Section 9: Validates AC column in Correctness Properties
+# 3. If any AC missing → gate fails, block phase
 ```
 
 ## Rules
