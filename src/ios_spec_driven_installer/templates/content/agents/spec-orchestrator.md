@@ -31,6 +31,13 @@ Read relevant project documentation:
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md`
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` (for this feature)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (for this feature)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` (for evidence)
+
+**Extract for instruction:**
+- FR-XXX IDs relevant to [feature-name] from Functional_Requirements.md
+- UC-XXX IDs relevant to [feature-name] from Use_Cases.md
+- Key Evidence summary from PRD.md (market data, KPIs, user insights)
+- Traceability mapping from FR Traceability Matrix section
 
 ### Step 2: Initialize Feature Spec Directory
 
@@ -61,8 +68,13 @@ Invoke requirements creator:
 ```typescript
 await task({
   agent: "spec-creator-requirements",
-  instruction: `Create requirements.md for [feature-name] using context from project docs. 
-    Focus on user stories, EARS acceptance criteria, and testable requirements.
+  instruction: `Create requirements.md for [feature-name].
+    IMPORTANT: Read and extract relevant IDs from project docs:
+    - Read Functional_Requirements.md → extract FR-XXX IDs relevant to [feature-name]
+    - Read Use_Cases.md → extract UC-XXX IDs relevant to [feature-name]
+    - Read PRD.md → extract key Evidence (market data, KPIs) from Evidence Table
+    Include all extracted FR/UC IDs in each requirement's **Source** field.
+    Trace all ACs back to source FR/UC IDs.
     Output to: {{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`
 })
 ```

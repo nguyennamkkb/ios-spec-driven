@@ -42,83 +42,75 @@ If prerequisites fail, stop and ask user to complete prior stage.
 
 ## Task Registry (Machine Readable)
 
+**IMPORTANT:** All IDs below are EXAMPLES - extract actual IDs from design.md and requirements.md
+
 | ID | Title | Type | Status | Refs AC | Refs Design | Files | Checkpoint |
 |---|---|---|---|---|---|---|---|
-| 2.1.1 | Create model | normal | pending | AC-001.1 | 4 | Features/X/Models/X.swift | 2.1 |
-| 2.1.2 | Model property test | pbt | pending | AC-001.1 | 7 | Tests/XPropertyTests.swift | 2.1 |
-| 3.1.1 | Build list ViewModel | normal | pending | AC-001.2 | 3 | Features/X/ViewModels/XViewModel.swift | 3.1 |
+| [2.1.1] | [Create model] | normal | pending | [AC-XXX.Y from design] | [section # from design] | [file path] | [checkpoint] |
+| [2.1.2] | [Model property test] | pbt | pending | [AC-XXX.Y from design] | [section # from design] | [file path] | [checkpoint] |
+| [3.1.1] | [Build list ViewModel] | normal | pending | [AC-XXX.Y from design] | [7.1 from design] | [file path] | [checkpoint] |
 
 ## Dependency Matrix
 | Task | Depends On | Can Parallel With |
 |---|---|---|
-| 3.1.1 | 2.1.1 | 3.2.1 |
-| 3.2.1 | 2.1.1 | 3.1.1 |
+| [3.1.1] | [2.1.1] | [3.2.1] |
+| [3.2.1] | [2.1.1] | [3.1.1] |
 
 ## 1. Shared Tasks
-- [ ] **2.1.1** Create model
-  - Refs: AC-001.1
-  - Design: 4
-  - File: `Features/X/Models/X.swift`
+- [ ] **[Task ID]** [Task title]
+  - Refs: [AC-XXX.Y from requirements/design]
+  - Design: [section # from design.md]
+  - File: [file path]
 
-- [ ] **2.2.1** Create service protocol and implementation
-  - Refs: AC-001.1, AC-001.2
-  - Design: 3, 4
-  - File: `Features/X/Services/XService.swift`
+- [ ] **[Task ID]** [Task title]
+  - Refs: [AC-XXX.Y, AC-XXX.Y from requirements/design]
+  - Design: [section # from design.md]
+  - File: [file path]
 
-- [ ] **2.3.1** [PBT] Model round-trip property
-  - Refs: AC-001.1
-  - Design: 9
-  - File: `Tests/PropertyTests/XModelPropertyTests.swift`
+- [ ] **[Task ID]** [PBT Task title]
+  - Refs: [AC-XXX.Y from requirements/design]
+  - Design: [section # from design.md]
+  - File: [file path]
   - Optional: Yes
 
 **Phase Gate 2 (end of Shared phase):** Run XcodeBuildMCP `discover_projs -> list_schemes -> build_sim`, then traceability check passes
 
 ## 2. Feature Tasks
-- [ ] **3.1.1** Build list ViewModel
-  - Refs: AC-001.2
-  - Design: 3
-  - File: `Features/X/ViewModels/XViewModel.swift`
+- [ ] **[Task ID]** [Task title]
+  - Refs: [AC-XXX.Y from requirements/design]
+  - Design: [7.1 from design.md]
+  - File: [file path]
 
-- [ ] **3.1.2** Build list screen UI states
-  - Refs: AC-001.2, AC-001.3
-  - Design: 7.1
-  - File: `Features/X/Views/XView.swift`
-
-- [ ] **3.2.1** Build detail ViewModel and view
-  - Refs: AC-001.4
-  - Design: 7.2
-  - File: `Features/X/Views/XDetailView.swift`
-
-- [ ] **3.3.1** Build form validation and submit flow
-  - Refs: AC-002.1, AC-002.2
-  - Design: 7.3
-  - File: `Features/X/Views/XFormView.swift`
+- [ ] **[Task ID]** [Task title]
+  - Refs: [AC-XXX.Y, AC-XXX.Y from requirements/design]
+  - Design: [7.1 from design.md]
+  - File: [file path]
 
 **Phase 3 internal checkpoints:** 3.1 / 3.2 / 3.3 track progress only
 **Phase Gate 3 (end of Feature phase):** Run XcodeBuildMCP `discover_projs -> list_schemes -> build_sim`, then traceability check passes
 
 ## 3. Integration Tasks
-- [ ] **4.1.1** Wire navigation
+- [ ] **[Task ID]** [Task title]
 
-- [ ] **4.2.1** Wire callbacks and refresh propagation
-  - Refs: AC-001.2, AC-002.1
-  - Design: 8
-  - File: `Features/X/Coordinator/XCoordinator.swift`
+- [ ] **[Task ID]** [Task title]
+  - Refs: [AC-XXX.Y from requirements/design]
+  - Design: [section # from design.md]
+  - File: [file path]
 
-- [ ] **4.3.1** Integration tests for core user flow
-  - Refs: AC-001.2, AC-002.1
-  - Design: 6, 8
-  - File: `Tests/IntegrationTests/XFlowTests.swift`
+- [ ] **[Task ID]** [Task title]
+  - Refs: [AC-XXX.Y from requirements/design]
+  - Design: [section # from design.md]
+  - File: [file path]
 
 **Phase Gate 4 (end of Integration phase):** Run XcodeBuildMCP `discover_projs -> list_schemes -> build_sim`, then traceability check passes
 
 ## Traceability Matrix
 | Task ID | AC | Design | Property | Status |
 |---|---|---|---|---|
-| 2.1.1 | AC-001.1 | 4 | - | pending |
-| 2.3.1 | AC-001.1 | 9 | P2 | pending |
-| 3.1.2 | AC-001.2, AC-001.3 | 7.1 | - | pending |
-| 4.3.1 | AC-001.2, AC-002.1 | 6, 8 | - | pending |
+| [2.1.1] | [AC-XXX.Y from requirements] | [section #] | - | pending |
+| [2.3.1] | [AC-XXX.Y from requirements] | [section #] | P[#] | pending |
+| [3.1.2] | [AC-XXX.Y, AC-XXX.Y] | [section #] | - | pending |
+| [4.3.1] | [AC-XXX.Y] | [section #, section #] | - | pending |
 
 ## Progress
 | Section | Total | Done | Status |
@@ -132,7 +124,9 @@ If prerequisites fail, stop and ask user to complete prior stage.
 
 ## Task Rules
 - Every task must map to at least one AC.
-- Every task must reference a design section.
+- Every task must reference a design section number.
+- **Design Ref format:** Use EXACT design section number (e.g., `7.1`, `4`, `9`)
+- **Matching rule:** Task `Refs Design` MUST match a design.md section number exactly
 - Status starts at `pending`.
 - Allowed status: `pending | in_progress | blocked | done`.
 - Use checkpoint IDs as phase gates.

@@ -351,18 +351,22 @@ Handoff behavior:
 2. Build a suggested implementation queue:
    - First item is always `project-setup` (app skeleton, modules, shared architecture, environment config).
    - Remaining items are top feature candidates prioritized by High/MVP priority and dependency order.
-3. Present options and ask which spec to start first.
+3. **Extract FR/UC IDs** for each feature from:
+   - Functional_Requirements.md (look for **Related**: UC-XXX, US-XXX fields)
+   - Use_Cases.md (look for feature IDs)
+   - Traceability Matrix section
+4. Present options and ask which spec to start first.
 
 Suggested prompt:
 
 ```text
 ✅ Project docs are complete.
 
-Recommended implementation order:
+Recommended implementation order (FR/UC IDs will be extracted per feature):
 1. project-setup (foundation)
-2. [Feature A from FR/UC docs]
-3. [Feature B from FR/UC docs]
-4. [Feature C from FR/UC docs]
+2. [Feature A] - FRs: [extract from FR doc], UCs: [extract from UC doc]
+3. [Feature B] - FRs: [extract from FR doc], UCs: [extract from UC doc]
+4. [Feature C] - FRs: [extract from FR doc], UCs: [extract from UC doc]
 
 Which spec would you like to create first?
 1) project-setup
@@ -372,12 +376,19 @@ Which spec would you like to create first?
 5) Custom feature name
 ```
 
-If user selects an item, invoke `spec-creator-requirements` via Task tool immediately:
+If user selects an item, invoke `spec-creator-requirements` via Task tool immediately with extracted IDs:
 
 ```typescript
 await task({
   agent: "spec-creator-requirements",
-  instruction: "Create requirements.md for [selected-feature] using context from {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md, Project_Overview.md, Use_Cases.md, and Functional_Requirements.md."
+  instruction: `Create requirements.md for [selected-feature].
+    IMPORTANT: Read and extract relevant IDs from project docs:
+    - Read Functional_Requirements.md → extract FR-XXX IDs where **Related** field matches [selected-feature]
+    - Read Use_Cases.md → extract UC-XXX IDs relevant to [selected-feature]
+    - Read PRD.md → extract key Evidence (market data, KPIs) from Evidence Table
+    Include all extracted FR/UC IDs in each requirement's **Source** field.
+    Trace all ACs back to source FR/UC IDs.
+    Output to: {{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`
 })
 ```
 

@@ -53,10 +53,16 @@ On user approval of requirements, update:
 ## Overview
 [2-4 sentence summary of feature goal and scope]
 
+## Evidence References
+- **Market data from PRD:** [summary of key evidence - e.g., market size, competitor data, user insights]
+- **Source documents:** [list relevant doc paths with section refs]
+- **Key KPIs:** [from PRD success metrics section]
+
 ## Requirements
 
 ### Requirement 1
 **User Story:** As a [role], I want [capability], so that [benefit]
+**Source:** [FR-XXX], [UC-XXX]
 
 #### Acceptance Criteria
 1. WHEN [event] THEN THE SYSTEM SHALL [response]
@@ -65,6 +71,7 @@ On user approval of requirements, update:
 
 ### Requirement 2
 **User Story:** As a [role], I want [capability], so that [benefit]
+**Source:** [FR-XXX], [UC-XXX]
 
 #### Acceptance Criteria
 1. WHEN [event] THEN THE SYSTEM SHALL [response]
@@ -83,6 +90,8 @@ On user approval of requirements, update:
 - Acceptance criteria are EARS style and testable.
 - Include negative/error handling behavior.
 - IDs should stay stable through revisions.
+- Every requirement MUST have a **Source** field referencing FR/UC IDs.
+- Evidence References section MUST exist with PRD data citations.
 
 ---
 
@@ -111,5 +120,10 @@ Behavior:
 Maintain clear mapping in wording so downstream files can map:
 
 ```text
-Requirement -> Acceptance Criteria -> Design section -> Task IDs
+FR/UC -> Requirement -> Acceptance Criteria -> Design section -> Task IDs
 ```
+
+**Requirements:**
+- Every requirement MUST have a **Source** field listing FR-XXX and UC-XXX IDs from project docs
+- Every AC MUST be traceable back to its source FR via the requirement's Source field
+- Evidence References section MUST cite key data from PRD Evidence Table

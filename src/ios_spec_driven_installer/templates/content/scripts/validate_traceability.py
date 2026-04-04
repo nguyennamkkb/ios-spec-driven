@@ -3,9 +3,13 @@
 Traceability validation for spec-driven workflow.
 
 Validates references across:
-- requirements.md (AC IDs)
+- requirements.md (AC IDs, FR/UC source references, Evidence summary)
 - design.md (design sections + properties)
 - tasks.md (task registry + checklist tasks + traceability matrix)
+
+Extended validation:
+- FR/UC upstream traceability
+- Evidence References presence
 """
 
 import re
@@ -44,6 +48,12 @@ class TraceabilityValidator:
         self.properties: Set[str] = set()
         self.property_ac_refs: Dict[str, List[str]] = {}
 
+        # Upstream traceability
+        self.functional_requirements: Set[str] = set()  # FR-\d+
+        self.use_cases: Set[str] = set()  # UC-\d+
+        self.requirement_fr_refs: Dict[str, List[str]] = {}  # req_id -> [FR-XXX, UC-XXX]
+        self.has_evidence_references: bool = False
+
         self.tasks: Dict[str, TaskMeta] = {}
         self.traceability_rows: Dict[str, Dict[str, str]] = {}
 
@@ -65,6 +75,10 @@ class TraceabilityValidator:
         orphaned = self._find_orphaned_items()
         missing = self._find_missing_references()
         warnings = self._find_warnings()
+        upstream_issues = self._find_upstream_issues()
+
+        # Add upstream issues to broken if present
+        broken.extend(upstream_issues)
 
         return ValidationResult(
             is_valid=(len(broken) == 0 and len(missing) == 0),
@@ -80,8 +94,29 @@ class TraceabilityValidator:
             return
 
         content = req_file.read_text()
+
+        # Parse AC IDs
         ac_pattern = r"\b(AC-\d+\.\d+)\b"
         self.acceptance_criteria = set(re.findall(ac_pattern, content))
+
+        # Parse FR/UC source references
+        # Format: **Source:** [FR-XXX], [UC-XXX]
+        fr_pattern = r"\b(FR-\d+)\b"
+        uc_pattern = r"\b(UC-\d+)\b"
+
+        # Find all Source fields and map to requirements
+        source_section_pattern = r"\*\*Source\*\*:\s*\[([^\]]+)\]"
+        for match in re.finditer(source_section_pattern, content):
+            source_str = match.group(1)
+            frs = re.findall(fr_pattern, source_str)
+            ucs = re.findall(uc_pattern, source_str)
+            # Map to nearest requirement ID (simplified - uses AC prefix)
+            for ac in re.findall(ac_pattern, content[max(0, match.start()-200):match.start()+100]):
+                self.requirement_fr_refs[ac] = frs + ucs
+
+        # Check for Evidence References section
+        evidence_pattern = r"## Evidence References"
+        self.has_evidence_references = bool(re.search(evidence_pattern, content, re.MULTILINE))
 
     def _parse_design(self) -> None:
         design_file = self.spec_dir / "design.md"
@@ -234,6 +269,26 @@ class TraceabilityValidator:
             if not task.design_refs:
                 missing.append(f"Task {task.task_id} has no Design reference")
         return missing
+
+    def _find_upstream_issues(self) -> List[str]:
+        """Check for upstream traceability issues (FR/UC linkage)"""
+        issues: List[str] = []
+
+        # Check if Evidence References section exists
+        if not self.has_evidence_references:
+            issues.append("requirements.md is missing Evidence References section")
+
+        # Check if any requirements have FR/UC source references
+        requirements_without_source = []
+        for ac in sorted(self.acceptance_criteria):
+            if ac not in self.requirement_fr_refs or not self.requirement_fr_refs[ac]:
+                requirements_without_source.append(ac)
+
+        if requirements_without_source:
+            for ac in requirements_without_source:
+                issues.append(f"AC {ac} lacks FR/UC source reference")
+
+        return issues
 
     def _find_warnings(self) -> List[str]:
         warnings: List[str] = []

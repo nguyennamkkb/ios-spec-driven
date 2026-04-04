@@ -39,7 +39,7 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 ## 1. Overview
 - Goals
 - In-scope / out-of-scope
-- Requirement references (US/AC)
+- **AC Coverage Summary:** List ALL AC-XXX.Y IDs from requirements.md that this design addresses
 
 ## 2. Architecture
 - Runtime boundaries
@@ -63,13 +63,16 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 ## 6. Testing Strategy
 - Unit tests by component
 - Integration test boundaries
-- Property-based tests mapped to requirements
+- Property-based tests mapped to requirements (see Correctness Properties)
 - Build/test checkpoints for each phase
 
 ## 7. Feature Breakdown (iOS-first)
 
-### 7.1 Feature: [List Screen]
-- Refs: US/AC IDs
+**Section Numbering Convention:** Use `7.1`, `7.2`, `7.3` for features. These numbers become **Design Ref** in tasks.
+
+### 7.1 Feature: [Feature Name]
+- **ACs Implemented:** [list ACs from requirements - e.g., AC-001.1, AC-001.2]
+- **Source:** [FR-XXX, UC-XXX from requirements Source field]
 - Wireframe or visual structure
 - States: Loading, Empty, Error, Success
 - Actions: load, refresh, select, navigate
@@ -77,13 +80,15 @@ If prerequisites fail, stop and ask user to complete requirements approval first
   - `Features/[Name]/Views/[Name]View.swift`
   - `Features/[Name]/ViewModels/[Name]ViewModel.swift`
 
-### 7.2 Feature: [Detail Screen]
-- Refs: US/AC IDs
+### 7.2 Feature: [Feature Name]
+- **ACs Implemented:** [list ACs from requirements - e.g., AC-002.1, AC-002.2]
+- **Source:** [FR-XXX, UC-XXX from requirements Source field]
 - States and actions
 - Files
 
-### 7.3 Feature: [Form Screen]
-- Refs: US/AC IDs
+### 7.3 Feature: [Feature Name]
+- **ACs Implemented:** [list ACs from requirements - e.g., AC-003.1]
+- **Source:** [FR-XXX, UC-XXX from requirements Source field]
 - Validation rules
 - Files
 
@@ -93,11 +98,32 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 - Cross-feature data synchronization rules
 
 ## 9. Correctness Properties
-| Property | Type | Validates | Statement |
+**IMPORTANT:** Each property MUST reference an AC from requirements.
+
+| Property | Type | Validates AC | Statement |
 |---|---|---|---|
-| P1 | Invariant | AC-001.1 | [statement] |
-| P2 | Round-trip | AC-001.2 | [statement] |
+| P1 | Invariant | [AC-XXX.Y from requirements] | [testable statement] |
+| P2 | Round-trip | [AC-XXX.Y from requirements] | [testable statement] |
 ```
+
+---
+
+## Design Rules
+
+### AC Coverage (MANDATORY)
+- **Section 1:** List ALL AC-XXX.Y IDs that this design implements
+- **Section 7:** Each feature MUST have **ACs Implemented** field listing specific AC IDs
+- **Section 9:** Each property MUST have **Validates AC** column referencing specific AC
+- **No feature may be marked complete without AC coverage**
+
+### Section Numbering Convention
+- Design sections use `X.Y` format (e.g., `7.1`, `7.2`, `7.3`)
+- These section numbers become **Design Ref** in tasks.md
+- Task `design_ref` column must match exact section number
+
+### Traceability
+- Every AC from requirements.md must appear in at least one design feature section
+- Every design feature section must reference its source FR/UC
 
 ---
 
@@ -129,6 +155,7 @@ Do NOT impose Clean Architecture, Repository pattern, or UseCases unless user ex
 - Properties must be implementable in tests.
 - Each feature section must include states, actions, and file mapping.
 - Implementation order follows user's chosen approach (not hardcoded template).
+- **Every AC from requirements.md must be covered by at least one design feature section**
 
 ## iOS Implementation Depth Rules
 - Prefer SwiftUI + MVVM unless requirement says otherwise.
@@ -140,19 +167,50 @@ Do NOT impose Clean Architecture, Repository pattern, or UseCases unless user ex
 
 ## Approval Gate (Required)
 
+**BEFORE showing approval prompt, validate AC coverage:**
+
+1. Read `requirements.md` and extract ALL AC-XXX.Y IDs
+2. Read `design.md` and extract ALL AC-XXX.Y IDs from:
+   - Section 1: AC Coverage Summary
+   - Section 7: **ACs Implemented** fields
+   - Section 9: **Validates AC** column
+3. Compare: Every AC from requirements MUST appear in design
+4. If any AC is missing → **BLOCK approval** with error
+
+**AC Coverage Validation:**
+```text
+AC Coverage Check:
+- Requirements ACs: [list from requirements.md]
+- Design ACs: [list from design.md]
+- Missing ACs: [list any missing]
+```
+
+If coverage is incomplete:
+```text
+❌ Cannot approve design - missing AC coverage:
+- [AC-XXX.Y from requirements] is NOT referenced in design
+Fix required: Add [AC-XXX.Y] to Feature [7.X] section
+```
+
 After writing/updating `design.md`, always ask:
 
 ```text
 ✅ Updated: {{IDE_CONFIG_DIR}}specs/[feature-name]/design.md
 
+AC Coverage Check:
+- Requirements ACs: [list from requirements.md]
+- Design ACs: [list from design.md]
+- Missing ACs: [list any missing]
+
 Does the design look good? If so, we can move on to the implementation plan.
 
-1. ✅ Approve and continue to tasks
+1. ✅ Approve and continue to tasks (only if AC coverage is complete)
 2. ✏️ Request changes
 3. ⏸️ Stop here
 ```
 
 Behavior:
-- If approved: set `stage = approved_design`, invoke `spec-write-tasks`.
+- If approved (AC coverage complete): set `stage = approved_design`, invoke `spec-write-tasks`.
+- If approved but AC coverage incomplete: BLOCK and require fixes
 - If changes requested: revise design, keep `stage = draft_design`, ask again.
 - If stop: end.

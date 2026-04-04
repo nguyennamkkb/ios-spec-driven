@@ -97,7 +97,7 @@ These are strongly recommended but not universally mandatory.
 
 ## 4) Evidence Standard (Required)
 
-Every high-impact claim should be evidence-backed.
+Every high-impact claim MUST be evidence-backed with REAL data fetched from web sources.
 
 PRD must include this block:
 
@@ -105,13 +105,32 @@ PRD must include this block:
 ## Evidence Table
 | Claim | Source URL | Date | Confidence (High/Med/Low) |
 |-------|------------|------|----------------------------|
-| ... | ... | ... | ... |
+| ... | https://... | 2026-03 | High |
 ```
 
-Rules:
-- prefer recent data (last 24 months)
-- stale data must be marked low confidence
-- avoid uncited market-size and benchmark claims
+**STRICT RULES - NO FABRICATED DATA:**
+- Every claim MUST have a Source URL from actual WebFetch
+- URLs must be real, accessible webpages (not invented)
+- If data cannot be fetched, mark as "Assumption - needs verification"
+- Do NOT fabricate numbers, statistics, or market claims
+- Do NOT use claims without a verifiable source URL
+- All data in Evidence Table must come from actual WebFetch calls
+
+**Required fetch workflow:**
+1. Use WebSearch to find data sources
+2. Use WebFetch to extract ACTUAL content from webpages
+3. Record the exact URL in Evidence Table
+4. Never claim data exists without fetching it first
+
+**Approved sources:**
+- SensorTower, AppMagic, AppTweak, Appfigures, 42matters (app metrics)
+- App Store (official ratings, reviews, pricing)
+- Statista, industry reports (market data)
+
+**Fail conditions:**
+- Any claim without a source URL
+- Invented/fabricated statistics or numbers
+- URLs that do not match fetched content
 
 ---
 
@@ -189,6 +208,7 @@ Before handoff to `project-docs-orchestrator` or `project-docs-write-overview`, 
 ## PRD Quality Gate
 - Core-8 Completeness: Pass/Fail
 - Evidence Quality: Pass/Fail
+- Evidence Authenticity: Pass/Fail (no fabricated data)
 - Mobile-Specific Coverage: Pass/Fail
 - Scope Clarity: Pass/Fail
 - Metrics Readiness: Pass/Fail
@@ -236,4 +256,6 @@ Required footer:
 - Never pass PRD without evidence table.
 - Never pass PRD without explicit out-of-scope section.
 - Never pass PRD with unresolved placeholders like `[Feature]` or `[Description]`.
+- Never fabricate or invent data - ALL claims must come from WebFetch sources.
+- Never pass PRD with claims that lack verifiable source URLs.
 - Keep edits concise and structured (tables and bullets preferred).

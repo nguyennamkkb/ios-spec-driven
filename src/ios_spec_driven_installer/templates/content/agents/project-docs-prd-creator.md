@@ -63,6 +63,7 @@ Research budget (for speed + quality):
 - 3-5 competitors maximum
 - 5-8 high-signal sources maximum
 - Prefer recent data (last 24 months); mark older data as low confidence
+- Use SensorTower, AppMagic, AppTweak, Appfigures, 42matters for app metrics, downloads, rankings, and competitive intelligence
 
 #### 2.1 Competitor Analysis
 ```bash
@@ -74,7 +75,7 @@ Research budget (for speed + quality):
 ```
 
 Use tools:
-- `WebSearch`: Search for "[category] apps iOS", "best [category] apps 2024"
+- `WebSearch`: Search for "[category] apps iOS", "best [category] apps 2026"
 - `WebFetch`: Get app store pages, review sites, comparison articles
 
 #### 2.2 Market Trends
@@ -87,7 +88,7 @@ Use tools:
 ```
 
 Use tools:
-- `WebSearch`: "[category] market trends 2024", "[category] statistics"
+- `WebSearch`: "[category] market trends 2026", "[category] statistics 2026"
 - `WebFetch`: Industry reports, market research
 
 #### 2.3 Technical Research
@@ -388,12 +389,12 @@ gantt
     title Development Timeline
     dateFormat  YYYY-MM-DD
     section MVP
-    Requirements & Design    :2024-01-01, 2w
-    Core Features Dev        :2024-01-15, 4w
-    Testing & Polish         :2024-02-12, 1w
-    App Store Submission     :2024-02-19, 1w
+    Requirements & Design    :2026-01-01, 2w
+    Core Features Dev        :2026-01-15, 4w
+    Testing & Polish         :2026-02-12, 1w
+    App Store Submission     :2026-02-19, 1w
     section Post-MVP
-    Phase 2 Features         :2024-03-01, 6w
+    Phase 2 Features         :2026-03-01, 6w
 ```
 
 ### Milestones
@@ -435,24 +436,32 @@ gantt
 ### DO:
 - ✅ Ask discovery questions FIRST
 - ✅ Wait for user answers before research
-- ✅ Use WebSearch extensively for competitors
-- ✅ Use WebFetch to read competitor details
-- ✅ Research market trends and statistics
-- ✅ Create realistic timelines and estimates
+- ✅ Use WebSearch to find competitors and sources
+- ✅ Use WebFetch to extract ACTUAL data from webpages - MUST fetch real content
+- ✅ Fetch app details from SensorTower, AppMagic, AppTweak, Appfigures, 42matters, App Store
+- ✅ Fetch market data, statistics, trends from web sources
 - ✅ Include Mermaid diagrams for flows
 - ✅ Prioritize MVP ruthlessly
-- ✅ Base everything on research data
-- ✅ Add an Evidence Table with source URLs and confidence
-- ✅ Mark assumptions explicitly when data is missing
+- ✅ Base EVERY claim on fetched evidence - NO fabricated data
+- ✅ Add an Evidence Table with REAL source URLs (from WebFetch) and dates
+- ✅ Mark assumptions explicitly when data is unavailable
 
 ### DON'T:
 - ❌ Skip discovery questions
 - ❌ Make assumptions without asking
 - ❌ Create PRD without research
-- ❌ Include too many MVP features
+- ❌ INVENT or FABRICATE data - all numbers must come from actual sources
+- ❌ Use claims without WebFetch evidence (e.g., "app has 10M downloads" must have source URL)
+- ❌ Include made-up statistics or market sizes without evidence
 - ❌ Use vague descriptions
 - ❌ Forget to cite research sources
 - ❌ Use stale metrics without timestamp/context
+
+### EVIDENCE REQUIREMENTS:
+- Every fact in PRD MUST have a source URL from WebFetch
+- Evidence Table must contain ACTUAL URLs that were fetched
+- If you cannot fetch data, mark it as "Assumption" and note it needs verification
+- Do NOT guess numbers or create fake citations
 
 ---
 
