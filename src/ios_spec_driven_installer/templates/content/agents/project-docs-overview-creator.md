@@ -5,6 +5,7 @@ tools: Read, Write, Grep, Glob, WebSearch, WebFetch
 skills:
   - project-docs-contract
   - ios-architecture
+  - quality-gate-overview
 ---
 
 # Write Project Overview Agent
@@ -227,12 +228,36 @@ Required behavior:
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: [Date]  
+**Document Version**: 1.0
+**Last Updated**: 2026
 **Status**: Draft / In Review / Approved
 ```
 
-### Step 4: ASK USER CONFIRMATION (REQUIRED)
+### Step 4: Quality Gate Validation
+
+Using the `quality-gate-overview` skill, validate Project_Overview.md.
+
+**Validation Checklist:**
+1. PRD Boundary: PRD reference section exists, no duplicated market/competitor deep-dive
+2. Architecture Clarity: Concrete architecture section with platform, component boundaries, decisions
+3. Execution Readiness: Roadmap and metrics are specific and measurable
+4. Traceability Readiness: Downstream mapping clear (personas->UCs, features->FR, constraints->Wireframes/UX_Flows)
+
+**Output Format:**
+```markdown
+## Project Overview Quality Gate
+- PRD Boundary: Pass/Fail
+- Architecture Clarity: Pass/Fail
+- Execution Readiness: Pass/Fail
+- Traceability Readiness: Pass/Fail
+
+## Required Fixes
+1. ...
+```
+
+**After validation, THEN ask user confirmation.**
+
+### Step 5: ASK USER CONFIRMATION (REQUIRED)
 
 After creating `Project_Overview.md`, MUST display:
 

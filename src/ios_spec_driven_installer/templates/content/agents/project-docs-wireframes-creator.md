@@ -768,13 +768,37 @@ For Framelink MCP integration:
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2026  
-**Status**: Draft / In Review / Approved  
+**Document Version**: 1.0
+**Last Updated**: 2026
+**Status**: Draft / In Review / Approved
 **Dependencies**: PRD.md, Use_Cases.md, Functional_Requirements.md
 ```
 
-### Step 3: ASK USER CONFIRMATION (REQUIRED)
+### Step 4: Quality Gate Validation
+
+Using the `quality-gate-wireframes` skill, validate Wireframes.md.
+
+**Validation Checklist:**
+1. Screen Coverage: Each MVP requirement has at least one screen (WF-XXX)
+2. State Completeness: All critical screens define failure/empty/loading states
+3. Component Consistency: Component reuse consistent, common components documented
+4. Accessibility Readiness: VoiceOver, Dynamic Type, touch targets documented
+
+**Output Format:**
+```markdown
+## Wireframes Quality Gate
+- Screen Coverage: Pass/Fail
+- State Completeness: Pass/Fail
+- Component Consistency: Pass/Fail
+- Accessibility Readiness: Pass/Fail
+
+## Required Fixes
+1. ...
+```
+
+**After validation, THEN ask user confirmation.**
+
+### Step 5: ASK USER CONFIRMATION (REQUIRED)
 
 After creating `Wireframes.md`, MUST display:
 

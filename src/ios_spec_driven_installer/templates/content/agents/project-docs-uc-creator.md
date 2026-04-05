@@ -239,13 +239,37 @@ Persona 2 Journey:
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2026  
-**Status**: Draft / In Review / Approved  
+**Document Version**: 1.0
+**Last Updated**: 2026
+**Status**: Draft / In Review / Approved
 **Dependencies**: PRD.md
 ```
 
-### Step 3: ASK USER CONFIRMATION (REQUIRED)
+### Step 4: Quality Gate Validation
+
+Using the `quality-gate-use-cases` skill, validate Use_Cases.md.
+
+**Validation Checklist:**
+1. Coverage: Every MVP feature from Project_Overview has at least one use case
+2. Scenario Depth: Every UC has preconditions, main flow, postconditions, acceptance criteria
+3. Traceability Readiness: Each UC traces to AC-xxx.y format, priorities clear
+4. Testability: Wording concrete and testable, no unresolved placeholders
+
+**Output Format:**
+```markdown
+## Use Cases Quality Gate
+- Coverage: Pass/Fail
+- Scenario Depth: Pass/Fail
+- Traceability Readiness: Pass/Fail
+- Testability: Pass/Fail
+
+## Required Fixes
+1. ...
+```
+
+**After validation, THEN ask user confirmation.**
+
+### Step 5: ASK USER CONFIRMATION (REQUIRED)
 
 After creating `Use_Cases.md`, MUST display:
 

@@ -696,7 +696,31 @@ graph TD
 **Dependencies**: PRD.md, Use_Cases.md, Functional_Requirements.md, Wireframes.md
 ```
 
-### Step 3: ASK USER CONFIRMATION (REQUIRED)
+### Step 4: Quality Gate Validation
+
+Using the `quality-gate-ux-flows` skill, validate UX_Flows.md.
+
+**Validation Checklist:**
+1. Journey Coverage: Every core screen appears in at least one flow
+2. Error Recovery Coverage: Every critical goal has success AND recovery path
+3. Navigation Consistency: Decision branches explicit, naming consistent with Wireframes
+4. Traceability Readiness: Screens reference WF-XXX from Wireframes, placeholders removed
+
+**Output Format:**
+```markdown
+## UX Flows Quality Gate
+- Journey Coverage: Pass/Fail
+- Error Recovery Coverage: Pass/Fail
+- Navigation Consistency: Pass/Fail
+- Traceability Readiness: Pass/Fail
+
+## Required Fixes
+1. ...
+```
+
+**After validation, THEN ask user confirmation.**
+
+### Step 5: ASK USER CONFIRMATION (REQUIRED)
 
 After creating `UX_Flows.md`, MUST display:
 

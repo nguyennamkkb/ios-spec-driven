@@ -117,6 +117,16 @@ await task({
 
 **Wait for user to review/approve PRD before continuing**
 
+**Gate Verification (after subagent completes):**
+- Verify subagent output contains PRD Quality Gate block
+- If gate passed and user approved → proceed to Step 3
+- If gate failed → display failure and offer:
+  1. 🔧 Fix Issues (re-invoke subagent with fixes)
+  2. ⚠️ Proceed Anyway (log exception, user override)
+  3. ⏸️ Stop workflow
+
+**Only proceed if gate passed OR user explicitly chose "Proceed Anyway"**
+
 If user explicitly requests skipping PRD:
 - Warn that downstream docs may have weaker market grounding
 - Continue only after explicit confirmation to skip
@@ -153,6 +163,16 @@ await task({
 ```
 
 **Wait for user confirmation** before proceeding.
+
+**Gate Verification (after subagent completes):**
+- Verify subagent output contains Project Overview Quality Gate block
+- If gate passed and user approved → proceed to Step 4
+- If gate failed → display failure and offer:
+  1. 🔧 Fix Issues (re-invoke subagent with fixes)
+  2. ⚠️ Proceed Anyway (log exception, user override)
+  3. ⏸️ Stop workflow
+
+**Only proceed if gate passed OR user explicitly chose "Proceed Anyway"**
 
 If user requests modifications:
 - Invoke subagent again with modification requests
@@ -194,6 +214,16 @@ await task({
 
 **Wait for user confirmation** before proceeding.
 
+**Gate Verification (after subagent completes):**
+- Verify subagent output contains Use Cases Quality Gate block
+- If gate passed and user approved → proceed to Step 5
+- If gate failed → display failure and offer:
+  1. 🔧 Fix Issues (re-invoke subagent with fixes)
+  2. ⚠️ Proceed Anyway (log exception, user override)
+  3. ⏸️ Stop workflow
+
+**Only proceed if gate passed OR user explicitly chose "Proceed Anyway"**
+
 ---
 
 ### Step 5: Create Functional Requirements
@@ -225,6 +255,16 @@ await task({
 ```
 
 **Wait for user confirmation** before proceeding.
+
+**Gate Verification (after subagent completes):**
+- Verify subagent output contains Functional Requirements Quality Gate block
+- If gate passed and user approved → proceed to Step 6
+- If gate failed → display failure and offer:
+  1. 🔧 Fix Issues (re-invoke subagent with fixes)
+  2. ⚠️ Proceed Anyway (log exception, user override)
+  3. ⏸️ Stop workflow
+
+**Only proceed if gate passed OR user explicitly chose "Proceed Anyway"**
 
 ---
 
@@ -258,6 +298,16 @@ await task({
 
 **Wait for user confirmation** before proceeding.
 
+**Gate Verification (after subagent completes):**
+- Verify subagent output contains Wireframes Quality Gate block
+- If gate passed and user approved → proceed to Step 7
+- If gate failed → display failure and offer:
+  1. 🔧 Fix Issues (re-invoke subagent with fixes)
+  2. ⚠️ Proceed Anyway (log exception, user override)
+  3. ⏸️ Stop workflow
+
+**Only proceed if gate passed OR user explicitly chose "Proceed Anyway"**
+
 ---
 
 ### Step 7: Create UX Flows
@@ -289,6 +339,16 @@ await task({
 ```
 
 **Wait for user confirmation**.
+
+**Gate Verification (after subagent completes):**
+- Verify subagent output contains UX Flows Quality Gate block
+- If gate passed and user approved → proceed to Step 8
+- If gate failed → display failure and offer:
+  1. 🔧 Fix Issues (re-invoke subagent with fixes)
+  2. ⚠️ Proceed Anyway (log exception, user override)
+  3. ⏸️ Stop workflow
+
+**Only proceed if gate passed OR user explicitly chose "Proceed Anyway"**
 
 ---
 

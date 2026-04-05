@@ -257,7 +257,31 @@ one or more UCs. MVP scope is determined by High-priority UCs.
 **Dependencies**: PRD.md, Use_Cases.md
 ```
 
-### Step 3: ASK USER CONFIRMATION (REQUIRED)
+### Step 4: Quality Gate Validation
+
+Using the `quality-gate-functional-requirements` skill, validate Functional_Requirements.md.
+
+**Validation Checklist:**
+1. Functional Coverage: Every critical use case maps to at least one FR
+2. NFR Clarity: Non-functional targets are measurable (numbers, percentages, time)
+3. Error Handling Completeness: Error states explicitly defined for each FR
+4. Traceability Readiness: FR -> UC mapping clear, placeholders removed
+
+**Output Format:**
+```markdown
+## Functional Requirements Quality Gate
+- Functional Coverage: Pass/Fail
+- NFR Clarity: Pass/Fail
+- Error Handling Completeness: Pass/Fail
+- Traceability Readiness: Pass/Fail
+
+## Required Fixes
+1. ...
+```
+
+**After validation, THEN ask user confirmation.**
+
+### Step 5: ASK USER CONFIRMATION (REQUIRED)
 
 After creating `Functional_Requirements.md`, MUST display:
 

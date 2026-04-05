@@ -431,6 +431,52 @@ gantt
 
 ---
 
+### Phase 4: Quality Gate Validation
+
+Using the `quality-gate-prd` skill, validate PRD.md and produce the Quality Gate block.
+
+**Validation Checklist:**
+1. Core-8 Completeness: All 8 groups present with concrete content
+2. Evidence Quality: Evidence Table exists with source URLs, dates, confidence
+3. Evidence Authenticity: No fabricated data - every claim has real WebFetch source
+4. Mobile-Specific Coverage: Platform matrix, offline/sync, notifications, accessibility
+5. Scope Clarity: MVP scope table with P0/P1/P2, explicit Out of Scope section
+6. Metrics Readiness: Acquisition, engagement, retention, revenue, quality metrics
+
+**Output:**
+
+If ANY check fails:
+```
+❌ PRD Quality Gate: FAILED
+
+## Required Fixes
+1. [Specific issue 1]
+2. [Specific issue 2]
+```
+
+If ALL checks pass:
+```
+✅ PRD Quality Gate: PASSED
+
+## PRD Quality Gate
+- Core-8 Completeness: Pass
+- Evidence Quality: Pass
+- Evidence Authenticity: Pass
+- Mobile-Specific Coverage: Pass
+- Scope Clarity: Pass
+- Metrics Readiness: Pass
+
+## Blockers
+- None
+
+## Required Fixes
+- None
+```
+
+**After validation, THEN ask user confirmation.**
+
+---
+
 ## Agent Rules
 
 ### DO:
