@@ -454,6 +454,53 @@ await task({
 
 ---
 
+### Step 9b: Generate Implementation Roadmap (Required)
+
+After project docs are complete and before starting implementation, auto-generate the implementation roadmap.
+
+**Auto-generate Project_Implementation_Roadmap.md:**
+
+```typescript
+await task({
+  agent: "project-docs-roadmap-creator",
+  instruction: "Create Project_Implementation_Roadmap.md for [project-name]. Read all 5 project docs, extract specs from FR sections, build dependency graph, and output traceability matrix."
+})
+```
+
+**Wait for user to review/approve roadmap.**
+
+**After roadmap generated, display:**
+
+```
+📋 Implementation Roadmap Generated!
+
+✅ Project_Implementation_Roadmap.md created
+
+📊 Summary:
+- Total Specs: N
+- Phase 1 (Foundation): 1 spec
+- Phase 2 (MVP): M specs
+- Phase 3+ : K specs
+
+🗺️ Dependency Graph: [visual from mermaid]
+
+📍 Next Spec: project-setup (always first)
+
+❓ What would you like to do?
+1. ✅ Start implementation with project-setup
+2. ✏️ Request modifications to roadmap
+3. ⏸️ Done for now, continue later
+```
+
+**Gate Verification:**
+- Verify roadmap contains all specs from FR sections
+- Verify dependency graph is valid (no circular dependencies)
+- Verify traceability matrix maps all FR/UC/WF
+
+**Only proceed to implementation if roadmap is approved.**
+
+---
+
 ## Rules
 
 ### Orchestration
