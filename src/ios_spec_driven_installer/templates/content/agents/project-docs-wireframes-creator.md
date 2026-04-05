@@ -12,7 +12,9 @@ skills:
 # Write Wireframes Agent
 
 ## Objective
-Create `Wireframes.md` to document UI design and screen layouts with ASCII art and descriptions.
+Create `Wireframes.md` to specify HOW the UI looks and behaves,
+based on Functional_Requirements.md. This document translates system
+requirements into screen layouts and visual components.
 
 ## Output
 File `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md`
@@ -30,10 +32,16 @@ File `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md`
 ### Step 1: Read Context
 ```bash
 # Read to understand:
-# - Project_Overview.md: User personas, goals
-# - Use_Cases.md: User flows, interactions
-# - Functional_Requirements.md: Features to design
+# - PRD.md: User context, goals, target market
+# - Use_Cases.md: User flows, interactions, scenarios
+# - Functional_Requirements.md: Features to design, screens needed
 ```
+
+**Dynamic Screen Determination:**
+- Count FRs → determines number of screens to create
+- FR categories → determines screen section structure
+- UC flows → determines screen navigation and transitions
+- App type → determines screen complexity level
 
 ### Step 2: Ensure target directory exists (REQUIRED)
 
@@ -78,28 +86,63 @@ This document provides visual representations of all screens and UI components f
 
 ## 2. Screen Inventory
 
-| Screen ID | Screen Name | Priority | Related FR | Status |
-|-----------|-------------|----------|------------|--------|
-| WF-001 | Splash Screen | High | - | Draft |
-| WF-002 | Onboarding | High | - | Draft |
-| WF-003 | Login | High | FR-002 | Draft |
-| WF-004 | Registration | High | FR-001 | Draft |
-| WF-005 | Main Dashboard | High | FR-003 | Draft |
-| WF-006 | [Feature Screen] | High | FR-XXX | Draft |
+**REQUIRED SCREENS** (Always include):
+| Screen ID | Screen Name | Priority | Related FR | Related UC | Status |
+|-----------|-------------|----------|------------|------------|--------|
+| [WF-XXX] | Splash Screen | High | - | - | Draft |
+| [WF-XXX] | Onboarding | High | - | [UC-XXX] | Draft |
+| [WF-XXX] | IAP / Store | High | [FR-XXX] | [UC-XXX] | Draft |
+
+**ADDITIONAL SCREENS** (DYNAMIC based on Functional_Requirements.md):
+| Screen ID | Screen Name | Priority | Related FR | Related UC | Status |
+|-----------|-------------|----------|------------|------------|--------|
+| [WF-XXX] | [Screen from FR] | High/Medium/Low | [FR-XXX] | [UC-XXX] | Draft |
+
+**Screen coverage rule:** Every High-priority FR must have at least one screen.
+
+**Scaling guidance:**
+- Small project: 3 required + 5-8 additional = 8-11 screens
+- Medium project: 3 required + 10-15 additional = 13-18 screens
+- Large project: 3 required + 20+ additional = 23+ screens
 
 ---
 
-## 3. Authentication Screens
+## 3. Screen Sections
 
-### WF-001: Splash Screen
-**Purpose**: App launch screen with branding  
-**Related**: -  
-**Priority**: High
+**MANDATORY SECTIONS** (Always include):
+- 3.1 Splash Screen
+- 3.2 Onboarding
+- 3.3 IAP / Store
+
+**DYNAMIC SECTIONS** (based on FR categories from Functional_Requirements.md):
+- Additional screens as needed by FRs
+
+**Examples by App Type:**
+- E-commerce: Splash → Onboarding → IAP → Browse → Search → Cart → Checkout → Order → Profile
+- Fitness: Splash → Onboarding → IAP → Workout → Progress → Social → Settings
+- Social: Splash → Onboarding → IAP → Feed → Post → Messaging → Profile → Settings
+- SaaS: Splash → Onboarding → IAP → Dashboard → Projects → Reports → Settings
+
+**Screen Structure for each screen:**
+1. **Required Features (from FR)** - What the system must do
+2. **UX Enhancements (beyond FR)** - Optional but recommended UX improvements
+3. **Layout** - ASCII wireframe
+4. **Components** - UI elements
+5. **States** - All possible states
+6. **User Flow** - Entry/exit points
+
+### 3.1 Splash Screen
+**Source**: System requirement (always required)
+**Purpose**: App launch with branding
+
+#### UX Enhancements
+- **Animated logo**: Subtle animation on app logo
+- **Brand colors**: Background matches brand identity
+- **Smooth transition**: Fade to next screen
 
 #### Layout
 ```
 ┌─────────────────────────────────────┐
-│                                     │
 │                                     │
 │                                     │
 │            [App Logo]               │
@@ -107,9 +150,6 @@ This document provides visual representations of all screens and UI components f
 │          [App Name]                 │
 │                                     │
 │         [Loading...]                │
-│                                     │
-│                                     │
-│                                     │
 │                                     │
 └─────────────────────────────────────┘
 ```
@@ -126,280 +166,179 @@ This document provides visual representations of all screens and UI components f
 
 ---
 
-### WF-002: Onboarding
-**Purpose**: Introduce app features to new users  
-**Related**: UC-001  
-**Priority**: High
+### 3.2 Onboarding
+**Source**: User acquisition requirement
+**Purpose**: Introduce app features to new users
+
+#### UX Enhancements
+- **Page dots animation**: Smooth transition between dots
+- **Skip gesture**: Swipe right to skip
+- **Progress indicator**: Shows current page / total pages
+- **Social proof**: "Join 1M+ users" messaging
+- **Get Started CTA**: Highlighted final page action
 
 #### Layout
 ```
 ┌─────────────────────────────────────┐
 │  [Skip]                             │
+├─────────────────────────────────────┤
 │                                     │
 │         [Feature Image]             │
+│         (fills remaining space)     │
 │                                     │
+│                                     │
+├─────────────────────────────────────┤
 │      Feature Title                  │
 │                                     │
 │   Feature description text that     │
 │   explains the benefit to users     │
 │                                     │
-│         ● ○ ○                       │
-│                                     │
-│      [Next Button]                  │
-│                                     │
+├─────────────────────────────────────┤
+│         ● ○ ○         [Next]       │
 └─────────────────────────────────────┘
 ```
 
 #### Components
-- **Skip Button**: Top-right, text button
-- **Feature Image**: Illustration, 200x200pt
-- **Title**: SF Pro Display, 28pt, Bold
-- **Description**: SF Pro Text, 17pt, Regular, 2-3 lines
-- **Page Indicator**: 3 dots, current page highlighted
-- **Next Button**: Primary button, full width, 50pt height
+- **Skip Button**: Top-left, text button
+- **Feature Image**: Flexible height (fills space between Skip and Title), centered
+- **Title**: SF Pro Display, 28pt, Bold, centered
+- **Description**: SF Pro Text, 17pt, Regular, centered
+- **Page Indicator**: 3 dots, current page highlighted, vertically centered with Next
+- **Next Button**: Primary button, 50pt height, aligned right of indicator
 
 #### Behavior
 - Swipe left/right to navigate pages
 - Tap "Next" to advance
-- Tap "Skip" to go directly to Registration
+- Tap "Skip" to go directly to main content
 - Last page shows "Get Started" instead of "Next"
-
-#### Screens
-1. **Page 1**: [Feature 1 benefit]
-2. **Page 2**: [Feature 2 benefit]
-3. **Page 3**: [Feature 3 benefit]
+- Image scales proportionally to fill available space
 
 ---
 
-### WF-003: Login
-**Purpose**: Authenticate existing users  
-**Related**: UC-002, FR-002  
-**Priority**: High
+### 3.3 IAP / Store
+**Source**: Revenue requirement (always required)
+**Purpose**: Display in-app purchases and subscription options
+
+#### Required Features (from FR)
+- [List IAP-related features from FR]
+
+#### UX Enhancements
+- **Product carousel**: Swipe through featured products
+- **Comparison table**: Side-by-side subscription plans
+- **Loading states**: Spinner while loading products
+- **Success animation**: Celebration on successful purchase
+- **Restore purchases**: One-tap restore for previous purchases
+- **Promo code input**: Field to enter discount codes
+- **Family sharing notice**: Info about Apple Family Sharing
 
 #### Layout
 ```
 ┌─────────────────────────────────────┐
-│  [< Back]                           │
-│                                     │
-│      Welcome Back                   │
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │ Email                       │   │
-│  │ [email input field]         │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │ Password                    │   │
-│  │ [password input field] [👁] │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│           [Forgot Password?]        │
-│                                     │
-│      [Login Button]                 │
-│                                     │
-│  ─────────── or ───────────         │
-│                                     │
-│      [Sign Up]                      │
-│                                     │
-└─────────────────────────────────────┘
-```
-
-#### Components
-- **Back Button**: Navigation bar, top-left
-- **Title**: "Welcome Back", 34pt, Bold
-- **Email Field**: 
-  - Label: "Email", 13pt
-  - Input: Text field, keyboard type: email
-  - Height: 50pt
-- **Password Field**:
-  - Label: "Password", 13pt
-  - Input: Secure text field
-  - Toggle: Eye icon to show/hide
-  - Height: 50pt
-- **Forgot Password**: Text button, 15pt
-- **Login Button**: Primary button, full width, 50pt
-- **Sign Up Button**: Secondary button, full width, 50pt
-
-#### States
-- **Default**: All fields empty, button enabled
-- **Typing**: Keyboard shown, fields active
-- **Loading**: Button shows spinner, fields disabled
-- **Error**: Red border on invalid field, error message below
-- **Success**: Transition to Main Dashboard
-
-#### Validation
-- Email: Real-time format validation
-- Password: Min 8 characters
-- Error messages appear below fields
-
----
-
-### WF-004: Registration
-**Purpose**: Create new user account  
-**Related**: UC-001, FR-001  
-**Priority**: High
-
-#### Layout
-```
-┌─────────────────────────────────────┐
-│  [< Back]                           │
-│                                     │
-│      Create Account                 │
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │ Full Name                   │   │
-│  │ [text input]                │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │ Email                       │   │
-│  │ [email input]               │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │ Password                    │   │
-│  │ [password input] [👁]       │   │
-│  └─────────────────────────────┘   │
-│  Password strength: [====    ]      │
-│                                     │
-│  ☐ I agree to Terms & Privacy       │
-│                                     │
-│      [Sign Up Button]               │
-│                                     │
-│  Already have account? [Login]      │
-│                                     │
-└─────────────────────────────────────┘
-```
-
-#### Components
-- **Name Field**: Text input, 50pt height
-- **Email Field**: Email keyboard, validation
-- **Password Field**: Secure input, show/hide toggle
-- **Password Strength**: Progress bar (weak/medium/strong)
-- **Terms Checkbox**: Required to enable button
-- **Sign Up Button**: Primary button, disabled until valid
-- **Login Link**: Text button
-
-#### Validation
-- Name: Min 2 characters
-- Email: Valid format, uniqueness checked on submit
-- Password: 
-  - Min 8 characters
-  - 1 uppercase, 1 lowercase, 1 number
-  - Strength indicator updates in real-time
-- Terms: Must be checked
-
-#### States
-- **Default**: Button disabled
-- **Valid**: All fields valid, terms checked, button enabled
-- **Loading**: Spinner on button
-- **Error**: Field-specific error messages
-- **Success**: Show success message, redirect to Main Dashboard
-
----
-
-## 4. Main Screens
-
-### WF-005: Main Dashboard
-**Purpose**: Primary screen after login  
-**Related**: UC-003, FR-003  
-**Priority**: High
-
-#### Layout
-```
-┌─────────────────────────────────────┐
-│  [☰]  Dashboard        [🔔] [👤]   │
+│  [< Back]      IAP / Store   [Restore]│
 ├─────────────────────────────────────┤
 │                                     │
-│  Good morning, [Name]! 👋           │
-│                                     │
 │  ┌─────────────────────────────┐   │
-│  │  [Quick Action Card 1]      │   │
-│  │  Icon | Title               │   │
-│  │  Description                │   │
+│  │  [Product Image]            │   │
+│  │  Product Name               │   │
+│  │  [Price]                    │   │
+│  │  [Description]              │   │
+│  │                             │   │
+│  │      [Purchase Button]       │   │
 │  └─────────────────────────────┘   │
 │                                     │
 │  ┌─────────────────────────────┐   │
-│  │  [Quick Action Card 2]      │   │
-│  │  Icon | Title               │   │
-│  │  Description                │   │
+│  │  [Subscription Plan 1]      │   │
+│  │  [Price] [Features]         │   │
+│  │      [Subscribe]            │   │
 │  └─────────────────────────────┘   │
 │                                     │
-│  Recent Activity                    │
-│  ┌─────────────────────────────┐   │
-│  │ [Item 1]              [>]   │   │
-│  ├─────────────────────────────┤   │
-│  │ [Item 2]              [>]   │   │
-│  ├─────────────────────────────┤   │
-│  │ [Item 3]              [>]   │   │
-│  └─────────────────────────────┘   │
+│  Terms | Privacy | Restore          │
 │                                     │
-└─────────────────────────────────────┘
-│  [Home] [Search] [Add] [Profile]   │
 └─────────────────────────────────────┘
 ```
 
 #### Components
-- **Navigation Bar**:
-  - Menu icon (left): Opens side menu
-  - Title: "Dashboard"
-  - Notifications icon (right): Badge if unread
-  - Profile icon (right): Opens profile
-- **Greeting**: Personalized, time-based
-- **Quick Action Cards**: 
-  - 2-3 cards, 150pt height
-  - Icon, title, description
-  - Tap to navigate
-- **Recent Activity**:
-  - List of recent items
-  - Swipe actions: Delete, Archive
-  - Tap to view details
-- **Tab Bar**:
-  - Home, Search, Add, Profile
-  - Selected tab highlighted
+- **Product Card**: Image, name, price, description
+- **Purchase Button**: Primary button, 50pt height
+- **Subscription Plans**: List of available tiers
+- **Terms/Privacy Links**: Text buttons
+- **Restore Button**: For recovering purchases
 
 #### States
-- **Loading**: Skeleton screens for cards
-- **Empty**: "No recent activity" message
-- **Error**: Retry button if data fails to load
+- **Default**: Products displayed with prices
+- **Loading**: Spinner while loading products
+- **Purchasing**: Button shows spinner, fields disabled
+- **Success**: "Purchased!" confirmation with animation
+- **Error**: Error message with retry
+- **Restored**: Shows restored products
 
 ---
 
-### WF-006: [Feature Screen]
-**Purpose**: [Screen purpose]  
-**Related**: UC-XXX, FR-XXX  
-**Priority**: High / Medium / Low
+### 3.N [Additional Screens]
+
+**Source FR**: [FR-XXX from Functional_Requirements.md]
+**Source UC**: [UC-XXX from Use_Cases.md]
+**Purpose**: [Brief description from FR]
+
+#### Required Features (from FR)
+- [List features directly from FR]
+
+#### UX Enhancements (beyond FR - optional but recommended)
+- **Pull-to-refresh**: Refresh content on pull gesture
+- **Skeleton loading**: Show placeholder while loading
+- **Empty state**: Message and illustration when no content
+- **Error state**: Error message with retry button
+- **Quick actions**: Swipe gestures for common actions
+- **Haptic feedback**: On important interactions
+- **Offline support**: Show cached content when offline
 
 #### Layout
 ```
 ┌─────────────────────────────────────┐
-│  [< Back]  [Screen Title]  [Action]│
+│  [Navigation]        [Actions]     │
 ├─────────────────────────────────────┤
 │                                     │
 │  [Main content area]                │
 │                                     │
-│  ┌─────────────────────────────┐   │
-│  │                             │   │
-│  │  [Content component]        │   │
-│  │                             │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│  [Additional components]            │
+│  [Secondary content]                │
 │                                     │
 │                                     │
-│      [Primary Action Button]        │
+│                                     │
+│      [Primary Action]               │
 │                                     │
 └─────────────────────────────────────┘
 ```
 
 #### Components
-- [List components]
-
-#### Behavior
-- [Describe interactions]
+- [List UI components based on FR]
 
 #### States
-- [List states]
+- **Default**: [Description]
+- **Loading**: [Description - skeleton, spinner]
+- **Empty**: [Description - empty state message]
+- **Error**: [Description - error message, retry]
+- **Success**: [Description - confirmation]
+
+#### User Flow
+- **Entry**: [From which screen/UC]
+- **Exit**: [To which screen/UC]
+- **Transitions**: [Animation/transition type]
+
+---
+
+### 3.N [Additional Screens]
+
+**For complex projects, add sections as needed:**
+```
+### 3.2 [Screen Name]
+### 3.3 [Screen Name]
+...
+```
+
+**Scaling guidance:**
+- Small project (< 10 screens): 2-4 sections
+- Medium project (10-20 screens): 5-8 sections
+- Large project (20+ screens): 9+ sections, group by feature area
 
 ---
 
@@ -552,37 +491,45 @@ All screens support dark mode with:
 ## 9. Design Assets
 
 ### 9.1 Icons
-- SF Symbols for system icons
+- SF Symbols for system icons (preferred)
 - Custom icons: 24x24pt, 1pt stroke
 - Asset catalog with light/dark variants
 
 ### 9.2 Images
 - @2x and @3x resolutions
-- WebP format for efficiency
 - Lazy loading for lists
+- Placeholder images for empty states
 
 ### 9.3 Animations
-- Spring animations (duration: 0.3s, damping: 0.7)
-- Fade transitions for content
-- Slide transitions for navigation
+- Spring animations: duration 0.3s, damping 0.7
+- Fade transitions: duration 0.25s
+- Slide transitions: duration 0.3s
+
+### 9.4 SwiftUI Style Files
+For implementation, map to shared style files:
+- `{{IDE_CONFIG_DIR}}shared/Styles/AppColors.swift` - Color roles
+- `{{IDE_CONFIG_DIR}}shared/Styles/AppFonts.swift` - Typography scale
+- `{{IDE_CONFIG_DIR}}shared/Styles/AppSpacing.swift` - Spacing rhythm
 
 ---
 
-## 10. Figma Links
+## 10. Figma Integration (Optional)
 
-[If you have Figma designs, add links here]
+If using Figma, document:
+- **Design Tokens**: [Link to Figma variables/tokens]
+- **Component Library**: [Link to shared components]
+- **Screen Specs**: [Link to screen-specific frames]
 
-- Design System: [Link]
-- Wireframes: [Link]
-- High-Fidelity Mockups: [Link]
-- Prototype: [Link]
+For Framelink MCP integration:
+- Use `mcp-figma` skill to extract tokens and layout context
+- Map tokens to SwiftUI style files before implementation
 
 ---
 
 **Document Version**: 1.0  
-**Last Updated**: [Date]  
+**Last Updated**: 2026  
 **Status**: Draft / In Review / Approved  
-**Dependencies**: Project_Overview.md, Use_Cases.md, Functional_Requirements.md
+**Dependencies**: PRD.md, Use_Cases.md, Functional_Requirements.md
 ```
 
 ### Step 3: ASK USER CONFIRMATION (REQUIRED)
@@ -635,7 +582,7 @@ After creating `Wireframes.md`, MUST display:
 - ALWAYS read previous documents for context
 - WAIT for user confirmation before continuing
 - If user selects modify → apply changes → ask again
-- If user selects continue → call `project-docs-write-ux-flows` agent
+- If user selects continue → call `project-docs-flows-creator` agent
 
 ### File Safety
 - Write only to `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md`
