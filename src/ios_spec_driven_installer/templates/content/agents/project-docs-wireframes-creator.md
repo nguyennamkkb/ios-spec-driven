@@ -434,6 +434,248 @@ This document provides visual representations of all screens and UI components f
 
 ---
 
+### 5.6 Alerts
+
+**For**: Critical system messages requiring user acknowledgment.
+
+#### Standard Alert
+```
+┌─────────────────────────────────────┐
+│                                     │
+│         [Alert Title]               │
+│                                     │
+│     [Alert message text here        │
+│      that explains the situation]   │
+│                                     │
+│         [Action Button]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+#### Two-Button Alert
+```
+┌─────────────────────────────────────┐
+│                                     │
+│         [Alert Title]               │
+│                                     │
+│     [Alert message text here        │
+│      that explains the situation]   │
+│                                     │
+│    [Cancel]          [Action]       │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Alert Types**:
+| Type | Usage | Example |
+|------|-------|---------|
+| Destructive | Delete actions, irreversible | "Delete this item?" |
+| Confirmation | Confirm critical action | "Clear all data?" |
+| Warning | Potential issues | "Low storage" |
+| Info | General information | "Update available" |
+
+**Usage Guidelines**:
+- Keep title short (1 line max)
+- Message should be concise (2-3 lines max)
+- Primary action on right (destructive on left)
+- Cancel always available for confirmation alerts
+- Avoid scrolling within alert
+
+**Haptic**: `.warning` for destructive, `.light` for standard
+
+---
+
+### 5.7 Dialogs
+
+**For**: Multi-step confirmations, custom action selections, detailed input.
+
+#### Confirmation Dialog
+```
+┌─────────────────────────────────────┐
+│         [Dialog Title]               │
+├─────────────────────────────────────┤
+│                                     │
+│  [Icon]                             │
+│                                     │
+│     [Message text explaining        │
+│      what will happen]              │
+│                                     │
+│  ┌─────────────────────────────┐    │
+│  │    [Text Input Field]       │    │
+│  └─────────────────────────────┘    │
+│                                     │
+│    [Cancel]      [Confirm]          │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+#### Action Sheet Dialog
+```
+┌─────────────────────────────────────┐
+│                                     │
+│         [Title - Optional]          │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│  [Option 1 with icon]               │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│  [Option 2 with icon]              │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│  [Option 3 with icon]               │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│         [Cancel Button]             │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Dialog Types**:
+| Type | Usage | When to Use |
+|------|-------|-------------|
+| Confirmation | Verify before action | Delete, clear, submit |
+| Input | Collect short data | Name, email, quantity |
+| Selection | Choose from options | Category, date, time |
+| Action Sheet | Multiple actions | Share, export, more options |
+
+**Usage Guidelines**:
+- Dimmed background overlay (50% black)
+- Centered on screen (except Action Sheet)
+- Rounded corners: 14pt
+- Background blur for premium feel
+- Clear visual hierarchy
+
+**Haptic**: `.success` on confirm, `.light` on selection
+
+---
+
+### 5.8 Bottom Sheets
+
+**For**: Contextual options, filters, supplementary actions without leaving current screen.
+
+#### Partial Bottom Sheet
+```
+┌─────────────────────────────────────┐
+│                                     │
+│     [Current Screen Content]        │
+│                                     │
+│                                     │
+│                                     │
+├─────────────────────────────────────┤
+│  ───────                            │ ← Drag indicator
+│                                     │
+│  [Bottom Sheet Title]               │
+│                                     │
+│  [Option 1]            [✓]          │
+├─────────────────────────────────────┤
+│  [Option 2]            [✓]          │
+├─────────────────────────────────────┤
+│  [Option 3]                        │
+│                                     │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+#### Full Bottom Sheet
+```
+┌─────────────────────────────────────┐
+│                                     │
+├─────────────────────────────────────┤
+│  ───────                            │ ← Drag indicator
+│                                     │
+│  [Handle for dismiss]               │
+│                                     │
+│  [Sheet Title]                      │
+│                                     │
+│  [Content scrolls here]             │
+│                                     │
+│  [Primary Action Button]            │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+#### Filter Bottom Sheet
+```
+┌─────────────────────────────────────┐
+│                                     │
+│     [Current Screen Content]        │
+│                                     │
+│                                     │
+├─────────────────────────────────────┤
+│  ───────                            │
+│                                     │
+│  Filters                    [Reset] │
+│                                     │
+│  Price Range                        │
+│  [$ Min ] ──── [$ Max ]             │
+│                                     │
+│  Categories                         │
+│  [✓] Category 1    [ ] Category 2  │
+│  [ ] Category 3    [✓] Category 4  │
+│                                     │
+│  Sort By                            │
+│  [Popular ▼]                        │
+│                                     │
+│  ┌─────────────────────────────┐   │
+│  │    Apply Filters (24)       │   │
+│  └─────────────────────────────┘   │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+**Bottom Sheet Types**:
+| Type | Height | Usage |
+|------|--------|-------|
+| Partial | 40-50% screen | Quick options, selections |
+| Medium | 50-70% screen | Filters, form inputs |
+| Full | 90% screen | Complex forms, detailed views |
+
+**Behavior**:
+- Drag up to expand, drag down to dismiss
+- Tap outside to dismiss (if not blocking)
+- Background dims slightly (30% black)
+- Spring animation: damping 0.8, response 0.3s
+- Grabber handle: 36x5pt, rounded, gray
+
+**Usage Guidelines**:
+- Use for contextual actions that don't need full screen
+- Keep content focused (one primary task)
+- Include clear dismiss mechanism
+- Prioritize actions at bottom
+- Support keyboard avoidance for input fields
+
+**Haptic**: `.light` on sheet appear, `.light` on selection
+
+---
+
+### 5.9 Snackbars / Toast
+
+**For**: Non-blocking feedback messages.
+
+```
+┌─────────────────────────────────────┐
+│                                     │
+│  [Screen Content]                   │
+│                                     │
+│                                     │
+│                                     │
+├─────────────────────────────────────┤
+│  [Icon] Message text        [Action]│ ← Floating at bottom
+└─────────────────────────────────────┘
+```
+
+**Usage**:
+- Auto-dismiss after 3-4 seconds
+- Optional action button (e.g., "Undo")
+- Stack multiple if needed
+- Don't block touch interaction
+
+---
+
 ## 6. Responsive Design
 
 ### 6.1 Device Support
@@ -544,6 +786,7 @@ After creating `Wireframes.md`, MUST display:
 - Authentication Screens: A
 - Main Screens: B
 - Common Components: C
+- Overlay Components: D (Alerts, Dialogs, Bottom Sheets, Snackbars)
 
 🔍 Please review the Wireframes.md file
 

@@ -11,7 +11,9 @@ skills:
 # Write UX Flows Agent
 
 ## Objective
-Create `UX_Flows.md` to document user experience flows and navigation between screens using Mermaid diagrams.
+Create `UX_Flows.md` to specify HOW users navigate between screens,
+based on Wireframes.md. This document maps user journeys and interaction
+flows connecting all screens defined in Wireframes.
 
 ## Output
 File `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md`
@@ -29,11 +31,17 @@ File `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md`
 ### Step 1: Read Context
 ```bash
 # Read to understand:
-# - Project_Overview.md: User personas, goals
-# - Use_Cases.md: User scenarios, interactions
-# - Functional_Requirements.md: Features, business rules
-# - Wireframes.md: Screen layouts, components
+# - PRD.md: User context, goals, target market
+# - Use_Cases.md: User scenarios, interactions, personas
+# - Functional_Requirements.md: Features, behavior
+# - Wireframes.md: Screens to navigate between
 ```
+
+**Dynamic Flow Determination:**
+- Count screens in Wireframes → determines flow complexity
+- Screen navigation paths → determines user journeys
+- App type → determines flow patterns (e-commerce, social, fitness, etc.)
+- Required screens (Splash, Onboarding, IAP) → always included
 
 ### Step 2: Ensure target directory exists (REQUIRED)
 
@@ -54,9 +62,14 @@ Required behavior:
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document maps user journeys and interaction flows for [Project Name], showing how users navigate between screens and complete tasks.
+This document maps user journeys and interaction flows for [Project Name],
+showing how users navigate between screens and complete tasks.
 
-### 1.2 Flow Notation
+### 1.2 Scope
+Maps navigation between all screens in Wireframes.md.
+Every screen (WF-XXX) must appear in at least one flow.
+
+### 1.3 Flow Notation
 - **Rectangle**: Screen/View
 - **Diamond**: Decision point
 - **Arrow**: Navigation/Transition
@@ -68,682 +81,619 @@ This document maps user journeys and interaction flows for [Project Name], showi
 
 ## 2. High-Level User Journeys
 
-### 2.1 New User Journey
+**DYNAMIC:** Generate based on app type and screens in Wireframes.md.
+
+**Common Journey Patterns:**
+
+### 2.1 [Journey Name - e.g., New User Onboarding]
+
+**Based on**: User type (New/Returning) + App type
 
 ```mermaid
 graph TD
-    A[App Launch] --> B{First Time?}
-    B -->|Yes| C[Splash Screen]
-    B -->|No| D[Check Auth]
-    C --> E[Onboarding]
-    E --> F[Registration]
-    F --> G{Success?}
-    G -->|Yes| H[Main Dashboard]
-    G -->|No| F
-    D -->|Logged In| H
-    D -->|Not Logged In| I[Login]
-    I --> J{Success?}
-    J -->|Yes| H
-    J -->|No| I
-    
-    style H fill:#90EE90
-    style F fill:#FFE4B5
-    style I fill:#FFE4B5
+    A[[Splash Screen - WF-XXX]] --> B[[Onboarding - WF-XXX]]
+    B --> C{User Action?}
+    C -->|Complete| D[[IAP - WF-XXX]]
+    C -->|Skip| D
+    D --> E[[Main Screen - WF-XXX]]
+    E --> F[[Feature Screens - WF-XXX]]
+
+    style A fill:#90EE90
+    style E fill:#87CEEB
+    style F fill:#87CEEB
 ```
 
 **Description**:
-1. User downloads and opens app
-2. Sees splash screen (2 seconds max)
-3. If first time → Onboarding (3 screens)
-4. User creates account → Registration flow
-5. On success → Main Dashboard
-6. If returning user → Auto-login or Login screen
+- User starts from [Splash/Entry point - WF-XXX]
+- Completes [key action - onboarding]
+- Navigates to [main destination - WF-XXX]
 
-**Duration**: 2-5 minutes for new user
+**Screens from Wireframes**: List all WF-XXX involved in this journey
+
+**Duration**: [Estimated time]
 
 ---
 
-### 2.2 Returning User Journey
+### 2.2 [Journey Name - e.g., Returning User Daily Use]
 
 ```mermaid
 graph TD
-    A[App Launch] --> B[Splash Screen]
-    B --> C{Session Valid?}
-    C -->|Yes| D[Main Dashboard]
-    C -->|No| E[Login]
-    E --> F{Success?}
-    F -->|Yes| D
-    F -->|No| E
-    D --> G[Browse Content]
-    G --> H[Perform Actions]
-    H --> I[Exit App]
-    
-    style D fill:#90EE90
-    style G fill:#87CEEB
-    style H fill:#87CEEB
+    A[[Splash Screen - WF-XXX]] --> B[[Session Valid?]]
+    B -->|Yes| C[[Main Screen - WF-XXX]]
+    B -->|No| D[[Login - WF-XXX]]
+    D --> E{Success?}
+    E -->|Yes| C
+    E -->|No| D
+    C --> F[[Feature Screens - WF-XXX]]
+
+    style C fill:#90EE90
+    style F fill:#87CEEB
 ```
 
 **Description**:
-1. User opens app
-2. Auto-login with saved session
-3. Lands on Main Dashboard
-4. Performs daily tasks
-5. Exits app (state saved)
+- User opens app
+- Session validation
+- Lands on main screen
+- Uses features
+
+**Screens from Wireframes**: List all WF-XXX involved
 
 **Duration**: < 10 seconds to dashboard
 
 ---
 
-## 3. Authentication Flows
-
-### 3.1 Registration Flow
-
-```mermaid
-graph TD
-    A[Onboarding] --> B[Registration Screen]
-    B --> C[Enter Name]
-    C --> D[Enter Email]
-    D --> E[Enter Password]
-    E --> F{Valid?}
-    F -->|No| G[Show Error]
-    G --> E
-    F -->|Yes| H[Check Terms]
-    H --> I{Agreed?}
-    I -->|No| H
-    I -->|Yes| J[Submit]
-    J --> K{API Success?}
-    K -->|No| L[Show Error]
-    L --> J
-    K -->|Yes| M[Send Verification Email]
-    M --> N[Show Success Message]
-    N --> O[Main Dashboard]
-    
-    style O fill:#90EE90
-    style L fill:#FFB6C1
-    style G fill:#FFB6C1
-```
-
-**Steps**:
-1. User fills registration form
-2. Real-time validation on each field
-3. Password strength indicator updates
-4. Terms checkbox required
-5. Submit button enabled when valid
-6. API call to create account
-7. Success → Verification email sent
-8. User redirected to Main Dashboard
-
-**Error Handling**:
-- Invalid email → "Please enter a valid email"
-- Weak password → "Password must be stronger"
-- Email exists → "Account already exists. Login?"
-- Network error → "Connection failed. Retry?"
-- Server error → "Something went wrong. Try again."
-
-**Duration**: 1-2 minutes
+**Scaling guidance:**
+- Small project (< 10 screens): 2-3 high-level journeys
+- Medium project (10-20 screens): 3-5 journeys
+- Large project (20+ screens): 5+ journeys, group by user type
 
 ---
 
-### 3.2 Login Flow
+## 3. Screen Navigation Flows
+
+**DYNAMIC:** Generate flows for each screen in Wireframes.md.
+
+### 3.1 [Screen Name - from WF-XXX]
+
+**Source**: [WF-XXX from Wireframes.md]
 
 ```mermaid
 graph TD
-    A[Login Screen] --> B[Enter Email]
-    B --> C[Enter Password]
-    C --> D{Valid Format?}
-    D -->|No| E[Show Error]
-    E --> C
-    D -->|Yes| F[Submit]
-    F --> G{API Success?}
-    G -->|No| H{Error Type?}
-    H -->|Wrong Creds| I[Show Error + Retry]
-    H -->|Not Verified| J[Show Verification Message]
-    H -->|Account Locked| K[Show Lockout Message]
-    H -->|Network Error| L[Show Retry]
-    I --> C
-    J --> M[Resend Verification]
-    K --> N[Wait 15 Minutes]
-    L --> F
-    G -->|Yes| O[Create Session]
-    O --> P[Main Dashboard]
-    
-    style P fill:#90EE90
-    style I fill:#FFB6C1
-    style K fill:#FFB6C1
+    A[[Entry Point]] --> B[[[Screen Name]]]
+    B --> C{User Action?}
+    C -->|Action 1| D[[Next Screen 1]]
+    C -->|Action 2| E[[Next Screen 2]]
+    C -->|Error| F[[Error State]]
+
+    style B fill:#87CEEB
+    style D fill:#90EE90
+    style F fill:#FFB6C1
 ```
 
-**Steps**:
-1. User enters credentials
-2. Real-time format validation
-3. Submit to API
-4. Handle various error scenarios
-5. Success → Create session token
-6. Redirect to Main Dashboard
-
-**Error Scenarios**:
-- Wrong password (< 3 attempts) → Show error, allow retry
-- Wrong password (3 attempts) → Lock account for 15 minutes
-- Account not verified → Show message, offer resend
-- Network error → Show retry button
-
-**Duration**: 10-30 seconds
+**User Flow**:
+- **Entry**: From [previous screen/WF-XXX]
+- **Actions**: [List from Wireframes components and UX Enhancements]
+- **Exit**: To [next screens/WF-XXX]
+- **Error handling**: [Error states from Wireframes]
 
 ---
 
-### 3.3 Forgot Password Flow
+**Scaling guidance:**
+- Small project (< 10 screens): 3-5 detailed flows
+- Medium project (10-20 screens): 6-10 flows, group related screens
+- Large project (20+ screens): 10+ flows, focus on critical paths
+
+---
+
+## 3.5 UX Enhancement Flows
+
+**DYNAMIC:** Map UX Enhancements from Wireframes.md to specific interaction flows.
+Every screen's UX Enhancements must be implemented as a documented flow.
+
+### 3.5.1 Pull-to-Refresh Flow
+**Source**: UX Enhancement from [WF-XXX] screens with dynamic content
 
 ```mermaid
 graph TD
-    A[Login Screen] --> B[Tap Forgot Password]
-    B --> C[Enter Email]
-    C --> D{Valid Email?}
-    D -->|No| E[Show Error]
-    E --> C
-    D -->|Yes| F[Submit]
-    F --> G{Email Exists?}
-    G -->|No| H[Show Generic Success]
-    G -->|Yes| I[Send Reset Email]
-    I --> H[Show Success Message]
-    H --> J[Return to Login]
-    J --> K[User Checks Email]
-    K --> L[Click Reset Link]
-    L --> M[Reset Password Screen]
-    M --> N[Enter New Password]
-    N --> O{Valid?}
-    O -->|No| P[Show Error]
-    P --> N
-    O -->|Yes| Q[Submit]
-    Q --> R{Success?}
-    R -->|No| S[Show Error]
-    S --> Q
-    R -->|Yes| T[Show Success]
-    T --> J
-    
-    style T fill:#90EE90
+    A[User Pulls Down] --> B{Threshold Reached?}
+    B -->|No| C[Show Rubber-band Effect]
+    C --> A
+    B -->|Yes| D[Show Refresh Indicator]
+    D --> E[Fetch New Data]
+    E --> F{Success?}
+    F -->|Yes| G[Update Content]
+    F -->|No| H[Show Error Toast]
+    G --> I[Hide Indicator]
+    H --> I
+    I --> J[Content Refreshed]
+
+    style G fill:#90EE90
+    style H fill:#FFB6C1
+```
+
+**Implementation Notes**:
+- Trigger threshold: 60pt pull distance
+- Haptic feedback on threshold reached
+- Animation: 300ms ease-out
+
+---
+
+### 3.5.2 Skeleton Loading Flow
+**Source**: UX Enhancement from [WF-XXX] screens with async content
+
+```mermaid
+graph TD
+    A[Screen Appears] --> B[Show Skeleton UI]
+    B --> C[Start Data Fetch]
+    C --> D{Data Ready?}
+    D -->|No| E[Continue Skeleton]
+    D -->|Yes| F{Fetch Success?}
+    F -->|Yes| G[Animate Content In]
+    F -->|No| H[Show Error State]
+    G --> I[Content Visible]
+    H --> J[Show Retry Button]
+
+    style G fill:#90EE90
+    style H fill:#FFB6C1
+```
+
+**Skeleton Components**:
+- Shimmer animation: 1.5s duration, infinite
+- Match actual content layout
+- Gray placeholder shapes (#E5E5E5 light, #F5F5F5 dark)
+
+---
+
+### 3.5.3 Empty State Flow
+**Source**: UX Enhancement from [WF-XXX] screens with lists/collections
+
+```mermaid
+graph TD
+    A[Data Loaded] --> B{Has Content?}
+    B -->|Yes| C[Display Content]
+    B -->|No| D[Show Empty State]
+    D --> E{Is First Time?}
+    E -->|Yes| F[Show Onboarding Message]
+    E -->|No| G[Show Encouraging Message]
+    F --> H[Display Illustration + CTA]
+    G --> H
+    H --> I[User Action?]
+    I -->|Tap CTA| J[Navigate to Create]
+    I -->|Browse| K[Show Suggestions]
+
     style H fill:#87CEEB
 ```
 
-**Steps**:
-1. User taps "Forgot Password"
-2. Enters email address
-3. System sends reset link (if email exists)
-4. Shows generic success message (security)
-5. User clicks link in email
-6. Opens reset password screen
-7. Enters new password
-8. Success → Returns to login
-
-**Security Notes**:
-- Always show success message (don't reveal if email exists)
-- Reset link expires in 1 hour
-- Link is single-use only
-
-**Duration**: 2-5 minutes
+**Empty State Components**:
+- Illustration: 120x120pt, centered
+- Title: SF Pro Display, 20pt, Bold
+- Description: SF Pro Text, 15pt, Regular
+- Primary CTA button: 50pt height
+- Optional secondary action
 
 ---
 
-## 4. Main Feature Flows
-
-### 4.1 Main Dashboard Flow
+### 3.5.4 Error State with Retry Flow
+**Source**: UX Enhancement from [WF-XXX] screens
 
 ```mermaid
 graph TD
-    A[Main Dashboard] --> B{User Action?}
-    B -->|Tap Quick Action 1| C[Navigate to Feature 1]
-    B -->|Tap Quick Action 2| D[Navigate to Feature 2]
-    B -->|Tap Recent Item| E[View Item Details]
-    B -->|Tap Notifications| F[Notifications Screen]
-    B -->|Tap Profile| G[Profile Screen]
-    B -->|Tap Menu| H[Side Menu]
-    B -->|Pull to Refresh| I[Reload Data]
-    I --> A
-    C --> J[Perform Action]
-    D --> K[Perform Action]
-    E --> L[View/Edit/Delete]
-    F --> M[View Notifications]
-    G --> N[Edit Profile]
-    H --> O[Navigate to Section]
-    
-    style A fill:#87CEEB
-    style J fill:#90EE90
+    A[Error Occurs] --> B{Error Type?}
+    B -->|Network| C[Show Offline Banner]
+    B -->|Server| D[Show Error Alert]
+    B -->|Validation| E[Show Inline Errors]
+    C --> F{Retry?}
+    D --> G{Retry?}
+    E --> H[User Fixes Input]
+    F -->|Yes| I[Retry Action]
+    F -->|No| J[Cancel]
+    G -->|Yes| I
+    G -->|No| J
+    H --> I
+    I --> K{Success?}
+    K -->|Yes| L[Resume Normal Flow]
+    K -->|No| B
+
+    style L fill:#90EE90
+    style J fill:#FFB6C1
+```
+
+**Error Display Guidelines**:
+- Network: Banner at top, yellow (#FFCC00)
+- Server: Alert modal with retry/cancel
+- Validation: Inline red text below field
+
+---
+
+### 3.5.5 Haptic Feedback Flow
+**Source**: UX Enhancement from [WF-XXX] screens
+
+```mermaid
+graph TD
+    A[User Action] --> B{Action Type?}
+    B -->|Selection| C[UIImpactFeedback .light]
+    B -->|Success| D[UINotificationFeedback .success]
+    B -->|Warning| E[UINotificationFeedback .warning]
+    B -->|Error| F[UINotificationFeedback .error]
+    B -->|Heavy| G[UIImpactFeedback .heavy]
+    C --> H[Visual Feedback]
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+
+    style H fill:#87CEEB
+```
+
+**Haptic Mapping**:
+| Action | Haptic Type |
+|--------|-------------|
+| Button tap | .light |
+| Toggle switch | .light |
+| Slider adjust | .light |
+| Form submit success | .success |
+| Delete action | .warning |
+| Validation error | .error |
+| Major action complete | .heavy |
+
+---
+
+### 3.5.6 Quick Actions (Swipe Gestures) Flow
+**Source**: UX Enhancement from [WF-XXX] screens with list items
+
+```mermaid
+graph TD
+    A[User Swipes Row] --> B{Swipe Direction?}
+    B -->|Left| C[Show Destructive Action]
+    B -->|Right| D[Show Positive Action]
+    C --> E{Action Type?}
+    D --> F{Action Type?}
+    E -->|Delete| G[Confirm Dialog]
+    E -->|Edit| H[Navigate to Edit]
+    F -->|Complete| I[Mark Complete]
+    F -->|Archive| J[Move to Archive]
+    G --> K{Confirm?}
+    K -->|Yes| L[Execute Delete]
+    K -->|No| M[Cancel Swipe]
+
+    style L fill:#FFB6C1
+    style I fill:#90EE90
+```
+
+**Swipe Action Types**:
+- Left swipe: Delete (red), Edit (orange), Archive (gray)
+- Right swipe: Complete (green), Favorite (yellow)
+
+---
+
+### 3.5.7 Onboarding Animation Flow
+**Source**: UX Enhancement from Onboarding screen [WF-XXX]
+
+```mermaid
+graph TD
+    A[Onboarding Page N] --> B[User Taps Next]
+    B --> C[Page Indicator Animates]
+    C --> D[Content Transitions Out]
+    D --> E[New Content Transitions In]
+    E --> F{Haptic Feedback}
+    F --> G{Is Last Page?}
+    G -->|No| H[Next Page Ready]
+    H --> A
+    G -->|Yes| I[Show Get Started]
+    I --> J[User Taps Get Started]
+    J --> K[Navigate to Registration]
+
     style K fill:#90EE90
 ```
 
-**Interactions**:
-- **Quick Actions**: Tap to navigate to feature screens
-- **Recent Activity**: Tap to view details, swipe to delete/archive
-- **Notifications**: Badge shows unread count
-- **Profile**: Access settings and account
-- **Menu**: Access all app sections
-- **Pull to Refresh**: Reload dashboard data
+**Animation Specs**:
+- Page transition: 300ms, ease-in-out
+- Dot animation: 200ms spring
+- Content fade: 250ms
+- Haptic: .light on page change
 
 ---
 
-### 4.2 [Core Feature] Flow
+### 3.5.8 IAP Purchase Flow
+**Source**: UX Enhancement from IAP/Store screen [WF-XXX]
 
 ```mermaid
 graph TD
-    A[Feature Screen] --> B[View List]
-    B --> C{User Action?}
-    C -->|Tap Item| D[View Details]
-    C -->|Tap Add| E[Create New]
-    C -->|Search| F[Search Results]
-    C -->|Filter| G[Apply Filters]
-    D --> H{Action?}
-    H -->|Edit| I[Edit Form]
-    H -->|Delete| J[Confirm Delete]
-    H -->|Share| K[Share Sheet]
-    I --> L{Valid?}
-    L -->|No| M[Show Errors]
-    M --> I
-    L -->|Yes| N[Save]
-    N --> O{Success?}
-    O -->|No| P[Show Error]
-    P --> N
-    O -->|Yes| Q[Update UI]
-    Q --> D
-    J --> R{Confirm?}
-    R -->|No| D
-    R -->|Yes| S[Delete]
-    S --> B
-    E --> T[Create Form]
-    T --> U{Valid?}
-    U -->|No| V[Show Errors]
-    V --> T
-    U -->|Yes| W[Submit]
-    W --> X{Success?}
-    X -->|No| Y[Show Error]
-    Y --> W
-    X -->|Yes| Z[Add to List]
-    Z --> B
-    
-    style Q fill:#90EE90
-    style Z fill:#90EE90
-    style P fill:#FFB6C1
-    style Y fill:#FFB6C1
+    A[User Selects Product] --> B[Show Product Detail]
+    B --> C{User Taps Purchase?}
+    C -->|Yes| D[Show Loading State]
+    D --> E[Call StoreKit]
+    E --> F{Purchase Result?}
+    F -->|Success| G[Show Success Animation]
+    G --> H[Update Purchased State]
+    H --> I[Show Confirmation]
+    F -->|Failure| J{Error Type?}
+    J -->|Cancelled| K[Hide Loading, Stay]
+    J -->|Failed| L[Show Error, Retry]
+
+    style G fill:#90EE90
+    style L fill:#FFB6C1
 ```
 
-**Steps**:
-1. User views list of items
-2. Can search, filter, or sort
-3. Tap item to view details
-4. Can edit, delete, or share
-5. Edit → Validate → Save → Update UI
-6. Delete → Confirm → Remove from list
-7. Add new → Fill form → Validate → Submit → Add to list
-
-**Error Handling**:
-- Validation errors → Show inline messages
-- Network errors → Show retry option
-- Server errors → Show generic error message
+**IAP UX Enhancements**:
+- Product carousel with swipe
+- Price comparison table
+- Promo code input field
+- Family sharing notice
+- Restore purchases button
+- Success celebration animation (confetti)
 
 ---
 
-## 5. Navigation Patterns
+### 3.5.9 Alert Presentation Flow
+**Source**: UX Enhancement from Wireframes Section 5.6 (Alerts)
 
-### 5.1 Tab Bar Navigation
+```mermaid
+graph TD
+    A[Trigger Condition] --> B{Alert Type?}
+    B -->|Critical Error| C[Present Alert Immediately]
+    B -->|Warning| D[Queue Alert]
+    B -->|Confirmation| E[Present After User Action]
+    C --> F[Block Background Interaction]
+    D --> F
+    E --> F
+    F --> G{User Response?}
+    G -->|Confirm| H[Execute Action]
+    G -->|Cancel| I[Dismiss Alert]
+    G -->|Dismiss| I
+
+    style H fill:#90EE90
+    style I fill:#87CEEB
+```
+
+**Alert Flow Specs**:
+- Animation: 200ms scale-in from center
+- Background: 50% black overlay, not dismissible
+- Haptic: `.warning` for destructive, `.light` for standard
+- Auto-focus on least destructive action
+
+---
+
+### 3.5.10 Dialog Presentation Flow
+**Source**: UX Enhancement from Wireframes Section 5.7 (Dialogs)
+
+```mermaid
+graph TD
+    A[User Action] --> B[Show Loading Indicator]
+    B --> C[Present Dialog]
+    C --> D{Dialog Type?}
+    D -->|Confirmation| E[Show Confirm/Cancel]
+    D -->|Input| F[Show Input Fields]
+    D -->|Selection| G[Show Options List]
+    D -->|Action Sheet| H[Show Action Sheet]
+    E --> I{User Response?}
+    F --> I
+    G --> I
+    H --> I
+    I -->|Submit| J[Process Input]
+    I -->|Cancel| K[Dismiss Dialog]
+    J --> L[Execute Action]
+    K --> M[Resume Previous State]
+
+    style L fill:#90EE90
+    style M fill:#87CEEB
+```
+
+**Dialog Flow Specs**:
+- Presentation: 300ms slide-up with spring
+- Background: 50% black overlay, dismissible (except destructive)
+- Action Sheet: Slides from bottom, drag-to-dismiss enabled
+- Input validation: Real-time, inline errors
+
+---
+
+### 3.5.11 Bottom Sheet Presentation Flow
+**Source**: UX Enhancement from Wireframes Section 5.8 (Bottom Sheets)
+
+```mermaid
+graph TD
+    A[Trigger Action] --> B[Prepare Sheet Content]
+    B --> C[Present Partial Sheet]
+    C --> D{User Interaction?}
+    D -->|Drag Up| E[Expand to Medium/Full]
+    D -->|Drag Down| F[Dismiss Sheet]
+    D -->|Tap Item| G[Select Item]
+    D -->|Tap Outside| F
+    E --> H{Continue?}
+    H -->|Yes| D
+    H -->|No| F
+    G --> I[Process Selection]
+    I --> J{Stay Open?}
+    J -->|Yes| D
+    J -->|No| F
+
+    style F fill:#87CEEB
+    style I fill:#90EE90
+```
+
+**Bottom Sheet Flow Specs**:
+- Initial presentation: 300ms slide-up, spring damping 0.8
+- Drag indicator: 36x5pt gray pill
+- Snap points: Partial (40%) → Medium (60%) → Full (90%)
+- Background: 30% black overlay
+- Dismiss: Drag below threshold OR tap outside
+
+---
+
+### 3.5.12 Snackbar/Toast Presentation Flow
+**Source**: UX Enhancement from Wireframes Section 5.9 (Snackbars)
+
+```mermaid
+graph TD
+    A[Trigger Event] --> B[Show Snackbar]
+    B --> C[Start Auto-Dismiss Timer]
+    C --> D{User Action?}
+    D -->|Tap Action| E[Execute Action]
+    D -->|Swipe| F[Dismiss Immediately]
+    D -->|Timer Expires| G[Auto-Dismiss]
+    E --> H[Dismiss Snackbar]
+    F --> H
+    G --> H
+    H --> I[Remove from View]
+
+    style H fill:#87CEEB
+```
+
+**Snackbar Flow Specs**:
+- Position: Bottom, 16pt above safe area
+- Animation: 200ms slide-up, 200ms slide-down
+- Duration: 3-4 seconds (adjustable)
+- Max lines: 2 text, 1 action
+- Stack: New snackbar replaces old
+
+---
+
+**UX Enhancement Coverage Rule:** Every UX Enhancement listed in Wireframes.md must have a corresponding flow in this section.
+
+---
+
+## 4. Navigation Patterns
+
+**DYNAMIC:** Apply patterns from Wireframes to connect screens.
+
+### 4.1 Tab Navigation
+**For**: Main sections defined in Wireframes tab bar
 
 ```mermaid
 graph LR
-    A[Home Tab] -.-> B[Search Tab]
-    B -.-> C[Add Tab]
-    C -.-> D[Profile Tab]
+    A[Home] -.-> B[Search]
+    B -.-> C[Create]
+    C -.-> D[Profile]
     D -.-> A
-    
-    A --> A1[Home Screen]
-    B --> B1[Search Screen]
-    C --> C1[Create Screen]
-    D --> D1[Profile Screen]
-    
-    style A fill:#87CEEB
-    style B fill:#87CEEB
-    style C fill:#87CEEB
-    style D fill:#87CEEB
+
+    A --> A1[[Home Screen - WF-XXX]]
+    B --> B1[[Search Screen - WF-XXX]]
+    C --> C1[[Create Screen - WF-XXX]]
+    D --> D1[[Profile Screen - WF-XXX]]
 ```
 
-**Behavior**:
-- Tap tab to switch screens
-- Selected tab highlighted
-- Each tab maintains its own navigation stack
-- Switching tabs preserves state
+### 4.2 Modal Presentation
+**For**: Create/Edit forms, confirmations from Wireframes
+
+### 4.3 Navigation Stack
+**For**: Drill-down flows (list → detail) from Wireframes
 
 ---
 
-### 5.2 Modal Presentation
+## 5. Error Handling Flows
 
-```mermaid
-graph TD
-    A[Current Screen] --> B[Tap Action]
-    B --> C[Present Modal]
-    C --> D{User Action?}
-    D -->|Complete| E[Dismiss Modal]
-    D -->|Cancel| F[Confirm Discard?]
-    F -->|Yes| E
-    F -->|No| C
-    E --> A
-    
-    style C fill:#FFE4B5
-```
+**DYNAMIC:** Based on screens from Wireframes.md.
 
-**Usage**:
-- Create/Edit forms
-- Settings screens
-- Confirmation dialogs
-- Full-screen overlays
-
-**Dismissal**:
-- Swipe down to dismiss
-- Tap Cancel/Done button
-- Confirm if unsaved changes
-
----
-
-### 5.3 Navigation Stack
-
-```mermaid
-graph TD
-    A[Root Screen] --> B[Push Screen 1]
-    B --> C[Push Screen 2]
-    C --> D[Push Screen 3]
-    D --> E{User Action?}
-    E -->|Back Button| F[Pop to Screen 2]
-    E -->|Swipe Right| F
-    E -->|Pop to Root| A
-    F --> G{User Action?}
-    G -->|Back| H[Pop to Screen 1]
-    G -->|Pop to Root| A
-    
-    style A fill:#87CEEB
-```
-
-**Behavior**:
-- Push screens onto stack
-- Back button pops current screen
-- Swipe from left edge to go back
-- Can pop to root screen
-
----
-
-## 6. Error Handling Flows
-
-### 6.1 Network Error Flow
+### 5.1 Network Error Flow
+**Applies to**: All screens with network requests ([WF-XXX])
 
 ```mermaid
 graph TD
     A[User Action] --> B[API Call]
     B --> C{Network Available?}
-    C -->|No| D[Show Offline Message]
-    D --> E[Queue Action]
-    E --> F{Retry?}
-    F -->|Yes| B
-    F -->|No| G[Cancel]
-    C -->|Yes| H{API Success?}
-    H -->|No| I[Show Error]
-    I --> J{Retry?}
-    J -->|Yes| B
-    J -->|No| G
-    H -->|Yes| K[Success]
-    
-    style K fill:#90EE90
-    style D fill:#FFB6C1
-    style I fill:#FFB6C1
-```
-
-**Handling**:
-- Detect network status
-- Show clear error messages
-- Offer retry option
-- Queue actions for later (if applicable)
-- Auto-retry when connection restored
-
----
-
-### 6.2 Validation Error Flow
-
-```mermaid
-graph TD
-    A[User Fills Form] --> B[Real-time Validation]
-    B --> C{Valid?}
-    C -->|No| D[Show Inline Error]
-    D --> E[Disable Submit]
-    E --> A
-    C -->|Yes| F[Enable Submit]
-    F --> G[User Submits]
-    G --> H[Server Validation]
-    H --> I{Valid?}
-    I -->|No| J[Show Server Errors]
-    J --> A
-    I -->|Yes| K[Success]
-    
-    style K fill:#90EE90
-    style D fill:#FFB6C1
-    style J fill:#FFB6C1
-```
-
-**Validation Levels**:
-1. **Client-side**: Real-time, instant feedback
-2. **Server-side**: Final validation, business rules
-3. **Error Display**: Inline, field-specific messages
-
----
-
-## 7. Loading States
-
-### 7.1 Initial Load
-
-```mermaid
-graph TD
-    A[Screen Appears] --> B[Show Skeleton]
-    B --> C[Fetch Data]
-    C --> D{Success?}
-    D -->|Yes| E[Animate Content In]
-    D -->|No| F[Show Error State]
-    F --> G[Retry Button]
-    G --> C
-    E --> H[Content Visible]
-    
-    style H fill:#90EE90
-    style F fill:#FFB6C1
-```
-
-**States**:
-- **Skeleton**: Placeholder UI while loading
-- **Loading**: Activity indicator for quick loads
-- **Content**: Fade in when ready
-- **Error**: Clear message with retry
-
----
-
-### 7.2 Pull to Refresh
-
-```mermaid
-graph TD
-    A[User Pulls Down] --> B[Show Refresh Indicator]
-    B --> C[Fetch New Data]
-    C --> D{Success?}
-    D -->|Yes| E[Update Content]
-    D -->|No| F[Show Error Toast]
-    E --> G[Hide Indicator]
-    F --> G
-    G --> H[Content Visible]
-    
-    style H fill:#90EE90
-```
-
----
-
-## 8. Offline Support
-
-### 8.1 Offline Mode Flow
-
-```mermaid
-graph TD
-    A[App Running] --> B{Network Status?}
-    B -->|Online| C[Normal Operation]
-    B -->|Offline| D[Show Offline Banner]
+    C -->|No| D[Show Offline Banner]
     D --> E[Load Cached Data]
-    E --> F[User Actions]
-    F --> G[Queue Actions]
-    G --> H{Network Restored?}
-    H -->|No| F
-    H -->|Yes| I[Sync Queued Actions]
-    I --> J{Sync Success?}
-    J -->|Yes| K[Hide Banner]
-    J -->|No| L[Show Sync Error]
-    K --> C
-    
-    style C fill:#90EE90
-    style D fill:#FFE4B5
+    C -->|Yes| F{API Success?}
+    F -->|No| G[Show Error]
+    G --> H{Retry?}
+    H -->|Yes| B
+    H -->|No| I[Cancel]
+    F -->|Yes| J[Success]
 ```
 
-**Behavior**:
+### 5.2 Validation Error Flow
+**Applies to**: Forms in [WF-XXX] screens
+
+---
+
+## 6. Loading States
+
+**DYNAMIC:** Based on screens from Wireframes.md.
+
+### 6.1 Initial Load
+**Applies to**: [WF-XXX] screens
+
+### 6.2 Pull to Refresh
+**Applies to**: [WF-XXX] screens with dynamic content
+
+### 6.3 Skeleton Loading
+**Applies to**: [WF-XXX] screens with lists
+
+---
+
+## 7. Offline Support
+
+**DYNAMIC:** Based on screens from Wireframes with offline capability.
+
+### 7.1 Offline Mode Flow
 - Detect network changes
-- Show persistent offline banner
+- Show offline banner
 - Load cached data
 - Queue write actions
 - Auto-sync when online
-- Show sync status
 
 ---
 
-## 9. Accessibility Flows
+## 8. Accessibility Flows
 
-### 9.1 VoiceOver Navigation
-
-```mermaid
-graph TD
-    A[Screen Appears] --> B[Focus First Element]
-    B --> C[User Swipes Right]
-    C --> D[Move to Next Element]
-    D --> E[Announce Element]
-    E --> F{User Action?}
-    F -->|Double Tap| G[Activate Element]
-    F -->|Swipe Right| D
-    F -->|Swipe Left| H[Previous Element]
-    G --> I[Perform Action]
-    I --> J[Announce Result]
-    
-    style I fill:#90EE90
-```
-
-**Requirements**:
+### 8.1 VoiceOver Navigation
 - All elements have accessibility labels
 - Logical reading order
-- Custom actions for complex gestures
+- Custom actions for gestures
 - Announcements for state changes
 
 ---
 
-## 10. Onboarding & Tutorials
+## 9. Onboarding & Tutorials
 
-### 10.1 First-Time User Experience
-
-```mermaid
-graph TD
-    A[First Launch] --> B[Splash Screen]
-    B --> C[Onboarding Page 1]
-    C --> D{User Action?}
-    D -->|Next| E[Onboarding Page 2]
-    D -->|Skip| F[Registration]
-    E --> G{User Action?}
-    G -->|Next| H[Onboarding Page 3]
-    G -->|Skip| F
-    H --> I{User Action?}
-    I -->|Get Started| F
-    I -->|Skip| F
-    F --> J[Create Account]
-    J --> K[Main Dashboard]
-    K --> L[Show Feature Tooltips]
-    L --> M{User Interacts?}
-    M -->|Yes| N[Hide Tooltip]
-    M -->|Dismiss| N
-    N --> O[Normal Usage]
-    
-    style O fill:#90EE90
-```
-
-**Onboarding Goals**:
-1. Explain core value proposition
-2. Show key features (3 screens max)
-3. Quick registration process
-4. Contextual tooltips on first use
-5. Progressive disclosure of features
+### 9.1 First-Time User Experience
+**Based on**: Onboarding flow from Wireframes [WF-XXX]
 
 ---
 
-## 11. Performance Considerations
+## 10. Performance Considerations
 
-### 11.1 Optimistic UI Updates
-
-```mermaid
-graph TD
-    A[User Action] --> B[Update UI Immediately]
-    B --> C[Send API Request]
-    C --> D{Success?}
-    D -->|Yes| E[Keep UI Update]
-    D -->|No| F[Revert UI]
-    F --> G[Show Error]
-    G --> H[Offer Retry]
-    
-    style E fill:#90EE90
-    style F fill:#FFB6C1
-```
-
-**Benefits**:
-- Instant feedback
-- Perceived performance
-- Better user experience
-
-**Use Cases**:
-- Like/favorite actions
-- Simple updates
-- Non-critical operations
+### 10.1 Optimistic UI Updates
+- Update UI immediately
+- Send API request
+- Revert if failed
+- Show error with retry
 
 ---
 
-## 12. Flow Summary
+## 11. Flow Summary
 
-### 12.1 Critical Paths
+**DYNAMIC:** Generate based on actual flows created.
 
-| Flow | Screens | Duration | Priority |
-|------|---------|----------|----------|
-| New User Registration | 4 | 2-5 min | High |
-| Returning User Login | 2 | 10-30 sec | High |
-| Main Feature Usage | 3-5 | 1-3 min | High |
-| Settings Update | 2-3 | 30-60 sec | Medium |
+### 11.1 Critical Paths
 
-### 12.2 Success Metrics
+| Flow | Screens (WF-XXX) | Priority |
+|------|-----------------|----------|
+| [Journey name] | WF-XXX → WF-XXX → WF-XXX | High |
 
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| Registration Completion | > 70% | Users who complete signup |
-| Login Success Rate | > 95% | Successful logins / attempts |
-| Feature Discovery | > 60% | Users who use main features |
-| Task Completion | > 80% | Successful task completions |
+### 11.2 Screen Coverage
+
+| Screen (WF-XXX) | Flows Count | Critical Path |
+|-----------------|-------------|---------------|
+| [Screen name] | X | Yes/No |
+
+**Coverage rule:** Every screen in Wireframes must appear in at least one flow.
 
 ---
 
-## 13. Future Enhancements
+## 12. Future Enhancements
 
-### 13.1 Planned Flows
-- Social login (Apple, Google)
-- Biometric authentication
-- Multi-step wizards
-- Advanced search filters
+### 12.1 Planned Flows
+- Social login flows
+- Advanced search flows
 - Batch operations
 
-### 13.2 Optimization Opportunities
-- Reduce registration steps
-- Improve error recovery
-- Add more offline capabilities
-- Enhance loading states
-
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: [Date]  
-**Status**: Draft / In Review / Approved  
-**Dependencies**: Project_Overview.md, Use_Cases.md, Functional_Requirements.md, Wireframes.md
+**Document Version**: 1.0
+**Last Updated**: 2026
+**Status**: Draft / In Review / Approved
+**Dependencies**: PRD.md, Use_Cases.md, Functional_Requirements.md, Wireframes.md
 ```
 
 ### Step 3: ASK USER CONFIRMATION (REQUIRED)
@@ -755,14 +705,15 @@ After creating `UX_Flows.md`, MUST display:
 
 📋 Summary:
 - User Journeys: X
-- Feature Flows: Y
+- Screen Navigation Flows: Y
+- UX Enhancement Flows: Z (Pull-to-refresh, Skeleton, Empty, Error, Haptic, Swipe, Onboarding, IAP, Alert, Dialog, Bottom Sheet, Snackbar)
 - Error Handling Flows: Z
 - Total Mermaid Diagrams: W
 
 🎉 All specification documents completed!
 
 📚 Document Set:
-1. ✅ Project_Overview.md
+1. ✅ PRD.md
 2. ✅ Use_Cases.md
 3. ✅ Functional_Requirements.md
 4. ✅ Wireframes.md
@@ -830,6 +781,7 @@ graph TD
 ### Exit Checklist (Efficiency)
 - No placeholder tokens like `[Core Feature]`, `[Screen Title]` in final file
 - Every P0 screen (`WF-XXX`) appears in at least one flow
+- Every UX Enhancement from Wireframes has a corresponding flow
 - Every critical error scenario has a recovery path
 - Mermaid syntax is valid and consistent
 
@@ -837,6 +789,7 @@ graph TD
 At the end, include concise summary bullets:
 - Created file path
 - Total diagrams
+- UX Enhancement flows: X (Pull-to-refresh, Skeleton, Empty, Error, Haptic, Swipe, Onboarding, IAP, Alert, Dialog, Bottom Sheet, Snackbar)
 - WF coverage: mapped screens / total screens
 - Open assumptions count
 
