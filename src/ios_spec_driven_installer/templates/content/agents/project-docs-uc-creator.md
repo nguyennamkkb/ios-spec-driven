@@ -17,7 +17,7 @@ File `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`
 
 **IMPORTANT:**
 - ONLY create `Use_Cases.md` in this agent
-- MUST read `Project_Overview.md` first to understand context
+- MUST read `PRD.md` first to understand context
 - AFTER creation → MUST ask user for confirmation
 - DO NOT automatically create other documents
 
@@ -27,11 +27,17 @@ File `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`
 
 ### Step 1: Read Context
 ```bash
-# Read Project_Overview.md to understand:
-# - User personas
-# - Core features
-# - Business goals
+# Read PRD.md to understand:
+# - User personas (to generate Persona-Based Scenarios)
+# - Core features (to generate feature group sections)
+# - MVP scope (to determine number of UCs)
+# - Business goals (for prioritization)
 ```
+
+**Dynamic Section Determination:**
+- Count personas → determines number of persona-based scenarios
+- Count features → determines number of user story sections
+- MVP vs Post-MVP → determines which UCs to include in Priority table
 
 ### Step 2: Ensure target directory exists (REQUIRED)
 
@@ -61,105 +67,21 @@ Covers all primary and secondary use cases for MVP and post-MVP features.
 
 ## 2. User Stories
 
-### 2.1 Authentication & Onboarding
+**DYNAMIC SECTIONS:** Read `PRD.md` → Create sections based on:
+- Feature groups defined in overview
+- User personas defined in overview
+- MVP scope for current phase
 
-#### UC-001: User Registration
-**As a** new user  
-**I want** to create an account with email/password  
-**So that** I can access the app's features
+### 2.1 [Feature Group Name - from PRD.md]
 
-**Priority**: High  
-**Complexity**: Medium
+**Examples for different project types:**
+- E-commerce: Authentication, Product Browsing, Search, Cart, Checkout, Payment, Profile, Admin
+- SaaS: Dashboard, User Management, Projects, Reports, Settings, Billing
+- Social: Authentication, Profile, Feed, Posts, Messaging, Notifications
+- Fitness: Authentication, Workout Tracking, Progress, Social, Settings
 
-**Preconditions**:
-- User has not registered before
-- User has valid email address
-
-**Main Flow**:
-1. User opens app for first time
-2. User taps "Sign Up" button
-3. User enters email and password
-4. System validates email format
-5. System checks if email already exists
-6. System creates account
-7. System sends verification email
-8. User verifies email
-9. System redirects to main screen
-
-**Alternative Flows**:
-- **AF-001.1**: Invalid email format
-  - System shows error: "Please enter a valid email"
-  - User corrects email and retries
-  
-- **AF-001.2**: Email already exists
-  - System shows: "Account already exists. Please login."
-  - User redirected to login screen
-
-- **AF-001.3**: Weak password
-  - System shows: "Password must be at least 8 characters"
-  - User enters stronger password
-
-**Postconditions**:
-- User account created in database
-- User logged in automatically
-- Welcome email sent
-
-**Acceptance Criteria**:
-- AC-001.1: WHEN user enters valid email THEN system accepts it
-- AC-001.2: WHEN user enters password < 8 chars THEN system rejects it
-- AC-001.3: IF email exists THEN system shows appropriate message
-- AC-001.4: WHEN registration succeeds THEN user is logged in
-
----
-
-#### UC-002: User Login
-**As a** registered user  
-**I want** to login with my credentials  
-**So that** I can access my account
-
-**Priority**: High  
-**Complexity**: Low
-
-**Preconditions**:
-- User has registered account
-- User has verified email
-
-**Main Flow**:
-1. User opens app
-2. User taps "Login" button
-3. User enters email and password
-4. System validates credentials
-5. System creates session
-6. System redirects to main screen
-
-**Alternative Flows**:
-- **AF-002.1**: Wrong password
-  - System shows: "Invalid credentials"
-  - User can retry or reset password
-  
-- **AF-002.2**: Account not verified
-  - System shows: "Please verify your email first"
-  - System offers to resend verification email
-
-- **AF-002.3**: Forgot password
-  - User taps "Forgot Password"
-  - System sends reset link to email
-
-**Postconditions**:
-- User session created
-- User redirected to main screen
-
-**Acceptance Criteria**:
-- AC-002.1: WHEN credentials are correct THEN user is logged in
-- AC-002.2: WHEN credentials are wrong THEN system shows error
-- AC-002.3: WHEN user is not verified THEN system blocks login
-
----
-
-### 2.2 Core Features
-
-#### UC-003: [Feature Name]
-**As a** [user type]  
+#### [UC-XXX]: [Use Case Name]
+**As a** [user type from PRD.md personas]  
 **I want** [action]  
 **So that** [benefit]
 
@@ -167,173 +89,160 @@ Covers all primary and secondary use cases for MVP and post-MVP features.
 **Complexity**: High / Medium / Low
 
 **Preconditions**:
-- [List preconditions]
+- [List conditions that must be true before this UC]
 
 **Main Flow**:
-1. [Step 1]
-2. [Step 2]
-3. [Step 3]
+1. [Step 1 - User action]
+2. [Step 2 - System response]
+3. [Step 3 - User action]
 
 **Alternative Flows**:
-- **AF-003.1**: [Error scenario]
+- **[AF-XXX.1]**: [Error scenario]
   - [How system handles it]
+- **[AF-XXX.2]**: [Alternative scenario]
+  - [System behavior]
 
 **Postconditions**:
 - [Expected state after completion]
 
 **Acceptance Criteria**:
-- AC-003.1: WHEN [trigger] THEN [behavior]
-- AC-003.2: IF [condition] THEN [behavior]
+- **[AC-XXX.1]**: WHEN [trigger] THEN [behavior]
+- **[AC-XXX.2]**: IF [condition] THEN [behavior]
+
+---
+
+### 2.N [Additional Feature Groups - as needed]
+
+**For complex projects, add sections as needed:**
+```
+### 2.2 [Feature Group 2]
+### 2.3 [Feature Group 3]
+...
+```
+
+**Scaling guidance:**
+- Small project (< 5 core features): 1-2 sections, 3-5 UCs
+- Medium project (5-10 features): 3-4 sections, 10-20 UCs
+- Large project (10+ features): 5+ sections, 20+ UCs, consider breaking into multiple docs
 
 ---
 
 ## 3. Scenarios
 
+**DYNAMIC:** Generate scenarios based on actual UCs created in Section 2.
+
 ### 3.1 Happy Path Scenarios
 
-#### Scenario 1: First-Time User Journey
-**Actor**: New User  
-**Goal**: Complete onboarding and use main feature
+**Generate one scenario per major UC:**
+
+#### Scenario [N]: [UC-XXX] Happy Path
+**Actor**: [From UC definition]  
+**Goal**: [From UC definition]
 
 **Steps**:
-1. User downloads app from App Store
-2. User opens app → sees welcome screen
-3. User taps "Get Started"
-4. User completes registration (UC-001)
-5. User sees tutorial/walkthrough
-6. User completes first action (UC-003)
-7. User receives success feedback
+1. [Step 1 from UC main flow]
+2. [Step 2 from UC main flow]
+3. [Continue through all steps]
 
-**Expected Outcome**: User successfully onboarded and engaged
-
----
-
-#### Scenario 2: Returning User Daily Usage
-**Actor**: Registered User  
-**Goal**: Complete daily tasks efficiently
-
-**Steps**:
-1. User opens app → auto-login with saved session
-2. User sees personalized dashboard
-3. User performs main actions
-4. User receives notifications
-5. User closes app
-
-**Expected Outcome**: Smooth, efficient daily usage
+**Expected Outcome**: [UC postconditions achieved]
 
 ---
 
 ### 3.2 Edge Case Scenarios
 
-#### Scenario 3: Network Failure During Action
-**Actor**: Active User  
-**Context**: User loses internet connection
+**Generate based on alternative flows defined in UCs:**
+
+#### Scenario [N]: [AF-XXX.1] - [Error Name]
+**Actor**: [From UC]  
+**Context**: [Error condition from alternative flow]
 
 **Steps**:
-1. User performs action requiring network
-2. Network connection drops
-3. System detects network failure
-4. System shows: "No internet connection"
-5. System queues action for retry
-6. Network reconnects
-7. System automatically retries action
-8. System shows success message
+1. [Steps leading to error]
+2. [System error response]
+3. [User recovery action]
+4. [Resolution]
 
-**Expected Outcome**: Graceful handling of network issues
+**Expected Outcome**: [Graceful handling as defined in AF]
 
 ---
 
-#### Scenario 4: App Crash Recovery
-**Actor**: Active User  
-**Context**: App crashes unexpectedly
+### 3.3 Persona-Based Scenarios
+
+**Generate based on personas from PRD.md:**
+
+#### Scenario [N]: [Persona Name] - [Goal]
+**Actor**: [Persona type]  
+**Goal**: [What this persona wants to achieve]
 
 **Steps**:
-1. User is in middle of action
-2. App crashes
-3. User reopens app
-4. System detects incomplete action
-5. System offers to restore state
-6. User confirms restoration
-7. System restores to last saved state
+1. [Persona-specific steps]
+2. [Using persona's context]
 
-**Expected Outcome**: Minimal data loss, smooth recovery
+**Expected Outcome**: [Persona achieves goal]
+
+---
+
+**Scaling guidance:**
+- Small project: 3-5 total scenarios
+- Medium project: 8-12 scenarios covering major paths
+- Large project: 15+ scenarios, group by persona or feature area
 
 ---
 
 ## 4. Use Case Priorities
 
 ### 4.1 Must-Have (MVP)
-| ID | Use Case | Priority | Complexity | Estimated Effort |
-|----|----------|----------|------------|------------------|
-| UC-001 | User Registration | High | Medium | 3 days |
-| UC-002 | User Login | High | Low | 2 days |
-| UC-003 | [Core Feature 1] | High | High | 5 days |
+| ID | Use Case | Priority | Complexity | Effort |
+|----|----------|----------|------------|--------|
+| [UC-XXX] | [Use case name from PRD.md] | High | Medium | X days |
 
 ### 4.2 Should-Have (Post-MVP)
-| ID | Use Case | Priority | Complexity | Estimated Effort |
-|----|----------|----------|------------|------------------|
-| UC-010 | [Feature X] | Medium | Medium | 3 days |
+| ID | Use Case | Priority | Complexity | Effort |
+|----|----------|----------|------------|--------|
+| [UC-XXX] | [Feature name] | Medium | Medium | X days |
 
 ### 4.3 Nice-to-Have (Future)
-| ID | Use Case | Priority | Complexity | Estimated Effort |
-|----|----------|----------|------------|------------------|
-| UC-020 | [Feature Y] | Low | Low | 2 days |
+| ID | Use Case | Priority | Complexity | Effort |
+|----|----------|----------|------------|--------|
+| [UC-XXX] | [Feature name] | Low | Low | X days |
 
 ---
 
 ## 5. User Journey Map
 
+**DYNAMIC:** Generate journeys based on personas and UCs from PRD.md.
+
 ```
-New User Journey:
+Persona 1 Journey:
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│   Download  │ -> │  Onboarding │ -> │ First Action│ -> │   Engaged   │
-│     App     │    │  (UC-001)   │    │  (UC-003)   │    │    User     │
+│   Entry     │ -> │   Action    │ -> │   Action    │ -> │   Exit      │
+│  ([UC-XXX]) │    │  ([UC-XXX]) │    │  ([UC-XXX]) │    │   State     │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
-     Day 0              Day 0              Day 0              Day 1+
 
-Returning User Journey:
+Persona 2 Journey:
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│  Open App   │ -> │   Dashboard │ -> │ Daily Tasks │ -> │   Logout    │
-│  (UC-002)   │    │             │    │  (UC-003+)  │    │             │
+│   Entry     │ -> │   Action    │ -> │   Action    │ -> │   Exit      │
+│  ([UC-XXX]) │    │  ([UC-XXX]) │    │  ([UC-XXX]) │    │   State     │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
-   < 2 seconds        Personalized      Multiple actions     Auto-save
 ```
 
----
+**Scaling guidance:**
+- Small project (< 3 personas): 2-3 journey diagrams
+- Medium project (3-5 personas): 4-6 journey diagrams
+- Large project (5+ personas): Group personas by role, create journey per group
 
-## 6. Non-Functional Use Cases
-
-### 6.1 Performance
-- **UC-P01**: App launches in < 2 seconds
-- **UC-P02**: Screen transitions are smooth (60 FPS)
-- **UC-P03**: API calls complete in < 500ms
-
-### 6.2 Security
-- **UC-S01**: User data encrypted at rest
-- **UC-S02**: Secure communication (HTTPS/TLS)
-- **UC-S03**: Session expires after 30 days
-
-### 6.3 Accessibility
-- **UC-A01**: VoiceOver support for all screens
-- **UC-A02**: Dynamic Type support
-- **UC-A03**: High contrast mode support
-
----
-
-## 7. Traceability Matrix
-
-| Use Case | User Story | Functional Requirement | Design Component |
-|----------|------------|------------------------|------------------|
-| UC-001 | US-001 | FR-001, FR-002 | LoginView, AuthViewModel |
-| UC-002 | US-002 | FR-003, FR-004 | LoginView, AuthViewModel |
-| UC-003 | US-003 | FR-005, FR-006 | [Component] |
+**Journey mapping rules:**
+1. Start from persona's entry point (app open, notification tap, etc.)
+2. Map key actions through major UCs
+3. End at meaningful exit state (goal achieved, transaction complete, etc.)
+4. Include loop backs for recurring actions (daily usage patterns)
 
 ---
 
 **Document Version**: 1.0  
-**Last Updated**: [Date]  
+**Last Updated**: 2026  
 **Status**: Draft / In Review / Approved  
-**Dependencies**: Project_Overview.md
+**Dependencies**: PRD.md
 ```
 
 ### Step 3: ASK USER CONFIRMATION (REQUIRED)
@@ -384,10 +293,10 @@ So that [benefit]
 - Think about offline, network issues, crashes
 
 ### User Interaction
-- ALWAYS read Project_Overview.md first
+- ALWAYS read PRD.md first
 - WAIT for user confirmation before continuing
 - If user selects modify → apply changes → ask again
-- If user selects continue → call `project-docs-write-functional-requirements` agent
+- If user selects continue → call `project-docs-fr-creator` agent
 
 ### File Safety
 - Write only to `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`
@@ -410,8 +319,8 @@ At the end, include concise summary bullets:
 
 ## Tips for AI
 
-- Base use cases on personas from Project_Overview.md
-- Cover all core features mentioned in overview
+- Base use cases on personas from PRD.md
+- Cover all core features mentioned in PRD
 - Think about complete user journeys, not just isolated actions
 - Include realistic error scenarios
 - Consider accessibility and edge cases
