@@ -216,6 +216,14 @@ class Installer:
                         hook_file, hooks_target / hook_file.name
                     )
 
+        # Copy commands (OpenCode custom commands)
+        if (self.content_dir / "commands").exists():
+            commands_target = self.target_config_dir / "commands"
+            commands_target.mkdir(parents=True, exist_ok=True)
+
+            for cmd_file in (self.content_dir / "commands").glob("*.md"):
+                self._transform_content_file(cmd_file, commands_target / cmd_file.name)
+
     def _copy_and_transform_agent(self, source_file: Path, target_file: Path):
         """Transform agent content for target IDE
 
@@ -393,6 +401,10 @@ class Installer:
             f"{config_prefix}/shared/PARALLEL_EXECUTION_GUIDE.md",
             f"{config_prefix}/shared/SPEC_WORKFLOW_GUIDE.md",
             f"{config_prefix}/shared/AGENT_COMPATIBILITY_CHECKLIST.md",
+            # Commands (OpenCode)
+            f"{config_prefix}/commands/project-docs.md",
+            f"{config_prefix}/commands/spec.md",
+            f"{config_prefix}/commands/execute.md",
         ]
 
         # Add IDE-specific config files
