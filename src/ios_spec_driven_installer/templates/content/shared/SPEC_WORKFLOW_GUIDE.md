@@ -120,14 +120,14 @@ Use the orchestrator agent to create PRD + 5 documents in sequence:
 7. Creates UX_Flows.md → waits for your approval
 8. Runs cross-review (consistency + traceability) and proposes fixes
 9. Shows completion summary
-10. Suggests implementation spec queue (project-setup first, then priority features)
+10. Suggests implementation spec queue (project-structure first, then priority features)
 11. Asks which spec to start first and can invoke `spec-creator-requirements` immediately
 
 **Time**: 40-80 minutes total  
 **Benefit**: Complete, consistent specification set
 
 **Handoff rule**:
-- First implementation spec should be `project-setup` to establish architecture and shared foundation.
+- First implementation spec should be `project-structure` to establish directories, Xcode project, and empty file structure (NO code).
 - Then proceed with top MVP/High-priority features from `Functional_Requirements.md` and `Use_Cases.md`.
 
 ---

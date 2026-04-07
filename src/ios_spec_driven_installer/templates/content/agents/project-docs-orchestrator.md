@@ -409,7 +409,8 @@ After project docs are complete, proactively guide the user into implementation 
 Handoff behavior:
 1. Read `PRD.md`, `Project_Overview.md`, `Use_Cases.md`, and `Functional_Requirements.md`.
 2. Build a suggested implementation queue:
-   - First item is always `project-setup` (app skeleton, modules, shared architecture, environment config).
+   - First item is always `project-structure` (directories, Xcode project, empty files - NO code).
+   - Second item is `shared-foundations` (module shells, shared utilities).
    - Remaining items are top feature candidates prioritized by High/MVP priority and dependency order.
 3. **Extract FR/UC IDs** for each feature from:
    - Functional_Requirements.md (look for **Related**: UC-XXX, US-XXX fields)
@@ -423,18 +424,21 @@ Suggested prompt:
 ✅ Project docs are complete.
 
 Recommended implementation order (FR/UC IDs will be extracted per feature):
-1. project-setup (foundation)
-2. [Feature A] - FRs: [extract from FR doc], UCs: [extract from UC doc]
-3. [Feature B] - FRs: [extract from FR doc], UCs: [extract from UC doc]
-4. [Feature C] - FRs: [extract from FR doc], UCs: [extract from UC doc]
+1. project-structure (foundation - directories and Xcode project only, NO code)
+2. shared-foundations (module shells, shared utilities)
+3. [Feature A - data layer] - FRs: [extract from FR doc], UCs: [extract from UC doc]
+4. [Feature A - UI layer] - FRs: [extract from FR doc], UCs: [extract from UC doc]
+5. [Feature B] - FRs: [extract from FR doc], UCs: [extract from UC doc]
 
 Which spec would you like to create first?
-1) project-setup
-2) [Feature A]
-3) [Feature B]
-4) [Feature C]
+1) project-structure
+2) shared-foundations
+3) [Feature A]
+4) [Feature B]
 5) Custom feature name
 ```
+
+**Important:** project-structure creates ONLY files and directories. NO code implementation goes here.
 
 If user selects an item, invoke `spec-creator-requirements` via Task tool immediately with extracted IDs:
 
@@ -456,18 +460,25 @@ await task({
 
 ### Step 9b: Generate Implementation Roadmap (Required)
 
-After project docs are complete and before starting implementation, auto-generate the implementation roadmap.
+After project docs are complete and before starting implementation, auto-generate the implementation roadmap with small, achievable phases.
 
 **Auto-generate Project_Implementation_Roadmap.md:**
 
 ```typescript
 await task({
   agent: "project-docs-roadmap-creator",
-  instruction: "Create Project_Implementation_Roadmap.md for [project-name]. Read all 5 project docs, extract specs from FR sections, build dependency graph, and output traceability matrix."
+  instruction: "Create Project_Implementation_Roadmap.md for [project-name]. Read all 5 project docs, extract specs from FR sections with mandatory sub-spec splitting (>5 reqs = split), build dependency graph using topological sort, and create minimum 10 phases with 1-3 day duration each."
 })
 ```
 
 **Wait for user to review/approve roadmap.**
+
+**Key changes in v2 roadmap:**
+- project-setup renamed to project-structure (directories/files ONLY, no code)
+- Sub-spec splitting: FR sections with >5 requirements must be split
+- Minimum 10 phases target for proper incremental delivery
+- Maximum 3 specs per phase for manageability
+- Each phase completes in 1-3 days
 
 **After roadmap generated, display:**
 
@@ -478,23 +489,29 @@ await task({
 
 📊 Summary:
 - Total Specs: N
-- Phase 1 (Foundation): 1 spec
-- Phase 2 (MVP): M specs
-- Phase 3+ : K specs
+- Total Phases: M (minimum 10 target)
+- Phase 1: project-structure (~1 day, Xcode project setup)
+- Phase 2: shared-foundations (~2 days, module shells)
+- Phase 3: feature-A data layer (~2-3 days)
+- ...
 
 🗺️ Dependency Graph: [visual from mermaid]
 
-📍 Next Spec: project-setup (always first)
+📍 Next Spec: project-structure
+   - Duration: ~1 day
+   - Deliverable: Xcode project opens, all directories exist
 
 ❓ What would you like to do?
-1. ✅ Start implementation with project-setup
+1. ✅ Start implementation with project-structure
 2. ✏️ Request modifications to roadmap
 3. ⏸️ Done for now, continue later
 ```
 
 **Gate Verification:**
 - Verify roadmap contains all specs from FR sections
-- Verify dependency graph is valid (no circular dependencies)
+- Verify sub-specs are created for FR sections with >5 requirements
+- Verify no circular dependencies exist
+- Verify minimum 10 phases for medium projects
 - Verify traceability matrix maps all FR/UC/WF
 
 **Only proceed to implementation if roadmap is approved.**
@@ -610,7 +627,7 @@ Keep track of:
 - Allow skipping steps (with warnings)
 - Offer to save and continue later
 - Summarize what was created
-- Recommend `project-setup` as first implementation spec before feature specs
+- Recommend `project-structure` as first implementation spec before feature specs
 
 ---
 
