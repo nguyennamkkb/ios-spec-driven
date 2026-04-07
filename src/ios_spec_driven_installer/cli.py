@@ -318,5 +318,334 @@ def info():
     console.print("3. Try: [bold]'Create spec for login feature'[/bold]\n")
 
 
+@main.command(name="project-docs")
+@click.argument("project_name", required=True)
+@click.argument("target_dir", type=click.Path(), default=".")
+@click.option(
+    "--ide",
+    type=click.Choice(["claude", "opencode"]),
+    default="claude",
+    help="Target IDE",
+)
+@click.option(
+    "--mode",
+    type=click.Choice(["fast", "strict"]),
+    default="fast",
+    help="Execution mode (fast = concise, strict = detailed review)",
+)
+def project_docs(project_name, target_dir, ide, mode):
+    """Invoke project-docs-orchestrator to create project documentation
+
+    Creates a complete documentation set:
+    - PRD.md (Product Requirements Document)
+    - Project_Overview.md
+    - Use_Cases.md
+    - Functional_Requirements.md
+    - Wireframes.md
+    - UX_Flows.md
+
+    This command generates the instruction to invoke the orchestrator
+    in your IDE. The orchestrator will guide you through document creation.
+
+    Examples:
+        ios-spec-driven project-docs MyApp
+        ios-spec-driven project-docs MyApp --mode strict
+        ios-spec-driven project-docs MyApp ~/Projects/MyApp --ide opencode
+    """
+    target_path = Path(target_dir).resolve()
+    installer = Installer(target_path, ide=ide)
+
+    # Validate toolkit is installed
+    if not installer.is_installed():
+        console.print(f"[red]✗[/red] Toolkit is not installed in: {target_path}")
+        console.print("\n[cyan]To install, run:[/cyan]")
+        console.print(f"  ios-spec-driven install {target_path}\n")
+        raise click.Abort()
+
+    config_dir = ".claude" if ide == "claude" else ".opencode"
+    specs_dir = target_path / config_dir / "specs" / project_name
+
+    console.print(
+        Panel.fit(
+            f"[bold blue]📋 Project Docs Orchestrator[/bold blue]\n"
+            f"[dim]Project: {project_name}[/dim]\n"
+            f"[dim]Mode: {mode}[/dim]\n"
+            f"[dim]IDE: {ide.title()}[/dim]",
+            border_style="blue",
+        )
+    )
+
+    # Generate instruction prompt for IDE
+    instruction = f"""Create full project documentation for {project_name}.
+
+Mode: {mode}
+
+This will create:
+1. PRD.md - Market research, competitors, product strategy, MVP scope
+2. Project_Overview.md - High-level vision and architecture
+3. Use_Cases.md - User stories and scenarios
+4. Functional_Requirements.md - Detailed feature specifications
+5. Wireframes.md - UI mockups and screen layouts
+6. UX_Flows.md - User journey diagrams
+
+Output directory: {specs_dir}
+
+To start: Type "@project-docs-orchestrator" in your IDE and paste this instruction."""
+
+    console.print("\n[bold cyan]📝 Instruction for IDE:[/bold cyan]\n")
+    console.print(Panel(instruction, border_style="cyan"))
+
+    console.print(
+        "\n[bold green]✓[/bold green] Copy the instruction above and paste it"
+    )
+    console.print("into your IDE to invoke the project-docs-orchestrator.\n")
+
+    console.print("[dim]Note: The orchestrator will create documents in:[/dim]")
+    console.print(f"  {specs_dir}\n")
+
+
+@main.command(name="spec")
+@click.argument("feature_name", required=True)
+@click.argument("target_dir", type=click.Path(), default=".")
+@click.option(
+    "--ide",
+    type=click.Choice(["claude", "opencode"]),
+    default="claude",
+    help="Target IDE",
+)
+@click.option(
+    "--project-name",
+    "-p",
+    help="Project name (auto-detected from specs directory if not provided)",
+)
+def spec(feature_name, target_dir, ide, project_name):
+    """Invoke spec-orchestrator to create feature specification
+
+    Creates a complete feature spec:
+    - requirements.md - User stories and acceptance criteria
+    - design.md - Technical architecture and decisions
+    - tasks.md - Implementation checklist with dependencies
+    - spec-state.json - Workflow state tracking
+
+    Prerequisites:
+    - Project docs must exist in {config_dir}/specs/[project-name]/
+    - Run 'ios-spec-driven project-docs' first if needed
+
+    Examples:
+        ios-spec-driven spec user-authentication
+        ios-spec-driven spec user-authentication --project-name MyApp
+        ios-spec-driven spec dark-mode ~/Projects/MyApp --ide opencode
+    """
+    target_path = Path(target_dir).resolve()
+    installer = Installer(target_path, ide=ide)
+
+    # Validate toolkit is installed
+    if not installer.is_installed():
+        console.print(f"[red]✗[/red] Toolkit is not installed in: {target_path}")
+        console.print("\n[cyan]To install, run:[/cyan]")
+        console.print(f"  ios-spec-driven install {target_path}\n")
+        raise click.Abort()
+
+    config_dir = ".claude" if ide == "claude" else ".opencode"
+
+    # Auto-detect project name from specs directory
+    if not project_name:
+        specs_base = target_path / config_dir / "specs"
+        if specs_base.exists():
+            # Find the most recent or only project
+            projects = [d.name for d in specs_base.iterdir() if d.is_dir()]
+            if len(projects) == 1:
+                project_name = projects[0]
+            elif len(projects) > 1:
+                console.print(
+                    f"\n[yellow]⚠️  Multiple projects found. Please specify with --project-name:[/yellow]"
+                )
+                for p in projects:
+                    console.print(f"  - {p}")
+                console.print()
+                raise click.Abort()
+            else:
+                console.print(
+                    f"[red]✗[/red] No project docs found. Run 'ios-spec-driven project-docs' first.\n"
+                )
+                raise click.Abort()
+        else:
+            console.print(
+                f"[red]✗[/red] No specs directory found. Run 'ios-spec-driven project-docs' first.\n"
+            )
+            raise click.Abort()
+
+    project_specs_dir = target_path / config_dir / "specs" / project_name
+    feature_specs_dir = target_path / config_dir / "specs" / feature_name
+
+    # Check project docs exist
+    required_docs = [
+        "PRD.md",
+        "Project_Overview.md",
+        "Use_Cases.md",
+        "Functional_Requirements.md",
+    ]
+    missing = [doc for doc in required_docs if not (project_specs_dir / doc).exists()]
+    if missing:
+        console.print(
+            f"[yellow]⚠️  Missing project docs: {', '.join(missing)}[/yellow]\n"
+        )
+        console.print(
+            "[cyan]Run 'ios-spec-driven project-docs' first to create project documentation.\n"
+        )
+        raise click.Abort()
+
+    console.print(
+        Panel.fit(
+            f"[bold blue]📐 Spec Orchestrator[/bold blue]\n"
+            f"[dim]Feature: {feature_name}[/dim]\n"
+            f"[dim]Project: {project_name}[/dim]\n"
+            f"[dim]IDE: {ide.title()}[/dim]",
+            border_style="blue",
+        )
+    )
+
+    # Generate instruction prompt for IDE
+    instruction = f"""Create spec for {feature_name} feature.
+
+Project context: {project_name}
+Project docs location: {project_specs_dir}
+
+This will create:
+1. requirements.md - User stories and acceptance criteria (traced to FR/UC)
+2. design.md - Technical architecture and decisions
+3. tasks.md - Implementation checklist with dependencies
+4. spec-state.json - Workflow state tracking
+
+Output directory: {feature_specs_dir}
+
+The orchestrator will read project docs to extract relevant FR/UC IDs.
+
+To start: Type "@spec-orchestrator" in your IDE and paste this instruction."""
+
+    console.print("\n[bold cyan]📝 Instruction for IDE:[/bold cyan]\n")
+    console.print(Panel(instruction, border_style="cyan"))
+
+    console.print(
+        "\n[bold green]✓[/bold green] Copy the instruction above and paste it"
+    )
+    console.print("into your IDE to invoke the spec-orchestrator.\n")
+
+    console.print(f"[dim]Feature spec will be created in:[/dim]")
+    console.print(f"  {feature_specs_dir}\n")
+
+
+@main.command(name="execute")
+@click.argument("feature_name", required=True)
+@click.argument("target_dir", type=click.Path(), default=".")
+@click.option(
+    "--ide",
+    type=click.Choice(["claude", "opencode"]),
+    default="claude",
+    help="Target IDE",
+)
+@click.option(
+    "--mode",
+    type=click.Choice(["autopilot", "manual"]),
+    default="manual",
+    help="Execution mode (autopilot = continuous, manual = step-by-step)",
+)
+def execute(feature_name, target_dir, ide, mode):
+    """Invoke execution-orchestrator to implement feature spec
+
+    Executes an approved feature specification:
+    - Implements tasks from tasks.md
+    - Runs phase gates (build, test, traceability)
+    - Handles refinement loops if needed
+    - Verifies implementation against specs
+
+    Prerequisites:
+    - Spec must be complete (requirements + design + tasks approved)
+    - spec-state.json must show stage = approved_tasks
+
+    Examples:
+        ios-spec-driven execute user-authentication
+        ios-spec-driven execute user-authentication --mode autopilot
+        ios-spec-driven execute dark-mode ~/Projects/MyApp --ide opencode
+    """
+    target_path = Path(target_dir).resolve()
+    installer = Installer(target_path, ide=ide)
+
+    # Validate toolkit is installed
+    if not installer.is_installed():
+        console.print(f"[red]✗[/red] Toolkit is not installed in: {target_path}")
+        console.print("\n[cyan]To install, run:[/cyan]")
+        console.print(f"  ios-spec-driven install {target_path}\n")
+        raise click.Abort()
+
+    config_dir = ".claude" if ide == "claude" else ".opencode"
+    feature_specs_dir = target_path / config_dir / "specs" / feature_name
+
+    # Check spec exists
+    spec_state_file = feature_specs_dir / "spec-state.json"
+    if not spec_state_file.exists():
+        console.print(f"[red]✗[/red] Spec not found: {feature_name}\n")
+        console.print("[cyan]Create spec first with:[/cyan]")
+        console.print(f"  ios-spec-driven spec {feature_name}\n")
+        raise click.Abort()
+
+    # Check spec is ready (approved_tasks stage)
+    import json
+
+    try:
+        with open(spec_state_file) as f:
+            spec_state = json.load(f)
+        stage = spec_state.get("stage", "unknown")
+        if stage != "approved_tasks":
+            console.print(
+                f"[yellow]⚠️  Spec not ready for execution.[/yellow]\n"
+                f"[dim]Current stage: {stage}[/dim]\n"
+                f"[dim]Required stage: approved_tasks[/dim]\n"
+            )
+            console.print("[cyan]Complete spec creation first:[/cyan]")
+            console.print(f"  ios-spec-driven spec {feature_name}\n")
+            raise click.Abort()
+    except json.JSONDecodeError:
+        console.print(f"[red]✗[/red] Invalid spec-state.json\n")
+        raise click.Abort()
+
+    console.print(
+        Panel.fit(
+            f"[bold blue]🚀 Execution Orchestrator[/bold blue]\n"
+            f"[dim]Feature: {feature_name}[/dim]\n"
+            f"[dim]Mode: {mode}[/dim]\n"
+            f"[dim]IDE: {ide.title()}[/dim]",
+            border_style="blue",
+        )
+    )
+
+    # Generate instruction prompt for IDE
+    instruction = f"""Implement {feature_name} feature.
+
+Execution mode: {mode}
+
+This will:
+1. Load spec artifacts (requirements.md, design.md, tasks.md)
+2. Execute tasks in dependency order
+3. Run phase gates (build, test, traceability)
+4. Handle any refinement loops
+5. Verify implementation against specs
+
+Spec location: {feature_specs_dir}
+
+To start: Type "@execution-orchestrator" in your IDE and paste this instruction."""
+
+    console.print("\n[bold cyan]📝 Instruction for IDE:[/bold cyan]\n")
+    console.print(Panel(instruction, border_style="cyan"))
+
+    console.print(
+        "\n[bold green]✓[/bold green] Copy the instruction above and paste it"
+    )
+    console.print("into your IDE to invoke the execution-orchestrator.\n")
+
+    console.print(f"[dim]Implementation will happen in:[/dim]")
+    console.print(f"  {feature_specs_dir}\n")
+
+
 if __name__ == "__main__":
     main()
