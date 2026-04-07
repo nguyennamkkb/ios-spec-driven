@@ -58,3 +58,4 @@ include = [
 "src/ios_spec_driven_installer/templates/content" = "ios_spec_driven_installer/templates/content"
 "src/ios_spec_driven_installer/templates/formats" = "ios_spec_driven_installer/templates/formats"
 "src/ios_spec_driven_installer/templates/.mcp.json" = "ios_spec_driven_installer/templates/.mcp.json"
+"src/ios_spec_driven_installer/templates/content/commands" = "ios_spec_driven_installer/templates/content/commands"
