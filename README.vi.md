@@ -1,6 +1,7 @@
 # iOS Spec-Driven Development Toolkit
 
-> Workflow phát triển iOS chuyên nghiệp cho Claude Code và Open Code
+> Xây dựng ứng dụng iOS
+> Với AI có kỷ luật
 
 Bộ công cụ hoàn chỉnh biến đổi quy trình phát triển iOS với tự động hóa AI. Thay vì các cuộc trò chuyện AI rời rạc, bạn có một workflow có cấu trúc từ tài liệu dự án đến code production-ready.
 
