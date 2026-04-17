@@ -8,18 +8,6 @@ A complete toolkit that transforms iOS development with AI-powered automation. I
 
 ## What You Get
 
-### 7 Specialized Skills
-
-| Skill | Purpose |
-|-------|---------|
-| **dev-spec-driven** | Core workflow orchestration |
-| **ios-architecture** | MVVM, Clean Architecture, SwiftUI patterns |
-| **ios-components** | Reusable UI component standards |
-| **ios-ui-ux** | Design patterns & accessibility |
-| **ios-debug** | Error fixing & optimization |
-| **mcp-xcode** | Build, test, run simulator |
-| **mcp-figma** | Fetch designs, extract specs |
-
 ### 3 Core Commands
 
 | Command | Purpose | Usage |
