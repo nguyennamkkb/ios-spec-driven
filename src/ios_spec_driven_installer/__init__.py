@@ -5,6 +5,6 @@ A CLI tool to install the iOS Spec-Driven Development toolkit
 into your projects.
 """
 
-__version__ = "1.0.1"
+# Version is read from package metadata in cli.py
 __author__ = "Nguyen Nam"
 __email__ = "nguyennamkkb@gmail.com"

@@ -60,10 +60,10 @@ uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-sp
 Just describe what you want:
 
 ```
-"Create spec for user login feature"
+/ios-spec user-login
 ```
 
-Claude will guide you through:
+OpenCode will guide you through:
 1. **Requirements** → User stories + acceptance criteria
 2. **Design** → Architecture + properties  
 3. **Tasks** → Implementation plan
@@ -80,13 +80,13 @@ Claude will guide you through:
 ```
 💡 Idea
   ↓
-📋 write-spec → requirements.md
+📋 /ios-spec → requirements.md
   ↓ [✓ User Confirms]
-🎨 write-design → design.md
+🎨 /ios-spec → design.md
   ↓ [✓ User Confirms]
-📝 write-tasks → tasks.md
+📝 /ios-spec → tasks.md
   ↓ [✓ User Confirms]
-💻 execute-tasks → Code
+💻 /ios-execute → Code
   ↓ [Build + Test + Commit]
 ✅ Done
 ```
@@ -96,7 +96,7 @@ Claude will guide you through:
 For features under 4 hours:
 
 ```
-"Quick implementation of dark mode toggle"
+/ios-quick dark-mode-toggle
 ```
 
 No spec files, direct implementation, ~2-5 minutes.
@@ -104,19 +104,17 @@ No spec files, direct implementation, ~2-5 minutes.
 ### Individual Steps
 
 ```
-"Write requirements for user profile"
-"Write design for user profile"  
-"Write tasks for user profile"
-"Implement task 3.1.2.1"
-"Show me task status"
+/ios-spec user-profile
+/ios-spec user-profile --design
+/ios-spec user-profile --tasks
+/ios-execute user-profile
 ```
 
 ### Update Existing Specs
 
 ```
-"Add requirement: filter by priority"
-"Update design: add caching layer"
-"Sync tasks for todo-list feature"
+/ios-spec user-profile --add-requirement "filter by priority"
+/ios-spec user-profile --update-design "add caching layer"
 ```
 
 ---
@@ -226,25 +224,25 @@ ios-spec-driven info              # Show info
 Use any language you prefer:
 
 ```
-✅ "Create spec for login feature"
-✅ "Tạo spec cho tính năng đăng nhập"
-✅ "Create spec cho login feature"
+✅ /ios-spec login
+✅ Tạo spec user profile
+✅ /ios-execute shopping-cart
 ```
 
 **Vietnamese examples**:
 ```
-"Viết requirements cho giỏ hàng"
-"Implement task 3.1.2.1"
-"Thêm requirement: lọc theo độ ưu tiên"
-"Quick implementation của dark mode toggle"
+/ios-project-docs MyProject
+Tạo spec cho giỏ hàng
+/ios-execute checkout-flow
 ```
 
 ---
 
 ## File Structure
 
+For Claude Code:
 ```
-.ideAgent/
+.claude/
 ├── skills/
 │   ├── dev-spec-driven/SKILL.md
 │   ├── ios-architecture/SKILL.md
@@ -253,14 +251,10 @@ Use any language you prefer:
 │   ├── ios-debug/SKILL.md
 │   ├── mcp-xcode/SKILL.md
 │   └── mcp-figma/SKILL.md
-├── agents/
-│   ├── write-spec.md
-│   ├── write-design.md
-│   ├── write-tasks.md
-│   ├── execute-tasks.md
-│   ├── refine-spec.md
-│   ├── quick-implement.md
-│   └── research-prd.md
+├── commands/
+│   ├── ios-spec.md
+│   ├── ios-execute.md
+│   └── ios-project-docs.md
 ├── specs/
 │   └── [feature-name]/
 │       ├── requirements.md
@@ -270,13 +264,26 @@ Use any language you prefer:
     └── validate_traceability.py
 ```
 
+For OpenCode:
+```
+.opencode/
+├── skills/
+│   └── [34 SKILL.md files]
+├── commands/
+│   ├── ios-spec.md
+│   ├── ios-execute.md
+│   └── ios-project-docs.md
+└── doc-templates/
+    └── [15 templates]
+```
+
 ---
 
 ## Documentation
 
-- **Skills**: `.ideAgent/skills/*/SKILL.md` - Detailed skill documentation
-- **Agents**: `.ideAgent/agents/*.md` - Agent workflows
-- **Guides**: `.ideAgent/shared/*.md` - Best practices
+- **Skills**: `.claude/skills/*/SKILL.md` or `.opencode/skills/*/SKILL.md` - Detailed skill documentation
+- **Commands**: `.claude/commands/*.md` or `.opencode/commands/*.md` - Command definitions
+- **Guides**: `.claude/shared/*.md` or `.opencode/shared/*.md` - Best practices
   - `COMPONENT_FORMAT.md` - SwiftUI component standards
   - `PBT_GUIDE.md` - Property-based testing guide
 

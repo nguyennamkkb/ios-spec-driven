@@ -430,9 +430,9 @@ class Installer:
             f"{config_prefix}/shared/SPEC_WORKFLOW_GUIDE.md",
             f"{config_prefix}/shared/AGENT_COMPATIBILITY_CHECKLIST.md",
             # Commands (OpenCode)
-            f"{config_prefix}/commands/project-docs.md",
-            f"{config_prefix}/commands/spec.md",
-            f"{config_prefix}/commands/execute.md",
+            f"{config_prefix}/commands/ios-project-docs.md",
+            f"{config_prefix}/commands/ios-spec.md",
+            f"{config_prefix}/commands/ios-execute.md",
         ]
 
         # Add IDE-specific config files
