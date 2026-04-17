@@ -7,7 +7,7 @@ allowed-tools: Read, Write, MCP
 # Framelink MCP (Figma)
 
 ## Purpose
-Use this skill for design-informed UI implementation in `executor-implement`.
+Use this skill for design-informed UI implementation in `execution-implement`.
 
 Primary outcomes:
 - reliable token extraction
@@ -118,4 +118,4 @@ Before coding, produce a short report:
 - Deviations from design (if any): [list]
 ```
 
-This report feeds `executor-implement` task notes and traceability updates.
+This report feeds `execution-implement` task notes and traceability updates.

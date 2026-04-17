@@ -59,3 +59,4 @@ htmlcov/
 /.claude/
 /.mcp.json
 /project-test/
+src/ios_spec_driven_installer/__pycache__/

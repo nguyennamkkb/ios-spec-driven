@@ -67,13 +67,13 @@ Savings:    50% faster!
 
 ```bash
 # Sequential (default)
-executor-implement 3.1.1.1
+execution-implement 3.1.1.1
 
 # Parallel execution
-executor-implement --parallel 3.1.1.1,3.2.1.1,3.3.1.1
+execution-implement --parallel 3.1.1.1,3.2.1.1,3.3.1.1
 ```
 
-### In Agent Prompt
+### Using Skill
 
 ```
 You: "Implement tasks 3.1.1.1, 3.2.1.1, 3.3.1.1 in parallel"
@@ -335,8 +335,8 @@ For first-time features, use sequential to understand dependencies.
 
 ```bash
 # Time sequential execution
-time executor-implement 3.1.1.1
-time executor-implement 3.2.1.1
+time execution-implement 3.1.1.1
+time execution-implement 3.2.1.1
 
 # If both take similar time → good candidate for parallel
 ```
@@ -369,22 +369,22 @@ Watch CPU/memory usage
 
 ```bash
 # Phase 1: Shared (Sequential)
-executor-implement 2.1.1  # 30min
-executor-implement 2.1.2  # 30min
-executor-implement 2.2.1  # 1h
+execution-implement 2.1.1  # 30min
+execution-implement 2.1.2  # 30min
+execution-implement 2.2.1  # 1h
 # Total: 2h
 
 # Phase 2: ViewModels (Parallel)
-executor-implement --parallel 3.1.1.1,3.2.1.1,3.3.1.1  # max(1h, 1h, 1h) = 1h
+execution-implement --parallel 3.1.1.1,3.2.1.1,3.3.1.1  # max(1h, 1h, 1h) = 1h
 # Total: 1h (vs 3h sequential)
 
 # Phase 3: Views (Parallel)
-executor-implement --parallel 3.1.2.1,3.2.2.1,3.3.2.1  # max(1h, 1h, 1h) = 1h
+execution-implement --parallel 3.1.2.1,3.2.2.1,3.3.2.1  # max(1h, 1h, 1h) = 1h
 # Total: 1h (vs 3h sequential)
 
 # Phase 4: Integration (Sequential)
-executor-implement 4.1  # 30min
-executor-implement 4.2  # 30min
+execution-implement 4.1  # 30min
+execution-implement 4.2  # 30min
 # Total: 1h
 
 # Grand Total: 5h (vs 9h sequential)

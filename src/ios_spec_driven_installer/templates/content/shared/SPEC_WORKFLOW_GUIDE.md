@@ -634,9 +634,9 @@ After completing the workflow, you should have:
 
 ---
 
-## ⚙️ Feature Autopilot Contract (Agent + Skill Alignment)
+## ⚙️ Feature Autopilot Contract (Skill Alignment)
 
-For feature-level workflow (`spec-creator-requirements`, `spec-creator-design`, `spec-creator-tasks`, `executor-implement`), use this contract:
+For feature-level workflow (`spec-creator-requirements`, `spec-creator-design`, `spec-creator-tasks`, `execution-implement`), use this contract:
 
 ### State Machine
 
@@ -700,7 +700,7 @@ This ensures visual progress tracking in the markdown file matches the machine-r
 
 After `spec-creator-tasks` generates `tasks.md`:
 - Default behavior is stop-and-confirm.
-- Do not auto-run `executor-implement` from a generic approval.
+- Do not auto-run `execution-implement` skill from a generic approval.
 - Start execution only when user gives explicit execution intent.
 
 ### iOS Quality Gate

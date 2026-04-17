@@ -8,12 +8,13 @@ allowed-tools: Read, Grep, Glob, Bash
 # SwiftUI Reusable Components
 
 ## Table of Contents
-- [1. Reuse First Strategy](#1-reuse-first-strategy) . L15-L80
-- [2. Workflow](#2-workflow) ......................... L82-L120
-- [3. Component Locations](#3-component-locations) ... L122-L150
-- [4. Design Integration](#4-design-integration) ..... L152-L200
-- [5. Style Files](#5-style-files) ................... L202-L250
-- [6. Checklist](#6-checklist) ....................... L252-L280
+- [1. Reuse First Strategy](#1-reuse-first-strategy) . L20-L179
+- [2. Workflow](#2-workflow) ......................... L181-L233
+- [3. Component Locations](#3-component-locations) ... L235-L258
+- [4. Design Integration](#4-design-integration) ..... L260-L298
+- [5. Style Files](#5-style-files) ................... L300-L358
+- [6. Checklist](#6-checklist) ....................... L360-L390
+- [7. UI Component Catalog](#7-ui-component-catalog) . L393-L499
 
 ---
 
@@ -386,6 +387,123 @@ enum Spacing {
 - [ ] Test dark mode if applicable
 - [ ] **Document for future reuse**
 - [ ] Consider: Can this replace similar components?
+
+---
+
+## 7. UI Component Catalog
+
+Reference specs for common iOS UI components referenced in wireframes documents.
+
+### 7.1 Navigation Bar
+
+- **Large Title**: Scroll to collapse into inline title, prefers large titles enabled
+- **Back Button**: System chevron, auto-labeled from previous screen title
+- **Right Action Items**: Max 2, system icon or text button
+- **Background**: Translucent with scroll edge appearance (blurs content on scroll)
+- **Heights**: Regular 44pt, Large title 96pt (collapsible)
+- **Title Style**: Large title `h1` (34pt bold), Inline title `bodyBold` (17pt semibold)
+- **Search**: Integrated search bar collapses into nav bar on scroll
+
+### 7.2 Buttons
+
+| Variant | Style | Size |
+|---------|-------|------|
+| Primary | Full-width, rounded, brand color fill, white text | 50pt height |
+| Secondary | Full-width, rounded, border only, brand color text | 50pt height |
+| Text | No background, brand color text, underline optional | Min tap target 44pt |
+| Icon | SF Symbol, no background | 44×44pt tap, icon 22pt |
+| Floating Action | Bottom-right, circular, shadow, brand color | 56pt circle |
+
+**States**: Default, Pressed (opacity 0.7), Disabled (opacity 0.4), Loading (spinner replaces title)
+
+### 7.3 Text Fields
+
+| Variant | Details |
+|---------|---------|
+| Standard | SF Pro 17pt, rounded border, clear button, 44pt height |
+| Secure | Eye toggle, auto-fill credential support |
+| Search | Magnifying glass icon, Cancel button, rounded rect style |
+| Multiline | Expanding text view, min 100pt, max 200pt |
+
+- **Validation**: Real-time inline error below field (red 13pt), checkmark for valid
+- **States**: Default, Focused (blue border), Error (red border + message), Disabled (gray)
+
+### 7.4 Cards
+
+- **Corner radius**: 12pt
+- **Shadow**: (0, 2, 8, 0.1 opacity)
+- **Padding**: 16pt
+- **Content layout**: Image (aspect fill, 120pt height), title (headline), subtitle (caption), action
+
+| State | Effect |
+|-------|--------|
+| Default | As designed |
+| Pressed | Scale 0.98 |
+| Selected | Brand color border |
+
+| Variant | Style |
+|---------|-------|
+| Elevated | Default shadow |
+| Outlined | Border only, no shadow |
+| Filled | Brand color background |
+
+### 7.5 Lists / Table Views
+
+- **Standard row**: 44pt height, left icon (29pt), title (body), accessory (chevron)
+- **Subtitle row**: 60pt height, title + subtitle below, icon left
+- **Swipe actions**: Delete (red), Edit (orange), Archive (gray), Custom
+- **Pull to refresh**: 60pt pull threshold, system spinner
+- **Search**: Inline search bar, scope bar for filtering
+- **Section headers**: 36pt height, system background, bold caption
+- **Section footers**: Plain text, secondary color, for explanatory notes
+- **Dividers**: Full-width or inset (16pt from left edge)
+- **Editing mode**: Reorder handles (trailing), delete controls (leading)
+- **Empty state**: Show `EmptyStateView` when list has no items
+
+### 7.6 Alerts
+
+- **Style**: System alert only (no custom)
+- **Buttons**: Max 2 (primary + secondary)
+- **Title**: Bold, 17pt. Message: Regular, 13pt
+- **Destructive actions**: Red text, bottom position
+- **Auto-focus**: On least destructive action
+- **Animation**: 200ms scale-in from center
+- **Background**: Modal overlay, not dismissible by tap outside for destructive actions
+- **Text input alerts**: Support for plain text and secure text fields within alert
+
+### 7.7 Dialogs / Action Sheets
+
+- **Dialog**: 300ms slide-up spring animation, drag handle (36×5pt gray pill)
+- **Action Sheet**: Slides from bottom, drag-to-dismiss enabled
+- **Input validation**: Real-time, inline errors
+- **Background**: 50% black overlay, dismissible by tap outside (except destructive)
+- **Sheet sizes**: Half (50%), Medium (70%), Full (95%)
+
+### 7.8 Bottom Sheets
+
+- **Snap points**: Partial (40%), Medium (60%), Full (90%)
+- **Drag indicator**: 36×5pt gray pill at top
+- **Background**: 30% black overlay
+- **Animation**: 300ms slide-up, spring damping 0.8
+- **Dismiss**: Drag below threshold or tap outside
+- **Content**: Variable height, scroll when content overflows
+- **Keyboard**: Sheet adjusts up when keyboard appears
+- **Detents**: Use `UISheetPresentationController` detents for native support
+
+### 7.9 Snackbars / Toasts
+
+- **Position**: Bottom, 16pt above safe area
+- **Max content**: 2 lines text, 1 action button
+- **Duration**: 3-4 seconds (adjustable)
+- **Animation**: 200ms slide-up in, 200ms slide-down out
+- **Stack**: New replaces old (no stacking)
+
+| Variant | Color |
+|---------|-------|
+| Info | Brand color |
+| Success | Green (#34C759) |
+| Warning | Yellow (#FF9500) |
+| Error | Red (#FF3B30) |
 
 ---
 

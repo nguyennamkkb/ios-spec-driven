@@ -8,15 +8,15 @@ allowed-tools: Read, Write, Edit, Grep, Glob
 # Spec Flow Contract
 
 ## Purpose
-Use this skill as the workflow contract for feature-spec agents:
-- `spec-creator-requirements`
-- `spec-creator-design`
-- `spec-creator-tasks`
-- `executor-implement`
-- `spec-refiner-impact`
-- `spec-refine-patch`
+Use this skill as the workflow contract for spec skills:
+- `spec-workflow` (orchestration)
+- `spec-requirements` (requirements creation)
+- `spec-design` (design creation)
+- `spec-tasks` (tasks creation)
+- `spec-refine` (change routing and patching)
+- `spec-quality-gates` (validation)
 
-This skill defines stage transitions, approval gates, and traceability expectations.
+This skill defines stage transitions, approval gates, traceability expectations, file contracts, and template references.
 
 ---
 
@@ -24,19 +24,20 @@ This skill defines stage transitions, approval gates, and traceability expectati
 
 ```text
 draft_requirements
-  -> approved_requirements
-  -> draft_design
-  -> approved_design
-  -> draft_tasks
-  -> approved_tasks
-  -> executing
-  -> blocked | done
+  → approved_requirements
+  → draft_design
+  → approved_design
+  → draft_tasks
+  → approved_tasks
+  → executing
+  → blocked | done
 ```
 
 Rules:
-- never skip stages
-- never execute before `approved_tasks`
-- major change during execution returns stage to draft
+- Never skip stages
+- Never execute before `approved_tasks`
+- Major change during execution returns stage to `draft`
+- Stage transitions require explicit user approval
 
 ---
 
@@ -58,12 +59,51 @@ Required contracts:
 
 ---
 
+## Template References
+
+Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`:
+
+| Spec Type | Template | Per-Spec Skill | Quality Gate |
+|-----------|----------|---------------|--------------|
+| Requirements | `doc-templates/spec-requirements.md` | `spec-requirements` | `spec-quality-gates` gate-requirements |
+| Design | `doc-templates/spec-design.md` | `spec-design` | `spec-quality-gates` gate-design |
+| Tasks | `doc-templates/spec-tasks.md` | `spec-tasks` | `spec-quality-gates` gate-tasks |
+
+Each per-spec skill reads the template for section layout, then generates content from context.
+
+---
+
+## Spec Chain Order
+
+Specs must be created in order because downstream specs depend on upstream ones:
+
+1. **Requirements** → reads project docs (FR, UC, PRD), creates requirements.md
+2. **Design** → reads requirements.md, creates design.md with AC coverage
+3. **Tasks** → reads requirements.md + design.md, creates tasks.md with traceability
+
+Never create a downstream spec before its upstream dependency is approved.
+
+---
+
 ## Approval and Execution Policy
 
-- require explicit user approval after each spec file
-- default stop after tasks approval
-- execute only on explicit user intent
-- for autopilot execution, stop on first blocker or phase gate failure
+- Require explicit user approval after each spec file
+- Default stop after tasks approval
+- Execute only on explicit user intent
+- For autopilot execution, stop on first blocker or phase gate failure
+- Never auto-start execution from ambiguous user replies
+
+---
+
+## Refinement Routing
+
+When changes are requested to existing specs:
+
+| Impact Level | Route | What Changes |
+|-------------|-------|-------------|
+| Minor | `spec-refine` patch path | Wordings, AC clarifications, no structure changes |
+| Medium | Regenerate design + tasks | Flow adjustments, component updates |
+| Major | Regenerate all three | Requirement scope changes, MVP reshuffle |
 
 ---
 
@@ -72,7 +112,7 @@ Required contracts:
 Maintain full chain:
 
 ```text
-FR/UC -> Requirement -> Acceptance Criteria -> Design -> Task -> Code/Test
+FR/UC → Requirement → Acceptance Criteria → Design → Task → Code/Test
 ```
 
 **Upstream traceability (REQUIRED):**
@@ -91,23 +131,21 @@ FR/UC -> Requirement -> Acceptance Criteria -> Design -> Task -> Code/Test
 - Task `Refs AC` column references AC-XXX.Y IDs
 - Task `Refs Design` column references section numbers (e.g., `7.1`, `7.2`)
 
-Before completion:
-
-```bash
-python {{IDE_CONFIG_DIR}}scripts/validate_traceability.py [feature-name]
-```
-
 ---
 
 ## Non-Negotiable Rules
 
-- do not proceed to next stage without required approvals
-- do not leave tasks without AC and design references
-- do not bypass build/traceability gates at checkpoints
-- keep outputs deterministic and machine-checkable
-- **do not approve requirements.md without FR/UC source references**
-- **do not approve requirements.md without Evidence References section**
-- **every AC must be traceable back to source FR via requirement's Source field**
-- **do not approve design.md if ANY AC from requirements is missing coverage**
-- **every design feature section must have ACs Implemented field**
-- **task design_ref must match exact design section number**
+- Do not proceed to next stage without required approvals
+- Do not leave tasks without AC and design references
+- Do not bypass build/traceability gates at checkpoints
+- Keep outputs deterministic and machine-checkable
+- **Do not approve requirements.md without FR/UC source references**
+- **Do not approve requirements.md without Evidence References section**
+- **Every AC must be traceable back to source FR via requirement's Source field**
+- **Do not approve design.md if ANY AC from requirements is missing coverage**
+- **Every design feature section must have ACs Implemented field**
+- **Task design_ref must match exact design section number**
+- Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`
+- Never overwrite an existing file without user confirmation
+- Always invoke per-spec skills for document creation, never inline content in workflow
+- Always invoke quality gates for validation, never inline checks

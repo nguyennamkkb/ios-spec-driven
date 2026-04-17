@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Grep, Glob
 skills:
   - ios-ui-ux
   - ios-components
-  - quality-gate-wireframes
+  - project-docs-quality-gates
   - uiux-analysis-contract
 ---
 

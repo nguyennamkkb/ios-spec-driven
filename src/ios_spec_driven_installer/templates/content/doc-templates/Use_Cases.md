@@ -1,0 +1,190 @@
+# [Project Name] - Use Cases
+
+## 1. Introduction
+
+### 1.1 Purpose
+This document describes how users interact with [Project Name] in real-world scenarios.
+
+### 1.2 Scope
+Covers all primary and secondary use cases for MVP and post-MVP features.
+
+---
+
+## 2. User Stories
+
+**DYNAMIC SECTIONS:** Read `PRD.md` → Create sections based on:
+- Feature groups defined in overview
+- User personas defined in overview
+- MVP scope for current phase
+
+### 2.1 [Feature Group Name - from PRD.md]
+
+**Examples for different project types:**
+- E-commerce: Authentication, Product Browsing, Search, Cart, Checkout, Payment, Profile, Admin
+- SaaS: Dashboard, User Management, Projects, Reports, Settings, Billing
+- Social: Authentication, Profile, Feed, Posts, Messaging, Notifications
+- Fitness: Authentication, Workout Tracking, Progress, Social, Settings
+
+#### [UC-XXX]: [Use Case Name]
+**As a** [user type from PRD.md personas]  
+**I want** [action]  
+**So that** [benefit]
+
+**Priority**: High / Medium / Low  
+**Complexity**: High / Medium / Low
+
+**Preconditions**:
+- [List conditions that must be true before this UC]
+
+**Main Flow**:
+1. [Step 1 - User action]
+2. [Step 2 - System response]
+3. [Step 3 - User action]
+
+**Alternative Flows**:
+- **[AF-XXX.1]**: [Error scenario]
+  - [How system handles it]
+- **[AF-XXX.2]**: [Alternative scenario]
+  - [System behavior]
+
+**Postconditions**:
+- [Expected state after completion]
+
+**Acceptance Criteria**:
+- **[AC-XXX.1]**: WHEN [trigger] THEN [behavior]
+- **[AC-XXX.2]**: IF [condition] THEN [behavior]
+
+---
+
+### 2.N [Additional Feature Groups - as needed]
+
+**For complex projects, add sections as needed:**
+```
+### 2.2 [Feature Group 2]
+### 2.3 [Feature Group 3]
+...
+```
+
+**Scaling guidance:**
+- Small project (< 5 core features): 1-2 sections, 3-5 UCs
+- Medium project (5-10 features): 3-4 sections, 10-20 UCs
+- Large project (10+ features): 5+ sections, 20+ UCs, consider breaking into multiple docs
+
+---
+
+## 3. Scenarios
+
+**DYNAMIC:** Generate scenarios based on actual UCs created in Section 2.
+
+### 3.1 Happy Path Scenarios
+
+**Generate one scenario per major UC:**
+
+#### Scenario [N]: [UC-XXX] Happy Path
+**Actor**: [From UC definition]  
+**Goal**: [From UC definition]
+
+**Steps**:
+1. [Step 1 from UC main flow]
+2. [Step 2 from UC main flow]
+3. [Continue through all steps]
+
+**Expected Outcome**: [UC postconditions achieved]
+
+---
+
+### 3.2 Edge Case Scenarios
+
+**Generate based on alternative flows defined in UCs:**
+
+#### Scenario [N]: [AF-XXX.1] - [Error Name]
+**Actor**: [From UC]  
+**Context**: [Error condition from alternative flow]
+
+**Steps**:
+1. [Steps leading to error]
+2. [System error response]
+3. [User recovery action]
+4. [Resolution]
+
+**Expected Outcome**: [Graceful handling as defined in AF]
+
+---
+
+### 3.3 Persona-Based Scenarios
+
+**Generate based on personas from PRD.md:**
+
+#### Scenario [N]: [Persona Name] - [Goal]
+**Actor**: [Persona type]  
+**Goal**: [What this persona wants to achieve]
+
+**Steps**:
+1. [Persona-specific steps]
+2. [Using persona's context]
+
+**Expected Outcome**: [Persona achieves goal]
+
+---
+
+**Scaling guidance:**
+- Small project: 3-5 total scenarios
+- Medium project: 8-12 scenarios covering major paths
+- Large project: 15+ scenarios, group by persona or feature area
+
+---
+
+## 4. Use Case Priorities
+
+### 4.1 Must-Have (MVP)
+| ID | Use Case | Priority | Complexity | Effort |
+|----|----------|----------|------------|--------|
+| [UC-XXX] | [Use case name from PRD.md] | High | Medium | X days |
+
+### 4.2 Should-Have (Post-MVP)
+| ID | Use Case | Priority | Complexity | Effort |
+|----|----------|----------|------------|--------|
+| [UC-XXX] | [Feature name] | Medium | Medium | X days |
+
+### 4.3 Nice-to-Have (Future)
+| ID | Use Case | Priority | Complexity | Effort |
+|----|----------|----------|------------|--------|
+| [UC-XXX] | [Feature name] | Low | Low | X days |
+
+---
+
+## 5. User Journey Map
+
+**DYNAMIC:** Generate journeys based on personas and UCs from PRD.md.
+
+```
+Persona 1 Journey:
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   Entry     │ -> │   Action    │ -> │   Action    │ -> │   Exit      │
+│  ([UC-XXX]) │    │  ([UC-XXX]) │    │  ([UC-XXX]) │    │   State     │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+
+Persona 2 Journey:
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   Entry     │ -> │   Action    │ -> │   Action    │ -> │   Exit      │
+│  ([UC-XXX]) │    │  ([UC-XXX]) │    │  ([UC-XXX]) │    │   State     │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+```
+
+**Scaling guidance:**
+- Small project (< 3 personas): 2-3 journey diagrams
+- Medium project (3-5 personas): 4-6 journey diagrams
+- Large project (5+ personas): Group personas by role, create journey per group
+
+**Journey mapping rules:**
+1. Start from persona's entry point (app open, notification tap, etc.)
+2. Map key actions through major UCs
+3. End at meaningful exit state (goal achieved, transaction complete, etc.)
+4. Include loop backs for recurring actions (daily usage patterns)
+
+---
+
+**Document Version**: 1.0
+**Last Updated**: 2026
+**Status**: Draft / In Review / Approved
+**Dependencies**: PRD.md

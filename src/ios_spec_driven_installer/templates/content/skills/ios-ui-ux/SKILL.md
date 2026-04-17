@@ -8,14 +8,15 @@ allowed-tools: Read, Grep, Glob
 # UI/UX Design Principles
 
 ## Table of Contents
-- [1. Design Philosophy](#1-design-philosophy) ....... L15-L40
-- [2. Navigation Patterns](#2-navigation-patterns) ... L42-L70
-- [3. States & Feedback](#3-states--feedback) ........ L72-L110
-- [4. Interaction Patterns](#4-interaction-patterns) . L112-L150
-- [5. Visual Hierarchy](#5-visual-hierarchy) ......... L152-L190
-- [6. Accessibility](#6-accessibility) ............... L192-L220
-- [7. Performance UX](#7-performance-ux) ............. L222-L250
-- [8. Checklist](#8-checklist) ....................... L252-L280
+- [1. Design Philosophy](#1-design-philosophy) ....... L23-L40
+- [2. Navigation Patterns](#2-navigation-patterns) ... L44-L65
+- [3. States & Feedback](#3-states--feedback) ........ L68-L108
+- [4. Interaction Patterns](#4-interaction-patterns) . L111-L143
+- [5. Visual Hierarchy](#5-visual-hierarchy) ......... L147-L196
+- [6. Accessibility](#6-accessibility) ............... L200-L231
+- [7. UX Enhancement Patterns](#7-ux-enhancement-patterns) . L233-L409
+- [8. Performance UX](#8-performance-ux) ............. L411-L443
+- [9. Checklist](#9-checklist) ....................... L446-L478
 
 ---
 
@@ -229,7 +230,185 @@ Text("Hello")
 
 ---
 
-## 7. Performance UX
+## 7. UX Enhancement Patterns
+
+Reference specs for 12 common iOS UX interaction patterns. Use these when creating UX flow documents.
+
+### 7.1 Pull-to-Refresh
+
+| Spec | Value |
+|------|-------|
+| Trigger distance | 60pt pull |
+| Haptic | On threshold reach |
+| Animation | 300ms ease-out rotation |
+| Cancel | Release before threshold |
+| Confirm | Release at/after threshold |
+
+**States**: Pulling → Threshold (haptic) → Loading → Complete / Error
+
+---
+
+### 7.2 Skeleton Loading
+
+| Spec | Value |
+|------|-------|
+| Shimmer duration | 1.5s, infinite loop |
+| Light placeholder | #E5E5E5 |
+| Dark placeholder | #F5F5F5 |
+| Content transition | Fade in real content |
+
+**Rules**:
+- Match actual content layout structure
+- Placeholder shapes approximate real element sizes
+- Transition fades skeleton out as content fades in
+
+---
+
+### 7.3 Empty State
+
+| Element | Spec |
+|---------|------|
+| Illustration | 120x120pt, centered |
+| Title | SF Pro Display, 20pt, Bold |
+| Description | SF Pro Text, 15pt, Regular |
+| Primary CTA | 50pt height button |
+
+**Message variants**:
+- **First-time user**: Explain what goes here + CTA to create/add
+- **Returning user**: Confirm empty + CTA to add more or refresh
+
+---
+
+### 7.4 Error State with Retry
+
+| Error type | Display | Color / Style |
+|------------|---------|---------------|
+| Network | Top banner with offline indicator | Yellow #FFCC00 |
+| Server | Alert modal with Retry / Cancel | System alert style |
+| Validation | Inline red text below field | 13pt, red |
+
+**Recovery**:
+- Auto-retry on network recovery for transient network errors
+- Retry button always visible for server errors
+- Inline validation clears on field correction
+
+---
+
+### 7.5 Haptic Feedback
+
+| Feedback type | When | Style |
+|---------------|------|-------|
+| UIImpactFeedback | Button tap, toggle, slider | `.light` |
+| UIImpactFeedback | Major action complete | `.heavy` |
+| UINotificationFeedback | Form submit success | `.success` |
+| UINotificationFeedback | Delete action | `.warning` |
+| UINotificationFeedback | Validation failure | `.error` |
+| UISelectionFeedback | Picker scroll, segment change | (default) |
+
+**Rule**: Always pair haptic with visual feedback. Never haptic-only responses.
+
+---
+
+### 7.6 Quick Actions (Swipe Gestures)
+
+| Direction | Actions | Colors |
+|-----------|---------|--------|
+| Left swipe | Delete, Edit, Archive | Red, Orange, Gray |
+| Right swipe | Complete, Favorite | Green, Yellow |
+
+| Threshold | Behavior |
+|-----------|----------|
+| 80pt | Reveal actions |
+| 120pt | Full action commit |
+
+**Rule**: Confirm before destructive actions (delete, archive).
+
+---
+
+### 7.7 Onboarding Animation
+
+| Element | Spec |
+|---------|------|
+| Page transition | 300ms ease-in-out |
+| Dot indicator | 200ms spring animation |
+| Content fade | 250ms |
+| Haptic | `.light` on page change |
+| Final page CTA | "Get Started" with `.success` haptic |
+
+---
+
+### 7.8 IAP Purchase Flow
+
+- **Product carousel**: Swipe between options
+- **Multi-tier**: Price comparison table
+- **Restore button**: Always visible, standard placement
+- **Success**: Celebration animation
+- **Error**: Clear message + retry. Preserve user's selection across retry.
+
+---
+
+### 7.9 Alert Presentation
+
+| Spec | Value |
+|------|-------|
+| Animation | 200ms scale-in from center |
+| Background | 50% black overlay, blocking |
+| Max buttons | 2 (primary + secondary) |
+| Destructive text | Red, bottom position |
+| Auto-focus | Least destructive action |
+| Dismiss | Not by tap outside for destructive alerts |
+
+---
+
+### 7.10 Dialog Presentation
+
+| Spec | Value |
+|------|-------|
+| Animation | 300ms slide-up, spring damping |
+| Background | 50% overlay, dismissible (except destructive) |
+| Action Sheet | Slides from bottom, drag-to-dismiss |
+| Input dialogs | Real-time inline validation |
+
+**Variants**: Confirmation, Input, Selection, Action Sheet
+
+---
+
+### 7.11 Bottom Sheet
+
+| Spec | Value |
+|------|-------|
+| Snap points | Partial 40% → Medium 60% → Full 90% |
+| Drag indicator | 36x5pt gray pill |
+| Animation | 300ms slide-up, spring damping 0.8 |
+| Background | 30% black overlay |
+| Dismiss | Drag below threshold OR tap outside |
+| Content overflow | Scroll enabled within sheet |
+
+---
+
+### 7.12 Snackbar/Toast
+
+| Spec | Value |
+|------|-------|
+| Position | Bottom, 16pt above safe area |
+| Max content | 2 lines text + 1 action button |
+| Duration | 3-4s auto-dismiss |
+| Show animation | 200ms slide-up |
+| Hide animation | 200ms slide-down |
+| Stacking | New replaces old |
+
+**Variants**:
+
+| Variant | Color |
+|---------|-------|
+| Info | Brand color |
+| Success | Green |
+| Warning | Yellow |
+| Error | Red |
+
+---
+
+## 8. Performance UX
 
 ### Loading
 - Skeleton screens instead of spinners when possible
@@ -264,7 +443,7 @@ Text("Hello")
 
 ---
 
-## 8. Checklist
+## 9. Checklist
 
 ### When Designing New Screen
 
