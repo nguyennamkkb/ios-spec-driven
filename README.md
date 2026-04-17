@@ -2,7 +2,7 @@
 
 > Professional iOS development workflow for Claude Code and Open Code
 
-A complete toolkit that transforms iOS development with AI-powered automation. Instead of scattered AI conversations, you get a structured workflow from idea to production-ready code.
+A complete toolkit that transforms iOS development with AI-powered automation. Instead of scattered AI conversations, you get a structured workflow from project documentation to production-ready code.
 
 ---
 
@@ -20,89 +20,127 @@ These three commands cover the complete workflow from project documentation → 
 
 ---
 
-## Quick Start
-
-### Installation
+## Installation
 
 **Prerequisite**: Install [UV](https://docs.astral.sh/uv/getting-started/installation/) first
 
 **For Claude Code:**
 ```bash
-uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-spec-driven install --ide claude
+uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@main ios-spec-driven install --ide claude
 ```
 
 **For OpenCode:**
 ```bash
-uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-spec-driven install --ide opencode
+uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@main ios-spec-driven install --ide opencode
 ```
 
 **Interactive install:**
 ```bash
-uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-spec-driven install
+uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@main ios-spec-driven install
 ```
 
-### Your First Feature
+---
 
-Create your first feature spec:
+## Your First Project Docs
+
+Start with project-level documentation:
+
+```
+/ios-project-docs MyAwesomeApp
+```
+
+This creates:
+1. **PRD.md** → Product vision and goals
+2. **Project_Overview.md** → High-level architecture
+3. **Use_Cases.md** → UC-XXX user scenarios
+4. **Functional_Requirements.md** → FR-XXX requirements
+5. **Wireframes.md** → Screen layouts
+6. **UX_Flows.md** → User navigation flows
+7. **Project_Implementation_Roadmap.md** → Phased delivery plan
+
+**Result**: Complete project foundation in ~15 minutes.
+
+---
+
+## Your First Feature Spec
+
+After project docs, create feature specifications:
 
 ```
 /ios-spec user-login
 ```
 
 OpenCode will guide you through:
-1. **Requirements** → User stories + acceptance criteria
-2. **Design** → Architecture + properties  
-3. **Tasks** → Implementation plan
-4. **Code** → SwiftUI implementation + tests
+1. **Requirements** → User stories + EARS acceptance criteria
+2. **Design** → Architecture + properties
+3. **Tasks** → Implementation plan with traceability
 
-**Result**: Complete feature with full documentation in ~10 minutes.
+**Result**: Complete spec ready for implementation in ~10 minutes.
 
 ---
 
-## Workflow
+## Your First Execute
 
-### Full Spec Workflow
+Once tasks are approved, implement:
 
 ```
-💡 Idea
+/ios-execute user-login
+```
+
+This will:
+1. **Load Context** → Read requirements.md, design.md, tasks.md
+2. **Execute Tasks** → Write SwiftUI code + unit tests
+3. **Verify** → Build, test, validate acceptance criteria
+4. **Commit** → Git commit with traceability notes
+
+**Result**: Production-ready code with full test coverage.
+
+---
+
+## Complete Workflow
+
+```
+📱 PROJECT LEVEL
   ↓
-📋 /ios-spec → requirements.md
-  ↓ [✓ User Confirms]
-🎨 /ios-spec → design.md
-  ↓ [✓ User Confirms]
-📝 /ios-spec → tasks.md
-  ↓ [✓ User Confirms]
-💻 /ios-execute → Code
-  ↓ [Build + Test + Commit]
-✅ Done
+/ios-project-docs MyApp
+  ↓ [Creates: PRD, Overview, UC, FR, Wireframes, Flows, Roadmap]
+  
+📋 FEATURE LEVEL  
+  ↓
+/ios-spec user-login
+  ↓ [Creates: requirements.md, design.md, tasks.md]
+  
+💻 IMPLEMENTATION LEVEL
+  ↓
+/ios-execute user-login
+  ↓ [Creates: SwiftUI code + tests + commit]
+  
+✅ DONE
 ```
 
-### Quick Implementation (Simple Features)
+---
 
-For features under 4 hours, skip full spec workflow:
+## Quick Usage
 
-```
-/ios-spec user-login --quick
-```
-
-Direct implementation, ~2-5 minutes.
-
-### Individual Steps
-
-Run specific parts of the workflow:
+### Run entire workflow
 
 ```
-/ios-project-docs MyProject           # Create project docs
-/ios-spec user-login                  # Full spec workflow
-/ios-spec user-login --design-only    # Design document only
-/ios-execute user-login               # Implement approved tasks
+/ios-project-docs MyApp
+/ios-spec login
+/ios-execute login
 ```
 
-### Update Existing Specs
+### Quick spec (skip detailed steps)
 
 ```
-/ios-spec user-profile --add-requirement "filter by priority"
-/ios-spec user-profile --update-design "add caching layer"
+/ios-spec login --quick
+```
+
+### Update existing
+
+```
+/ios-spec login --add-requirement "support Face ID"
+/ios-spec login --update-design "add biometric layer"
 ```
 
 ---
@@ -158,7 +196,7 @@ US-001 (User Story)
 
 Validate traceability:
 ```bash
-python .ideAgent/scripts/validate_traceability.py shopping-cart
+python .opencode/scripts/validate_traceability.py shopping-cart
 ```
 
 ---
@@ -212,16 +250,16 @@ ios-spec-driven info              # Show info
 Use any language you prefer:
 
 ```
+✅ /ios-project-docs MyApp
 ✅ /ios-spec login
-✅ Tạo spec user profile
-✅ /ios-execute shopping-cart
+✅ /ios-execute checkout-flow
 ```
 
 **Vietnamese examples**:
 ```
-/ios-project-docs MyProject
-Tạo spec cho giỏ hàng
-/ios-execute checkout-flow
+Tạo docs cho project MyApp
+/ios-spec đăng nhập
+Thêm requirement: hỗ trợ Face ID
 ```
 
 ---
@@ -231,23 +269,18 @@ Tạo spec cho giỏ hàng
 For Claude Code:
 ```
 .claude/
-├── skills/
-│   ├── dev-spec-driven/SKILL.md
-│   ├── ios-architecture/SKILL.md
-│   ├── ios-components/SKILL.md
-│   ├── ios-ui-ux/SKILL.md
-│   ├── ios-debug/SKILL.md
-│   ├── mcp-xcode/SKILL.md
-│   └── mcp-figma/SKILL.md
 ├── commands/
+│   ├── ios-project-docs.md
 │   ├── ios-spec.md
-│   ├── ios-execute.md
-│   └── ios-project-docs.md
+│   └── ios-execute.md
+├── skills/
+│   └── [34 workflow skills]
 ├── specs/
-│   └── [feature-name]/
-│       ├── requirements.md
-│       ├── design.md
-│       └── tasks.md
+│   └── [project-name]/
+│       └── [feature-name]/
+│           ├── requirements.md
+│           ├── design.md
+│           └── tasks.md
 └── scripts/
     └── validate_traceability.py
 ```
@@ -255,12 +288,12 @@ For Claude Code:
 For OpenCode:
 ```
 .opencode/
-├── skills/
-│   └── [34 SKILL.md files]
 ├── commands/
+│   ├── ios-project-docs.md
 │   ├── ios-spec.md
-│   ├── ios-execute.md
-│   └── ios-project-docs.md
+│   └── ios-execute.md
+├── skills/
+│   └── [34 workflow skills]
 └── doc-templates/
     └── [15 templates]
 ```
