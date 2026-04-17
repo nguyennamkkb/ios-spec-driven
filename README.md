@@ -20,17 +20,15 @@ A complete toolkit that transforms iOS development with AI-powered automation. I
 | **mcp-xcode** | Build, test, run simulator |
 | **mcp-figma** | Fetch designs, extract specs |
 
-### 7 Workflow Agents
+### 3 Core Commands
 
-| Agent | Output |
-|-------|--------|
-| **write-spec** | `requirements.md` with user stories + EARS criteria |
-| **write-design** | `design.md` with architecture + properties |
-| **write-tasks** | `tasks.md` with implementation plan |
-| **execute-tasks** | SwiftUI code + tests |
-| **refine-spec** | Update existing specs |
-| **quick-implement** | Skip specs, code directly |
-| **research-prd** | PRD from research |
+| Command | Purpose | Usage |
+|---------|---------|-------|
+| **/ios-project-docs** | Create full project documentation (PRD, Overview, Use Cases, FR, Wireframes, UX Flows, Roadmap) | `/ios-project-docs MyProject` |
+| **/ios-spec** | Create feature specification (requirements → design → tasks) | `/ios-spec user-login` |
+| **/ios-execute** | Execute implementation from approved tasks | `/ios-execute user-login` |
+
+These three commands cover the complete workflow from project documentation → feature specification → code implementation.
 
 ---
 
@@ -57,7 +55,7 @@ uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-sp
 
 ### Your First Feature
 
-Just describe what you want:
+Create your first feature spec:
 
 ```
 /ios-spec user-login
@@ -93,21 +91,23 @@ OpenCode will guide you through:
 
 ### Quick Implementation (Simple Features)
 
-For features under 4 hours:
+For features under 4 hours, skip full spec workflow:
 
 ```
-/ios-quick dark-mode-toggle
+/ios-spec user-login --quick
 ```
 
-No spec files, direct implementation, ~2-5 minutes.
+Direct implementation, ~2-5 minutes.
 
 ### Individual Steps
 
+Run specific parts of the workflow:
+
 ```
-/ios-spec user-profile
-/ios-spec user-profile --design
-/ios-spec user-profile --tasks
-/ios-execute user-profile
+/ios-project-docs MyProject           # Create project docs
+/ios-spec user-login                  # Full spec workflow
+/ios-spec user-login --design-only    # Design document only
+/ios-execute user-login               # Implement approved tasks
 ```
 
 ### Update Existing Specs
