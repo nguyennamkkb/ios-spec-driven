@@ -1,0 +1,114 @@
+* Thêm `Project_Overview.md` vào phần prerequisite như **input bắt buộc**, không chỉ đọc `Wireframes.md`.
+* Xác định rõ vai trò nguồn dữ liệu:
+
+  * `Wireframes.md` = cấu trúc màn hình, luồng, layout
+  * `Project_Overview.md` = vision, user, value proposition, tone, brand personality, domain constraints
+* Thêm một phase đầu để AI **rút ra bản sắc sản phẩm** từ `Project_Overview.md`
+* Tạo file mới kiểu `product-experience-profile.md`
+* Trong file đó, bắt buộc AI xác định:
+
+  * app này giúp người dùng việc gì
+  * người dùng chính là ai
+  * cảm xúc mong muốn của app là gì
+  * 3 tính cách nổi bật của sản phẩm
+  * moment thành công / thất bại của người dùng
+* Tạo thêm file kiểu `creative-direction.md`
+* Trong file creative direction, bắt buộc định nghĩa:
+
+  * app nên tạo cảm giác gì
+  * nên ưu tiên kiểu UX nào: calm / premium / playful / efficient / supportive...
+  * nên tránh kiểu UX nào
+  * motion nên nhẹ hay nổi bật
+  * feedback nên ấm áp, chuyên nghiệp hay tối giản
+* Bổ sung rule: mọi sáng tạo phải **bám vào `Project_Overview.md`**, không được sáng tạo chung chung
+* Thêm một “creativity contract”:
+
+  * chỉ được đề xuất nếu tăng clarity
+  * hoặc tăng confidence
+  * hoặc tăng speed
+  * hoặc tăng recovery
+  * hoặc tăng distinctiveness cho sản phẩm
+* Cấm enrichment chỉ để “trang trí”, “theo trend”, hoặc “cho vui”
+* Trong gap detection, không chỉ tìm thiếu loading/error/empty state
+* Bắt buộc tìm thêm:
+
+  * identity gap
+  * emotional gap
+  * guidance gap
+  * recovery gap
+  * brand expression gap
+* Với mỗi screen, AI phải trả lời thêm:
+
+  * màn này đang generic hay có chất riêng
+  * điểm nào thể hiện đúng bản sắc sản phẩm
+  * điểm nào còn thiếu để giống “app này” hơn
+* Thêm section `Brand Fit Review` cho từng screen
+* Thêm section `Emotional Journey` cho từng screen
+* Thêm section `Signature Opportunities` cho từng screen
+* `Signature Opportunities` chỉ nên gồm 1–3 ý thật sự đáng giá, không spam ý tưởng
+* Bắt buộc mỗi enrichment phải ghi rõ:
+
+  * vì sao UX tốt hơn
+  * vì sao hợp với sản phẩm này
+  * có bám `Project_Overview.md` ở điểm nào
+* Phân loại enrichment thành nhóm sâu hơn:
+
+  * UX Completeness
+  * Guidance & Clarity
+  * Emotional UX
+  * Brand Expression
+  * Interaction Personality
+  * Product-Specific Creativity
+* Với app theo từng domain, AI phải sáng tạo khác nhau:
+
+  * beauty app → confidence, preview-first, nhẹ nhàng
+  * finance app → trust, safety, auditability
+  * productivity app → speed, repeatability, shortcuts
+  * social app → expression, identity, engagement
+  * learning app → encouragement, low-anxiety progress
+* Bắt buộc AI đề xuất **moment design** cho flow chính:
+
+  * entry moment
+  * decision moment
+  * waiting moment
+  * success moment
+  * failure moment
+  * revisit moment
+* Với mỗi moment, AI phải nêu:
+
+  * user nên cảm thấy gì
+  * UX support pattern là gì
+  * enrichment nào giúp app có chất riêng hơn
+* Thêm rule riêng cho UX writing
+* AI phải suy ra tone copy từ `Project_Overview.md`
+* AI nên đề xuất microcopy cho:
+
+  * empty state
+  * success
+  * validation
+  * destructive confirmation
+  * offline message
+  * onboarding hint
+* Copy phải ưu tiên rõ ràng trước, cá tính sau
+* Không dùng microcopy kiểu marketing fluff
+* Thêm rule để AI đề xuất “reassurance moments”
+* Thêm rule để AI đề xuất “delight moments” nhưng chỉ ở mức vừa đủ
+* Thêm rule để AI đề xuất “recovery moments” thật tốt, không đổ lỗi cho user
+* Mọi proposal vẫn phải giữ cơ chế `EXPLICIT / INFERRED / PROPOSED ENRICHMENT`
+* Nhưng với `PROPOSED ENRICHMENT`, nên yêu cầu thêm nhãn:
+
+  * `high-value`
+  * `medium-value`
+  * `low-value`
+* Cuối cùng summary không chỉ đo số screen hay số enrichment
+* Nên đo thêm:
+
+  * UX completeness score
+  * brand alignment score
+  * distinctiveness score
+  * emotional clarity score
+  * high-value enrichments adopted / rejected
+* Thêm core rule ở cuối:
+
+  * mục tiêu không phải tạo ra tài liệu đầy đủ
+  * mà là giúp app cuối cùng usable hơn, có bản sắc hơn, và bớt generic hơn

@@ -5,6 +5,28 @@ description:
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
+# PREREADIS (read in order before starting)
+
+Before executing this workflow, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md`
+2. `{{IDE_CONFIG_DIR}}doc-templates/Project_Overview.md`
+3. `{{IDE_CONFIG_DIR}}doc-templates/Use_Cases.md`
+4. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md`
+5. `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md`
+6. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md`
+7. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md`
+8. `{{IDE_CONFIG_DIR}}skills/project-docs-prd/SKILL.md`
+9. `{{IDE_CONFIG_DIR}}skills/project-docs-overview/SKILL.md`
+10. `{{IDE_CONFIG_DIR}}skills/project-docs-uc/SKILL.md`
+11. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/SKILL.md`
+12. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md`
+13. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
+14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
+15. `{{IDE_CONFIG_DIR}}skills/project-docs-review/SKILL.md`
+
+Only after reading all 15 files, proceed with the workflow below.
+
 # Project Docs Workflow
 
 Orchestrate the full documentation chain. Delegate document creation to per-doc skills, quality gates to `quality-gate-*` skills, and lifecycle steps to `project-docs-lifecycle`.

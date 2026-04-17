@@ -217,7 +217,7 @@ Each critical flow: start trigger, key decision points, success path, failure/re
 
 ## Gate: Roadmap
 
-**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/Roadmap.md`
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Implementation_Roadmap.md`
 
 ### Core Content (6 required)
 
@@ -239,6 +239,133 @@ Phase Timeline with ordering rationale, Spec Registry (all sub-specs and their s
 - Dependency Validity: Pass/Fail (no circular deps, all edges resolve)
 - Phase Ordering: Pass/Fail (min 10 phases, max 3 specs/phase)
 - Traceability: Pass/Fail (FR → phase → spec chain complete)
+## Required Fixes: 1. ...
+```
+
+---
+
+## Gate: Design System
+
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/design-system.md`
+
+### Core Content (required)
+
+Color System (Primary, Semantic, Neutral with hex codes), Typography (type scale table 8 styles), Spacing System (8pt grid tokens: xs=4, sm=8, md=16, lg=24, xl=32, xxl=48), Corner Radius tokens (sm=4, md=8, lg=12, xl=16, full=9999), Shadow tokens (sm/md/lg/xl), iOS-Specific (safe areas, nav bar 44pt/96pt, tab bar 49pt/83pt), Animation Specifications, Interaction Patterns (gestures, haptics).
+
+### Gate Decision
+
+```markdown
+## Design System Quality Gate
+- Color System: Pass/Fail (all color types present with hex)
+- Typography Scale: Pass/Fail (8 styles defined)
+- Spacing System: Pass/Fail (8pt grid tokens present)
+- iOS Specifics: Pass/Fail (safe areas, nav, tab bar)
+- Interaction Patterns: Pass/Fail (gestures + haptics table)
+## Required Fixes: 1. ...
+```
+
+---
+
+## Gate: Screen Analysis
+
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/screens/screen-wf###-[name].md`
+
+### Core Content (required per screen)
+
+Metadata (screen_id, screen_name, priority, related UC/FR), Purpose (primary goal, user goal, context), User Stories, Information Architecture (structure diagram, hierarchy, density), User Actions (actions table, navigation flow), Component Specifications (spec table per component), Interaction Details (micro-interactions table, transitions), Error States, Validation Rules, Accessibility (WCAG 2.1 checklist), Usability Checklist, Recommendations (High/Medium/Low), Cross-Screen Consistency.
+
+### Gate Decision
+
+```markdown
+## Screen Analysis Quality Gate
+- Metadata: Pass/Fail
+- Purpose: Pass/Fail (goal + context clear)
+- Component Specs: Pass/Fail (all components detailed)
+- Interaction Details: Pass/Fail (all states covered)
+- Accessibility: Pass/Fail (WCAG 2.1 sections present)
+- No Placeholders: Pass/Fail
+## Required Fixes: 1. ...
+```
+
+---
+
+## Gate: Micro-interactions
+
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/interactions/micro-interactions.md`
+
+### Core Content (required)
+
+Interaction Categories table (Button, Input, List, Navigation, Feedback), Animation Specifications (timing/easing), Implementation Guidelines (SwiftUI + UIKit code).
+
+### Gate Decision
+
+```markdown
+## Micro-interactions Quality Gate
+- Categories: Pass/Fail (all 5 categories present)
+- Animation Specs: Pass/Fail (timing + easing table)
+- Implementation: Pass/Fail (SwiftUI + UIKit snippets)
+## Required Fixes: 1. ...
+```
+
+---
+
+## Gate: Accessibility Report
+
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/accessibility/accessibility-report.md`
+
+### Core Content (required)
+
+WCAG Summary table (Perceivable/Operable/Understandable/Robust counts), Failed Items list (criterion + fix), Screen-by-Screen table, Recommendations by priority.
+
+### Gate Decision
+
+```markdown
+## Accessibility Report Quality Gate
+- WCAG Summary: Pass/Fail (4 categories with counts)
+- Failed Items: Pass/Fail (item + fix pairs present)
+- Screen Breakdown: Pass/Fail (all screens covered)
+- Recommendations: Pass/Fail (prioritized)
+## Required Fixes: 1. ...
+```
+
+---
+
+## Gate: Consistency Report
+
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/consistency/consistency-report.md`
+
+### Core Content (optional — create if analysis warrants)
+
+Consistency Scores table (6 categories), Category Issues tables, Action Items (P0/P1/P2).
+
+### Gate Decision
+
+```markdown
+## Consistency Report Quality Gate
+- Scores Table: Pass/Fail (6 categories)
+- Issues: Pass/Fail (per category)
+- Action Items: Pass/Fail (P0/P1/P2 prioritized)
+## Required Fixes: 1. ...
+```
+
+---
+
+## Gate: Analysis Summary
+
+**Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/design-ui/analysis-summary.md`
+
+### Core Content (required)
+
+Executive Summary (metrics table: screens analyzed, heuristic compliance, accessibility score, critical issues, recommendations), Heuristic Evaluation table (Nielsen's 10), Critical Issues list, Top Recommendations (Must/Should/Nice), Design System Recommendations, Next Steps, Files Produced table.
+
+### Gate Decision
+
+```markdown
+## Analysis Summary Quality Gate
+- Metrics Table: Pass/Fail (all metrics present)
+- Heuristic Evaluation: Pass/Fail (10 heuristics scored)
+- Critical Issues: Pass/Fail (issues + recommendations)
+- Files Produced: Pass/Fail (all files listed)
 ## Required Fixes: 1. ...
 ```
 

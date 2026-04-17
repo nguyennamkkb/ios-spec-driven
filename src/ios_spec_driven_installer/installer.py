@@ -104,6 +104,15 @@ class Installer:
         self._apply_format()
 
     def _run_agent_compatibility_preflight(self):
+        """Skip preflight if no agents directory or only placeholder (agents are optional/skill-based now)."""
+        agent_dir = self.content_dir / "agents"
+        if not agent_dir.exists():
+            return  # No agents dir = skip preflight
+        
+        agent_files = list(agent_dir.glob("*.md"))
+        if len(agent_files) == 1 and (agent_files[0].stem == "placeholder"):
+            return  # Only placeholder = skip preflight
+
         script_path = self.content_dir / "scripts" / "validate_agent_compatibility.py"
 
         if not script_path.exists():
@@ -358,8 +367,8 @@ class Installer:
         config_prefix = ".claude" if self.ide == "claude" else ".opencode"
 
         required_files = [
-            # UI/UX Analyzer (only remaining agent)
-            f"{config_prefix}/agents/spec-uiux-analyzer.md",
+            # UI/UX Analysis Workflow (skill-based, replaces agent)
+            f"{config_prefix}/skills/uiux-analysis-workflow/SKILL.md",
             # Execution Skills
             f"{config_prefix}/skills/project-docs-contract/SKILL.md",
             f"{config_prefix}/skills/project-docs-lifecycle/SKILL.md",
@@ -465,7 +474,7 @@ class Installer:
         """
         return {
             "Skills": (self.target_config_dir / "skills").exists(),
-            "Agents": (self.target_config_dir / "agents").exists(),
+            "Agents": (self.target_config_dir / "agents").exists() if (self.content_dir / "agents").exists() else False,
             "Doc Templates": (self.target_config_dir / "doc-templates").exists(),
             "Scripts": (self.target_config_dir / "scripts").exists(),
             "Guides": (self.target_config_dir / "shared").exists(),

@@ -3,6 +3,20 @@ name: execution-workflow
 description: Orchestrate implementation of approved feature specs. Primary entry point for execution workflow including implementation, verification, and refinement.
 ---
 
+# PREREADIS (read in order before starting)
+
+Before executing this workflow, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}skills/execution-implement/SKILL.md` — Task implementation skill
+2. `{{IDE_CONFIG_DIR}}skills/execution-quality-gates/SKILL.md` — Phase gate checks
+3. `{{IDE_CONFIG_DIR}}skills/execution-verify/SKILL.md` — Final verification
+4. `{{IDE_CONFIG_DIR}}skills/spec-refine/SKILL.md` — Error recovery / refinement
+5. `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md` — Feature requirements
+6. `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md` — Technical design
+7. `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md` — Task registry
+
+Only after reading all 7 files, proceed with the workflow below.
+
 # Execution Workflow
 
 ## Purpose

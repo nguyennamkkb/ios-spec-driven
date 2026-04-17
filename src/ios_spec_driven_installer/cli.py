@@ -49,8 +49,7 @@ def install(target_dir, ide, no_backup, force):
     """Install the toolkit to TARGET_DIR (default: current directory)
 
     This will install:
-    - Skills (7 specialized skills)
-    - Agents (7 workflow agents)
+    - Skills (10 workflow + per-doc + per-spec skills)
     - Scripts (validation tools)
     - Guides (component format, PBT, parallel execution)
     - Config (IDE-specific configuration)
@@ -241,8 +240,7 @@ def status(target_dir, ide):
 
         components = installer.get_installed_components()
         details = {
-            "Skills": "7 specialized skills",
-            "Agents": "7 workflow agents",
+            "Skills": "10+ workflow + per-doc + per-spec skills",
             "Scripts": "Validation tools",
             "Guides": "Component format, PBT, parallel execution",
             "MCP Config": "Xcode + Figma integration",
