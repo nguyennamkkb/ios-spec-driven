@@ -16,6 +16,15 @@
       "type": "local",
       "command": ["npx", "-y", "xcodebuildmcp@latest", "mcp"],
       "enabled": true
+    },
+    "MiniMax": {
+      "type": "local",
+      "command": ["uvx", "minimax-coding-plan-mcp", "-y"],
+      "environment": {
+        "MINIMAX_API_KEY": "MINIMAX_API_KEY",
+        "MINIMAX_API_HOST": "https://api.minimax.io"
+      },
+      "enabled": true
     }
   }
 }
