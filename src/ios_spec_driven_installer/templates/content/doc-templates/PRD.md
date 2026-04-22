@@ -322,7 +322,7 @@ gantt
 
 ## Delivery Summary
 - Created file: {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md
-- Mode: Lite or Full
+- Mode: Full
 - Competitors analyzed: N
 - Sources reviewed: N
 - Open assumptions: N

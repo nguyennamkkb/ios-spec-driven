@@ -57,12 +57,13 @@ Create the PRD at `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`.
 
 Reference the template structure from `doc-templates/PRD.md` for section layout.
 
-### Mode Selection
+### PRD Sections
 
-**Lite** (default): sections 1, 3, 4, 5, 10, 11, 12, 14
-**Full**: all 14 sections
-
-Ask the user which mode. If they don't specify, use Lite.
+The PRD includes all 14 sections covering:
+- Executive Summary, User Research, Competitive Analysis
+- Product Vision, Features & Scope, User Flows
+- Technical Specifications, Screen Inventory, Business Model
+- Success Metrics, Risks, Out of Scope, Timeline, Appendix
 
 Replace `[project-name]` with the actual project directory name.
 
