@@ -62,11 +62,13 @@ graph LR
 
 ### Competitor Matrix
 
-| App | Link | Downloads | Rating | Price | Strengths | Weaknesses | Our Advantage |
-|-----|------|-----------|--------|-------|-----------|------------|---------------|
-| [App 1] | [App Store URL] | [#] | [★] | [$] | [List] | [List] | [How we're better] |
-| [App 2] | [App Store URL] | [#] | [★] | [$] | [List] | [List] | [How we're better] |
-| [App 3] | [App Store URL] | [#] | [★] | [$] | [List] | [List] | [How we're better] |
+| App | Link | Downloads | Rating | Price | Revenue | Strengths | Weaknesses | Our Advantage |
+|-----|------|-----------|--------|-------|---------|-----------|------------|---------------|
+| [App 1] | [App Store URL] | [#] | [★] | [$] | [$] | [List] | [List] | [How we're better] |
+| [App 2] | [App Store URL] | [#] | [★] | [$] | [$] | [List] | [List] | [How we're better] |
+| [App 3] | [App Store URL] | [#] | [★] | [$] | [$] | [List] | [List] | [How we're better] |
+| [App 4] | [App Store URL] | [#] | [★] | [$] | [$] | [List] | [List] | [How we're better] |
+| [App 5] | [App Store URL] | [#] | [★] | [$] | [$] | [List] | [List] | [How we're better] |
 
 ### Key Insights from Competitor Reviews
 - **Common Complaints**: [What users hate]
