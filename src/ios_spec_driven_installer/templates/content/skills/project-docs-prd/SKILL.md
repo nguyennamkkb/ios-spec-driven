@@ -108,20 +108,9 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 - **Exclusion**: Reject articles from 2024 or earlier unless critical historical context
 - **Note**: Articles must be dated between 2025-01-01 and current month 2026
 
-#### 2.3 App Store Intelligence (3-5 sources)
-**Priority: Live/current data from app stores + recent platform reports (2025-2026)**
+#### 2.3 Market Intelligence Platforms (REQUIRED)
 
-**Direct Store Analysis** (REQUIRED - minimum 2 apps):
-- **iOS App Store** (`apps.apple.com`):
-  - Search competitor apps by name
-  - Extract: app descriptions, feature lists, screenshots, preview videos
-  - Analyze 20-30 **most recent** reviews per app (1-star, 3-star, 5-star distribution)
-  - Check **latest** update frequency, version history, app size, supported devices
-  - **Note**: Store data is real-time; capture analysis date in Evidence Table
-  
-- **Google Play Store** (`play.google.com`):
-  - Same analysis for Android versions
-  - Additional: current download count ranges, Android version requirements
+**Use these platforms to research the market and category before identifying competitors:**
 
 **Public Intelligence Platforms** (REQUIRED - minimum 3 platforms):
 
@@ -150,14 +139,72 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 - Update frequency (last update date, version history)
 - Featured status (Editor's Choice, Top Charts) — **note: observation date**
 
-**Data Freshness Rule (STRICT)**: 
+**Data Freshness Rule (STRICT)**:
 - **Valid date range**: January 1, 2025 to current month 2026 only
 - **App store data** (reviews, rankings, downloads): Real-time ✅ — always current
 - **Third-party estimates** (Sensor Tower, AppMagic, Apptopia): Must be from 2025-2026 reports
 - **News/Articles**: Must be dated 2025-2026; reject 2024 or earlier
 - **Always include data collection date** in Evidence Table with format: `Collected: YYYY-MM-DD`
 
-#### 2.4 Community & Social Intelligence (3-5 sources)
+#### 2.4 Identify Top 5 Competitors
+
+**After gathering market intelligence, identify exactly 5 competitors for deep research.**
+
+1. From market research across all channels (Academic, News, Intelligence Platforms), identify the **TOP 5 competitors** in the category
+2. For each competitor, find the **official iOS App Store link**:
+   - Format: `https://apps.apple.com/app/[app-name]/id[app-id]`
+   - Use WebSearch: `"[app name] site:apps.apple.com"` or `"[app name] app store link"`
+3. Verify each link by visiting the App Store page
+4. List all 5 competitors with their App Store links in your working notes
+
+**Do NOT proceed to the next step until you have confirmed App Store links for all 5 competitors.**
+
+#### 2.5 Deep Research Each Competitor
+
+**For EACH of the 5 competitors**, perform the following research:
+
+**Step A: App Store Analysis** (visit each App Store link):
+- App description, features, screenshots, preview videos
+- User reviews: analyze 20-30 most recent (mix of 1-star, 3-star, 5-star)
+- Rating, download count, price
+- Last update date, version history, supported devices
+- Capture: `Collected: YYYY-MM-DD`
+
+**Step B: Sensor Tower Deep Research** (WebSearch for EACH competitor):
+```
+"[app name]" sensortower 2025 OR 2026
+"[app name]" revenue estimates 2025
+"[app name]" download estimates 2025
+"[app name]" user demographics 2025
+site:sensortower.com "[app name]" 2025
+```
+
+**Step C: Additional Intelligence Platforms** (WebSearch):
+```
+"[app name]" site:appmagic.com 2025
+"[app name]" site:apptopia.com 2025
+"[app name]" top charts rankings 2025
+```
+
+**Extract for Competitor Matrix:**
+| Data Point | Source | Notes |
+|------------|--------|-------|
+| App Name | App Store | Exact name as displayed |
+| Link | App Store | Full URL to App Store page |
+| Downloads | Sensor Tower / App Store | Range: 1K+, 10K+, 100K+, 1M+, 10M+ |
+| Rating | App Store | Stars + number of ratings |
+| Price | App Store | Current price or Free + IAP |
+| Revenue | Sensor Tower | Monthly revenue estimates if available |
+| Strengths | Reviews + Research | Top 3 most praised features |
+| Weaknesses | Reviews + Research | Top 3 common complaints |
+
+**Data Freshness Rule (STRICT)**:
+- **Valid date range**: January 1, 2025 to current month 2026 only
+- **App Store data**: Real-time ✅ — always current
+- **Sensor Tower estimates**: Must be from 2025-2026 reports
+- **Always include data collection date**: `Collected: YYYY-MM-DD`
+
+#### 2.6 Community & Social Intelligence (3-5 sources)
 **Priority: ONLY discussions from January 2025 to current month 2026**
 
 **General Tech Communities**:
@@ -198,7 +245,7 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 - **LinkedIn**: Company updates, product launches from 2025-2026
   - Check post date: must be within valid range
 
-#### 2.5 User Reviews Deep-Dive (3-5 sources)
+#### 2.7 User Reviews Deep-Dive (3-5 sources)
 - Extract reviews from:
   - App Store (iOS): Read 1-star, 3-star, 5-star reviews
   - Google Play: Same analysis
@@ -213,7 +260,7 @@ For each competitor, document:
 - **Feature requests** (what users want that doesn't exist)
 - **Comparison mentions** (users comparing to other apps)
 
-#### 2.6 Company & Product Research (2-3 sources)
+#### 2.8 Company & Product Research (2-3 sources)
 - **Company websites**: About pages, blogs, press releases
 - **LinkedIn**: Company size, funding announcements, key hires
 - **Crunchbase**: Funding history, investor info
@@ -258,12 +305,27 @@ For each competitor, document:
 
 ### Competitor Analysis Template
 
-For each of 3-5 identified competitors, gather:
-1. **Product Overview**: Core features, positioning, pricing
-2. **User Feedback Themes**: Top 3 praises, top 3 complaints
-3. **Market Position**: Downloads estimate, rating, update recency
-4. **Differentiation**: What makes them unique
-5. **Weaknesses**: Gaps you can exploit
+For each of **exactly 5** competitors, gather:
+
+1. **App Store Link** (REQUIRED - verify before proceeding):
+   - Full URL to iOS App Store page
+   - Format: `https://apps.apple.com/app/[name]/id[number]`
+
+2. **Product Overview**: Core features, positioning, pricing
+
+3. **User Feedback Themes**: Top 3 praises, top 3 complaints
+
+4. **Market Position**: Downloads estimate (Sensor Tower), rating, update recency
+
+5. **Sensor Tower Data** (REQUIRED for each competitor):
+   - Revenue estimates
+   - Download trends
+   - User demographics
+   - Use WebSearch: `"[app name]" sensortower 2025`
+
+6. **Differentiation**: What makes them unique
+
+7. **Weaknesses**: Gaps you can exploit
 
 Document in a Competitor Matrix before writing PRD.
 
