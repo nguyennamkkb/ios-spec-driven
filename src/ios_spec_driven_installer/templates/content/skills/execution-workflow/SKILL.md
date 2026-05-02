@@ -111,24 +111,24 @@ Present completion summary:
 - Spec updates: [if any refinement occurred]
 
 ### Options:
-1. Start next feature → /spec
-2. Review changes → /execute verify [feature-name]
+1. Start next feature → `/ios-spec`
+2. Review changes → `/ios-execute verify [feature-name]`
 ```
 
 ## Integration with Other Workflows
 
-### From /spec workflow
+### From `/ios-spec` workflow
 ```
-/spec command completes spec creation →
+`/ios-spec` command completes spec creation →
   Handoff to execution-workflow →
     User confirms mode → execution begins
 ```
 
-### From /project-docs workflow
+### From `/ios-project-docs` workflow
 ```
-/project-docs creates roadmap →
-  /spec creates spec for a feature →
-    /execute implements the feature
+`/ios-project-docs` creates roadmap →
+  `/ios-spec` creates spec for a feature →
+    `/ios-execute` implements the feature
 ```
 
 ## Rules
