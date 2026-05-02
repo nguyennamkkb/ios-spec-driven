@@ -346,6 +346,13 @@ class Installer:
                     self.target_config_dir / "settings.local.json",
                 )
 
+            # Copy CLAUDE.md to project root (same level as .claude/)
+            if (self.format_dir / "CLAUDE.md").exists():
+                shutil.copy2(
+                    self.format_dir / "CLAUDE.md",
+                    self.target_dir / "CLAUDE.md",
+                )
+
             # Copy MCP config
             mcp_source = self.templates_dir / ".mcp.json"
             if mcp_source.exists():
@@ -355,6 +362,13 @@ class Installer:
             # Copy OpenCode config
             if (self.format_dir / "opencode.json").exists():
                 shutil.copy2(self.format_dir / "opencode.json", self.target_config_file)
+
+            # Copy AGENTS.md to project root (same level as opencode.json)
+            if (self.format_dir / "AGENTS.md").exists():
+                shutil.copy2(
+                    self.format_dir / "AGENTS.md",
+                    self.target_dir / "AGENTS.md",
+                )
 
     def validate(self) -> bool:
         """Validate installation
@@ -438,8 +452,10 @@ class Installer:
         # Add IDE-specific config files
         if self.ide == "claude":
             required_files.append(".mcp.json")
+            required_files.append("CLAUDE.md")
         else:
             required_files.append("opencode.json")
+            required_files.append("AGENTS.md")
 
         for file_path in required_files:
             full_path = self.target_dir / file_path
@@ -455,6 +471,7 @@ class Installer:
         Removes:
         - Config directory (.claude/ or .opencode/)
         - Config files (.mcp.json or opencode.json)
+        - Behavioral guidelines (CLAUDE.md or AGENTS.md)
         """
         # Remove config directory
         if self.target_config_dir.exists():
@@ -465,6 +482,16 @@ class Installer:
             self.target_mcp.unlink()
         elif self.ide == "opencode" and self.target_config_file.exists():
             self.target_config_file.unlink()
+
+        # Remove behavioral guidelines from project root
+        if self.ide == "claude":
+            claude_md = self.target_dir / "CLAUDE.md"
+            if claude_md.exists():
+                claude_md.unlink()
+        else:
+            agents_md = self.target_dir / "AGENTS.md"
+            if agents_md.exists():
+                agents_md.unlink()
 
     def get_installed_components(self) -> Dict[str, bool]:
         """Get status of installed components
