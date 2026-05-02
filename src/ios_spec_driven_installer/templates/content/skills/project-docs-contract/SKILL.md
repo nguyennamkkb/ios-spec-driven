@@ -69,8 +69,13 @@ Documents must link forward and backward to maintain traceability.
 
 | Source | Must Reference | Example |
 |--------|---------------|---------|
+| UC- entries | WF- screens | `UC-003` involves `WF-005, WF-008` |
+| UC- entries | Primary WF- screen | `UC-003` primary screen `WF-005` |
+| Screen-Context | UC- references, user intent, primary action | Home screen serves `UC-001, UC-002` |
+| Task Flows | UC- + WF- per step | Step 1: `WF-005`, `UC-003` |
 | FR- entries | UC- parent | `FR-012` → `UC-003` |
-| WF- screens | FR- requirements | `WF-007` covers `FR-012`, `FR-013` |
+| WF- screens | UC- requirements | `WF-007` covers `UC-001, UC-002` |
+| WF- screens | FR- requirements | `WF-007` covers `FR-012, FR-013` |
 | UX_Flows | WF- screens | Flow: `WF-003 → WF-007` |
 | AC- criteria | FR- parent | `AC-012.1` validates `FR-012` |
 | Roadmap phases | FR- batch groups | Phase 1: `FR-001`-`FR-008` |
@@ -80,9 +85,13 @@ Documents must link forward and backward to maintain traceability.
 
 Rules:
 
+- Every UC must trace to at least one WF screen (§3 UC → Screen Mapping).
+- Every WF screen must trace to at least one UC (§3 Screen → UC Coverage).
 - Every FR must trace to at least one UC.
-- Every WF must trace to at least one FR.
+- Every WF must trace to at least one FR or UC.
 - Every UX Flow must reference the WF screens it traverses.
+- Every Task Flow step must reference both a WF-XXX and a UC-XXX.
+- Every Screen-Context entry must have a user intent and primary action.
 - Orphan IDs (no incoming or outgoing references) fail the cross-review gate.
 
 ---
@@ -95,7 +104,7 @@ Each document owns a domain. Downstream docs refine, never duplicate.
 |----------|------|-------------|
 | PRD | Market analysis, competitor depth, business goals, success metrics | Architecture decisions, implementation details |
 | Overview | Architecture, tech stack, roadmap summary, team structure | Market analysis (reference PRD), detailed UC flows |
-| Use Cases | Actor interactions, primary/alt flows, pre/post conditions | Feature specifications (that is FR territory), screen layouts |
+| Use Cases | Actor interactions, primary/alt flows, pre/post conditions, **UC → Screen mapping, screen-context use cases (user intent, primary/secondary actions), task flows across screens** | Feature specifications (that is FR territory), screen layouts, component details |
 | FR | Feature specs, acceptance criteria, business rules, constraints | Screen layouts, navigation flows |
 | Wireframes | Screen layouts, component placement, visual hierarchy | Use case flows (reference UC), requirement text |
 | UX Flows | Navigation paths, state transitions, error handling paths | Screen content details (reference WF) |

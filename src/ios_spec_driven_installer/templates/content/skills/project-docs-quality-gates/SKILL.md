@@ -119,13 +119,48 @@ PRD Reference, Introduction, Target Users, High-Level Architecture, Core Feature
 
 **Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`
 
-### Core Content (7 required)
+### Core Content (11 required)
 
-Introduction/Scope, User stories by persona, Main scenarios, Alternative/edge scenarios, Priority grouping, Non-functional scenarios (error, accessibility, reliability), Traceability references.
+1. Introduction/Scope/Document Conventions
+2. User stories by feature group (UC-xxx, actor, goal, preconditions, main flow, alt flows, AC)
+3. **UC → Screen Mapping** (§3.1: every UC maps to screens, §3.2: every screen covers UCs)
+4. **Screen-Context Use Cases** (§4: user intent, primary action, secondary actions, entry/exit per screen)
+5. **Task Flows** (§5: step-by-step journeys across screens with decision points and recovery paths)
+6. Happy path scenarios
+7. Alternative/edge case scenarios
+8. Persona-based scenarios
+9. Priority grouping (Must-Have / Should-Have / Nice-to-Have with Primary Screen column)
+10. User journey maps (with WF-XXX screen references)
+11. **Screen-Intent Summary** (quick-reference table: screen → intent → primary action → UCs)
 
 ### Story and Scenario Standard
 
-Each major use case: actor, goal, preconditions, main flow, alternative/error flows, expected outcome, AC references. Use explicit IDs (UC-xxx, AC-xxx.y).
+Each major use case: actor, goal, preconditions, main flow, alternative/error flows, expected outcome, AC references. Use explicit IDs (UC-xxx, AC-xxx.y). **NEW: each UC must include Screens Involved, Primary Screen, Entry Point, and Exit Point.**
+
+### UC → Screen Mapping Standard
+
+- Every UC must map to at least 1 screen in the Primary Screen column (§3.1). Orphan UCs = Fail.
+- Every screen must cover at least 1 UC in the Screen → UC Coverage table (§3.2). Orphan screens = Fail.
+- Primary Screen must be a valid WF-XXX ID (or provisional screen name if Wireframes not yet created).
+- The Screen → UC Coverage table must include a Screen Purpose column.
+
+### Screen-Context Standard
+
+For each screen in §4:
+- **User Intent**: first-person statement present (e.g., "I want to..."). Missing = Fail.
+- **Primary Action**: exactly 1 primary action per screen. Missing or >1 = Fail.
+- **Secondary Actions**: listed (0-5 per screen). Acceptable to have none.
+- **Entry Points**: at least 1 way to reach the screen. Missing = Fail for non-splash screens.
+- **Exit Points**: at least 1 way to leave the screen. Missing = Fail.
+- **State Variations**: at least 2 states defined (e.g., first visit vs returning). Missing = Fail.
+
+### Task Flow Standard
+
+For each task flow in §5:
+- Every step references a specific screen (WF-XXX) and use case (UC-XXX).
+- Every decision point has an explicit recovery/alternative path.
+- Every High-priority UC is covered by at least one task flow.
+- TF-XXX IDs are sequential and unique.
 
 ### Gate Decision
 
@@ -135,6 +170,10 @@ Each major use case: actor, goal, preconditions, main flow, alternative/error fl
 - Scenario Depth: Pass/Fail (AC references present)
 - Traceability: Pass/Fail
 - Testability: Pass/Fail (concrete, testable wording)
+- UC→Screen Mapping: Pass/Fail (every UC maps to ≥1 screen, every screen has ≥1 UC)
+- Screen-Context: Pass/Fail (every screen has user intent, primary action, entry/exit)
+- Task Flows: Pass/Fail (reference WF+UC IDs, recovery paths present, high-priority UCs covered)
+- Screen-Intent Summary: Pass/Fail (table complete with intent, primary action, key UCs per screen)
 ## Required Fixes: 1. ...
 ```
 
