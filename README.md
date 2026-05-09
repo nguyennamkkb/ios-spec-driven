@@ -1,6 +1,6 @@
 # iOS Spec-Driven Development Toolkit
 
-> Professional iOS development workflow for Claude Code and Open Code
+> Professional iOS development workflow for Claude Code, OpenCode, and Trae IDE
 
 A complete toolkit that transforms iOS development with AI-powered automation. Instead of scattered AI conversations, you get a structured workflow from idea to production-ready code.
 
@@ -48,6 +48,11 @@ uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-sp
 **For OpenCode:**
 ```bash
 uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-spec-driven install --ide opencode
+```
+
+**For Trae IDE:**
+```bash
+uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven-claude@dev ios-spec-driven install --ide trae
 ```
 
 **Interactive install:**
@@ -277,13 +282,28 @@ For OpenCode:
     └── [15 templates]
 ```
 
+For Trae IDE:
+```
+.trae/
+├── skills/
+│   └── [34 SKILL.md files]
+├── commands/
+│   ├── ios-spec.md
+│   ├── ios-execute.md
+│   └── ios-project-docs.md
+├── doc-templates/
+│   └── [15 templates]
+└── scripts/
+    └── validate_traceability.py
+```
+
 ---
 
 ## Documentation
 
-- **Skills**: `.claude/skills/*/SKILL.md` or `.opencode/skills/*/SKILL.md` - Detailed skill documentation
-- **Commands**: `.claude/commands/*.md` or `.opencode/commands/*.md` - Command definitions
-- **Guides**: `.claude/shared/*.md` or `.opencode/shared/*.md` - Best practices
+- **Skills**: `.claude/skills/*/SKILL.md` or `.opencode/skills/*/SKILL.md` or `.trae/skills/*/SKILL.md` - Detailed skill documentation
+- **Commands**: `.claude/commands/*.md` or `.opencode/commands/*.md` or `.trae/commands/*.md` - Command definitions
+- **Guides**: `.claude/shared/*.md` or `.opencode/shared/*.md` or `.trae/shared/*.md` - Best practices
   - `COMPONENT_FORMAT.md` - SwiftUI component standards
   - `PBT_GUIDE.md` - Property-based testing guide
 
@@ -297,4 +317,4 @@ MIT License - See [LICENSE](LICENSE)
 
 **Status**: ✅ Production Ready
 
-*Built for iOS developers using Claude Code and Open Code*
+*Built for iOS developers using Claude Code, OpenCode, and Trae IDE*
