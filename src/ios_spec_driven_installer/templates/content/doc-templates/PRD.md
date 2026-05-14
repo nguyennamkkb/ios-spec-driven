@@ -159,19 +159,19 @@ graph TD
 
 ## 7. Technical Specifications
 
-### Platform
+### 7.1 Platform
 - **Target**: iOS
 - **Minimum Version**: iOS 16.0
 - **Devices**: iPhone (primary), iPad (optimized)
 - **Orientation**: Portrait (primary)
 
-### Architecture
+### 7.2 Architecture
 - **UI Framework**: SwiftUI
 - **Architecture Pattern**: MVVM
 - **Dependency Injection**: [TBD]
 - **Navigation**: [NavigationStack/TabView]
 
-### Backend & Services
+### 7.3 Backend & Services
 - **Backend**: [Firebase/Supabase/Custom API]
 - **Authentication**: [Auth method]
 - **Database**: [Database choice]
@@ -179,13 +179,44 @@ graph TD
 - **Analytics**: [Analytics tool]
 - **Crash Reporting**: [Crash tool]
 
-### Third-Party Integrations
+### 7.4 AI & ML Architecture (if applicable)
+
+**Model Selection**:
+- **Primary Model**: [GPT-4 / Claude / Gemini / Local model]
+- **Fallback Model**: [Backup option if primary fails]
+- **Model Routing**: [How to choose between models]
+
+**Integration Strategy**:
+- **API Gateway**: [OpenAI / Anthropic / Custom proxy]
+- **Context Management**: 
+  - Max context window: [tokens]
+  - Context compression strategy: [How to handle long conversations]
+- **Prompt Engineering**:
+  - System prompts: [Where stored, how versioned]
+  - User prompt templates: [Standardized formats]
+  - Few-shot examples: [If used]
+
+**Performance & Cost**:
+- **Latency Requirements**: 
+  - Target response time: [< X seconds]
+  - Streaming: [Yes/No]
+- **Cost Estimates**:
+  - Cost per request: [$X]
+  - Monthly budget: [$X for Y requests]
+  - Cost optimization: [Caching, prompt compression, etc.]
+
+**Privacy & Security**:
+- **Data Handling**: [On-device / Cloud / Hybrid]
+- **User Data**: [What's sent to AI, what's kept local]
+- **Compliance**: [GDPR / CCPA / COPPA considerations]
+
+### 7.5 Third-Party Integrations
 | Service | Purpose | Cost |
 |---------|---------|------|
 | [Service 1] | [Purpose] | [Free/Paid] |
 | [Service 2] | [Purpose] | [Free/Paid] |
 
-### Performance Requirements
+### 7.6 Performance Requirements
 - **Launch Time**: < 2 seconds
 - **API Response**: < 1 second
 - **Offline Support**: [Yes/No/Partial]
@@ -276,13 +307,15 @@ gantt
     title Development Timeline
     dateFormat  YYYY-MM-DD
     section MVP
-    Requirements & Design    :2026-01-01, 2w
-    Core Features Dev        :2026-01-15, 4w
-    Testing & Polish         :2026-02-12, 1w
-    App Store Submission     :2026-02-19, 1w
+    Requirements & Design    :active, req, START_DATE, 2w
+    Core Features Dev        :crit, dev, after req, 4w
+    Testing & Polish         :test, after dev, 1w
+    App Store Submission     :submit, after test, 1w
     section Post-MVP
-    Phase 2 Features         :2026-03-01, 6w
+    Phase 2 Features         :phase2, after submit, 6w
 ```
+
+**Note**: Replace `START_DATE` with actual project start date (format: YYYY-MM-DD). Mermaid will calculate subsequent dates automatically.
 
 ### Milestones
 | Milestone | Date | Deliverables |
@@ -318,14 +351,42 @@ gantt
 
 ## Evidence Table
 
-| Claim | Source URL | Date | Confidence (High/Med/Low) |
-|-------|------------|------|----------------------------|
-| ... | ... | ... | ... |
+**Format**: All claims must be backed by sources from January 2025 to current month 2026.
+
+| Claim | Source Type | Source | URL | Date | Data Range |
+|-------|-------------|--------|-----|------|------------|
+| [Specific factual claim from PRD] | [Academic/News/App Store/Community/Company/Intelligence Platform] | [Publication/Platform name] | [Full URL] | [YYYY-MM-DD] | [2025-01 to 2026-XX] |
+| ... | ... | ... | ... | ... | ... |
+| **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[CURRENT MONTH]** |
+
+**Source Type Categories**:
+- **Academic**: Research papers, industry reports, whitepapers
+- **News**: Tech journalism, press releases, announcements
+- **App Store**: Direct app store data (reviews, ratings, rankings)
+- **Intelligence Platform**: Sensor Tower, AppMagic, Apptopia, AppTweak, data.ai (or articles citing them)
+- **Community**: Reddit, Hacker News, Product Hunt, Discord, forums
+- **Company**: Company blogs, investor reports, LinkedIn, Crunchbase
+
+**Data Freshness Rules**:
+- ✅ Valid: January 1, 2025 to current month 2026
+- ❌ Exclude: Data from 2024 or earlier (unless marked "Historical Context")
+- 📅 Format: Use YYYY-MM-DD for precision
+
+**Example Rows**:
+```markdown
+| Digital Legacy market $25.6B in 2026 | Academic | Mordor Intelligence | https://www.mordorintelligence.com/... | 2026-03-15 | 2026 |
+| Eternem has 50K+ downloads | App Store | Apple App Store | https://apps.apple.com/app/eternem/id6464096377 | 2026-05-14 | Current |
+| Users complain about FutureMe paywall | Community | Reddit r/futureme | https://www.reddit.com/r/futureme/... | 2025-01-20 | 2025-01 |
+| Sensor Tower estimates 1M+ downloads for TimeCapsules | Intelligence Platform | TechCrunch citing Sensor Tower | https://techcrunch.com/... | 2025-11-10 | 2025-Q4 |
+```
+
+---
 
 ## Delivery Summary
-- Created file: {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md
+- Created file: .opencode/specs/[project-name]/PRD.md
 - Mode: Full
-- Competitors analyzed: N
-- Sources reviewed: N
-- Open assumptions: N
+- Competitors analyzed: 5
+- Sources reviewed: [X] (must be ≥28)
+- Intelligence platforms accessed: [List with paywall status]
+- Open assumptions: [X]
 - Recommended next action: project-docs-orchestrator
