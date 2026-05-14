@@ -10,7 +10,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Dict, Literal
 
-IDEType = Literal["claude", "opencode"]
+IDEType = Literal["claude", "opencode", "trae"]
 
 
 class Installer:
@@ -21,7 +21,7 @@ class Installer:
 
         Args:
             target_dir: Target directory for installation
-            ide: Target IDE ("claude" or "opencode")
+            ide: Target IDE ("claude", "opencode", or "trae")
             backup: Whether to backup existing files
         """
         self.target_dir = Path(target_dir).resolve()
@@ -39,9 +39,15 @@ class Installer:
         if ide == "claude":
             self.target_config_dir = self.target_dir / ".claude"
             self.target_mcp = self.target_dir / ".mcp.json"
-        else:  # opencode
+            self.target_config_file = None
+        elif ide == "opencode":
             self.target_config_dir = self.target_dir / ".opencode"
             self.target_config_file = self.target_dir / "opencode.json"
+            self.target_mcp = None
+        else:  # trae
+            self.target_config_dir = self.target_dir / ".trae"
+            self.target_config_file = self.target_dir / ".trae" / "trae.json"
+            self.target_mcp = None
 
     def is_installed(self) -> bool:
         """Check if toolkit is already installed
@@ -144,6 +150,7 @@ class Installer:
         Replaces {{IDE_CONFIG_DIR}} placeholder with IDE-specific directory:
         - Claude Code: .claude/
         - OpenCode: .opencode/
+        - Trae: .trae/
 
         Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
         Also handles legacy .claude/ references for backward compatibility
@@ -151,7 +158,8 @@ class Installer:
         content = source_file.read_text(encoding="utf-8")
 
         # Get IDE-specific directory
-        ide_dir = ".claude/" if self.ide == "claude" else ".opencode/"
+        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
+        ide_dir = ide_dir_map.get(self.ide, ".trae/")
 
         # Replace escaped placeholder (for Python f-strings)
         content = content.replace("{{{{IDE_CONFIG_DIR}}}}", ide_dir)
@@ -160,8 +168,8 @@ class Installer:
         content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
 
         # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide == "opencode":
-            content = content.replace(".claude/", ".opencode/")
+        if self.ide in ("opencode", "trae"):
+            content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
 
         target_file.write_text(content, encoding="utf-8")
 
@@ -253,11 +261,16 @@ class Installer:
         For OpenCode:
         - Transform tools to YAML object format
         - Replace {{IDE_CONFIG_DIR}} with .opencode/
+
+        For Trae:
+        - Keep tools format as-is
+        - Replace {{IDE_CONFIG_DIR}} with .trae/
         """
         content = source_file.read_text(encoding="utf-8")
 
         # Get IDE-specific directory
-        ide_dir = ".claude/" if self.ide == "claude" else ".opencode/"
+        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
+        ide_dir = ide_dir_map.get(self.ide, ".trae/")
 
         # Extract frontmatter
         frontmatter_pattern = r"^---\n(.*?)\n---\n(.*)$"
@@ -267,8 +280,8 @@ class Installer:
             # No frontmatter, just replace placeholders
             content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
             # Legacy: Also replace hardcoded .claude/ for backward compatibility
-            if self.ide == "opencode":
-                content = content.replace(".claude/", ".opencode/")
+            if self.ide in ("opencode", "trae"):
+                content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
             target_file.write_text(content, encoding="utf-8")
             return
 
@@ -318,13 +331,14 @@ class Installer:
                 frontmatter = re.sub(
                     r"^tools:\s*.+$", tools_yaml, frontmatter, flags=re.MULTILINE
                 )
+        # Trae: keep tools format as-is (same as Claude Code)
 
         # Replace placeholders in body
         body = body.replace("{{IDE_CONFIG_DIR}}", ide_dir)
 
         # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide == "opencode":
-            body = body.replace(".claude/", ".opencode/")
+        if self.ide in ("opencode", "trae"):
+            body = body.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
 
         # Reconstruct file
         new_content = f"---\n{frontmatter}\n---\n{body}"
@@ -358,17 +372,23 @@ class Installer:
             if mcp_source.exists():
                 shutil.copy2(mcp_source, self.target_mcp)
 
-        else:  # opencode
+        elif self.ide == "opencode":
             # Copy OpenCode config
             if (self.format_dir / "opencode.json").exists():
                 shutil.copy2(self.format_dir / "opencode.json", self.target_config_file)
 
+<<<<<<< HEAD
             # Copy AGENTS.md to project root (same level as opencode.json)
             if (self.format_dir / "AGENTS.md").exists():
                 shutil.copy2(
                     self.format_dir / "AGENTS.md",
                     self.target_dir / "AGENTS.md",
                 )
+
+        else:  # trae
+            # Copy Trae config
+            if (self.format_dir / "trae.json").exists():
+                shutil.copy2(self.format_dir / "trae.json", self.target_config_file) trae_ide
 
     def validate(self) -> bool:
         """Validate installation
@@ -378,7 +398,8 @@ class Installer:
         Returns:
             True if validation passes, False otherwise
         """
-        config_prefix = ".claude" if self.ide == "claude" else ".opencode"
+        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
+        config_prefix = config_prefix_map.get(self.ide, ".trae")
 
         required_files = [
             # UI/UX Analysis Workflow (skill-based, replaces agent)
@@ -453,9 +474,11 @@ class Installer:
         if self.ide == "claude":
             required_files.append(".mcp.json")
             required_files.append("CLAUDE.md")
-        else:
+        elif self.ide == "opencode":
             required_files.append("opencode.json")
             required_files.append("AGENTS.md")
+        else:  # trae
+            required_files.append(".trae/trae.json")
 
         for file_path in required_files:
             full_path = self.target_dir / file_path
@@ -469,8 +492,8 @@ class Installer:
         """Remove toolkit files
 
         Removes:
-        - Config directory (.claude/ or .opencode/)
-        - Config files (.mcp.json or opencode.json)
+        - Config directory (.claude/, .opencode/, or .trae/)
+        - Config files (.mcp.json, opencode.json, or .trae/trae.json)
         - Behavioral guidelines (CLAUDE.md or AGENTS.md)
         """
         # Remove config directory
@@ -478,9 +501,11 @@ class Installer:
             shutil.rmtree(self.target_config_dir)
 
         # Remove config files
-        if self.ide == "claude" and self.target_mcp.exists():
+        if self.ide == "claude" and self.target_mcp and self.target_mcp.exists():
             self.target_mcp.unlink()
-        elif self.ide == "opencode" and self.target_config_file.exists():
+        elif self.ide == "opencode" and self.target_config_file and self.target_config_file.exists():
+            self.target_config_file.unlink()
+        elif self.ide == "trae" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
 
         # Remove behavioral guidelines from project root
@@ -508,7 +533,7 @@ class Installer:
             "Commands": (self.target_config_dir / "commands").exists(),
             "Config": (
                 self.target_mcp.exists()
-                if self.ide == "claude"
-                else self.target_config_file.exists()
+                if self.ide == "claude" and self.target_mcp
+                else (self.target_config_file.exists() if self.target_config_file else False)
             ),
         }

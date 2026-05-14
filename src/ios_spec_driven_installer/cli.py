@@ -40,8 +40,8 @@ def main():
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode"]),
-    help="Target IDE (claude or opencode)",
+    type=click.Choice(["claude", "opencode", "trae"]),
+    help="Target IDE (claude, opencode, or trae)",
 )
 @click.option("--no-backup", is_flag=True, help="Skip backup of existing files")
 @click.option("--force", is_flag=True, help="Force overwrite without confirmation")
@@ -58,6 +58,7 @@ def install(target_dir, ide, no_backup, force):
         ios-spec-driven install
         ios-spec-driven install --ide claude
         ios-spec-driven install --ide opencode
+        ios-spec-driven install --ide trae
         ios-spec-driven install ~/MyiOSApp
         ios-spec-driven install --no-backup
     """
@@ -75,11 +76,13 @@ def install(target_dir, ide, no_backup, force):
         console.print("\n[bold cyan]? Select target IDE:[/bold cyan]")
         console.print("  [1] Claude Code")
         console.print("  [2] OpenCode")
+        console.print("  [3] Trae IDE")
 
         choice = click.prompt(
-            "\nEnter your choice", type=click.IntRange(1, 2), default=1
+            "\nEnter your choice", type=click.IntRange(1, 3), default=1
         )
-        ide = "claude" if choice == 1 else "opencode"
+        ide_map = {1: "claude", 2: "opencode", 3: "trae"}
+        ide = ide_map[choice]
         console.print(f"\n[green]✓[/green] Selected: {ide.title()}\n")
 
     target_path = Path(target_dir).resolve()
@@ -158,7 +161,7 @@ def install(target_dir, ide, no_backup, force):
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode"]),
+    type=click.Choice(["claude", "opencode", "trae"]),
     default="claude",
     help="Target IDE",
 )
@@ -167,13 +170,15 @@ def uninstall(target_dir, ide, force):
     """Uninstall the toolkit from TARGET_DIR
 
     This will remove:
-    - .claude/ directory (skills, agents, scripts, guides)
-    - .mcp.json file
+    - .claude/ directory (Claude Code)
+    - .opencode/ directory (OpenCode)
+    - .trae/ directory (Trae IDE)
+    - Config files (.mcp.json, opencode.json, .trae/trae.json)
 
     Examples:
         ios-spec-driven uninstall
         ios-spec-driven uninstall ~/MyiOSApp
-        ios-spec-driven uninstall --force
+        ios-spec-driven uninstall --ide trae --force
     """
 
     console.print("[bold red]🗑️  iOS Spec-Driven Toolkit Uninstaller[/bold red]\n")
@@ -209,7 +214,7 @@ def uninstall(target_dir, ide, force):
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode"]),
+    type=click.Choice(["claude", "opencode", "trae"]),
     default="claude",
     help="Target IDE",
 )
@@ -254,7 +259,8 @@ def status(target_dir, ide):
         console.print(table)
 
         # Version info
-        config_dir = ".claude" if ide == "claude" else ".opencode"
+        config_dir_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
+        config_dir = config_dir_map.get(ide, ".trae")
         console.print(f"\n[dim]Version: {__version__}[/dim]")
         console.print(f"[dim]IDE: {ide.title()}[/dim]")
         console.print(f"[dim]Location: {target_path / config_dir}[/dim]\n")
@@ -310,10 +316,15 @@ def info():
         "• Issues: [link]https://github.com/nguyennamkkb/ios-spec-driven/issues[/link]"
     )
 
+    console.print("\n[bold cyan]Supported IDEs:[/bold cyan]")
+    console.print("• Claude Code (--ide claude)")
+    console.print("• OpenCode (--ide opencode)")
+    console.print("• Trae IDE (--ide trae)")
+
     console.print("\n[bold cyan]Quick Start:[/bold cyan]")
-    console.print("1. Install: [bold]ios-spec-driven install[/bold]")
-    console.print("2. Open project in Claude Code")
-    console.print("3. Try: [bold]'Create spec for login feature'[/bold]\n")
+    console.print("1. Install: [bold]ios-spec-driven install --ide trae[/bold]")
+    console.print("2. Open project in Trae IDE")
+    console.print("3. Enable SOLO mode and use Skills\n")
 
 
 if __name__ == "__main__":
