@@ -18,9 +18,13 @@ Gather all source documents before writing:
 - **PRD** for product goals and scope
 - **Use Cases (UC)** for user interactions and actors
 - **Functional Requirements (FR)** for specific features each screen must satisfy
+- **UC → Screen Mapping (Use_Cases.md §3)** for which UCs belong on which screens — REQUIRED input
+- **Screen-Context Use Cases (Use_Cases.md §4)** for user intent and primary/secondary actions per screen — REQUIRED input
+- **Task Flows (Use_Cases.md §5)** for cross-screen user journeys — REQUIRED input
+- **Screen-Intent Summary (Use_Cases.md §9)** for quick-reference of what each screen must support — REQUIRED input
 - Note every FR ID, every screen mentioned, every requirement
 
-List all FRs and map each one to at least one screen. No FR left without a screen.
+List all FRs and map each one to at least one screen. Validate against the UC → Screen Mapping from Use_Cases.md — every FR's parent UC must appear in the Screen → UC Coverage table.
 
 ## Step 2: Create Directory
 
@@ -47,14 +51,17 @@ Every screen gets an ID: `WF-XXX` (e.g., WF-001, WF-002, WF-010). Sequential num
 ### Each Screen Section Must Have
 
 1. **UX Enhancements**: Bulleted list of enhancements for this screen (e.g., skeleton loading, pull-to-refresh, haptic feedback). These feed into the UX_Flows document.
-2. **Layout**: ASCII art mockup showing the visual arrangement of components
-3. **Components**: Reference components from the `ios-components` skill. Name the component type and variant, don't reinvent. Examples: `Navigation → NavStandard`, `Buttons → BtnPrimary`, `Lists → ListStandard`.
-4. **States**: Define four states for every screen:
+2. **User Intent** (from Use_Cases.md §4): What the user wants to accomplish on this screen — first-person statement
+3. **Primary Action** (from Use_Cases.md §4): The single main CTA for this screen — derived from screen-context use case
+4. **Secondary Actions** (from Use_Cases.md §4): Supporting actions available on this screen
+5. **Layout**: ASCII art mockup showing the visual arrangement of components. Primary action must be prominently placed (e.g., bottom CTA, center button)
+6. **Components**: Reference components from the `ios-components` skill. Name the component type and variant, don't reinvent. Examples: `Navigation → NavStandard`, `Buttons → BtnPrimary`, `Lists → ListStandard`.
+7. **States**: Define four states for every screen:
    - **Loading**: Skeleton or spinner state
    - **Empty**: What the user sees with no data
    - **Error**: Error message with recovery action
    - **Success**: Happy path, data populated
-5. **User Flow**: Reference to the flow ID this screen belongs to (links to UX_Flows.md)
+8. **User Flow**: Reference to the flow ID this screen belongs to (links to UX_Flows.md). Also reference task flow IDs (TF-XXX) from Use_Cases.md §5
 
 ### Common Components Section
 

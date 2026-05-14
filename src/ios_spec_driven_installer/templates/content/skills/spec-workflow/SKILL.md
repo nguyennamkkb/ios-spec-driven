@@ -139,8 +139,8 @@ Present completion summary:
 Ready for implementation!
 
 Options:
-1. Start implementation → /execute [feature-name]
-2. Make changes → /spec [feature-name] --refine
+1. Start implementation → `/ios-execute [feature-name]`
+2. Make changes → `/ios-spec [feature-name] --refine`
 3. Switch to autopilot mode for execution
 ```
 

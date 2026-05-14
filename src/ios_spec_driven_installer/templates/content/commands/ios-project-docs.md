@@ -92,7 +92,7 @@ Each step must run in order. For each step:
 
 ### Step 9: Handoff
 1. Display completion summary
-2. Offer next step: `/spec <feature-name>`
+2. Offer next step: `/ios-spec <feature-name>`
 
 ## Rules
 - Write files only under `{{IDE_CONFIG_DIR}}specs/<project-name>/`
@@ -102,6 +102,6 @@ Each step must run in order. For each step:
 
 ## Usage
 ```
-/project-docs MyProjectName
-/project-docs MyProjectName --mode strict
+/ios-project-docs MyProjectName
+/ios-project-docs MyProjectName --mode strict
 ```
