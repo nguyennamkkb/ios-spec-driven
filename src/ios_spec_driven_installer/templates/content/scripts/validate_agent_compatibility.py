@@ -47,7 +47,10 @@ class ValidationReport:
 
 
 def load_agents(agent_dir: Path) -> List[Path]:
-    return sorted(agent_dir.glob("*.md"))
+    # Skip the `placeholder.md` keep-alive file: it exists only so the agents
+    # directory survives in source control, not as a runtime agent. Installer
+    # preflight applies the same rule.
+    return sorted(p for p in agent_dir.glob("*.md") if p.stem != "placeholder")
 
 
 def validate_agent_file(agent_file: Path, known_agents: Set[str]) -> ValidationReport:
@@ -113,8 +116,13 @@ def main() -> int:
 
     agent_files = load_agents(agent_dir)
     if not agent_files:
-        print("ERROR: no agent markdown files found")
-        return 1
+        # No real agents (only the keep-alive placeholder.md, or empty dir).
+        # Treat as a passing no-op rather than failing — agents are optional
+        # and skill-based workflows are the default. Installer preflight
+        # applies the same rule.
+        print("AGENT COMPATIBILITY CHECK: PASSED")
+        print("Checked agents: 0 (no runtime agents present)")
+        return 0
 
     known_agents = {p.stem for p in agent_files}
 

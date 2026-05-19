@@ -65,9 +65,11 @@ Supported variants replaced by installer:
 - `{{IDE_CONFIG_DIR}}`
 - `{{{{IDE_CONFIG_DIR}}}}` (escaped form)
 
-Legacy note:
-- installer also rewrites hardcoded `.claude/` -> `.opencode/` for backward compatibility.
-- still prefer `{{IDE_CONFIG_DIR}}` for all new content.
+Hardcoded directory references such as `.claude/`, `.opencode/`, or `.trae/` in
+runtime path positions are **not rewritten by the installer**. Always use
+`{{IDE_CONFIG_DIR}}` for paths that must adapt to the target IDE. Hardcoded
+references are only acceptable when they are **literal documentation** of a
+specific IDE (e.g. examples comparing IDEs in this checklist).
 
 ---
 

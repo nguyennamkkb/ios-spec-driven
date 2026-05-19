@@ -109,6 +109,36 @@ class Installer:
         # Apply IDE-specific format
         self._apply_format()
 
+    def _ide_dir(self) -> str:
+        """Return the IDE config dir literal (e.g. ".claude/").
+
+        Raises ValueError if `self.ide` is not one of the supported IDEs.
+        Defaulting silently would mask config drift, so we fail loudly.
+        """
+        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
+        if self.ide not in ide_dir_map:
+            raise ValueError(
+                f"Unsupported IDE: {self.ide!r}. "
+                f"Expected one of {sorted(ide_dir_map)}."
+            )
+        return ide_dir_map[self.ide]
+
+    def _apply_ide_substitutions(self, text: str) -> str:
+        """Replace `{{IDE_CONFIG_DIR}}` placeholders with the IDE-specific dir.
+
+        Handles both the normal form and the escaped form used inside Python
+        f-strings (`{{{{IDE_CONFIG_DIR}}}}`).
+
+        Note: Hardcoded `.claude/`, `.opencode/`, `.trae/` literals are
+        intentionally left untouched. Authors must use `{{IDE_CONFIG_DIR}}`
+        for runtime paths; literal IDE names in template content are treated
+        as documentation (e.g. cross-IDE comparison tables) and preserved.
+        """
+        ide_dir = self._ide_dir()
+        text = text.replace("{{{{IDE_CONFIG_DIR}}}}", ide_dir)
+        text = text.replace("{{IDE_CONFIG_DIR}}", ide_dir)
+        return text
+
     def _run_agent_compatibility_preflight(self):
         """Skip preflight if no agents directory or only placeholder (agents are optional/skill-based now)."""
         agent_dir = self.content_dir / "agents"
@@ -145,32 +175,17 @@ class Installer:
             )
 
     def _transform_content_file(self, source_file: Path, target_file: Path):
-        """Transform content file paths for target IDE
+        """Transform content file paths for target IDE.
 
-        Replaces {{IDE_CONFIG_DIR}} placeholder with IDE-specific directory:
+        Replaces `{{IDE_CONFIG_DIR}}` placeholder with IDE-specific directory:
         - Claude Code: .claude/
         - OpenCode: .opencode/
         - Trae: .trae/
 
-        Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
-        Also handles legacy .claude/ references for backward compatibility
+        Also handles `{{{{IDE_CONFIG_DIR}}}}` (escaped form for Python f-strings).
         """
         content = source_file.read_text(encoding="utf-8")
-
-        # Get IDE-specific directory
-        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
-        ide_dir = ide_dir_map.get(self.ide, ".trae/")
-
-        # Replace escaped placeholder (for Python f-strings)
-        content = content.replace("{{{{IDE_CONFIG_DIR}}}}", ide_dir)
-
-        # Replace normal placeholder
-        content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
-
-        # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide in ("opencode", "trae"):
-            content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
-
+        content = self._apply_ide_substitutions(content)
         target_file.write_text(content, encoding="utf-8")
 
     def _copy_content(self):
@@ -252,7 +267,7 @@ class Installer:
                 )
 
     def _copy_and_transform_agent(self, source_file: Path, target_file: Path):
-        """Transform agent content for target IDE
+        """Transform agent content for target IDE.
 
         For Claude Code:
         - Keep tools format as-is (comma-separated)
@@ -268,21 +283,15 @@ class Installer:
         """
         content = source_file.read_text(encoding="utf-8")
 
-        # Get IDE-specific directory
-        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
-        ide_dir = ide_dir_map.get(self.ide, ".trae/")
-
         # Extract frontmatter
         frontmatter_pattern = r"^---\n(.*?)\n---\n(.*)$"
         frontmatter_match = re.match(frontmatter_pattern, content, re.DOTALL)
 
         if not frontmatter_match:
-            # No frontmatter, just replace placeholders
-            content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
-            # Legacy: Also replace hardcoded .claude/ for backward compatibility
-            if self.ide in ("opencode", "trae"):
-                content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
-            target_file.write_text(content, encoding="utf-8")
+            # No frontmatter, just substitute placeholders
+            target_file.write_text(
+                self._apply_ide_substitutions(content), encoding="utf-8"
+            )
             return
 
         frontmatter = frontmatter_match.group(1)
@@ -324,21 +333,25 @@ class Installer:
                     tools_yaml = "tools:\n" + "\n".join(
                         f"  {tool}: true" for tool in opencode_tools
                     )
+                    # Replace in frontmatter
+                    frontmatter = re.sub(
+                        r"^tools:\s*.+$", tools_yaml, frontmatter, flags=re.MULTILINE
+                    )
                 else:
-                    tools_yaml = "tools: {}"
-
-                # Replace in frontmatter
-                frontmatter = re.sub(
-                    r"^tools:\s*.+$", tools_yaml, frontmatter, flags=re.MULTILINE
-                )
+                    # No mapped tools (e.g. source had only "Read", which is
+                    # implicit in OpenCode). Remove the `tools:` line entirely
+                    # rather than emitting `tools: {}`, which downstream
+                    # validators read as an unsupported single token.
+                    frontmatter = re.sub(
+                        r"^tools:\s*.+\n?",
+                        "",
+                        frontmatter,
+                        flags=re.MULTILINE,
+                    )
         # Trae: keep tools format as-is (same as Claude Code)
 
-        # Replace placeholders in body
-        body = body.replace("{{IDE_CONFIG_DIR}}", ide_dir)
-
-        # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide in ("opencode", "trae"):
-            body = body.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
+        # Apply IDE placeholder substitutions to body
+        body = self._apply_ide_substitutions(body)
 
         # Reconstruct file
         new_content = f"---\n{frontmatter}\n---\n{body}"
@@ -377,7 +390,6 @@ class Installer:
             if (self.format_dir / "opencode.json").exists():
                 shutil.copy2(self.format_dir / "opencode.json", self.target_config_file)
 
-<<<<<<< HEAD
             # Copy AGENTS.md to project root (same level as opencode.json)
             if (self.format_dir / "AGENTS.md").exists():
                 shutil.copy2(
@@ -388,7 +400,7 @@ class Installer:
         else:  # trae
             # Copy Trae config
             if (self.format_dir / "trae.json").exists():
-                shutil.copy2(self.format_dir / "trae.json", self.target_config_file) trae_ide
+                shutil.copy2(self.format_dir / "trae.json", self.target_config_file)
 
     def validate(self) -> bool:
         """Validate installation

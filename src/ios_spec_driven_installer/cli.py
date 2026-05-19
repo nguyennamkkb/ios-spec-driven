@@ -49,9 +49,13 @@ def install(target_dir, ide, no_backup, force):
     """Install the toolkit to TARGET_DIR (default: current directory)
 
     This will install:
-    - Skills (10 workflow + per-doc + per-spec skills)
-    - Scripts (validation tools)
-    - Guides (component format, PBT, parallel execution)
+    - 7 Skills (dev-spec-driven, ios-architecture, ios-components, ios-ui-ux,
+      ios-debug, mcp-xcode, mcp-figma)
+    - 7 Workflow Agents (write-spec, write-design, write-tasks, execute-tasks,
+      refine-spec, quick-implement, research-prd)
+    - Commands (ios-spec, ios-execute, ios-project-docs)
+    - Scripts (validate_traceability.py)
+    - Guides (COMPONENT_FORMAT, PBT_GUIDE)
     - Config (IDE-specific configuration)
 
     Examples:
@@ -245,9 +249,11 @@ def status(target_dir, ide):
 
         components = installer.get_installed_components()
         details = {
-            "Skills": "10+ workflow + per-doc + per-spec skills",
-            "Scripts": "Validation tools",
-            "Guides": "Component format, PBT, parallel execution",
+            "Skills": "7 skills (dev-spec-driven, ios-*, mcp-*)",
+            "Agents": "7 workflow agents (write-*, execute-tasks, refine-spec, ...)",
+            "Commands": "ios-spec, ios-execute, ios-project-docs",
+            "Scripts": "validate_traceability.py",
+            "Guides": "COMPONENT_FORMAT, PBT_GUIDE",
             "MCP Config": "Xcode + Figma integration",
         }
 
@@ -287,12 +293,17 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 7+ Skills (spec-flow, ios-architecture, ios-components, ...)")
     console.print(
-        "• 7 Agents (spec-creator-requirements, spec-creator-design, spec-creator-tasks, executor-implement, ...)"
+        "• 7 Skills (dev-spec-driven, ios-architecture, ios-components, "
+        "ios-ui-ux, ios-debug, mcp-xcode, mcp-figma)"
     )
+    console.print(
+        "• 7 Workflow Agents (write-spec, write-design, write-tasks, "
+        "execute-tasks, refine-spec, quick-implement, research-prd)"
+    )
+    console.print("• Commands (ios-spec, ios-execute, ios-project-docs)")
     console.print("• Validation scripts (traceability checker)")
-    console.print("• Guides (component format, PBT, parallel execution)")
+    console.print("• Guides (COMPONENT_FORMAT, PBT_GUIDE)")
     console.print("• MCP config (Xcode + Figma integration)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")
@@ -322,9 +333,10 @@ def info():
     console.print("• Trae IDE (--ide trae)")
 
     console.print("\n[bold cyan]Quick Start:[/bold cyan]")
-    console.print("1. Install: [bold]ios-spec-driven install --ide trae[/bold]")
-    console.print("2. Open project in Trae IDE")
-    console.print("3. Enable SOLO mode and use Skills\n")
+    console.print("1. Install: [bold]ios-spec-driven install --ide claude[/bold]")
+    console.print("   (or [bold]--ide opencode[/bold] / [bold]--ide trae[/bold])")
+    console.print("2. Open project in your IDE")
+    console.print("3. Run [bold]/ios-spec <feature-name>[/bold] to create your first spec\n")
 
 
 if __name__ == "__main__":
