@@ -1,4 +1,5 @@
 ---
+name: ios-spec
 description: Create feature specification (requirements, design, tasks)
 allowed-tools: Read, Write, Edit, Grep, Glob, Task
 ---

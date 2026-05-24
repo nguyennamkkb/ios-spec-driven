@@ -1,4 +1,5 @@
 ---
+name: ios-execute
 description: Execute feature implementation (implement, verify, refine)
 ---
 

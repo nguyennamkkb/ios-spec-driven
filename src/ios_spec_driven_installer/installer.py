@@ -10,7 +10,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Dict, Literal
 
-IDEType = Literal["claude", "opencode", "trae"]
+IDEType = Literal["claude", "opencode", "trae", "kiro"]
 
 
 class Installer:
@@ -21,7 +21,7 @@ class Installer:
 
         Args:
             target_dir: Target directory for installation
-            ide: Target IDE ("claude", "opencode", or "trae")
+            ide: Target IDE ("claude", "opencode", "trae", or "kiro")
             backup: Whether to backup existing files
         """
         self.target_dir = Path(target_dir).resolve()
@@ -44,6 +44,10 @@ class Installer:
             self.target_config_dir = self.target_dir / ".opencode"
             self.target_config_file = self.target_dir / "opencode.json"
             self.target_mcp = None
+        elif ide == "kiro":
+            self.target_config_dir = self.target_dir / ".kiro"
+            self.target_mcp = self.target_dir / ".kiro" / "settings" / "mcp.json"
+            self.target_config_file = None
         else:  # trae
             self.target_config_dir = self.target_dir / ".trae"
             self.target_config_file = self.target_dir / ".trae" / "trae.json"
@@ -115,7 +119,7 @@ class Installer:
         Raises ValueError if `self.ide` is not one of the supported IDEs.
         Defaulting silently would mask config drift, so we fail loudly.
         """
-        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
+        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/", "kiro": ".kiro/"}
         if self.ide not in ide_dir_map:
             raise ValueError(
                 f"Unsupported IDE: {self.ide!r}. "
@@ -190,6 +194,10 @@ class Installer:
 
     def _copy_content(self):
         """Copy shared content to target directory"""
+        if self.ide == "kiro":
+            self._copy_content_kiro()
+            return
+
         # Copy skills (with path transformation)
         if (self.content_dir / "skills").exists():
             skills_target = self.target_config_dir / "skills"
@@ -265,6 +273,252 @@ class Installer:
                 self._transform_content_file(
                     template_file, templates_target / template_file.name
                 )
+
+    # -------------------------------------------------------------------------
+    # Kiro IDE specific methods
+    # -------------------------------------------------------------------------
+
+    def _strip_allowed_tools(self, frontmatter: str) -> str:
+        """Remove `allowed-tools:` line from YAML frontmatter.
+
+        Kiro does not use a tools declaration in skills — it decides
+        available tools automatically based on context.
+        """
+        return re.sub(r"^allowed-tools:.*\n?", "", frontmatter, flags=re.MULTILINE)
+
+    def _copy_content_kiro(self):
+        """Copy and transform all content for Kiro IDE.
+
+        Kiro has a different directory layout than Claude/OpenCode/Trae:
+        - skills/ — from content/skills (strip allowed-tools) + content/commands (convert)
+        - steering/ — from content/shared + content/doc-templates
+        - agents/ — from content/agents (transform frontmatter)
+        - scripts/ — from content/scripts (copy)
+        - hooks/ — JSON wrappers calling scripts in .kiro/scripts/
+        """
+        self._copy_skills_kiro()
+        self._copy_steering_kiro()
+        self._copy_agents_kiro()
+        self._copy_scripts_kiro()
+        self._copy_hooks_kiro()
+
+    def _copy_skills_kiro(self):
+        """Copy skills to .kiro/skills/ stripping `allowed-tools` from frontmatter.
+
+        Also converts commands/ into skills (Kiro has no separate commands concept).
+        """
+        skills_target = self.target_config_dir / "skills"
+        skills_target.mkdir(parents=True, exist_ok=True)
+
+        # Copy regular skills
+        if (self.content_dir / "skills").exists():
+            for skill_dir in (self.content_dir / "skills").iterdir():
+                if skill_dir.is_dir():
+                    target_dir = skills_target / skill_dir.name
+                    target_dir.mkdir(parents=True, exist_ok=True)
+                    for skill_file in skill_dir.glob("*.md"):
+                        self._transform_skill_kiro(skill_file, target_dir / skill_file.name)
+
+        # Convert commands -> skills
+        if (self.content_dir / "commands").exists():
+            for cmd_file in (self.content_dir / "commands").glob("*.md"):
+                skill_name = cmd_file.stem
+                target_dir = skills_target / skill_name
+                target_dir.mkdir(parents=True, exist_ok=True)
+                self._transform_skill_kiro(cmd_file, target_dir / "SKILL.md")
+
+    def _transform_skill_kiro(self, source_file: Path, target_file: Path):
+        """Transform a skill/command file for Kiro: strip allowed-tools, apply placeholders."""
+        content = source_file.read_text(encoding="utf-8")
+        content = self._apply_ide_substitutions(content)
+
+        # Strip allowed-tools from frontmatter
+        fm_pattern = r"^---\n(.*?)\n---\n(.*)$"
+        fm_match = re.match(fm_pattern, content, re.DOTALL)
+        if fm_match:
+            frontmatter = self._strip_allowed_tools(fm_match.group(1))
+            body = fm_match.group(2)
+            content = f"---\n{frontmatter}---\n{body}"
+
+        target_file.write_text(content, encoding="utf-8")
+
+    def _copy_steering_kiro(self):
+        """Copy shared guides and doc-templates as Kiro steering files.
+
+        Shared guides -> .kiro/steering/ with inclusion front matter.
+        Doc-templates -> .kiro/steering/tpl-*.md with manual inclusion.
+        """
+        steering_target = self.target_config_dir / "steering"
+        steering_target.mkdir(parents=True, exist_ok=True)
+
+        # Mapping: source filename -> (target filename, inclusion, fileMatchPattern, description)
+        shared_mapping = {
+            "COMPONENT_FORMAT.md": ("component-format.md", "always", None,
+                                    "SwiftUI component format standards"),
+            "PBT_GUIDE.md": ("pbt-guide.md", "fileMatch", "**/*.swift",
+                             "Property-based testing guide for Swift"),
+            "PARALLEL_EXECUTION_GUIDE.md": ("parallel-execution.md", "manual", None,
+                                            "Parallel task execution guide"),
+            "SPEC_WORKFLOW_GUIDE.md": ("spec-workflow-guide.md", "manual", None,
+                                      "Complete spec workflow reference"),
+            "AGENT_COMPATIBILITY_CHECKLIST.md": ("agent-compatibility.md", "manual", None,
+                                                 "Agent markdown compatibility checklist"),
+        }
+
+        # Copy shared guides
+        if (self.content_dir / "shared").exists():
+            for shared_file in (self.content_dir / "shared").glob("*.md"):
+                mapping = shared_mapping.get(shared_file.name)
+                if mapping:
+                    target_name, inclusion, pattern, description = mapping
+                else:
+                    target_name = shared_file.stem.lower().replace("_", "-") + ".md"
+                    inclusion = "manual"
+                    pattern = None
+                    description = f"Guide: {shared_file.stem}"
+
+                self._wrap_as_steering(
+                    shared_file,
+                    steering_target / target_name,
+                    inclusion=inclusion,
+                    file_pattern=pattern,
+                    description=description,
+                )
+
+        # Copy doc-templates as manual steering
+        if (self.content_dir / "doc-templates").exists():
+            for tpl_file in (self.content_dir / "doc-templates").glob("*.md"):
+                target_name = "tpl-" + tpl_file.stem.lower().replace("_", "-") + ".md"
+                desc = f"Template: {tpl_file.stem.replace('_', ' ')}"
+                self._wrap_as_steering(
+                    tpl_file,
+                    steering_target / target_name,
+                    inclusion="manual",
+                    description=desc,
+                )
+
+    def _wrap_as_steering(self, source: Path, target: Path, *,
+                          inclusion: str, file_pattern: str = None,
+                          description: str = ""):
+        """Wrap content file as a Kiro steering file with front matter."""
+        content = source.read_text(encoding="utf-8")
+        content = self._apply_ide_substitutions(content)
+
+        # Strip existing frontmatter if present
+        fm_match = re.match(r"^---\n.*?\n---\n(.*)$", content, re.DOTALL)
+        if fm_match:
+            content = fm_match.group(1)
+
+        # Build steering front matter
+        fm_lines = ["---", f"inclusion: {inclusion}"]
+        if file_pattern:
+            fm_lines.append(f'fileMatchPattern: "{file_pattern}"')
+        if description:
+            fm_lines.append(f"description: {description}")
+        fm_lines.append("---")
+
+        new_content = "\n".join(fm_lines) + "\n" + content
+        target.write_text(new_content, encoding="utf-8")
+
+    def _copy_agents_kiro(self):
+        """Copy agents to .kiro/agents/ with Kiro frontmatter format."""
+        if not (self.content_dir / "agents").exists():
+            return
+
+        agents_target = self.target_config_dir / "agents"
+        agents_target.mkdir(parents=True, exist_ok=True)
+
+        for agent_file in (self.content_dir / "agents").glob("*.md"):
+            if agent_file.stem == "placeholder":
+                content = agent_file.read_text(encoding="utf-8")
+                content = self._apply_ide_substitutions(content)
+                (agents_target / agent_file.name).write_text(content, encoding="utf-8")
+                continue
+            self._transform_agent_kiro(agent_file, agents_target / agent_file.name)
+
+    def _transform_agent_kiro(self, source: Path, target: Path):
+        """Transform agent frontmatter from Claude CSV tools to Kiro JSON array."""
+        content = source.read_text(encoding="utf-8")
+
+        fm_match = re.match(r"^---\n(.*?)\n---\n(.*)$", content, re.DOTALL)
+        if not fm_match:
+            content = self._apply_ide_substitutions(content)
+            target.write_text(content, encoding="utf-8")
+            return
+
+        frontmatter = fm_match.group(1)
+        body = self._apply_ide_substitutions(fm_match.group(2))
+
+        kiro_tool_map = {
+            "Read": "read", "Write": "write", "Edit": "write",
+            "Task": "spec", "Grep": "read", "Glob": "read",
+            "Bash": "shell", "WebSearch": "web", "WebFetch": "web",
+        }
+
+        tools_match = re.search(r"^tools:\s*(.+)$", frontmatter, re.MULTILINE)
+        if tools_match:
+            tools_csv = tools_match.group(1).strip()
+            kiro_tools = sorted(set(
+                kiro_tool_map[t.strip()]
+                for t in tools_csv.split(",")
+                if t.strip() in kiro_tool_map
+            ))
+            if kiro_tools:
+                tools_json = "[" + ", ".join(f'"{t}"' for t in kiro_tools) + "]"
+                frontmatter = re.sub(
+                    r"^tools:\s*.+$", f"tools: {tools_json}",
+                    frontmatter, flags=re.MULTILINE,
+                )
+            else:
+                frontmatter = re.sub(r"^tools:\s*.+\n?", "", frontmatter, flags=re.MULTILINE)
+
+        frontmatter = self._strip_allowed_tools(frontmatter)
+        new_content = f"---\n{frontmatter}\n---\n{body}"
+        target.write_text(new_content, encoding="utf-8")
+
+    def _copy_scripts_kiro(self):
+        """Copy scripts to .kiro/scripts/"""
+        if not (self.content_dir / "scripts").exists():
+            return
+        scripts_target = self.target_config_dir / "scripts"
+        scripts_target.mkdir(parents=True, exist_ok=True)
+        for script_file in (self.content_dir / "scripts").iterdir():
+            if script_file.is_file():
+                self._transform_content_file(script_file, scripts_target / script_file.name)
+
+    def _copy_hooks_kiro(self):
+        """Generate Kiro JSON hook files. Python scripts live in .kiro/scripts/."""
+        import json as _json
+
+        if not (self.content_dir / "hooks").exists():
+            return
+
+        hooks_target = self.target_config_dir / "hooks"
+        hooks_target.mkdir(parents=True, exist_ok=True)
+
+        hook_definitions = {
+            "update_task_status": {
+                "name": "Update Task Status",
+                "version": "1.0.0",
+                "description": "Auto-detect changed Swift files and update task status in specs",
+                "when": {"type": "fileEdited", "patterns": ["**/*.swift"]},
+                "then": {"type": "runCommand", "command": "python3 .kiro/scripts/update_task_status.py"},
+            },
+        }
+
+        for hook_file in (self.content_dir / "hooks").iterdir():
+            if hook_file.is_file() and hook_file.suffix == ".py":
+                hook_config = hook_definitions.get(hook_file.stem)
+                if hook_config:
+                    json_name = hook_file.stem.replace("_", "-") + ".json"
+                    (hooks_target / json_name).write_text(
+                        _json.dumps(hook_config, indent=2, ensure_ascii=False),
+                        encoding="utf-8",
+                    )
+
+    # -------------------------------------------------------------------------
+    # End Kiro IDE specific methods
+    # -------------------------------------------------------------------------
 
     def _copy_and_transform_agent(self, source_file: Path, target_file: Path):
         """Transform agent content for target IDE.
@@ -397,6 +651,21 @@ class Installer:
                     self.target_dir / "AGENTS.md",
                 )
 
+        elif self.ide == "kiro":
+            # Copy MCP config to .kiro/settings/mcp.json
+            mcp_source = self.templates_dir / ".mcp.json"
+            if mcp_source.exists():
+                mcp_target_dir = self.target_config_dir / "settings"
+                mcp_target_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(mcp_source, mcp_target_dir / "mcp.json")
+
+            # Copy AGENTS.md to project root (Kiro auto-pickup)
+            if (self.format_dir / "AGENTS.md").exists():
+                shutil.copy2(
+                    self.format_dir / "AGENTS.md",
+                    self.target_dir / "AGENTS.md",
+                )
+
         else:  # trae
             # Copy Trae config
             if (self.format_dir / "trae.json").exists():
@@ -410,8 +679,12 @@ class Installer:
         Returns:
             True if validation passes, False otherwise
         """
-        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
+        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae", "kiro": ".kiro"}
         config_prefix = config_prefix_map.get(self.ide, ".trae")
+
+        # Kiro has a different layout — use separate validation
+        if self.ide == "kiro":
+            return self._validate_kiro()
 
         required_files = [
             # UI/UX Analysis Workflow (skill-based, replaces agent)
@@ -500,6 +773,44 @@ class Installer:
 
         return True
 
+    def _validate_kiro(self) -> bool:
+        """Validate Kiro IDE installation using dynamic walk."""
+        required = [
+            # Key skills
+            ".kiro/skills/ios-architecture/SKILL.md",
+            ".kiro/skills/execution-contract/SKILL.md",
+            ".kiro/skills/spec-creation-contract/SKILL.md",
+            ".kiro/skills/project-docs-contract/SKILL.md",
+            # Commands converted to skills
+            ".kiro/skills/ios-spec/SKILL.md",
+            ".kiro/skills/ios-execute/SKILL.md",
+            ".kiro/skills/ios-project-docs/SKILL.md",
+            # Steering
+            ".kiro/steering/component-format.md",
+            ".kiro/steering/pbt-guide.md",
+            ".kiro/steering/spec-workflow-guide.md",
+            # Templates as steering
+            ".kiro/steering/tpl-prd.md",
+            ".kiro/steering/tpl-spec-requirements.md",
+            ".kiro/steering/tpl-spec-design.md",
+            ".kiro/steering/tpl-spec-tasks.md",
+            # Scripts
+            ".kiro/scripts/validate_traceability.py",
+            ".kiro/scripts/validate_agent_compatibility.py",
+            # Hooks
+            ".kiro/hooks/update-task-status.json",
+            # MCP
+            ".kiro/settings/mcp.json",
+            # Root
+            "AGENTS.md",
+        ]
+        for file_path in required:
+            full_path = self.target_dir / file_path
+            if not full_path.exists():
+                print(f"Missing: {file_path}")
+                return False
+        return True
+
     def uninstall(self):
         """Remove toolkit files
 
@@ -519,12 +830,17 @@ class Installer:
             self.target_config_file.unlink()
         elif self.ide == "trae" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
+        # kiro: MCP is inside .kiro/ which was already removed by rmtree above
 
         # Remove behavioral guidelines from project root
         if self.ide == "claude":
             claude_md = self.target_dir / "CLAUDE.md"
             if claude_md.exists():
                 claude_md.unlink()
+        elif self.ide in ("opencode", "kiro"):
+            agents_md = self.target_dir / "AGENTS.md"
+            if agents_md.exists():
+                agents_md.unlink()
         else:
             agents_md = self.target_dir / "AGENTS.md"
             if agents_md.exists():
@@ -536,6 +852,16 @@ class Installer:
         Returns:
             Dictionary mapping component names to installation status
         """
+        if self.ide == "kiro":
+            return {
+                "Skills": (self.target_config_dir / "skills").exists(),
+                "Steering": (self.target_config_dir / "steering").exists(),
+                "Agents": (self.target_config_dir / "agents").exists(),
+                "Scripts": (self.target_config_dir / "scripts").exists(),
+                "Hooks": (self.target_config_dir / "hooks").exists(),
+                "MCP Config": (self.target_config_dir / "settings" / "mcp.json").exists(),
+                "Config": (self.target_dir / "AGENTS.md").exists(),
+            }
         return {
             "Skills": (self.target_config_dir / "skills").exists(),
             "Agents": (self.target_config_dir / "agents").exists() if (self.content_dir / "agents").exists() else False,

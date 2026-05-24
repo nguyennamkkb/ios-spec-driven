@@ -1,4 +1,5 @@
 ---
+name: ios-project-docs
 description: Create project documentation (PRD, Overview, Use Cases, FR, Wireframes, UX Flows, UI/UX Analysis, Roadmap)
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
