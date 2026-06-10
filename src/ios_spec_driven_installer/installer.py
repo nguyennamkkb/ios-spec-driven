@@ -377,7 +377,6 @@ class Installer:
             if (self.format_dir / "opencode.json").exists():
                 shutil.copy2(self.format_dir / "opencode.json", self.target_config_file)
 
-<<<<<<< HEAD
             # Copy AGENTS.md to project root (same level as opencode.json)
             if (self.format_dir / "AGENTS.md").exists():
                 shutil.copy2(
@@ -388,7 +387,7 @@ class Installer:
         else:  # trae
             # Copy Trae config
             if (self.format_dir / "trae.json").exists():
-                shutil.copy2(self.format_dir / "trae.json", self.target_config_file) trae_ide
+                shutil.copy2(self.format_dir / "trae.json", self.target_config_file)
 
     def validate(self) -> bool:
         """Validate installation
@@ -439,6 +438,7 @@ class Installer:
             f"{config_prefix}/skills/ios-components/SKILL.md",
             f"{config_prefix}/skills/ios-ui-ux/SKILL.md",
             f"{config_prefix}/skills/ios-debug/SKILL.md",
+            f"{config_prefix}/skills/dev-spec-driven/SKILL.md",
             f"{config_prefix}/skills/mcp-xcode/SKILL.md",
             f"{config_prefix}/skills/mcp-figma/SKILL.md",
             # Doc Templates (Project Docs)
@@ -464,10 +464,14 @@ class Installer:
             f"{config_prefix}/shared/PARALLEL_EXECUTION_GUIDE.md",
             f"{config_prefix}/shared/SPEC_WORKFLOW_GUIDE.md",
             f"{config_prefix}/shared/AGENT_COMPATIBILITY_CHECKLIST.md",
+            f"{config_prefix}/shared/OPENCODE_COMMANDS.md",
+            f"{config_prefix}/shared/OPENCODE_AGENTS.md",
             # Commands (OpenCode)
             f"{config_prefix}/commands/ios-project-docs.md",
             f"{config_prefix}/commands/ios-spec.md",
             f"{config_prefix}/commands/ios-execute.md",
+            f"{config_prefix}/commands/quick-implement.md",
+            f"{config_prefix}/commands/quick-plan.md",
         ]
 
         # Add IDE-specific config files
@@ -513,7 +517,7 @@ class Installer:
             claude_md = self.target_dir / "CLAUDE.md"
             if claude_md.exists():
                 claude_md.unlink()
-        else:
+        elif self.ide == "opencode":
             agents_md = self.target_dir / "AGENTS.md"
             if agents_md.exists():
                 agents_md.unlink()
