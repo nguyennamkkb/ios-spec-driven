@@ -166,14 +166,22 @@ For each task flow in §5:
 
 ```markdown
 ## Use Cases Quality Gate
+- Creative Decomposition: Pass/Fail (§0 present: Feature Explosion, Repetition Audit, Screen Canvas)
+- Feature Explosion Depth: Pass/Fail (each PRD feature → ≥3 UC candidates)
+- Context Storming: Pass/Fail (each UC has ≥2 context variations: first-time, returning, edge case)
+- Repetition Audit: Pass/Fail (key actions appear in ≥2 locations unless justified)
+- Screen Count Minimum: Pass/Fail (Small ≥12, Medium ≥25, Large ≥40 screens)
 - Coverage: Pass/Fail (every MVP feature has use case)
+- Feature Expression: Pass/Fail (§2 bis: high-priority UCs have ≥2 expression rows)
 - Scenario Depth: Pass/Fail (AC references present)
 - Traceability: Pass/Fail
 - Testability: Pass/Fail (concrete, testable wording)
 - UC→Screen Mapping: Pass/Fail (every UC maps to ≥1 screen, every screen has ≥1 UC)
-- Screen-Context: Pass/Fail (every screen has user intent, primary action, entry/exit)
+- Screen-Context: Pass/Fail (every screen has archetype, density, user intent, action layers, content zones, entry/exit)
+- Screen Richness: Pass/Fail (every screen has ≥3 state variations with context: first visit, returning, error minimum)
 - Task Flows: Pass/Fail (reference WF+UC IDs, recovery paths present, high-priority UCs covered)
-- Screen-Intent Summary: Pass/Fail (table complete with intent, primary action, key UCs per screen)
+- Sub-Flows: Pass/Fail (every screen with density ≥Medium has ≥1 sub-flow)
+- Screen-Intent Summary: Pass/Fail (table complete with archetype, density, intent, primary action, key UCs per screen)
 ## Required Fixes: 1. ...
 ```
 
@@ -196,6 +204,8 @@ Each FR: unique ID (FR-xxx), concise behavior statement, trigger/condition/resul
 ```markdown
 ## FR Quality Gate
 - Functional Coverage: Pass/Fail (every UC mapped)
+- Component Behavior Matrix: Pass/Fail (§2 bis: multi-screen FRs documented with behavior differences)
+- Context-Dependent Behaviors: Pass/Fail (§2 ter: high-priority FRs have ≥2 context behavior rows)
 - NFR Clarity: Pass/Fail (measurable targets)
 - Error Handling: Pass/Fail (error states explicit)
 - Traceability: Pass/Fail
@@ -220,10 +230,15 @@ Each critical screen: ID/name, purpose, primary actions, related requirements/UC
 
 ```markdown
 ## Wireframes Quality Gate
+- Screen Taxonomy: Pass/Fail (every screen assigned archetype in §2 bis)
+- Archetype Template Match: Pass/Fail (screen template matches assigned archetype: Discovery→A, Action→B, etc.)
+- Content Zones Map: Pass/Fail (every screen has Zone A/B/C/D map matching Use_Cases.md §4)
+- Layout Variants: Pass/Fail (key screens with ≥Medium density have ≥1 layout variant)
 - Screen Coverage: Pass/Fail (every MVP requirement has screen)
-- State Completeness: Pass/Fail (failure/empty/loading states)
-- Component Consistency: Pass/Fail
+- State Completeness: Pass/Fail (every screen has Default, Loading, Empty, Error states)
+- Component Consistency: Pass/Fail (components reference ios-components skill, not inline specs)
 - Accessibility: Pass/Fail
+- Flow Traceability: Pass/Fail (entry/exit reference specific WF-XXX + TF-XXX)
 ## Required Fixes: 1. ...
 ```
 
