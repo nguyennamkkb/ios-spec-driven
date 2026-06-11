@@ -5,12 +5,10 @@ struct AuroraCardModifier: ViewModifier {
         content
             .padding(AuroraTheme.Spacing.md)
             .background(
-                RoundedRectangle(cornerRadius: AuroraTheme.Border.radius)
-                    .fill(AuroraTheme.Colors.glassBackground)
-                    .background(
-                        RoundedRectangle(cornerRadius: AuroraTheme.Border.radius)
-                            .fill(.ultraThinMaterial)
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radius).fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radius).fill(AuroraTheme.Colors.glassBackground)
+                }
             )
             .clipShape(RoundedRectangle(cornerRadius: AuroraTheme.Border.radius))
             .overlay(
@@ -25,12 +23,10 @@ struct AuroraGlassModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)
-                    .fill(AuroraTheme.Colors.glassBackground)
-                    .background(
-                        RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)
-                            .fill(.ultraThinMaterial)
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall).fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall).fill(AuroraTheme.Colors.glassBackground)
+                }
             )
             .clipShape(RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall))
             .overlay(

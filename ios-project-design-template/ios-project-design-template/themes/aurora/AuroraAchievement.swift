@@ -73,12 +73,10 @@ struct AuroraAchievementCard: View {
         .padding(14)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)
-                .fill(AuroraTheme.Colors.glassBackground)
-                .background(
-                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)
-                        .fill(.ultraThinMaterial)
-                )
+            ZStack {
+                RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall).fill(.ultraThinMaterial)
+                RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall).fill(AuroraTheme.Colors.glassBackground)
+            }
         )
         .overlay(
             RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)

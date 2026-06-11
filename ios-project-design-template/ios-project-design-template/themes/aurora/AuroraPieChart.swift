@@ -50,12 +50,10 @@ struct AuroraPieChart: View {
             }
             .padding(AuroraTheme.Spacing.md)
             .background(
-                RoundedRectangle(cornerRadius: AuroraTheme.Border.radius)
-                    .fill(AuroraTheme.Colors.glassBackground)
-                    .background(
-                        RoundedRectangle(cornerRadius: AuroraTheme.Border.radius)
-                            .fill(.ultraThinMaterial)
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radius).fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radius).fill(AuroraTheme.Colors.glassBackground)
+                }
             )
             .clipShape(RoundedRectangle(cornerRadius: AuroraTheme.Border.radius))
             .overlay(
@@ -84,9 +82,13 @@ struct AuroraPieChart: View {
             }
 
             Circle()
-                .fill(AuroraTheme.Colors.glassBackground)
                 .frame(width: 50, height: 50)
-                .background(Circle().fill(.ultraThinMaterial).frame(width: 50, height: 50))
+                .background(
+                    ZStack {
+                        Circle().fill(.ultraThinMaterial)
+                        Circle().fill(AuroraTheme.Colors.glassBackground)
+                    }
+                )
                 .overlay(
                     Circle()
                         .stroke(AuroraTheme.Colors.glassBorder, lineWidth: AuroraTheme.Border.width)

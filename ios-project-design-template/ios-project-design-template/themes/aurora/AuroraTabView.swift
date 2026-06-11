@@ -75,12 +75,10 @@ struct AuroraTabView<Content: View>: View {
         .frame(height: 60)
         .padding(.bottom, AuroraTheme.Spacing.sm)
         .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(AuroraTheme.Colors.glassBackground)
-                .background(
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(.ultraThinMaterial)
-                )
+            ZStack {
+                RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial)
+                RoundedRectangle(cornerRadius: 20).fill(AuroraTheme.Colors.glassBackground)
+            }
         )
         .overlay(
             RoundedRectangle(cornerRadius: 20)

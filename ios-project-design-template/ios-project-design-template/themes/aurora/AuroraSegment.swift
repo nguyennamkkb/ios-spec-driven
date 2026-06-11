@@ -23,12 +23,10 @@ struct AuroraSegment: View {
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)
-                .fill(AuroraTheme.Colors.glassBackground)
-                .background(
-                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall)
-                        .fill(.ultraThinMaterial)
-                )
+            ZStack {
+                RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall).fill(.ultraThinMaterial)
+                RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall).fill(AuroraTheme.Colors.glassBackground)
+            }
         )
         .clipShape(RoundedRectangle(cornerRadius: AuroraTheme.Border.radiusSmall))
         .overlay(

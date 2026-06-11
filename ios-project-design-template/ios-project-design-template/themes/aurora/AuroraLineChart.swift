@@ -84,12 +84,10 @@ struct AuroraLineChart: View {
             .frame(height: 140)
             .padding(AuroraTheme.Spacing.sm)
             .background(
-                RoundedRectangle(cornerRadius: AuroraTheme.Border.radius)
-                    .fill(AuroraTheme.Colors.glassBackground)
-                    .background(
-                        RoundedRectangle(cornerRadius: AuroraTheme.Border.radius)
-                            .fill(.ultraThinMaterial)
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radius).fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: AuroraTheme.Border.radius).fill(AuroraTheme.Colors.glassBackground)
+                }
             )
             .clipShape(RoundedRectangle(cornerRadius: AuroraTheme.Border.radius))
             .overlay(
