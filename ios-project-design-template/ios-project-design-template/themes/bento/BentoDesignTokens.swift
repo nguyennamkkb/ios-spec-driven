@@ -49,10 +49,12 @@ struct BentoDesignTokens {
     enum Typography {
         static let title = Font.system(size: 28, weight: .bold)
         static let heading = Font.system(size: 20, weight: .bold)
+        static let subheadline = Font.system(size: 15, weight: .medium)
         static let body = Font.system(size: 17, weight: .regular)
         static let caption = Font.system(size: 11, weight: .bold)
         static let button = Font.system(size: 16, weight: .semibold)
         static let tab = Font.system(size: 10, weight: .bold)
+        static let largeNumber = Font.system(size: 28, weight: .bold).monospacedDigit()
     }
 
     // MARK: - Shadow
