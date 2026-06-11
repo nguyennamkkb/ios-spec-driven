@@ -119,7 +119,7 @@ Phase 3 (Integration):
 ### Refinement Routing
 - **Minor** (wording, AC clarifications) → spec-refine skill with patch mode
 - **Medium** (flow adjustments, new scenarios) → spec-design + spec-tasks skills
-- **Major** (requirement changes, new features) → full regenerate via /spec command
+- **Major** (requirement changes, new features) → full regenerate via `/ios-spec` command
 
 ### Refinement Tracking
 - Log refinement cycle in spec-state.json

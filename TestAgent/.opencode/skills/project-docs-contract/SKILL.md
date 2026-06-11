@@ -69,8 +69,13 @@ Documents must link forward and backward to maintain traceability.
 
 | Source | Must Reference | Example |
 |--------|---------------|---------|
+| UC- entries | WF- screens | `UC-003` involves `WF-005, WF-008` |
+| UC- entries | Primary WF- screen | `UC-003` primary screen `WF-005` |
+| Screen-Context | UC- references, user intent, primary action | Home screen serves `UC-001, UC-002` |
+| Task Flows | UC- + WF- per step | Step 1: `WF-005`, `UC-003` |
 | FR- entries | UC- parent | `FR-012` → `UC-003` |
-| WF- screens | FR- requirements | `WF-007` covers `FR-012`, `FR-013` |
+| WF- screens | UC- requirements | `WF-007` covers `UC-001, UC-002` |
+| WF- screens | FR- requirements | `WF-007` covers `FR-012, FR-013` |
 | UX_Flows | WF- screens | Flow: `WF-003 → WF-007` |
 | AC- criteria | FR- parent | `AC-012.1` validates `FR-012` |
 | Roadmap phases | FR- batch groups | Phase 1: `FR-001`-`FR-008` |
@@ -80,9 +85,13 @@ Documents must link forward and backward to maintain traceability.
 
 Rules:
 
+- Every UC must trace to at least one WF screen (§3 UC → Screen Mapping).
+- Every WF screen must trace to at least one UC (§3 Screen → UC Coverage).
 - Every FR must trace to at least one UC.
-- Every WF must trace to at least one FR.
+- Every WF must trace to at least one FR or UC.
 - Every UX Flow must reference the WF screens it traverses.
+- Every Task Flow step must reference both a WF-XXX and a UC-XXX.
+- Every Screen-Context entry must have a user intent and primary action.
 - Orphan IDs (no incoming or outgoing references) fail the cross-review gate.
 
 ---
@@ -95,7 +104,7 @@ Each document owns a domain. Downstream docs refine, never duplicate.
 |----------|------|-------------|
 | PRD | Market analysis, competitor depth, business goals, success metrics | Architecture decisions, implementation details |
 | Overview | Architecture, tech stack, roadmap summary, team structure | Market analysis (reference PRD), detailed UC flows |
-| Use Cases | Actor interactions, primary/alt flows, pre/post conditions | Feature specifications (that is FR territory), screen layouts |
+| Use Cases | Actor interactions, primary/alt flows, pre/post conditions, **UC → Screen mapping, screen-context use cases (user intent, primary/secondary actions), task flows across screens** | Feature specifications (that is FR territory), screen layouts, component details |
 | FR | Feature specs, acceptance criteria, business rules, constraints | Screen layouts, navigation flows |
 | Wireframes | Screen layouts, component placement, visual hierarchy | Use case flows (reference UC), requirement text |
 | UX Flows | Navigation paths, state transitions, error handling paths | Screen content details (reference WF) |
@@ -159,7 +168,7 @@ Rules:
 
 When resuming a partially completed pipeline:
 
-1. Scan `.opencode/specs/[project-name]/` for existing files.
+1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
 2. For each existing file, re-validate against its quality gate checks.
 3. If a file passes validation, skip its creation step.
 4. If a file fails validation, flag it for revision and re-enter that step.
@@ -170,17 +179,17 @@ When resuming a partially completed pipeline:
 
 ## Template References
 
-Each document type uses a template from the doc-templates directory.
+Each document uses a template from the `doc-templates/` directory.
 
 ```
-.opencode/specs/[project-name]/doc-templates/
-  prd-template.md
-  overview-template.md
-  use-cases-template.md
-  functional-requirements-template.md
-  wireframes-template.md
-  ux-flows-template.md
-  roadmap-template.md
+{{IDE_CONFIG_DIR}}doc-templates/
+  PRD.md
+  Project_Overview.md
+  Use_Cases.md
+  Functional_Requirements.md
+  Wireframes.md
+  UX_Flows.md
+  Project_Implementation_Roadmap.md
 ```
 
 Templates define section structure and ID placeholders. Per-doc creation instructions live in their respective skills, not here.
@@ -203,7 +212,7 @@ Guidelines:
 
 ## Non-Negotiable Rules
 
-1. **File safety**: Write only under `.opencode/specs/[project-name]/`. Never outside.
+1. **File safety**: Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Never outside.
 2. **ID stability**: Once assigned, IDs stay. No renumbering, no recycling.
 3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the quality gate.
 4. **Traceability**: Every FR→UC, every WF→FR, every UX Flow→WF. No orphans.

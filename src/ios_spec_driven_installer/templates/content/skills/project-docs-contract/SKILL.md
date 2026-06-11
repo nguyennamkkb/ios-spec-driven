@@ -179,17 +179,17 @@ When resuming a partially completed pipeline:
 
 ## Template References
 
-Each document type uses a template from the doc-templates directory.
+Each document uses a template from the `doc-templates/` directory.
 
 ```
-{{IDE_CONFIG_DIR}}specs/[project-name]/doc-templates/
-  prd-template.md
-  overview-template.md
-  use-cases-template.md
-  functional-requirements-template.md
-  wireframes-template.md
-  ux-flows-template.md
-  roadmap-template.md
+{{IDE_CONFIG_DIR}}doc-templates/
+  PRD.md
+  Project_Overview.md
+  Use_Cases.md
+  Functional_Requirements.md
+  Wireframes.md
+  UX_Flows.md
+  Project_Implementation_Roadmap.md
 ```
 
 Templates define section structure and ID placeholders. Per-doc creation instructions live in their respective skills, not here.
