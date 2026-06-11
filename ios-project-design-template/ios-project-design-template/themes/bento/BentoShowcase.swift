@@ -3,6 +3,7 @@ import SwiftUI
 struct BentoShowcase: View {
     @State private var searchText = ""
     @State private var showToast = false
+    @State private var calendarDate = Date()
 
     var body: some View {
         ScrollView {
@@ -11,6 +12,9 @@ struct BentoShowcase: View {
                 statsGrid
                 chartsAndActivityGrid
                 bottomGrid
+                profileGrid
+                tableGrid
+                metricsGrid
             }
             .padding(BentoTheme.Spacing.lg)
         }
@@ -107,6 +111,61 @@ struct BentoShowcase: View {
                     .background(BentoTheme.Colors.accent)
                     .clipShape(RoundedRectangle(cornerRadius: BentoTheme.Border.radius))
             }
+            .gridCellColumns(2)
+        }
+    }
+
+    private var profileGrid: some View {
+        BentoGridLayout {
+            BentoAvatarCard(
+                initials: "SK", name: "Sarah Kim", role: "Product Designer",
+                stats: [("Projects", "12"), ("Tasks", "48"), ("Hours", "164")]
+            )
+
+            BentoAvatarCard(
+                initials: "MJ", name: "Mike Johnson", role: "iOS Developer",
+                stats: [("Commits", "89"), ("PRs", "23"), ("Reviews", "56")]
+            )
+        }
+    }
+
+    private var tableGrid: some View {
+        BentoGridLayout {
+            BentoTableCard(
+                title: "Recent Transactions",
+                rows: [
+                    BentoTableRow(icon: "arrow.up", title: "Acme Corp", subtitle: "Invoice #2048", value: "+$2,400", valueColor: BentoTheme.Colors.colorSuccess),
+                    BentoTableRow(icon: "arrow.down", title: "AWS Hosting", subtitle: "Monthly subscription", value: "-$89", valueColor: BentoTheme.Colors.destructive),
+                ]
+            )
+            .gridCellColumns(2)
+
+            BentoCalendarMini(selectedDate: $calendarDate)
+
+            BentoMetricRow(items: [
+                BentoMetricItem(label: "Total", value: "2,847", color: BentoTheme.Colors.accent),
+                BentoMetricItem(label: "Active", value: "1,203", color: BentoTheme.Colors.colorSuccess),
+                BentoMetricItem(label: "Pending", value: "89", color: BentoTheme.Colors.colorWarning),
+                BentoMetricItem(label: "Failed", value: "12", color: BentoTheme.Colors.destructive),
+            ])
+        }
+    }
+
+    private var metricsGrid: some View {
+        BentoGridLayout {
+            BentoMetricRow(items: [
+                BentoMetricItem(label: "Revenue", value: "$12.4K", color: BentoTheme.Colors.accent),
+                BentoMetricItem(label: "Orders", value: "438", color: BentoTheme.Colors.colorInfo),
+                BentoMetricItem(label: "AOV", value: "$92", color: BentoTheme.Colors.colorSuccess),
+            ])
+            .gridCellColumns(2)
+
+            BentoMetricRow(items: [
+                BentoMetricItem(label: "Page Views", value: "45.2K", color: BentoTheme.Colors.colorWarning),
+                BentoMetricItem(label: "Bounce", value: "24%", color: BentoTheme.Colors.destructive),
+                BentoMetricItem(label: "Duration", value: "4m32s", color: BentoTheme.Colors.colorInfo),
+                BentoMetricItem(label: "Pages", value: "3.1", color: BentoTheme.Colors.colorSuccess),
+            ])
             .gridCellColumns(2)
         }
     }
