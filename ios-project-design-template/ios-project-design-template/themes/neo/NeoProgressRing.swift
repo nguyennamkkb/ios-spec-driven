@@ -142,8 +142,8 @@ struct NeoProgressRingGroup: View {
             title: "Categories",
             rings: [
                 ("Work", 0.85, NeoTheme.Colors.accent),
-                ("Personal", 0.45, NeoTheme.Colors.success),
-                ("Ideas", 0.3, NeoTheme.Colors.warning),
+                ("Personal", 0.45, NeoTheme.Colors.colorSuccess),
+                ("Ideas", 0.3, NeoTheme.Colors.colorWarning),
             ]
         )
     }

@@ -58,7 +58,7 @@ struct NeoTimePicker: View {
 
     private var pickerContent: some View {
         HStack(spacing: NeoTheme.Spacing.sm) {
-            VStack(spacing: 4) {
+            VStack(spacing: NeoTheme.Spacing.xs) {
                 Text("HOUR")
                     .font(.system(size: 8, weight: .black))
                     .foregroundColor(NeoTheme.Colors.textSecondary)
@@ -76,7 +76,7 @@ struct NeoTimePicker: View {
                 .foregroundColor(NeoTheme.Colors.textPrimary)
                 .padding(.top, -12)
 
-            VStack(spacing: 4) {
+            VStack(spacing: NeoTheme.Spacing.xs) {
                 Text("MIN")
                     .font(.system(size: 8, weight: .black))
                     .foregroundColor(NeoTheme.Colors.textSecondary)
@@ -89,7 +89,7 @@ struct NeoTimePicker: View {
                 .pickerStyle(.wheel)
             }
 
-            VStack(spacing: 4) {
+            VStack(spacing: NeoTheme.Spacing.xs) {
                 Text("PERIOD")
                     .font(.system(size: 8, weight: .black))
                     .foregroundColor(NeoTheme.Colors.textSecondary)

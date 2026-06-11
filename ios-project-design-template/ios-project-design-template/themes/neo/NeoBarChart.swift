@@ -83,9 +83,9 @@ struct NeoBarChart: View {
             title: "Notes This Week",
             items: [
                 NeoBarItem(label: "Mon", value: 3, color: NeoTheme.Colors.accent),
-                NeoBarItem(label: "Tue", value: 7, color: NeoTheme.Colors.success),
+                NeoBarItem(label: "Tue", value: 7, color: NeoTheme.Colors.colorSuccess),
                 NeoBarItem(label: "Wed", value: 5, color: NeoTheme.Colors.accent),
-                NeoBarItem(label: "Thu", value: 9, color: NeoTheme.Colors.warning),
+                NeoBarItem(label: "Thu", value: 9, color: NeoTheme.Colors.colorWarning),
                 NeoBarItem(label: "Fri", value: 4, color: NeoTheme.Colors.destructive),
                 NeoBarItem(label: "Sat", value: 2, color: NeoTheme.Colors.accent),
                 NeoBarItem(label: "Sun", value: 1, color: NeoTheme.Colors.muted),

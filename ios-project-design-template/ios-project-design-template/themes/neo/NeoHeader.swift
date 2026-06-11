@@ -35,7 +35,7 @@ struct NeoHeader: View {
 
     var body: some View {
         ZStack {
-            HStack(spacing: 4) {
+            HStack(spacing: NeoTheme.Spacing.xs) {
                 ForEach(leading) { item in
                     Button(action: item.action) {
                         Image(systemName: item.icon)
@@ -65,7 +65,7 @@ struct NeoHeader: View {
                 }
             }
 
-            HStack(spacing: 4) {
+            HStack(spacing: NeoTheme.Spacing.xs) {
                 Spacer()
                 ForEach(trailing) { item in
                     Button(action: item.action) {

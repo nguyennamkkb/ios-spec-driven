@@ -70,7 +70,7 @@ struct NeoPieChart: View {
                         startAngle: startAngle(for: index),
                         endAngle: endAngle(for: index)
                     )
-                    .stroke(NeoTheme.Colors.border, lineWidth: 1.5)
+                    .stroke(NeoTheme.Colors.border, lineWidth: NeoTheme.Border.width)
                 )
             }
 
@@ -153,8 +153,8 @@ private struct PieShape: Shape {
         title: "Categories",
         slices: [
             NeoPieSlice(label: "Work", value: 12, color: NeoTheme.Colors.accent),
-            NeoPieSlice(label: "Personal", value: 8, color: NeoTheme.Colors.success),
-            NeoPieSlice(label: "Ideas", value: 5, color: NeoTheme.Colors.warning),
+            NeoPieSlice(label: "Personal", value: 8, color: NeoTheme.Colors.colorSuccess),
+            NeoPieSlice(label: "Ideas", value: 5, color: NeoTheme.Colors.colorWarning),
             NeoPieSlice(label: "Archive", value: 3, color: NeoTheme.Colors.muted),
         ]
     )

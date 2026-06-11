@@ -16,7 +16,7 @@ struct NeoBreadcrumb: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
+            HStack(spacing: NeoTheme.Spacing.xs) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     Button(action: { onSelect(item.id) }) {
                         Text(item.title.uppercased())
@@ -46,7 +46,7 @@ struct NeoBreadcrumbView: View {
     var body: some View {
         HStack(spacing: 0) {
             Image(systemName: "folder")
-                .font(.system(size: 12, weight: .bold))
+                .font(Font.system(size: 12, weight: .bold))
                 .foregroundColor(NeoTheme.Colors.accent)
                 .padding(.trailing, 6)
 

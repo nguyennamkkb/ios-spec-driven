@@ -46,7 +46,7 @@ struct NeoSwipeCard<Content: View>: View {
                         resetSwipe()
                         action.action()
                     }) {
-                        VStack(spacing: 4) {
+                        VStack(spacing: NeoTheme.Spacing.xs) {
                             Image(systemName: action.icon)
                                 .font(.system(size: 20, weight: .bold))
                             Text("SWIPE")

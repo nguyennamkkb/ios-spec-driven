@@ -39,7 +39,7 @@ struct NeoAchievementCard: View {
                 if achievement.isUnlocked {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 16))
-                        .foregroundColor(NeoTheme.Colors.success)
+                        .foregroundColor(NeoTheme.Colors.colorSuccess)
                         .background(Circle().fill(NeoTheme.Colors.surface).frame(width: 14, height: 14))
                         .offset(x: 20, y: -20)
                 }

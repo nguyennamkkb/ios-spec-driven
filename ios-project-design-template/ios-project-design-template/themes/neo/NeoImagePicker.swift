@@ -45,7 +45,7 @@ struct NeoImagePicker: View {
     }
 
     private var addButton: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: NeoTheme.Spacing.xs) {
             Image(systemName: "plus")
                 .font(.system(size: 24, weight: .bold))
                 .foregroundColor(NeoTheme.Colors.textSecondary)
@@ -93,7 +93,8 @@ struct NeoImagePicker: View {
 }
 
 #Preview {
-    NeoImagePicker(selectedData: .constant([]))
+    @Previewable @State var data: [Data] = []
+    NeoImagePicker(selectedData: $data)
         .padding()
         .background(NeoTheme.Colors.background)
 }

@@ -8,9 +8,9 @@ enum NeoToastType {
 
     var color: Color {
         switch self {
-        case .success: return NeoTheme.Colors.success
+        case .success: return NeoTheme.Colors.colorSuccess
         case .error: return NeoTheme.Colors.destructive
-        case .warning: return NeoTheme.Colors.warning
+        case .warning: return NeoTheme.Colors.colorWarning
         case .info: return NeoTheme.Colors.accent
         }
     }
@@ -135,14 +135,14 @@ extension View {
             VStack(spacing: NeoTheme.Spacing.md) {
                 NeoButton("Show Toast", action: { showToast = true })
 
-                NeoToast("Note saved successfully", type: .success)
+                NeoToast("Note saved successfully", type: NeoToastType.success)
                 NeoToast("Connection lost", type: .error)
-                NeoToast("Low storage space", type: .warning, icon: "exclamationmark.circle")
+                NeoToast("Low storage space", type: NeoToastType.warning, icon: "exclamationmark.circle")
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(NeoTheme.Colors.background)
-            .neoToast(isPresented: $showToast, message: "Note saved!", type: .success)
+            .neoToast(isPresented: $showToast, message: "Note saved!", type: NeoToastType.success)
         }
     }
 

@@ -528,9 +528,9 @@ struct NeoShowcase: View {
                 title: "Notes This Week",
                 items: [
                     NeoBarItem(label: "Mon", value: 3, color: NeoTheme.Colors.accent),
-                    NeoBarItem(label: "Tue", value: 7, color: NeoTheme.Colors.success),
+                    NeoBarItem(label: "Tue", value: 7, color: NeoTheme.Colors.colorSuccess),
                     NeoBarItem(label: "Wed", value: 5, color: NeoTheme.Colors.accent),
-                    NeoBarItem(label: "Thu", value: 9, color: NeoTheme.Colors.warning),
+                    NeoBarItem(label: "Thu", value: 9, color: NeoTheme.Colors.colorWarning),
                     NeoBarItem(label: "Fri", value: 4, color: NeoTheme.Colors.destructive),
                     NeoBarItem(label: "Sat", value: 2, color: NeoTheme.Colors.accent),
                     NeoBarItem(label: "Sun", value: 1, color: NeoTheme.Colors.muted),
@@ -566,8 +566,8 @@ struct NeoShowcase: View {
                 title: "Categories",
                 slices: [
                     NeoPieSlice(label: "Work", value: 12, color: NeoTheme.Colors.accent),
-                    NeoPieSlice(label: "Personal", value: 8, color: NeoTheme.Colors.success),
-                    NeoPieSlice(label: "Ideas", value: 5, color: NeoTheme.Colors.warning),
+                    NeoPieSlice(label: "Personal", value: 8, color: NeoTheme.Colors.colorSuccess),
+                    NeoPieSlice(label: "Ideas", value: 5, color: NeoTheme.Colors.colorWarning),
                     NeoPieSlice(label: "Archive", value: 3, color: NeoTheme.Colors.muted),
                 ]
             )
@@ -584,8 +584,8 @@ struct NeoShowcase: View {
                 title: "Categories",
                 rings: [
                     ("Work", 0.85, NeoTheme.Colors.accent),
-                    ("Personal", 0.45, NeoTheme.Colors.success),
-                    ("Ideas", 0.3, NeoTheme.Colors.warning),
+                    ("Personal", 0.45, NeoTheme.Colors.colorSuccess),
+                    ("Ideas", 0.3, NeoTheme.Colors.colorWarning),
                 ]
             )
         }

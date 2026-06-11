@@ -46,7 +46,7 @@ struct NeoListView<Data: Identifiable, Content: View>: View {
         NeoListView(items) { item in
             NeoCard {
                 HStack {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: NeoTheme.Spacing.xs) {
                         Text(item.title).font(NeoTheme.Typography.body)
                         Text(item.subtitle).font(NeoTheme.Typography.caption).foregroundColor(NeoTheme.Colors.textSecondary)
                     }

@@ -29,7 +29,7 @@ struct NeoMilestoneCard: View {
             HStack(spacing: NeoTheme.Spacing.md) {
                 ZStack {
                     RoundedRectangle(cornerRadius: NeoTheme.Border.radius)
-                        .fill(milestone.isReached ? NeoTheme.Colors.success : NeoTheme.Colors.surface)
+                        .fill(milestone.isReached ? NeoTheme.Colors.colorSuccess : NeoTheme.Colors.surface)
                         .frame(width: 52, height: 52)
                         .overlay(
                             RoundedRectangle(cornerRadius: NeoTheme.Border.radius)
@@ -41,7 +41,7 @@ struct NeoMilestoneCard: View {
                         .foregroundColor(milestone.isReached ? NeoTheme.Colors.surface : NeoTheme.Colors.accent)
                 }
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: NeoTheme.Spacing.xs) {
                     Text(milestone.title.uppercased())
                         .font(.system(size: 12, weight: .black))
                         .foregroundColor(NeoTheme.Colors.textPrimary)
@@ -56,7 +56,7 @@ struct NeoMilestoneCard: View {
                                 .fill(NeoTheme.Colors.border.opacity(0.15))
                                 .frame(height: 6)
                             RoundedRectangle(cornerRadius: 3)
-                                .fill(milestone.isReached ? NeoTheme.Colors.success : NeoTheme.Colors.accent)
+                                .fill(milestone.isReached ? NeoTheme.Colors.colorSuccess : NeoTheme.Colors.accent)
                                 .frame(width: geo.size.width * milestone.progress, height: 6)
                         }
                     }
@@ -68,7 +68,7 @@ struct NeoMilestoneCard: View {
                 if milestone.isReached {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(NeoTheme.Colors.success)
+                        .foregroundColor(NeoTheme.Colors.colorSuccess)
                 } else {
                     Text("\(Int(milestone.progress * 100))%")
                         .font(.system(size: 14, weight: .black))
@@ -99,8 +99,8 @@ struct NeoMilestoneSummary: View {
         HStack(spacing: 0) {
             VStack(spacing: 2) {
                 Text("\(reached)")
-                    .font(.system(size: 28, weight: .black))
-                    .foregroundColor(NeoTheme.Colors.success)
+                    .font(NeoTheme.Typography.title)
+                    .foregroundColor(NeoTheme.Colors.colorSuccess)
                 Text("REACHED")
                     .font(.system(size: 9, weight: .black))
                     .foregroundColor(NeoTheme.Colors.textSecondary)
@@ -114,7 +114,7 @@ struct NeoMilestoneSummary: View {
 
             VStack(spacing: 2) {
                 Text("\(total)")
-                    .font(.system(size: 28, weight: .black))
+                    .font(NeoTheme.Typography.title)
                     .foregroundColor(NeoTheme.Colors.textPrimary)
                 Text("TOTAL")
                     .font(.system(size: 9, weight: .black))
@@ -129,7 +129,7 @@ struct NeoMilestoneSummary: View {
 
             VStack(spacing: 2) {
                 Text("\(Int(Double(reached) / Double(max(total, 1)) * 100))%")
-                    .font(.system(size: 28, weight: .black))
+                    .font(NeoTheme.Typography.title)
                     .foregroundColor(NeoTheme.Colors.accent)
                 Text("COMPLETE")
                     .font(.system(size: 9, weight: .black))

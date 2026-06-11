@@ -36,7 +36,7 @@ struct NeoNoteCard: View {
                         Spacer()
                         if isPinned {
                             Image(systemName: "pin.fill")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(NeoTheme.Typography.caption)
                                 .foregroundColor(NeoTheme.Colors.accent)
                                 .rotationEffect(.degrees(45))
                         }

@@ -16,7 +16,7 @@ struct NeoStreak: View {
             HStack(spacing: NeoTheme.Spacing.md) {
                 ZStack {
                     RoundedRectangle(cornerRadius: NeoTheme.Border.radius)
-                        .fill(NeoTheme.Colors.warning)
+                        .fill(NeoTheme.Colors.colorWarning)
                         .frame(width: 56, height: 56)
                         .overlay(
                             RoundedRectangle(cornerRadius: NeoTheme.Border.radius)
@@ -28,7 +28,7 @@ struct NeoStreak: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: NeoTheme.Spacing.xs) {
                         Text("\(count)")
                             .font(.system(size: 32, weight: .black))
                             .foregroundColor(NeoTheme.Colors.textPrimary)
@@ -39,7 +39,7 @@ struct NeoStreak: View {
                     }
                     Text("CURRENT STREAK")
                         .font(.system(size: 10, weight: .black))
-                        .foregroundColor(NeoTheme.Colors.warning)
+                        .foregroundColor(NeoTheme.Colors.colorWarning)
                 }
 
                 Spacer()
@@ -85,7 +85,7 @@ struct NeoStreakCalendar: View {
 
                     VStack(spacing: 2) {
                         RoundedRectangle(cornerRadius: 4)
-                            .fill(isStreak ? NeoTheme.Colors.warning : (isToday ? NeoTheme.Colors.border.opacity(0.3) : NeoTheme.Colors.border.opacity(0.1)))
+                            .fill(isStreak ? NeoTheme.Colors.colorWarning : (isToday ? NeoTheme.Colors.border.opacity(0.3) : NeoTheme.Colors.border.opacity(0.1)))
                             .frame(height: 32)
                             .overlay(
                                 Text("\(calendar.component(.day, from: date))")

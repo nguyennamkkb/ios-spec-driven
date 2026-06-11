@@ -68,8 +68,8 @@ struct NeoCategoryBar: View {
             items: [
                 NeoCategoryItem(icon: "note.text", title: "All", count: 24, color: NeoTheme.Colors.accent),
                 NeoCategoryItem(icon: "person", title: "Work", count: 12, color: NeoTheme.Colors.accent),
-                NeoCategoryItem(icon: "heart", title: "Personal", count: 8, color: NeoTheme.Colors.success),
-                NeoCategoryItem(icon: "lightbulb", title: "Ideas", count: 5, color: NeoTheme.Colors.warning),
+                NeoCategoryItem(icon: "heart", title: "Personal", count: 8, color: NeoTheme.Colors.colorSuccess),
+                NeoCategoryItem(icon: "lightbulb", title: "Ideas", count: 5, color: NeoTheme.Colors.colorWarning),
                 NeoCategoryItem(icon: "archivebox", title: "Archive", count: 3, color: NeoTheme.Colors.muted),
                 NeoCategoryItem(icon: "star", title: "Favorites", count: 7, color: NeoTheme.Colors.destructive),
             ],

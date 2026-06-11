@@ -44,7 +44,7 @@ struct NeoArchiveCard: View {
 
                 HStack(spacing: 12) {
                     if let folder = item.folder {
-                        HStack(spacing: 4) {
+                        HStack(spacing: NeoTheme.Spacing.xs) {
                             Image(systemName: "folder")
                                 .font(.system(size: 10))
                             Text(folder)

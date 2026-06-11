@@ -20,11 +20,11 @@ struct NeoToggle: View {
                     .frame(width: 48, height: 28)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(NeoTheme.Colors.border, lineWidth: 1.5)
+                            .stroke(NeoTheme.Colors.border, lineWidth: NeoTheme.Border.width)
                     )
                     .overlay(alignment: isOn ? .trailing : .leading) {
                         Circle()
-                            .fill(NeoTheme.Colors.surface)
+                            .fill(isOn ? NeoTheme.Colors.surface : NeoTheme.Colors.textPrimary)
                             .frame(width: 22, height: 22)
                             .padding(3)
                     }

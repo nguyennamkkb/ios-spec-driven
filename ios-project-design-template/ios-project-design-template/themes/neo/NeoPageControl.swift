@@ -47,7 +47,7 @@ struct NeoPageControlCompact: View {
     @Binding var currentIndex: Int
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: NeoTheme.Spacing.xs) {
             ForEach(0..<count, id: \.self) { index in
                 Circle()
                     .fill(currentIndex == index ? NeoTheme.Colors.textPrimary : NeoTheme.Colors.border.opacity(0.25))

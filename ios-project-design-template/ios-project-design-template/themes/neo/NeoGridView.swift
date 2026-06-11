@@ -49,7 +49,7 @@ struct NeoGridView<Data: Identifiable, Content: View>: View {
     return ScrollView {
         NeoGridView(items, columns: 2) { item in
             NeoCard {
-                VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: NeoTheme.Spacing.xs) {
                     Text(item.title).font(NeoTheme.Typography.body)
                     Text(item.subtitle).font(NeoTheme.Typography.caption).foregroundColor(NeoTheme.Colors.textSecondary)
                 }
