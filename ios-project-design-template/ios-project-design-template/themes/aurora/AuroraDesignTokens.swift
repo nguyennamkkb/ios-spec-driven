@@ -5,13 +5,16 @@ struct AuroraDesignTokens {
     enum Palette {
         static let backgroundStart = Color(hex: "#F5F3FF")
         static let backgroundEnd = Color(hex: "#FDF2F8")
+        static let background = Color(hex: "#F8F6FF")
         static let surface = Color.white
+        static let surfaceElevated = Color.white
         static let glassBackground = Color.white.opacity(0.7)
         static let glassBorder = Color.white.opacity(0.5)
         static let textPrimary = Color(hex: "#1E1B4B")
         static let textSecondary = Color(hex: "#6B7280")
         static let textTertiary = Color(hex: "#9CA3AF")
 
+        static let accent = accentStart
         static let accentStart = Color(hex: "#C084FC")
         static let accentMid = Color(hex: "#E879F9")
         static let accentEnd = Color(hex: "#F472B6")
@@ -27,6 +30,7 @@ struct AuroraDesignTokens {
         static let border = Color.white.opacity(0.2)
         static let divider = Color.white.opacity(0.15)
         static let muted = Color(hex: "#D1D5DB")
+        static let colorInfo = Color(hex: "#60A5FA")
         static let colorSuccess = Color(hex: "#4ADE80")
         static let colorWarning = Color(hex: "#FBBF24")
         static let destructive = Color(hex: "#FB7185")
@@ -55,6 +59,7 @@ struct AuroraDesignTokens {
         static let body = Font.system(size: 17, weight: .regular, design: .rounded)
         static let caption = Font.system(size: 12, weight: .semibold, design: .rounded)
         static let button = Font.system(size: 17, weight: .semibold, design: .rounded)
+        static let tab = Font.system(size: 10, weight: .semibold, design: .rounded)
         static let largeNumber = Font.system(size: 36, weight: .bold, design: .rounded).monospacedDigit()
     }
 
