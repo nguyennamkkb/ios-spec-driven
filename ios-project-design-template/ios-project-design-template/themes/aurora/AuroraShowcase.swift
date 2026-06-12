@@ -72,14 +72,15 @@ struct AuroraShowcase: View {
                     .padding(.bottom, 20)
 
                 AuroraModal(isPresented: $showModal) {
-                    VStack(spacing: 16) {
-                        Image(systemName: "sparkles.rainbow")
-                            .font(.system(size: 48))
-                            .foregroundColor(AuroraTheme.Colors.accent)
-                        Text("Welcome to Aurora").font(AuroraTheme.Typography.heading).foregroundColor(AuroraTheme.Colors.textPrimary)
-                        Text("Your wellness journey starts here.").font(AuroraTheme.Typography.body).foregroundColor(AuroraTheme.Colors.textSecondary)
+                    VStack(spacing: AuroraTheme.Spacing.md) {
+                        Text("New Habit")
+                            .font(AuroraTheme.Typography.heading)
+                            .foregroundColor(AuroraTheme.Colors.textPrimary)
+                        AuroraTextField("Title", text: $textFieldText, placeholder: "Habit name")
+                        AuroraTextField("Note", text: $textFieldText, placeholder: "Add a note...", axis: .vertical)
+                            .frame(minHeight: 80)
+                        AuroraButton("Save", icon: "checkmark") { showModal = false }
                     }
-                    .padding(.vertical, 24)
                 }
 
                 AuroraAlert(

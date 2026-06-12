@@ -31,7 +31,6 @@ struct AuroraSearchBar: View {
                 }
             }
         }
-        .padding(AuroraTheme.Spacing.md)
         .auroraCard()
     }
 }
