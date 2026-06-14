@@ -331,26 +331,30 @@ Each critical flow: start trigger, key decision points, success path, failure/re
 
 **Output:** `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Implementation_Roadmap.md`
 
-##### Core Content (6 required)
+##### Core Content (8 required)
 
-Phase Timeline with ordering rationale, Spec Registry (all sub-specs and their status), JSON Dependencies (explicit spec-to-spec dependency edges), Dependency Graph (visual), Traceability Matrix (FR → phase → spec mapping), Next Spec Recommendation.
+Phase Timeline with ordering rationale, Project Structure (directories and files only), Feature→Screen Mapping (every spec → WF-XXX), Spec Registry (all sub-specs and their status, each with screen list), JSON Dependencies (explicit spec-to-spec dependency edges), Dependency Graph (visual), Traceability Matrix (FR/UC/WF → spec → file, with screen mapping), Next Spec Recommendation.
 
 ##### Roadmap Standards
 
 - **project-structure = directories and files only.** Never include code in roadmap deliverables.
-- **Sub-spec splitting:** Any spec with more than 5 FRs must be split into focused sub-specs.
-- **Phase constraints:** Minimum 10 phases. Maximum 3 specs per phase.
+- **Sub-spec splitting:** Any spec with more than 5 FRs must be split into focused sub-specs. Split by sub-feature, not by layer.
+- **Phase constraints:** Phase count follows `project-docs-contract` scaling guidance (1-2 small, 2-4 medium, 4+ large). Maximum 3 specs per phase.
 - Each phase must state: entry criteria, deliverables, exit criteria.
 - Dependencies must be explicit edges (spec A depends on spec B), not implicit.
+- **Every feature spec must list its screens (WF-XXX).** No spec without screen mapping.
+- **Every WF-XXX must map to exactly one feature spec.** No orphan screens.
 
 ##### Gate Decision
 
 ```markdown
 ## Roadmap Quality Gate
-- Completeness: Pass/Fail (6 core areas present)
+- Completeness: Pass/Fail (8 core areas present)
 - Dependency Validity: Pass/Fail (no circular deps, all edges resolve)
-- Phase Ordering: Pass/Fail (min 10 phases, max 3 specs/phase)
-- Traceability: Pass/Fail (FR → phase → spec chain complete)
+- Phase Ordering: Pass/Fail (phases follow contract scaling, max 3 specs/phase)
+- Feature→Screen Mapping: Pass/Fail (every spec lists screens)
+- Screen Ownership: Pass/Fail (every WF-XXX → exactly one spec)
+- Traceability: Pass/Fail (FR/UC/WF → spec → file chain complete)
 ## Required Fixes: 1. ...
 ```
 

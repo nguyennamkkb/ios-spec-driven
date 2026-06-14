@@ -104,13 +104,12 @@ def install(target_dir, ide, no_backup, force):
         with console.status("[bold green]Installing...") as status:
             # Backup contract: backup is performed AT MOST ONCE per install.
             # CLI takes responsibility for the backup so we can show a user-facing
-            # message; install() then sees `backup=False` and skips its own
-            # safety-net backup. If user passed --no-backup, neither side backs up.
-            # If user did NOT pass --no-backup but the toolkit is not yet installed
-            # (first install), CLI also skips (nothing to back up) and install() runs
-            # with `backup=True` as a no-op (its own marker check guards rmtree).
+            # message; install() then sees `backup=False` and skips its own backup.
+            # If user passed --no-backup, neither side backs up.
+            # Backup triggers on ANY existing config dir (not just toolkit-owned),
+            # so user data is always preserved before overwriting.
             already_backed_up = False
-            if not no_backup and installer.is_installed():
+            if not no_backup and installer.target_config_dir.exists():
                 status.update("[bold yellow]📦 Backing up existing files...")
                 backup_path = installer.backup()
                 console.print(
@@ -118,12 +117,14 @@ def install(target_dir, ide, no_backup, force):
                 )
                 already_backed_up = True
 
-            # Copy files. install() handles marker check + rmtree guardrail.
-            # `backup=False` here because CLI already did the backup (or intentionally
-            # skipped it). If a future caller wants install() to do its own backup,
-            # pass `backup=True` explicitly.
+            # Install: if CLI already backed up, mark force=True so install()
+            # skips guardrail (data is safe in backup dir). install() handles
+            # its own backup only if CLI did not.
             status.update("[bold green]📂 Copying files...")
-            installer.install(force=force, backup=not already_backed_up and not no_backup)
+            installer.install(
+                force=force or already_backed_up,
+                backup=not already_backed_up and not no_backup,
+            )
             console.print("[green]✓[/green] Files copied")
 
             # Validate

@@ -115,8 +115,8 @@ class Installer:
             force: If True, skip marker check and overwrite any existing
                 directory of the same name without confirmation. Use with
                 caution — may destroy user data.
-            backup: If True (default) and a previous toolkit installation
-                exists, copy it to a timestamped backup dir before rmtree.
+            backup: If True (default) and a config directory exists,
+                copy it to a timestamped backup dir before rmtree.
                 Set False to skip backup (e.g. in CI clean installs).
         """
         # Ensure target directory exists
@@ -124,8 +124,24 @@ class Installer:
 
         # Remove existing if present — with guardrails to prevent data loss.
         if self.target_config_dir.exists():
+            # Backup FIRST — before any guardrail or destructive action.
+            # This ensures user data is preserved even if the directory
+            # was not created by this toolkit (e.g. user's own .opencode/).
+            if backup:
+                try:
+                    self.backup()
+                    # Backup successful — override force so guardrail passes.
+                    # Data is safe in the backup dir, no need to refuse.
+                    force = True
+                except Exception as e:
+                    raise RuntimeError(
+                        f"Backup failed: {e}. Aborting install to preserve data. "
+                        "Pass backup=False to skip (NOT recommended for interactive use)."
+                    ) from e
+
+            # Guardrail: if dir is not toolkit-owned AND force is not set,
+            # refuse to delete (no backup was done, data would be lost).
             if not self._looks_like_existing_installation() and not force:
-                # Refuse to delete — dir is not ours.
                 raise RuntimeError(
                     f"Refusing to delete '{self.target_config_dir}': "
                     "directory exists but does not contain toolkit marker "
@@ -133,17 +149,6 @@ class Installer:
                     "It may contain user data. "
                     "If you are sure you want to install here, pass force=True."
                 )
-
-            # Backup before destructive rmtree (unless caller disabled).
-            if backup:
-                try:
-                    self.backup()
-                except Exception as e:
-                    # Don't proceed if backup fails — preserve user data.
-                    raise RuntimeError(
-                        f"Backup failed: {e}. Aborting install to preserve data. "
-                        "Pass backup=False to skip (NOT recommended for interactive use)."
-                    ) from e
 
             shutil.rmtree(self.target_config_dir)
 

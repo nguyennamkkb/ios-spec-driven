@@ -1,65 +1,79 @@
----
-name: Project_Implementation_Roadmap
-description: Master implementation plan with incremental phases for fast delivery
-auto_generated: true
-last_updated: [timestamp]
-project: [project-name]
----
+# [App Name] - Project Implementation Roadmap
 
-# Project Implementation Roadmap
+**Version**: 1.0  
+**Date**: [Current Date]  
+**Author**: AI Research Agent
+
+---
 
 ## Overview
 
 | Property | Value |
 |----------|-------|
 | Project | [project-name] |
-| Total Specs | N |
-| Total Phases | M |
+| Total Specs | [N] |
+| Total Phases | [M] |
 | Target Duration | [estimate] |
 | Generated | [timestamp] |
 
+## Project Structure
+
+### Directories
+```
+[App/]
+[Core/]
+[Features/]
+  [Feature-A/]
+  [Feature-B/]
+```
+
+### Files
+| Path | Type |
+|------|------|
+| [App/main.swift] | [entry] |
+
 ## Phase Timeline
 
-| Phase | Specs | Duration | Completion Criteria |
-|-------|-------|---------|---------------------|
-| Phase 1: project-structure | project-structure | 1 day | All directories and files created, Xcode project opens |
-| Phase 2: shared-foundations | shared-foundations | 2 days | Empty shell modules exist, project builds |
-| Phase 3: feature-[A] | feature-A-models, feature-A-api | 2-3 days | Models and API layer complete, tests pass |
-| Phase 4: feature-[B] | feature-B-ui, feature-B-service | 2-3 days | UI and business logic complete |
-| ... | ... | ... | ... |
+| Phase | Specs | Duration | Entry Criteria | Deliverables | Exit Criteria |
+|-------|-------|---------|----------------|--------------|--------------|
+| Phase 1: Project Structure | project-structure | [days] | [criteria] | [deliverables] | [exit criteria] |
+| Phase 2: Shared Foundations | shared-foundations | [days] | [criteria] | [deliverables] | [exit criteria] |
+| Phase 3: [Feature A] | feature-[a] | [days] | [criteria] | [deliverables] | [exit criteria] |
+| Phase 4: [Feature B] | feature-[b] | [days] | [criteria] | [deliverables] | [exit criteria] |
+| ... | ... | ... | ... | ... | ... |
+
+## Feature→Screen Mapping
+
+| Feature Spec | Screens (WF) | Archetype | Source UC Section |
+|-------------|--------------|-----------|-------------------|
+| feature-[a] | WF-XXX ([Name]), WF-XXX ([Name]) | [archetype] | [UC section] |
+| feature-[b] | WF-XXX ([Name]), WF-XXX ([Name]) | [archetype] | [UC section] |
 
 ## Spec Registry
 
 ### Phase 1: Project Structure
 
-| Spec ID | Status | Priority | Depends On | Summary | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
-|---------|--------|----------|-----------|---------|---------------|---------------------------|---------------------|
-| `project-structure` | ⏳ pending | 1 | None | Xcode project, directories, empty files | `App/[project]App.swift`, `App/ContentView.swift` | `App.body`, `ContentView` | N/A |
+| Spec ID | Status | Priority | Depends On | Summary | Screens (WF) | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
+|---------|--------|----------|-----------|---------|--------------|---------------|---------------------------|---------------------|
+| `project-structure` | [status] | [N] | None | [summary] | N/A | [files] | [classes] | N/A |
 
 ### Phase 2: Shared Foundations
 
-| Spec ID | Status | Priority | Depends On | Summary | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
-|---------|--------|----------|-----------|---------|---------------|---------------------------|---------------------|
-| `shared-foundations` | ⏳ pending | 2 | project-structure | Empty module shells, shared utilities | `Core/Extensions/*.swift`, `Core/Utilities/*.swift` | Extensions, helpers | FR-XXX (replace with actual FR IDs) |
+| Spec ID | Status | Priority | Depends On | Summary | Screens (WF) | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
+|---------|--------|----------|-----------|---------|--------------|---------------|---------------------------|---------------------|
+| `shared-foundations` | [status] | [N] | project-structure | [summary] | N/A | [files] | [classes] | N/A |
 
-### Phase 3: [Feature A] Models & API
+### Phase [N]: [Feature A]
 
-| Spec ID | Status | Priority | Depends On | Summary | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
-|---------|--------|----------|-----------|---------|---------------|---------------------------|---------------------|
-| `feature-a-models` | ⏳ pending | 3 | project-structure, shared-foundations | Data models and entities | `Features/Auth/Models/User.swift`, `Features/Auth/Models/Session.swift` | `User` struct, `Session` struct, `isValid()` | FR-001, FR-002, UC-001 |
-| `feature-a-api` | ⏳ pending | 3 | project-structure, shared-foundations, feature-a-models | API layer and network | `Features/Auth/API/AuthAPI.swift` | `login()`, `logout()`, `refreshToken()` | FR-003, FR-004, UC-001 |
+| Spec ID | Status | Priority | Depends On | Summary | Screens (WF) | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
+|---------|--------|----------|-----------|---------|--------------|---------------|---------------------------|---------------------|
+| `feature-[a]` | [status] | [N] | project-structure, shared-foundations | [summary] | WF-XXX ([Name]), WF-XXX ([Name]) | [model.swift], [service.swift], [viewmodel.swift], [views/*.swift] | [classes] | FR-XXX–FR-XXX, UC-XXX, WF-XXX |
 
-### Phase 4: [Feature A] UI
+### Phase [N+1]: [Feature B]
 
-| Spec ID | Status | Priority | Depends On | Summary | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
-|---------|--------|----------|-----------|---------|---------------|---------------------------|---------------------|
-| `feature-a-login-ui` | ⏳ pending | 4 | project-structure, shared-foundations, feature-a-models, feature-a-api | Login screen and bindings | `Features/Auth/ViewModels/LoginViewModel.swift`, `Features/Auth/Views/LoginView.swift` | `LoginViewModel`, `LoginView`, `LoginForm`, `validateEmail()`, `login()` | FR-005, UC-001, WF-001 |
-
-### Phase 5: [Feature B]
-
-| Spec ID | Status | Priority | Depends On | Summary | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
-|---------|--------|----------|-----------|---------|---------------|---------------------------|---------------------|
-| `feature-b-home-ui` | ⏳ pending | 5 | project-structure, shared-foundations, feature-a-models | Home screen | `Features/Home/Views/HomeView.swift` | `HomeView`, `ProductCard`, `SearchBar` | WF-002, UC-002 |
+| Spec ID | Status | Priority | Depends On | Summary | Screens (WF) | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
+|---------|--------|----------|-----------|---------|--------------|---------------|---------------------------|---------------------|
+| `feature-[b]` | [status] | [N] | project-structure, shared-foundations, feature-[a] | [summary] | WF-XXX ([Name]), WF-XXX ([Name]) | [model.swift], [service.swift], [viewmodel.swift], [views/*.swift] | [classes] | FR-XXX–FR-XXX, UC-XXX, WF-XXX |
 
 ## File Breakdown
 
@@ -67,25 +81,33 @@ project: [project-name]
 
 | File Path | Type | Key Functions / Components | Covers |
 |-----------|------|---------------------------|--------|
-| `[project-name].xcodeproj` | project | — | N/A |
-| `App/[project-name]App.swift` | entry | `App.body` | N/A |
-| `App/ContentView.swift` | entry | `ContentView` | N/A |
+| [file] | [type] | [classes] | N/A |
 
-### Phase 3: [Feature A] Models & API
+### Phase 2: Shared Foundations
 
 | File Path | Type | Key Functions / Components | Covers |
 |-----------|------|---------------------------|--------|
-| `Features/Auth/Models/User.swift` | model | `User` struct (Codable) | FR-001, UC-001 |
-| `Features/Auth/Models/Session.swift` | model | `Session` struct, `isValid()` | FR-002, UC-001 |
-| `Features/Auth/API/AuthAPI.swift` | service | `login()`, `logout()`, `refreshToken()` | FR-003, FR-004, UC-001 |
+| [file] | [type] | [classes] | N/A |
 
-### Phase 4: [Feature A] UI
+### Phase [N]: [Feature A]
 
 | File Path | Type | Key Functions / Components | Covers |
 |-----------|------|---------------------------|--------|
-| `Features/Auth/ViewModels/LoginViewModel.swift` | viewmodel | `LoginViewModel` (ObservableObject), `validateEmail()`, `login()` | FR-005, UC-001 |
-| `Features/Auth/Views/LoginView.swift` | view | `LoginView`, `LoginForm`, `LoginButton` | FR-005, UC-001, WF-001 |
-| `Features/Auth/Views/HomeView.swift` | view | `HomeView`, `ProductCard`, `SearchBar` | WF-002, UC-002 |
+| [model.swift] | model | [struct] | FR-XXX, UC-XXX |
+| [service.swift] | service | [class], [method] | FR-XXX |
+| [viewmodel.swift] | viewmodel | [class] | FR-XXX |
+| [view.swift] | view | [View], [Component] | FR-XXX, UC-XXX, WF-XXX |
+| [view2.swift] | view | [View], [Component] | FR-XXX, UC-XXX, WF-XXX |
+
+## Screen→File Breakdown
+
+### Phase [N]: [Feature A] (WF-XXX: [Name], WF-XXX: [Name])
+
+| Screen (WF) | File Path | Key Functions / Components | Covers |
+|-------------|-----------|---------------------------|--------|
+| WF-XXX | [view.swift] | [View], [Component] | FR-XXX |
+| WF-XXX | [viewmodel.swift] | [ViewModel] | FR-XXX |
+| WF-XXX | [view2.swift] | [View2] | FR-XXX |
 
 ## Machine-Readable Dependencies
 
@@ -97,20 +119,20 @@ project: [project-name]
     {
       "phase": 1,
       "name": "project-structure",
-      "duration_days": 1,
+      "duration_days": [N],
       "specs": ["project-structure"]
     },
     {
       "phase": 2,
       "name": "shared-foundations",
-      "duration_days": 2,
+      "duration_days": [N],
       "specs": ["shared-foundations"]
     },
     {
       "phase": 3,
-      "name": "feature-a-data",
-      "duration_days": 2,
-      "specs": ["feature-a-models", "feature-a-api"]
+      "name": "feature-[a]",
+      "duration_days": [N],
+      "specs": ["feature-[a]"]
     }
   ],
   "specs": {
@@ -119,26 +141,28 @@ project: [project-name]
       "priority": 1,
       "phase": 1,
       "depends_on": [],
-      "blocks": ["shared-foundations", "feature-a-models", "feature-a-api"],
+      "blocks": ["shared-foundations", "feature-[a]"],
       "covers": {"fr": [], "uc": [], "wf": []},
       "files": [
-        {"path": "App/[project-name]App.swift", "functions": ["App.body"], "covers": {"fr": [], "uc": []}},
-        {"path": "App/ContentView.swift", "functions": ["ContentView"], "covers": {"fr": [], "uc": []}}
+        {"path": "[file]", "functions": ["[class]"], "covers": {"fr": [], "uc": []}}
       ],
-      "summary": "Xcode project, directories, empty placeholder files"
+      "summary": "[summary]",
+      "screens": []
     },
-    "feature-a-models": {
+    "feature-[a]": {
       "status": "pending",
-      "priority": 3,
+      "priority": [N],
       "phase": 3,
       "depends_on": ["project-structure", "shared-foundations"],
-      "blocks": ["feature-a-login-ui"],
-      "covers": {"fr": ["FR-001", "FR-002"], "uc": ["UC-1"], "wf": ["WF-1"]},
+      "blocks": ["feature-[b]"],
+      "covers": {"fr": ["FR-XXX"], "uc": ["UC-XXX"], "wf": ["WF-XXX"]},
       "files": [
-        {"path": "Features/Auth/Models/User.swift", "functions": ["User"], "covers": {"fr": ["FR-001"], "uc": ["UC-001"]}},
-        {"path": "Features/Auth/Models/Session.swift", "functions": ["Session", "isValid()"], "covers": {"fr": ["FR-002"], "uc": ["UC-001"]}}
+        {"path": "[model.swift]", "functions": ["[Model]"], "covers": {"fr": ["FR-XXX"], "uc": ["UC-XXX"]}},
+        {"path": "[service.swift]", "functions": ["[Service]"], "covers": {"fr": ["FR-XXX"]}},
+        {"path": "[view.swift]", "functions": ["[View]", "[Component]"], "covers": {"fr": ["FR-XXX"], "uc": ["UC-XXX"], "wf": ["WF-XXX"]}}
       ],
-      "summary": "User and Session data models"
+      "summary": "[summary]",
+      "screens": ["WF-XXX", "WF-XXX"]
     }
   }
 }
@@ -149,15 +173,9 @@ project: [project-name]
 ```mermaid
 graph LR
     A[project-structure] --> B[shared-foundations]
-    B --> C[feature-a-models]
-    C --> D[feature-a-api]
-    D --> E[feature-a-login-ui]
-    
-    style A fill:#90EE90
-    style B fill:#87CEEB
-    style C fill:#87CEEB
-    style D fill:#FFE4B5
-    style E fill:#FFE4B5
+    B --> C[feature-[a]]
+    C --> D[feature-[b]]
+    D --> E[...]
 ```
 
 ## Traceability Matrix
@@ -166,67 +184,47 @@ graph LR
 
 | FR ID | Description | Phase | Spec | File |
 |-------|-------------|-------|------|------|
-| FR-001 | User login | 3 | `feature-a-models` | `Features/Auth/Models/User.swift` |
-| FR-002 | Session management | 3 | `feature-a-models` | `Features/Auth/Models/Session.swift` |
-| FR-003 | Login API | 3 | `feature-a-api` | `Features/Auth/API/AuthAPI.swift` |
-| FR-004 | Logout API | 3 | `feature-a-api` | `Features/Auth/API/AuthAPI.swift` |
-| FR-005 | Login screen | 4 | `feature-a-login-ui` | `Features/Auth/Views/LoginView.swift` |
+| FR-XXX | [description] | [N] | `feature-[a]` | [file] |
+| FR-XXX | [description] | [N] | `feature-[a]` | [file] |
+| FR-XXX | [description] | [N+1] | `feature-[b]` | [file] |
 
 ### UC → Spec → Screen Mapping
 
 | UC ID | Description | Phase | Spec | Screen (WF) | File |
 |-------|-------------|-------|------|-------------|------|
-| UC-001 | User authenticates | 3, 4 | `feature-a-models`, `feature-a-api`, `feature-a-login-ui` | WF-001 (Login) | `Features/Auth/Views/LoginView.swift` |
-| UC-002 | User views home | 5 | `feature-b-home-ui` | WF-002 (Home) | `Features/Home/Views/HomeView.swift` |
+| UC-XXX | [description] | [N] | `feature-[a]` | WF-XXX ([Name]) | [file] |
+| UC-XXX | [description] | [N+1] | `feature-[b]` | WF-XXX ([Name]) | [file] |
 
 ### WF → Spec → Component Mapping
 
 | WF ID | Screen Name | Archetype | Phase | Spec | Components |
 |-------|-------------|-----------|-------|------|------------|
-| WF-001 | Login | Action | 4 | `feature-a-login-ui` | LoginView, LoginForm, LoginButton |
-| WF-002 | Home | Discovery | 5 | `feature-b-home-ui` | HomeView, ProductCard, SearchBar |
+| WF-XXX | [Name] | [archetype] | [N] | `feature-[a]` | [components] |
+| WF-XXX | [Name] | [archetype] | [N] | `feature-[a]` | [components] |
+| WF-XXX | [Name] | [archetype] | [N+1] | `feature-[b]` | [components] |
 
 ## GAP Analysis
 
-### Uncovered Items
-
 | Type | ID | Description | Reason | Action |
 |------|----|-------------|--------|--------|
-| — | — | No uncovered items | — | — |
-
-**Rule:** GAP list must be empty before implementation starts. Zero uncovered items.
+| [type] | [ID] | [description] | [reason] | [action] |
 
 ## Next Spec Recommendation
 
-Based on dependency analysis:
-
 | Phase | Spec | Status | Why Ready | Duration |
 |-------|------|--------|-----------|----------|
-| 1 | `project-structure` | ⏳ pending | Always first, no dependencies | 1 day |
-| 2 | `shared-foundations` | ⏳ pending | Blocks all other specs | 2 days |
+| [N] | [spec] | [status] | [reason] | [days] |
+| [N] | [spec] | [status] | [reason] | [days] |
+| [N] | [spec] | [status] | [reason] | [days] |
 
 **Recommended implementation order:**
-1. `project-structure` (foundation - start here)
-2. `shared-foundations` (after structure complete)
-3. `feature-a-models` + `feature-a-api` (after foundations complete)
-4. `feature-a-login-ui` (after models+api complete)
-5. Continue by phase order...
+1. [first spec]
+2. [next spec]
+3. [continue...]
 
 ---
 
-## Document Maintenance
-
-### Update Triggers
-- New FR added → Regenerate roadmap
-- Spec completed → Update status
-- Scope change → Regenerate roadmap
-
-### Manual Override
-To change spec order or dependencies, edit the JSON block directly.
-
----
-
-**Document Version**: 2.0
+**Document Version**: 2.1
 **Last Updated**: [timestamp]
 **Status**: Active
 **Dependencies**: PRD.md, Use_Cases.md, Functional_Requirements.md, Wireframes.md
