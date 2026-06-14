@@ -22,10 +22,9 @@ Before executing this workflow, you MUST read these files:
 11. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/SKILL.md`
 12. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md`
 13. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
-14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
-15. `{{IDE_CONFIG_DIR}}skills/uiux-analysis-workflow/SKILL.md` (for Step 6b, when UI/UX Analysis is needed)
+  14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
 
-Only after reading all 15 files, proceed with the workflow below.
+  Only after reading all 14 files, proceed with the workflow below.
 
 ## Non-Negotiable Rules
 
@@ -72,7 +71,6 @@ Each step produces one file. Steps must run in order because downstream docs dep
 | 4 | Functional_Requirements.md | project-docs-fr | gate-fr | PRD, Overview, Use_Cases | Functional_Requirements.md |
 | 5 | Wireframes.md | project-docs-wireframes | gate-wireframes | PRD, Use_Cases, FR | Wireframes.md |
 | 6 | UX_Flows.md | project-docs-flows | gate-flows | PRD, Use_Cases, Wireframes | UX_Flows.md |
-| 6b | (UI/UX Analysis) | uiux-analysis-workflow | (gates for design-ui files) | Wireframes | none |
 | 7 | Project_Implementation_Roadmap.md | project-docs-roadmap | gate-roadmap | all above | Project_Implementation_Roadmap.md |
 
 Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.

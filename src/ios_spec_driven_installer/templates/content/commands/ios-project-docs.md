@@ -1,5 +1,5 @@
 ---
-description: Create project documentation (PRD, Overview, Use Cases, FR, Wireframes, UX Flows, UI/UX Analysis, Roadmap)
+description: Create project documentation (PRD, Overview, Use Cases, FR, Wireframes, UX Flows, Roadmap)
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
@@ -7,7 +7,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 
 Create full project documentation for $ARGUMENTS.
 
-## Workflow: 9 Steps in Order
+## Workflow: 8 Steps in Order
 
 Each step must run in order. For each step:
 1. Read **only the template file** for that document
@@ -23,7 +23,6 @@ Each step must run in order. For each step:
 | 4 | Functional_Requirements.md | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` | `project-docs-fr` | `project-docs-quality-gates` with `gate-fr` |
 | 5 | Wireframes.md | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` | `project-docs-wireframes` | `project-docs-quality-gates` with `gate-wireframes` |
 | 6 | UX_Flows.md | `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` | `project-docs-flows` | `project-docs-quality-gates` with `gate-flows` |
-| 6b | UI/UX Analysis | none | `uiux-analysis-workflow` | `project-docs-quality-gates` with gates for design-ui files |
 | 7 | Project_Implementation_Roadmap.md | `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` | `project-docs-roadmap` | `project-docs-quality-gates` with `gate-roadmap` |
 
 ## Per-Step Instructions
@@ -64,19 +63,7 @@ Each step must run in order. For each step:
 3. Run `gate-flows` via `project-docs-quality-gates`
 4. Ask user: **Approve / Modify / Pause**
 
-### Step 6b: UI/UX Analysis (after Step 6 approved)
-1. Invoke skill `uiux-analysis-workflow` — skill will:
-   - Create `design-ui/` directory structure
-   - Create `design-system.md` (color, typography, spacing, animations)
-   - Create per-screen analysis files (1 per screen from Wireframes)
-   - Create `micro-interactions.md`
-   - Create `accessibility-report.md`
-   - Create `consistency-report.md` (if warranted)
-   - Create `analysis-summary.md`
-   - Run quality gate after each phase
-2. Ask user: **Approve / Modify / Pause**
-
-### Step 7: Project_Implementation_Roadmap.md (after Step 6b approved)
+### Step 7: Project_Implementation_Roadmap.md (after Step 6 approved)
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md`
 2. Invoke skill `project-docs-roadmap` to create Roadmap
 3. Run `gate-roadmap` via `project-docs-quality-gates`
