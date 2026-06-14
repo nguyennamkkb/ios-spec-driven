@@ -7,14 +7,43 @@ allowed-tools:
   - Edit
   - Grep
   - Glob
-skills:
-  - project-docs-lifecycle
-  - project-docs-contract
-  - project-docs-quality-gates
-  - ios-architecture
 ---
 
+# Required Skills & Files
+
+Before executing this skill, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` — Functional Requirements template
+2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
+3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (sub-spec splitting rule)
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
+5. `{{IDE_CONFIG_DIR}}skills/ios-architecture/SKILL.md` — iOS platform constraints (when iOS)
+6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — Use Cases (REQUIRED; stop if missing)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Project Overview (REQUIRED; stop if missing — provides architecture context: tech stack, design system, platform constraints)
+
+## Non-Negotiable Rules
+
+- **Read PRD + Overview + UC first.** No FR creation without all three prerequisites. Overview provides architecture context (tech stack, design system, platform constraints) needed for NFR design.
+- **Every FR traces to a UC.** Orphan FRs fail the quality gate. Period.
+- **Derive, don't invent.** Every FR field must come from a specific UC field (see Step 2 protocol). No FR content without UC source.
+- **Carry forward ACs verbatim.** Do not rewrite UC acceptance criteria. If untestable, flag — don't fix silently.
+- **Measurable NFRs.** Numbers, percentages, milliseconds. No vague targets.
+- **No placeholders.** TBD, TODO, blank sections fail the quality gate.
+- **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y.
+- **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- **iOS awareness.** Reference `ios-architecture` for platform constraints (SwiftUI limits, iOS version support, device capabilities).
+- **FR count ≥ UC count.** Each UC produces at least one FR. Complex UCs produce multiple FRs.
+- **Context-dependent behaviors derived from UC Context Variations.** Every High-priority UC's context variations must become rows in FR §2 ter.
+- **Component behaviors derived from UC Feature Expression Matrix.** Every multi-screen UC expression must become rows in FR §2 bis.
+
 # Create Functional_Requirements.md
+
+## When to Use
+
+- PRD and Use_Cases.md are approved
+- Need to specify WHAT the system must do (system behavior, not implementation)
+- This document bridges user needs (Use_Cases.md) to technical implementation (Design specs)
 
 ## Objective
 
@@ -22,13 +51,22 @@ Create `Functional_Requirements.md` at `{{IDE_CONFIG_DIR}}specs/[project-name]/F
 
 Every FR must trace to a UC. Every UC must be covered by at least one FR. This is the central traceability contract — broken traces fail the quality gate.
 
+## Prerequisites
+
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists and is approved
+- (For iOS apps) `ios-architecture` skill loaded for platform constraints
+
 ---
 
-## Step 1: Read Context
+## Workflow
 
-Read `PRD.md` and `Use_Cases.md`. Then map UC sections to FR sections explicitly:
+### Step 1: Read Context
 
-### 1.1 UC → FR Source Mapping
+1. Read `Project_Overview.md` for architecture context (tech stack, design system, platform constraints). Required for NFR design.
+2. Read `PRD.md` and `Use_Cases.md`. Then map UC sections to FR sections explicitly:
+
+#### 1.1 UC → FR Source Mapping
 
 | From Use_Cases.md | Extract | Becomes in FR |
 |---|---|---|
@@ -45,7 +83,7 @@ Read `PRD.md` and `Use_Cases.md`. Then map UC sections to FR sections explicitly
 | **PRD §5 MVP scope** | Priority (P0/P1/P2) | FR Priority field |
 | **PRD §7 Technical Specs** | Platform, architecture, third-party services | NFR §3 — performance targets, security requirements, platform constraints |
 
-### 1.2 Coverage Verification (BEFORE writing a single FR)
+#### 1.2 Coverage Verification (BEFORE writing a single FR)
 
 Before writing, verify coverage by creating a checklist:
 
@@ -59,53 +97,49 @@ Total FRs planned: [M] — must be ≥ N (each UC → ≥1 FR)
 
 If any UC has no planned FR, go back to the UC and extract what the system must do. Complex UCs (many steps, many alternative flows) should produce 2-3 FRs each.
 
----
-
-## Step 2: Derive FR Content from UC (Field-by-Field Protocol)
+### Step 2: Derive FR Content from UC (Field-by-Field Protocol)
 
 For each UC, derive the FR using this exact protocol. Do not invent content — extract from UC.
 
-### FR Description
-**Source**: UC goal + UC name  
+#### FR Description
+**Source**: UC goal + UC name
 **Format**: "System shall [UC goal from 'I want to...' statement]"
 
-### FR Priority
-**Source**: UC Priority field (High = P0, Medium = P1, Low = P2)  
+#### FR Priority
+**Source**: UC Priority field (High = P0, Medium = P1, Low = P2)
 **Do not override**: If UC says High, FR says High. Priority changes require upstream UC change.
 
-### FR Input
-**Source**: UC Preconditions + UC Entry Point  
+#### FR Input
+**Source**: UC Preconditions + UC Entry Point
 **Format**: List each precondition as a required input. Include data type and constraints if specified in UC.
 
-### FR Processing
-**Source**: UC Main Flow steps (all steps, 1:1)  
+#### FR Processing
+**Source**: UC Main Flow steps (all steps, 1:1)
 **Rule**: Each UC main flow step becomes one Processing step. Do not merge steps. Do not add steps not in the UC.
 **Refinement**: If UC §5 bis Sub-Flows exist for this UC's primary screen, incorporate sub-flow detail into the relevant processing step.
 
-### FR Output
-**Source**: UC Postconditions + UC Exit Point  
+#### FR Output
+**Source**: UC Postconditions + UC Exit Point
 **Format**: List expected system state after completion. Reference the exit screen (WF-XXX).
 
-### FR Business Rules (BR-XXX.Y)
-**Source**: UC Preconditions + UC Acceptance Criteria that reference system constraints  
+#### FR Business Rules (BR-XXX.Y)
+**Source**: UC Preconditions + UC Acceptance Criteria that reference system constraints
 **Derivation**: Each precondition that the SYSTEM must enforce (not user action) becomes a BR. Example: "User must be logged in" → BR-XXX.1: Authentication required.
 
-### FR Validation Rules (VR-XXX.Y)
-**Source**: UC Acceptance Criteria that reference data validation  
+#### FR Validation Rules (VR-XXX.Y)
+**Source**: UC Acceptance Criteria that reference data validation
 **Derivation**: Each AC about input format, range, or required fields. Example: "WHEN email is entered THEN format is validated" → VR-XXX.1: Email format validation.
 
-### FR Error Handling (ERR-XXX.Y)
-**Source**: UC Alternative Flows (AF-XXX.Y)  
-**Derivation**: Each AF becomes one ERR entry. Include: error condition (from AF trigger), error message (from AF description), recovery action (from AF system behavior).  
+#### FR Error Handling (ERR-XXX.Y)
+**Source**: UC Alternative Flows (AF-XXX.Y)
+**Derivation**: Each AF becomes one ERR entry. Include: error condition (from AF trigger), error message (from AF description), recovery action (from AF system behavior).
 **Also source from**: §5 Task Flow Recovery Paths — every recovery path adds context to error handling.
 
-### FR Acceptance Criteria (AC-XXX.Y)
-**Source**: UC Acceptance Criteria  
+#### FR Acceptance Criteria (AC-XXX.Y)
+**Source**: UC Acceptance Criteria
 **Rule**: Carry forward verbatim. Do not rewrite. Do not add. If the UC AC is testable, use it. If it is not testable, flag it and ask user to refine the UC first.
 
----
-
-## Step 3: Build FR §2 bis — Component Behavior Matrix
+### Step 3: Build FR §2 bis — Component Behavior Matrix
 
 **Source**: Use_Cases.md §2 bis Feature Expression Matrix
 
@@ -117,9 +151,7 @@ For each row in the UC Feature Expression Matrix where a UC is expressed on mult
 
 **Rule**: Only create FR Component Behavior rows for UCs that appear on ≥2 screens. Single-screen UCs skip this section.
 
----
-
-## Step 4: Build FR §2 ter — Context-Dependent Behaviors
+### Step 4: Build FR §2 ter — Context-Dependent Behaviors
 
 **Source**: Use_Cases.md §2 per-UC Context Variations
 
@@ -132,13 +164,11 @@ For each UC's context variations (first-time user, returning user, power user/ed
 
 **Rule**: Every High-priority UC must have ≥2 context-dependent behavior rows derived from its UC Context Variations.
 
----
-
-## Step 5: Write Functional_Requirements.md
+### Step 5: Write Functional_Requirements.md
 
 Reference the template structure from `doc-templates/Functional_Requirements.md` for section layout.
 
-### ID Format
+#### ID Format
 
 - `FR-XXX` for functional requirements
 - `NFR-XXX` for non-functional requirements
@@ -149,7 +179,7 @@ Reference the template structure from `doc-templates/Functional_Requirements.md`
 
 Once assigned, IDs never change. New items get new IDs, no renumbering.
 
-### Non-Functional Requirements
+#### Non-Functional Requirements
 
 **Core (all projects)**: Performance (app launch, API response), Security (data protection, encryption).
 
@@ -161,23 +191,23 @@ Once assigned, IDs never change. New items get new IDs, no renumbering.
 
 Every NFR must be measurable. Reject "fast", "secure", "reliable". Require numbers.
 
-### Scaling
+#### Scaling
 
 | Project Size | Features | Sections | FR Count |
-|-------------|----------|----------|----------|
+|---|---|---|---|
 | Small | < 5 | 1-2 | 5-15 |
 | Medium | 5-10 | 3-4 | 15-35 |
 | Large | 10+ | 5+ | 35+ |
 
+> **Scope note:** These counts are **floors** for minimum viable FR. Production-quality targets are defined in `project-docs-contract` (typically 2-3× higher). When using these floor counts, document the trade-off (e.g., deferred edge-case FRs) so downstream docs know which FRs are intentionally out of scope.
+
 FR count scales with UC count, not feature count. A project with 20 UCs produces ≥20 FRs.
 
-### Sub-Spec Rule
+#### Sub-Spec Rule
 
 Per `project-docs-contract` Sub-Spec Splitting: any FR section with >5 requirements must be split into a dedicated sub-spec file (e.g., `FR_auth.md`). The main file becomes an index linking to sub-specs. IDs stay globally unique across all files.
 
----
-
-## Step 6: Traceability Verification (AFTER writing)
+### Step 6: Traceability Verification (AFTER writing)
 
 After writing all FRs, verify the bidirectional trace:
 
@@ -188,9 +218,7 @@ After writing all FRs, verify the bidirectional trace:
 
 Output the verification summary as a checklist at the top of Functional_Requirements.md (or in a traceability appendix).
 
----
-
-## Step 7: Quality Gate and Confirmation
+### Step 7: Quality Gate and Confirmation
 
 1. Invoke `project-docs-quality-gates` with gate `gate-fr`
 2. Fix any issues the gate raises
@@ -198,17 +226,31 @@ Output the verification summary as a checklist at the top of Functional_Requirem
 
 ---
 
-## Non-Negotiable Rules
+## Quality Gates
 
-- **Read PRD + UC first.** No FR creation without both prerequisites.
-- **Every FR traces to a UC.** Orphan FRs fail the quality gate. Period.
-- **Derive, don't invent.** Every FR field must come from a specific UC field (see Step 2 protocol). No FR content without UC source.
-- **Carry forward ACs verbatim.** Do not rewrite UC acceptance criteria. If untestable, flag — don't fix silently.
-- **Measurable NFRs.** Numbers, percentages, milliseconds. No vague targets.
-- **No placeholders.** TBD, TODO, blank sections fail the quality gate.
-- **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y.
-- **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
-- **iOS awareness.** Reference `ios-architecture` for platform constraints (SwiftUI limits, iOS version support, device capabilities).
-- **FR count ≥ UC count.** Each UC produces at least one FR. Complex UCs produce multiple FRs.
-- **Context-dependent behaviors derived from UC Context Variations.** Every High-priority UC's context variations must become rows in FR §2 ter.
-- **Component behaviors derived from UC Feature Expression Matrix.** Every multi-screen UC expression must become rows in FR §2 bis.
+| Gate | Skill | Pass Criteria |
+|------|-------|---------------|
+| `gate-fr` | `project-docs-quality-gates` | Every FR → UC; FR count ≥ UC count; ACs carried forward verbatim; measurable NFRs; no placeholders; bidirectional trace verified |
+
+---
+
+## Error Handling
+
+- **Missing PRD or Use_Cases.md**: stop. Direct user to complete prerequisites first.
+- **FR with no UC source**: re-trace or remove. Orphan FRs fail gate.
+- **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to UC author instead.
+- **NFR without measurable target**: ask user. Reject "fast", "secure", "reliable".
+- **FR section >5 requirements not split**: apply sub-spec rule, create separate file.
+- **Quality gate failure**: revise, re-run gate.
+
+---
+
+## Output Contract
+
+- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md`
+- Plus sub-spec files (`FR_[topic].md`) when FR section >5 requirements
+- IDs: FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y (stable, never renumbered)
+- Every FR has a Source UC field
+- ACs carried forward verbatim from UC
+- NFRs with measurable targets (numbers, percentages, milliseconds)
+- Traceability summary at top or appendix

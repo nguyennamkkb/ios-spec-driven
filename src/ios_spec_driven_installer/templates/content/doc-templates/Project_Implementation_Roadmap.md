@@ -40,7 +40,7 @@ project: [project-name]
 
 | Spec ID | Status | Priority | Depends On | Summary | Files Created | Key Functions / Components | Covers (FR, UC, WF) |
 |---------|--------|----------|-----------|---------|---------------|---------------------------|---------------------|
-| `shared-foundations` | ⏳ pending | 2 | project-structure | Empty module shells, shared utilities | `Core/Extensions/*.swift`, `Core/Utilities/*.swift` | Extensions, helpers | FR-X.X |
+| `shared-foundations` | ⏳ pending | 2 | project-structure | Empty module shells, shared utilities | `Core/Extensions/*.swift`, `Core/Utilities/*.swift` | Extensions, helpers | FR-XXX (replace with actual FR IDs) |
 
 ### Phase 3: [Feature A] Models & API
 

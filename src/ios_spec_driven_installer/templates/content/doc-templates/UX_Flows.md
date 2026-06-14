@@ -14,7 +14,7 @@ Every screen (WF-XXX) must appear in at least one flow.
 - **Rectangle**: Screen/View
 - **Diamond**: Decision point
 - **Arrow**: Navigation/Transition
-- **Rounded Rectangle**: Action/Process
+- **Stadium** `([text])`: Action/Process *(Mermaid rounded node — the closest valid shape to a "rounded rectangle")*
 - **Dashed Arrow**: Optional path
 - **Bold Arrow**: Primary path
 
@@ -31,7 +31,7 @@ Every screen (WF-XXX) must appear in at least one flow.
 ```mermaid
 graph TD
     A[[Splash Screen - WF-XXX]] --> B[[Onboarding - WF-XXX]]
-    B --> C{User Action?}
+    B --> C{Decision condition — e.g., Valid input?}
     C -->|Complete| D[[IAP - WF-XXX]]
     C -->|Skip| D
     D --> E[[Main Screen - WF-XXX]]
@@ -99,7 +99,7 @@ graph TD
 ```mermaid
 graph TD
     A[[Entry Point]] --> B[[[Screen Name]]]
-    B --> C{User Action?}
+    B --> C{Decision condition — e.g., Valid input?}
     C -->|Action 1| D[[Next Screen 1]]
     C -->|Action 2| E[[Next Screen 2]]
     C -->|Error| F[[Error State]]

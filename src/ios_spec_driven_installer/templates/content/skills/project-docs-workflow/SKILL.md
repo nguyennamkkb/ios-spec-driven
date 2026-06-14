@@ -1,11 +1,11 @@
 ---
 name: project-docs-workflow
 description:
-  Orchestrate the full project documentation chain from PRD through cross-review. Runs each step in order, invokes per-doc skills and quality gates, handles resume and mode switching. Use when generating or continuing a complete project documentation set.
+  Orchestrate the full project documentation chain from PRD through Roadmap. Runs each step in order, invokes per-doc skills and quality gates, handles resume and mode switching. Use when generating or continuing a complete project documentation set.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
-# PREREADIS (read in order before starting)
+# PREREQUISITES (read in order before starting)
 
 Before executing this workflow, you MUST read these files:
 
@@ -23,13 +23,40 @@ Before executing this workflow, you MUST read these files:
 12. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md`
 13. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
 14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
-15. `{{IDE_CONFIG_DIR}}skills/project-docs-review/SKILL.md`
+15. `{{IDE_CONFIG_DIR}}skills/uiux-analysis-workflow/SKILL.md` (for Step 6b, when UI/UX Analysis is needed)
 
 Only after reading all 15 files, proceed with the workflow below.
 
+## Non-Negotiable Rules
+
+- MUST write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
+- MUST NOT skip a step in the chain without explicit user confirmation
+- MUST NOT proceed past a failing quality gate
+- MUST NOT overwrite an existing file without user confirmation
+- MUST NOT fabricate prerequisite content for missing upstream documents
+- MUST invoke per-doc skills for document creation, never inline the content here
+- MUST invoke quality gate skills for validation, never inline the checks here
+- MUST pause for user confirmation between steps
+- MUST keep section IDs and naming stable across all documents for traceability
+- MUST verify existing documents with quality gates before skipping on resume
+
 # Project Docs Workflow
 
-Orchestrate the full documentation chain. Delegate document creation to per-doc skills, quality gates to `quality-gate-*` skills, and lifecycle steps to `project-docs-lifecycle`.
+## When to Use
+
+- User invokes `/ios-project-docs [project-name]` to start a new project doc set
+- User invokes `/ios-project-docs [project-name] --continue` to resume an interrupted set
+- All seven project documents need to be created or updated end-to-end
+
+## Objective
+
+Orchestrate the full documentation chain. Delegate document creation to per-doc skills, quality gates to `project-docs-quality-gates`, and lifecycle steps to `project-docs-lifecycle`.
+
+## Prerequisites
+
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/` does not exist OR only contains files for completed stages
+- All seven templates exist in `{{IDE_CONFIG_DIR}}doc-templates/`
+- User has confirmed project scope and naming
 
 ---
 
@@ -39,15 +66,14 @@ Each step produces one file. Steps must run in order because downstream docs dep
 
 | Step | Document | Per-doc skill | Quality gate | Depends on | Template |
 |------|----------|--------------|-------------|-----------|----------|
-| 1 | PRD.md | project-docs-prd | quality-gate-prd | none | PRD.md |
-| 2 | Project_Overview.md | project-docs-overview | quality-gate-overview | PRD | Project_Overview.md |
-| 3 | Use_Cases.md | project-docs-uc | quality-gate-use-cases | PRD, Overview | Use_Cases.md |
-| 4 | Functional_Requirements.md | project-docs-fr | quality-gate-functional-requirements | PRD, Overview, Use_Cases | Functional_Requirements.md |
-| 5 | Wireframes.md | project-docs-wireframes | quality-gate-wireframes | PRD, Use_Cases, FR | Wireframes.md |
-| 6 | UX_Flows.md | project-docs-flows | quality-gate-ux-flows | PRD, Use_Cases, Wireframes | UX_Flows.md |
-| 7 | Project_Implementation_Roadmap.md | project-docs-roadmap | quality-gate-roadmap | all above | Project_Implementation_Roadmap.md |
-| 8 | Cross-Review | project-docs-review | none | all above | none |
-| 9 | Handoff | none | none | all above | none |
+| 1 | PRD.md | project-docs-prd | gate-prd | none | PRD.md |
+| 2 | Project_Overview.md | project-docs-overview | gate-overview | PRD | Project_Overview.md |
+| 3 | Use_Cases.md | project-docs-uc | gate-uc | PRD, Overview | Use_Cases.md |
+| 4 | Functional_Requirements.md | project-docs-fr | gate-fr | PRD, Overview, Use_Cases | Functional_Requirements.md |
+| 5 | Wireframes.md | project-docs-wireframes | gate-wireframes | PRD, Use_Cases, FR | Wireframes.md |
+| 6 | UX_Flows.md | project-docs-flows | gate-flows | PRD, Use_Cases, Wireframes | UX_Flows.md |
+| 6b | (UI/UX Analysis) | uiux-analysis-workflow | (gates for design-ui files) | Wireframes | none |
+| 7 | Project_Implementation_Roadmap.md | project-docs-roadmap | gate-roadmap | all above | Project_Implementation_Roadmap.md |
 
 Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.
 
@@ -55,12 +81,14 @@ All output files go to `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
 ---
 
-## Execution Protocol
+## Workflow
+
+### Step-by-step execution protocol
 
 For each step in the chain:
 
 1. **Check prerequisites**: verify all upstream documents exist in `{{IDE_CONFIG_DIR}}specs/[project-name]/`
-2. **Invoke per-doc skill**: use the skill listed in the table above
+2. **Invoke per-doc skill**: use the skill listed in the chain table
 3. **Run quality gate**: use the quality gate skill listed in the table
 4. **Gate decision**:
    - Pass: ask user to confirm before proceeding to next step
@@ -70,12 +98,36 @@ For each step in the chain:
    - **Modify**: revise current document, re-run quality gate
    - **Pause**: stop workflow, record progress for resume
 
+### Step 8: Completion
+
+After Roadmap is approved:
+- Display completion summary listing all 7 files created
+- Offer next step: `/ios-spec <feature-name>` to begin feature-level spec creation
+- Record final status in the project directory
+
+> **Note:** `project-docs-review` is available as a standalone tool (invoke directly when needed) but is not part of the standard pipeline. Each per-doc skill's quality gate already covers traceability, orphan IDs, and placeholders.
+
 ---
 
-## Resume Protocol
+## Quality Gates
+
+| Step | Gate | Skill | Pass Criteria |
+|------|------|-------|---------------|
+| PRD | `gate-prd` | `project-docs-quality-gates` | Evidence Table ≥28 unique sources, 5 competitors identified |
+| Overview | `gate-overview` | `project-docs-quality-gates` | Derived from PRD, no duplication, links to PRD sources |
+| Use Cases | `gate-uc` | `project-docs-quality-gates` | Every UC → screen, every MVP feature has UC, creative decomposition done |
+| Functional Reqs | `gate-fr` | `project-docs-quality-gates` | Every FR → UC, measurable NFRs, no placeholders |
+| Wireframes | `gate-wireframes` | `project-docs-quality-gates` | Every screen has archetype + design system + visual hierarchy |
+| UX Flows | `gate-flows` | `project-docs-quality-gates` | Every WF-XXX appears in ≥1 flow, no dead ends |
+| Roadmap | `gate-roadmap` | `project-docs-quality-gates` | Every FR/UC/WF → spec → file, no orphans |
+
+---
+
+## Error Handling / Resume
+
+### Resume protocol
 
 When resuming an interrupted workflow:
-
 1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing documents
 2. For each existing document, run its quality gate to verify integrity
 3. Skip steps whose documents exist and pass quality gate
@@ -86,32 +138,25 @@ When resuming an interrupted workflow:
 
 Never assume a document is complete without quality gate verification.
 
----
+### Mode handling
 
-## Mode Handling
-
-### fast mode (default)
-
+**fast mode (default):**
 - Skip external research unless user requests it
 - Concise output with essential sections only
 - Quality gates check Core requirements only
 - Reduced section depth in documents
 
-### strict mode
-
-- Full research with WebSearch and WebFetch for every evidence claim
+**strict mode:**
+- Full research with `WebSearch` and `WebFetch` for every evidence claim
 - All sections present, detailed content
 - Quality gates check every criterion
 - Complete cross-references and traceability
 
 Switch modes when user explicitly requests. Document the active mode at the start of each step.
 
----
-
-## Gate Verification Between Steps
+### Gate verification between steps
 
 Before advancing from step N to step N+1:
-
 1. Confirm the output file exists at `{{IDE_CONFIG_DIR}}specs/[project-name]/[DocumentName].md`
 2. Confirm the quality gate for step N passed
 3. Confirm user approved the document
@@ -121,37 +166,9 @@ If any check fails, hold at the current step and report the issue.
 
 ---
 
-## Step 8: Cross-Review
+## Output Contract
 
-After all seven documents are approved:
-
-- Invoke `project-docs-review` skill
-- Check for: contradictions, missing traceability, duplicated content, orphan references
-- Produce a review report in `{{IDE_CONFIG_DIR}}specs/[project-name]/Cross_Review_Report.md`
-- If issues found: loop back to fix the relevant document, re-run its quality gate
-- If clean: proceed to handoff
-
----
-
-## Step 9: Handoff
-
-After cross-review passes:
-
-- Display completion summary listing all files created
-- Offer next step: `/ios-spec` to begin feature-level spec creation
-- Record final status in the project directory
-
----
-
-## Non-Negotiable Rules
-
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
-- Never skip a step in the chain without explicit user confirmation
-- Never proceed past a failing quality gate
-- Never overwrite an existing file without user confirmation
-- Never fabricate prerequisite content for missing upstream documents
-- Always invoke per-doc skills for document creation, never inline the content here
-- Always invoke quality gate skills for validation, never inline the checks here
-- Always pause for user confirmation between steps
-- Keep section IDs and naming stable across all documents for traceability
-- On resume, always verify existing documents with quality gates before skipping
+After Roadmap is approved, present:
+- Completion summary listing all files created
+- Next-step recommendation: `/ios-spec` for the first feature
+- Final status recorded in the project directory

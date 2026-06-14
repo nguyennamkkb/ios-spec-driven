@@ -12,16 +12,19 @@ This document provides visual representations of all screens and UI components f
 - **iOS Native**: Follow Apple Human Interface Guidelines
 
 ### 1.3 Design System
-- **Typography**: SF Pro (system font)
-- **Color Palette**: 
-  - Primary: #007AFF (iOS Blue)
-  - Secondary: #5856D6 (iOS Purple)
-  - Success: #34C759 (iOS Green)
-  - Error: #FF3B30 (iOS Red)
-  - Background: System Background
-  - Text: Label, Secondary Label
-- **Spacing**: 8pt grid system
-- **Corner Radius**: 8pt for cards, 12pt for buttons
+- **Typography**: SF Pro (system font) — override via `${typography.scale.*}` from chosen design system token file
+- **Color Palette** (placeholder token paths — replace with actual values from your selected design system):
+  - Primary: `${color.palette.primary}`
+  - Secondary: `${color.palette.secondary}`
+  - Success: `${color.palette.success}`
+  - Error: `${color.palette.error}`
+  - Background: `${color.palette.background}`
+  - Text Primary: `${color.palette.textPrimary}`
+  - Text Secondary: `${color.palette.textSecondary}`
+
+  > **NOTE:** The above are placeholder token paths. Replace with the actual values from your selected design system token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`. Do NOT hardcode iOS default colors (#007AFF, #34C759, #FF3B30, #5856D6) unless your chosen design system explicitly specifies them.
+- **Spacing**: 8pt grid system — use `${spacing.xs/sm/md/lg/xl/xxl}` from token file
+- **Corner Radius**: `${border.radius.sm/md/lg/xl}` from token file
 
 ---
 
@@ -41,10 +44,13 @@ This document provides visual representations of all screens and UI components f
 
 **Screen coverage rule:** Every High-priority FR must have at least one screen.
 
-**Scaling guidance:**
-- Small project: 3 required + 5-8 additional = 8-11 screens
-- Medium project: 3 required + 10-15 additional = 13-18 screens
-- Large project: 3 required + 20+ additional = 23+ screens
+**Scaling guidance** (must match `project-docs-wireframes` SKILL.md):
+
+| Project Size | Required Screens | Additional Screens | Total |
+|---|---|---|---|
+| Small (<12 features) | 3 (Splash, Onboarding, IAP) | 9-17 | 12-20 |
+| Medium (12-25 features) | 3 | 17-32 | 20-35 |
+| Large (25+ features) | 3 | 32+ | 35+ |
 
 **NOTE:** Screen count minimums from Use_Cases.md §0.3 Screen Architecture Canvas take precedence. If UC says ≥25 screens, Wireframes must match.
 
@@ -156,6 +162,7 @@ Each screen section must include:
 ```
 ┌─────────────────────────────────────┐
 │ ZONE D: Navigation + Brand          │ ← NavigationStack .toolbar (44pt)
+(Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
 │ [Back], Title, [Search], [Cart]     │    .searchable for search bar
 ├─────────────────────────────────────┤
 │ ZONE A: Hero / Featured             │ ← TabView(.page) or ScrollView(.horizontal)
@@ -302,6 +309,7 @@ Each screen section must include:
 ```
 ┌─────────────────────────────────────┐
 │ ZONE D: Navigation                  │ ← NavigationStack .toolbar (44pt)
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
 │ [Cancel/Back], Title, [Done/Save]  │    .toolbar placement: .cancellationAction
 ├─────────────────────────────────────┤
 │ ZONE A: Context / Summary           │ ← HStack / VStack, non-scrollable
@@ -417,6 +425,7 @@ Each screen section must include:
 ```
 ┌─────────────────────────────────────┐
 │ ZONE A: Hero Media                  │ ← TabView(.page) for carousel
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
 │ (fills top 50-60%, fixed)           │    .ignoresSafeArea() for full-bleed
 │                                     │    Pinch-to-zoom gesture
 │                                     │    .overlay for back/share buttons
@@ -553,6 +562,7 @@ Each screen section must include:
 ```
 ┌─────────────────────────────────────┐
 │ ZONE D: Navigation + Tools          │ ← NavigationStack .toolbar (44pt)
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
 │ [Back], Title, [Edit], [Sort]      │    .toolbar: .navigationBarLeading/Trailing
 │ Filter Chips: [All] [Unread] [Read]│    Picker or Menu for sort options
 │ (44pt filter bar below nav)        │    ScrollView(.horizontal) for chips
@@ -668,6 +678,7 @@ Each screen section must include:
 ```
 ┌─────────────────────────────────────┐
 │ ZONE D: Profile Header              │ ← VStack (scrolls away with content)
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
 │ Avatar(40-48pt) + Name + Bio + Stats│    .contextMenu on avatar for options
 │ [Follow] [Message] buttons          │    44pt height buttons, full-width or split
 ├─────────────────────────────────────┤

@@ -2,10 +2,42 @@
 name: project-docs-wireframes
 description: Create Wireframes.md with UI mockups and screen layouts. Use when designing screens, creating wireframes, defining UI components.
 allowed-tools: Read, Write, Edit, Grep, Glob
-skills: [project-docs-lifecycle, project-docs-contract, project-docs-quality-gates, ios-components, ios-ui-ux]
 ---
 
+# Required Skills & Files
+
+Before executing this skill, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` — Wireframes template (archetype-specific)
+2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
+3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
+5. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
+6. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
+7. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — Design token files (10 systems)
+
+## Non-Negotiable Rules
+
+1. **Step 0: Select Design System first.** No wireframe is drawn without a confirmed design token file.
+2. **Every screen must have a Design System declaration.** `**Design System**: [token-name]` at the top.
+3. **All components are custom-specified by the design system.** No iOS default UI patterns. Navigation bars, tab bars, buttons, cards, inputs — all sizes and colors from the token file.
+4. **Every screen must have an Archetype from Use_Cases.md §9.**
+5. **Use the archetype-specific template** (Discovery→A, Action→B, Consumption→C, Management→D, Social→E).
+6. **Every screen must have Visual Hierarchy** — #1/#2/#3/#4 before the layout.
+7. **Every screen must have a Content Zones Map** — Zone A/B/C/D with token-based sizes.
+8. **Key screens must have Layout Variants** — ≥1 variant for ≥Medium density screens.
+9. **Post-completion: Run Cross-Screen Component Consistency Audit.** Verify token consistency.
+10. **Components reference `ios-components` skill for SwiftUI implementation patterns only. Visual properties come from the design system token file.**
+11. Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+12. **WF IDs MUST match those assigned in Use_Cases.md §0.4 Screen Architecture Canvas.** Provisional IDs in UC are binding contracts for WF. No renumbering, no skipping, no reuse.
+
 # Project Docs: Wireframes
+
+## When to Use
+
+- Use_Cases.md and Functional_Requirements.md are approved
+- Need to define UI screen layouts and component specs
+- Need to assign a design system (one of 10 token files) before any drawing
 
 ## Objective
 
@@ -13,13 +45,67 @@ Create `Wireframes.md` that maps every functional requirement to a screen with l
 
 **ALL components are custom-designed based on a chosen Design System.** No iOS default UI patterns (NavigationStack, TabView, List) are used. Every component — including navigation bars and tab bars — is custom-specified through the design token file.
 
+## Prerequisites
+
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists (with §0.4 Screen Architecture Canvas, §3 UC→Screen Mapping, §4 Screen-Context, §2 bis Feature Expression Matrix, §9 Screen-Intent Summary)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` exists
+- At least one design token file loaded from `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json`
+
 ---
 
-## Step 0: Select Design System (MANDATORY — before reading any context)
+## Archetype Zone Override Table
+
+`Use_Cases.md` §4 defines Zone A/B/C/D with **default** Discovery-archetype semantics (Hero / Engagement / Discovery / Utility). For other archetypes, the zones are reassigned per the table below. When a screen's archetype requires override, the Wireframes §Content Zones Map MUST use the override labels — UC's default labels apply only to Discovery screens.
+
+| Archetype | Zone A | Zone B | Zone C | Zone D |
+|---|---|---|---|---|
+| **Discovery** (default — uses UC labels) | Hero | Engagement | Discovery | Utility |
+| **Discovery** (feed variant) | Hero / Featured | Main Feed / Grid | Discovery Sections | Navigation + Tab Bar |
+| **Action** | Context / Summary | Input Area + Primary CTA | — | Navigation |
+| **Consumption** | Hero Media (full-bleed) | Key Info + CTA (sticky) | Detailed Content | — |
+| **Management** | — | Actionable List | — | Navigation + Filter Bar + Edit Bar |
+| **Social** | — | Content / Activity + Compose | — | Profile Header |
+
+**Rules:**
+- If a screen's archetype requires zone reassignment, the override MUST match the table above.
+- Custom overrides (e.g., a hybrid Discovery/Consumption screen) require explicit justification in Wireframes §Notes for that screen.
+- "—" in a zone cell means that archetype does not require that zone (the slot is unused or merged with another).
+
+---
+
+## Action Layers to Visual Hierarchy Mapping
+
+`Use_Cases.md` §4 declares 4 **Action Layers** (Primary / Contextual / Discovery / Personal). Wireframes §Visual Hierarchy declares 4 hierarchy slots (#1 / #2 / #3 / #4). The two systems are NOT 1:1 — Visual Hierarchy describes eye-priority order, while Action Layers describe purpose. The mapping below is the bridge.
+
+| UC Action Layer | Visual Hierarchy Slot | Rationale |
+|---|---|---|
+| **Layer 1 — Primary** | #3 (high contrast, after hero) | The ONE main action the user takes on this screen — becomes the CTA in the wireframe |
+| **Layer 2 — Contextual** | #3-#4 (inline with content) | Related to current content (like, comment, share, save) — inline buttons, not separate |
+| **Layer 3 — Discovery** | #4 (below fold or zone C/D) | Leads user to new content (related items, trending, explore more) — secondary zone |
+| **Layer 4 — Personal** | #4 (chrome/utility) | User identity/preferences (customize, filter, settings) — chrome-level visibility |
+
+**Rules:**
+- Every screen MUST map each declared UC Action Layer to a Visual Hierarchy slot. Any unmapped layer fails the gate.
+- Layer 1 (Primary) MUST be the highest-contrast interactive element after the hero. A Primary action assigned to slot #4 is a failure.
+- Layers 2-4 may compete for slot #3 or #4 depending on screen density. Layer 1 always wins slot #3.
+- The mapping for each screen is declared in Wireframes §3 (Screen Sections) before the Visual Hierarchy list.
+
+**Example** (Discovery screen, e-commerce Home):
+| UC Action Layer | Visual Hierarchy Slot |
+|---|---|
+| Layer 1 — Primary: "Tap product card" | #3 — entire card is tappable, highest contrast after hero |
+| Layer 2 — Contextual: "Save to wishlist" | #4 — inline icon button on each card |
+| Layer 3 — Discovery: "See trending category" | #4 — section header link "See all >" |
+| Layer 4 — Personal: "Switch language" | #4 — chrome-level, settings icon in nav bar |
+
+---
+
+### Step 0: Select Design System (MANDATORY — before reading any context)
 
 Before writing a single screen, select the design system that will govern ALL visual decisions. The design system determines colors, typography, spacing, borders, shadows, animations, and every component spec — including custom navigation bars and tab bars.
 
-### 0.1 Read Project Context
+#### 0.1 Read Project Context
 
 Read `Project_Overview.md` and `PRD.md`. Extract:
 - **App type** (e-commerce, social, fitness, etc.) → maps to `bestFor` in token meta
@@ -27,7 +113,7 @@ Read `Project_Overview.md` and `PRD.md`. Extract:
 - **Target audience** (age, context) → influences visual weight preference
 - **User goal** (productivity vs entertainment vs social) → maps to functional need
 
-### 0.2 Choose from 10 Design Systems
+#### 0.2 Choose from 10 Design Systems
 
 Read the `meta` section of each design token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json`. Match app context to design system using this guide:
 
@@ -44,7 +130,7 @@ Read the `meta` section of each design token file at `{{IDE_CONFIG_DIR}}shared/D
 | `typographic-driven` | Serif + sans-serif, no cards, editorial | Reader, news, journal, documentation |
 | `motion-first` | Spring animations, haptics, stagger effects | Social, fitness, onboarding, camera |
 
-### 0.3 Confirm Selection
+#### 0.3 Confirm Selection
 
 Present your recommendation to the user with reasoning:
 ```
@@ -57,9 +143,7 @@ Use this system? (or specify another)
 
 Once confirmed, load the full design token file into context. ALL subsequent layout decisions reference this file.
 
----
-
-## Step 1: Read Context
+### Step 1: Read Context
 
 Gather all source documents before writing. Also load the chosen design token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`:
 
@@ -68,6 +152,7 @@ Gather all source documents before writing. Also load the chosen design token fi
 - **Use_Cases.md §0.4 Screen Architecture Canvas** for the FULL screen hierarchy (tabs, subsections, modals) — use this to know which screens exist, not just PRD's flat inventory
 - **Use_Cases.md §4 Screen-Context** for archetype + density + layers + zones per screen — archetype choice directly determines which template to use
 - **Use_Cases.md §2 bis Feature Expression Matrix** for which UCs are expressed on which screens — informs component reuse and layout variants
+- **Functional_Requirements.md §2 bis Component Behavior Matrix** for multi-screen FR expression details (component used, input required, validation rules applied, output behavior per screen)
 - **Functional Requirements (FR)** for specific features each screen must satisfy
 - **UC → Screen Mapping (Use_Cases.md §3)** for which UCs belong on which screens — REQUIRED input
 - **Screen-Context Use Cases (Use_Cases.md §4)** for user intent and primary/secondary actions per screen — REQUIRED input
@@ -77,15 +162,15 @@ Gather all source documents before writing. Also load the chosen design token fi
 
 List all FRs and map each one to at least one screen. Validate against the UC → Screen Mapping from Use_Cases.md — every FR's parent UC must appear in the Screen → UC Coverage table.
 
-## Step 2: Create Directory
+### Step 2: Create Directory
 
 Follow `project-docs-lifecycle` to create the project docs directory structure if it doesn't exist. Ensure the directory is ready before writing.
 
-## Step 3: Write Wireframes.md
+### Step 3: Write Wireframes.md
 
 Use the template at `doc-templates/Wireframes.md` as the structural foundation. Fill it with project-specific content.
 
-### Mandatory Screens
+#### Mandatory Screens
 
 Regardless of app type, always include these screens:
 
@@ -95,34 +180,37 @@ Regardless of app type, always include these screens:
 
 These three screens exist in every app. Add them even if the PRD doesn't explicitly mention them.
 
-### Screen ID Format
+#### Screen ID Format
 
-Every screen gets an ID: `WF-XXX` (e.g., WF-001, WF-002, WF-010). Sequential numbering.
+Every screen gets an ID: `WF-XXX` (e.g., WF-001, WF-002, WF-010). Sequential numbering. **MUST match IDs assigned in Use_Cases.md §0.4 Screen Architecture Canvas — do not reassign, renumber, skip, or reuse.**
 
-### Each Screen Section Must Have
+#### Each Screen Section Must Have
 
 Reference the template at `doc-templates/Wireframes.md` for the archetype-specific templates. **CRITICAL: Choose the template that matches the screen's archetype from Use_Cases.md §4 and §9.**
 
 **Design System Reference**: Every screen starts with `**Design System**: [name]`. All visual decisions (color, spacing, typography, component specs) come from the loaded design token file.
 
 1. **Screen Archetype & Density** (from Use_Cases.md §4/§9)
-2. **Visual Hierarchy** — #1/#2/#3/#4 ordered by eye path. 
+2. **Visual Hierarchy** — #1/#2/#3/#4 ordered by eye path.
 3. **Required Features** (from FR)
 4. **UX Enhancements** — start with the chosen design system's `composition.[archetype]` defaults.
 5. **Content Zones Map** — Zone A/B/C/D with sizes from design system's `component.navBar.height`, `spacing` scale.
 6. **Layout** — ASCII wireframe using design system's component specs (nav bar style from `component.navBar`, tab bar from `component.tabBar`, cards from `component.card`, etc.). Reference token values by path: `${component.navBar.height}`, `${color.palette.background}`.
 7. **Layout Variants** — ≥1 variant for key screens.
 8. **Components** — reference `ios-components` skill for SwiftUI implementation patterns, but apply design system tokens for all visual properties.
-9. **States** — minimum: Default, Loading, Empty, Error.
+9. **States** — every screen MUST declare BOTH:
+   - **User-Context States** (inherited from Use_Cases.md §4): First Visit + Returning + Error minimum
+   - **Data States**: Default + Loading + Empty + Error
+   - 7 states total minimum (3 user-context + 4 data).
 10. **User Flow** — entry/exit with WF-XXX references.
 
-### Component Specification Protocol
+#### Component Specification Protocol
 
 Every component in the layout must reference the design system. Format:
 
 ```
 Component: [Name from token] — [Brief description]
-  Uses tokens: 
+  Uses tokens:
     height: ${component.[name].height}
     background: ${color.palette.[key]}
     radius: ${border.radius.[level]}
@@ -143,7 +231,7 @@ navBar:
 
 **All navigation, tab bars, buttons, cards, inputs, chips, avatars, dividers, toasts, and sheets are custom-defined by the design system.** No default iOS component appearance is used.
 
-### Archetype Assignment Check (before writing any screen)
+#### Archetype Assignment Check (before writing any screen)
 
 Before writing a single screen wireframe, verify:
 - Every screen has a Primary Archetype assigned in Use_Cases.md §9 Screen-Intent Summary
@@ -156,7 +244,7 @@ Before writing a single screen wireframe, verify:
   - Management: Dense/Medium (4-6 zones)
   - Social: Medium/Dense (3-6 zones)
 
-### Visual Hierarchy Protocol (MANDATORY — before drawing layout)
+#### Visual Hierarchy Protocol (MANDATORY — before drawing layout)
 
 For each screen, BEFORE drawing the ASCII layout, declare the visual hierarchy. AI must think about what the user's eyes see FIRST, SECOND, THIRD. Without this step, layouts become flat — every element competes for attention equally.
 
@@ -188,7 +276,7 @@ For each screen, BEFORE drawing the ASCII layout, declare the visual hierarchy. 
 4. Are secondary elements at least 30% smaller/less prominent than the primary? If everything is the same size, nothing is important.
 5. Does the layout match the archetype's hierarchy pattern above? A Discovery screen with CTA as #1 is an Action screen mislabeled.
 
-### iOS Pattern Reference for Layout
+#### iOS Pattern Reference for Layout
 
 When drawing the ASCII layout, map each zone to a real iOS UI pattern:
 
@@ -231,7 +319,7 @@ When drawing the ASCII layout, map each zone to a real iOS UI pattern:
 └─────────────────────────────────────┘
 ```
 
-### Design System Token Reference
+#### Design System Token Reference
 
 All dimensional and visual values come from the selected design token file, never hardcoded. Key token paths:
 
@@ -252,11 +340,9 @@ All dimensional and visual values come from the selected design token file, neve
 | Shadow levels | `${shadow.elevation.1}` through `${shadow.elevation.5}` |
 | Spacing scale | `${spacing.xs}` through `${spacing.xxl}` |
 | Typography | `${typography.scale.headline}` (font, size, weight, lineHeight) |
-| Animation | `${animation.spring.bouncy}` + `${animation.duration.normal}` | |
+| Animation | `${animation.spring.bouncy}` + `${animation.duration.normal}` |
 
----
-
-### Cross-Screen Component Consistency Audit (AFTER writing all screens)
+#### Cross-Screen Component Consistency Audit (AFTER writing all screens)
 
 After completing all screen wireframes, audit component consistency. Same component → same visual treatment across all screens. Inconsistency makes apps feel broken and unprofessional.
 
@@ -293,15 +379,15 @@ CartBadge on WF-008 Cart page: SHOWS COUNT + "Items" label (larger, in-page)
 
 **Step 4 — Name distinction.** If two expressions are different enough, give them distinct component names. This prevents AI from treating them as the same component and getting confused later during implementation.
 
-### Common Components Section
+#### Common Components Section
 
 Reference the `ios-components` skill. Do NOT reproduce the full component catalog.
 
-### Design System Section
+#### Design System Section
 
 Reference the `ios-ui-ux` skill. Do NOT hardcode iOS colors or font sizes.
 
-### Scaling Guidelines
+#### Scaling Guidelines
 
 - **Small apps (<12 screens)**: 12-20 screens, cover all MVP FRs
 - **Medium apps (12-25 screens)**: 20-35 screens, include secondary flows
@@ -309,21 +395,35 @@ Reference the `ios-ui-ux` skill. Do NOT hardcode iOS colors or font sizes.
 
 Screen count is driven by Use_Cases.md §0.4 Screen Architecture Canvas, not by PRD alone.
 
-## Step 4: Quality Gate
+### Step 4: Quality Gate
 
 Run the `project-docs-quality-gates` skill with gate `gate-wireframes`. Fix any failures.
 
 Then follow `project-docs-lifecycle` for user confirmation before marking complete.
 
-## Non-Negotiable Rules
+---
 
-1. **Step 0: Select Design System first.** No wireframe is drawn without a confirmed design token file.
-2. **Every screen must have a Design System declaration.** `**Design System**: [token-name]` at the top.
-3. **All components are custom-specified by the design system.** No iOS default UI patterns. Navigation bars, tab bars, buttons, cards, inputs — all sizes and colors from the token file.
-4. **Every screen must have an Archetype from Use_Cases.md §9.**
-5. **Use the archetype-specific template** (Discovery→A, Action→B, Consumption→C, Management→D, Social→E).
-6. **Every screen must have Visual Hierarchy** — #1/#2/#3/#4 before the layout.
-7. **Every screen must have a Content Zones Map** — Zone A/B/C/D with token-based sizes.
-8. **Key screens must have Layout Variants** — ≥1 variant for ≥Medium density screens.
-9. **Post-completion: Run Cross-Screen Component Consistency Audit.** Verify token consistency.
-10. **Components reference ios-components skill for SwiftUI implementation patterns only. Visual properties come from the design system token file.**
+## Quality Gates
+
+| Gate | Skill | Pass Criteria |
+|------|-------|---------------|
+| `gate-wireframes` | `project-docs-quality-gates` | Every screen has Design System + Archetype + Visual Hierarchy + Content Zones + token-based sizes; cross-screen component consistency audit run; mandatory screens (Splash, Onboarding, IAP) included |
+
+---
+
+## Error Handling
+
+- **No design system selected**: stop. Direct user to Step 0 first.
+- **Screen missing archetype**: assign from Use_Cases.md §9 before writing wireframe.
+- **Token reference not path-style** (e.g., hardcoded hex): replace with `${token.path}`.
+- **iOS default component appearance used**: replace with custom design system spec.
+- **Quality gate failure**: revise, re-run gate.
+
+---
+
+## Output Contract
+
+- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md`
+- Every screen: WF-XXX, Design System declaration, Archetype, Visual Hierarchy, Content Zones, Layout (ASCII), ≥1 Layout Variant (Medium+ density), States (Default/Loading/Empty/Error), User Flow
+- Cross-Screen Component Consistency Audit section at the end
+- Token-based sizing/colors throughout (no hardcoded values)

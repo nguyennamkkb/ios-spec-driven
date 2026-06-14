@@ -7,13 +7,47 @@ allowed-tools:
   - Edit
   - Grep
   - Glob
-skills:
-  - project-docs-lifecycle
-  - project-docs-contract
-  - project-docs-quality-gates
 ---
 
+# Required Skills & Files
+
+Before executing this skill, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}doc-templates/Use_Cases.md` — Use Cases template
+2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
+3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
+5. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
+
+## Non-Negotiable Rules
+
+- **Execute Step 0 first.** Creative Decomposition is mandatory. Skip it and the output will be flat and generic.
+- **Feature explosion minimum.** Each PRD feature must explode into ≥3 UC candidates. No exceptions.
+- **Read PRD first.** No UC creation without PRD context.
+- **Extract Screen Inventory early.** §3, §4, §5 all depend on knowing which screens exist.
+- **No placeholders.** `[Feature]`, `[Description]`, TBD fail the quality gate.
+- **Stable IDs.** UC-XXX, AF-XXX.Y, AC-XXX.Y, TF-XXX, SF-XXX, sequential, never renumbered.
+- **Every MVP feature gets at least one UC.** Check against PRD scope.
+- **EARS notation for ACs.** WHEN/IF/THEN wording, concrete and testable.
+- **Every UC maps to at least one screen.** Orphan UCs fail quality gate.
+- **Every screen covers at least one UC.** Orphan screens fail quality gate.
+- **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
+- **Every screen must have 4 Action Layers.** Primary + Contextual + Discovery + Personal — even if some layers are empty, the thinking must be done.
+- **Every screen must have ≥3 State Variations with Context.** First Visit + Returning + Error minimum.
+- **Task flows reference specific WF-XXX and UC-XXX IDs.** No vague "user goes somewhere" language.
+- **Dense/Medium screens must have sub-flows.** At least 1 sub-flow per screen with Interaction Density ≥ Medium.
+- **Repetition Audit must pass.** Key actions (share, save, delete, upgrade, invite, search, feedback) must appear in ≥2 locations unless explicitly justified as single-location.
+- **Minimum screen count by project size.** Small: ≥12, Medium: ≥25, Large: ≥40 screens (including modals/overlays). If below minimum, re-do Step 0.1 Feature Explosion.
+- **WF-XXX IDs are binding contracts.** IDs assigned in §0.4 Screen Architecture Canvas are fixed at this step. Wireframes.md MUST use these IDs verbatim — no renumbering, no skipping, no reuse.
+- **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+
 # Create Use_Cases.md
+
+## When to Use
+
+- PRD and Project_Overview are approved
+- Need to define user interactions before wireframes
+- Need to map UCs to screens (the bridge to wireframe design)
 
 ## Objective
 
@@ -28,13 +62,20 @@ Create `Use_Cases.md` at `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`, 
 
 Source of truth is PRD.md. Screen inventory comes from PRD §8 Screen Inventory.
 
+## Prerequisites
+
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists and is approved
+
 ---
 
-## Step 0: Creative Decomposition (MANDATORY — do not skip)
+## Workflow
+
+### Step 0: Creative Decomposition (MANDATORY — do not skip)
 
 Before writing any UC, perform creative thinking. This step transforms PRD features into rich, engaging use cases. NEVER skip this step — it is the foundation of an engaging app.
 
-### 0.1 Feature Explosion
+#### 0.1 Feature Explosion
 
 For each feature in PRD §5, read the feature name and description, then ask:
 
@@ -74,7 +115,7 @@ For each feature in PRD §5, read the feature name and description, then ask:
 
 **These are thinking prompts, not templates.** Derive sub-features from what the PRD actually says, not from this table. The table exists to show you what "deep decomposition" looks like.
 
-### 0.2 Context Storming
+#### 0.2 Context Storming
 
 For each UC candidate from 0.1, imagine how it changes across 3 user contexts:
 
@@ -100,7 +141,7 @@ For EACH UC candidate, write context variations using the PRD's personas and fea
 
 **Rule**: Each UC must have ≥2 context variations. UCs with only 1 variation are under-designed.
 
-### 0.3 Repetition Audit
+#### 0.3 Repetition Audit
 
 Identify actions from your Feature Explosion that SHOULD appear in multiple places for a richer experience. Start with this audit checklist:
 
@@ -127,7 +168,7 @@ Identify actions from your Feature Explosion that SHOULD appear in multiple plac
 
 **The "Expression Difference" column is the most important.** Simply listing the same action at 3 screens is not enough — each repetition must differ meaningfully: different interaction pattern, different information density, different user intent, or different timing.
 
-### 0.4 Screen Architecture Canvas
+#### 0.4 Screen Architecture Canvas
 
 Before assigning WF-XXX IDs, sketch the full screen hierarchy for YOUR app. This prevents "flat" thinking where every feature gets exactly one screen. Build the hierarchy from the PRD's features and personas — do not copy screen names from examples.
 
@@ -170,9 +211,7 @@ App Root ([App Name from PRD])
 
 If your canvas has fewer screens than the minimum, go back to Step 0.1 — you have not decomposed enough. The screen names in your canvas must come from YOUR Feature Explosion, not from any example.
 
----
-
-## Step 1: Read Context
+### Step 1: Read Context
 
 Read `PRD.md` and extract:
 
@@ -184,9 +223,7 @@ Read `PRD.md` and extract:
 
 If PRD.md does not exist, stop and report the gap. Never fabricate context.
 
----
-
-## Step 1.5: Extract Screen Inventory
+### Step 1.5: Extract Screen Inventory
 
 From PRD §8 Screen Inventory, list all screens with their IDs and descriptions.
 
@@ -200,31 +237,27 @@ Assign WF-XXX IDs to screens. This list feeds into:
 - §4 (Screen-Context Use Cases)
 - §5 (Task Flows)
 
-These WF-XXX IDs will be finalized when Wireframes.md is created. For now, use provisional IDs based on the screen inventory order.
+These WF-XXX IDs are **contractually binding** for Wireframes.md. The Wireframes skill MUST use these exact IDs — no renumbering, no skipping, no reuse. For now, assign provisional IDs based on the screen inventory order; they become fixed contracts at this step.
 
----
-
-## Step 2: Create Directory
+### Step 2: Create Directory
 
 Follow `project-docs-lifecycle` Phase 2. Ensure `{{IDE_CONFIG_DIR}}specs/[project-name]/` exists before writing.
 
----
-
-## Step 3: Write Use_Cases.md
+### Step 3: Write Use_Cases.md
 
 Reference the template structure from `doc-templates/Use_Cases.md` for section layout.
 
-### ID Format
+#### ID Format
 
 - `UC-XXX` for use case stories (sequential: UC-001, UC-002)
 - `AF-XXX.Y` for alternative flows (AF-001.1, AF-001.2)
 - `AC-XXX.Y` for acceptance criteria (AC-001.1, AC-001.2)
-- `WF-XXX` for wireframe screen references (provisional until Wireframes.md is created)
+- `WF-XXX` for wireframe screen references (contractually assigned in §0.4 — binding for Wireframes.md)
 - `TF-XXX` for task flows (sequential: TF-001, TF-002)
 
 Once assigned, IDs never change. New items get new IDs, no renumbering.
 
-### Document Structure
+#### Document Structure
 
 0. **Creative Decomposition Summary** (Feature Explosion Table, Context Storming per UC, Repetition Audit, Screen Architecture Canvas) — see §0 template
 1. **Introduction** (Purpose, Scope, Document Conventions)
@@ -239,7 +272,7 @@ Once assigned, IDs never change. New items get new IDs, no renumbering.
 8. **User Journey Map** (one diagram per persona, with WF-XXX screen references)
 9. **Screen-Intent Summary** (quick-reference table for wireframe designers)
 
-### Each UC Entry Must Have
+#### Each UC Entry Must Have
 
 Actor (from PRD personas), goal, preconditions, main flow steps, alternative flows with AF-IDs, postconditions, acceptance criteria with AC-IDs.
 
@@ -254,7 +287,7 @@ Actor (from PRD personas), goal, preconditions, main flow steps, alternative flo
 - **Returning user variant**: How does efficient/familiar usage look different?
 - **Power user / Edge case variant**: Advanced shortcuts, recovery from errors, unusual situations.
 
-### §2 bis: Feature Expression Matrix Rules
+#### §2 bis: Feature Expression Matrix Rules
 
 Every UC that appears on more than one screen MUST be documented in the Feature Expression Matrix. This prevents AI from treating UCs as isolated single-screen actions.
 
@@ -262,7 +295,7 @@ Every UC that appears on more than one screen MUST be documented in the Feature 
 - **Context Trigger** column: What causes this expression to appear (e.g., "User swipes item", "User taps search", "User is premium")
 - Each UC's primary screen expression is the baseline; secondary expressions must differ meaningfully (different interaction pattern, different information density, different user intent)
 
-### §3: UC → Screen Mapping Rules
+#### §3: UC → Screen Mapping Rules
 
 - Every UC must map to at least 1 screen in the **Primary Screen** column
 - Primary Screen = the screen where the user performs the UC's main action
@@ -271,7 +304,7 @@ Every UC that appears on more than one screen MUST be documented in the Feature 
 - Orphan screens (no UC) = quality gate failure
 - Orphan UCs (no screen) = quality gate failure
 
-### §4: Screen-Context Use Case Rules
+#### §4: Screen-Context Use Case Rules
 
 For each screen, define ALL of the following. Missing any field = quality gate failure.
 
@@ -293,6 +326,9 @@ For each screen, define ALL of the following. Missing any field = quality gate f
 - **Zone C (Discovery)**: Secondary content — recommendations, related, "you might also like"
 - **Zone D (Utility)**: Navigation, search, filter, settings — chrome & controls
 
+> **Zone Semantics — Default vs Override**
+> The Zone A/B/C/D labels above are **default semantics** for the Discovery archetype (and unarchetyped screens). For Action, Consumption, Management, and Social archetypes, zones MAY be reassigned per the `project-docs-wireframes` Archetype Zone Override Table. When reassigned, the Wireframes §Content Zones Map becomes authoritative for that screen. Override MUST match the table — custom overrides require explicit justification in Wireframes §Notes.
+
 **Navigation:**
 - **Entry Points**: How users arrive at this screen (from which screens, notifications, deep links)
 - **Exit Points**: Where users go from this screen
@@ -308,7 +344,7 @@ For each screen, define ALL of the following. Missing any field = quality gate f
 
 Not all 4 states are required for every screen — but at minimum: First Visit + Returning + Error.
 
-### §5: Task Flow Rules
+#### §5: Task Flow Rules
 
 For each important user task:
 - Reference specific screens (WF-XXX) and use cases (UC-XXX) in each step
@@ -316,7 +352,7 @@ For each important user task:
 - Include **Recovery Paths** and **Alternative Paths** as separate subsections
 - Every High-priority UC must be covered by at least one task flow
 
-### §5 bis: Sub-Flows & Micro-Interactions
+#### §5 bis: Sub-Flows & Micro-Interactions
 
 For complex screens (Dense/Medium density), document within-screen interactions. These are NOT screen-to-screen flows — they're interactions that happen WITHIN a single screen.
 
@@ -344,7 +380,7 @@ For complex screens (Dense/Medium density), document within-screen interactions.
 
 **Minimum sub-flows:** Every screen with Interaction Density ≥ Medium must have at least 1 sub-flow. Dense screens should have 2-3.
 
-### Scaling
+#### Scaling
 
 | Project Size | Features | UC Candidates (from Explosion) | Actual UCs | Feature Expressions | Screen-Context | Task Flows | Sub-Flows | Scenarios |
 |-------------|----------|-------------------------------|------------|---------------------|-----------------|------------|-----------|-----------|
@@ -354,9 +390,7 @@ For complex screens (Dense/Medium density), document within-screen interactions.
 
 **Key principle:** UC Candidates (from Feature Explosion) > Actual UCs (merged/pruned) > Screens. The explosion should produce MORE ideas than you ultimately use. Pruning is fine. Under-generating is not.
 
----
-
-## Step 4: Quality Gate and Confirmation
+### Step 4: Quality Gate and Confirmation
 
 1. Invoke `project-docs-quality-gates` with gate `gate-uc`
 2. Fix any issues the gate raises
@@ -364,23 +398,28 @@ For complex screens (Dense/Medium density), document within-screen interactions.
 
 ---
 
-## Non-Negotiable Rules
+## Quality Gates
 
-- **Execute Step 0 first.** Creative Decomposition is mandatory. Skip it and the output will be flat and generic.
-- **Feature explosion minimum.** Each PRD feature must explode into ≥3 UC candidates. No exceptions.
-- **Read PRD first.** No UC creation without PRD context.
-- **Extract Screen Inventory early.** §3, §4, §5 all depend on knowing which screens exist.
-- **No placeholders.** `[Feature]`, `[Description]`, TBD fail the quality gate.
-- **Stable IDs.** UC-XXX, AF-XXX.Y, AC-XXX.Y, TF-XXX, SF-XXX, sequential, never renumbered.
-- **Every MVP feature gets at least one UC.** Check against PRD scope.
-- **EARS notation for ACs.** WHEN/IF/THEN wording, concrete and testable.
-- **Every UC maps to at least one screen.** Orphan UCs fail quality gate.
-- **Every screen covers at least one UC.** Orphan screens fail quality gate.
-- **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
-- **Every screen must have 4 Action Layers.** Primary + Contextual + Discovery + Personal — even if some layers are empty, the thinking must be done.
-- **Every screen must have ≥3 State Variations with Context.** First Visit + Returning + Error minimum.
-- **Task flows reference specific WF-XXX and UC-XXX IDs.** No vague "user goes somewhere" language.
-- **Dense/Medium screens must have sub-flows.** At least 1 sub-flow per screen with Interaction Density ≥ Medium.
-- **Repetition Audit must pass.** Key actions (share, save, delete, upgrade, invite, search, feedback) must appear in ≥2 locations unless explicitly justified as single-location.
-- **Minimum screen count by project size.** Small: ≥12, Medium: ≥25, Large: ≥40 screens (including modals/overlays). If below minimum, re-do Step 0.1 Feature Explosion.
-- **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+| Gate | Skill | Pass Criteria |
+|------|-------|---------------|
+| `gate-uc` | `project-docs-quality-gates` | Creative decomposition done, every UC → screen, every MVP feature has UC, every screen has archetype + 4 action layers + ≥3 state variations, no placeholders |
+
+---
+
+## Error Handling
+
+- **PRD missing**: stop. Direct user to complete PRD first.
+- **Below minimum screen count (12/25/40)**: re-do Step 0.1 Feature Explosion.
+- **UC with <2 context variations**: re-do Step 0.2 Context Storming for that UC.
+- **Screen with missing archetype or action layers**: re-do Step 0.4 for that screen.
+- **Quality gate failure**: revise, re-run gate.
+
+---
+
+## Output Contract
+
+- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md`
+- Sections: §0–§9 (Creative Decomposition, User Stories, Feature Expression Matrix, UC → Screen Mapping, Screen-Context Use Cases, Task Flows, Sub-Flows, Scenarios, Priorities, Journey Map, Screen-Intent Summary)
+- IDs: UC-XXX, AF-XXX.Y, AC-XXX.Y, TF-XXX, SF-XXX (sequential, never renumbered)
+- Min screens: 12 (small), 25 (medium), 40 (large)
+- Stable ID format across all 7+ project docs

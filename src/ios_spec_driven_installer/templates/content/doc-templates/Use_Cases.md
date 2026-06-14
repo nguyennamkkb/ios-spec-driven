@@ -152,10 +152,15 @@ Covers all primary and secondary use cases for MVP and post-MVP features. Each U
 ...
 ```
 
-**Scaling guidance:**
-- Small project (< 5 core features): 1-2 sections, 3-5 UCs
-- Medium project (5-10 features): 3-4 sections, 10-20 UCs
-- Large project (10+ features): 5+ sections, 20+ UCs, consider breaking into multiple docs
+**Scaling guidance** (must match `project-docs-uc` SKILL.md):
+
+| Project Size | Features | Sections | UC Candidates (from Step 0.1 Explosion) | Actual UCs |
+|---|---|---|---|---|
+| Small | < 5 | 1-2 | 15-25 | 10-18 |
+| Medium | 5-10 | 3-4 | 30-50 | 20-35 |
+| Large | 10+ | 5+ | 50+ | 35+ |
+
+**NOTE:** "UC Candidates" is the output of Step 0.1 Feature Explosion. "Actual UCs" is after pruning/merging. Under-generating candidates is a quality failure — push for ≥3 UC candidates per PRD feature before pruning.
 
 ---
 
