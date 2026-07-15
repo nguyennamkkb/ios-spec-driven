@@ -3,8 +3,6 @@ Installation logic for iOS Spec-Driven Toolkit
 """
 
 import shutil
-import re
-import subprocess
 import sys
 from pathlib import Path
 from datetime import datetime
@@ -86,18 +84,72 @@ class Installer:
 
         return backup_dir
 
-    def install(self):
+    # Marker files that indicate a previous toolkit installation.
+    # Used to distinguish toolkit-owned dirs from user-owned dirs of the same name.
+    _INSTALL_MARKER_FILES = (
+        "skills/project-docs-contract/SKILL.md",
+        "shared/COMPONENT_FORMAT.md",
+    )
+
+    def _looks_like_existing_installation(self) -> bool:
+        """Return True if target_config_dir contains toolkit marker files.
+
+        This is a guardrail to avoid wiping a user-owned directory of the same
+        name (e.g. .opencode/, .claude/, .trae/) that was NOT created by the
+        toolkit. The marker files are the same ones the installer writes, so
+        if any of them are present we can be confident the dir belongs to us.
+        """
+        if not self.target_config_dir.exists():
+            return False
+        for rel in self._INSTALL_MARKER_FILES:
+            if (self.target_config_dir / rel).exists():
+                return True
+        return False
+
+    def install(self, force: bool = False, backup: bool = True):
         """Install toolkit files
 
-        Copies content and applies IDE-specific format
-        """
-        self._run_agent_compatibility_preflight()
+        Copies content and applies IDE-specific format.
 
+        Args:
+            force: If True, skip marker check and overwrite any existing
+                directory of the same name without confirmation. Use with
+                caution — may destroy user data.
+            backup: If True (default) and a config directory exists,
+                copy it to a timestamped backup dir before rmtree.
+                Set False to skip backup (e.g. in CI clean installs).
+        """
         # Ensure target directory exists
         self.target_dir.mkdir(parents=True, exist_ok=True)
 
-        # Remove existing if present
+        # Remove existing if present — with guardrails to prevent data loss.
         if self.target_config_dir.exists():
+            # Backup FIRST — before any guardrail or destructive action.
+            # This ensures user data is preserved even if the directory
+            # was not created by this toolkit (e.g. user's own .opencode/).
+            if backup:
+                try:
+                    self.backup()
+                    # Backup successful — override force so guardrail passes.
+                    # Data is safe in the backup dir, no need to refuse.
+                    force = True
+                except Exception as e:
+                    raise RuntimeError(
+                        f"Backup failed: {e}. Aborting install to preserve data. "
+                        "Pass backup=False to skip (NOT recommended for interactive use)."
+                    ) from e
+
+            # Guardrail: if dir is not toolkit-owned AND force is not set,
+            # refuse to delete (no backup was done, data would be lost).
+            if not self._looks_like_existing_installation() and not force:
+                raise RuntimeError(
+                    f"Refusing to delete '{self.target_config_dir}': "
+                    "directory exists but does not contain toolkit marker "
+                    f"files ({', '.join(self._INSTALL_MARKER_FILES)}). "
+                    "It may contain user data. "
+                    "If you are sure you want to install here, pass force=True."
+                )
+
             shutil.rmtree(self.target_config_dir)
 
         # Create config directory
@@ -110,39 +162,14 @@ class Installer:
         self._apply_format()
 
     def _run_agent_compatibility_preflight(self):
-        """Skip preflight if no agents directory or only placeholder (agents are optional/skill-based now)."""
-        agent_dir = self.content_dir / "agents"
-        if not agent_dir.exists():
-            return  # No agents dir = skip preflight
-        
-        agent_files = list(agent_dir.glob("*.md"))
-        if len(agent_files) == 1 and (agent_files[0].stem == "placeholder"):
-            return  # Only placeholder = skip preflight
+        """DEPRECATED: no-op retained for backward compatibility.
 
-        script_path = self.content_dir / "scripts" / "validate_agent_compatibility.py"
-
-        if not script_path.exists():
-            raise RuntimeError(
-                "Missing required preflight script: "
-                f"{script_path}. Cannot continue installation."
-            )
-
-        result = subprocess.run(
-            [sys.executable, str(script_path)],
-            capture_output=True,
-            text=True,
-            cwd=str(self.target_dir),
-        )
-
-        if result.returncode != 0:
-            details = (result.stdout or "") + (
-                "\n" + result.stderr if result.stderr else ""
-            )
-            raise RuntimeError(
-                "Agent compatibility preflight failed. "
-                "Fix agent markdown issues before installation.\n"
-                f"{details.strip()}"
-            )
+        Agent system was replaced by skill-based orchestration. The agents/
+        directory in templates/content/ now contains only a placeholder.md.
+        This method is kept as a stub so external callers (if any) don't
+        break, but it does nothing.
+        """
+        return
 
     def _transform_content_file(self, source_file: Path, target_file: Path):
         """Transform content file paths for target IDE
@@ -190,14 +217,15 @@ class Installer:
                             skill_file, skill_target_dir / skill_file.name
                         )
 
-        # Copy agents (with transformation for both IDEs)
+        # Copy agents (agents are now optional — only placeholder.md ships.
+        # Use _transform_content_file for plain content transformation, no
+        # special frontmatter rewriting needed.)
         if (self.content_dir / "agents").exists():
             agents_target = self.target_config_dir / "agents"
             agents_target.mkdir(parents=True, exist_ok=True)
 
             for agent_file in (self.content_dir / "agents").glob("*.md"):
-                # Transform for both Claude Code and OpenCode
-                self._copy_and_transform_agent(
+                self._transform_content_file(
                     agent_file, agents_target / agent_file.name
                 )
 
@@ -206,10 +234,11 @@ class Installer:
             shared_target = self.target_config_dir / "shared"
             shared_target.mkdir(parents=True, exist_ok=True)
 
-            for shared_file in (self.content_dir / "shared").glob("*.md"):
-                self._transform_content_file(
-                    shared_file, shared_target / shared_file.name
-                )
+            for shared_file in (self.content_dir / "shared").iterdir():
+                if shared_file.is_file():
+                    self._transform_content_file(
+                        shared_file, shared_target / shared_file.name
+                    )
 
         # Copy scripts (with path transformation for Python files)
         if (self.content_dir / "scripts").exists():
@@ -250,99 +279,6 @@ class Installer:
                 self._transform_content_file(
                     template_file, templates_target / template_file.name
                 )
-
-    def _copy_and_transform_agent(self, source_file: Path, target_file: Path):
-        """Transform agent content for target IDE
-
-        For Claude Code:
-        - Keep tools format as-is (comma-separated)
-        - Replace {{IDE_CONFIG_DIR}} with .claude/
-
-        For OpenCode:
-        - Transform tools to YAML object format
-        - Replace {{IDE_CONFIG_DIR}} with .opencode/
-
-        For Trae:
-        - Keep tools format as-is
-        - Replace {{IDE_CONFIG_DIR}} with .trae/
-        """
-        content = source_file.read_text(encoding="utf-8")
-
-        # Get IDE-specific directory
-        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
-        ide_dir = ide_dir_map.get(self.ide, ".trae/")
-
-        # Extract frontmatter
-        frontmatter_pattern = r"^---\n(.*?)\n---\n(.*)$"
-        frontmatter_match = re.match(frontmatter_pattern, content, re.DOTALL)
-
-        if not frontmatter_match:
-            # No frontmatter, just replace placeholders
-            content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
-            # Legacy: Also replace hardcoded .claude/ for backward compatibility
-            if self.ide in ("opencode", "trae"):
-                content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
-            target_file.write_text(content, encoding="utf-8")
-            return
-
-        frontmatter = frontmatter_match.group(1)
-        body = frontmatter_match.group(2)
-
-        # Transform tools field ONLY for OpenCode
-        if self.ide == "opencode":
-            tools_pattern = r"^tools:\s*(.+)$"
-            tools_match = re.search(tools_pattern, frontmatter, re.MULTILINE)
-
-            if tools_match:
-                tools_str = tools_match.group(1).strip()
-
-                # Map Claude Code tool names to OpenCode tool names
-                tool_mapping = {
-                    "Read": None,  # Not needed in OpenCode (automatic)
-                    "Write": "write",
-                    "Edit": "edit",
-                    "Task": "task",
-                    "Grep": "grepSearch",
-                    "Glob": "fileSearch",
-                    "Bash": "bash",
-                    "WebSearch": "webSearch",
-                    "WebFetch": "webFetch",
-                }
-
-                # Parse tools
-                tools = [t.strip() for t in tools_str.split(",")]
-                opencode_tools = []
-
-                for tool in tools:
-                    if tool in tool_mapping:
-                        mapped = tool_mapping[tool]
-                        if mapped:  # Skip None (Read)
-                            opencode_tools.append(mapped)
-
-                # Build OpenCode tools format
-                if opencode_tools:
-                    tools_yaml = "tools:\n" + "\n".join(
-                        f"  {tool}: true" for tool in opencode_tools
-                    )
-                else:
-                    tools_yaml = "tools: {}"
-
-                # Replace in frontmatter
-                frontmatter = re.sub(
-                    r"^tools:\s*.+$", tools_yaml, frontmatter, flags=re.MULTILINE
-                )
-        # Trae: keep tools format as-is (same as Claude Code)
-
-        # Replace placeholders in body
-        body = body.replace("{{IDE_CONFIG_DIR}}", ide_dir)
-
-        # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide in ("opencode", "trae"):
-            body = body.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
-
-        # Reconstruct file
-        new_content = f"---\n{frontmatter}\n---\n{body}"
-        target_file.write_text(new_content, encoding="utf-8")
 
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
@@ -389,106 +325,105 @@ class Installer:
             if (self.format_dir / "trae.json").exists():
                 shutil.copy2(self.format_dir / "trae.json", self.target_config_file)
 
-    def validate(self) -> bool:
-        """Validate installation
+    def _expected_installed_files(self) -> list:
+        """Derive the list of expected installed files from templates.
 
-        Checks if all required files are present.
-
-        Returns:
-            True if validation passes, False otherwise
+        Walks the templates tree at runtime so adding/removing a file in
+        templates/content/ automatically updates the required list — no
+        manual sync needed (closes Issue C: drift between validate() and
+        templates).
         """
         config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
         config_prefix = config_prefix_map.get(self.ide, ".trae")
 
-        required_files = [
-            # UI/UX Analysis Workflow (skill-based, replaces agent)
-            f"{config_prefix}/skills/uiux-analysis-workflow/SKILL.md",
-            # Execution Skills
-            f"{config_prefix}/skills/project-docs-contract/SKILL.md",
-            f"{config_prefix}/skills/project-docs-lifecycle/SKILL.md",
-            f"{config_prefix}/skills/project-docs-workflow/SKILL.md",
-            f"{config_prefix}/skills/project-docs-quality-gates/SKILL.md",
-            # Spec Skills
-            f"{config_prefix}/skills/spec-creation-contract/SKILL.md",
-            f"{config_prefix}/skills/spec-workflow/SKILL.md",
-            f"{config_prefix}/skills/spec-requirements/SKILL.md",
-            f"{config_prefix}/skills/spec-design/SKILL.md",
-            f"{config_prefix}/skills/spec-tasks/SKILL.md",
-            f"{config_prefix}/skills/spec-refine/SKILL.md",
-            f"{config_prefix}/skills/spec-quality-gates/SKILL.md",
-            # Execution Skills
-            f"{config_prefix}/skills/execution-workflow/SKILL.md",
-            f"{config_prefix}/skills/execution-implement/SKILL.md",
-            f"{config_prefix}/skills/execution-verify/SKILL.md",
-            f"{config_prefix}/skills/execution-quick/SKILL.md",
-            f"{config_prefix}/skills/execution-quality-gates/SKILL.md",
-            f"{config_prefix}/skills/execution-contract/SKILL.md",
-            f"{config_prefix}/skills/uiux-analysis-contract/SKILL.md",
-            # Per-Doc Skills
-            f"{config_prefix}/skills/project-docs-prd/SKILL.md",
-            f"{config_prefix}/skills/project-docs-overview/SKILL.md",
-            f"{config_prefix}/skills/project-docs-uc/SKILL.md",
-            f"{config_prefix}/skills/project-docs-fr/SKILL.md",
-            f"{config_prefix}/skills/project-docs-wireframes/SKILL.md",
-            f"{config_prefix}/skills/project-docs-flows/SKILL.md",
-            f"{config_prefix}/skills/project-docs-roadmap/SKILL.md",
-            f"{config_prefix}/skills/project-docs-review/SKILL.md",
-            # iOS Skills
-            f"{config_prefix}/skills/ios-architecture/SKILL.md",
-            f"{config_prefix}/skills/ios-components/SKILL.md",
-            f"{config_prefix}/skills/ios-ui-ux/SKILL.md",
-            f"{config_prefix}/skills/ios-debug/SKILL.md",
-            f"{config_prefix}/skills/dev-spec-driven/SKILL.md",
-            f"{config_prefix}/skills/mcp-xcode/SKILL.md",
-            f"{config_prefix}/skills/mcp-figma/SKILL.md",
-            # Doc Templates (Project Docs)
-            f"{config_prefix}/doc-templates/PRD.md",
-            f"{config_prefix}/doc-templates/Project_Overview.md",
-            f"{config_prefix}/doc-templates/Use_Cases.md",
-            f"{config_prefix}/doc-templates/Functional_Requirements.md",
-            f"{config_prefix}/doc-templates/Wireframes.md",
-            f"{config_prefix}/doc-templates/UX_Flows.md",
-            f"{config_prefix}/doc-templates/Project_Implementation_Roadmap.md",
-            # Doc Templates (Specs)
-            f"{config_prefix}/doc-templates/spec-requirements.md",
-            f"{config_prefix}/doc-templates/spec-design.md",
-            f"{config_prefix}/doc-templates/spec-tasks.md",
-            # Doc Templates (Execution)
-            f"{config_prefix}/doc-templates/verification-report.md",
-            # Scripts
-            f"{config_prefix}/scripts/validate_traceability.py",
-            f"{config_prefix}/scripts/validate_agent_compatibility.py",
-            # Guides
-            f"{config_prefix}/shared/COMPONENT_FORMAT.md",
-            f"{config_prefix}/shared/PBT_GUIDE.md",
-            f"{config_prefix}/shared/PARALLEL_EXECUTION_GUIDE.md",
-            f"{config_prefix}/shared/SPEC_WORKFLOW_GUIDE.md",
-            f"{config_prefix}/shared/AGENT_COMPATIBILITY_CHECKLIST.md",
-            f"{config_prefix}/shared/OPENCODE_COMMANDS.md",
-            f"{config_prefix}/shared/OPENCODE_AGENTS.md",
-            # Commands (OpenCode)
-            f"{config_prefix}/commands/ios-project-docs.md",
-            f"{config_prefix}/commands/ios-spec.md",
-            f"{config_prefix}/commands/ios-execute.md",
-            f"{config_prefix}/commands/quick-implement.md",
-            f"{config_prefix}/commands/quick-plan.md",
-        ]
+        required = []
 
-        # Add IDE-specific config files
+        # Skills: every templates/content/skills/*/SKILL.md
+        skills_dir = self.content_dir / "skills"
+        if skills_dir.exists():
+            for skill_dir in sorted(skills_dir.iterdir()):
+                if skill_dir.is_dir() and (skill_dir / "SKILL.md").exists():
+                    required.append(f"{config_prefix}/skills/{skill_dir.name}/SKILL.md")
+
+        # Doc templates: every templates/content/doc-templates/*.md
+        templates_dir = self.content_dir / "doc-templates"
+        if templates_dir.exists():
+            for tmpl in sorted(templates_dir.glob("*.md")):
+                required.append(f"{config_prefix}/doc-templates/{tmpl.name}")
+
+        # Scripts: every file in templates/content/scripts/
+        scripts_dir = self.content_dir / "scripts"
+        if scripts_dir.exists():
+            for script in sorted(scripts_dir.iterdir()):
+                if script.is_file():
+                    required.append(f"{config_prefix}/scripts/{script.name}")
+
+        # Shared: every file in templates/content/shared/ (handles .md + .json
+        # and any future file types automatically).
+        shared_dir = self.content_dir / "shared"
+        if shared_dir.exists():
+            for f in sorted(shared_dir.iterdir()):
+                if f.is_file():
+                    required.append(f"{config_prefix}/shared/{f.name}")
+
+        # Commands: every templates/content/commands/*.md
+        commands_dir = self.content_dir / "commands"
+        if commands_dir.exists():
+            for cmd in sorted(commands_dir.glob("*.md")):
+                required.append(f"{config_prefix}/commands/{cmd.name}")
+
+        # IDE-specific root-level files
         if self.ide == "claude":
-            required_files.append(".mcp.json")
-            required_files.append("CLAUDE.md")
+            required.append(".mcp.json")
+            required.append("CLAUDE.md")
         elif self.ide == "opencode":
-            required_files.append("opencode.json")
-            required_files.append("AGENTS.md")
+            required.append("opencode.json")
+            required.append("AGENTS.md")
         else:  # trae
-            required_files.append(".trae/trae.json")
+            required.append(".trae/trae.json")
+
+        return required
+
+    def validate(self) -> bool:
+        """Validate installation
+
+        Checks (1) every expected file exists, and (2) no transformed
+        file still contains the un-replaced `{{IDE_CONFIG_DIR}}` token
+        (catches silent transform regressions).
+
+        The expected file list is derived at runtime from templates/content/
+        and templates/formats/{ide}/, so adding/removing files in templates
+        does not require updating this method.
+        """
+        required_files = self._expected_installed_files()
+
+        ide_dir = {
+            "claude": ".claude",
+            "opencode": ".opencode",
+            "trae": ".trae",
+        }.get(self.ide, ".trae")
 
         for file_path in required_files:
             full_path = self.target_dir / file_path
             if not full_path.exists():
                 print(f"Missing: {file_path}")
                 return False
+
+            # Content check: make sure {{IDE_CONFIG_DIR}} was replaced
+            # correctly. Skip binary files (e.g. .json we already iterate
+            # above; for safety, also skip anything we can't read as text).
+            try:
+                if full_path.is_file():
+                    text = full_path.read_text(encoding="utf-8")
+                    if "{{IDE_CONFIG_DIR}}" in text:
+                        print(
+                            f"Transform regression: '{file_path}' still "
+                            "contains unreplaced {{IDE_CONFIG_DIR}} token"
+                        )
+                        return False
+            except (UnicodeDecodeError, OSError):
+                # Binary or unreadable — skip content check
+                pass
 
         return True
 

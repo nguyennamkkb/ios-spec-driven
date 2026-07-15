@@ -9,23 +9,55 @@ allowed-tools:
   - Glob
   - WebSearch
   - WebFetch
-skills:
-  - project-docs-lifecycle
-  - project-docs-contract
-  - project-docs-quality-gates
 ---
 
+# Required Skills & Files
+
+Before executing this skill, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` — PRD template
+2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
+3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
+
+## Non-Negotiable Rules
+
+- **Ask discovery questions first.** No research before the user answers.
+- **Wait for answers.** Do not guess or fill in answers yourself.
+- **No invented data.** Every number, ranking, and market claim needs a real source. If you cannot find one, say so.
+- **28 sources MINIMUM.** Do not stop research until you have at least 28 unique sources. Target 35-50.
+- **User has high quota.** Use web search extensively. Do not conserve searches.
+- **Each competitor needs 5-8 sources.** App Store + Sensor Tower + AppMagic + Apptopia + reviews + community minimum.
+- **Count your sources before finishing.** If you have fewer than 28, continue researching.
+- Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+
 # Create PRD.md
+
+## When to Use
+
+- User invokes `/ios-project-docs` step 1
+- Need to define product strategy before any other project doc
+- All 14 PRD sections (per template) need to be filled
 
 ## Objective
 
 Create a PRD.md through interactive discovery and market research. Every claim must be backed by verifiable sources. No fabricated data.
 
-## Phase 1: Discovery
+## Prerequisites
+
+- User is available to answer discovery questions
+- Web search and fetch tools are accessible
+
+---
+
+## Workflow
+
+### Phase 1: Discovery
 
 Ask the user these 5 questions. **Wait for all answers before proceeding.**
 
-### Option A: User Knows Their Goals (Default)
+#### Option A: User Knows Their Goals (Default)
+
 If the user has clear answers, ask:
 
 1. **Target users** who are they and what do they care about?
@@ -34,11 +66,12 @@ If the user has clear answers, ask:
 4. **Success metrics** how will you know this worked?
 5. **Similar apps** what existing apps do you admire or compete with?
 
-### Option B: User Needs AI-Assisted Discovery (Optional)
+#### Option B: User Needs AI-Assisted Discovery (Optional)
+
 **If the user is unsure or hasn't defined their goals**, offer this option:
 
 ```
-You mentioned you're not sure about the specifics. 
+You mentioned you're not sure about the specifics.
 Would you like me to suggest a direction based on:
 - Global market opportunities in [broad category if mentioned]
 - High-potential IAP (In-App Purchase) business models
@@ -70,18 +103,19 @@ Would you like me to proceed with AI-assisted discovery? [Yes/No]
 - Ask them to clarify at least the broad category
 - Or suggest postponing PRD creation until goals are clearer
 
-### Discovery Rules
+#### Discovery Rules
+
 - **Option A**: Wait for user answers. Do not guess.
 - **Option B**: Research first, propose options, let user choose.
 - Do not skip ahead. The direction (user-defined or AI-proposed) drives everything that follows.
 
-## Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
+### Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
 
 **Objective**: Gather rich competitive intelligence from **MINIMUM 28-30 distinct sources**, targeting **35-50 sources** for thorough coverage.
 
 **CRITICAL**: This phase is divided into **3 sub-phases with checkpoints** to prevent timeout and context overflow.
 
-### Phase 2A: Market Intelligence & Competitor Identification (Checkpoint 1)
+#### Phase 2A: Market Intelligence & Competitor Identification (Checkpoint 1)
 
 **Goal**: Identify market landscape and find 5 competitors with App Store links
 
@@ -105,9 +139,7 @@ Ready to proceed to Phase 2B (Deep Dive Competitors 1-3)?
 
 **Wait for user confirmation before proceeding.**
 
----
-
-### Phase 2B: Deep Dive Competitors 1-3 (Checkpoint 2)
+#### Phase 2B: Deep Dive Competitors 1-3 (Checkpoint 2)
 
 **Goal**: Comprehensive research on first 3 competitors
 
@@ -131,9 +163,7 @@ Ready to proceed to Phase 2C (Competitors 4-5 + Final Research)?
 
 **Wait for user confirmation before proceeding.**
 
----
-
-### Phase 2C: Deep Dive Competitors 4-5 + Final Research (Checkpoint 3)
+#### Phase 2C: Deep Dive Competitors 4-5 + Final Research (Checkpoint 3)
 
 **Goal**: Complete remaining competitors and gather company intel
 
@@ -156,9 +186,7 @@ Ready to proceed to Phase 2C (Competitors 4-5 + Final Research)?
 
 **Proceed to Phase 3 (Write PRD).**
 
----
-
-### Research Strategy (Within Each Sub-Phase)
+#### Research Strategy (Within Each Sub-Phase)
 
 **CRITICAL INSTRUCTIONS:**
 - **DO NOT stop early** - 28 sources is the bare minimum
@@ -170,7 +198,7 @@ Ready to proceed to Phase 2C (Competitors 4-5 + Final Research)?
 
 Execute searches across ALL these channels. Do NOT stop at first results.
 
-#### 2.1 Academic & Industry Reports (MINIMUM 4 sources - TARGET 6-8)
+**2.1 Academic & Industry Reports (MINIMUM 4 sources - TARGET 6-8)**
 **Priority: Data from January 2025 to current month 2026**
 - Use `WebSearch` with queries like:
   - `"[product category] market analysis 2025" OR "[product category] market analysis 2026" filetype:pdf`
@@ -187,7 +215,7 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 - **Note publication dates**: Always record exact publication date in Evidence Table
 - **Date validation**: Check PDF metadata or article date to confirm data is from 2025 or 2026
 
-#### 2.2 News & Tech Blogs (MINIMUM 5 sources - TARGET 8-10)
+**2.2 News & Tech Blogs (MINIMUM 5 sources - TARGET 8-10)**
 **Priority: Data from January 2025 to current month 2026 ONLY**
 - Use `WebSearch` with strict time filters:
   - `"[competitor] app review" site:techcrunch.com OR site:theverge.com after:2024-12-31`
@@ -204,7 +232,7 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 - **Exclusion**: Reject articles from 2024 or earlier unless critical historical context
 - **Note**: Articles must be dated between 2025-01-01 and current month 2026
 
-#### 2.3 Market Intelligence Platforms (REQUIRED)
+**2.3 Market Intelligence Platforms (REQUIRED)**
 
 **Use these platforms to research the market and category before identifying competitors:**
 
@@ -255,7 +283,7 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 - **News/Articles**: Must be dated 2025-2026; reject 2024 or earlier
 - **Always include data collection date** in Evidence Table with format: `Collected: YYYY-MM-DD`
 
-#### 2.4 Identify Top 5 Competitors
+**2.4 Identify Top 5 Competitors**
 
 **After gathering market intelligence, identify exactly 5 competitors for deep research.**
 
@@ -268,7 +296,7 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 
 **Do NOT proceed to the next step until you have confirmed App Store links for all 5 competitors.**
 
-#### 2.5 Deep Research Each Competitor
+**2.5 Deep Research Each Competitor**
 
 **For EACH of the 5 competitors**, perform the following research:
 
@@ -313,7 +341,7 @@ site:sensortower.com "[app name]" 2025
 - **Sensor Tower estimates**: Must be from 2025-2026 reports
 - **Always include data collection date**: `Collected: YYYY-MM-DD`
 
-#### 2.6 Community & Social Intelligence (MINIMUM 5 sources - TARGET 8-12)
+**2.6 Community & Social Intelligence (MINIMUM 5 sources - TARGET 8-12)**
 **Priority: ONLY discussions from January 2025 to current month 2026**
 
 **SEARCH EXTENSIVELY - DO NOT STOP AT FIRST FEW RESULTS:**
@@ -326,7 +354,7 @@ site:sensortower.com "[app name]" 2025
   - Check post timestamp: must be between 2025-01-01 and current month 2026
   - Extract: pain points, feature requests, complaints, praise
   - **Reject**: Any posts from 2024 or earlier
-  
+
 - **Hacker News** (`site:news.ycombinator.com`):
   - Check "Ask HN" threads, "Show HN" launches
   - Search: `"[competitor]" OR "[category] app"`
@@ -356,7 +384,7 @@ site:sensortower.com "[app name]" 2025
 - **LinkedIn**: Company updates, product launches from 2025-2026
   - Check post date: must be within valid range
 
-#### 2.7 User Reviews Deep-Dive (MINIMUM 5 sources - TARGET 10-15)
+**2.7 User Reviews Deep-Dive (MINIMUM 5 sources - TARGET 10-15)**
 - Extract reviews from:
   - App Store (iOS): Read 20-30 reviews (1-star, 3-star, 5-star) - **REQUIRED for each competitor**
   - Google Play: Same analysis - **REQUIRED for each competitor**
@@ -364,7 +392,7 @@ site:sensortower.com "[app name]" 2025
   - Trustpilot
   - Reddit review threads
   - YouTube review videos (check comments)
-- Use `WebSearch`: 
+- Use `WebSearch`:
   - `"[app name]" "user review" "pros and cons"`
   - `"[app name]" review site:reddit.com after:2024-12-31`
   - `"[app name]" vs "[competitor]" review after:2024-12-31`
@@ -379,7 +407,7 @@ For each competitor, document:
 - **Feature requests** (what users want that doesn't exist)
 - **Comparison mentions** (users comparing to other apps)
 
-#### 2.8 Company & Product Research (MINIMUM 4 sources - TARGET 6-8)
+**2.8 Company & Product Research (MINIMUM 4 sources - TARGET 6-8)**
 - **Company websites**: About pages, blogs, press releases
 - **LinkedIn**: Company size, funding announcements, key hires
 - **Crunchbase**: Funding history, investor info
@@ -396,7 +424,7 @@ For each competitor, document:
 
 **DO NOT stop at 2-3 sources** - find at least 4, ideally 6-8
 
-### Minimum Source Requirements (STRICT - DO NOT STOP EARLY)
+#### Minimum Source Requirements (STRICT - DO NOT STOP EARLY)
 
 | Category | Minimum Sources | Priority Platforms | Paywall Handling |
 |----------|-----------------|------------------|------------------|
@@ -428,7 +456,7 @@ For each competitor, document:
 
 **Important**: When using third-party estimates (Sensor Tower, AppMagic, etc.), always note in Evidence Table that these are estimates, not official figures.
 
-### Evidence Table Format (STRICT)
+#### Evidence Table Format (STRICT)
 
 **Required columns** (must match PRD.md template):
 
@@ -456,7 +484,7 @@ For each competitor, document:
 
 **Every factual claim in the PRD must have a row here.** If you cannot find a source from 2025-2026, label the claim "unverified" and flag it for the user.
 
-### Competitor Analysis Template
+#### Competitor Analysis Template
 
 For each of **exactly 5** competitors, gather:
 
@@ -482,13 +510,13 @@ For each of **exactly 5** competitors, gather:
 
 Document in a Competitor Matrix before writing PRD.
 
-## Phase 3: Write PRD
+### Phase 3: Write PRD
 
-Create the PRD at `.opencode/specs/[project-name]/PRD.md`.
+Create the PRD at `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`.
 
 Reference the template structure from `doc-templates/PRD.md` for section layout.
 
-### PRD Sections
+#### PRD Sections
 
 The PRD includes all 14 sections covering:
 - Executive Summary, User Research, Competitive Analysis
@@ -498,27 +526,31 @@ The PRD includes all 14 sections covering:
 
 Replace `[project-name]` with the actual project directory name.
 
-## Phase 4: Source Count Verification and Quality Gate
+### Phase 4: Source Count Verification and Quality Gate
 
-### Step 1: Verify Evidence Table
+#### Step 1: Verify Evidence Table
+
 Check that Evidence Table has:
 1. **Summary row** at the end: `| **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[MONTH]** |`
 2. **All 6 columns**: Claim | Source Type | Source | URL | Date | Data Range
 3. **No duplicate URLs** (same source cited multiple times is OK, but count as 1)
 
-### Step 2: Count Your Sources
+#### Step 2: Count Your Sources
+
 Before proceeding, verify source count:
 - **If < 28 sources**: STOP and return to Phase 2C - you have not met the minimum
 - **If 28-34 sources**: Acceptable but consider finding more
 - **If 35-50 sources**: Excellent coverage
 - **If 50+ sources**: Outstanding thoroughness
 
-### Step 3: Quality Gate
+#### Step 3: Quality Gate
+
 1. Run the PRD quality gate: invoke `project-docs-quality-gates` with gate `gate-prd`
 2. Fix any issues the gate raises
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
 
-### Step 4: Present Source Count to User
+#### Step 4: Present Source Count to User
+
 When presenting the PRD, include:
 ```
 📊 Research Coverage Summary:
@@ -535,12 +567,30 @@ Paywall Limitations (if any):
 - [Platform name]: Used fallback via [method]
 ```
 
-## Non-negotiable Rules
+---
 
-- **Ask discovery questions first.** No research before the user answers.
-- **Wait for answers.** Do not guess or fill in answers yourself.
-- **No invented data.** Every number, ranking, and market claim needs a real source. If you cannot find one, say so.
-- **28 sources MINIMUM.** Do not stop research until you have at least 28 unique sources. Target 35-50.
-- **User has high quota.** Use web search extensively. Do not conserve searches.
-- **Each competitor needs 5-8 sources.** App Store + Sensor Tower + AppMagic + Apptopia + reviews + community minimum.
-- **Count your sources before finishing.** If you have fewer than 28, continue researching.
+## Quality Gates
+
+| Gate | Skill | Pass Criteria |
+|------|-------|---------------|
+| `gate-prd` | `project-docs-quality-gates` | Evidence Table ≥28 unique sources (target 35-50), 5 competitors with App Store links, all 14 PRD sections present, no placeholders |
+
+---
+
+## Error Handling
+
+- **User answers ambiguous in Phase 1**: ask clarifying questions. Do not proceed.
+- **Source count < 28 after Phase 2C**: loop back to Phase 2A and find more sources. Do not stop.
+- **App Store link unverified for any of 5 competitors**: do not proceed until all 5 verified.
+- **Evidence Table missing summary row or 6 columns**: fix and re-verify.
+- **Quality gate failure**: revise, re-run gate. Do NOT proceed to Overview step with failing gate.
+
+---
+
+## Output Contract
+
+- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
+- All 14 sections (per template) filled
+- Evidence Table with ≥28 unique sources, summary row, 6 columns
+- Competitor Matrix with 5 competitors (App Store links verified)
+- Data Range 2025-01 to current month 2026

@@ -12,16 +12,19 @@ This document provides visual representations of all screens and UI components f
 - **iOS Native**: Follow Apple Human Interface Guidelines
 
 ### 1.3 Design System
-- **Typography**: SF Pro (system font)
-- **Color Palette**: 
-  - Primary: #007AFF (iOS Blue)
-  - Secondary: #5856D6 (iOS Purple)
-  - Success: #34C759 (iOS Green)
-  - Error: #FF3B30 (iOS Red)
-  - Background: System Background
-  - Text: Label, Secondary Label
-- **Spacing**: 8pt grid system
-- **Corner Radius**: 8pt for cards, 12pt for buttons
+- **Typography**: SF Pro (system font) — override via `${typography.scale.*}` from chosen design system token file
+- **Color Palette** (placeholder token paths — replace with actual values from your selected design system):
+  - Primary: `${color.palette.primary}`
+  - Secondary: `${color.palette.secondary}`
+  - Success: `${color.palette.success}`
+  - Error: `${color.palette.error}`
+  - Background: `${color.palette.background}`
+  - Text Primary: `${color.palette.textPrimary}`
+  - Text Secondary: `${color.palette.textSecondary}`
+
+  > **NOTE:** The above are placeholder token paths. Replace with the actual values from your selected design system token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`. Do NOT hardcode iOS default colors (#007AFF, #34C759, #FF3B30, #5856D6) unless your chosen design system explicitly specifies them.
+- **Spacing**: 8pt grid system — use `${spacing.xs/sm/md/lg/xl/xxl}` from token file
+- **Corner Radius**: `${border.radius.sm/md/lg/xl}` from token file
 
 ---
 
@@ -41,10 +44,48 @@ This document provides visual representations of all screens and UI components f
 
 **Screen coverage rule:** Every High-priority FR must have at least one screen.
 
-**Scaling guidance:**
-- Small project: 3 required + 5-8 additional = 8-11 screens
-- Medium project: 3 required + 10-15 additional = 13-18 screens
-- Large project: 3 required + 20+ additional = 23+ screens
+**Scaling guidance** (must match `project-docs-wireframes` SKILL.md):
+
+| Project Size | Required Screens | Additional Screens | Total |
+|---|---|---|---|
+| Small (<12 features) | 3 (Splash, Onboarding, IAP) | 9-17 | 12-20 |
+| Medium (12-25 features) | 3 | 17-32 | 20-35 |
+| Large (25+ features) | 3 | 32+ | 35+ |
+
+**NOTE:** Screen count minimums from Use_Cases.md §0.3 Screen Architecture Canvas take precedence. If UC says ≥25 screens, Wireframes must match.
+
+---
+
+## 2 bis. Screen Taxonomy
+
+**PURPOSE:** Every screen must be classified by archetype. The archetype determines the layout pattern, component priority, and engagement defaults. AI must choose ONE primary archetype per screen.
+
+### Archetype Catalog
+
+| Archetype | Purpose | Layout Pattern | Component Priority | Engagement Default | Example Screens |
+|-----------|---------|---------------|--------------------|-------------------|-----------------|
+| **Discovery** | Browse, explore, find | Feed / Grid / Carousel, scroll-driven, visual-heavy | Cards, images, CTAs as inline actions | Pull-to-refresh, infinite scroll, skeleton loading, recommendation sections | Home, Explore, Search Results, Categories |
+| **Action** | Complete a task | Form / CTA / Progress indicator, single-purpose, minimal | Text fields, buttons, toggles, progress bar | Validation feedback, keyboard handling, loading state on submit | Checkout, Create Post, Settings, Sign Up |
+| **Consumption** | Read, watch, listen | Full-bleed / Immersive, minimal chrome, gesture-driven | Media player, text blocks, minimal controls | Full-screen mode, swipe to dismiss, playback controls, dark background | Article, Video Player, Photo Viewer, Product Detail |
+| **Management** | Organize, review, control | List / Dashboard, dense information, filterable | Table/List, toggles, search bar, filter chips | Swipe actions, batch operations, sort options, empty state management | Notifications, Orders, File Manager, Admin Dashboard |
+| **Social** | Interact, connect, express | Profile / Feed / Comment, micro-action heavy | Avatar, text input, reaction buttons, share sheet | Real-time updates, presence indicators, notification badges, moderation | Profile, Messaging, Comments, Activity Feed |
+
+### Screen Taxonomy Assignment Table
+
+| WF-ID | Screen Name | Primary Archetype | Secondary Archetype (if blended) | Density | Key Behaviors |
+|-------|-------------|-------------------|---------|----------|
+| WF-001 | Splash | Consumption | — | Light | Auto-dismiss, brand logo, loading indicator |
+| WF-002 | Onboarding | Discovery | Action | Light | Swipeable pages, Skip button, Get Started CTA |
+| WF-003 | IAP / Paywall | Action | Discovery | Medium | Product comparison, Purchase button, Restore |
+| WF-004 | Home | Discovery | — | Dense | Feed, search, notifications, multiple sections |
+| WF-005 | Product Detail | Consumption | Action | Medium | Media, description, Add to Cart, price |
+| WF-008 | Cart | Management | Action | Medium | List items, edit quantity, checkout CTA |
+
+**Rules:**
+- Every screen MUST be assigned a Primary Archetype. Screens without archetype = quality gate failure.
+- Screens can blend 2 archetypes (e.g., Product Detail is Consumption + Action) but must declare which is PRIMARY.
+- The archetype choice drives which template the screen uses in §3.
+- Density must match Use_Cases.md §4 (Screen-Context) and §9 (Screen-Intent Summary).
 
 ---
 
@@ -64,213 +105,683 @@ This document provides visual representations of all screens and UI components f
 - Social: Splash → Onboarding → IAP → Feed → Post → Messaging → Profile → Settings
 - SaaS: Splash → Onboarding → IAP → Dashboard → Projects → Reports → Settings
 
-**Screen Structure for each screen:**
-1. **Required Features (from FR)** - What the system must do
-2. **UX Enhancements (beyond FR)** - Optional but recommended UX improvements
-3. **Layout** - ASCII wireframe
-4. **Components** - UI elements
-5. **States** - All possible states
-6. **User Flow** - Entry/exit points
+**Screen Structure for each screen** (choose template based on Archetype from §2 bis):
 
-### 3.1 Splash Screen
-**Source**: System requirement (always required)
-**Purpose**: App launch with branding
-
-#### UX Enhancements
-- **Animated logo**: Subtle animation on app logo
-- **Brand colors**: Background matches brand identity
-- **Smooth transition**: Fade to next screen
-
-#### Layout
-```
-┌─────────────────────────────────────┐
-│                                     │
-│                                     │
-│            [App Logo]               │
-│                                     │
-│          [App Name]                 │
-│                                     │
-│         [Loading...]                │
-│                                     │
-└─────────────────────────────────────┘
-```
-
-#### Components
-- **App Logo**: Centered, 120x120pt
-- **App Name**: SF Pro Display, 24pt, Bold
-- **Loading Indicator**: System activity indicator
-
-#### Behavior
-- Shows for max 2 seconds
-- Auto-transitions to Onboarding (first launch) or Main Dashboard (logged in)
-- No user interaction
+Each screen section must include:
+0. **Design System** — Token file name in use (e.g., `bento-grid`, `neobrutalism`). All visual values derive from this.
+1. **Screen Archetype & Density** (from Use_Cases.md §4 / §9)
+2. **Visual Hierarchy** — declares what the user's eye sees 1st, 2nd, 3rd, 4th.
+3. **Required Features** (from FR)
+4. **UX Enhancements** (beyond FR — archetype-specific defaults from design system's `composition` section)
+5. **Content Zones Map** — Zone A/B/C/D with token-based sizes
+6. **Layout** — ASCII wireframe using design system component specs
+7. **Components** — reference ios-components skill for patterns; token file for visual values
+8. **Layout Variants** — minimum 1 variant for key screens
+9. **States** — all possible states with context-driven behavior
+10. **User Flow** — entry/exit/transitions
 
 ---
 
-### 3.2 Onboarding
-**Source**: User acquisition requirement
-**Purpose**: Introduce app features to new users
+### Archetype Template A: Discovery Screen
 
-#### UX Enhancements
-- **Page dots animation**: Smooth transition between dots
-- **Skip gesture**: Swipe right to skip
-- **Progress indicator**: Shows current page / total pages
-- **Social proof**: "Join 1M+ users" messaging
-- **Get Started CTA**: Highlighted final page action
+**For screens where user browses, explores, discovers content. Archetype: Discovery.**
 
-#### Layout
-```
-┌─────────────────────────────────────┐
-│  [Skip]                             │
-├─────────────────────────────────────┤
-│                                     │
-│         [Feature Image]             │
-│         (fills remaining space)     │
-│                                     │
-│                                     │
-├─────────────────────────────────────┤
-│      Feature Title                  │
-│                                     │
-│   Feature description text that     │
-│   explains the benefit to users    │
-│                                     │
-├─────────────────────────────────────┤
-│         ● ○ ○         [Next]       │
-└─────────────────────────────────────┘
-```
+#### Template: [WF-XXX] [Screen Name]
 
-#### Components
-- **Skip Button**: Top-left, text button
-- **Feature Image**: Flexible height (fills space between Skip and Title), centered
-- **Title**: SF Pro Display, 28pt, Bold, centered
-- **Description**: SF Pro Text, 17pt, Regular, centered
-- **Page Indicator**: 3 dots, current page highlighted, vertically centered with Next
-- **Next Button**: Primary button, 50pt height, aligned right of indicator
-
-#### Behavior
-- Swipe left/right to navigate pages
-- Tap "Next" to advance
-- Tap "Skip" to go directly to main content
-- Last page shows "Get Started" instead of "Next"
-- Image scales proportionally to fill available space
-
----
-
-### 3.3 IAP / Store
-**Source**: Revenue requirement (always required)
-**Purpose**: Display in-app purchases and subscription options
-
-#### Required Features (from FR)
-- [List IAP-related features from FR]
-
-#### UX Enhancements
-- **Product carousel**: Swipe through featured products
-- **Comparison table**: Side-by-side subscription plans
-- **Loading states**: Spinner while loading products
-- **Success animation**: Celebration on successful purchase
-- **Restore purchases**: One-tap restore for previous purchases
-- **Promo code input**: Field to enter discount codes
-- **Family sharing notice**: Info about Apple Family Sharing
-
-#### Layout
-```
-┌─────────────────────────────────────┐
-│  [< Back]      IAP / Store   [Restore]│
-├─────────────────────────────────────┤
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │  [Product Image]            │   │
-│  │  Product Name               │   │
-│  │  [Price]                    │   │
-│  │  [Description]              │   │
-│  │                             │   │
-│  │      [Purchase Button]       │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│  ┌─────────────────────────────┐   │
-│  │  [Subscription Plan 1]      │   │
-│  │  [Price] [Features]         │   │
-│  │      [Subscribe]            │   │
-│  └─────────────────────────────┘   │
-│                                     │
-│  Terms | Privacy | Restore          │
-│                                     │
-└─────────────────────────────────────┘
-```
-
-#### Components
-- **Product Card**: Image, name, price, description
-- **Purchase Button**: Primary button, 50pt height
-- **Subscription Plans**: List of available tiers
-- **Terms/Privacy Links**: Text buttons
-- **Restore Button**: For recovering purchases
-
-#### States
-- **Default**: Products displayed with prices
-- **Loading**: Spinner while loading products
-- **Purchasing**: Button shows spinner, fields disabled
-- **Success**: "Purchased!" confirmation with animation
-- **Error**: Error message with retry
-- **Restored**: Shows restored products
-
----
-
-### 3.N [Additional Screens]
-
+**Archetype**: Discovery | **Density**: [Dense/Medium/Light]  
+**Design System**: [token-name]  
+**Source UC**: [UC-XXX, UC-XXX from Use_Cases.md §4]  
 **Source FR**: [FR-XXX from Functional_Requirements.md]
-**Source UC**: [UC-XXX from Use_Cases.md]
-**Purpose**: [Brief description from FR]
+
+**User Intent** (from Use_Cases.md §4): "[First-person statement]"
+
+#### Visual Hierarchy
+
+1. **[Hero/Featured Content]** — full-width image/carousel, largest element above the fold. First thing user sees.
+2. **[Section Headers + Discovery Rows]** — labeled sections like "Trending", "New for You". Scannable, horizontal-scroll cards.
+3. **[Feed Cards]** — individual content items below sections. Image + label + inline save button. User scrolls through these.
+4. **[Navigation + Chrome]** — search bar (top), tab bar (bottom). Utility, visible but never dominant.
+
+**Self-check:** Is the hero at least 2x the height of any single feed card? Are section headers visually separated from cards (different font weight, divider line)?
 
 #### Required Features (from FR)
 - [List features directly from FR]
 
-#### UX Enhancements (beyond FR - optional but recommended)
-- **Pull-to-refresh**: Refresh content on pull gesture
-- **Skeleton loading**: Show placeholder while loading
-- **Empty state**: Message and illustration when no content
-- **Error state**: Error message with retry button
-- **Quick actions**: Swipe gestures for common actions
-- **Haptic feedback**: On important interactions
-- **Offline support**: Show cached content when offline
+#### UX Enhancements (Discovery defaults + screen-specific)
+- **Pull-to-refresh**: Refresh content with haptic feedback
+- **Skeleton loading**: Shimmer placeholders matching card shapes
+- **Infinite scroll**: Auto-load next page at 80% scroll depth
+- **Discovery sections**: "Trending", "New", "Recommended for you" — at least 2 sections
+- **Empty state**: Illustrated empty state with discovery CTA ("Start exploring")
+- **Personalization**: Feed ordering based on user behavior
+- **Quick actions**: Swipe gestures for common actions (save, share, quick view)
+- **Haptic feedback**: Light haptic on pull-to-refresh, medium on item selection
 
-#### Layout
+#### Content Zones Map (with iOS Patterns)
+
 ```
 ┌─────────────────────────────────────┐
-│  [Navigation]        [Actions]     │
+│ ZONE D: Navigation + Brand          │ ← NavigationStack .toolbar (44pt)
+(Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
+│ [Back], Title, [Search], [Cart]     │    .searchable for search bar
+├─────────────────────────────────────┤
+│ ZONE A: Hero / Featured             │ ← TabView(.page) or ScrollView(.horizontal)
+│ (scrollable, ~200pt)                │    Full-bleed, .ignoresSafeArea() optional
+│                                     │    Spring animation on page change
+├─────────────────────────────────────┤
+│ ZONE C: Discovery Sections          │ ← LazyHStack in ScrollView(.vertical)
+│ (horizontal scroll rows)            │    Each row: SectionHeader + card collection
+│ (variable height, ~140pt per row)   │    .refreshable on parent ScrollView
+├─────────────────────────────────────┤
+│ ZONE B: Main Feed / Grid            │ ← LazyVStack / LazyVGrid in ScrollView
+│ (primary scroll, fills remaining)   │    Each card: 16pt padding, 8pt cornerRadius
+│                                     │    .swipeActions for quick save/share
+├─────────────────────────────────────┤
+│ ZONE D: Tab Bar                     │ ← TabView with .tabItem (49pt + safe area)
+│ [Home] [Explore] [Cart] [Profile]   │    SF Symbols + title, badge modifier
+└─────────────────────────────────────┘
+```
+
+#### Layout
+
+```
+┌─────────────────────────────────────────────┐
+│ .toolbar: [Search Bar]     [Bell] [Cart(3)]│ ← NavigationStack (44pt)
+├─────────────────────────────────────────────┤
+│ TabView(.page):                             │ ← ZONE A: Hero (~200pt)
+│ ┌─────────────────────────────────────────┐ │
+│ │          [Hero Carousel]                │ │   .ignoresSafeArea() top
+│ │     SF Symbol page dots ○ ○ ○ ○        │ │
+│ └─────────────────────────────────────────┘ │
+├─────────────────────────────────────────────┤
+│ LazyHStack: "Trending Now"    [See All >]  │ ← ZONE C (~140pt)
+│ ┌──────────┐ ┌──────────┐ ┌──────────┐    │
+│ │ [Image]  │ │ [Image]  │ │ [Image]  │ →→ │   Each card: 120×140pt
+│ │ Label    │ │ Label    │ │ Label    │    │   8pt spacing, 8pt corner
+│ └──────────┘ └──────────┘ └──────────┘    │
+├─────────────────────────────────────────────┤
+│ LazyHStack: "New Arrivals"   [See All >]  │ ← ZONE C (~140pt)
+│ ┌──────────┐ ┌──────────┐ ┌──────────┐    │
+│ │ [Image]  │ │ [Image]  │ │ [Image]  │ →→ │
+│ └──────────┘ └──────────┘ └──────────┘    │
+├─────────────────────────────────────────────┤
+│ LazyVStack (.refreshable):                  │ ← ZONE B: Feed (fills)
+│ ┌─────────────────────────────────────────┐ │
+│ │ [Image 16:9]  Product Name             │ │   Row: 120pt height
+│ │               $XX.XX   [♡ Save]        │ │   .swipeActions for save
+│ └─────────────────────────────────────────┘ │   16pt horizontal padding
+│ ┌─────────────────────────────────────────┐ │
+│ │ [Image 16:9]  Product Name             │ │
+│ │               $XX.XX   [♡ Save]        │ │
+│ └─────────────────────────────────────────┘ │
+│ ... (LazyVStack infinite scroll via .task)  │
+├─────────────────────────────────────────────┤
+│ TabView .tabItem:                           │ ← ZONE D: Tab Bar (49pt+34pt)
+│ [🏠 Home] [🔍 Explore] [🛒 Cart] [👤 Me]   │   SF Symbols, badge on Cart
+└─────────────────────────────────────────────┘
+```
+
+#### Layout Variants
+**Variant A — Returning User (default above)**
+- Full feed, personalized sections, cart badge active
+
+**Variant B — First Visit**
+```
+┌─────────────────────────────────────┐
+│  [App Logo]                         │
 ├─────────────────────────────────────┤
 │                                     │
-│  [Main content area]                │
+│      [Welcome Illustration]         │
 │                                     │
-│  [Secondary content]                │
+│    "Discover products you'll love"  │
+│                                     │
+│       [Start Exploring]             │
 │                                     │
 │                                     │
-│                                     │
-│      [Primary Action]               │
-│                                     │
+├─────────────────────────────────────┤
+│  [Home]  [Explore]  [Cart]  [Me]  │
 └─────────────────────────────────────┘
 ```
 
 #### Components
-- [List UI components based on FR]
+- Navigation → NavSearch (search bar with voice input)
+- Cards → CardProductFeed (image, name, price, save icon)
+- Cards → CardFeatured (full-width hero, gradient overlay, title)
+- Cards → CardHorizontal (compact, for row sections)
+- Lists → ListStandard (for section headers with See All)
+- TabBar → TabStandard (4 tabs with badge support)
+- Reference ios-components skill for detailed specs
 
 #### States
-- **Default**: [Description]
-- **Loading**: [Description - skeleton, spinner]
-- **Empty**: [Description - empty state message]
-- **Error**: [Description - error message, retry]
-- **Success**: [Description - confirmation]
+
+| State | Context | Layout/Behavior |
+|-------|---------|----------------|
+| **Default** | Returning user, data exists | Full layout as above, personalized feed |
+| **First Visit** | New user, no data | Layout Variant B — onboarding CTA, empty feed |
+| **Loading (Initial)** | App first launch | Skeleton cards matching layout, shimmer animation |
+| **Loading (More)** | Scrolling down | Skeleton cards appended below existing content |
+| **Empty (Search)** | No results for query | Illustration + "No results for [query]" + suggested searches |
+| **Offline** | Network unavailable | Cached feed + "Last updated X ago" banner |
+| **Error** | API failure | Error illustration + "Something went wrong" + Retry button |
 
 #### User Flow
-- **Entry**: [From which screen/UC]
-- **Exit**: [To which screen/UC]
-- **Transitions**: [Animation/transition type]
+- **Entry**: Splash → Home (default tab), or Tab bar tap
+- **Exit**: Product Detail (tap item), Search Results (tap search), Cart (tap icon)
+- **Transitions**: Push to product detail, Modal for quick view, Crossfade on feed refresh
+
+---
+
+### Archetype Template B: Action Screen
+
+**For screens where user completes a focused task. Archetype: Action.**
+
+#### Template: [WF-XXX] [Screen Name]
+
+**Archetype**: Action | **Density**: [Medium/Light]  
+**Source UC**: [UC-XXX] | **Source FR**: [FR-XXX]
+
+**User Intent** (from Use_Cases.md §4): "[First-person statement]"
+
+#### Visual Hierarchy
+
+1. **[Context/Summary]** — what is being acted on. Compact, always visible. User must know WHAT they're doing.
+2. **[Input Fields]** — largest tappable area. Focus ring visible. Label above, placeholder inside. User spends most time here.
+3. **[CTA Button]** — highest contrast color, fixed at bottom. Enabled only when form is valid. User completes the task here.
+4. **[Navigation]** — back/cancel top-left. Escape route, minimal visual weight.
+
+**Self-check:** Is the CTA at least 50pt tall with 16pt horizontal padding? Is the CTA disabled (grayed out) when required fields are empty? Are input fields at least 44pt tall (touch target minimum)?
+
+#### Required Features (from FR)
+- [List features]
+
+#### UX Enhancements (Action defaults)
+- **Progress indicator**: Step X of Y for multi-step actions
+- **Inline validation**: Real-time validation with check/cross marks
+- **Keyboard handling**: Return key advances to next field, toolbar with Done
+- **Confirmation dialog**: Before destructive actions
+- **Success feedback**: Animation + brief confirmation ("Order placed ✓")
+- **Error recovery**: Specific error message with fix guidance, not generic "Error"
+- **Auto-save**: Save draft on dismiss for long forms
+- **Undo**: Brief undo option after completion ("Undo?" toast)
+
+#### Content Zones Map (with iOS Patterns)
+
+```
+┌─────────────────────────────────────┐
+│ ZONE D: Navigation                  │ ← NavigationStack .toolbar (44pt)
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
+│ [Cancel/Back], Title, [Done/Save]  │    .toolbar placement: .cancellationAction
+├─────────────────────────────────────┤
+│ ZONE A: Context / Summary           │ ← HStack / VStack, non-scrollable
+│ (compact, non-scrollable, ~60pt)    │    Shows item being acted on (order, item)
+├─────────────────────────────────────┤
+│ ZONE B: Input / Action Area         │ ← ScrollView + VStack
+│ (scrollable if >3 fields)           │    Each field: 44pt min height
+│                                     │    .focused() for keyboard handling
+│                                     │    @FocusState for next field on Return
+├─────────────────────────────────────┤
+│ ZONE B: Primary CTA                 │ ← .safeAreaInset(edge: .bottom)
+│ (fixed bottom, 50pt + safe area)    │    Button 50pt, full-width minus 32pt padding
+│                                     │    .disabled() when form invalid
+└─────────────────────────────────────┘
+```
+
+#### Layout
+
+```
+┌────────────────────────────────────────────┐
+│ NavigationStack .toolbar:                   │
+│  [< Back]    Checkout                      │ ← 44pt
+├────────────────────────────────────────────┤
+│  Order Summary (HStack)        [Expand v]  │ ← ZONE A (~60pt)
+│  3 items · $XX.XX                         │    .contextMenu for details
+├────────────────────────────────────────────┤
+│  ScrollView { VStack(spacing: 16) }        │ ← ZONE B: Form
+│                                            │
+│  Text("Shipping Address")  .font(.headline)│
+│  ┌────────────────────────────────────────┐│
+│  │ TextField("Full Name")                 ││   44pt height, 8pt corner
+│  └────────────────────────────────────────┘│   .textFieldStyle(.roundedBorder)
+│  ┌────────────────────────────────────────┐│
+│  │ TextField("Street Address")            ││   44pt height
+│  └────────────────────────────────────────┘│
+│  HStack(spacing: 12) {                     │
+│  ┌──────────────────┐ ┌──────────────────┐ │
+│  │ TextField("City")│ │ TextField("ZIP") │ │   44pt each
+│  └──────────────────┘ └──────────────────┘ │
+│  }                                         │
+│                                            │
+│  Text("Payment Method") .font(.headline)   │
+│  ┌────────────────────────────────────────┐│
+│  │ [Visa icon] •••• 4242       [Edit >]  ││   .contextMenu for options
+│  └────────────────────────────────────────┘│   48pt height
+│                                            │
+├────────────────────────────────────────────┤
+│ .safeAreaInset(edge: .bottom):             │ ← ZONE B: CTA (50pt + safe)
+│  ┌────────────────────────────────────────┐│
+│  │          [    Pay $XX.XX    ]          ││   50pt height, full-width-32pt
+│  └────────────────────────────────────────┘│   .disabled(when form incomplete)
+└────────────────────────────────────────────┘
+```
+
+#### Components
+- Navigation → NavStandard (Back + Title)
+- Text Fields → TFField (standard), TFSecure (payment)
+- Buttons → BtnPrimary (submit/pay), BtnText (edit/expand)
+- Alerts → AlertDestructive (cancel confirmation)
+- Reference ios-components skill
+
+#### States
+
+| State | Context | Layout/Behavior |
+|-------|---------|----------------|
+| **Default** | Normal data entry | All fields enabled, CTA active |
+| **Validating** | User tabs out of field | Inline check/cross, field border green/red |
+| **Submitting** | User taps CTA | Button shows spinner, all fields disabled |
+| **Success** | Action completed | Success animation, auto-navigate after 1.5s |
+| **Validation Error** | Invalid input | Highlight field in red, show message below field, CTA disabled |
+| **Network Error** | Submit fails | Alert: "Could not complete. Check connection." + Retry/Cancel |
+
+#### User Flow
+- **Entry**: From previous screen (push) or modal presentation
+- **Exit**: Success → Confirmation screen, Cancel → Previous screen with confirmation
+- **Transitions**: Push for success, modal dismiss for cancel
+
+---
+
+### Archetype Template C: Consumption Screen
+
+**For screens where user reads, watches, or views content. Archetype: Consumption.**
+
+#### Template: [WF-XXX] [Screen Name]
+
+**Archetype**: Consumption | **Density**: [Light/Medium]  
+**Source UC**: [UC-XXX] | **Source FR**: [FR-XXX]
+
+**User Intent**: "[First-person immersion or evaluation statement]"
+
+#### Visual Hierarchy
+
+1. **[Media]** — full-bleed image/video, edge-to-edge. Maximum screen real estate. User immerses here.
+2. **[Key Info]** — title, price, rating. Sticky below media, always visible even on scroll. User evaluates here.
+3. **[Primary Action]** — FAB or sticky bar. High contrast. User acts here.
+4. **[Secondary Content]** — description, specs, reviews, related items. Below the fold, scroll-to-discover. User dives deeper here.
+
+**Self-check:** Does the media occupy at least 50% of screen height on first load? Is key info always visible (sticky behavior)? Is the primary action reachable with one thumb (bottom half of screen)?
+
+#### Required Features (from FR)
+- [List features]
+
+#### UX Enhancements (Consumption defaults)
+- **Full-bleed media**: Edge-to-edge images/video, immersive
+- **Minimal chrome**: Navigation hides on scroll, only essential controls visible
+- **Gesture navigation**: Swipe to go back, pinch to zoom, double-tap to like
+- **Dark background**: For media-rich content, dark chrome reduces distraction
+- **Progressive info**: Title/price always visible, details scroll below fold
+- **Quick actions float**: Floating action buttons for primary actions (buy, save, share)
+
+#### Content Zones Map (with iOS Patterns)
+
+```
+┌─────────────────────────────────────┐
+│ ZONE A: Hero Media                  │ ← TabView(.page) for carousel
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
+│ (fills top 50-60%, fixed)           │    .ignoresSafeArea() for full-bleed
+│                                     │    Pinch-to-zoom gesture
+│                                     │    .overlay for back/share buttons
+├─────────────────────────────────────┤
+│ ZONE B: Key Info + CTA (sticky)     │ ← VStack pinned via ScrollView + .safeAreaInset
+│ (compact, always visible)           │    Title + price + rating + CTA button
+│                                     │    Stays visible when user scrolls below
+├─────────────────────────────────────┤
+│ ZONE C: Detailed Content            │ ← ScrollView(.vertical)
+│ (scrollable, fills remaining)       │    Description, specs, reviews, related items
+│                                     │    "Show more" with .animation
+│                                     │    Related items: LazyHStack
+│                                     │
+└─────────────────────────────────────┘
+```
+
+#### Layout
+
+```
+┌─────────────────────────────────────────────┐
+│ ZStack (ignoresSafeArea top):               │
+│ ┌─────────────────────────────────────────┐ │ ← ZONE A: Hero (full-bleed)
+│ │                                         │ │   TabView(.page)
+│ │           [Product Image]               │ │
+│ │                                         │ │
+│ │ ZStack .overlay(alignment: .topLeading):│ │
+│ │  [<]  ← translucent circle button      │ │   44×44pt touch target
+│ │ ZStack .overlay(alignment: .topTrailing):│ │
+│ │                     [Share]             │ │   44×44pt
+│ │ ZStack .overlay(alignment: .bottom):    │ │
+│ │  ○ ○ ○ ○  ← TabView page indicators    │ │
+│ └─────────────────────────────────────────┘ │
+├─────────────────────────────────────────────┤
+│ .safeAreaInset(edge: .top):                 │ ← ZONE B: Key Info (sticky)
+│  VStack(alignment: .leading, spacing: 4) {  │
+│   Text("Product Name") .font(.title2)       │
+│   HStack { Text("$XX.XX") Spacer()          │
+│            Text("★ 4.8 (2.3k)") }          │
+│   ┌───────────────────────────────────────┐ │
+│   │        [    Add to Cart    ]          │ │   50pt, full-width
+│   └───────────────────────────────────────┘ │   .disabled if out of stock
+│  }                                          │
+├─────────────────────────────────────────────┤
+│ ScrollView(.vertical) {                     │ ← ZONE C: Details
+│  VStack(alignment: .leading, spacing: 16) { │
+│   Text("Description") .font(.headline)      │
+│   Text("Lorem ipsum...") .lineLimit(3)      │   "Show more" → .lineLimit(nil)
+│                                             │
+│   Text("Size & Fit")                        │
+│   Text("Model wears size M...")             │
+│                                             │
+│   Divider()                                 │
+│   Text("Reviews (2.3k)")                    │
+│   ┌───────────────────────────────────────┐ │   Each review card:
+│   │ ★★★★★  "Great product!"              │ │   16pt padding, 8pt corner
+│   │ User123  · 2 days ago                │ │
+│   └───────────────────────────────────────┘ │
+│   [See all reviews >]                       │
+│                                             │
+│   Text("You Might Also Like")               │
+│   ScrollView(.horizontal) {                 │
+│    LazyHStack(spacing: 12) {                │
+│     ┌──────┐ ┌──────┐ ┌──────┐            │   120×140pt cards
+│     │ Img  │ │ Img  │ │ Img  │ →→         │
+│     └──────┘ └──────┘ └──────┘            │
+│    }                                        │
+│   }                                         │
+│  }                                          │
+│ }                                           │
+└─────────────────────────────────────────────┘
+```
+
+#### Components
+- Navigation → NavMinimal (transparent overlay, back + share)
+- ImageCarousel → CarouselGallery (swipeable, page dots)
+- Buttons → BtnPrimary (Add to Cart, full-width)
+- Cards → CardReview (star rating, user, date, content)
+- Cards → CardHorizontal (related items)
+- Reference ios-components skill
+
+#### States
+
+| State | Context | Layout/Behavior |
+|-------|---------|----------------|
+| **Default** | Product loaded | Full layout as above |
+| **Loading** | Fetching product | Skeleton image + shimmer text blocks |
+| **Image Loading** | Media heavy | Blur-up placeholder → full resolution on load |
+| **Out of Stock** | Inventory zero | CTA changes to "Notify When Available" with email field |
+| **Error** | Product not found | Illustration + "Product unavailable" + Browse similar CTA |
+| **Offline** | No connection | Cached product data + "Offline" banner |
+
+#### User Flow
+- **Entry**: Push from Home/Feed/Search, or deep link
+- **Exit**: Back to previous screen (swipe right or tap back), Cart (tap CTA)
+- **Transitions**: Hero image shared element transition from feed
+- **Interaction**: Pinch to zoom images, swipe between images, double-tap to like
+
+---
+
+### Archetype Template D: Management Screen
+
+**For screens where user organizes, reviews, or controls data. Archetype: Management.**
+
+#### Template: [WF-XXX] [Screen Name]
+
+**Archetype**: Management | **Density**: [Dense/Medium]  
+**Source UC**: [UC-XXX] | **Source FR**: [FR-XXX]
+
+**User Intent**: "[First-person organization or control statement]"
+
+#### Visual Hierarchy
+
+1. **[Filter/Sort Bar]** — user needs to narrow down before scanning. Top of list, compact, 44pt.
+2. **[List Rows]** — primary content, scanning from top to bottom. Each row: icon/avatar (leading), title + subtitle + metadata (center), chevron or count (trailing). 
+3. **[Swipe Actions]** — revealed on demand, not visible by default. Left swipe = primary action, right swipe = destructive.
+4. **[Action Bar]** — appears only in edit mode. "X selected" + action buttons. Temporary, contextual.
+
+**Self-check:** Can user scan 6-8 rows without scrolling? Are row heights consistent (60-72pt)? Is the sort/filter bar always visible or does it collapse on scroll? Are swipe actions tappable at 44pt minimum height?
+
+#### Required Features (from FR)
+- [List features]
+
+#### UX Enhancements (Management defaults)
+- **Swipe actions**: Leading swipe (primary action), trailing swipe (destructive)
+- **Batch operations**: Edit mode with select all, multi-select, bulk delete
+- **Sort & Filter**: Sort picker (date, name, status) + filter chips
+- **Search within list**: Context search bar that filters current list
+- **Empty state management**: Different empty states for "no items" vs "all filtered out" vs "all completed"
+- **Undo**: After delete/archive action, brief "Undo" toast (5 seconds)
+- **Pull-to-refresh**: Refresh list, preserve scroll position
+
+#### Content Zones Map (with iOS Patterns)
+
+```
+┌─────────────────────────────────────┐
+│ ZONE D: Navigation + Tools          │ ← NavigationStack .toolbar (44pt)
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
+│ [Back], Title, [Edit], [Sort]      │    .toolbar: .navigationBarLeading/Trailing
+│ Filter Chips: [All] [Unread] [Read]│    Picker or Menu for sort options
+│ (44pt filter bar below nav)        │    ScrollView(.horizontal) for chips
+├─────────────────────────────────────┤
+│ ZONE B: Actionable List             │ ← List / ForEach with .swipeActions
+│ (scrollable, fills remaining)       │    .listStyle(.plain)
+│                                     │    Row: 60-72pt height, 16pt padding
+│  ● [Icon] Title           [Meta]   │    Leading: SF Symbol circle (unread dot)
+│     Subtitle · timestamp            │    .swipeActions(edge: .leading) { read }
+│  ○ [Icon] Title           [Meta]   │    .swipeActions(edge: .trailing) { delete }
+│     Subtitle · timestamp            │    .onDelete for edit mode
+│                                     │
+├─────────────────────────────────────┤
+│ ZONE D: Edit Mode Bar (conditional) │ ← .toolbar replacement in editMode
+│ [Cancel]  "X Selected"  [Delete]   │    Appears when Edit tapped
+│ (48pt, fixed bottom)               │    Disappears on Cancel/Done
+└─────────────────────────────────────┘
+```
+
+#### Layout
+
+```
+┌────────────────────────────────────────────┐
+│ NavigationStack .toolbar (44pt):            │
+│  [< Back]  Notifications    [Edit] [Sort] │
+│  ScrollView(.horizontal): [All][Unread][Read] │ ← ChipFilter (44pt)
+├────────────────────────────────────────────┤
+│ List {                                      │ ← ZONE B: List (fills)
+│  ForEach(items) { item in                   │
+│   ● ┌────────────────────────────────────┐  │   Row: 64pt height
+│   │ [Icon 40pt]  Order Confirmed  2h ago │  │   .swipeActions(edge: .leading) {
+│   │              Your order #1234...     │  │     Button("Read") }
+│   └────────────────────────────────────┘  │  │   .swipeActions(edge: .trailing) {
+│   ○ ┌────────────────────────────────────┐  │     Button("Delete", role: .destructive) }
+│   │ [Icon 40pt]  Payment Processed  Yest │  │
+│   │              $XX.XX charged to Visa  │  │
+│   └────────────────────────────────────┘  │  │
+│   ○ ┌────────────────────────────────────┐  │
+│   │ [Icon 40pt]  Welcome to [App]    Wed │  │
+│   │              Tap to get started!     │  │
+│   └────────────────────────────────────┘  │  │
+│  }                                         │
+│ } .listStyle(.plain)                        │
+│ .refreshable { await sync() }               │
+├────────────────────────────────────────────┤
+│ Edit Mode (conditional):                    │ ← ZONE D: Edit bar (48pt)
+│  HStack {                                   │
+│   Button("[Cancel]")  Spacer()              │   Appears on Edit tap
+│   Text("3 Selected")  Spacer()              │
+│   Button("[Delete]", role: .destructive)    │
+│  } .padding(.horizontal, 16)                │
+└────────────────────────────────────────────┘
+```
+
+#### Components
+- Navigation → NavStandard (Back + Edit)
+- Lists → ListSwipe (with leading + trailing actions)
+- Buttons → BtnText (Filter/Sort), BtnDestructive (Delete)
+- Search → TFFilter (inline filter, not full search)
+- Chips → ChipFilter (All/Unread/Read)
+- Reference ios-components skill
+
+#### States
+
+| State | Context | Layout/Behavior |
+|-------|---------|----------------|
+| **Default** | Items exist | Full list, sort/filter active, swipe actions enabled |
+| **Loading** | First load | Skeleton rows (icon circle + text lines) |
+| **Empty (No items)** | No data ever | Illustration + "No notifications yet" + CTA |
+| **Empty (Filtered)** | Active filter, zero matches | "No results for [filter]" + Clear filter button |
+| **Empty (All done)** | All items completed/read | "All caught up! 🎉" + celebration state |
+| **Edit Mode** | User tapped Edit | Checkboxes visible, bottom action bar appears |
+| **Offline** | No connection | Cached list + "Offline" badge |
+| **Error** | Sync failure | Error banner with retry, list still visible |
+
+#### User Flow
+- **Entry**: Tab bar tap, or push from related screen
+- **Exit**: Detail view (tap row), Previous screen (back)
+- **Transitions**: Push for detail, Edit mode slides in action bar, swipe reveals actions
+
+---
+
+### Archetype Template E: Social Screen
+
+**For screens where user interacts with other users. Archetype: Social.**
+
+#### Template: [WF-XXX] [Screen Name]
+
+**Archetype**: Social | **Density**: [Medium/Dense]  
+**Source UC**: [UC-XXX] | **Source FR**: [FR-XXX]
+
+**User Intent**: "[First-person social interaction statement]"
+
+#### Visual Hierarchy
+
+1. **[Identity]** — avatar + username. User needs to know WHO before reading WHAT. Top-left, 40-48pt avatar.
+2. **[Content]** — post text, image, media. Main body. Full-width, below identity. User reads/views here.
+3. **[Reactions]** — like, comment, share, repost. Below content, compact row of icon buttons. Lightweight.
+4. **[Compose/Input]** — only on messaging/comment screens. Fixed bottom with TextField. Appears when user chooses to engage.
+
+**Self-check:** Is the avatar at least 40pt (recognizable)? Are reaction buttons ≥44pt touch target? Is the compose bar's text field expanding (not fixed height)? Is "Report/Block" accessible but not prominent (behind ••• menu)?
+
+#### UX Enhancements (Social defaults)
+- **Real-time indicators**: Online presence dots, typing indicators, read receipts
+- **Reaction system**: Quick reaction picker (long-press or double-tap)
+- **Share & Repost**: Share sheet with platform options
+- **Report / Block**: Accessible but not prominent (behind ••• menu)
+- **Content moderation cues**: "Sensitive content" warnings, spoiler tags
+- **Notification badge sync**: Badge counts update across app in real-time
+
+#### Content Zones Map (with iOS Patterns)
+
+```
+┌─────────────────────────────────────┐
+│ ZONE D: Profile Header              │ ← VStack (scrolls away with content)
+│ (Zone mapping per project-docs-wireframes Archetype Zone Override Table; default UC labels in parentheses for reference)
+│ Avatar(40-48pt) + Name + Bio + Stats│    .contextMenu on avatar for options
+│ [Follow] [Message] buttons          │    44pt height buttons, full-width or split
+├─────────────────────────────────────┤
+│ ZONE B: Content / Activity          │ ← List / LazyVStack in ScrollView
+│ (scrollable, fills remaining)       │    Each item: identity + content + reactions
+│                                     │    Post card: 16pt padding, 8pt corner
+│                                     │    Reaction bar: 4 icons, 44pt touch each
+│                                     │
+│                                     │
+├─────────────────────────────────────┤
+│ ZONE B: Compose / Input (conditional)│ ← .safeAreaInset(edge: .bottom)
+│ (fixed bottom, 56pt + safe area)    │    TextField + attachment + send button
+│                                     │    Only on messaging/comments screens
+└─────────────────────────────────────┘
+```
+
+#### Layout (Profile example)
+
+```
+┌──────────────────────────────────────────────┐
+│ NavigationStack .toolbar (44pt):              │
+│  [<]  @username                    [•••]     │ ← .contextMenu for Report/Block
+├──────────────────────────────────────────────┤
+│ ScrollView { VStack {                        │
+│  // ZONE D: Header                           │
+│  HStack(spacing: 12) {                       │
+│   ┌────┐                                     │
+│   │    │  ← Circle, 48pt, overlay border     │   AsyncImage
+│   │Avtr│                                     │
+│   └────┘                                     │
+│   VStack(alignment: .leading) {              │
+│    Text("Display Name") .font(.title3)       │
+│    Text("@username") .foregroundStyle(.gray) │
+│    Text("Bio text here...") .lineLimit(3)    │
+│   }                                          │
+│  }                                           │
+│  HStack(spacing: 24) {                       │
+│   Text("1.2K") + Text("Following")           │   Tappable stats
+│   Text("500")  + Text("Followers")           │
+│   Text("300")  + Text("Likes")               │
+│  } .font(.caption)                           │
+│  HStack(spacing: 12) {                       │
+│   ┌──────────────────────┐                   │
+│   │    [  Follow  ]      │   ← 44pt         │   BtnPrimary
+│   └──────────────────────┘                   │
+│   ┌──────────────────────┐                   │
+│   │    [  Message ]      │   ← 44pt         │   BtnSecondary
+│   └──────────────────────┘                   │
+│  }                                           │
+│                                              │
+│  Divider()                                   │
+│                                              │
+│  // ZONE B: Posts                            │
+│  ForEach(posts) { post in                    │
+│   VStack(alignment: .leading, spacing: 8) {  │   Post card
+│    HStack {                                   │
+│     Circle() .frame(32)   ← small avatar     │
+│     VStack(alignment: .leading) {            │
+│      Text("Username") .font(.subheadline)    │
+│      Text("2h ago") .font(.caption)          │
+│     }                                        │
+│     Spacer()                                 │
+│     Button("•••") { }  ← .contextMenu        │
+│    }                                         │
+│    Text("Post content here...")              │
+│    ┌──────────────────────────────────────┐  │
+│    │           [Image attached]           │  │   .aspectRatio(contentMode: .fill)
+│    └──────────────────────────────────────┘  │
+│    HStack(spacing: 32) {                     │   Reaction bar
+│     Button { } label: { Image(systemName:"heart") Text("234") } │ 44pt touch
+│     Button { } label: { Image(systemName:"bubble") Text("45") } │
+│     Button { } label: { Image(systemName:"arrow.2.squarepath") Text("12") }
+│     Spacer()                                 │
+│     Button { } label: { Image(systemName:"bookmark") }          │
+│    } .buttonStyle(.borderless)               │
+│   } .padding(16)                             │   Card padding
+│  }                                           │
+│ }                                            │
+│ }                                            │
+└──────────────────────────────────────────────┘
+```
+
+#### Components
+- Navigation → NavStandard (back + more options)
+- Avatar → AvatarLarge, AvatarSmall
+- Buttons → BtnPrimary (Follow), BtnSecondary (Message)
+- Cards → CardPost (avatar, username, content, media, reactions)
+- Input → TFCompose (text + attachment + send)
+- Reference ios-components skill
+
+#### States (same pattern as other archetypes — Default, Loading, Empty, Error, Offline)
+
+#### User Flow
+- **Entry**: From feed, search, notification, or deep link
+- **Exit**: Back, or navigate to related profiles/content
+- **Transitions**: Push for detail views, modal for composer, sheet for reactions
 
 ---
 
 **Scaling guidance:**
-- Small project (< 10 screens): 2-4 dynamic sections
-- Medium project (10-20 screens): 5-8 dynamic sections
-- Large project (20+ screens): 9+ sections, group by feature area
+- Small project (< 12 screens): Use archetype templates directly, 2-4 dynamic sections
+- Medium project (12-25 screens): Customize each archetype instance, 5-8 sections
+- Large project (25+ screens): Add screen-specific variations within archetypes, 9+ sections
 
 ---
 

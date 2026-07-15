@@ -32,7 +32,7 @@ Read all previous project docs in order:
 
 ## Step 2: Create Directory
 
-Use the `project-docs-lifecycle` skill to create the project docs directory if it does not exist.
+Ensure the project docs directory exists: `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Create it with `mkdir -p` if missing.
 
 ## Step 3: Build Spec List with Sub-Spec Splitting
 
@@ -42,7 +42,35 @@ Map FR sections to specs. Apply these rules:
 - Sub-spec naming: `[FeatureGroup]-[Subtopic]` (e.g., `Auth-SignIn`, `Auth-SignUp`).
 - Always include shared infrastructure specs: `Networking`, `DataLayer`, `Navigation`.
 - **Max 3 specs per phase.**
-- **Minimum 10 phases total** for medium-sized projects; scale up for larger projects.
+- Phase count follows `project-docs-contract` scaling guidance: 1-2 (small), 2-4 (medium), 4+ (large). Scale by domain complexity, not just feature count.
+
+## Step 3b: File-Level Breakdown per Spec
+
+For every spec in the list, enumerate every file that will be created. Each file entry MUST include:
+
+- **File path** — relative to project root (e.g., `Features/Auth/Models/User.swift`)
+- **Key functions/classes** — what public symbols will exist in that file
+- **Covers** — which FR-XXX, UC-XXX, WF-XXX this file satisfies
+
+Rules:
+- Every FR must appear in at least one file's "Covers".
+- Every UC must appear in at least one file's "Covers".
+- Every WF must appear in at least one file's "Covers".
+- A file can cover multiple FRs/UCs/WFs if they are related.
+- If a FR/UC/WF has zero files assigned → flag as **GAP** in the roadmap.
+- File paths MUST use the actual project directory structure from `Project_Overview.md`.
+
+Format for each spec:
+```
+Spec: [spec-id]
+Files:
+  [file-path-1]
+    Functions: [function1(), function2(), ...]
+    Covers: FR-XXX, UC-XXX
+  [file-path-2]
+    Components: [ComponentName1, ComponentName2]
+    Covers: WF-XXX, UC-XXX
+```
 
 ## Step 4: Dependency Analysis
 
@@ -69,23 +97,35 @@ Use the template at `doc-templates/Project_Implementation_Roadmap.md`. Include a
 - **Spec Registry** — every spec with source FR section and assigned phase.
 - **JSON Dependencies block** — machine-readable for `/spec` workflow consumption.
 - **Dependency Graph** — Mermaid diagram showing spec ordering.
-- **Traceability Matrix** — three mappings:
-  - FR → Spec
-  - UC → Spec
-  - WF → Spec
+- **Traceability Matrix** — six mappings (3 spec-level + 3 file-level):
+  - FR → Spec → File — mỗi FR mapped đến spec và file cụ thể implement nó
+  - UC → Spec → Screen (WF) — mỗi UC mapped đến spec và WF screen tương ứng
+  - WF → Spec → Component — mỗi WF mapped đến spec và component/view cụ thể
+  - GAP Report — danh sách FR/UC/WF không có file nào cover
+- **File Breakdown** — bảng liệt kê tất cả files với FR/UC/WF references
+- **GAP Analysis** — FR/UC/WF không có file nào đứng tên
 - **Next Spec Recommendation** — which spec to start first.
 
 **CRITICAL: The project-structure section must list directories and files ONLY. No code, no implementations, no class bodies. File paths and names only.**
+
+**CRITICAL: File paths in the File Breakdown MUST use the actual project directory structure from Project_Overview.md (e.g., `Features/Auth/ViewModels/LoginViewModel.swift`), not generic names.**
 
 ## Step 7: Quality Gate and Confirmation
 
 1. Run the `project-docs-quality-gates` skill with gate name `gate-roadmap`.
 2. Per `project-docs-lifecycle`, get user confirmation before marking the roadmap as complete.
 
+## Step 8: Cross-Review
+
+Run Cross-Review per `project-docs-contract` (Step 8 of the document sequence): audit for contradictions, gaps, and orphan IDs across all project docs. Fix any issues found before final approval.
+
 ## Non-Negotiable Rules
 
 - **project-structure** section: directories and filenames only. Zero code.
 - **Sub-spec splitting**: mandatory at >5 FRs per section. No exceptions.
-- **Minimum 10 phases** for medium projects.
+- **Phase count**: follow contract scaling guidance.
 - **Traceability matrix** must be complete: every FR, UC, and WF mapped to a spec.
+- **Every FR/UC/WF must be covered by at least one file in the File Breakdown.** Zero orphans.
+- **File Breakdown must use real project paths and real function/component names.** No placeholders like "function1()".
+- **Functions/components in each file must be meaningful** — not "function1()" but "validateEmail(), loginUser()".
 - **No Python pseudocode** — use declarative dependency rules only.

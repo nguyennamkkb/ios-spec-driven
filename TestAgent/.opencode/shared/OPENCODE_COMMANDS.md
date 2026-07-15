@@ -86,7 +86,7 @@ Review @src/components/Button.tsx for issues.
 
 ## Ví dụ trong dự án
 
-### `/project-docs`
+### `/ios-project-docs`
 
 ```markdown
 ---
@@ -102,7 +102,7 @@ Output directory: .opencode/specs/$ARGUMENTS/
 Mode: fast
 ```
 
-### `/spec`
+### `/ios-spec`
 
 ```markdown
 ---
@@ -117,7 +117,7 @@ Create spec for $ARGUMENTS feature.
 Output directory: .opencode/specs/$ARGUMENTS/
 ```
 
-### `/execute`
+### `/ios-execute`
 
 ```markdown
 ---
@@ -164,8 +164,8 @@ OpenCode có sẵn: `/init`, `/undo`, `/redo`, `/share`, `/help`
 ## Workflow với Orchestrators
 
 ```
-User gõ /project-docs MyApp
-  → OpenCode load project-docs.md
+User gõ `/ios-project-docs MyApp`
+  → OpenCode load ios-project-docs.md
   → Replace $ARGUMENTS = MyApp
   → Invoke @project-docs-orchestrator
   → Orchestrator executes workflow

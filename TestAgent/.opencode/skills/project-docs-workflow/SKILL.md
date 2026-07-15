@@ -138,7 +138,7 @@ After all seven documents are approved:
 After cross-review passes:
 
 - Display completion summary listing all files created
-- Offer next step: `/spec` to begin feature-level spec creation
+- Offer next step: `/ios-spec` to begin feature-level spec creation
 - Record final status in the project directory
 
 ---

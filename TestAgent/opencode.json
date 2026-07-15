@@ -10,12 +10,34 @@
         "--figma-api-key=YOUR_FIGMA_TOKEN",
         "--stdio"
       ],
-      "enabled": true
+      "enabled": false
     },
     "xcode-build": {
       "type": "local",
       "command": ["npx", "-y", "xcodebuildmcp@latest", "mcp"],
-      "enabled": true
+      "enabled": false
+    },
+    "MiniMax": {
+      "type": "local",
+      "command": ["uvx", "minimax-coding-plan-mcp", "-y"],
+      "environment": {
+        "MINIMAX_API_KEY": "MINIMAX_API_KEY",
+        "MINIMAX_API_HOST": "https://api.minimax.io"
+      },
+      "enabled": false
+    },
+    "exa": {
+      "type": "remote",
+      "url": "https://mcp.exa.ai/mcp",
+      "enabled": false,
+      "headers": {
+        "x-api-key": "YOUR_EXA_API_KEY"
+      }
+    },
+    "tavily": {
+      "type": "remote",
+      "url": "https://mcp.tavily.com/mcp",
+      "enabled": false
     }
   }
 }
