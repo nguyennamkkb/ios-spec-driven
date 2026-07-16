@@ -29,7 +29,7 @@ Before executing this skill, you MUST read these files:
 9. **Post-completion: Run Cross-Screen Component Consistency Audit.** Verify token consistency.
 10. **Components reference `ios-components` skill for SwiftUI implementation patterns only. Visual properties come from the design system token file.**
 11. Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
-12. **WF IDs MUST match those assigned in Use_Cases.md §0.4 Screen Architecture Canvas.** Provisional IDs in UC are binding contracts for WF. No renumbering, no skipping, no reuse.
+12. **WF IDs MUST match those assigned across all `use-cases/0N-*.md` files** (in each domain's §A.4 and §C, or aggregated in `use-cases/_screen-uc-coverage.md §2 Screen → UC Coverage`). WF IDs are globally unique — no renumbering, no skipping, no reuse across the whole project.
 
 # Project Docs: Wireframes
 
@@ -48,9 +48,20 @@ Create `Wireframes.md` that maps every functional requirement to a screen with l
 ## Prerequisites
 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists (with §0.4 Screen Architecture Canvas, §3 UC→Screen Mapping, §4 Screen-Context, §2 bis Feature Expression Matrix, §9 Screen-Intent Summary)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists (split-by-domain format v2.0+: master index + `use-cases/` folder)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` exists
 - At least one design token file loaded from `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json`
+
+## Reading the Use Cases (split v2.0+ format)
+
+The Use Cases are split per feature domain. To find what you need for one screen:
+
+1. Read `Use_Cases.md` §3 Domain Map → identify the domain file owning the target screen's UCs.
+2. Read `use-cases/_screen-uc-coverage.md` §2 Screen → UC Coverage → get all UCs for the target screen.
+3. Read **only** the identified domain file's §C Screen-Context Use Cases + §B Use Cases (the UCs from step 2).
+4. Cache `use-cases/_actions-catalog.md` once per session — do not re-read for every screen.
+
+**DO NOT** load every domain file. **DO NOT** read `Use_Cases.md` §4 / §5 / §5bis / §6 — these have been split into domain files. The master index has §3 Domain Map for navigation only.
 
 ---
 
@@ -148,19 +159,16 @@ Once confirmed, load the full design token file into context. ALL subsequent lay
 Gather all source documents before writing. Also load the chosen design token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`:
 
 - **PRD** for product goals and scope
-- **Use Cases (UC)** for user interactions and actors
-- **Use_Cases.md §0.4 Screen Architecture Canvas** for the FULL screen hierarchy (tabs, subsections, modals) — use this to know which screens exist, not just PRD's flat inventory
-- **Use_Cases.md §4 Screen-Context** for archetype + density + layers + zones per screen — archetype choice directly determines which template to use
-- **Use_Cases.md §2 bis Feature Expression Matrix** for which UCs are expressed on which screens — informs component reuse and layout variants
-- **Functional_Requirements.md §2 bis Component Behavior Matrix** for multi-screen FR expression details (component used, input required, validation rules applied, output behavior per screen)
+- **Use Cases (UC)** for user interactions and actors — see "Reading the Use Cases" above for split-format protocol
+- **`use-cases/_screen-uc-coverage.md`** for the UC↔Screen matrices (replaces old Use_Cases.md §3, §9)
+- **Per-domain file** owning the target screen — read §C Screen-Context for archetype + density + layers + zones; §B Use Cases for actor and acceptance criteria; §E Sub-Flows for micro-interactions
 - **Functional Requirements (FR)** for specific features each screen must satisfy
-- **UC → Screen Mapping (Use_Cases.md §3)** for which UCs belong on which screens — REQUIRED input
-- **Screen-Context Use Cases (Use_Cases.md §4)** for user intent and primary/secondary actions per screen — REQUIRED input
-- **Task Flows (Use_Cases.md §5)** for cross-screen user journeys — REQUIRED input
-- **Screen-Intent Summary (Use_Cases.md §9)** for quick-reference of what each screen must support — REQUIRED input
-- Note every FR ID, every screen mentioned, every requirement
+- **`Functional_Requirements.md §2 bis Component Behavior Matrix`** for multi-screen FR expression details (component used, input required, validation rules applied, output behavior per screen)
+- **`use-cases/_actions-catalog.md`** for the reactions vocabulary (modal / inline / haptic / transition / recovery) — cached once per session
 
-List all FRs and map each one to at least one screen. Validate against the UC → Screen Mapping from Use_Cases.md — every FR's parent UC must appear in the Screen → UC Coverage table.
+**Selective-read rule**: For each WF-XXX screen you are designing, identify which domain file owns it (via `Use_Cases.md §3 Domain Map` + `use-cases/_screen-uc-coverage.md §2 Screen → UC Coverage`), then read **only that domain file's relevant sections** (do NOT load every `0N-*.md` file).
+
+List all FRs and map each one to at least one screen. Validate against the Screen → UC Coverage from `use-cases/_screen-uc-coverage.md` — every FR's parent UC must appear in the table.
 
 ### Step 2: Create Directory
 
@@ -190,7 +198,7 @@ Reference the template at `doc-templates/Wireframes.md` for the archetype-specif
 
 **Design System Reference**: Every screen starts with `**Design System**: [name]`. All visual decisions (color, spacing, typography, component specs) come from the loaded design token file.
 
-1. **Screen Archetype & Density** (from Use_Cases.md §4/§9)
+1. **Screen Archetype & Density** (from the owning domain file's §C, or from `use-cases/_screen-uc-coverage.md §3 Screen-Intent Summary`)
 2. **Visual Hierarchy** — #1/#2/#3/#4 ordered by eye path.
 3. **Required Features** (from FR)
 4. **UX Enhancements** — start with the chosen design system's `composition.[archetype]` defaults.
@@ -199,7 +207,7 @@ Reference the template at `doc-templates/Wireframes.md` for the archetype-specif
 7. **Layout Variants** — ≥1 variant for key screens.
 8. **Components** — reference `ios-components` skill for SwiftUI implementation patterns, but apply design system tokens for all visual properties.
 9. **States** — every screen MUST declare BOTH:
-   - **User-Context States** (inherited from Use_Cases.md §4): First Visit + Returning + Error minimum
+   - **User-Context States** (inherited from owning domain file §C): First Visit + Returning + Error minimum
    - **Data States**: Default + Loading + Empty + Error
    - 7 states total minimum (3 user-context + 4 data).
 10. **User Flow** — entry/exit with WF-XXX references.
@@ -234,10 +242,10 @@ navBar:
 #### Archetype Assignment Check (before writing any screen)
 
 Before writing a single screen wireframe, verify:
-- Every screen has a Primary Archetype assigned in Use_Cases.md §9 Screen-Intent Summary
+- Every screen has a Primary Archetype assigned in `use-cases/_screen-uc-coverage.md §3 Screen-Intent Summary` (or the owning domain file's §C)
 - Every screen's archetype matches its user intent (a "consumption" screen shouldn't have action-heavy UX)
 - The chosen template matches the archetype (no using Discovery template for an Action screen)
-- Density from Use_Cases.md matches the archetype expectations:
+- Density from the owning domain file's §C matches the archetype expectations:
   - Discovery: Dense (6+ zones)
   - Action: Medium (3-5 zones)
   - Consumption: Light/Medium (1-4 zones)
@@ -393,7 +401,7 @@ Reference the `ios-ui-ux` skill. Do NOT hardcode iOS colors or font sizes.
 - **Medium apps (12-25 screens)**: 20-35 screens, include secondary flows
 - **Large apps (25+ screens)**: 35+ screens, exhaustive coverage
 
-Screen count is driven by Use_Cases.md §0.4 Screen Architecture Canvas, not by PRD alone.
+Screen count is driven by the union of all `use-cases/0N-*.md` §C sections, not by PRD alone. Use `use-cases/_screen-uc-coverage.md §2 Screen → UC Coverage` for the canonical count.
 
 ### Step 4: Quality Gate
 
@@ -414,10 +422,11 @@ Then follow `project-docs-lifecycle` for user confirmation before marking comple
 ## Error Handling
 
 - **No design system selected**: stop. Direct user to Step 0 first.
-- **Screen missing archetype**: assign from Use_Cases.md §9 before writing wireframe.
+- **Screen missing archetype**: assign from `use-cases/_screen-uc-coverage.md §3` (or owning domain file §C) before writing wireframe.
 - **Token reference not path-style** (e.g., hardcoded hex): replace with `${token.path}`.
 - **iOS default component appearance used**: replace with custom design system spec.
 - **Quality gate failure**: revise, re-run gate.
+- **Loaded multiple domain files instead of one**: re-do Step 1 with selective-read rule (read only the owning domain file for the target screen).
 
 ---
 
