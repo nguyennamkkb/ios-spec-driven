@@ -1,7 +1,7 @@
 ---
 name: project-docs-contract
 description:
-  Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap and Cross-Review), ID schemes, cross-reference rules, boundary ownership, scaling guidance, quality gate cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
+  Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, quality gate cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -25,9 +25,6 @@ Step 4:  Functional_Requirements.md (feature specs, acceptance criteria)
 Step 5:  Wireframes.md             (screen layouts, component placement)
 Step 6:  UX_Flows.md               (navigation paths, state transitions)
 Step 7:  Roadmap.md                (phased delivery plan, milestone mapping)
-Step 8:  Cross-Review               (contradiction and gap audit)
-Step 9:  User Approval             (final sign-off)
-Step 10: Handoff                   (ready-for-dev package)
 ```
 
 Rules:
@@ -35,7 +32,6 @@ Rules:
 - PRD-first always. Skip PRD only with explicit user confirmation.
 - Never skip a downstream step when the full workflow is requested.
 - Roadmap depends on all prior docs being complete and reviewed.
-- Cross-Review happens after Roadmap, before final approval.
 
 ---
 
@@ -49,7 +45,10 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 | FR- | Functional Requirement | FR-012 |
 | WF- | Wireframe Screen | WF-007 |
 | NFR- | Non-Functional Requirement | NFR-002 |
-| AC- | Acceptance Criterion | AC-012.3 |
+| AC- | Acceptance Criterion | AC-003.1 |
+| AF- | Alternative Flow | AF-001.1 |
+| TF- | Task Flow | TF-003 |
+| SF- | Sub-Flow | SF-002.1 |
 | BR- | Business Rule | BR-004.1 |
 | ERR- | Error Scenario | ERR-005.2 |
 | VR- | Validation Rule | VR-003.1 |
@@ -58,7 +57,7 @@ Rules:
 
 - IDs are sequential within each prefix (UC-001, UC-002, not UC-100).
 - Once assigned, IDs never change. New items get new IDs, they do not renumber existing ones.
-- Sub-IDs (`.Y`) extend a parent. `AC-012.3` is the third criterion of `FR-012`.
+- Sub-IDs (`.Y`) extend a parent. `AC-003.1` is the first criterion of `UC-003`. (AC extends UC, not FR — UC skill assigns AC IDs at UC creation time; FR carries them forward verbatim.)
 - Cross-references always use the full ID, never plain text descriptions.
 
 ---
@@ -77,7 +76,7 @@ Documents must link forward and backward to maintain traceability.
 | WF- screens | UC- requirements | `WF-007` covers `UC-001, UC-002` |
 | WF- screens | FR- requirements | `WF-007` covers `FR-012, FR-013` |
 | UX_Flows | WF- screens | Flow: `WF-003 → WF-007` |
-| AC- criteria | FR- parent | `AC-012.1` validates `FR-012` |
+| AC- criteria | UC- parent | `AC-003.1` validates `UC-003` |
 | Roadmap phases | FR- batch groups | Phase 1: `FR-001`-`FR-008` |
 | NFR- entries | Affected FR- list | `NFR-002` constrains `FR-012, FR-015` |
 | BR- entries | Applicable UC- list | `BR-004.1` governs `UC-003` |
@@ -92,7 +91,7 @@ Rules:
 - Every UX Flow must reference the WF screens it traverses.
 - Every Task Flow step must reference both a WF-XXX and a UC-XXX.
 - Every Screen-Context entry must have a user intent and primary action.
-- Orphan IDs (no incoming or outgoing references) fail the cross-review gate.
+- Orphan IDs (no incoming or outgoing references) fail the quality gate.
 
 ---
 
@@ -120,17 +119,21 @@ Scale document depth to project size. Over-documenting small projects wastes tim
 
 ### Small (fewer than 5 features)
 
-- Use Cases: 3-5 | FRs: 12-25 | Screens: 5-8 | Flows: 3-5 | Phases: 1-2
+- Use Cases: 10-18 | FRs: 12-25 | Screens: ≥12 (incl. modals/overlays) | Per-Screen Nav Flows: 3-5 | Phases: 1-2
 
 ### Medium (5-10 features)
 
-- Use Cases: 10-20 | FRs: 50-100 | Screens: 10-20 | Flows: 6-10 | Phases: 2-4
+- Use Cases: 20-35 | FRs: 50-100 | Screens: ≥25 (incl. modals/overlays) | Per-Screen Nav Flows: 6-10 | Phases: 2-4
 
 ### Large (10+ features)
 
-- Use Cases: 20+ | FRs: 100+ | Screens: 20+ | Flows: 10+ | Phases: 4+
+- Use Cases: 35+ | FRs: 100+ | Screens: ≥40 (incl. modals/overlays) | Per-Screen Nav Flows: 10+ | Phases: 4+
 
 Adjust by domain complexity, not just feature count. A 3-feature fintech app needs more rigor than a 10-feature TODO list.
+
+> **Flows metric scope:** The "Per-Screen Nav Flows" count above is the **target** for detailed screen-to-screen navigation flows (per-template §3). The `project-docs-flows` skill additionally defines a "High-Level Journeys" count (2-3 / 3-5 / 5+ for Small/Medium/Large) — these are separate metrics, not duplicates.
+
+> **Scope note:** These counts are **targets** for production-quality specs. Each value is typically 2-3× the minimum viable floor defined in the corresponding per-doc skill (e.g., FR count floors in `project-docs-fr`). When a project is on a tight schedule, treat the per-doc skill counts as the working target and document the rationale for deviating from the contract targets.
 
 ---
 
@@ -168,7 +171,7 @@ Rules:
 
 When resuming a partially completed pipeline:
 
-1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
+1. Scan `.opencode/specs/[project-name]/` for existing files.
 2. For each existing file, re-validate against its quality gate checks.
 3. If a file passes validation, skip its creation step.
 4. If a file fails validation, flag it for revision and re-enter that step.
@@ -182,7 +185,7 @@ When resuming a partially completed pipeline:
 Each document uses a template from the `doc-templates/` directory.
 
 ```
-{{IDE_CONFIG_DIR}}doc-templates/
+.opencode/doc-templates/
   PRD.md
   Project_Overview.md
   Use_Cases.md
@@ -212,11 +215,11 @@ Guidelines:
 
 ## Non-Negotiable Rules
 
-1. **File safety**: Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Never outside.
+1. **File safety**: Write only under `.opencode/specs/[project-name]/`. Never outside.
 2. **ID stability**: Once assigned, IDs stay. No renumbering, no recycling.
 3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the quality gate.
 4. **Traceability**: Every FR→UC, every WF→FR, every UX Flow→WF. No orphans.
 5. **Boundary respect**: Own your domain. Reference across docs, do not duplicate.
 6. **Approval gates**: User must approve each gate. No auto-advancing.
 7. **Resume awareness**: Check existing files first. Never overwrite without confirmation.
-8. **Completion summary**: After pipeline, list every file, ID count, and cross-review result.
+8. **Completion summary**: After pipeline, list every file, ID count, and quality gate result.

@@ -270,15 +270,19 @@ class Installer:
             for cmd_file in (self.content_dir / "commands").glob("*.md"):
                 self._transform_content_file(cmd_file, commands_target / cmd_file.name)
 
-        # Copy doc-templates (document templates for project-docs workflow)
+        # Copy doc-templates (document templates for project-docs workflow).
+        # Recurses into subdirectories so split-format templates like
+        # `doc-templates/use-cases/*.md` install correctly. Relative path
+        # under doc-templates/ is preserved.
         if (self.content_dir / "doc-templates").exists():
             templates_target = self.target_config_dir / "doc-templates"
             templates_target.mkdir(parents=True, exist_ok=True)
 
-            for template_file in (self.content_dir / "doc-templates").glob("*.md"):
-                self._transform_content_file(
-                    template_file, templates_target / template_file.name
-                )
+            for template_file in (self.content_dir / "doc-templates").rglob("*.md"):
+                relative = template_file.relative_to(self.content_dir / "doc-templates")
+                target_path = templates_target / relative
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                self._transform_content_file(template_file, target_path)
 
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
@@ -345,11 +349,13 @@ class Installer:
                 if skill_dir.is_dir() and (skill_dir / "SKILL.md").exists():
                     required.append(f"{config_prefix}/skills/{skill_dir.name}/SKILL.md")
 
-        # Doc templates: every templates/content/doc-templates/*.md
+        # Doc templates: every templates/content/doc-templates/**/*.md
+        # (recurses into subdirectories like use-cases/ for split formats)
         templates_dir = self.content_dir / "doc-templates"
         if templates_dir.exists():
-            for tmpl in sorted(templates_dir.glob("*.md")):
-                required.append(f"{config_prefix}/doc-templates/{tmpl.name}")
+            for tmpl in sorted(templates_dir.rglob("*.md")):
+                relative = tmpl.relative_to(templates_dir)
+                required.append(f"{config_prefix}/doc-templates/{relative.as_posix()}")
 
         # Scripts: every file in templates/content/scripts/
         scripts_dir = self.content_dir / "scripts"
