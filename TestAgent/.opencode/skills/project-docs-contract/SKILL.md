@@ -18,13 +18,31 @@ Govern the full project documentation pipeline. Every doc has a defined place, o
 Documents must be produced in this order. Each step depends on its predecessor.
 
 ```
-Step 1:  PRD.md                    (market, problem, competitors, goals)
-Step 2:  Project_Overview.md       (architecture, tech stack, roadmap summary)
-Step 3:  Use_Cases.md              (actor goals, primary/alternate flows)
-Step 4:  Functional_Requirements.md (feature specs, acceptance criteria)
-Step 5:  Wireframes.md             (screen layouts, component placement)
-Step 6:  UX_Flows.md               (navigation paths, state transitions)
-Step 7:  Roadmap.md                (phased delivery plan, milestone mapping)
+Step 1:  PRD.md                                  (market, problem, competitors, goals)
+Step 2:  Project_Overview.md                     (architecture, tech stack, roadmap summary)
+Step 3:  Use_Cases.md                            (master index ≤200 dòng)
+        + use-cases/0N-[slug].md                (one per PRD feature group)
+        + use-cases/_actions-catalog.md         (canonical reactions)
+        + use-cases/_screen-uc-coverage.md      (UC↔Screen matrices)
+Step 4:  Functional_Requirements.md              (master index ≤200 dòng)
+        + functional-requirements/0N-[slug].md  (slug 1:1 với use-cases/)
+        + functional-requirements/_nfr-catalog.md
+        + functional-requirements/_fr-uc-traceability.md
+Step 5:  Wireframes.md                           (master index ≤200 dòng)
+        + wireframes/0N-[slug].md               (slug 1:1 với use-cases/ + functional-requirements/)
+        + wireframes/_wireframes-skeleton.md
+        + wireframes/_common-components.md
+        + wireframes/_app-wide-patterns.md
+Step 6:  UX_Flows.md                             (master index ≤200 dòng)
+        + ux-flows/0N-[slug].md                 (slug 1:1 với wireframes/)
+        + ux-flows/_ux-flows-skeleton.md
+        + ux-flows/_cross-cutting-flows.md
+        + ux-flows/_app-wide-patterns.md
+Step 7:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
+        + roadmap/0N-[slug].md                  (slug 1:1 với ux-flows/)
+        + roadmap/_roadmap-skeleton.md
+        + roadmap/_dependency-graph.md
+        + roadmap/_phase-summary.md
 ```
 
 Rules:
@@ -32,6 +50,7 @@ Rules:
 - PRD-first always. Skip PRD only with explicit user confirmation.
 - Never skip a downstream step when the full workflow is requested.
 - Roadmap depends on all prior docs being complete and reviewed.
+- **Slug 1:1 alignment**: from Step 3 onward, all per-domain files across `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Index `{NN}` matches PRD feature-group order.
 
 ---
 
@@ -99,17 +118,28 @@ Rules:
 
 Each document owns a domain. Downstream docs refine, never duplicate.
 
+In split format, each row below applies per-domain file where applicable:
+
 | Document | Owns | Does Not Own |
-|----------|------|-------------|
+|----------|------|--------------|
 | PRD | Market analysis, competitor depth, business goals, success metrics | Architecture decisions, implementation details |
 | Overview | Architecture, tech stack, roadmap summary, team structure | Market analysis (reference PRD), detailed UC flows |
-| Use Cases | Actor interactions, primary/alt flows, pre/post conditions, **UC → Screen mapping, screen-context use cases (user intent, primary/secondary actions), task flows across screens** | Feature specifications (that is FR territory), screen layouts, component details |
-| FR | Feature specs, acceptance criteria, business rules, constraints | Screen layouts, navigation flows |
-| Wireframes | Screen layouts, component placement, visual hierarchy | Use case flows (reference UC), requirement text |
-| UX Flows | Navigation paths, state transitions, error handling paths | Screen content details (reference WF) |
-| Roadmap | Phase grouping, milestone deadlines, priority ordering | New requirements, new analysis |
+| Use Cases (master + per-domain) | Actor interactions, primary/alt flows, pre/post conditions, **UC → Screen mapping, screen-context use cases (user intent, primary/secondary actions), task flows across screens** | Feature specifications (FR territory), screen layouts |
+| FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping | Screen layouts, navigation flows |
+| Wireframes (master + per-domain) | Screen layouts, component placement, visual hierarchy, **common component catalog** (cross-cutting), **app-wide patterns** (a11y/responsive/dark mode — cross-cutting) | Use case flows (reference UC), requirement text |
+| UX Flows (master + per-domain) | Navigation paths, state transitions, error handling paths, **multi-domain journeys** (cross-cutting), **app-wide patterns** (error/loading/offline — cross-cutting) | Screen content details (reference WF) |
+| Roadmap (master + per-domain) | Phase grouping, milestone deadlines, priority ordering, **dependency graph** (cross-cutting), **phase summary** (cross-cutting) | New requirements, new analysis |
 
-When a document needs content from another domain, reference the owning document's ID rather than restating the content.
+Cross-cutting files are read-only references shared by all per-domain files. They document app-wide concerns that don't fit a single domain (typography, common components, error patterns, dependency graph).
+
+When a document needs content from another domain, reference the owning document's file path + ID rather than restating the content.
+
+Example reference (cross-doc):
+- `use-cases/01-auth-account.md §B UC-007` (UC source)
+- `functional-requirements/01-auth-account.md §B FR-012` (FR satisfying that UC)
+- `wireframes/01-auth-account.md §B WF-005` (screen for that FR)
+- `ux-flows/01-auth-account.md §B Flow-Login` (flow using that screen)
+- `roadmap/01-auth-account.md §B Spec-Auth-Login` (spec implementing that flow)
 
 ---
 
@@ -188,28 +218,70 @@ Each document uses a template from the `doc-templates/` directory.
 .opencode/doc-templates/
   PRD.md
   Project_Overview.md
-  Use_Cases.md
-  Functional_Requirements.md
-  Wireframes.md
-  UX_Flows.md
-  Project_Implementation_Roadmap.md
+  Use_Cases.md                                    # master index
+  use-cases/                                      # per-domain UC files
+    _actions-catalog.md
+    _domain-skeleton.md
+    _screen-uc-coverage.md
+    0N-[slug].md
+  Functional_Requirements.md                      # master index
+  functional-requirements/                        # per-domain FR files
+    _nfr-catalog.md
+    _fr-skeleton.md
+    _fr-uc-traceability.md
+    0N-[slug].md
+  Wireframes.md                                   # master index
+  wireframes/                                     # per-domain wireframe files
+    _wireframes-skeleton.md
+    _common-components.md
+    _app-wide-patterns.md
+    0N-[slug].md
+  UX_Flows.md                                     # master index
+  ux-flows/                                       # per-domain flow files
+    _ux-flows-skeleton.md
+    _cross-cutting-flows.md
+    _app-wide-patterns.md
+    0N-[slug].md
+  Project_Implementation_Roadmap.md               # master index
+  roadmap/                                        # per-domain roadmap files
+    _roadmap-skeleton.md
+    _dependency-graph.md
+    _phase-summary.md
+    0N-[slug].md
 ```
 
 Templates define section structure and ID placeholders. Per-doc creation instructions live in their respective skills, not here.
 
 ---
 
-## Sub-Spec Splitting
+## Sub-Spec Splitting (per-domain rule)
 
-When an FR section grows beyond 5 requirements, split it.
+When a single domain's content grows beyond the threshold, split it into a sub-spec folder.
 
-Guidelines:
+**Triggers** (apply uniformly across all 5 doc sets):
 
-- Group related FRs into sub-specs by functional area (auth, payments, onboarding).
-- Each sub-spec gets its own file: `FR_[area].md` (e.g., `FR_auth.md`).
-- Main `Functional_Requirements.md` becomes an index linking to sub-specs.
-- Sub-spec IDs remain globally unique: `FR-012` stays `FR-012` regardless of file.
-- Roadmap phases reference sub-spec files, not individual FRs.
+- Per-domain file would have **>5 High-priority FRs**, OR
+- Per-domain file would have **>15 total FRs**, OR
+- Per-domain file length would exceed ~500 lines
+
+**Structure when triggered:**
+
+```
+[doc-set]/0N-[slug]/
+├── 00-index.md              # mirror of flat file's §A + §G + scope + index
+├── 01-[sub-feature-1].md    # FR-XXX to FR-YYY / Screen-1 to Screen-N / Spec-1 to Spec-N
+├── 02-[sub-feature-2].md    # ...
+└── ...
+```
+
+Rules:
+
+- The flat `0N-[slug].md` is replaced by the folder.
+- IDs stay globally unique across all sub-specs.
+- Cross-cutting matrices (`_screen-uc-coverage.md`, `_fr-uc-traceability.md`, `_phase-summary.md`, `_dependency-graph.md`) are updated to reflect the new structure.
+- Sub-spec naming: `[FeatureGroup]-[SubFeature]` (e.g., `auth-login`, `auth-signup`).
+- Always keep the parent domain's slug as the prefix to preserve 1:1 alignment across doc sets.
+- Sub-spec IDs must NOT renumber. `FR-012` stays `FR-012` regardless of file.
 
 ---
 
@@ -223,3 +295,5 @@ Guidelines:
 6. **Approval gates**: User must approve each gate. No auto-advancing.
 7. **Resume awareness**: Check existing files first. Never overwrite without confirmation.
 8. **Completion summary**: After pipeline, list every file, ID count, and quality gate result.
+9. **Split format always**: From Step 3 onward, every doc set is master index + per-domain folder. Never produce a monolithic intermediate.
+10. **Slug 1:1 alignment**: Per-domain files across `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the gate.

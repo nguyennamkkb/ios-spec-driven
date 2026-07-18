@@ -1,299 +1,152 @@
-# [Project Name] - UX Flows
+# [Project Name] — UX Flows
 
-## 1. Introduction
+> **Master Index** — read first.
+> Per-domain flows live in `./ux-flows/`.
+> Multi-domain journeys (login → home → checkout): `./ux-flows/_cross-cutting-flows.md`.
+> App-wide patterns (error/loading/offline/a11y): `./ux-flows/_app-wide-patterns.md`.
 
-### 1.1 Purpose
-This document maps user journeys and interaction flows for [Project Name],
-showing how users navigate between screens and complete tasks.
-
-### 1.2 Scope
-Maps navigation between all screens in Wireframes.md.
-Every screen (WF-XXX) must appear in at least one flow.
-
-### 1.3 Flow Notation
-- **Rectangle**: Screen/View
-- **Diamond**: Decision point
-- **Arrow**: Navigation/Transition
-- **Stadium** `([text])`: Action/Process *(Mermaid rounded node — the closest valid shape to a "rounded rectangle")*
-- **Dashed Arrow**: Optional path
-- **Bold Arrow**: Primary path
+This is the **master index** for the UX Flows document set. It contains project meta, conventions, Mermaid color codes, high-level journey summary, domain map, and quality gates. All detailed per-domain flows live in `./ux-flows/0N-[slug].md`.
 
 ---
 
-## 2. High-Level User Journeys
+## §0. Document Conventions
 
-**DYNAMIC:** Generate based on app type and screens in Wireframes.md.
+| Element | Convention |
+|---------|-----------|
+| Flow reference | `Flow-XXX` (sequential per project) |
+| Per-domain file | `ux-flows/0N-[slug].md` |
+| Screen reference | `WF-XXX` (from `wireframes/0N-[slug].md` §B) |
+| UC reference | `UC-XXX` (from `use-cases/0N-[slug].md` §B) |
+| Diagram syntax | Mermaid `flowchart TD` |
 
-### 2.1 [Journey Name - e.g., New User Onboarding]
+### Mermaid Color Codes
 
-**Based on**: User type (New/Returning) + App type
+| Color | Hex | Use |
+|-------|-----|-----|
+| **Green** | `#90EE90` | Success / happy path |
+| **Red** | `#FFB6C1` | Error / failure states |
+| **Blue** | `#87CEEB` | Normal navigation |
+| **Yellow** | `#FFE4B5` | Warning / confirmation |
 
+Example:
 ```mermaid
-graph TD
-    A[[Splash Screen - WF-XXX]] --> B[[Onboarding - WF-XXX]]
-    B --> C{Decision condition — e.g., Valid input?}
-    C -->|Complete| D[[IAP - WF-XXX]]
-    C -->|Skip| D
-    D --> E[[Main Screen - WF-XXX]]
-    E --> F[[Feature Screens - WF-XXX]]
-
-    style A fill:#90EE90
-    style E fill:#87CEEB
-    style F fill:#87CEEB
+flowchart TD
+    WF-001[Splash] -->|normal| WF-002[Onboarding]
+    WF-002 -->|success| WF-004[Home]
+    WF-004 -->|error| WF-004-ERR[Error State]
+    style WF-004 fill:#90EE90
+    style WF-004-ERR fill:#FFB6C1
 ```
 
-**Description**:
-- User starts from [Splash/Entry point - WF-XXX]
-- Completes [key action - onboarding]
-- Navigates to [main destination - WF-XXX]
-
-**Screens from Wireframes**: List all WF-XXX involved in this journey
-
-**Duration**: [Estimated time]
+**Reaction citation**: user-facing reactions in flow steps cite `use-cases/_actions-catalog.md §X.Y` (e.g., `[Alert §1.1]`).
 
 ---
 
-### 2.2 [Journey Name - e.g., Returning User Daily Use]
+## §1. Project Meta
 
-```mermaid
-graph TD
-    A[[Splash Screen - WF-XXX]] --> B[[Session Valid?]]
-    B -->|Yes| C[[Main Screen - WF-XXX]]
-    B -->|No| D[[Login - WF-XXX]]
-    D --> E{Success?}
-    E -->|Yes| C
-    E -->|No| D
-    C --> F[[Feature Screens - WF-XXX]]
-
-    style C fill:#90EE90
-    style F fill:#87CEEB
-```
-
-**Description**:
-- User opens app
-- Session validation
-- Lands on main screen
-- Uses features
-
-**Screens from Wireframes**: List all WF-XXX involved
-
-**Duration**: < 10 seconds to dashboard
+| Field | Value |
+|-------|-------|
+| Project Name | [from PRD] |
+| Total Flows (auto-count) | [count across all per-domain files + cross-cutting] |
+| Total High-Level Journeys (cross-cutting) | [count in `_cross-cutting-flows.md`] |
+| Total Per-Domain Flows | [count across `ux-flows/0N-*.md §B`] |
+| Flow Distribution by Type | [navigate, error, loading, offline, a11y] |
+| Last Updated | [date] |
+| Status | Draft / In Review / Approved |
 
 ---
 
-**Scaling guidance:**
-- Small project (< 10 screens): 2-3 high-level journeys
-- Medium project (10-20 screens): 3-5 journeys
-- Large project (20+ screens): 5+ journeys, group by user type
+## §2. High-Level Journeys Summary
+
+> Compact view of multi-domain journeys from `_cross-cutting-flows.md`. Per-domain detail in `ux-flows/0N-*.md`.
+
+| Journey | Spans Domains | Touches | Priority |
+|---------|----------------|---------|----------|
+| New User Onboarding | 01-auth → system | WF-002 → WF-001 → WF-004 | High |
+| Authenticated Browse | 02-browse | WF-004 → WF-006 → WF-005 | High |
+| Purchase Flow | 02-browse → 03-product → 04-cart → 04-cart | WF-005 → WF-008 → WF-009 | High |
+| Settings Update | 08-settings | WF-014 → WF-015 → WF-004 | Medium |
+| Error Recovery (any) | any | (error variants) | High |
+
+Full multi-domain journey diagrams in `./ux-flows/_cross-cutting-flows.md`.
 
 ---
 
-## 3. Screen Navigation Flows
+## §3. Domain Map
 
-**DYNAMIC:** Generate flows for each screen in Wireframes.md.
+> One flows domain per PRD feature group. **Slug 1:1 with `wireframes/`, `use-cases/`, `functional-requirements/`** so all 4 doc sets align.
 
-### 3.1 [Screen Name - from WF-XXX]
-
-**Source**: [WF-XXX from Wireframes.md]
-
-```mermaid
-graph TD
-    A[[Entry Point]] --> B[[[Screen Name]]]
-    B --> C{Decision condition — e.g., Valid input?}
-    C -->|Action 1| D[[Next Screen 1]]
-    C -->|Action 2| E[[Next Screen 2]]
-    C -->|Error| F[[Error State]]
-
-    style B fill:#87CEEB
-    style D fill:#90EE90
-    style F fill:#FFB6C1
-```
-
-**User Flow**:
-- **Entry**: From [previous screen/WF-XXX]
-- **Actions**: [List from Wireframes components and UX Enhancements]
-- **Exit**: To [next screens/WF-XXX]
-- **Error handling**: [Error states from Wireframes]
+| # | File | Domain | Screens (WF-XXX) | Touches Cross-Domain | Owner |
+|---|------|--------|-------------------|------------------------|-------|
+| 01 | `ux-flows/01-[slug].md` | [name] | N | [yes/no + which] | [Designer] |
+| 02 | `ux-flows/02-[slug].md` | [name] | N | [yes/no] | [Designer] |
+| ... | ... | ... | ... | ... | ... |
 
 ---
 
-**Scaling guidance:**
-- Small project (< 10 screens): 3-5 detailed flows
-- Medium project (10-20 screens): 6-10 flows, group related screens
-- Large project (20+ screens): 10+ flows, focus on critical paths
+## §4. App-Wide Pattern Index
+
+> Full pattern specs in `./ux-flows/_app-wide-patterns.md`. Quick index:
+
+| Pattern | Section | When applied |
+|---------|---------|--------------|
+| Error handling (alert + retry) | `_app-wide-patterns.md §1` | Any screen with API calls |
+| Loading states (skeleton + spinner) | `_app-wide-patterns.md §2` | Any screen with data fetch |
+| Offline detection + queue | `_app-wide-patterns.md §3` | Apps with offline support |
+| Empty states | `_app-wide-patterns.md §4` | Any screen with empty data |
+| Pull-to-refresh | `_app-wide-patterns.md §5` | Any scrollable list screen |
+| VoiceOver navigation | `_app-wide-patterns.md §6` | All screens |
+| Dynamic Type | `_app-wide-patterns.md §7` | All screens |
+| Reduce Motion | `_app-wide-patterns.md §8` | All animations |
 
 ---
 
-## 3.5 UX Enhancement Flows
+## §5. Reading Order
 
-**DYNAMIC:** Map UX Enhancements from Wireframes.md to specific interaction flows.
-Every screen's UX Enhancements must be implemented as a documented flow.
+For a new reader (Designer, PM, Agent):
 
-<!-- NOTE: Detailed UX Enhancement patterns (Pull-to-Refresh, Skeleton Loading, Empty State, Error+Retry, Haptic Feedback, Swipe Gestures, Onboarding Animation, IAP Purchase, Alert Presentation, Dialog Presentation, Bottom Sheet, Snackbar) are available in the ios-ui-ux skill. Reference it for implementation specs. -->
+1. `./ux-flows/_app-wide-patterns.md` — error/loading/offline/a11y patterns (read once)
+2. `./ux-flows/_cross-cutting-flows.md` — multi-domain journeys (high-level)
+3. `./ux-flows/0N-[slug].md` — per-domain flows (read the one matching your feature)
+4. Cross-ref inputs from `wireframes/0N-[slug].md §B` (screens) and `use-cases/0N-[slug].md §C, §D, §E` (flows + sub-flows)
 
-For each UX Enhancement listed in Wireframes.md, create a flow showing:
-1. **Trigger**: What initiates the enhancement
-2. **User Action**: What the user does
-3. **System Response**: What the system does
-4. **Resolution**: How the interaction completes or recovers
+For agents (downstream `project-docs-roadmap`):
 
-Example flow format:
-```
-### 3.5.X [Enhancement Name] Flow
-**Source**: UX Enhancement from [WF-XXX] screens with [context]
+1. Read `./UX_Flows.md` §1 Project Meta + §3 Domain Map (lightweight)
+2. Read `./ux-flows/_app-wide-patterns.md` once (cache)
+3. Read `./ux-flows/_cross-cutting-flows.md` once
+4. Read **only** the `ux-flows/0N-[slug].md` for the target feature
 
-Flow:
-1. [Trigger event]
-2. {Decision point}
-3. [System response based on decision]
-4. [Resolution]
-
-Reference ios-ui-ux skill for detailed Mermaid diagrams and specs.
-```
-
-**UX Enhancement Coverage Rule:** Every UX Enhancement listed in Wireframes.md must have a corresponding flow in this section.
+**DO NOT** load every per-domain file. **DO NOT** read this master file beyond §1-§5 when working on a specific flow.
 
 ---
 
-## 4. Navigation Patterns
+## §6. Quality Gates
 
-**DYNAMIC:** Apply patterns from Wireframes to connect screens.
+Before marking this UX Flows set complete, verify:
 
-### 4.1 Tab Navigation
-**For**: Main sections defined in Wireframes tab bar
-
-```mermaid
-graph LR
-    A[Home] -.-> B[Search]
-    B -.-> C[Create]
-    C -.-> D[Profile]
-    D -.-> A
-
-    A --> A1[[Home Screen - WF-XXX]]
-    B --> B1[[Search Screen - WF-XXX]]
-    C --> C1[[Create Screen - WF-XXX]]
-    D --> D1[[Profile Screen - WF-XXX]]
-```
-
-### 4.2 Modal Presentation
-**For**: Create/Edit forms, confirmations from Wireframes
-
-### 4.3 Navigation Stack
-**For**: Drill-down flows (list → detail) from Wireframes
+- [ ] Master `UX_Flows.md` is ≤200 lines
+- [ ] `ux-flows/_ux-flows-skeleton.md`, `_cross-cutting-flows.md`, `_app-wide-patterns.md` all exist
+- [ ] Every `ux-flows/0N-*.md` has sections A→G populated
+- [ ] **Slug 1:1 alignment** with `wireframes/`, `use-cases/`, `functional-requirements/`
+- [ ] Every WF-XXX from `wireframes/` appears in ≥1 flow in `ux-flows/0N-*.md §B`
+- [ ] Every multi-domain journey lives in `_cross-cutting-flows.md`, NOT duplicated in per-domain files
+- [ ] Per-domain `§D` (Cross-Domain Flows IN) and `§E` (Cross-Domain Flows OUT) cross-reference `_cross-cutting-flows.md`
+- [ ] App-wide patterns applied where applicable (cite `_app-wide-patterns.md §X.Y` in per-domain §B/§F/§G)
+- [ ] Every critical user goal has success path AND recovery path
+- [ ] Mermaid diagrams consistent color coding (green/red/blue/yellow)
+- [ ] Sub-spec rule applied where triggered (>5 High flows OR >15 total flows OR >500 lines)
 
 ---
 
-## 5. Error Handling Flows
+## §7. Document Version
 
-**DYNAMIC:** Based on screens from Wireframes.md.
-
-### 5.1 Network Error Flow
-**Applies to**: All screens with network requests ([WF-XXX])
-
-```mermaid
-graph TD
-    A[User Action] --> B[API Call]
-    B --> C{Network Available?}
-    C -->|No| D[Show Offline Banner]
-    D --> E[Load Cached Data]
-    C -->|Yes| F{API Success?}
-    F -->|No| G[Show Error]
-    G --> H{Retry?}
-    H -->|Yes| B
-    H -->|No| I[Cancel]
-    F -->|Yes| J[Success]
-```
-
-### 5.2 Validation Error Flow
-**Applies to**: Forms in [WF-XXX] screens
-
----
-
-## 6. Loading States
-
-**DYNAMIC:** Based on screens from Wireframes.md.
-
-### 6.1 Initial Load
-**Applies to**: [WF-XXX] screens
-
-### 6.2 Pull to Refresh
-**Applies to**: [WF-XXX] screens with dynamic content
-
-### 6.3 Skeleton Loading
-**Applies to**: [WF-XXX] screens with lists
-
----
-
-## 7. Offline Support
-
-**DYNAMIC:** Based on screens from Wireframes with offline capability.
-
-### 7.1 Offline Mode Flow
-- Detect network changes
-- Show offline banner
-- Load cached data
-- Queue write actions
-- Auto-sync when online
-
----
-
-## 8. Accessibility Flows
-
-### 8.1 VoiceOver Navigation
-- All elements have accessibility labels
-- Logical reading order
-- Custom actions for gestures
-- Announcements for state changes
-
----
-
-## 9. Onboarding & Tutorials
-
-### 9.1 First-Time User Experience
-**Based on**: Onboarding flow from Wireframes [WF-XXX]
-
----
-
-## 10. Performance Considerations
-
-### 10.1 Optimistic UI Updates
-- Update UI immediately
-- Send API request
-- Revert if failed
-- Show error with retry
-
----
-
-## 11. Flow Summary
-
-**DYNAMIC:** Generate based on actual flows created.
-
-### 11.1 Critical Paths
-
-| Flow | Screens (WF-XXX) | Priority |
-|------|-----------------|----------|
-| [Journey name] | WF-XXX → WF-XXX → WF-XXX | High |
-
-### 11.2 Screen Coverage
-
-| Screen (WF-XXX) | Flows Count | Critical Path |
-|-----------------|-------------|---------------|
-| [Screen name] | X | Yes/No |
-
-**Coverage rule:** Every screen in Wireframes must appear in at least one flow.
-
----
-
-## 12. Future Enhancements
-
-### 12.1 Planned Flows
-- Social login flows
-- Advanced search flows
-- Batch operations
-
----
-
-**Document Version**: 1.0
+**Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: PRD.md, Use_Cases.md, Functional_Requirements.md, Wireframes.md
+**Dependencies**: `PRD.md`, `Project_Overview.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split — must be approved first)
+**Sister files**: `./ux-flows/_ux-flows-skeleton.md`, `./ux-flows/_cross-cutting-flows.md`, `./ux-flows/_app-wide-patterns.md`, `./ux-flows/0N-*.md`
+
+**Design rule**: this document set is created **directly in split format from the start** of any new project. Per-domain flows in `ux-flows/0N-*.md` are owned by their domain; multi-domain journeys in `_cross-cutting-flows.md`; app-wide patterns in `_app-wide-patterns.md`.
+
+**Slug alignment rule**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug 1:1.

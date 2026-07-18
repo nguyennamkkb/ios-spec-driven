@@ -1,6 +1,6 @@
 ---
 name: project-docs-flows
-description: Create UX_Flows.md with user journey diagrams and interaction flows. Use when mapping user journeys, documenting flows, creating navigation diagrams.
+description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). Use when mapping user journeys, documenting flows, creating navigation diagrams. Reads Wireframes (split) and writes one flow file per feature group with 1:1 slug alignment. Cross-domain journeys live in _cross-cutting-flows.md.
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -8,132 +8,241 @@ allowed-tools: Read, Write, Edit, Grep, Glob
 
 Before executing this skill, you MUST read these files:
 
-1. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` — UX Flows template
-2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
-3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-5. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns (Pull-to-refresh, Skeleton, Empty, Error+Retry, Haptic, Swipe, Onboarding, IAP, Alert, Dialog, Bottom Sheet, Snackbar)
+1. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` — UX Flows master index template (read first)
+2. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` — 7-section per-domain reference
+3. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` — multi-domain journey catalog
+4. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md` — error/loading/offline/a11y patterns
+5. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_actions-catalog.md` — reaction vocabulary (modal/inline/haptic/transition/recovery)
+6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
+7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec)
+8. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
+9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview
+12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split format)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format)
 
 ## Non-Negotiable Rules
 
-- Every WF-XXX from Wireframes.md MUST appear in at least one flow. No orphaned screens.
-- Every critical user goal MUST have a success path AND a recovery path. No dead ends.
-- All Mermaid diagrams MUST use the same syntax and color coding.
-- UX Enhancement Flows MUST cover every enhancement listed in Wireframes. If a screen lists "skeleton loading" as an enhancement, there is a flow for it.
-- MUST NOT include placeholder flows. Every flow has real screens, real transitions, real outcomes.
+- **Wireframes (split) must be approved first.** Flows read Wireframes §B per-screen.
+- **Every WF-XXX from `wireframes/` MUST appear in ≥1 flow.** No orphaned screens.
+- **Every critical user goal MUST have success path AND recovery path.** No dead ends.
+- **All Mermaid diagrams MUST use the same syntax and color coding** (green/red/blue/yellow, see master §0).
+- **Multi-domain journeys live in `_cross-cutting-flows.md`** — NOT duplicated in per-domain files. Per-domain `§D/§E` cross-reference by Journey ID.
+- **App-wide patterns cited from `_app-wide-patterns.md`** — NOT reproduced in per-domain files.
+- **MUST NOT include placeholder flows.** Every flow has real screens, real transitions, real outcomes.
+- **Slug 1:1 alignment**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug.
+- **Always create split format from the start** — master + N domain files + cross-cutting journeys + app-wide patterns in one pass. Never produce monolithic intermediate.
+- **Per-domain sub-spec rule**: if a per-domain file has >5 High-priority flows OR >15 total flows OR >500 lines, split into `ux-flows/0N-[slug]/` sub-folder.
 - Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
-# Project Docs: UX Flows
+---
+
+# Create UX Flows Document Set
 
 ## When to Use
 
-- Wireframes.md is approved
+- Wireframes (split format) is approved
 - Need to define how screens connect into user journeys
 - Need to document state transitions and recovery paths
 
 ## Objective
 
-Create `UX_Flows.md` that maps how users navigate between screens, documenting every journey, state transition, and recovery path. This document connects Wireframes screens into coherent user journeys.
+Generate the **split UX Flows document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+
+```
+UX_Flows.md                                # Master index (≤200 dòng)
+ux-flows/
+├── _ux-flows-skeleton.md                   # Reference (copied from template)
+├── _cross-cutting-flows.md                 # Multi-domain journeys (generated, not just copied)
+├── _app-wide-patterns.md                   # App-wide patterns (copied from template)
+├── 0N-[slug].md                            # Per-feature-group flows (slug 1:1 with wireframes/)
+└── ...
+```
+
+Source of truth is `wireframes/` (per-screen layouts) and `use-cases/` (per-screen Main Flow + Alternative Flows + Sub-Flows).
 
 ## Prerequisites
 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` exists and is approved
-- `ios-ui-ux` skill loaded (for 12 enhancement pattern specs)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` (split format) exists
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split format) exists
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split format) exists AND is approved
+- `{{IDE_CONFIG_DIR}}skills/ios-ui-ux` loaded for 12 enhancement pattern specs
 
 ---
 
 ## Workflow
 
-### Step 1: Read Context
+### Step 1: Read Context (Selective per Domain)
 
-Gather all source documents before writing:
+**Selective-read rule**: for each per-domain flow file you generate, read only:
+- The matching `wireframes/0N-[slug].md` (screens in this domain)
+- The matching `use-cases/0N-[slug].md` (UC main flow + AFs + sub-flows → these drive flow paths)
+- The matching `functional-requirements/0N-[slug].md` (FR error scenarios → drive recovery paths)
 
-- **PRD** for product goals and user personas
-- **Use Cases (UC)** for actor interactions and steps
-- **Functional Requirements (FR)** for feature scope (supplemental — read if available; flows can be built from Wireframes alone)
-- **Wireframes.md** for screen IDs (WF-XXX), layouts, and UX enhancements listed per screen
+**Cache once**:
+- `ux-flows/_app-wide-patterns.md` (error/loading/offline/a11y)
+- `ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
+- `use-cases/_actions-catalog.md` (reaction vocabulary)
 
-List all WF-XXX screen IDs from Wireframes. Each one must appear in at least one flow.
+### Step 2: Create Directory Structure
 
-### Step 2: Create Directory
-
-Follow `project-docs-lifecycle` to create the project docs directory structure if it doesn't exist.
-
-### Step 3: Write UX_Flows.md
-
-Use the template at `doc-templates/UX_Flows.md` as the structural foundation.
-
-#### Document Sections
-
-1. **Introduction**: Purpose, scope, how to read flows
-2. **High-Level Journeys**: Main user goals as end-to-end paths (3-5 sentence summaries)
-3. **Screen Navigation Flows**: Mermaid diagrams for screen-to-screen navigation
-4. **UX Enhancement Flows**: Flows for every UX enhancement listed in Wireframes.md. Reference the `ios-ui-ux` skill for detailed interaction specs on Pull-to-refresh, Skeleton loading, Empty State, Error+Retry, Haptic, Swipe, Onboarding, IAP, Alert, Dialog, Bottom Sheet, and Snackbar patterns. **Do NOT reproduce all 12 pattern specs here.** Point to the skill.
-5. **Navigation Patterns**: Tab bar, modal, push, sheet patterns
-6. **Error Handling**: Error recovery flows per screen
-7. **Loading States**: Skeleton and spinner patterns per flow
-8. **Offline Support**: Offline detection, queue, sync flows
-9. **Accessibility**: VoiceOver navigation, Dynamic Type, reduced motion
-10. **Flow Summary**: Table mapping every WF-XXX to its flows
-11. **Onboarding & Tutorials** *(conditional — include if Wireframes lists an onboarding flow)*
-12. **Performance Considerations** *(conditional — include if Wireframes lists optimistic UI, lazy load, or animation-heavy screens)*
-13. **Future Enhancements** *(optional — list planned/deferred flows for future iterations)*
-
-#### UX Enhancement Flows
-
-For each UX Enhancement listed in Wireframes.md screens, create a dedicated flow section. Reference `ios-ui-ux` skill for the full pattern specification:
-
-- Pull-to-refresh flow
-- Skeleton loading flow
-- Empty state flow
-- Error + retry flow
-- Haptic feedback flow
-- Swipe action flow
-- Onboarding enhancement flow
-- IAP enhancement flow
-- Alert flow
-- Dialog flow
-- Bottom sheet flow
-- Snackbar flow
-
-Each flow: trigger → action → feedback → resolution. Defer the detailed component-level specs to `ios-ui-ux`.
-
-#### Mermaid Diagrams
-
-Use Mermaid flowchart syntax with color-coded nodes:
-
-- **Green `#90EE90`**: Success / happy path
-- **Red `#FFB6C1`**: Error / failure states
-- **Blue `#87CEEB`**: Normal navigation
-- **Yellow `#FFE4B5`**: Warning / confirmation
-
-Example:
-```mermaid
-flowchart TD
-    WF-001[Splash] -->|normal| WF-002[Onboarding]
-    WF-002 -->|success| WF-004[Home]
-    WF-004 -->|error| WF-004-ERR[Error State]
-    style WF-004 fill:#90EE90
-    style WF-004-ERR fill:#FFB6C1
+```bash
+mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows
 ```
 
-#### Flow ID Format
+### Step 3: Seed Cross-Cutting Files
 
-Reference screens by their Wireframes IDs (`WF-XXX`). Flow steps use the same IDs so Wireframes and Flows stay linked.
+```bash
+# Copy reference + app-wide patterns (don't overwrite if exist)
+cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md \
+      {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows/_ux-flows-skeleton.md
 
-#### Scaling Guidelines
+cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md \
+      {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows/_app-wide-patterns.md
+```
 
-- **Small apps (<10 screens)**: 2-3 high-level journeys, essential flows only
-- **Medium apps (10-20 screens)**: 3-5 journeys, include secondary and error flows
-- **Large apps (20+ screens)**: 5+ journeys grouped by user type, exhaustive flow coverage
+The `_cross-cutting-flows.md` is **generated** based on multi-domain journeys discovered across the 5 split doc sets. Don't copy the template — generate it.
 
-### Step 4: Quality Gate
+### Step 4: Generate Per-Domain Flow Files
 
-Run the `project-docs-quality-gates` skill with gate `gate-flows`. Fix any failures.
+For each PRD feature group (in PRD order, mirroring `wireframes/0N-*.md` order):
 
-Then follow `project-docs-lifecycle` for user confirmation before marking complete.
+#### 4.1 Determine file path
+
+```
+slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
+file_path = ux-flows/{counter:02d}-{slug}.md
+# MUST match wireframes/{counter:02d}-{slug}.md + use-cases/{counter:02d}-{slug}.md + functional-requirements/{counter:02d}-{slug}.md
+```
+
+#### 4.2 Generate the file using the 7-section skeleton
+
+Read `ux-flows/_ux-flows-skeleton.md` for canonical structure. Every per-domain flow file MUST contain:
+
+| Section | Required content |
+|---------|------------------|
+| **A. Domain Overview** | What / Screen inventory (cite split files) / Flow types / Entry-Exit |
+| **B. Screen Navigation Flows** | Per-screen Mermaid diagrams (color-coded), success + alternative paths, cross-domain refs |
+| **C. UX Enhancement Flows** | Per-screen enhancements (pull-to-refresh, skeleton, swipe, etc.) — cite `_app-wide-patterns.md §X.Y` |
+| **D. Cross-Domain Flows IN** | List of journeys arriving at this domain from other domains, cite `_cross-cutting-flows.md §Journey-XXX` |
+| **E. Cross-Domain Flows OUT** | List of journeys leaving this domain to other domains, cite `_cross-cutting-flows.md §Journey-XXX` |
+| **F. Domain-Specific Error Paths** | Error states per screen (cite `_app-wide-patterns.md §1.X`) |
+| **G. Domain-Specific Recovery Paths** | Recovery per screen (cite `_app-wide-patterns.md §1.X` + recovery pattern) |
+
+#### 4.3 Slug alignment check
+
+Before writing:
+- `wireframes/{NN}-{slug}.md` exists
+- `use-cases/{NN}-{slug}.md` exists
+- `functional-requirements/{NN}-{slug}.md` exists
+- `ux-flows/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
+
+Mismatched slug fails the gate.
+
+#### 4.4 Per-screen flow minimum content
+
+For each screen in §B, must include:
+- Mermaid diagram with consistent color coding
+- Success path (green)
+- Alternative / error path (red)
+- Cross-domain references (purple for handoffs)
+- Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md`
+
+#### 4.5 Sub-spec rule check
+
+After generating, count flows per domain. If High > 5 OR Total > 15 OR >500 lines, split into sub-folder:
+
+```
+ux-flows/0N-[slug]/
+├── 00-index.md              # mirror of flat file's §A + §F + §G + scope
+├── 01-[sub-feature-1].md    # flows for WF-XXX to WF-YYY
+├── 02-[sub-feature-2].md    # ...
+└── ...
+```
+
+### Step 5: Repeat for All Domains
+
+For each `wireframes/0N-*.md`, produce a matching `ux-flows/0N-*.md`. Same order. Same slugs.
+
+### Step 6: Generate Multi-Domain Journeys
+
+After per-domain files exist, populate `_cross-cutting-flows.md`:
+
+1. Scan all per-domain `§B` (Screen Navigation Flows) for flows that span 2+ domains
+2. For each multi-domain journey, write a section in `_cross-cutting-flows.md`:
+   - Journey ID (Journey-001, ...)
+   - Spans domains
+   - Touches screens
+   - Trigger + success path + alternative paths
+   - Mermaid diagram
+   - Domain references (which `§D`/`§E` to update)
+3. Update each affected per-domain file's `§D` and `§E` to reference the Journey ID
+4. Do NOT duplicate Mermaid diagrams in per-domain files
+
+### Step 7: Rewrite UX_Flows.md as Master Index
+
+Overwrite with the template content, filling:
+- §1 Project Meta (counts from per-domain files + cross-cutting)
+- §2 High-Level Journeys Summary (compact view of `_cross-cutting-flows.md` entries)
+- §3 Domain Map (auto-fill from `ux-flows/0N-*.md` filenames, paired with wireframes/ + use-cases/ + functional-requirements/)
+- §4 App-Wide Pattern Index (compact reference to `_app-wide-patterns.md`)
+
+Do NOT copy detailed flow content here — it lives in domain files + cross-cutting file.
+
+### Step 8: Quality Gate and Confirmation
+
+1. Invoke `project-docs-quality-gates` with gate `gate-flows`
+2. Fix any issues the gate raises
+3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+
+---
+
+## Mermaid Conventions
+
+(Reference — also in `_app-wide-patterns.md §15` for canonical version.)
+
+```mermaid
+flowchart TD
+    WF-XXX[Screen Name] -->|trigger| WF-YYY[Next Screen]
+    WF-XXX -->|success| WF-XXX-S[Success State]
+    WF-XXX -->|error| WF-XXX-E[Error State]
+    style WF-XXX fill:#87CEEB    # blue = normal
+    style WF-XXX-S fill:#90EE90  # green = success
+    style WF-XXX-E fill:#FFB6C1  # red = error
+```
+
+**Color coding** (mandatory):
+- **Green `#90EE90`**: success / happy path
+- **Red `#FFB6C1`**: error / failure states
+- **Blue `#87CEEB`**: normal navigation
+- **Yellow `#FFE4B5`**: warning / confirmation
+- **Purple `#DDA0DD`**: cross-domain handoff
+- **Gray `#D3D3D3`**: disabled / inactive
+
+---
+
+## Flow ID Format
+
+Reference screens by their Wireframes IDs (`WF-XXX`). Flow IDs use format `Flow-XXX` per domain file (or `Journey-XXX` for cross-cutting). Steps reference the same WF-XXX IDs so Wireframes and Flows stay linked.
+
+---
+
+## UX Enhancement Flows
+
+For each UX Enhancement listed in `wireframes/0N-[slug].md §C` (per-screen enhancements), create a flow section in `ux-flows/0N-[slug].md §C`. Reference `ios-ui-ux` skill for full pattern specification (Pull-to-refresh, Skeleton loading, Empty State, Error+Retry, Haptic, Swipe, Onboarding, IAP, Alert, Dialog, Bottom Sheet, Snackbar). **Do NOT reproduce all 12 pattern specs here.** Cite `_app-wide-patterns.md §X` by section.
+
+Each enhancement flow: trigger → action → feedback → resolution.
+
+---
+
+## Scaling Guidelines
+
+- **Small apps (<12 screens)**: 2-3 high-level journeys, essential flows only
+- **Medium apps (12-25 screens)**: 3-5 journeys, include secondary and error flows
+- **Large apps (25+ screens)**: 5+ journeys grouped by user type, exhaustive flow coverage
 
 ---
 
@@ -141,23 +250,74 @@ Then follow `project-docs-lifecycle` for user confirmation before marking comple
 
 | Gate | Skill | Pass Criteria |
 |------|-------|---------------|
-| `gate-flows` | `project-docs-quality-gates` | Every WF-XXX appears in ≥1 flow; every critical goal has success + recovery path; Mermaid diagrams consistent color coding |
+| `gate-flows` | `project-docs-quality-gates` | Master ≤200 lines + per-domain files + cross-cutting + app-wide patterns; every WF-XXX in ≥1 flow; every critical goal has success + recovery; multi-domain journeys in cross-cutting file; Mermaid color coding consistent |
+
+**Specific checks:**
+- [ ] `UX_Flows.md` is ≤200 lines
+- [ ] `ux-flows/_ux-flows-skeleton.md`, `_cross-cutting-flows.md`, `_app-wide-patterns.md` all exist
+- [ ] Every `ux-flows/0N-*.md` has sections A→G populated
+- [ ] Slug 1:1 alignment with `wireframes/`, `use-cases/`, `functional-requirements/`
+- [ ] Every WF-XXX from `wireframes/` appears in ≥1 flow in `ux-flows/0N-*.md §B`
+- [ ] Multi-domain journeys in `_cross-cutting-flows.md`, per-domain `§D/§E` cross-reference
+- [ ] App-wide patterns cited from `_app-wide-patterns.md §X.Y` in per-domain §B/§C/§F/§G
+- [ ] Every critical user goal has success path AND recovery path
+- [ ] Mermaid diagrams consistent color coding (green/red/blue/yellow)
+- [ ] Sub-spec rule applied where triggered
 
 ---
 
 ## Error Handling
 
-- **Missing Wireframes.md**: stop. Direct user to complete wireframes step first.
+- **Missing Wireframes.md (split format)**: stop. Direct user to complete wireframes step first.
 - **Orphaned WF-XXX**: add a flow covering the screen or flag for removal.
 - **Critical goal with no recovery path**: add explicit recovery flow before approval.
-- **Quality gate failure**: revise document, re-run gate.
+- **Slug mismatch between wireframes/ and ux-flows/**: STOP. Align slugs 1:1.
+- **Multi-domain journey duplicated in per-domain**: remove from per-domain, keep only in `_cross-cutting-flows.md`.
+- **Quality gate failure**: revise, re-run gate.
+
+---
+
+## Exceptions
+
+### Exception 1: App-wide pattern needs new entry
+
+When a new pattern is needed (not in `_app-wide-patterns.md`):
+
+1. **DO NOT** add inline pattern in per-domain file.
+2. Extend `_app-wide-patterns.md` in the project's folder (not the template) with new section.
+3. Then cite the new section in per-domain file.
+
+This exception keeps app-wide patterns in ONE place.
+
+### Exception 2: Multi-domain journey discovered late
+
+When a per-domain file is already written and a new cross-domain handoff is discovered:
+
+1. Add the new Journey to `_cross-cutting-flows.md` (don't write in per-domain).
+2. Update each affected per-domain `§D` or `§E` to reference the Journey ID.
+3. Do NOT re-architect the per-domain file unless the journey is critical to its structure.
+
+### Exception 3: Sub-spec folder for large domain
+
+Triggered when a single domain's flow file would have:
+- >5 High-priority flows, OR
+- >15 total flows, OR
+- >500 lines
+
+Solution: split into `ux-flows/0N-[slug]/` sub-folder structure. Same as wireframes + FR sub-spec rule.
+
+### Exception 4: Slug discovery fails
+
+If a domain's UC has a slug like `01-auth-&-account` but the wireframes uses `01-auth-account`, there's a mismatch. Fix at source (the UC skill's slug rule), don't create a workaround here.
 
 ---
 
 ## Output Contract
 
-- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md`
-- Sections: 1-10 always; 11 (Onboarding) + 12 (Performance) conditional on Wireframes content; 13 (Future) optional
-- Mermaid diagrams with consistent color coding
-- Flow Summary table mapping WF-XXX → flows
-- All 12 UX enhancement flows present if any screen lists those enhancements
+- File set: `UX_Flows.md` (master, ≤200 lines) + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` + `ux-flows/_app-wide-patterns.md` + `ux-flows/0N-*.md` (per-domain, slug-aligned)
+- **Always create split format from the start** — never write monolithic intermediate
+- **1:1 slug alignment** with `wireframes/`, `use-cases/`, `functional-requirements/`
+- Master index: no detailed flow content, only meta + domain map + journey summary
+- Per-domain files: 7 sections A→G, all populated, every reaction cited
+- Mermaid color coding: green/red/blue/yellow consistent
+- App-wide patterns cited from `_app-wide-patterns.md`, never duplicated in per-domain

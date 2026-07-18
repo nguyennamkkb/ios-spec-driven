@@ -11,11 +11,11 @@ Before executing this workflow, you MUST read these files:
 
 1. `.opencode/doc-templates/PRD.md`
 2. `.opencode/doc-templates/Project_Overview.md`
-3. `.opencode/doc-templates/Use_Cases.md`
-4. `.opencode/doc-templates/Functional_Requirements.md`
-5. `.opencode/doc-templates/Wireframes.md`
-6. `.opencode/doc-templates/UX_Flows.md`
-7. `.opencode/doc-templates/Project_Implementation_Roadmap.md`
+3. `.opencode/doc-templates/Use_Cases.md` + `.opencode/doc-templates/use-cases/` folder (split format)
+4. `.opencode/doc-templates/Functional_Requirements.md` + `.opencode/doc-templates/functional-requirements/` folder (split format)
+5. `.opencode/doc-templates/Wireframes.md` + `.opencode/doc-templates/wireframes/` folder (split format)
+6. `.opencode/doc-templates/UX_Flows.md` + `.opencode/doc-templates/ux-flows/` folder (split format)
+7. `.opencode/doc-templates/Project_Implementation_Roadmap.md` + `.opencode/doc-templates/roadmap/` folder (split format)
 8. `.opencode/skills/project-docs-prd/SKILL.md`
 9. `.opencode/skills/project-docs-overview/SKILL.md`
 10. `.opencode/skills/project-docs-uc/SKILL.md`
@@ -23,8 +23,9 @@ Before executing this workflow, you MUST read these files:
 12. `.opencode/skills/project-docs-wireframes/SKILL.md`
 13. `.opencode/skills/project-docs-flows/SKILL.md`
   14. `.opencode/skills/project-docs-roadmap/SKILL.md`
+  15. `.opencode/skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment)
 
-  Only after reading all 14 files, proceed with the workflow below.
+  Only after reading all prerequisites, proceed with the workflow below.
 
 ## Non-Negotiable Rules
 
@@ -61,17 +62,21 @@ Orchestrate the full documentation chain. Delegate document creation to per-doc 
 
 ## Document Chain
 
-Each step produces one file. Steps must run in order because downstream docs depend on upstream ones.
+Each step produces a **master index** + **per-domain files** (split format from Step 3 onward). Steps must run in order because downstream docs depend on upstream ones.
 
-| Step | Document | Per-doc skill | Quality gate | Depends on | Template |
-|------|----------|--------------|-------------|-----------|----------|
+| Step | Document | Per-doc skill | Quality gate | Depends on | Template + folder |
+|------|----------|--------------|-------------|-----------|---------------------|
 | 1 | PRD.md | project-docs-prd | gate-prd | none | PRD.md |
 | 2 | Project_Overview.md | project-docs-overview | gate-overview | PRD | Project_Overview.md |
-| 3 | Use_Cases.md | project-docs-uc | gate-uc | PRD, Overview | Use_Cases.md |
-| 4 | Functional_Requirements.md | project-docs-fr | gate-fr | PRD, Overview, Use_Cases | Functional_Requirements.md |
-| 5 | Wireframes.md | project-docs-wireframes | gate-wireframes | PRD, Use_Cases, FR | Wireframes.md |
-| 6 | UX_Flows.md | project-docs-flows | gate-flows | PRD, Use_Cases, Wireframes | UX_Flows.md |
-| 7 | Project_Implementation_Roadmap.md | project-docs-roadmap | gate-roadmap | all above | Project_Implementation_Roadmap.md |
+| 3 | Use_Cases.md + use-cases/ | project-docs-uc | gate-uc | PRD, Overview | Use_Cases.md + use-cases/ folder |
+| 4 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | gate-fr | PRD, Overview, Use_Cases | Functional_Requirements.md + functional-requirements/ folder |
+| 5 | Wireframes.md + wireframes/ | project-docs-wireframes | gate-wireframes | PRD, Use_Cases, FR | Wireframes.md + wireframes/ folder |
+| 6 | UX_Flows.md + ux-flows/ | project-docs-flows | gate-flows | PRD, Use_Cases, WF, FR | UX_Flows.md + ux-flows/ folder |
+| 7 | Project_Implementation_Roadmap.md + roadmap/ | project-docs-roadmap | gate-roadmap | all above | Project_Implementation_Roadmap.md + roadmap/ folder |
+
+**Slug alignment** (Steps 3-7): per-domain files share the same `{NN}-{slug}.md` filename across `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/`. Index `{NN}` matches PRD feature-group order.
+
+**Sub-spec rule**: if any per-domain file exceeds threshold (>5 High FRs OR >15 total FRs OR >500 lines), split into a `{NN}-{slug}/` sub-folder. See `project-docs-contract` for details.
 
 Templates live in `.opencode/doc-templates/`.
 
@@ -99,7 +104,8 @@ For each step in the chain:
 ### Step 8: Completion
 
 After Roadmap is approved:
-- Display completion summary listing all 7 files created
+- Display completion summary listing all files created (master + per-domain for Steps 3-7)
+- For each doc set show: master file path, per-domain folder, # of per-domain files, total IDs across all files
 - Offer next step: `/ios-spec <feature-name>` to begin feature-level spec creation
 - Record final status in the project directory
 
@@ -113,11 +119,11 @@ After Roadmap is approved:
 |------|------|-------|---------------|
 | PRD | `gate-prd` | `project-docs-quality-gates` | Evidence Table ≥28 unique sources, 5 competitors identified |
 | Overview | `gate-overview` | `project-docs-quality-gates` | Derived from PRD, no duplication, links to PRD sources |
-| Use Cases | `gate-uc` | `project-docs-quality-gates` | Every UC → screen, every MVP feature has UC, creative decomposition done |
-| Functional Reqs | `gate-fr` | `project-docs-quality-gates` | Every FR → UC, measurable NFRs, no placeholders |
-| Wireframes | `gate-wireframes` | `project-docs-quality-gates` | Every screen has archetype + design system + visual hierarchy |
-| UX Flows | `gate-flows` | `project-docs-quality-gates` | Every WF-XXX appears in ≥1 flow, no dead ends |
-| Roadmap | `gate-roadmap` | `project-docs-quality-gates` | Every FR/UC/WF → spec → file, no orphans |
+| Use Cases | `gate-uc` | `project-docs-quality-gates` | Master + N domain files; every UC → screen; reactions cite catalog §X.Y; creative decomposition done |
+| Functional Reqs | `gate-fr` | `project-docs-quality-gates` | Master + N domain files; slug 1:1 with use-cases/; every FR → UC; ACs verbatim; NFRs cite catalog §X.Y; no placeholders |
+| Wireframes | `gate-wireframes` | `project-docs-wireframes` (per-doc) + `gate-wireframes` (cross-doc) | Master + N domain files; slug 1:1 with FR; every screen has archetype + design system + visual hierarchy + content zones |
+| UX Flows | `gate-flows` | `project-docs-quality-gates` | Master + N domain files + cross-cutting flows; every WF-XXX appears in ≥1 flow, no dead ends |
+| Roadmap | `gate-roadmap` | `project-docs-quality-gates` | Master + N domain files + dependency graph; every FR/UC/WF → spec → file, no orphans; sub-spec rule applied where triggered |
 
 ---
 
@@ -126,11 +132,14 @@ After Roadmap is approved:
 ### Resume protocol
 
 When resuming an interrupted workflow:
-1. Scan `.opencode/specs/[project-name]/` for existing documents
-2. For each existing document, run its quality gate to verify integrity
-3. Skip steps whose documents exist and pass quality gate
-4. Re-enter the chain at the first incomplete step
-5. If a document exists but fails its quality gate, offer the user:
+1. Scan `.opencode/specs/[project-name]/` for existing files
+2. For each step's doc set, check both master file AND per-domain folder:
+   - Step 3+: master `{Name}.md` + `{name}/` folder with `0N-*.md` files
+   - If any per-domain file is missing but the master exists, treat step as incomplete
+3. For each existing document (master + per-domain), run its quality gate to verify integrity
+4. Skip steps whose docs exist and pass quality gate
+5. Re-enter the chain at the first incomplete step
+6. If a document exists but fails its quality gate, offer the user:
    - **Fix**: revise and re-validate the failing document
    - **Recreate**: delete and regenerate from scratch
 
