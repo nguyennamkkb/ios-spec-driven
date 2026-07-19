@@ -1,250 +1,255 @@
 ---
 name: project-docs-fr
-description: Create Functional_Requirements.md with detailed system behavior specs. Use when defining features, specifying requirements, documenting system behavior.
+description: Generate the split Functional Requirements document set (master index + per-domain files). Use when specifying system behavior, defining business rules, validation rules, error handling, NFRs. Reads Use Cases (split format) and writes one FR file per feature domain with 1:1 slug alignment.
 allowed-tools:
   - Read
   - Write
   - Edit
   - Grep
   - Glob
+  - Bash
 ---
 
 # Required Skills & Files
 
 Before executing this skill, you MUST read these files:
 
-1. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` — Functional Requirements template
-2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
-3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (sub-spec splitting rule)
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-5. `{{IDE_CONFIG_DIR}}skills/ios-architecture/SKILL.md` — iOS platform constraints (when iOS)
-6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — Use Cases (REQUIRED; stop if missing)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Project Overview (REQUIRED; stop if missing — provides architecture context: tech stack, design system, platform constraints)
+1. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` — FR master index template
+2. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` — 7-section domain file skeleton
+3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
+5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (sub-spec splitting rule)
+6. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (architecture context for NFR design)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — Use Cases master (split format v2.0+, REQUIRED; stop if missing)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` — per-domain UC files (each will have a matching FR file)
 
 ## Non-Negotiable Rules
 
+- **Use Cases must be approved first.** FR cannot be written until `project-docs-uc` is complete. The split format mandates 1:1 slug alignment.
+- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match the corresponding `use-cases/0N-[slug].md` slug. Same PRD feature-group order, same index.
 - **Read PRD + Overview + UC first.** No FR creation without all three prerequisites. Overview provides architecture context (tech stack, design system, platform constraints) needed for NFR design.
-- **Every FR traces to a UC.** Orphan FRs fail the quality gate. Period.
-- **Derive, don't invent.** Every FR field must come from a specific UC field (see Step 2 protocol). No FR content without UC source.
+- **Every FR traces to a UC.** Orphan FRs fail the quality gate.
+- **Derive, don't invent.** Every FR field comes from a specific UC field. No FR content without UC source.
 - **Carry forward ACs verbatim.** Do not rewrite UC acceptance criteria. If untestable, flag — don't fix silently.
-- **Measurable NFRs.** Numbers, percentages, milliseconds. No vague targets.
+- **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
+- **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
+- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **No placeholders.** TBD, TODO, blank sections fail the quality gate.
-- **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y.
+- **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
-- **iOS awareness.** Reference `ios-architecture` for platform constraints (SwiftUI limits, iOS version support, device capabilities).
+- **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
 - **FR count ≥ UC count.** Each UC produces at least one FR. Complex UCs produce multiple FRs.
-- **Context-dependent behaviors derived from UC Context Variations.** Every High-priority UC's context variations must become rows in FR §2 ter.
-- **Component behaviors derived from UC Feature Expression Matrix.** Every multi-screen UC expression must become rows in FR §2 bis.
+- **Context-dependent behaviors from UC State Variations.** Every High-priority UC's state variations must become rows in FR §B ter.
+- **Component behaviors from UC §B Alternative Flows + §C Screen-Context secondary actions.** Every multi-screen UC expression must become rows in FR §B bis.
+- **Sub-spec rule.** Any FR domain with >5 high-priority FRs OR >15 total FRs must be split into a sub-spec folder (see `_fr-uc-traceability.md §7`).
+- **Always create split format from the start.** Never write a monolithic `Functional_Requirements.md` intermediate.
 
-# Create Functional_Requirements.md
+---
+
+# Create Functional Requirements Document Set
 
 ## When to Use
 
-- PRD and Use_Cases.md are approved
+- `project-docs-uc` is complete and Use Cases are approved
 - Need to specify WHAT the system must do (system behavior, not implementation)
-- This document bridges user needs (Use_Cases.md) to technical implementation (Design specs)
+- This document bridges user needs (Use Cases) to technical implementation (Design specs)
 
 ## Objective
 
-Create `Functional_Requirements.md` at `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md`, specifying WHAT the system must do. This document bridges user needs (Use_Cases.md) to technical implementation (Design specs).
+Generate the **split FR document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
 
-Every FR must trace to a UC. Every UC must be covered by at least one FR. This is the central traceability contract — broken traces fail the quality gate.
+```
+Functional_Requirements.md                          # Master index (≤200 dòng)
+functional-requirements/
+├── _nfr-catalog.md                                 # Canonical NFR vocabulary (copied from template, never overwritten)
+├── _fr-skeleton.md                                 # Reference (copied for traceability)
+├── _fr-uc-traceability.md                          # Cross-cutting matrices (filled at end)
+├── 0N-[slug].md                                    # Per-feature-group FR file (slug matches use-cases/0N-[slug].md)
+└── ...
+```
+
+Source of truth is `use-cases/0N-*.md` (already approved). NFR catalog drives quality attributes.
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists and is approved (split-by-domain format v2.0+: master index + `use-cases/` folder)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists and is approved (split format v2.0+)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` all exist
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists (provides NFR design context)
 - (For iOS apps) `ios-architecture` skill loaded for platform constraints
-
-## Reading the Use Cases (split v2.0+ format)
-
-The Use Cases are split per feature domain. To find what you need for one FR:
-
-1. Read `Use_Cases.md` §1 Project Meta + §3 Domain Map (lightweight context).
-2. For each FR source UC: read **only** the owning `use-cases/0N-[slug].md` file's §B Use Cases (UC main flow + alternative flows + acceptance criteria).
-3. For state-variation behaviors: read the same domain file's §C Screen-Context.
-4. For task-flow recovery paths: read the same domain file's §D.
-5. Cache `use-cases/_actions-catalog.md` once per session — used for reaction specifications in §2 bis Component Behavior Matrix.
-6. Use `use-cases/_screen-uc-coverage.md §2 Screen → UC Coverage` for the canonical screen↔UC mapping.
-
-**DO NOT** load every `0N-*.md` file. **DO NOT** assume a single Use_Cases.md with all sections in one file — the split-by-domain format is the only structure used.
 
 ---
 
 ## Workflow
 
-### Step 1: Read Context
+### Step 0: Read Context (Selective)
 
-1. Read `Project_Overview.md` for architecture context (tech stack, design system, platform constraints). Required for NFR design.
-2. Read `PRD.md` and `Use_Cases.md` (split v2.0+ format). Then map UC sections to FR sections explicitly:
+Apply the **selective-read protocol** — for each FR, read only the owning domain file.
 
-#### 1.1 UC → FR Source Mapping (split v2.0+ format)
+1. Read `Use_Cases.md` §3 Domain Map → list of `use-cases/0N-[slug].md` files (these will be 1:1 with your FR files)
+2. Read `Project_Overview.md` once for architecture context (tech stack, design system, platform constraints) — needed for NFR design
+3. Read `PRD.md` once for product goals and scope
+4. For each `use-cases/0N-[slug].md` (one per PRD feature group):
+   a. Read §B Use Cases — extract UCs, main flow, AFs, ACs
+   b. Read §B per-UC State Variations — for FR §B ter
+   c. Read §C Screen-Context secondary actions by Layer — for FR §B bis (multi-screen expressions)
 
-Use the **selective-read protocol** above: for each UC, read only its owning `use-cases/0N-[slug].md` file.
+**DO NOT** load every domain file at once. Process them one at a time.
 
-| From `use-cases/0N-[slug].md` | Extract | Becomes in FR |
-|---|---|---|
-| **§B Use Cases** — each UC entry | UC ID, actor, goal, main flow, alternative flows, acceptance criteria (AC-IDs) | FR-XXX Description, Input, Processing, Output, Error Handling. One FR per UC minimum. |
-| **§B per-UC: Preconditions** | Conditions that must be true before UC executes | FR Business Rules (BR-XXX.Y) — conditions enforced by system |
-| **§B per-UC: Main Flow steps** (table 7-col with reaction cites) | Step-by-step user+system interaction | FR Processing steps (1:1 mapping from UC flow steps) |
-| **§B per-UC: Alternative Flows (AF-XXX.Y)** (each as subsection, cites catalog §X.Y) | Error scenarios, alternative paths | FR Error Handling (ERR-XXX.Y) — each AF becomes one error scenario |
-| **§B per-UC: Acceptance Criteria (AC-XXX.Y)** | Testable conditions | FR Acceptance Criteria — carry forward verbatim, do not rewrite |
-| **§B per-UC: State Variations** (first-time/returning/power/offline/error) | How behavior changes per user state | FR §2 ter Context-Dependent Behaviors — one row per context variation |
-| **§C Screen-Context Use Cases** (per-screen, with secondary actions across 4 layers + Content Zones A-D + Entry/Exit) | Per-screen: entry/exit, primary action, state variations | FR Input/Output: entry screen = input context, exit screen = output destination. State variations → Error Handling |
-| **§D Task Flows** | Cross-screen journeys with decision points and recovery paths (cite §5 recovery patterns) | FR Error Handling + Validation Rules — each decision point with recovery becomes ERR or VR |
-| **§E Sub-Flows** (cite §3 haptic + §4 visual + §5 recovery) | Within-screen micro-interactions | FR Processing detail — sub-flow steps refine main flow steps |
-| **`use-cases/_screen-uc-coverage.md §3 Screen-Intent Summary`** | Quick screen metadata | Validate FR scope per screen |
-| **`use-cases/_actions-catalog.md`** | Canonical reaction vocabulary | FR §2 bis Component Behavior Matrix references reactions by §X.Y |
-| **PRD §5 MVP scope** | Priority (P0/P1/P2) | FR Priority field |
-| **PRD §7 Technical Specs** | Platform, architecture, third-party services | NFR §3 — performance targets, security requirements, platform constraints |
+### Step 1: Create Directory Structure
 
-#### 1.1.bis Feature Expression Matrix location
-
-In the split-by-domain format, multi-screen UC expressions live in each domain file's §B Alternative Flows and §C Screen-Context secondary actions by Layer. The FR §2 bis Component Behavior Matrix is built from these per-domain entries (one row per multi-screen UC expression).
-
-#### 1.2 Coverage Verification (BEFORE writing a single FR)
-
-Before writing, verify coverage by creating a checklist:
-
-```
-UC-XXX → FR-XXX (will write)   [from use-cases/0N-[slug].md §B]
-UC-XXX → FR-XXX (will write)   [from use-cases/0N-[slug].md §B]
-...
-Total UCs across all use-cases/0N-*.md §B files: [N]
-Total FRs planned: [M] — must be ≥ N (each UC → ≥1 FR)
+```bash
+mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements
 ```
 
-If any UC has no planned FR, go back to the owning domain file's §B and extract what the system must do. Complex UCs (many steps, many alternative flows) should produce 2-3 FRs each.
+### Step 2: Seed Canonical Files
 
-### Step 2: Derive FR Content from UC (Field-by-Field Protocol)
+```bash
+# Copy NFR catalog (do not overwrite — Tech Lead may have extended it)
+cp -n {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md \
+      {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_nfr-catalog.md
 
-For each UC, derive the FR using this exact protocol. Do not invent content — extract from UC.
+# Copy reference skeleton
+cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md \
+   {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-skeleton.md
 
-#### FR Description
-**Source**: UC goal + UC name
-**Format**: "System shall [UC goal from 'I want to...' statement]"
+# Copy traceability skeleton (will be filled at Step 6)
+cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md \
+   {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-uc-traceability.md
+```
 
-#### FR Priority
-**Source**: UC Priority field (High = P0, Medium = P1, Low = P2)
-**Do not override**: If UC says High, FR says High. Priority changes require upstream UC change.
+If `_nfr-catalog.md` already exists (extended by Tech Lead), do NOT overwrite.
 
-#### FR Input
-**Source**: UC Preconditions + UC Entry Point
-**Format**: List each precondition as a required input. Include data type and constraints if specified in UC.
+### Step 3: Select NFRs for This Project
 
-#### FR Processing
-**Source**: UC Main Flow steps (all steps, 1:1)
-**Rule**: Each UC main flow step becomes one Processing step. Do not merge steps. Do not add steps not in the UC.
-**Refinement**: If UC §5 bis Sub-Flows exist for this UC's primary screen, incorporate sub-flow detail into the relevant processing step.
+From `_nfr-catalog.md` "Selection by App Type" table, pick the NFRs applicable to this project. Each selected NFR will be cited by at least one FR in its "NFRs Satisfied" field.
 
-#### FR Output
-**Source**: UC Postconditions + UC Exit Point
-**Format**: List expected system state after completion. Reference the exit screen (WF-XXX).
+Output: list of `§X.Y` citations to use throughout FRs.
 
-#### FR Business Rules (BR-XXX.Y)
-**Source**: UC Preconditions + UC Acceptance Criteria that reference system constraints
-**Derivation**: Each precondition that the SYSTEM must enforce (not user action) becomes a BR. Example: "User must be logged in" → BR-XXX.1: Authentication required.
+### Step 4: Generate Domain Files (one per PRD feature group)
 
-#### FR Validation Rules (VR-XXX.Y)
-**Source**: UC Acceptance Criteria that reference data validation
-**Derivation**: Each AC about input format, range, or required fields. Example: "WHEN email is entered THEN format is validated" → VR-XXX.1: Email format validation.
+For each PRD feature group (in PRD order, mirroring `use-cases/0N-*.md` order):
 
-#### FR Error Handling (ERR-XXX.Y)
-**Source**: UC Alternative Flows (AF-XXX.Y)
-**Derivation**: Each AF becomes one ERR entry. Include: error condition (from AF trigger), error message (from AF description), recovery action (from AF system behavior).
-**Also source from**: §5 Task Flow Recovery Paths — every recovery path adds context to error handling.
+#### 4.1 Determine file path
 
-#### FR Acceptance Criteria (AC-XXX.Y)
-**Source**: UC Acceptance Criteria
-**Rule**: Carry forward verbatim. Do not rewrite. Do not add. If the UC AC is testable, use it. If it is not testable, flag it and ask user to refine the UC first.
+```
+slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
+file_path = functional-requirements/{counter:02d}-{slug}.md
+# MUST match use-cases/{counter:02d}-{slug}.md
+```
 
-### Step 3: Build FR §2 bis — Component Behavior Matrix
+#### 4.2 Generate the file using the 7-section skeleton
 
-**Source**: Each `use-cases/0N-[slug].md` §B Alternative Flows + §C Screen-Context secondary actions by Layer (the multi-screen UC expressions live here in v2.0+ format, not in a centralized §2 bis)
+Read `functional-requirements/_fr-skeleton.md` for the canonical structure. Every FR domain file MUST contain:
 
-For each row where a UC is expressed on multiple screens:
+| Section | Required content |
+|---------|------------------|
+| **A. Domain Overview** | What / Scope IN / Scope OUT (handoff to which file) / Input-Output contract / NFRs this domain must satisfy |
+| **B. Functional Requirements** | Each FR-XXX: Source UC + Description + Input + Processing (from UC main flow 1:1) + Output + Business Rules (BR-XXX.Y) + Validation Rules (VR-XXX.Y) + Error Handling (ERR-XXX.Y with cites) + Acceptance Criteria (verbatim from UC) + NFRs Satisfied (catalog cites) + Screens Touched |
+| **B bis. Component Behavior Matrix** | One row per multi-screen FR expression; cite owning domain's UC alternative flows + screen-context secondary actions |
+| **B ter. Context-Dependent Behaviors** | One row per UC state variation; concrete behavior changes |
+| **C. Validation & Business Rules Index** | Aggregate BR + VR tables for QA reference |
+| **D. Error Scenarios Index** | Aggregate ERR table for on-call reference |
+| **E. Acceptance Criteria Index** | ACs with testable flag + status (carries forward UC ACs verbatim) |
+| **F. NFR Mapping** | Which NFRs (from catalog) does this domain satisfy, with test approach |
+| **G. Cross-Domain References** | Mirror UC §G — hands-off TO / FROM / shared NFRs |
 
-1. Create one row in the FR Component Behavior Matrix
-2. Map UC Expression Type → FR Component (e.g., "Full CTA" → BtnPrimary, "Swipe Action" → SwipeAction)
-3. Document what changes per screen: component used, input required, validation rules applied, output behavior
-4. Cite the reaction from `_actions-catalog.md §X.Y` (e.g., "uses `[Toast §2.1]` for non-blocking confirmation")
+#### 4.3 FR derivation protocol (field-by-field)
 
-**Rule**: Only create FR Component Behavior rows for UCs that appear on ≥2 screens. Single-screen UCs skip this section.
+For each UC in the matching `use-cases/0N-[slug].md §B`, produce at least one FR-XXX:
 
-### Step 4: Build FR §2 ter — Context-Dependent Behaviors
+| FR field | Source |
+|----------|--------|
+| **Description** | "System shall [UC's 'I want to...' goal]" |
+| **Priority** | UC's Priority (High→P0, Medium→P1, Low→P2). Do not override. |
+| **Input** | UC Preconditions + UC Entry Point → list as required inputs with type/constraints |
+| **Processing** | UC Main Flow steps 1:1. Refine with UC §5 bis sub-flows if applicable. |
+| **Output** | UC Postconditions + UC Exit Point → expected system state |
+| **Business Rules (BR-XXX.Y)** | System-enforced preconditions / AC constraints |
+| **Validation Rules (VR-XXX.Y)** | Input format / range / required fields (from AC) |
+| **Error Handling (ERR-XXX.Y)** | Each UC AF-XXX.Y becomes one ERR with: trigger + message + recovery (cite NFR or reaction catalog) |
+| **Acceptance Criteria (AC-XXX.Y)** | **CARRY FORWARD VERBATIM from UC** — do not rewrite. If untestable, flag. |
+| **NFRs Satisfied** | At least one cite to `_nfr-catalog.md §X.Y` (from Step 3 selection) |
+| **Screens Touched** | Same WF-XXX list as UC's "Screens Involved" |
 
-**Source**: Each `use-cases/0N-[slug].md` §B per-UC State Variations subsection
+#### 4.4 Slug alignment check (mandatory)
 
-For each UC's state variations (first-time user, returning user, power user/edge case, offline, error):
+Before writing, verify:
+- `use-cases/{NN}-{slug}.md` exists
+- `functional-requirements/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
+- Same index `{NN}` (i.e., both files are `01-...`, `02-...`, etc.)
 
-1. Create one row per context variation
-2. **Context**: First Visit / Returning / Power User / Offline / Error
-3. **Trigger**: What condition activates this context (from UC State Variation description)
-4. **Behavior Change**: WHAT the system does differently — must be concrete (component change, flow change, data change). Not "better UX" — specify which component, which flow step.
+Mismatched slug fails the gate.
 
-**Rule**: Every High-priority UC must have ≥2 context-dependent behavior rows derived from its UC State Variations.
+#### 4.5 Sub-spec rule check
 
-### Step 5: Write Functional_Requirements.md
+After generating the file, count:
+- Number of High-priority FRs
+- Total FRs
 
-Reference the template structure from `doc-templates/Functional_Requirements.md` for section layout.
+If High > 5 OR Total > 15, **split into sub-spec folder**:
 
-#### ID Format
+```
+functional-requirements/0N-[slug]/
+├── 00-index.md              # §A + §G + scope + index
+├── 01-[sub-feature-1].md    # FR-XXX to FR-YYY
+├── 02-[sub-feature-2].md    # FR-YYY+1 to FR-YYY+N
+└── ...
+```
 
-- `FR-XXX` for functional requirements
-- `NFR-XXX` for non-functional requirements
-- `BR-XXX.Y` for business rules
-- `VR-XXX.Y` for validation rules
-- `ERR-XXX.Y` for error scenarios
-- `AC-XXX.Y` for acceptance criteria (carried forward from UC, not renumbered)
+The flat `0N-[slug].md` becomes an index linking to sub-specs. Update `_fr-uc-traceability.md §3` accordingly.
 
-Once assigned, IDs never change. New items get new IDs, no renumbering.
+### Step 5: Repeat for All Domains
 
-#### Non-Functional Requirements
+For each `use-cases/0N-*.md`, produce a matching `functional-requirements/0N-*.md`. Same order. Same slugs.
 
-**Core (all projects)**: Performance (app launch, API response), Security (data protection, encryption).
+### Step 6: Aggregate Cross-Cutting Matrices
 
-**Additional by app type**:
-- Fitness/Health: HIPAA compliance, HealthKit integration, offline sync
-- Fintech: PCI compliance, biometric auth, audit logging
-- Social: Content moderation, rate limiting, media processing
-- SaaS: Multi-tenancy, RBAC, API rate limits
+Fill `_fr-uc-traceability.md`:
 
-Every NFR must be measurable. Reject "fast", "secure", "reliable". Require numbers.
+#### §1 UC → FR Coverage
+For every UC across all `use-cases/0N-*.md`, list the FRs produced (≥1 per UC).
 
-#### Scaling
+#### §2 FR → UC Trace
+For every FR across all `functional-requirements/0N-*.md`, list the Source UC.
 
-| Project Size | Features | Sections | FR Count |
-|---|---|---|---|
-| Small | < 5 | 1-2 | 5-15 |
-| Medium | 5-10 | 3-4 | 15-35 |
-| Large | 10+ | 5+ | 35+ |
+#### §3 Domain Map (FR ↔ UC alignment)
+Confirm slug 1:1 match. Counts per domain.
 
-> **Scope note:** These counts are **floors** for minimum viable FR. Production-quality targets are defined in `project-docs-contract` (typically 2-3× higher). When using these floor counts, document the trade-off (e.g., deferred edge-case FRs) so downstream docs know which FRs are intentionally out of scope.
+#### §4 NFR Coverage Map
+Which NFRs apply to which domain.
 
-FR count scales with UC count, not feature count. A project with 20 UCs produces ≥20 FRs.
+#### §5 FR Priorities (consolidated)
+Must-Have / Should-Have / Nice-to-Have tables, preserving FR ID + Domain File.
 
-#### Sub-Spec Rule
+#### §6 AC Carry-Forward Verification
+For every UC AC-XXX.Y, confirm character-identical text in the matching FR. Mismatches fail the gate.
 
-Per `project-docs-contract` Sub-Spec Splitting: any FR section with >5 requirements must be split into a dedicated sub-spec file (e.g., `FR_auth.md`). The main file becomes an index linking to sub-specs. IDs stay globally unique across all files.
+#### §7 Sub-Spec Splitting record
+If any domain was split, note the new structure here.
 
-### Step 6: Traceability Verification (AFTER writing)
+### Step 7: Rewrite Functional_Requirements.md as Master Index
 
-After writing all FRs, verify the bidirectional trace:
+Overwrite with the template content, filling:
+- §1 Project Meta (auto-count FRs / BRs / VRs / ERRs / ACs / NFRs from all domain files)
+- §2 Domain Map (auto-fill from `functional-requirements/0N-*.md` filenames, paired with `use-cases/0N-*.md`)
+- §6 NFR Summary (from Step 3 selection)
 
-1. **Forward check**: Every UC across all `use-cases/0N-*.md §B` has Source UC: field in at least one FR → list any missing
-2. **Backward check**: Every FR has a valid UC-XXX in its Source UC field → list any orphans
-3. **Context check**: Every FR's ERR-XXX.Y entries correspond to an AF-XXX.Y in the owning domain file → list mismatches
-4. **AC carry-forward check**: Every AC-XXX.Y in the FR matches the AC-XXX.Y in the owning domain file verbatim → list rewrites
-5. **Reaction check**: Every reaction cited in any FR corresponds to a `_actions-catalog.md §X.Y` → flag any orphan reaction
+Do NOT copy detailed FR content here — it lives in domain files.
 
-Output the verification summary as a checklist at the top of Functional_Requirements.md (or in a traceability appendix).
+### Step 8: Quality Gate and Confirmation
 
-### Step 7: Quality Gate and Confirmation
-
-1. Invoke `project-docs-quality-gates` with gate `gate-fr`
-2. Fix any issues the gate raises
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run validator (deterministic)**:
+   ```bash
+   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size small|medium|large]
+   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set fr {{IDE_CONFIG_DIR}}specs/[project-name]
+   ```
+   Hard fail on `fr.ac-verbatim`, `fr.coverage`, `fr.slug-alignment`. Major fails on `fr.id-sequence`.
+2. Invoke `project-docs-quality-gates` with gate `gate-fr`
+3. Fix any issues raised (deterministic + LLM-judged)
+4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 
@@ -252,29 +257,127 @@ Output the verification summary as a checklist at the top of Functional_Requirem
 
 | Gate | Skill | Pass Criteria |
 |------|-------|---------------|
-| `gate-fr` | `project-docs-quality-gates` | Every FR → UC; FR count ≥ UC count; ACs carried forward verbatim; measurable NFRs; no placeholders; bidirectional trace verified |
+| `gate-fr` | `project-docs-quality-gates` | Master index + N domain files + 3 cross-cutting files; slug 1:1 with `use-cases/`; every FR has Source UC; every UC has ≥1 FR; ACs verbatim; NFRs cited from catalog; reactions cited for user-facing errors; sub-spec rule applied where triggered |
+
+**Specific checks the agent must run before declaring complete:**
+
+- [ ] `Functional_Requirements.md` is ≤200 lines (master index, not a dump)
+- [ ] `functional-requirements/_nfr-catalog.md` exists and matches template (or Tech-Lead-extended)
+- [ ] `functional-requirements/_fr-uc-traceability.md` matrices populated, no empty rows
+- [ ] Every `functional-requirements/0N-*.md` has sections A, B, B bis, B ter, C, D, E, F, G all populated
+- [ ] Slug 1:1 alignment: for every FR file, the matching UC file exists with the same slug
+- [ ] Every FR has `Source UC:` field
+- [ ] Every FR's `Acceptance Criteria` matches the source UC's `AC-XXX.Y` verbatim (verify via `_fr-uc-traceability.md §6`)
+- [ ] Every FR's `NFRs Satisfied` cites ≥1 `_nfr-catalog.md §X.Y`
+- [ ] Every FR's `Error Handling` either cites NFR (system) or reaction catalog (user-facing)
+- [ ] No invented NFR patterns — every NFR is from catalog or explicitly added
+- [ ] No invented reaction patterns — every user-facing error cites `use-cases/_actions-catalog.md §X.Y`
+- [ ] Total FR count ≥ Total UC count (every UC has ≥1 FR)
+- [ ] Every High-priority FR has ≥2 context-dependent behavior rows in §B ter
+- [ ] Every multi-screen FR appears in §B bis Component Behavior Matrix
+- [ ] If a domain has >5 high-priority FRs OR >15 total FRs, sub-spec folder structure applied
 
 ---
 
 ## Error Handling
 
-- **Missing PRD or Use_Cases.md**: stop. Direct user to complete prerequisites first.
-- **FR with no UC source**: re-trace or remove. Orphan FRs fail gate.
-- **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to the domain file author.
+- **Missing or non-split-format Use_Cases.md**: stop. Direct user to complete `project-docs-uc` first. FR requires split UC format (1:1 slug alignment impossible otherwise).
+- **Slug mismatch between UC and FR**: STOP. Renumber or rename so `functional-requirements/0N-[slug].md` matches `use-cases/0N-[slug].md`.
+- **FR with no UC source**: re-trace or remove. Orphan FRs fail the gate.
+- **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to UC author.
 - **NFR without measurable target**: ask user. Reject "fast", "secure", "reliable".
-- **FR section >5 requirements not split**: apply sub-spec rule, create separate file.
+- **NFR not in catalog**: extend `_nfr-catalog.md` first, then cite. Do not invent patterns.
+- **User-facing error without reaction citation**: add cite to `use-cases/_actions-catalog.md §X.Y`.
+- **System error without NFR citation**: add cite to `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
+- **Sub-spec rule triggered but not applied**: split the domain into sub-spec folder.
+- **Tempted to write a single Functional_Requirements.md**: STOP. Always write the split format from the start — master index + N domain files. Never produce a monolithic intermediate.
 - **Quality gate failure**: revise, re-run gate.
-- **Loaded every domain file instead of one**: re-do Step 1 with the selective-read protocol — read only the owning `use-cases/0N-[slug].md` for each FR's source UC.
-- **Reaction cited without catalog reference**: replace with the matching `_actions-catalog.md §X.Y` reference, or extend the catalog explicitly.
+
+---
+
+## Exceptions (handled explicitly)
+
+### Exception 1: New NFR not in catalog
+
+When the project needs a measurable quality attribute not in `_nfr-catalog.md`:
+
+1. **DO NOT** cite an invented pattern.
+2. Add the new NFR to the project's `_nfr-catalog.md` (extending the template) with:
+   - §X.Y ID (next free in category)
+   - Name
+   - Measurement target template
+   - When to use
+3. Justification note in the catalog's "Extension Log" section.
+4. THEN cite it in the FR's "NFRs Satisfied" field.
+
+### Exception 2: New reaction not in `use-cases/_actions-catalog.md`
+
+When the FR's user-facing error needs a reaction pattern not in the UC actions catalog:
+
+1. **DO NOT** invent a reaction.
+2. Extend `use-cases/_actions-catalog.md` (in the project's folder, not the template) with the new entry.
+3. Justification note in catalog's "Extension Log" section.
+4. THEN cite it in the FR's Error Handling.
+
+This exception exists to prevent the FR skill from drifting from the UC skill. Both must share the same reaction vocabulary.
+
+### Exception 3: Domain too large (sub-spec rule)
+
+Triggered when a single domain file would have:
+- >5 High-priority FRs, OR
+- >15 total FRs
+
+Solution: split into `functional-requirements/0N-[slug]/` folder:
+
+```
+functional-requirements/0N-[slug]/
+├── 00-index.md              # §A + §G + scope + index
+├── 01-[sub-feature-1].md    # FR-XXX to FR-YYY
+├── 02-[sub-feature-2].md    # FR-YYY+1 to FR-YYY+N
+└── ...
+```
+
+The flat `0N-[slug].md` is replaced by the folder. Update `_fr-uc-traceability.md §3` and §7.
+
+This is the per-domain equivalent of the v1.x `FR_auth.md` pattern. Applied per domain instead of per section.
+
+### Exception 4: Single-domain project (Small project)
+
+For a project with only 1 PRD feature group:
+
+- The split structure still applies: `Functional_Requirements.md` + `functional-requirements/01-[slug].md` + 3 cross-cutting files.
+- The master index will only show 1 domain row, but the structure is consistent.
+- Sub-spec rule still applies (if the 1 domain grows too large).
+
+### Exception 5: UC file missing for an expected domain
+
+If `use-cases/0N-*.md` is missing for a feature group that should exist:
+
+1. STOP. Do not write `functional-requirements/0N-*.md` without its UC counterpart.
+2. Direct user to run `project-docs-uc` to fill the gap.
+3. Re-run `project-docs-fr` after UC is complete.
+
+### Exception 6: Untestable AC in UC source
+
+When a UC's AC-XXX.Y is not testable as written (e.g., vague "performs well"):
+
+1. **DO NOT** rewrite the AC in the FR.
+2. Carry forward verbatim.
+3. Add a flag note in the FR's `E. Acceptance Criteria Index` table: `Testable? = No — escalate to UC author`.
+4. The `gate-fr` will report this; PM resolves by either refining the UC AC or accepting the gap.
 
 ---
 
 ## Output Contract
 
-- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md`
-- Plus sub-spec files (`FR_[topic].md`) when FR section >5 requirements
-- IDs: FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y (stable, never renumbered)
-- Every FR has a Source UC field
+- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (master index, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/0N-*.md` (one per PRD feature group, slug-aligned with use-cases/) + 3 cross-cutting files
+- **Always create split format from the start** — never write a monolithic Functional_Requirements.md intermediate
+- **1:1 slug alignment with `use-cases/`** — every FR domain file mirrors a UC domain file
+- Master index: no detailed FR content, only meta + domain map + NFR summary
+- Domain files: 9 sections A→G (with B bis + B ter for FR-specific matrices), all populated
+- IDs: FR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, globally unique, never renumbered
+- Every FR has Source UC field
 - ACs carried forward verbatim from UC
-- NFRs with measurable targets (numbers, percentages, milliseconds)
-- Traceability summary at top or appendix
+- NFRs with measurable targets cited from `_nfr-catalog.md §X.Y`
+- Every reaction cited from `use-cases/_actions-catalog.md §X.Y`
+- Bidirectional trace verified via `_fr-uc-traceability.md §1, §2, §6`

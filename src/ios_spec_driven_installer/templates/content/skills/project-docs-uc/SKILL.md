@@ -294,9 +294,15 @@ Do NOT copy detailed UC content here — it lives in domain files.
 
 ### Step 7: Quality Gate and Confirmation
 
-1. Invoke `project-docs-quality-gates` with gate `gate-uc`
-2. Fix any issues the gate raises
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run validator (deterministic)**:
+   ```bash
+   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size small|medium|large]
+   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set uc {{IDE_CONFIG_DIR}}specs/[project-name]
+   ```
+   Hard fail on any critical fail. Major fails warn.
+2. Invoke `project-docs-quality-gates` with gate `gate-uc`
+3. Fix any issues raised (deterministic + LLM-judged)
+4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 

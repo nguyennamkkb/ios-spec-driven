@@ -236,4 +236,29 @@ List the `${token.path}` paths referenced by screens in this domain (full catalo
 **Domain Version**: 1.0
 **Last Updated**: 2026
 **Owner**: [Designer name]
+
+---
+
+## Validator Invocation (NEW — v2.0)
+
+After completing this domain file, run:
+
+```bash
+python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/validate_project_docs.py check catalog-discipline --doc-set wireframes {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+```
+
+Hard fail on:
+- `wf.slug-alignment-3way` — wireframes slug matches UC + FR slug 1:1
+- `wf.id-sequence` — WF-XXX sequential, no gaps, no duplicates across ALL per-domain files
+- `wf.mandatory-screens` — WF-001 Splash + WF-002 Onboarding + WF-003 IAP present
+- `wf.source-uc-exists` — every Source UC cite exists in `use-cases/`
+- `wf.source-fr-exists` — every Source FR cite exists in `functional-requirements/`
+- `wf.token-path-required` — uses `${token.path}`, no hardcoded hex/rgb
+- `wf.design-system-declared` — every screen has `**Design System**: [token-name]`
+- `wf.archetype-assigned` — every screen has Archetype (Discovery/Action/Consumption/Management/Social)
+- `catalog-discipline` — every `_app-wide-patterns.md §X.Y` and `_common-components.md §X.Y` citation resolves in base OR Extension Log
+
+Fix failures before declaring domain complete. Designer review after.
 ```

@@ -283,6 +283,28 @@ Rules:
 - Always keep the parent domain's slug as the prefix to preserve 1:1 alignment across doc sets.
 - Sub-spec IDs must NOT renumber. `FR-012` stays `FR-012` regardless of file.
 
+### Sub-Spec Depth Limit
+
+To prevent excessive folder fragmentation, depth is bounded:
+
+- **Level 0** (root level): `0N-[slug].md` — flat per-domain file (default)
+- **Level 1** (allowed): `0N-[slug]/00-index.md` + `0M-[sub].md` — sub-spec folder for a domain
+- **Level 2** (allowed with explicit justification): `0N-[slug]/0M-[sub]/00-index.md` + `0P-[leaf].md`
+- **Level 3+**: **forbidden**. If a leaf still exceeds thresholds, refactor domain boundaries upstream or merge back to parent.
+
+**Path depth convention** (counts directory levels, not file):
+
+```
+[doc-set]/                                       ← depth 0
+[doc-set]/0N-[slug]/                             ← depth 1
+[doc-set]/0N-[slug]/0M-[sub]/                   ← depth 2 (allowed with justification)
+[doc-set]/0N-[slug]/0M-[sub]/0P-[leaf]/         ← depth 3 (forbidden)
+```
+
+The validator (`validate_project_docs.py check sub-spec-depth --project <dir>`) enforces this limit across all 5 doc sets. Exceeding depth 2 fails the gate with a fix suggestion: "Refactor domain boundaries or merge sub-spec back into parent."
+
+**Justification for Level 2**: in `0N-[slug]/00-index.md`, document why Level 2 is needed (e.g., "Sub-feature has its own FR domain boundaries"). The validator warns (Major, not Critical) for Level 2 without justification.
+
 ---
 
 ## Non-Negotiable Rules

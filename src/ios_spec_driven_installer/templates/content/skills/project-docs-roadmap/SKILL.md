@@ -244,9 +244,21 @@ Do NOT copy detailed spec content here — it lives in per-domain files.
 
 ### Step 9: Quality Gate and Confirmation
 
-1. Invoke `project-docs-quality-gates` with gate `gate-roadmap`
-2. Fix any issues the gate raises
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run validators (deterministic)**:
+   ```bash
+   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
+   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set roadmap {{IDE_CONFIG_DIR}}specs/[project-name]
+   python3 scripts/validate_dependency_graph.py all {{IDE_CONFIG_DIR}}specs/[project-name] --size ...
+   ```
+   Hard fail on `roadmap.dependency-cycle`, `roadmap.max-specs-per-phase`, `roadmap.fr-coverage`, `roadmap.wf-ownership`, `roadmap.phase-ordering`. Major fails on `roadmap.no-code`, `roadmap.sub-spec-depth`, `roadmap.phase-count-scaling`.
+2. Invoke `project-docs-quality-gates` with gate `gate-roadmap`
+3. Fix any issues raised (deterministic + LLM-judged)
+4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+
+**Common failures and fixes**:
+- **Cycle detected**: Reorder phases or split Spec-XXX into 2 specs.
+- **>3 specs/phase**: Move some specs to next phase or split.
+- **Sub-spec depth > 2**: Refactor domain boundaries (per `project-docs-contract` depth limit rule).
 
 ---
 

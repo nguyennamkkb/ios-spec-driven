@@ -407,3 +407,21 @@ Any deviation requires explicit documentation in the per-domain file §F.3 "Shar
 **Catalog Version**: 1.0
 **Last Updated**: 2026
 **Maintainer**: Designer (project-wide consistency)
+
+---
+
+## Catalog Extension Log (NEW — v2.0)
+
+> Track every component added beyond the template base. Required for audit + validator acceptance.
+
+| Date | Author | New Component | Section | Justification | Project |
+|------|--------|---------------|---------|---------------|---------|
+| _none_ | _none_ | _none_ | _none_ | _Template starts empty; Designers add custom components here when no template component matches._ | _none_ |
+
+**Rule**: The Companion Validator (`validate_project_docs.py check catalog-discipline --doc-set wireframes`) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
+
+**Adding new components**:
+- DO NOT edit the base catalog (this template).
+- Append a row here with: date, author name, new component name, target section, one-line justification, project name.
+- New components MUST specify token references (`${token.path}`) — no hardcoded hex.
+- New components MUST follow same visual treatment as base components (consistent sizing, spacing, color).

@@ -26,12 +26,14 @@ Before executing this skill, you MUST read these files:
 - **PRD first.** If no PRD exists, flag this. The overview should not be the first spec written.
 - **No duplication.** Don't copy market or competitor content from the PRD. Reference it.
 - **Write only to specs directory.** Never write project docs outside `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- **Size-aware skip.** If `.project-docs-state.json` has `"size": "small"`, **skip this step entirely** — small projects go straight from PRD to UC. Confirm with user before skipping.
 
 # Create Project_Overview.md
 
 ## When to Use
 
 - PRD has been approved by the user
+- Project size is **medium or large** (read `.project-docs-state.json` — if `size == "small"`, skip this skill and go directly to UC)
 - Ready to define architecture, tech stack, timeline, and execution plan
 - This document does NOT duplicate the PRD — it focuses on technical direction
 

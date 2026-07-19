@@ -273,12 +273,14 @@ class Installer:
         # Copy doc-templates (document templates for project-docs workflow).
         # Recurses into subdirectories so split-format templates like
         # `doc-templates/use-cases/*.md` install correctly. Relative path
-        # under doc-templates/ is preserved.
+        # under doc-templates/ is preserved. Includes .md AND .json.template
+        # (state template uses .json.template extension).
         if (self.content_dir / "doc-templates").exists():
             templates_target = self.target_config_dir / "doc-templates"
             templates_target.mkdir(parents=True, exist_ok=True)
 
-            for template_file in (self.content_dir / "doc-templates").rglob("*.md"):
+            for template_file in list((self.content_dir / "doc-templates").rglob("*.md")) + \
+                                  list((self.content_dir / "doc-templates").rglob("*.json.template")):
                 relative = template_file.relative_to(self.content_dir / "doc-templates")
                 target_path = templates_target / relative
                 target_path.parent.mkdir(parents=True, exist_ok=True)

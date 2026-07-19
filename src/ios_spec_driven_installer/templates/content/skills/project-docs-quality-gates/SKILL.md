@@ -771,6 +771,46 @@ Any gate fails if:
 
 On failure: document concrete fix requests. Do not mark any document ready until all categories pass.
 
+### Catalog Discipline Check (NEW — v2.0; applies to 5 catalogs)
+
+For every `§X.Y` cited in any doc set, the citation MUST exist in the appropriate catalog:
+
+| Doc set | Step | Catalog file |
+|---------|------|--------------|
+| UC | Step 3 | `use-cases/_actions-catalog.md` |
+| FR | Step 4 | `functional-requirements/_nfr-catalog.md` |
+| Wireframe | Step 5 | `wireframes/_app-wide-patterns.md` AND `wireframes/_common-components.md` |
+| UX Flow | Step 6 | `ux-flows/_app-wide-patterns.md` |
+
+For each citation, the cited entry MUST exist in EITHER:
+- The base catalog (in `doc-templates/`), OR
+- The project's local catalog Extension Log (in the project's copy of that catalog)
+
+Run the Companion CLI to enforce per doc set:
+```bash
+python3 scripts/validate_project_docs.py check catalog-discipline --doc-set <uc|fr|wireframes|flows> --project <project-dir>
+```
+
+**Fail mode**: Hard fail. Cannot proceed to next step.
+
+**Adding new entries**:
+- DO NOT edit the base catalog (template).
+- Add to project's local catalog Extension Log with: date, author, new entry ID, section, justification, project name.
+- Validator will then accept citations to extended entries.
+
+**Cross-catalog citation**: a UC citing `§3.7` of `_nfr-catalog.md` (wrong catalog) → fail. Each doc set has its own catalog; no cross-references allowed.
+
+---
+
+## Quality Gates (self-referential)
+
+This skill has no upstream gate. It is invoked by per-doc skills and by `project-docs-review`. Its own correctness is verified by:
+
+- Stable gate IDs (no renaming without coordinated update across all per-doc skills and `commands/ios-project-docs.md`)
+- Output paths under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
+- Each gate's Required Fixes section is concrete (specific section + change), not vague
+- Catalog Discipline Check (above) applied to all 5 doc sets that use catalogs
+
 ---
 
 ## Quality Gates (self-referential)

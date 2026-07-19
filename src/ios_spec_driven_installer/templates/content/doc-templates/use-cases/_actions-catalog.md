@@ -115,3 +115,21 @@ What happens when a flow fails, is interrupted, or needs to be undone.
 **Catalog Version**: 1.0
 **Last Updated**: 2026
 **Owner**: PM lead (shared across all domains)
+
+---
+
+## Catalog Extension Log (NEW — v2.0)
+
+> Track every entry added beyond the template base. Required for audit + validator acceptance.
+
+| Date | Author | New Entry ID | Section | Justification | Project |
+|------|--------|--------------|---------|---------------|---------|
+| _none_ | _none_ | _none_ | _none_ | _Template starts empty; PMs add entries here when a project's UCs require a reaction pattern not in the base._ | _none_ |
+
+**Rule**: The Companion Validator (`validate_project_docs.py check catalog-discipline --doc-set uc`) rejects any UC step that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
+
+**Adding new entries**:
+- DO NOT edit the base catalog (this template).
+- Append a row here with: date, author name, new entry ID, target section, one-line justification, project name.
+- The validator will then accept citations to extended entries.
+- Keep format consistent across all 5 catalogs (UC actions, FR NFR, WF app-wide, Flow app-wide, WF common-components).

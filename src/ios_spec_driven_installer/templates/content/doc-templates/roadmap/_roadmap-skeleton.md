@@ -214,4 +214,29 @@ WF-YYY → ViewModels/[Y].swift, Views/[Z2].swift
 **Domain Version**: 1.0
 **Last Updated**: 2026
 **Owner**: [Tech Lead name]
+
+---
+
+## Validator Invocation (NEW — v2.0)
+
+After completing this domain file, run:
+
+```bash
+python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
+python3 scripts/validate_project_docs.py check catalog-discipline --doc-set roadmap {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/validate_dependency_graph.py all {{IDE_CONFIG_DIR}}specs/[project-name] --size ...
+```
+
+Hard fail on:
+- `roadmap.slug-alignment-5way` — roadmap slug matches UC + FR + wireframes + ux-flows slug 1:1
+- `roadmap.dependency-cycle` — DAG, no cycle (topological sort pass)
+- `roadmap.max-specs-per-phase` — ≤3 specs/phase
+- `roadmap.fr-coverage` — every FR covered by ≥1 spec
+- `roadmap.wf-ownership` — every WF-XXX owned by exactly 1 spec
+- `roadmap.phase-ordering` — edges point from later to earlier phase
+- `roadmap.no-code` — no Swift/Kotlin/Python/Go code blocks in roadmap files
+- `roadmap.sub-spec-depth` — sub-spec folder ≤ 2 levels deep
+- `roadmap.phase-count-scaling` — phase count matches project size (Small 1-2, Medium 2-4, Large 4+)
+
+Fix failures before declaring domain complete. Tech Lead review after.
 ```

@@ -104,6 +104,37 @@ Read the `meta` section of each design token file. Match app context to design s
 
 Present your recommendation to the user with reasoning. Once confirmed, load the full design token file into context.
 
+#### 0.4 Persist Design System Choice (NEW)
+
+After user confirms, append to `.project-docs-state.json`:
+
+```json
+{
+  "design_system": "DESIGN_TOKEN_GLASSMORPHISM.json",
+  "design_system_confirmed_at": "2026-07-18T10:30:00Z"
+}
+```
+
+**Size affects design system choice**:
+- Small project: pick simplest system (e.g., `DESIGN_TOKEN_FUNCTIONAL_MINIMALISM.json`)
+- Medium: pick based on brand mood (e.g., `DESIGN_TOKEN_GLASSMORPHISM.json`)
+- Large: pick distinctive system (e.g., `DESIGN_TOKEN_NEOMORPHISM.json`)
+
+#### 0.5 Validate Token File (NEW)
+
+Run the validator to verify chosen token file exists and is valid:
+
+```bash
+python3 scripts/validate_project_docs.py check wf.design-system-declared {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/0N-[slug].md
+```
+
+The check verifies:
+- Token file exists at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`
+- File is valid JSON (verified by `lint_visual.py` reading the file)
+- Required token sections present (color, typography, spacing, components)
+
+If validation fails, ask user to re-select or use a different token file.
+
 ### Step 1: Read Context (Selective per Domain)
 
 **Selective-read rule**: for each per-domain wireframe file you generate, read **only** the matching `use-cases/0N-[slug].md` and `functional-requirements/0N-[slug].md` files (same slug). Do NOT load every domain file.
@@ -243,9 +274,16 @@ Do NOT copy detailed wireframes content here — it lives in domain files.
 
 ### Step 8: Quality Gate and Confirmation
 
-1. Invoke `project-docs-quality-gates` with gate `gate-wireframes`
-2. Fix any issues the gate raises
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run validators (deterministic)**:
+   ```bash
+   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
+   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set wireframes {{IDE_CONFIG_DIR}}specs/[project-name]
+   python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+   ```
+   Hard fail on `wf.mandatory-screens`, `wf.source-uc-exists`, `wf.source-fr-exists`, `wf.token-path-required`, `wf.design-system-declared`, `wf.archetype-assigned`.
+2. Invoke `project-docs-quality-gates` with gate `gate-wireframes`
+3. Fix any issues raised (deterministic + LLM-judged)
+4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 

@@ -182,6 +182,21 @@ After per-domain files exist, populate `_cross-cutting-flows.md`:
 3. Update each affected per-domain file's `§D` and `§E` to reference the Journey ID
 4. Do NOT duplicate Mermaid diagrams in per-domain files
 
+### Step 6.5: Deduplication Check (NEW)
+
+After populating `_cross-cutting-flows.md`, run:
+
+```bash
+python3 scripts/lint_visual.py check flows.cross-cutting-dedup {{IDE_CONFIG_DIR}}specs/[project-name]
+```
+
+Validator will:
+- Scan all `ux-flows/0N-*.md §B` for Mermaid diagrams referencing ≥2 domains (different slug prefixes).
+- Verify each multi-domain journey appears ONLY in `_cross-cutting-flows.md`, NOT duplicated in per-domain files.
+- Per-domain files should reference by Journey ID in §D/§E only.
+
+**Hard fail if any duplication detected.**
+
 ### Step 7: Rewrite UX_Flows.md as Master Index
 
 Overwrite with the template content, filling:
@@ -194,9 +209,16 @@ Do NOT copy detailed flow content here — it lives in domain files + cross-cutt
 
 ### Step 8: Quality Gate and Confirmation
 
-1. Invoke `project-docs-quality-gates` with gate `gate-flows`
-2. Fix any issues the gate raises
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run validators (deterministic)**:
+   ```bash
+   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
+   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set flows {{IDE_CONFIG_DIR}}specs/[project-name]
+   python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+   ```
+   Hard fail on `flows.wf-coverage`, `flows.cross-cutting-dedup`, `flows.mermaid-syntax`. Major fails on `flows.mermaid-color-coding`, `flows.recovery-paths`.
+2. Invoke `project-docs-quality-gates` with gate `gate-flows`
+3. Fix any issues raised (deterministic + LLM-judged)
+4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 

@@ -195,4 +195,27 @@ flowchart TD
 **Domain Version**: 1.0
 **Last Updated**: 2026
 **Owner**: [Designer name]
+
+---
+
+## Validator Invocation (NEW — v2.0)
+
+After completing this domain file, run:
+
+```bash
+python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/validate_project_docs.py check catalog-discipline --doc-set flows {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+```
+
+Hard fail on:
+- `flows.slug-alignment-4way` — ux-flows slug matches UC + FR + wireframes slug 1:1
+- `flows.wf-coverage` — every WF-XXX from wireframes/ appears in ≥1 flow
+- `flows.mermaid-syntax` — every Mermaid block has `flowchart TD/LR` header + valid edges
+- `flows.cross-cutting-dedup` — multi-domain journeys appear ONLY in `_cross-cutting-flows.md`
+- `flows.mermaid-color-coding` — only canonical hex (`#90EE90`, `#FFB6C1`, `#87CEEB`, `#FFE4B5`, `#DDA0DD`, `#D3D3D3`)
+- `flows.recovery-paths` — critical flows have success path AND recovery path
+- `catalog-discipline` — every `_app-wide-patterns.md §X.Y` citation resolves in base OR Extension Log
+
+Fix failures before declaring domain complete. Designer review after.
 ```

@@ -109,6 +109,41 @@ Would you like me to proceed with AI-assisted discovery? [Yes/No]
 - **Option B**: Research first, propose options, let user choose.
 - Do not skip ahead. The direction (user-defined or AI-proposed) drives everything that follows.
 
+#### Question 6: Project Size (MANDATORY — affects all 7 steps)
+
+After the 5 discovery questions are answered, ask:
+
+> **Q6**: "Based on your answers, which project size fits best?
+> - **Small** (1–2 features, 1 developer, MVP/prototype, ~12–18 UCs, ≥12 screens, 1–2 phases)
+> - **Medium** (3–7 features, small team, production-ready, ~20–35 UCs, ≥25 screens, 2–4 phases)
+> - **Large** (8+ features, multi-team, complex domain, ~35+ UCs, ≥40 screens, 4+ phases)"
+
+**Recommend** based on discovery answers. **Default**: Medium if user is unsure.
+
+**Save size to `.project-docs-state.json`** at project root:
+```json
+{
+  "project": "<project-name>",
+  "size": "small|medium|large",
+  "size_confirmed_at": "<ISO timestamp>",
+  "current_step": 1,
+  "completed_steps": [],
+  "gate_results": { "...": "pending" }
+}
+```
+
+If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template` (or installer's `templates/content/project-docs-state.json.template`).
+
+**Size affects downstream steps (1–7)**:
+
+| Size | Thresholds (override per project) |
+|------|------------------------------------|
+| Small | Evidence Table ≥14 sources, ≥12 screens, **1–2 phases**, **skip Step 2 Overview**, **no sub-spec rule**, 1–2 features |
+| Medium | Evidence Table ≥28 sources, ≥25 screens, **2–4 phases**, **full sub-spec rule**, 3–7 features |
+| Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, UI/UX Analysis recommended, 8+ features |
+
+The validator script (`validate_project_docs.py`) reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
+
 ### Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
 
 **Objective**: Gather rich competitive intelligence from **MINIMUM 28-30 distinct sources**, targeting **35-50 sources** for thorough coverage.

@@ -285,6 +285,25 @@ use-cases/
 **Domain Version**: 1.0
 **Last Updated**: 2026
 **Owner**: [PM name]
+
+---
+
+## Validator Invocation (NEW — v2.0)
+
+After completing this domain file, run:
+
+```bash
+python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/validate_project_docs.py check catalog-discipline --doc-set uc {{IDE_CONFIG_DIR}}specs/[project-name]
+```
+
+Hard fail on:
+- `uc.coverage` — every UC has ≥1 screen in `_screen-uc-coverage.md §1`
+- `uc.slug-alignment` — domain slug matches PRD feature groups
+- `uc.id-sequence` — UC-XXX sequential, no gaps, no duplicates
+- `catalog-discipline` — every reaction citation `§X.Y` resolves in `_actions-catalog.md` base OR Extension Log
+
+Fix failures before declaring domain complete. PM/Tech Lead review after.
 ```
 
 ---

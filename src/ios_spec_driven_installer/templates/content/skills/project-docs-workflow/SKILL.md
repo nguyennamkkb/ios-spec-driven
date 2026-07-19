@@ -40,6 +40,19 @@ Before executing this workflow, you MUST read these files:
 - MUST keep section IDs and naming stable across all documents for traceability
 - MUST verify existing documents with quality gates before skipping on resume
 
+### State file management
+
+Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
+
+- `project-docs-prd` creates it on first run (after Q6 Size confirmation in Phase 1.5).
+- `project-docs-prd` writes `size` + `size_confirmed_at` immediately after user picks.
+- `project-docs-wireframes` writes `design_system` + `design_system_confirmed_at` in Step 0.4 (Design System Selection).
+- Each subsequent skill updates `current_step`, `completed_steps`, and `gate_results` field for its gate.
+- Validator runs append a record to `validator_runs`.
+- Resume protocol reads this file FIRST before scanning files.
+
+If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
+
 # Project Docs Workflow
 
 ## When to Use

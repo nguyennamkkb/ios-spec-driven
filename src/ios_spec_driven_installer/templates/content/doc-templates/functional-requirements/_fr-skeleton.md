@@ -215,6 +215,26 @@ System shall [action derived from UC's "I want to..." goal].
 **Domain Version**: 1.0
 **Last Updated**: 2026
 **Owner**: [Tech Lead name]
+
+---
+
+## Validator Invocation (NEW — v2.0)
+
+After completing this domain file, run:
+
+```bash
+python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
+python3 scripts/validate_project_docs.py check catalog-discipline --doc-set fr {{IDE_CONFIG_DIR}}specs/[project-name]
+```
+
+Hard fail on:
+- `fr.coverage` — every FR has `Source UC:` field; every UC has ≥1 FR
+- `fr.ac-verbatim` — every UC AC-XXX.Y appears character-identical in matching FR
+- `fr.slug-alignment` — FR domain slug matches UC domain slug 1:1
+- `fr.id-sequence` — FR-XXX sequential, no gaps, no duplicates
+- `catalog-discipline` — every NFR citation `§X.Y` resolves in `_nfr-catalog.md` base OR Extension Log; every reaction citation resolves in `_actions-catalog.md`
+
+Fix failures before declaring domain complete. Tech Lead review after.
 ```
 
 ---
