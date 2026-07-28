@@ -11,7 +11,7 @@ Create full project documentation for $ARGUMENTS.
 
 - `--size small`: skip Step 2 (Overview), reduce thresholds (14 sources, 12 screens, 1-2 phases, no sub-spec rule)
 - `--size medium` (default): full pipeline, 28 sources, 25 screens, 2-4 phases, sub-spec rule
-- `--size large`: enforce sub-spec rule strictly, 35+ sources, 40+ screens, 4+ phases, UI/UX Analysis recommended
+- `--size large`: enforce sub-spec rule strictly, 35+ sources, 40+ screens, 4+ phases
 - `--design-system [name]`: pre-select design system token file (e.g., `DESIGN_TOKEN_GLASSMORPHISM.json`) — saves the Q? in Step 5
 - `--skip-validator`: bypass Companion CLI / lint_visual / graph_validator (NOT RECOMMENDED for production — risks soft-rule misses)
 - `--strict`: fail on Major severity too (default: only Critical fail blocks progression)

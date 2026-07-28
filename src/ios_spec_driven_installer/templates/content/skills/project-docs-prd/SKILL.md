@@ -140,7 +140,7 @@ If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templat
 |------|------------------------------------|
 | Small | Evidence Table ≥14 sources, ≥12 screens, **1–2 phases**, **skip Step 2 Overview**, **no sub-spec rule**, 1–2 features |
 | Medium | Evidence Table ≥28 sources, ≥25 screens, **2–4 phases**, **full sub-spec rule**, 3–7 features |
-| Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, UI/UX Analysis recommended, 8+ features |
+| Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, 8+ features |
 
 The validator script (`validate_project_docs.py`) reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
 

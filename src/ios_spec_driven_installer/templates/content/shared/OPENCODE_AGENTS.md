@@ -330,16 +330,6 @@ allowed-tools: Read, Grep, Glob, Bash
 ---
 ```
 
-### Spec UI/UX Analyzer
-
-```yaml
----
-name: spec-uiux-analyzer
-description: Analyze and validate UI/UX specifications
-allowed-tools: Read, Edit, Write, Grep, Glob
----
-```
-
 ## Best Practices
 
 1. **Use mode correctly**: Orchestrators = `primary`, creators = `subagent`
