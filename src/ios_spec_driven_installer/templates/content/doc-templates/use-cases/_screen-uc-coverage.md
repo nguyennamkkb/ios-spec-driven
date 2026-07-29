@@ -31,7 +31,7 @@
 
 **Rules:**
 - Every screen from PRD §8 Screen Inventory must appear here.
-- Every screen must cover at least 1 UC. Orphan screens = quality gate failure.
+- Every screen must cover at least 1 UC. Orphan screens = Quality Check failure.
 - Primary UC = the main UC this screen exists to serve.
 - Secondary UCs = other UCs that pass through this screen.
 
@@ -78,3 +78,49 @@ Quick-reference for wireframe designers. Drives layout decisions.
 **File Version**: 1.0
 **Last Updated**: 2026
 **Maintainer**: `project-docs-uc` orchestrator + each domain PM
+
+---
+
+## Quality Check
+
+> Self-verify AFTER aggregating all domain files. Unchecked item = incomplete. The user reviews and approves before next step.
+
+### 🔴 MAJOR (must pass — blocks user review)
+
+#### §1 UC → Screen Matrix
+- [ ] Every UC across `use-cases/0N-*.md §B` has a row here (NO missing UCs)
+- [ ] Every UC's `Primary Screen` is a valid WF-XXX (matches `wireframes/` §3 Screen Inventory Summary)
+- [ ] Every UC has `Screens Involved` + `Primary Screen` + `Entry` + `Exit` columns populated
+- [ ] NO orphan UCs (UC without screen)
+- [ ] Entry/Exit reference real triggers ("push notification", "deep link", "tab tap")
+
+#### §2 Screen → UC Coverage
+- [ ] Every screen from PRD §8 Screen Inventory has a row (NO missing screens)
+- [ ] Every screen covers ≥ 1 UC (no orphan screens)
+- [ ] Primary UC + Secondary UCs columns populated
+- [ ] Archetype + Density columns populated (must match upstream UC §C declarations)
+- [ ] Mandatory system screens present: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall
+
+#### §3 Screen-Intent Summary
+- [ ] Every screen has Archetype (Discovery / Action / Consumption / Management / Social)
+- [ ] Every screen has Density (Dense / Medium / Light)
+- [ ] User Intent written in 1st person ("I want to...", "I need to...")
+- [ ] Primary Action = exactly ONE main thing (becomes CTA in wireframe)
+- [ ] Key UCs column references the UCs served by this screen
+
+#### §4 Use Case Priorities (consolidated)
+- [ ] Every UC appears in §4.1 / §4.2 / §4.3 (Must / Should / Nice-to-Have)
+- [ ] Priority matches UC's own Priority declaration in `use-cases/0N-*.md §B` (NO override)
+- [ ] Domain File column references the source `use-cases/0N-[slug].md`
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Effort column (X days) populated for Must-Have items
+- [ ] Complexity column (High/Medium/Low) populated
+- [ ] No UC appears in multiple priority buckets
+
+### Cross-Document (downstream consumers)
+- [ ] Every WF-XXX referenced exists in `wireframes/` (after wireframes step)
+- [ ] Every UC-XXX referenced exists in `use-cases/0N-*.md §B`
+- [ ] NO phantom screens or UCs (all IDs resolve to real files)
+- [ ] Functional_Requirements (Step 4) will use this for FR traceability

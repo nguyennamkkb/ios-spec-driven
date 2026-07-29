@@ -99,22 +99,68 @@ Three files live alongside the master:
 
 ---
 
-## §5. Quality Gates
+## §5. Quality Check
 
-Before marking this FR set complete, verify:
+> Self-verify AFTER writing each per-domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-- [ ] Every FR has `Source UC:` field pointing to a valid UC-XXX in `use-cases/`
-- [ ] Every UC across `use-cases/0N-*.md §B` has ≥1 FR in the matching `functional-requirements/0N-[slug].md §B` (no orphan UCs or orphan FRs)
-- [ ] Every FR's `Acceptance Criteria` matches the source UC's `AC-XXX.Y` **verbatim** (whitespace / WHEN-IF-THEN keywords included)
-- [ ] Every FR's `NFRs Satisfied` cites at least one `_nfr-catalog.md §X.Y` (every FR has measurable targets)
-- [ ] Every FR's `Error Handling` cites either a NFR (system behavior) or a UC reaction catalog entry (user-facing) — no ungrounded errors
-- [ ] Every domain file has all 7 sections A→G populated
-- [ ] Every domain file §A.2 declares IN / OUT scope
-- [ ] Every domain file §G declares cross-domain references
+### 🔴 MAJOR (must pass — blocks user review)
+
+#### Master Index Structural
+- [ ] Master file ≤ 200 lines (this file)
+- [ ] §0 Document Conventions includes ALL ID schemes: FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y
+- [ ] §1 Project Meta filled: counts (UCs/FRs/BRs/VRs/ERRs/ACs/NFRs/Domains), source PRD, source Use Cases path
+- [ ] §2 Domain Map: one row per FR file, paired with matching UC file (slug 1:1 visible)
+- [ ] §6 NFR Summary: per-app selection table from `_nfr-catalog.md`
+
+#### Coverage Rules (the most critical checks)
+- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `use-cases/0N-*.md §B`
+- [ ] Every UC across all `use-cases/0N-*.md §B` has ≥ 1 FR in matching `functional-requirements/0N-[slug].md §B` (NO orphan UCs or orphan FRs)
+- [ ] Total FR count ≥ Total UC count (every UC has ≥ 1 FR; complex UCs may produce 2-3 FRs)
+- [ ] Slug 1:1 match between `functional-requirements/0N-[slug].md` and `use-cases/0N-[slug].md` (same index `0N`, same slug)
+
+#### AC Carry-Forward (critical invariant)
+- [ ] Every FR's `Acceptance Criteria` matches source UC's `AC-XXX.Y` **character-identical** (including WHEN/IF/THEN/WHERE keywords, whitespace, punctuation)
+- [ ] Verified via `_fr-uc-traceability.md §6` AC Carry-Forward Verification table — all rows show ✓
+- [ ] Total AC count in FR = Total AC count in source UC (no additions, no omissions)
+
+#### NFR & Reaction Citations (catalog discipline)
+- [ ] Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target)
+- [ ] Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md §X.Y`
+- [ ] Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy)
+- [ ] NO invented NFR patterns (only base catalog or Extension Log entries)
+- [ ] NO invented reaction patterns
+
+#### IDs & Sequence
+- [ ] FR-XXX sequential within each domain file (no gaps, no duplicates globally)
+- [ ] BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y use `.Y` correctly (sub of parent FR)
+- [ ] AC-XXX.Y matches source UC's AC-XXX.Y verbatim (no renumbering)
+
+#### Per-Domain File Structural (each `functional-requirements/0N-*.md`)
+- [ ] All 9 sections A→G populated (with B bis + B ter for FR-specific matrices)
+- [ ] §A.2 Scope Boundary declares IN / OUT (handoff to other domains)
+- [ ] §B Functional Requirements: each FR has ALL fields: Source UC, Description, Input, Processing, Output, BR, VR, ERR, AC, NFRs Satisfied, Screens Touched
+- [ ] §B bis Component Behavior Matrix: rows for every multi-screen FR expression
+- [ ] §B ter Context-Dependent Behaviors: ≥ 2 rows per High-priority FR (states, contexts)
+- [ ] §C Validation & Business Rules Index: BR + VR tables complete
+- [ ] §D Error Scenarios Index: ERR table complete
+- [ ] §E Acceptance Criteria Index: AC table with testable flag + status
+- [ ] §F NFR Mapping: which NFRs this domain satisfies, with test approach
+- [ ] §G Cross-Domain References: Hands off TO + FROM + Shared NFRs
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Every FR's Priority matches source UC's Priority (High→P0, Medium→P1, Low→P2) — no override
+- [ ] Every High-priority FR has ≥ 2 context-dependent behavior rows in §B ter
+- [ ] Every multi-screen FR appears in §B bis Component Behavior Matrix
 - [ ] Total BRs / VRs / ERRs are indexed in §C and §D of each domain file
-- [ ] No invented NFR patterns — every NFR is from `_nfr-catalog.md §X.Y` or explicitly added to the catalog
-- [ ] Slug 1:1 match between `functional-requirements/0N-[slug].md` and `use-cases/0N-[slug].md`
-- [ ] If a domain has >5 high-priority FRs or >15 total FRs, sub-spec rule applied (see `_fr-uc-traceability.md §7`)
+- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines (split into folder)
+- [ ] AC carry-forward verbatim (no rewriting, no "fixing")
+
+### Cross-Document (downstream consumers)
+- [ ] Wireframes (Step 5) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
+- [ ] Wireframes will use Source FR cite in §B for each screen
+- [ ] Roadmap (Step 7) will use FR-XXX in spec `Covers` field
+- [ ] NFR Summary in §6 will be cited by Roadmap and downstream specs
 
 ---
 

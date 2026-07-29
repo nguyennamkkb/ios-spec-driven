@@ -8,7 +8,7 @@ description: Cross-review project documentation for consistency, traceability, c
 Before executing this skill, you MUST read these files:
 
 1. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (document sequence, ID schemes, cross-reference rules)
-2. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate definitions (to know which checks to verify)
+2. The `## Quality Check` section at the end of each template file — defines which checks to verify
 
 ## Non-Negotiable Rules
 
@@ -28,7 +28,7 @@ Before executing this skill, you MUST read these files:
 
 - After all 7 project docs are approved (or at least exist as drafts)
 - When the user explicitly requests a quality audit
-- Invoked as a standalone tool (not part of the standard pipeline — each per-doc skill's quality gate already covers traceability, orphan IDs, and placeholders)
+- Invoked as a standalone tool (not part of the standard pipeline — each per-doc skill's Quality Check already covers traceability, orphan IDs, and placeholders)
 
 ## Objective
 
@@ -99,9 +99,9 @@ When the issue cap is reached, prioritize: Critical > Major > Minor.
 
 ---
 
-## Quality Gates (self-referential)
+## Validation
 
-This skill has no upstream gate. It is a standalone quality audit skill. Invoke directly when a manual cross-document review is needed.
+This skill has no upstream validation. It is a standalone cross-document review tool. Invoke directly when a manual review is needed.
 
 Self-check criteria:
 - All 7 docs read end-to-end (or gaps reported)

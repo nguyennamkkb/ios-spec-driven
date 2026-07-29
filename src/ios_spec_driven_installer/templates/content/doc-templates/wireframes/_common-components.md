@@ -2,7 +2,7 @@
 
 > **Cross-screen component library** — read once, used everywhere.
 > Every per-domain wireframe file references components here via `${token.path}` instead of redefining.
-> Same component → same visual treatment across all screens. Drift is a quality gate failure.
+> Same component → same visual treatment across all screens. Drift is a Quality Check failure.
 
 This file is the **single source of truth** for visual components. All visual properties come from the chosen design token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`.
 
@@ -418,7 +418,7 @@ Any deviation requires explicit documentation in the per-domain file §F.3 "Shar
 |------|--------|---------------|---------|---------------|---------|
 | _none_ | _none_ | _none_ | _none_ | _Template starts empty; Designers add custom components here when no template component matches._ | _none_ |
 
-**Rule**: The Companion Validator (`validate_project_docs.py check catalog-discipline --doc-set wireframes`) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
+**Rule**: The `## Quality Check` section in `wireframes/_wireframes-skeleton.md` (catalog discipline check) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
 
 **Adding new components**:
 - DO NOT edit the base catalog (this template).

@@ -173,3 +173,57 @@ When project is Small, phase boundaries blur and sub-spec rule applies aggressiv
 **File Version**: 1.0
 **Last Updated**: 2026
 **Maintainer**: `project-docs-roadmap` agent + Tech Lead review
+
+---
+
+## Quality Check
+
+> Self-verify AFTER building phase view from `_dependency-graph.md`. Unchecked item = incomplete. The user reviews and approves before next step.
+
+### 🔴 MAJOR (must pass — blocks user review)
+
+#### Per-Phase Structure (every Phase-N)
+- [ ] Phase has Theme (one-line description)
+- [ ] Phase has Entry criteria (bulleted list, specific testable conditions)
+- [ ] Phase has Deliverables table (max 3 specs with Spec ID + Name + Domain + Owner + Files + Status)
+- [ ] Phase has Exit criteria (checkboxes, specific testable conditions)
+
+#### Phase Count by Size
+- [ ] Small project: 1-2 phases
+- [ ] Medium project: 2-4 phases
+- [ ] Large project: 4+ phases
+
+#### Max Specs per Phase
+- [ ] Every phase has ≤ 3 specs in Deliverables table
+- [ ] If exceeded → move specs to next phase
+
+#### Infra Specs
+- [ ] Spec-001 (project-structure) in Phase-1
+- [ ] Spec-002 (shared-foundations) in Phase-1
+
+#### Dependency References
+- [ ] Every spec's `Depends on` column references valid Spec-XXX from `_dependency-graph.md`
+- [ ] All Phase-2+ specs depend only on Phase-1 (or earlier) specs
+- [ ] NO forward dependencies (spec depends on later-phase spec)
+
+#### Cross-Reference to `_dependency-graph.md`
+- [ ] Phase ordering matches `_dependency-graph.md`
+- [ ] Spec catalog entries match `_dependency-graph.md` exactly (same Spec IDs)
+- [ ] Scaling Adjustments table at bottom reflects actual phase count
+
+#### Phase Ordering Rationale
+- [ ] Each phase has explicit "Why this order" rationale
+- [ ] Order reflects dependencies (infra → auth → features → polish)
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Every Deliverables row has Status (Planned / In Progress / Completed / Deferred)
+- [ ] Cumulative Coverage Tracker percentages reasonable for project size:
+  - Small peaks at 70-100% by Phase-2
+  - Medium peaks at 70-100% by Phase-4
+  - Large peaks at 70-100% by Phase-5+
+
+### Cross-Document (consistency)
+- [ ] Every Spec-XXX in Deliverables table also in `_dependency-graph.md` Spec Catalog
+- [ ] Entry/Exit criteria match per-domain `roadmap/0N-*.md §E`
+- [ ] Phase count matches actual project size

@@ -2,6 +2,7 @@
 Installation logic for iOS Spec-Driven Toolkit
 """
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -171,7 +172,9 @@ class Installer:
         """
         return
 
-    def _transform_content_file(self, source_file: Path, target_file: Path):
+    def _transform_content_file(
+        self, source_file: Path, target_file: Path, kind: str = "generic"
+    ):
         """Transform content file paths for target IDE
 
         Replaces {{IDE_CONFIG_DIR}} placeholder with IDE-specific directory:
@@ -181,6 +184,12 @@ class Installer:
 
         Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
         Also handles legacy .claude/ references for backward compatibility
+
+        `kind` selects kind-specific frontmatter rewrites:
+        - "agent": Claude Code subagent schema requires `tools:` not
+          `allowed-tools:` (skills use `allowed-tools:` — do NOT rewrite
+          those). Match is anchored to start-of-line so body text containing
+          the literal string is left alone.
         """
         content = source_file.read_text(encoding="utf-8")
 
@@ -198,6 +207,20 @@ class Installer:
         if self.ide in ("opencode", "trae"):
             content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
 
+        # Kind-specific frontmatter rewrites
+        if kind == "agent":
+            # Claude Code subagent schema: `tools` not `allowed-tools`.
+            # Skills use `allowed-tools` — only agent files get this rewrite.
+            content = re.sub(
+                r"^allowed-tools:\s*$",
+                "tools:",
+                content,
+                count=1,
+                flags=re.MULTILINE,
+            )
+
+        # Ensure parent dir exists (skills/<name>/references/ subfolder case)
+        target_file.parent.mkdir(parents=True, exist_ok=True)
         target_file.write_text(content, encoding="utf-8")
 
     def _copy_content(self):
@@ -212,9 +235,13 @@ class Installer:
                     skill_target_dir = skills_target / skill_dir.name
                     skill_target_dir.mkdir(parents=True, exist_ok=True)
 
-                    for skill_file in skill_dir.glob("*.md"):
+                    # rglob to pick up skill references/ subfolders
+                    # (e.g. stop-slop/references/*.md). Relative path under
+                    # the skill dir is preserved on the target.
+                    for skill_file in skill_dir.rglob("*.md"):
+                        rel = skill_file.relative_to(skill_dir)
                         self._transform_content_file(
-                            skill_file, skill_target_dir / skill_file.name
+                            skill_file, skill_target_dir / rel
                         )
 
         # Copy agents (agents are now optional — only placeholder.md ships.
@@ -226,7 +253,9 @@ class Installer:
 
             for agent_file in (self.content_dir / "agents").glob("*.md"):
                 self._transform_content_file(
-                    agent_file, agents_target / agent_file.name
+                    agent_file,
+                    agents_target / agent_file.name,
+                    kind="agent",
                 )
 
         # Copy shared guides (with path transformation)
@@ -344,12 +373,17 @@ class Installer:
 
         required = []
 
-        # Skills: every templates/content/skills/*/SKILL.md
+        # Skills: every templates/content/skills/**/*.md
+        # (recurses to include skill references/ subfolders like stop-slop)
         skills_dir = self.content_dir / "skills"
         if skills_dir.exists():
             for skill_dir in sorted(skills_dir.iterdir()):
-                if skill_dir.is_dir() and (skill_dir / "SKILL.md").exists():
-                    required.append(f"{config_prefix}/skills/{skill_dir.name}/SKILL.md")
+                if skill_dir.is_dir():
+                    for skill_md in sorted(skill_dir.rglob("*.md")):
+                        rel = skill_md.relative_to(skill_dir).as_posix()
+                        required.append(
+                            f"{config_prefix}/skills/{skill_dir.name}/{rel}"
+                        )
 
         # Doc templates: every templates/content/doc-templates/**/*.md
         # (recurses into subdirectories like use-cases/ for split formats)

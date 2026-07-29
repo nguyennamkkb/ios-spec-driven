@@ -10,8 +10,7 @@ Before executing this skill, you MUST read these files:
 1. `{{IDE_CONFIG_DIR}}doc-templates/Project_Overview.md` — Project Overview template
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-5. `{{IDE_CONFIG_DIR}}skills/ios-architecture/SKILL.md` — iOS architecture guidance (when iOS)
+4. `{{IDE_CONFIG_DIR}}skills/ios-architecture/SKILL.md` — iOS architecture guidance (when iOS)
 
 ## Non-Negotiable Rules
 
@@ -69,19 +68,17 @@ The PRD owns market analysis, competitor breakdowns, and feature prioritization.
 - Focus this document on architecture, tech stack, timeline, and execution plan
 - If the PRD already describes a feature, link to it rather than summarizing it here
 
-### Step 4: Quality Gate and Confirmation
+### Step 4: Quality Check and Confirmation
 
-1. Run the overview quality gate: invoke `project-docs-quality-gates` with gate `gate-overview`
-2. Address any issues found
+1. Run the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/Project_Overview.md` template — self-verify every item before declaring complete
+2. Address any items that fail the check
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-overview` | `project-docs-quality-gates` | Architecture + tech stack defined; no duplication of PRD; timeline + execution plan present |
+Validation is performed by the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/Project_Overview.md` template — read and self-verify every item before declaring the document complete.
 
 ---
 

@@ -119,21 +119,67 @@ For agents (`project-docs-wireframes`, `project-docs-fr`):
 
 ---
 
-## §5. Quality Gates
+## §5. Quality Check
 
-Before marking this Use Cases set complete, verify:
+> Self-verify AFTER writing each per-domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-- [ ] Every UC maps to at least 1 screen in `_screen-uc-coverage.md §1`
-- [ ] Every screen covers at least 1 UC in `_screen-uc-coverage.md §2` (no orphan screens)
-- [ ] Total UCs ≥ 3 × Total PRD features (Explosion Rule)
-- [ ] Every reaction in any UC cites `_actions-catalog.md §X.Y` (no invented patterns)
-- [ ] Every domain file has all 7 sections A→G populated (no empty sections)
-- [ ] Every domain file's §A.2 Scope Boundary declares IN / OUT
-- [ ] Every domain file's §G declares Cross-Domain References (in/out)
-- [ ] Every High-priority UC has at least 1 task flow (TF-XXX)
-- [ ] Every Medium/Dense screen has at least 1 sub-flow (SF-XXX)
-- [ ] WF-XXX IDs are unique across all domain files (no reuse, no overlap)
-- [ ] All `_screen-uc-coverage.md §3` Screen-Intent Summary rows match domain file §C content
+### 🔴 MAJOR (must pass — blocks user review)
+
+#### Master Index Structural
+- [ ] Master file ≤ 200 lines (this file)
+- [ ] §0 Document Conventions table includes ALL ID schemes: UC-XXX, AF-XXX.Y, AC-XXX.Y, WF-XXX, TF-XXX, SF-XXX
+- [ ] §1 Project Meta filled: Project Name, Size, counts, status
+- [ ] §2 Creative Decomposition Summary present (compact tables only, not full content)
+- [ ] §3 Domain Map populated: one row per `use-cases/0N-*.md` file, with # UCs and Screens Owned columns
+- [ ] §6 Document Version set: Version 2.0, dependencies listed
+
+#### Coverage Rules (the most important checks)
+- [ ] Every UC across `use-cases/0N-*.md §B` maps to ≥ 1 screen in `_screen-uc-coverage.md §1` Primary Screen column
+- [ ] Every screen from PRD §8 covers ≥ 1 UC in `_screen-uc-coverage.md §2` (NO orphan screens)
+- [ ] Total UCs across all domain files ≥ 3 × Total PRD features (Explosion Rule)
+- [ ] Mandatory system screens present: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall (assigned in §0.4 Screen Architecture Canvas)
+
+#### IDs & Sequence
+- [ ] UC-XXX sequential within each domain file (no gaps)
+- [ ] AF-XXX.Y, AC-XXX.Y, TF-XXX, SF-XXX use `.Y` notation correctly (sub of parent)
+- [ ] WF-XXX IDs globally unique across all `use-cases/0N-*.md §C` (no reuse across domains)
+- [ ] Once assigned, IDs never change (no renumbering when adding new)
+
+#### Per-Domain File Structural (each `use-cases/0N-*.md`)
+- [ ] All 7 sections A→G populated (no empty sections, no `[TBD]`)
+- [ ] §A.2 Scope Boundary declares IN scope + OUT scope (handoff to other domains)
+- [ ] §B Use Cases: each UC has Main Flow table + Alternative Flows (each as subsection) + ACs (EARS notation: WHEN/IF/THEN) + State Variations (≥ 2 contexts)
+- [ ] §C Screen-Context Use Cases: every owned screen has Archetype (5 options) + Density (3 options) + Intent (1st person) + Primary Action (exactly 1) + 4 Action Layers + Content Zones (A/B/C/D per archetype) + Entry/Exit + ≥ 3 State Variations
+- [ ] §D Task Flows: TF-XXX tables with decision points + recovery paths
+- [ ] §E Sub-Flows: SF-XXX for every Medium/Dense screen with Component + Haptic (§3) + Visual (§4) + Recovery (§5) citations
+- [ ] §F Scenarios: happy paths + edge cases + persona-based
+- [ ] §G Cross-Domain References: Hands off TO + Hands off FROM + Shared screens (all 3 subsections)
+
+#### Reaction Citations (catalog discipline)
+- [ ] Every Main Flow row has Haptic (§3), Visual (§4), Recovery (§5) citations OR `—` (not applicable)
+- [ ] Every Alternative Flow cites ≥ 1 reaction from `_actions-catalog.md §X.Y`
+- [ ] Every Sub-Flow cites §3 Haptic + §4 Visual + §5 Recovery
+- [ ] NO invented reaction patterns (only base catalog or Extension Log entries)
+
+#### Creative Decomposition (Step 0)
+- [ ] §0.1 Feature Explosion: each PRD feature yielded ≥ 3 UC candidates
+- [ ] §0.2 Context Storming: each UC has ≥ 2 context variations (first-time, returning, power-user, offline, error)
+- [ ] §0.3 Repetition Audit: actions like Share/Export (3+), Save/Bookmark (2+), Delete (2+), Upgrade (3+) have multiple placements
+- [ ] §0.4 Screen Architecture Canvas: tab-level sections (3-5), modals as first-class screens, max depth 3
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Every High-priority UC has ≥ 1 TF-XXX (task flow)
+- [ ] Every Medium/Dense screen has ≥ 1 SF-XXX (sub-flow)
+- [ ] Every UC has `Screens Involved`, `Primary Screen`, `Entry Point`, `Exit Point` fields
+- [ ] Every screen has User Intent written in 1st person ("I want to...")
+- [ ] §4 Use Case Priorities consolidated: Must-Have / Should-Have / Nice-to-Have
+
+### Cross-Document (downstream consumers)
+- [ ] Functional_Requirements (Step 4) will mirror `0N-[slug].md` file names (slug 1:1)
+- [ ] Functional_Requirements will carry forward ACs verbatim from this §B
+- [ ] Wireframes (Step 5) will use WF-XXX IDs assigned here in §0.4 (binding contract)
+- [ ] Roadmap (Step 7) will use UC-XXX references in spec Covers
 
 ---
 

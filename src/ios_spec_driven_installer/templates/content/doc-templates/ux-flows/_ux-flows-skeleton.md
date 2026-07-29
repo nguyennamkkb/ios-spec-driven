@@ -198,24 +198,63 @@ flowchart TD
 
 ---
 
-## Validator Invocation (NEW — v2.0)
+## Quality Check
 
-After completing this domain file, run:
+> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-```bash
-python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/validate_project_docs.py check catalog-discipline --doc-set flows {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-```
+### 🔴 MAJOR (must pass — blocks user review)
 
-Hard fail on:
-- `flows.slug-alignment-4way` — ux-flows slug matches UC + FR + wireframes slug 1:1
-- `flows.wf-coverage` — every WF-XXX from wireframes/ appears in ≥1 flow
-- `flows.mermaid-syntax` — every Mermaid block has `flowchart TD/LR` header + valid edges
-- `flows.cross-cutting-dedup` — multi-domain journeys appear ONLY in `_cross-cutting-flows.md`
-- `flows.mermaid-color-coding` — only canonical hex (`#90EE90`, `#FFB6C1`, `#87CEEB`, `#FFE4B5`, `#DDA0DD`, `#D3D3D3`)
-- `flows.recovery-paths` — critical flows have success path AND recovery path
-- `catalog-discipline` — every `_app-wide-patterns.md §X.Y` citation resolves in base OR Extension Log
+#### Structural (all 7 sections required)
+- [ ] §A Domain Overview — A.1 What (1 paragraph), A.2 Screen inventory table, A.3 Flow types (Navigation / Enhancement / Cross-domain), A.4 Entry/Exit
+- [ ] §B Screen Navigation Flows — per-screen Mermaid diagrams with success (green) + alternative (red) paths, navigation paths table, cross-domain references
+- [ ] §C UX Enhancement Flows — per-screen enhancements cite `_app-wide-patterns.md §X.Y` (Pull-to-Refresh / Skeleton / Swipe / Empty / Error etc.)
+- [ ] §D Cross-Domain Flows IN — list of journeys arriving at this domain, reference `§Journey-XXX` from `_cross-cutting-flows.md`
+- [ ] §E Cross-Domain Flows OUT — list of journeys leaving this domain, reference `§Journey-XXX`
+- [ ] §F Domain-Specific Error Paths — per-screen error states with reaction citations (`_actions-catalog.md §X.Y`)
+- [ ] §G Domain-Specific Recovery Paths — per-screen recovery with reaction citations + `_app-wide-patterns.md §X.Y`
 
-Fix failures before declaring domain complete. Designer review after.
-```
+#### Counts (verify by grep)
+- [ ] Total flows in this domain: __
+- [ ] Total Mermaid diagrams: __ (≥ 1 per screen)
+- [ ] Every critical user goal has success path AND recovery path (count: __)
+- [ ] Every screen has ≥ 1 flow in §B
+
+#### IDs & Sequence
+- [ ] Flow-XXX sequential within this file (no gaps)
+- [ ] NO orphan flows (every flow references real WF-XXX from `wireframes/0N-[slug].md`)
+- [ ] Once assigned, IDs never change (no renumbering when adding new)
+
+#### Mermaid Standards (strict)
+- [ ] Every Mermaid block has `flowchart TD` or `flowchart LR` header
+- [ ] Every diagram has valid edges (no broken syntax — verify parse mentally)
+- [ ] Color coding uses ONLY canonical hex:
+  - `#90EE90` (green/success), `#FFB6C1` (red/error), `#87CEEB` (blue/normal)
+  - `#FFE4B5` (yellow/warning), `#DDA0DD` (purple/cross-domain), `#D3D3D3` (gray/disabled)
+- [ ] NO arbitrary colors like `#FF0000` or `#00FF00`
+
+#### WF Coverage (most critical)
+- [ ] Every WF-XXX from `wireframes/0N-[slug].md` appears in ≥ 1 flow in §B
+- [ ] Every screen has success path (green edge) defined
+- [ ] Every screen with API calls has recovery path defined
+- [ ] No dead ends (every flow has at least one exit)
+
+#### Multi-Domain Dedup (critical)
+- [ ] NO multi-domain journeys in this per-domain file (those belong in `_cross-cutting-flows.md`)
+- [ ] Per-domain §D / §E reference Journey IDs by `§Journey-XXX` format only
+- [ ] Verify manually: scan all §B Mermaid diagrams for any with ≥ 2 different slug prefixes
+
+#### Catalog Citations
+- [ ] Every `_app-wide-patterns.md §X.Y` citation resolves in base catalog or Extension Log
+- [ ] Every `use-cases/_actions-catalog.md §X.Y` citation resolves
+- [ ] NO invented patterns
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Sub-spec rule applied if domain has >5 High flows OR >15 total flows OR >500 lines
+- [ ] Recovery paths cite `_app-wide-patterns.md §1.X` for error pattern
+- [ ] Domain-Specific Error Paths cite `_app-wide-patterns.md §1.X`
+
+### Cross-Document (downstream)
+- [ ] Slug 1:1 with `wireframes/0N-[slug].md` AND `use-cases/0N-[slug].md` AND `functional-requirements/0N-[slug].md` (4-way alignment)
+- [ ] Will be picked up by `roadmap/` (Step 7) with same slug
+- [ ] Every Flow-XXX will be referenced in Roadmap spec `Covers` field

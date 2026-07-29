@@ -14,10 +14,9 @@ Before executing this skill, you MUST read these files:
 5. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_actions-catalog.md` — reaction vocabulary (modal/inline/haptic/transition/recovery)
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec)
-8. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview
+8. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split format)
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format)
 14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format)
@@ -183,13 +182,7 @@ After per-domain files exist, populate `_cross-cutting-flows.md`:
 
 ### Step 6.5: Deduplication Check (NEW)
 
-After populating `_cross-cutting-flows.md`, run:
-
-```bash
-python3 scripts/lint_visual.py check flows.cross-cutting-dedup {{IDE_CONFIG_DIR}}specs/[project-name]
-```
-
-Validator will:
+After populating `_cross-cutting-flows.md`, verify dedup manually:
 - Scan all `ux-flows/0N-*.md §B` for Mermaid diagrams referencing ≥2 domains (different slug prefixes).
 - Verify each multi-domain journey appears ONLY in `_cross-cutting-flows.md`, NOT duplicated in per-domain files.
 - Per-domain files should reference by Journey ID in §D/§E only.
@@ -206,18 +199,15 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed flow content here — it lives in domain files + cross-cutting file.
 
-### Step 8: Quality Gate and Confirmation
+### Step 8: Quality Check and Confirmation
 
-1. **Run validators (deterministic)**:
-   ```bash
-   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
-   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set flows {{IDE_CONFIG_DIR}}specs/[project-name]
-   python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-   ```
-   Hard fail on `flows.wf-coverage`, `flows.cross-cutting-dedup`, `flows.mermaid-syntax`. Major fails on `flows.mermaid-color-coding`, `flows.recovery-paths`.
-2. Invoke `project-docs-quality-gates` with gate `gate-flows`
-3. Fix any issues raised (deterministic + LLM-judged)
-4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run Quality Check sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` (master index)
+   - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
+   Self-verify every item before declaring complete.
+2. Fix any items that fail the check
+3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 
@@ -267,23 +257,14 @@ Each enhancement flow: trigger → action → feedback → resolution.
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-flows` | `project-docs-quality-gates` | Master ≤200 lines + per-domain files + cross-cutting + app-wide patterns; every WF-XXX in ≥1 flow; every critical goal has success + recovery; multi-domain journeys in cross-cutting file; Mermaid color coding consistent |
+Validation is performed by the `## Quality Check` section at end of these templates:
+- `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` (master index)
+- `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` (per-domain file)
+- `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
 
-**Specific checks:**
-- [ ] `UX_Flows.md` is ≤200 lines
-- [ ] `ux-flows/_ux-flows-skeleton.md`, `_cross-cutting-flows.md`, `_app-wide-patterns.md` all exist
-- [ ] Every `ux-flows/0N-*.md` has sections A→G populated
-- [ ] Slug 1:1 alignment with `wireframes/`, `use-cases/`, `functional-requirements/`
-- [ ] Every WF-XXX from `wireframes/` appears in ≥1 flow in `ux-flows/0N-*.md §B`
-- [ ] Multi-domain journeys in `_cross-cutting-flows.md`, per-domain `§D/§E` cross-reference
-- [ ] App-wide patterns cited from `_app-wide-patterns.md §X.Y` in per-domain §B/§C/§F/§G
-- [ ] Every critical user goal has success path AND recovery path
-- [ ] Mermaid diagrams consistent color coding (green/red/blue/yellow)
-- [ ] Sub-spec rule applied where triggered
+Read and self-verify every item in all three before declaring the document set complete.
 
 ---
 

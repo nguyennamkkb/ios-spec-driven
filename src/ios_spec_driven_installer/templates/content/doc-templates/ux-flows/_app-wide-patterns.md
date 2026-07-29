@@ -422,7 +422,7 @@ Cite UC actions catalog `§4 Visual Transitions` for canonical durations and cur
 |------|--------|--------------|---------|---------------|---------|
 | _none_ | _none_ | _none_ | _none_ | _Template starts empty; Designers add entries here when a project's flows need an app-wide pattern not in the base._ | _none_ |
 
-**Rule**: The Companion Validator (`validate_project_docs.py check catalog-discipline --doc-set flows`) rejects any flow that cites `_app-wide-patterns.md §X.Y` not found in either the base file (this file's sections §1–§15) OR this Extension Log.
+**Rule**: The `## Quality Check` section in `ux-flows/_ux-flows-skeleton.md` (catalog discipline check) rejects any flow that cites `_app-wide-patterns.md §X.Y` not found in either the base file (this file's sections §1–§15) OR this Extension Log.
 
 **Adding new entries**:
 - DO NOT edit the base catalog (this template).

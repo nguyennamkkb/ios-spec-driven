@@ -1,7 +1,7 @@
 ---
 name: project-docs-workflow
-description:
-  Orchestrate the full project documentation chain from PRD through Roadmap. Runs each step in order, invokes per-doc skills and quality gates, handles resume and mode switching. Use when generating or continuing a complete project documentation set.
+description: Orchestrate the full project documentation chain from PRD through Roadmap. Runs each step in order, invokes per-doc skills, handles resume and mode switching. Use when generating or continuing a complete project documentation set.
+allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
 # PREREQUISITES (read in order before starting)
@@ -30,14 +30,14 @@ Before executing this workflow, you MUST read these files:
 
 - MUST write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
 - MUST NOT skip a step in the chain without explicit user confirmation
-- MUST NOT proceed past a failing quality gate
+- MUST NOT proceed past a failing Quality Check
 - MUST NOT overwrite an existing file without user confirmation
 - MUST NOT fabricate prerequisite content for missing upstream documents
 - MUST invoke per-doc skills for document creation, never inline the content here
-- MUST invoke quality gate skills for validation, never inline the checks here
+- MUST read the `## Quality Check` section at end of each template for validation, never inline the checks here
 - MUST pause for user confirmation between steps
 - MUST keep section IDs and naming stable across all documents for traceability
-- MUST verify existing documents with quality gates before skipping on resume
+- MUST run the `## Quality Check` section on existing documents before skipping on resume
 
 ### State file management
 
@@ -62,7 +62,7 @@ If the state file is missing on resume, default `size = "medium"` (backward comp
 
 ## Objective
 
-Orchestrate the full documentation chain. Delegate document creation to per-doc skills, quality gates to `project-docs-quality-gates`, and lifecycle steps to `project-docs-lifecycle`.
+Orchestrate the full documentation chain. Delegate document creation to per-doc skills, validation to the `## Quality Check` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`.
 
 ## Prerequisites
 
@@ -104,13 +104,13 @@ For each step in the chain:
 
 1. **Check prerequisites**: verify all upstream documents exist in `{{IDE_CONFIG_DIR}}specs/[project-name]/`
 2. **Invoke per-doc skill**: use the skill listed in the chain table
-3. **Run quality gate**: use the quality gate skill listed in the table
-4. **Gate decision**:
+3. **Run Quality Check**: read the `## Quality Check` section at end of each template file (master + per-domain + cross-cutting as applicable) — self-verify every item
+4. **Quality Check decision**:
    - Pass: ask user to confirm before proceeding to next step
-   - Fail: report blockers, require fixes, loop back to step 2
+   - Fail: report failing items, require fixes, loop back to step 2
 5. **User confirmation**: pause after each document and ask:
    - **Approve**: proceed to next step
-   - **Modify**: revise current document, re-run quality gate
+   - **Modify**: revise current document, re-run Quality Check
    - **Pause**: stop workflow, record progress for resume
 
 ### Step 8: Completion
@@ -121,21 +121,23 @@ After Roadmap is approved:
 - Offer next step: `/ios-spec <feature-name>` to begin feature-level spec creation
 - Record final status in the project directory
 
-> **Note:** `project-docs-review` is available as a standalone tool (invoke directly when needed) but is not part of the standard pipeline. Each per-doc skill's quality gate already covers traceability, orphan IDs, and placeholders.
+> **Note:** `project-docs-review` is available as a standalone tool (invoke directly when needed) but is not part of the standard pipeline. Each per-doc skill's Quality Check already covers traceability, orphan IDs, and placeholders.
 
 ---
 
-## Quality Gates
+## Validation
 
-| Step | Gate | Skill | Pass Criteria |
-|------|------|-------|---------------|
-| PRD | `gate-prd` | `project-docs-quality-gates` | Evidence Table ≥28 unique sources, 5 competitors identified |
-| Overview | `gate-overview` | `project-docs-quality-gates` | Derived from PRD, no duplication, links to PRD sources |
-| Use Cases | `gate-uc` | `project-docs-quality-gates` | Master + N domain files; every UC → screen; reactions cite catalog §X.Y; creative decomposition done |
-| Functional Reqs | `gate-fr` | `project-docs-quality-gates` | Master + N domain files; slug 1:1 with use-cases/; every FR → UC; ACs verbatim; NFRs cite catalog §X.Y; no placeholders |
-| Wireframes | `gate-wireframes` | `project-docs-wireframes` (per-doc) + `gate-wireframes` (cross-doc) | Master + N domain files; slug 1:1 with FR; every screen has archetype + design system + visual hierarchy + content zones |
-| UX Flows | `gate-flows` | `project-docs-quality-gates` | Master + N domain files + cross-cutting flows; every WF-XXX appears in ≥1 flow, no dead ends |
-| Roadmap | `gate-roadmap` | `project-docs-quality-gates` | Master + N domain files + dependency graph; every FR/UC/WF → spec → file, no orphans; sub-spec rule applied where triggered |
+Validation is performed per-step by reading the `## Quality Check` section at end of each template file. The check is self-verified by the agent — there is no external skill to invoke.
+
+| Step | Validation Source |
+|------|-------------------|
+| PRD | `Quality Check` in `doc-templates/PRD.md` |
+| Overview | `Quality Check` in `doc-templates/Project_Overview.md` |
+| Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain + `use-cases/_screen-uc-coverage.md` cross-cutting |
+| Functional Reqs | `Quality Check` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting |
+| Wireframes | `Quality Check` in `Wireframes.md` master + `wireframes/_wireframes-skeleton.md` per-domain |
+| UX Flows | `Quality Check` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
+| Roadmap | `Quality Check` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` |
 
 ---
 
@@ -148,14 +150,14 @@ When resuming an interrupted workflow:
 2. For each step's doc set, check both master file AND per-domain folder:
    - Step 3+: master `{Name}.md` + `{name}/` folder with `0N-*.md` files
    - If any per-domain file is missing but the master exists, treat step as incomplete
-3. For each existing document (master + per-domain), run its quality gate to verify integrity
-4. Skip steps whose docs exist and pass quality gate
+3. For each existing document (master + per-domain), run the `## Quality Check` section at end of its template to verify integrity
+4. Skip steps whose docs exist and pass the Quality Check
 5. Re-enter the chain at the first incomplete step
-6. If a document exists but fails its quality gate, offer the user:
+6. If a document exists but fails the Quality Check, offer the user:
    - **Fix**: revise and re-validate the failing document
    - **Recreate**: delete and regenerate from scratch
 
-Never assume a document is complete without quality gate verification.
+Never assume a document is complete without Quality Check verification.
 
 ### Mode handling
 
@@ -173,11 +175,11 @@ Never assume a document is complete without quality gate verification.
 
 Switch modes when user explicitly requests. Document the active mode at the start of each step.
 
-### Gate verification between steps
+### Validation verification between steps
 
 Before advancing from step N to step N+1:
 1. Confirm the output file exists at `{{IDE_CONFIG_DIR}}specs/[project-name]/[DocumentName].md`
-2. Confirm the quality gate for step N passed
+2. Confirm the `## Quality Check` for step N passed (every item checked)
 3. Confirm user approved the document
 4. Log progress: which step completed, mode used, issues found
 

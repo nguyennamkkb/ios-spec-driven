@@ -10,8 +10,6 @@ Before executing this skill, you MUST read these files:
 1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` — PRD template
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-
 ## Non-Negotiable Rules
 
 - **Ask discovery questions first.** No research before the user answers.
@@ -134,7 +132,7 @@ If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templat
 | Medium | Evidence Table ≥28 sources, ≥25 screens, **2–4 phases**, **full sub-spec rule**, 3–7 features |
 | Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, 8+ features |
 
-The validator script (`validate_project_docs.py`) reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
+The Quality Check section at end of `PRD.md` template reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
 
 ### Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
 
@@ -553,7 +551,7 @@ The PRD includes all 14 sections covering:
 
 Replace `[project-name]` with the actual project directory name.
 
-### Phase 4: Source Count Verification and Quality Gate
+### Phase 4: Source Count Verification and Quality Check
 
 #### Step 1: Verify Evidence Table
 
@@ -570,10 +568,10 @@ Before proceeding, verify source count:
 - **If 35-50 sources**: Excellent coverage
 - **If 50+ sources**: Outstanding thoroughness
 
-#### Step 3: Quality Gate
+#### Step 3: Quality Check
 
-1. Run the PRD quality gate: invoke `project-docs-quality-gates` with gate `gate-prd`
-2. Fix any issues the gate raises
+1. Run the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
+2. Fix any items that fail the check
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
 
 #### Step 4: Present Source Count to User
@@ -596,11 +594,9 @@ Paywall Limitations (if any):
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-prd` | `project-docs-quality-gates` | Evidence Table ≥28 unique sources (target 35-50), 5 competitors with App Store links, all 14 PRD sections present, no placeholders |
+Validation is performed by the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — read and self-verify every item before declaring the document complete.
 
 ---
 

@@ -13,11 +13,10 @@ Before executing this skill, you MUST read these files:
 4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule)
-7. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (tech stack + project structure)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (tech stack + project structure)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
 
@@ -113,7 +112,7 @@ Map FR sections (per-domain) to specs. Apply these rules:
 - **Max 3 specs per phase.**
 - Phase count follows `project-docs-contract` scaling: 1-2 (small), 2-4 (medium), 4+ (large).
 - Each feature spec MUST list all WF-XXX screens it covers.
-- Every WF-XXX must belong to exactly one feature spec. Orphan screens = quality gate failure.
+- Every WF-XXX must belong to exactly one feature spec. Orphan screens = Quality Check failure.
 
 ### Step 5: Generate Per-Domain Roadmap Files
 
@@ -241,18 +240,16 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed spec content here — it lives in per-domain files.
 
-### Step 9: Quality Gate and Confirmation
+### Step 9: Quality Check and Confirmation
 
-1. **Run validators (deterministic)**:
-   ```bash
-   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
-   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set roadmap {{IDE_CONFIG_DIR}}specs/[project-name]
-   python3 scripts/validate_dependency_graph.py all {{IDE_CONFIG_DIR}}specs/[project-name] --size ...
-   ```
-   Hard fail on `roadmap.dependency-cycle`, `roadmap.max-specs-per-phase`, `roadmap.fr-coverage`, `roadmap.wf-ownership`, `roadmap.phase-ordering`. Major fails on `roadmap.no-code`, `roadmap.sub-spec-depth`, `roadmap.phase-count-scaling`.
-2. Invoke `project-docs-quality-gates` with gate `gate-roadmap`
-3. Fix any issues raised (deterministic + LLM-judged)
-4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run Quality Check sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
+   - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
+   - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` (consolidated phase view)
+   Self-verify every item before declaring complete.
+2. Fix any items that fail the check
+3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 **Common failures and fixes**:
 - **Cycle detected**: Reorder phases or split Spec-XXX into 2 specs.
@@ -322,28 +319,15 @@ This rule replaces the v1.x "FR section >5 split into FR_auth.md" rule. Applied 
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-roadmap` | `project-docs-quality-gates` | Master ≤200 lines + per-domain files + dependency graph + phase summary; slug 1:1 with all 4 upstream doc sets; every FR/UC/WF in at least 1 file's Covers; every WF-XXX maps to exactly 1 spec; no circular deps; max 3 specs/phase; sub-spec rule applied where triggered; project-structure has no code |
+Validation is performed by the `## Quality Check` section at end of these templates:
+- `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
+- `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` (per-domain file)
+- `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
+- `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` (consolidated phase view)
 
-**Specific checks:**
-- [ ] `Project_Implementation_Roadmap.md` is ≤200 lines
-- [ ] `roadmap/_roadmap-skeleton.md`, `_dependency-graph.md`, `_phase-summary.md` all exist
-- [ ] Every `roadmap/0N-*.md` has sections A→G populated
-- [ ] Slug 1:1 alignment with `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`
-- [ ] Every FR has at least 1 file in some spec's `Covers`
-- [ ] Every UC has at least 1 file in some spec's `Covers`
-- [ ] Every WF-XXX has at least 1 View file in some spec
-- [ ] Every WF-XXX maps to exactly 1 feature spec (no orphans, no duplicates)
-- [ ] No circular deps in `_dependency-graph.md`
-- [ ] Phase count follows contract scaling (Small 1-2, Medium 2-4, Large 4+)
-- [ ] Max 3 specs per phase
-- [ ] Infra specs (project-structure, shared-foundations) in Phase-1
-- [ ] Sub-spec rule applied where triggered
-- [ ] `project-structure` contains directories + files only (no code)
-- [ ] GAP Analysis covers all orphaned FR/UC/WF
+Read and self-verify every item in all four before declaring the document set complete.
 
 ---
 

@@ -217,26 +217,68 @@ WF-YYY → ViewModels/[Y].swift, Views/[Z2].swift
 
 ---
 
-## Validator Invocation (NEW — v2.0)
+## Quality Check
 
-After completing this domain file, run:
+> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-```bash
-python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
-python3 scripts/validate_project_docs.py check catalog-discipline --doc-set roadmap {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/validate_dependency_graph.py all {{IDE_CONFIG_DIR}}specs/[project-name] --size ...
-```
+### 🔴 MAJOR (must pass — blocks user review)
 
-Hard fail on:
-- `roadmap.slug-alignment-5way` — roadmap slug matches UC + FR + wireframes + ux-flows slug 1:1
-- `roadmap.dependency-cycle` — DAG, no cycle (topological sort pass)
-- `roadmap.max-specs-per-phase` — ≤3 specs/phase
-- `roadmap.fr-coverage` — every FR covered by ≥1 spec
-- `roadmap.wf-ownership` — every WF-XXX owned by exactly 1 spec
-- `roadmap.phase-ordering` — edges point from later to earlier phase
-- `roadmap.no-code` — no Swift/Kotlin/Python/Go code blocks in roadmap files
-- `roadmap.sub-spec-depth` — sub-spec folder ≤ 2 levels deep
-- `roadmap.phase-count-scaling` — phase count matches project size (Small 1-2, Medium 2-4, Large 4+)
+#### Structural (all 7 sections required)
+- [ ] §A Domain Overview — A.1 What (1 paragraph), A.2 Spec list table (Spec ID, Name, Sub-spec?, Phase, FRs, UCs, Screens), A.3 Dependencies (depends on + blocks), A.4 Total files in domain
+- [ ] §B Feature Spec Registry — per-spec: Sub-spec?, Phase, Depends on, Status, Screens covered (WF-XXX), FRs covered (with cite), UCs covered (with cite), Flows covered, Sub-spec decomposition (if triggered), Risks
+- [ ] §C File Breakdown per Spec — per-spec file path (Models/Services/ViewModels/Views) + classes/functions + Covers (FR/UC/WF)
+- [ ] §D Screen → File Cross-Reference — per-spec WF-XXX → files implementing it
+- [ ] §E Phase Assignment — per-spec entry criteria + exit criteria
+- [ ] §F Cross-Domain Dependencies — this domain depends on + blocks
+- [ ] §G Domain-Specific Risks + Mitigation — Risk + Likelihood + Impact + Mitigation + Owner + Affected specs
 
-Fix failures before declaring domain complete. Tech Lead review after.
-```
+#### Counts (verify by grep)
+- [ ] Total Specs in this domain: __
+- [ ] Total Files (estimated): __
+- [ ] Total Screens covered: __ (distinct WF-XXX)
+- [ ] Total FRs covered: __
+- [ ] Total UCs covered: __
+- [ ] High-priority FRs: __ (≤ 5 OR sub-spec rule triggered)
+
+#### IDs & Sequence
+- [ ] Spec-XXX sequential within this file (no gaps, no duplicates globally)
+- [ ] Phase-N values consistent with `_phase-summary.md`
+- [ ] Once assigned, Spec IDs never change (no renumbering when adding new)
+
+#### Phase Constraints (strict)
+- [ ] Phase count follows contract scaling: Small 1-2 / Medium 2-4 / Large 4+
+- [ ] Max 3 specs per phase (move to next phase if exceeded)
+- [ ] Infra specs (`Spec-001: project-structure`, `Spec-002: shared-foundations`) in Phase-1
+- [ ] Auth specs in early phase (typically Phase-2) before gated features
+
+#### Spec Coverage (most critical)
+- [ ] Every FR from `functional-requirements/0N-[slug].md §B` appears in ≥ 1 spec's `Covers`
+- [ ] Every UC from `use-cases/0N-[slug].md §B` appears in ≥ 1 spec's `Covers`
+- [ ] Every WF-XXX from `wireframes/0N-[slug].md §B` appears in EXACTLY 1 spec's `Covers` (NO orphans, NO duplicates)
+- [ ] Every multi-screen spec has ≥ 1 View file per screen
+- [ ] Zero files assigned → flag as GAP in §G
+
+#### Dependency Rules
+- [ ] NO circular dependencies (verify with topological sort mentally)
+- [ ] All edges point from later phase to earlier phase (Spec-N → Spec-M where N > M)
+- [ ] Infra specs listed as dependency for features that need design system
+- [ ] Auth specs listed as dependency for gated features
+
+#### No Code Rule (project-structure exception only)
+- [ ] NO Swift/Kotlin/Python/Go code blocks anywhere in roadmap files
+- [ ] NO SwiftUI syntax (no `@State`, `@StateObject`, `@MainActor`, `.sheet`, `NavigationStack`)
+- [ ] `project-structure` spec is directories + files only (template scaffolding allowed; no logic)
+- [ ] File paths use `Spec-XXX/Models/[Name].swift` format
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
+- [ ] Sub-spec IDs (Spec-XXX) globally unique across all sub-specs
+- [ ] Every risk has Owner assigned
+- [ ] Phase entry/exit criteria are testable (not vague)
+
+### Cross-Document (consistency with cross-cutting files)
+- [ ] Slug 1:1 with `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/` (5-way alignment)
+- [ ] `_dependency-graph.md` includes all this domain's specs in Spec Catalog
+- [ ] `_phase-summary.md` entry/exit criteria match this file's §E
+- [ ] Every WF-XXX mapped in `_dependency-graph.md` exactly once

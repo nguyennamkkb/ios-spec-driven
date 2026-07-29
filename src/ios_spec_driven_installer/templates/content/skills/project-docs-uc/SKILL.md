@@ -12,9 +12,8 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_domain-skeleton.md` — 7-section domain file skeleton
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
-6. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED; provides personas, scope)
+6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED; provides personas, scope)
 
 ## Non-Negotiable Rules
 
@@ -24,12 +23,12 @@ Before executing this skill, you MUST read these files:
 - **Slug rule.** Domain file = `use-cases/0N-[slug].md` where slug is the PRD feature-group name lowercased + hyphenated (`Authentication & Account` → `01-auth-account.md`).
 - **Reaction citation.** Every user-facing reaction in any UC must cite `_actions-catalog.md §X.Y`. Never invent a new pattern; extend the catalog explicitly if needed.
 - **Domain isolation.** One domain file owns one feature group end-to-end (UCs + screens + flows + sub-flows + scenarios). Cross-domain content goes to `_screen-uc-coverage.md` matrices + each domain's §G Cross-Domain References.
-- **No placeholders.** `[Feature]`, `[Description]`, TBD fail the quality gate.
+- **No placeholders.** `[Feature]`, `[Description]`, TBD fail the Quality Check.
 - **Stable IDs.** UC-XXX, AF-XXX.Y, AC-XXX.Y, TF-XXX, SF-XXX — sequential, never renumbered.
 - **Every MVP feature gets at least one UC.** Check against PRD scope.
 - **EARS notation for ACs.** WHEN/IF/THEN wording, concrete and testable.
-- **Every UC maps to at least one screen.** Orphan UCs fail quality gate.
-- **Every screen covers at least one UC.** Orphan screens fail quality gate.
+- **Every UC maps to at least one screen.** Orphan UCs fail Quality Check.
+- **Every screen covers at least one UC.** Orphan screens fail Quality Check.
 - **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
 - **Every screen must have 4 Action Layers.** Primary + Contextual + Discovery + Personal — even if some layers are empty, the thinking must be done.
 - **Every screen must have ≥3 State Variations with Context.** First Visit + Returning + Error minimum.
@@ -281,45 +280,30 @@ Overwrite `Use_Cases.md` with the template content, filling:
 - §1 Project Meta (from PRD + auto-count of UCs / screens / domains)
 - §3 Domain Map (auto-fill from `use-cases/0N-*.md` filenames)
 - §2 Creative Decomposition Summary (compact view, summary tables)
-- §5 Quality Gates status (initial state: all unchecked)
+- §5 Quality Check status (initial state: all unchecked)
 
 Do NOT copy detailed UC content here — it lives in domain files.
 
-### Step 7: Quality Gate and Confirmation
+### Step 7: Quality Check and Confirmation
 
-1. **Run validator (deterministic)**:
-   ```bash
-   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size small|medium|large]
-   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set uc {{IDE_CONFIG_DIR}}specs/[project-name]
-   ```
-   Hard fail on any critical fail. Major fails warn.
-2. Invoke `project-docs-quality-gates` with gate `gate-uc`
-3. Fix any issues raised (deterministic + LLM-judged)
-4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run Quality Check sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/Use_Cases.md` (master index)
+   - `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_domain-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_screen-uc-coverage.md` (cross-cutting matrix)
+   Self-verify every item before declaring complete.
+2. Fix any items that fail the check
+3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-uc` | `project-docs-quality-gates` | Master index exists + every domain file has §A→§G + every reaction cites catalog §X.Y + every UC maps to ≥1 screen + every screen covers ≥1 UC + WF-XXX IDs globally unique + total UCs ≥ 3 × PRD features |
+Validation is performed by the `## Quality Check` section at end of these templates:
+- `{{IDE_CONFIG_DIR}}doc-templates/Use_Cases.md` (master index)
+- `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_domain-skeleton.md` (per-domain file)
+- `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_screen-uc-coverage.md` (cross-cutting matrix)
 
-**Specific checks the agent must run before declaring complete:**
-
-- [ ] `Use_Cases.md` is ≤200 lines (master index, not a dump)
-- [ ] `use-cases/_actions-catalog.md` exists and unchanged from template (or PM-extended)
-- [ ] `use-cases/_screen-uc-coverage.md` matrices populated, no empty rows
-- [ ] Every `use-cases/0N-*.md` has sections A, B, C, D, E, F, G all populated
-- [ ] Every §B UC's Main Flow table has at least one reaction citing §X.Y
-- [ ] Every §B Alternative Flow subsection cites ≥1 reaction from catalog
-- [ ] Every §E Sub-Flow has Component + Haptic (§3) + Visual (§4) + Recovery (§5) cites
-- [ ] No domain file contains invented reaction patterns (would fail the §X.Y citation gate)
-- [ ] Every domain file §A.2 declares IN and OUT scope
-- [ ] Every domain file §G declares all 3 sub-sections (TO / FROM / shared)
-- [ ] Total UC count across all domain files ≥ 3 × PRD feature count
-- [ ] Every High-priority UC has ≥1 TF-XXX in its domain file
-- [ ] Every Medium/Dense screen has ≥1 SF-XXX in its domain file
+Read and self-verify every item in all three before declaring the document set complete.
 
 ---
 

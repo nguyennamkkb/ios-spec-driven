@@ -239,26 +239,66 @@ List the `${token.path}` paths referenced by screens in this domain (full catalo
 
 ---
 
-## Validator Invocation (NEW — v2.0)
+## Quality Check
 
-After completing this domain file, run:
+> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-```bash
-python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/validate_project_docs.py check catalog-discipline --doc-set wireframes {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-```
+### 🔴 MAJOR (must pass — blocks user review)
 
-Hard fail on:
-- `wf.slug-alignment-3way` — wireframes slug matches UC + FR slug 1:1
-- `wf.id-sequence` — WF-XXX sequential, no gaps, no duplicates across ALL per-domain files
-- `wf.mandatory-screens` — WF-001 Splash + WF-002 Onboarding + WF-003 IAP present
-- `wf.source-uc-exists` — every Source UC cite exists in `use-cases/`
-- `wf.source-fr-exists` — every Source FR cite exists in `functional-requirements/`
-- `wf.token-path-required` — uses `${token.path}`, no hardcoded hex/rgb
-- `wf.design-system-declared` — every screen has `**Design System**: [token-name]`
-- `wf.archetype-assigned` — every screen has Archetype (Discovery/Action/Consumption/Management/Social)
-- `catalog-discipline` — every `_app-wide-patterns.md §X.Y` and `_common-components.md §X.Y` citation resolves in base OR Extension Log
+#### Structural (all 7 sections required)
+- [ ] §A Domain Overview — A.1 What (1 paragraph), A.2 Screen list (archetype + density + Source UC + Source FR table), A.3 Design tokens used, A.4 Entry/Exit
+- [ ] §B Per-Screen Wireframes — each screen has ALL: Design System, Archetype, Density, Source UCs, Source FRs, User Intent, Visual Hierarchy #1-#4, Primary Action, Secondary Actions by Layer, Content Zones (A/B/C/D with archetype semantics), Component Specification (cite `_common-components.md`), ASCII Layout (with `${token.path}`), Layout Variants (≥ 1 per Medium/Dense), 7 States, Accessibility, User Flow (entry/exit), Cross-Reference
+- [ ] §C Screen-Specific UX Enhancements — per-screen enhancements cite `_app-wide-patterns.md §X.Y` (don't reproduce full patterns)
+- [ ] §D Component Bindings — table of components used in this domain with token references
+- [ ] §E Layout Variants Summary — compact summary table of all variants
+- [ ] §F Cross-Domain References — Hands off TO + Hands off FROM + Shared screens
+- [ ] §G Wireframe Implications from UC + FR — constraints + verification checklist
 
-Fix failures before declaring domain complete. Designer review after.
-```
+#### Counts (verify by grep)
+- [ ] Total screens owned: __ (every screen has WF-XXX)
+- [ ] Mandatory system screens present: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall
+- [ ] Total Layout Variants: __ (≥ 1 per Medium/Dense screen)
+- [ ] Total States per screen: __ (must include 3 user-context + 4 data = 7 minimum)
+
+#### IDs & Sequence
+- [ ] WF-XXX sequential within this file
+- [ ] WF-XXX globally unique across ALL wireframe domain files (no reuse, no overlap)
+- [ ] WF IDs match those assigned in `use-cases/0N-*.md §C` (binding contract — no renumbering)
+
+#### Design System Declarations (per screen — strict)
+- [ ] Every screen has `**Design System**: [token-name]` (matches `.project-docs-state.json`)
+- [ ] Token file exists at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`
+- [ ] Every screen has Archetype (one of 5: Discovery / Action / Consumption / Management / Social)
+- [ ] Every screen has Density (one of 3: Dense 6+ / Medium 3-5 / Light 1-2)
+- [ ] Every screen has Visual Hierarchy #1 / #2 / #3 / #4 (4 items, ordered)
+- [ ] Every screen has Content Zones Map (Zone A/B/C/D — semantics per archetype override table)
+
+#### Token & Component References (catalog discipline)
+- [ ] Every component reference uses `${token.path}` from chosen design system (NO hardcoded hex/rgb like `#87CEEB`)
+- [ ] Every component cites `_common-components.md §X.Y`
+- [ ] Every a11y note cites `_app-wide-patterns.md §X.Y`
+- [ ] NO invented patterns (only base catalog or Extension Log entries)
+
+#### Source Trace (must match upstream exactly)
+- [ ] Every screen's `Source UC` cite exists in `use-cases/0N-[slug].md §B`
+- [ ] Every screen's `Source FR` cite exists in `functional-requirements/0N-[slug].md §B`
+- [ ] Every screen's User Intent matches UC's User Intent field
+- [ ] Every screen's archetype matches UC's archetype
+- [ ] Every screen's density matches UC's density
+- [ ] Every screen's secondary actions by Layer match UC's 4 action layers
+- [ ] Every screen's entry/exit match UC's entry/exit points
+- [ ] Every component expression matches FR's Component Behavior Matrix (§B bis)
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Cross-Screen Component Consistency Audit run
+- [ ] Same component (e.g., `btnPrimary`) uses identical token path across all screens
+- [ ] Same component has identical height/width/icon/label/color/behavior/state
+- [ ] Deviations documented in §F.3 or §G with rationale
+- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
+
+### Cross-Document (downstream)
+- [ ] Slug 1:1 with `use-cases/0N-[slug].md` AND `functional-requirements/0N-[slug].md` (3-way alignment)
+- [ ] Will be picked up by `ux-flows/` (Step 6) with same slug
+- [ ] Will be picked up by `roadmap/` (Step 7) with same slug
+- [ ] Every WF-XXX will be referenced in `_screen-uc-coverage.md §2`

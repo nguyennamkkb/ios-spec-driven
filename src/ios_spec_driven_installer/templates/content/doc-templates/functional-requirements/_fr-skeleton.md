@@ -218,24 +218,67 @@ System shall [action derived from UC's "I want to..." goal].
 
 ---
 
-## Validator Invocation (NEW — v2.0)
+## Quality Check
 
-After completing this domain file, run:
+> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-```bash
-python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/validate_project_docs.py check catalog-discipline --doc-set fr {{IDE_CONFIG_DIR}}specs/[project-name]
-```
+### 🔴 MAJOR (must pass — blocks user review)
 
-Hard fail on:
-- `fr.coverage` — every FR has `Source UC:` field; every UC has ≥1 FR
-- `fr.ac-verbatim` — every UC AC-XXX.Y appears character-identical in matching FR
-- `fr.slug-alignment` — FR domain slug matches UC domain slug 1:1
-- `fr.id-sequence` — FR-XXX sequential, no gaps, no duplicates
-- `catalog-discipline` — every NFR citation `§X.Y` resolves in `_nfr-catalog.md` base OR Extension Log; every reaction citation resolves in `_actions-catalog.md`
+#### Structural (all 9 sections required — A→G with B bis + B ter)
+- [ ] §A Domain Overview — A.1 What system does, A.2 Scope Boundary (IN/OUT), A.3 I/O Contract (Inputs/Outputs/Side effects), A.4 NFRs this domain satisfies (cite catalog)
+- [ ] §B Functional Requirements — each FR has ALL fields: Source UC, Priority (matches UC), Description, Input, Processing (from UC main flow 1:1), Output, BR (Business Rules), VR (Validation Rules), ERR (Error Handling with cite), AC (verbatim from UC), NFRs Satisfied (cite catalog), Screens Touched
+- [ ] §B bis Component Behavior Matrix — rows for every multi-screen FR expression (component, screen, context, behavior difference)
+- [ ] §B ter Context-Dependent Behaviors — ≥ 2 rows per High-priority FR (context, trigger, behavior change)
+- [ ] §C Validation & Business Rules Reference — BR index table + VR index table
+- [ ] §D Error Scenarios Index — ERR table with trigger + user-facing message + recovery
+- [ ] §E Acceptance Criteria Index — AC table with Owner FR + Source UC AC + testable flag + status
+- [ ] §F NFR Mapping — NFR → how this domain satisfies + test approach
+- [ ] §G Cross-Domain References — Hands off TO + Hands off FROM + Shared NFRs
 
-Fix failures before declaring domain complete. Tech Lead review after.
-```
+#### Counts (verify by grep)
+- [ ] Total FRs: __ (≥ 1 per UC in matching `use-cases/0N-[slug].md`)
+- [ ] Total BRs: __
+- [ ] Total VRs: __
+- [ ] Total ERRs: __
+- [ ] Total ACs: __ (MUST equal source UC's AC count — carry forward verbatim)
+- [ ] High-priority FRs: __ (≤ 5 OR sub-spec rule triggered)
+
+#### AC Carry-Forward (critical invariant)
+- [ ] Every AC-XXX.Y in this file matches source UC's AC-XXX.Y **character-identical** (including WHEN/IF/THEN/WHERE keywords, whitespace, punctuation)
+- [ ] Total AC count in FR file = Total AC count in source UC file (NO additions, NO omissions)
+- [ ] NO rewriting of ACs (verbatim carry-forward only)
+
+#### IDs & Sequence
+- [ ] FR-XXX sequential within this file (no gaps, no duplicates globally)
+- [ ] BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y use `.Y` correctly (sub of parent FR)
+- [ ] AC-XXX.Y matches source UC's AC-XXX.Y verbatim
+
+#### Source UC Trace
+- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `use-cases/0N-[slug].md §B`
+- [ ] Every UC in `use-cases/0N-[slug].md §B` has ≥ 1 FR in this file (no orphan UCs)
+- [ ] Every FR's Priority matches source UC's Priority (High→P0, Medium→P1, Low→P2) — NO override
+- [ ] No invented FRs (all FRs derive from UC fields)
+
+#### Catalog Citations (discipline)
+- [ ] Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target)
+- [ ] Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md §X.Y`
+- [ ] Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy)
+- [ ] NO invented NFR patterns (only base catalog or Extension Log entries)
+- [ ] NO invented reaction patterns
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Every FR has explicit Status (Planned/In Progress/Completed/Deferred)
+- [ ] Every High-priority FR has ≥ 2 context-dependent behavior rows in §B ter
+- [ ] Every multi-screen FR appears in §B bis Component Behavior Matrix
+- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs
+- [ ] BR/VR/ERR tables in §C/§D are complete (no missing rows)
+
+### Cross-Document (downstream)
+- [ ] Slug 1:1 with `use-cases/0N-[slug].md` (mandatory invariant)
+- [ ] Domain file name matches UC domain file name exactly
+- [ ] Wireframes (Step 5) will use this file's FRs as Source FR
+- [ ] Roadmap (Step 7) will use FR-XXX in spec `Covers` field
 
 ---
 
@@ -256,4 +299,4 @@ When filling FR Processing / Error Handling, cite BOTH reaction catalog (for use
   - Haptic: [Haptic §3.6 Error]
 ```
 
-This pattern is enforced by the quality gate: every error path must cite either a `_nfr-catalog.md §X.Y` (system behavior) or `../../use-cases/_actions-catalog.md §X.Y` (user-facing reaction).
+This pattern is enforced by the `## Quality Check` section at end of this template: every error path must cite either a `_nfr-catalog.md §X.Y` (system behavior) or `../../use-cases/_actions-catalog.md §X.Y` (user-facing reaction).

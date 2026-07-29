@@ -1,7 +1,7 @@
 ---
 name: project-docs-contract
-description:
-  Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, quality gate cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
+description: Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, Quality Check cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
+allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Project Docs Flow Contract
@@ -109,7 +109,7 @@ Rules:
 - Every UX Flow must reference the WF screens it traverses.
 - Every Task Flow step must reference both a WF-XXX and a UC-XXX.
 - Every Screen-Context entry must have a user intent and primary action.
-- Orphan IDs (no incoming or outgoing references) fail the quality gate.
+- Orphan IDs (no incoming or outgoing references) fail the Quality Check.
 
 ---
 
@@ -166,9 +166,9 @@ Adjust by domain complexity, not just feature count. A 3-feature fintech app nee
 
 ---
 
-## Quality Gate Cascading
+## Quality Check Cascading
 
-Each document must pass its quality gate before the next document starts. Gates cascade: a failure at step N blocks all steps after N.
+Each document must pass its Quality Check (the `## Quality Check` section at end of its template) before the next document starts. Checks cascade: a failure at step N blocks all steps after N.
 
 Gate format for each document:
 
@@ -189,10 +189,10 @@ REQUIRED_FIXES (if Fail):
 
 Rules:
 
-- A failed gate means revisions, not progression.
-- User must explicitly approve each gate before proceeding.
+- A failed Quality Check means revisions, not progression.
+- User must explicitly approve each Quality Check before proceeding.
 - If a downstream doc reveals an upstream gap, fix the upstream doc first, then regenerate downstream.
-- Gate checks are defined in `project-docs-quality-gates` skill. Do not duplicate them here.
+- Checks are defined in the `## Quality Check` section at end of each template file. Do not duplicate them here.
 
 ---
 
@@ -201,7 +201,7 @@ Rules:
 When resuming a partially completed pipeline:
 
 1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
-2. For each existing file, re-validate against its quality gate checks.
+2. For each existing file, re-run the `## Quality Check` section at end of its template.
 3. If a file passes validation, skip its creation step.
 4. If a file fails validation, flag it for revision and re-enter that step.
 5. Never overwrite a passing file without user confirmation.
@@ -300,7 +300,7 @@ To prevent excessive folder fragmentation, depth is bounded:
 [doc-set]/0N-[slug]/0M-[sub]/0P-[leaf]/         ← depth 3 (forbidden)
 ```
 
-The validator (`validate_project_docs.py check sub-spec-depth --project <dir>`) enforces this limit across all 5 doc sets. Exceeding depth 2 fails the gate with a fix suggestion: "Refactor domain boundaries or merge sub-spec back into parent."
+The Quality Check section at end of each per-domain skeleton template enforces the sub-spec-depth limit --project <dir>`) enforces this limit across all 5 doc sets. Exceeding depth 2 fails the gate with a fix suggestion: "Refactor domain boundaries or merge sub-spec back into parent."
 
 **Justification for Level 2**: in `0N-[slug]/00-index.md`, document why Level 2 is needed (e.g., "Sub-feature has its own FR domain boundaries"). The validator warns (Major, not Critical) for Level 2 without justification.
 
@@ -310,11 +310,11 @@ The validator (`validate_project_docs.py check sub-spec-depth --project <dir>`) 
 
 1. **File safety**: Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Never outside.
 2. **ID stability**: Once assigned, IDs stay. No renumbering, no recycling.
-3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the quality gate.
+3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the Quality Check.
 4. **Traceability**: Every FR→UC, every WF→FR, every UX Flow→WF. No orphans.
 5. **Boundary respect**: Own your domain. Reference across docs, do not duplicate.
 6. **Approval gates**: User must approve each gate. No auto-advancing.
 7. **Resume awareness**: Check existing files first. Never overwrite without confirmation.
-8. **Completion summary**: After pipeline, list every file, ID count, and quality gate result.
+8. **Completion summary**: After pipeline, list every file, ID count, and Quality Check result.
 9. **Split format always**: From Step 3 onward, every doc set is master index + per-domain folder. Never produce a monolithic intermediate.
 10. **Slug 1:1 alignment**: Per-domain files across `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the gate.

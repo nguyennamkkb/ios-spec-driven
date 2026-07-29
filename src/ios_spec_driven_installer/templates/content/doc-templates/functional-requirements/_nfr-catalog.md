@@ -103,7 +103,7 @@ Every NFR must be **measurable** — no "fast", "secure", "reliable". Numbers, p
 1. **Cite by ID**. Every NFR-XXX in any FR file references its category here: `[NFR §1.1 App launch time]`.
 2. **One NFR ID, many FRs**. A single NFR (e.g., §1.2 API response time) applies to many FRs. Each FR cites the NFR it must satisfy; the NFR itself lives only here.
 3. **Never redefine**. If you need a new NFR not in this catalog, add it here with explicit justification before citing it.
-4. **Measurable or rejected**. NFRs without numbers fail the quality gate. "Fast" → "p95 ≤ 200ms on iPhone 13".
+4. **Measurable or rejected**. NFRs without numbers fail the Quality Check. "Fast" → "p95 ≤ 200ms on iPhone 13".
 5. **Per-app selection**. Not every NFR applies to every app. Pick the ones that match the app type and PRD scope; cite only what you use.
 
 ---
@@ -136,7 +136,7 @@ Every NFR must be **measurable** — no "fast", "secure", "reliable". Numbers, p
 |------|--------|--------------|---------|---------------|---------|
 | _none_ | _none_ | _none_ | _none_ | _Template starts empty; Tech Leads add entries here when a project's FRs require an NFR measurement not in the base._ | _none_ |
 
-**Rule**: The Companion Validator (`validate_project_docs.py check catalog-discipline --doc-set fr`) rejects any FR's "NFRs Satisfied" field that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
+**Rule**: The `## Quality Check` section in `functional-requirements/_fr-skeleton.md` (catalog discipline check) rejects any FR's "NFRs Satisfied" field that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
 
 **Adding new entries**:
 - DO NOT edit the base catalog (this template).

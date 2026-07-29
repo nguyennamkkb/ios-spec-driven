@@ -14,10 +14,9 @@ Before executing this skill, you MUST read these files:
 5. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule)
-8. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-9. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
-10. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
-11. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — Design token files (10 systems)
+8. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
+9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
+10. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — Design token files (10 systems)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview
 14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — UC master index
@@ -121,15 +120,9 @@ After user confirms, append to `.project-docs-state.json`:
 
 #### 0.5 Validate Token File (NEW)
 
-Run the validator to verify chosen token file exists and is valid:
-
-```bash
-python3 scripts/validate_project_docs.py check wf.design-system-declared {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/0N-[slug].md
-```
-
-The check verifies:
+Verify the chosen token file is valid by reading `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json` directly:
 - Token file exists at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`
-- File is valid JSON (verified by `lint_visual.py` reading the file)
+- File is valid JSON (parse with `Read` tool)
 - Required token sections present (color, typography, spacing, components)
 
 If validation fails, ask user to re-select or use a different token file.
@@ -271,18 +264,14 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed wireframes content here — it lives in domain files.
 
-### Step 8: Quality Gate and Confirmation
+### Step 8: Quality Check and Confirmation
 
-1. **Run validators (deterministic)**:
-   ```bash
-   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size ...]
-   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set wireframes {{IDE_CONFIG_DIR}}specs/[project-name]
-   python3 scripts/lint_visual.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-   ```
-   Hard fail on `wf.mandatory-screens`, `wf.source-uc-exists`, `wf.source-fr-exists`, `wf.token-path-required`, `wf.design-system-declared`, `wf.archetype-assigned`.
-2. Invoke `project-docs-quality-gates` with gate `gate-wireframes`
-3. Fix any issues raised (deterministic + LLM-judged)
-4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run Quality Check sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index)
+   - `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_wireframes-skeleton.md` (per-domain file)
+   Self-verify every item before declaring complete.
+2. Fix any items that fail the check
+3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 
@@ -372,23 +361,13 @@ After completing all screen wireframes, audit component consistency. Same compon
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-wireframes` | `project-docs-quality-gates` | Master ≤200 lines + per-domain files + 3 cross-cutting; slug 1:1 with use-cases/ + functional-requirements/; every screen has Design System + Archetype + Visual Hierarchy + Content Zones + 7 states; cross-screen consistency audit run; mandatory screens (Splash, Onboarding, IAP) included; sub-spec rule applied where triggered |
+Validation is performed by the `## Quality Check` section at end of these templates:
+- `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index)
+- `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_wireframes-skeleton.md` (per-domain file)
 
-**Specific checks:**
-- [ ] `Wireframes.md` is ≤200 lines
-- [ ] `wireframes/_common-components.md` and `_app-wide-patterns.md` exist
-- [ ] Every `wireframes/0N-*.md` has sections A→G populated
-- [ ] Slug 1:1 with `use-cases/` and `functional-requirements/`
-- [ ] Every screen has Design System declaration, Archetype, Visual Hierarchy, Content Zones, ASCII layout, ≥1 Layout Variant (Medium+), 7 states, Component list (cite `_common-components.md`), a11y notes (cite `_app-wide-patterns.md`)
-- [ ] Every screen's Source UC + Source FR cite split-format files
-- [ ] Every component uses `${token.path}` (no hardcoded hex)
-- [ ] Cross-Screen Component Consistency Audit run
-- [ ] Mandatory system screens: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall
-- [ ] Sub-spec rule applied where triggered
+Read and self-verify every item in both before declaring the document set complete.
 
 ---
 

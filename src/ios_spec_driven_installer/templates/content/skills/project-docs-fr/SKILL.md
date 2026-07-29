@@ -12,24 +12,23 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (sub-spec splitting rule)
-6. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (architecture context for NFR design)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — Use Cases master (split format v2.0+, REQUIRED; stop if missing)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` — per-domain UC files (each will have a matching FR file)
+6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (architecture context for NFR design)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — Use Cases master (split format v2.0+, REQUIRED; stop if missing)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` — per-domain UC files (each will have a matching FR file)
 
 ## Non-Negotiable Rules
 
 - **Use Cases must be approved first.** FR cannot be written until `project-docs-uc` is complete. The split format mandates 1:1 slug alignment.
 - **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match the corresponding `use-cases/0N-[slug].md` slug. Same PRD feature-group order, same index.
 - **Read PRD + Overview + UC first.** No FR creation without all three prerequisites. Overview provides architecture context (tech stack, design system, platform constraints) needed for NFR design.
-- **Every FR traces to a UC.** Orphan FRs fail the quality gate.
+- **Every FR traces to a UC.** Orphan FRs fail the Quality Check.
 - **Derive, don't invent.** Every FR field comes from a specific UC field. No FR content without UC source.
 - **Carry forward ACs verbatim.** Do not rewrite UC acceptance criteria. If untestable, flag — don't fix silently.
 - **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
 - **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
 - **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
-- **No placeholders.** TBD, TODO, blank sections fail the quality gate.
+- **No placeholders.** TBD, TODO, blank sections fail the Quality Check.
 - **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 - **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
@@ -232,43 +231,26 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed FR content here — it lives in domain files.
 
-### Step 8: Quality Gate and Confirmation
+### Step 8: Quality Check and Confirmation
 
-1. **Run validator (deterministic)**:
-   ```bash
-   python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name] [--size small|medium|large]
-   python3 scripts/validate_project_docs.py check catalog-discipline --doc-set fr {{IDE_CONFIG_DIR}}specs/[project-name]
-   ```
-   Hard fail on `fr.ac-verbatim`, `fr.coverage`, `fr.slug-alignment`. Major fails on `fr.id-sequence`.
-2. Invoke `project-docs-quality-gates` with gate `gate-fr`
-3. Fix any issues raised (deterministic + LLM-judged)
-4. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+1. **Run Quality Check sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
+   - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
+   Self-verify every item before declaring complete.
+2. Fix any items that fail the check
+3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-fr` | `project-docs-quality-gates` | Master index + N domain files + 3 cross-cutting files; slug 1:1 with `use-cases/`; every FR has Source UC; every UC has ≥1 FR; ACs verbatim; NFRs cited from catalog; reactions cited for user-facing errors; sub-spec rule applied where triggered |
+Validation is performed by the `## Quality Check` section at end of these templates:
+- `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
+- `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` (per-domain file)
+- `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
 
-**Specific checks the agent must run before declaring complete:**
-
-- [ ] `Functional_Requirements.md` is ≤200 lines (master index, not a dump)
-- [ ] `functional-requirements/_nfr-catalog.md` exists and matches template (or Tech-Lead-extended)
-- [ ] `functional-requirements/_fr-uc-traceability.md` matrices populated, no empty rows
-- [ ] Every `functional-requirements/0N-*.md` has sections A, B, B bis, B ter, C, D, E, F, G all populated
-- [ ] Slug 1:1 alignment: for every FR file, the matching UC file exists with the same slug
-- [ ] Every FR has `Source UC:` field
-- [ ] Every FR's `Acceptance Criteria` matches the source UC's `AC-XXX.Y` verbatim (verify via `_fr-uc-traceability.md §6`)
-- [ ] Every FR's `NFRs Satisfied` cites ≥1 `_nfr-catalog.md §X.Y`
-- [ ] Every FR's `Error Handling` either cites NFR (system) or reaction catalog (user-facing)
-- [ ] No invented NFR patterns — every NFR is from catalog or explicitly added
-- [ ] No invented reaction patterns — every user-facing error cites `use-cases/_actions-catalog.md §X.Y`
-- [ ] Total FR count ≥ Total UC count (every UC has ≥1 FR)
-- [ ] Every High-priority FR has ≥2 context-dependent behavior rows in §B ter
-- [ ] Every multi-screen FR appears in §B bis Component Behavior Matrix
-- [ ] If a domain has >5 high-priority FRs OR >15 total FRs, sub-spec folder structure applied
+Read and self-verify every item in all three before declaring the document set complete.
 
 ---
 

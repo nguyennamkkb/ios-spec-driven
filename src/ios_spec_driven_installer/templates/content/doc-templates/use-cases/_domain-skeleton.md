@@ -288,23 +288,60 @@ use-cases/
 
 ---
 
-## Validator Invocation (NEW — v2.0)
+## Quality Check
 
-After completing this domain file, run:
+> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
 
-```bash
-python3 scripts/validate_project_docs.py all {{IDE_CONFIG_DIR}}specs/[project-name]
-python3 scripts/validate_project_docs.py check catalog-discipline --doc-set uc {{IDE_CONFIG_DIR}}specs/[project-name]
-```
+### 🔴 MAJOR (must pass — blocks user review)
 
-Hard fail on:
-- `uc.coverage` — every UC has ≥1 screen in `_screen-uc-coverage.md §1`
-- `uc.slug-alignment` — domain slug matches PRD feature groups
-- `uc.id-sequence` — UC-XXX sequential, no gaps, no duplicates
-- `catalog-discipline` — every reaction citation `§X.Y` resolves in `_actions-catalog.md` base OR Extension Log
+#### Structural (all 7 sections required)
+- [ ] §A Domain Overview — A.1 What (1 paragraph), A.2 Scope Boundary (IN/OUT with handoff targets), A.3 Primary Actors (from PRD personas), A.4 Entry/Exit summary
+- [ ] §B Use Cases — each UC has ALL of: As-a/I-want/So-that, Priority/Complexity, Preconditions, Main Flow table (7 cols with reaction cites), Alternative Flows (each as subsection with reaction cite), Acceptance Criteria (EARS notation: WHEN/IF/THEN/WHERE), State Variations (≥ 2 contexts), Wireframe Implications, Screens Involved, Primary Screen, Entry Point, Exit Point
+- [ ] §C Screen-Context Use Cases — every owned screen has: Archetype, Density, Source UCs, User Intent (1st person), Primary Action (exactly 1), 4 Action Layers (Primary + Contextual + Discovery + Personal — declared even if empty), Content Zones (A/B/C/D), Entry/Exit, State Variations with Context (≥ 3 states)
+- [ ] §D Task Flows — TF-XXX tables with: Trigger, Referenced UCs, Referenced Screens, decision points, Recovery Paths (with reaction cites)
+- [ ] §E Sub-Flows & Micro-Interactions — SF-XXX for every Medium/Dense screen with: Parent Screen, Source UC, Trigger, Purpose, Component + Haptic (§3) + Visual (§4), Visual Transition, Recovery
+- [ ] §F Scenarios — F.1 Happy Path (per UC), F.2 Edge Cases (per AF), F.3 Persona-Based
+- [ ] §G Cross-Domain References — G.1 Hands off TO, G.2 Hands off FROM, G.3 Shared screens (all 3 subsections present)
 
-Fix failures before declaring domain complete. PM/Tech Lead review after.
-```
+#### Counts (verify by grep)
+- [ ] Total UCs in this domain file: __ (≥ 3 for any PRD feature group)
+- [ ] Total AFs (Alternative Flows): __
+- [ ] Total ACs (EARS notation: WHEN/IF/THEN/WHERE): __
+- [ ] Total TFs (Task Flows): __
+- [ ] Total SFs (Sub-Flows): __ (≥ 1 per Medium/Dense screen)
+- [ ] Total screens owned (WF-XXX): __
+
+#### IDs & Sequence
+- [ ] UC-XXX sequential within this file (no gaps)
+- [ ] AF-XXX.Y, AC-XXX.Y use `.Y` notation correctly (sub of parent UC)
+- [ ] TF-XXX, SF-XXX sequential
+- [ ] WF-XXX IDs unique across all domain files (no reuse)
+- [ ] Once assigned, IDs never change (no renumbering when adding new)
+
+#### Reaction Citations (catalog discipline)
+- [ ] Every Main Flow row has Haptic (§3), Visual (§4), Recovery (§5) citations OR `—` (not applicable)
+- [ ] Every Alternative Flow cites ≥ 1 reaction from `_actions-catalog.md §X.Y`
+- [ ] Every Sub-Flow cites §3 Haptic + §4 Visual + §5 Recovery
+- [ ] NO invented reaction patterns (only base catalog or Extension Log entries)
+- [ ] NO cross-catalog citations (UC only cites `_actions-catalog.md`)
+
+#### UC ↔ Screen Mapping
+- [ ] Every UC has `Screens Involved` + `Primary Screen` + `Entry Point` + `Exit Point` fields
+- [ ] Every screen has ≥ 1 UC (no orphan screens)
+- [ ] Every UC has ≥ 1 screen (no orphan UCs)
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] Every UC has ≥ 2 context variations (first-time, returning, power-user, offline, error)
+- [ ] Every High-priority UC has ≥ 1 TF-XXX
+- [ ] Every Medium/Dense screen has ≥ 1 SF-XXX
+- [ ] Every UC has explicit Priority (High/Medium/Low) and Complexity (H/M/L)
+
+### Cross-Document (downstream)
+- [ ] Slug 1:1 with PRD feature-group order (matches `Use_Cases.md` §3 Domain Map)
+- [ ] Future `functional-requirements/0N-[slug].md` will use the same slug
+- [ ] Wireframes (Step 5) will use WF-XXX IDs assigned here in §C (binding contract)
+- [ ] Roadmap (Step 7) will reference UC-XXX in spec `Covers` field
 
 ---
 
@@ -329,4 +366,4 @@ When the agent fills Main Flow / AFs, every reaction MUST cite the catalog:
 - **Recovery**: §5.2 Retry / §5.3 Fallback (notify when back)
 ```
 
-This pattern is enforced by the quality gate: every reaction cell must contain either a §X.Y reference or `—` (not applicable).
+This pattern is enforced by the `## Quality Check` section at end of this template: every reaction cell must contain either a §X.Y reference or `—` (not applicable).

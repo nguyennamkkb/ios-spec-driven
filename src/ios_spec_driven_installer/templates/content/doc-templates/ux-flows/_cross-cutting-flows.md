@@ -281,3 +281,50 @@ When you discover a journey that spans 2+ domains:
 **File Version**: 1.0
 **Last Updated**: 2026
 **Maintainer**: `project-docs-flows` agent (with Designer review)
+
+---
+
+## Quality Check
+
+> Self-verify AFTER populating all journeys. Unchecked item = incomplete. The user reviews and approves before next step.
+
+### 🔴 MAJOR (must pass — blocks user review)
+
+#### Per-Journey Structure (every Journey-XXX)
+- [ ] Spans domains (≥ 2 domains specified)
+- [ ] Touches screens (specific WF-XXX list)
+- [ ] User goal stated
+- [ ] Trigger condition stated
+- [ ] Success path (numbered steps with transitions)
+- [ ] Alternative paths (with reaction citations to `_app-wide-patterns.md` or `_actions-catalog.md`)
+- [ ] Mermaid diagram with `flowchart TD` or `flowchart LR` header
+- [ ] Mermaid color coding uses ONLY canonical hex:
+  - `#90EE90` (green/success), `#FFB6C1` (red/error), `#87CEEB` (blue/normal)
+  - `#FFE4B5` (yellow/warning), `#DDA0DD` (purple/cross-domain), `#D3D3D3` (gray/disabled)
+- [ ] Domain references section cites specific per-domain file paths + section names
+
+#### Cross-Domain Dedup (critical — most important)
+- [ ] NO multi-domain journey appears in any `ux-flows/0N-*.md §B` file
+- [ ] Every multi-domain journey lives ONLY in this file
+- [ ] Per-domain `§D Cross-Domain Flows IN` references Journey IDs by `§Journey-XXX` format
+- [ ] Per-domain `§E Cross-Domain Flows OUT` references Journey IDs by `§Journey-XXX` format
+- [ ] Verify manually: scan all per-domain §B Mermaid diagrams for any with ≥ 2 slug prefixes
+
+#### Journey Coverage (verify with grep)
+- [ ] Total journeys: __
+- [ ] Every per-domain file has ≥ 1 reference to a Journey-XXX in this file
+- [ ] Critical journeys included: auth recovery (401 flow), purchase (cart→checkout), notification deep link, search-driven flow
+
+#### Screen References
+- [ ] Every WF-XXX referenced in journeys exists in `wireframes/0N-*.md §B`
+- [ ] No phantom screen IDs (every WF-XXX is real)
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] High-Level Journeys count matches project size: Small 2-3 / Medium 3-5 / Large 5+
+- [ ] Domain references section cites actual per-domain file paths
+- [ ] References match the actual section structure of per-domain files
+
+### Cross-Document
+- [ ] Per-domain files correctly cross-reference Journey IDs
+- [ ] Roadmap (Step 7) will reference Journey-XXX in spec Covers field
