@@ -1,7 +1,6 @@
 ---
 name: project-docs-flows
 description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). Use when mapping user journeys, documenting flows, creating navigation diagrams. Reads Wireframes (split) and writes one flow file per feature group with 1:1 slug alignment. Cross-domain journeys live in _cross-cutting-flows.md.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files

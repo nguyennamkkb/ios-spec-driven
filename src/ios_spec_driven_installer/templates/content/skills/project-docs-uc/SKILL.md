@@ -1,13 +1,6 @@
 ---
 name: project-docs-uc
 description: Generate the split Use Cases document set (master index + per-domain files). Use when defining user interactions, writing user stories, mapping UCs to screens, decomposing user actions with reactions (alert/toast/haptic/dialog/confirm). Reads PRD feature groups and writes one file per feature group.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - Bash
 ---
 
 # Required Skills & Files

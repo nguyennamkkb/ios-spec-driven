@@ -1,7 +1,6 @@
 ---
 name: spec-refine
 description: Apply changes to existing specs by impact level. Routes minor updates to patch path and medium/major updates to partial or full regeneration. Use when modifying existing requirements, design, or tasks.
-allowed-tools: Read, Write, Edit, Grep, Glob, Task
 ---
 
 # Required Skills & Files

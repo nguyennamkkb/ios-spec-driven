@@ -2,7 +2,6 @@
 name: project-docs-lifecycle
 description:
   Common lifecycle pattern for creating project documentation. Every per-doc skill references this for directory creation, file safety, user confirmation, and quality gate invocation. Use as the shared step-by-step process for PRD, Overview, Use Cases, Functional Requirements, Wireframes, and UX Flows.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files

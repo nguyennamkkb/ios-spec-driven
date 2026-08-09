@@ -1,10 +1,6 @@
 ---
 name: project-docs-review
 description: Cross-review project documentation for consistency, traceability, contradictions, and PRD/Overview duplication. Use when validating project docs, checking document quality, verifying traceability.
-allowed-tools:
-  - Read
-  - Grep
-  - Glob
 ---
 
 # Required Skills & Files

@@ -1,14 +1,6 @@
 ---
 name: project-docs-overview
 description: Create Project_Overview.md with high-level vision, architecture, and roadmap. Use after PRD is approved.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - WebSearch
-  - WebFetch
 ---
 
 # Required Skills & Files

@@ -1,14 +1,6 @@
 ---
 name: project-docs-prd
 description: Create PRD.md through interactive discovery and market research. Use when creating PRD, conducting market analysis, defining product strategy.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - WebSearch
-  - WebFetch
 ---
 
 # Required Skills & Files

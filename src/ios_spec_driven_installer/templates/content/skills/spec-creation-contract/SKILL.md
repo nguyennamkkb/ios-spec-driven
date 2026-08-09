@@ -2,7 +2,6 @@
 name: spec-creation-contract
 description:
   Spec workflow contract for feature-level delivery. Use when creating requirements, design, tasks, refinement, and execution with stage gates and traceability.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Spec Flow Contract

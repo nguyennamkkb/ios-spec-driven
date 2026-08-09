@@ -2,7 +2,6 @@
 name: project-docs-workflow
 description:
   Orchestrate the full project documentation chain from PRD through Roadmap. Runs each step in order, invokes per-doc skills and quality gates, handles resume and mode switching. Use when generating or continuing a complete project documentation set.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
 # PREREQUISITES (read in order before starting)

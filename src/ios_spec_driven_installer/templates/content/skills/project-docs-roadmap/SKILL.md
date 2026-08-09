@@ -1,7 +1,6 @@
 ---
 name: project-docs-roadmap
 description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Use when planning implementation phases, mapping feature specs to files, building dependency graphs. Reads all upstream split doc sets and writes one roadmap file per feature group with 1:1 slug alignment.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files

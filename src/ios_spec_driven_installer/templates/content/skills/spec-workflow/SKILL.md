@@ -2,7 +2,6 @@
 name: spec-workflow
 description:
   Orchestrate the creation of complete feature specifications (requirements → design → tasks) with approval gates and state tracking. Primary entry point for feature-level spec workflow.
-allowed-tools: Read, Write, Edit, Grep, Glob, Task
 ---
 
 # PREREQUISITES (read in order before starting)

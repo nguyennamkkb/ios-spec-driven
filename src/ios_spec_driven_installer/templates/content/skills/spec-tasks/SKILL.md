@@ -1,7 +1,6 @@
 ---
 name: spec-tasks
 description: Create implementation plan from design. Use when creating tasks.md, breaking down work by feature, planning implementation.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files

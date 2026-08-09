@@ -2,7 +2,6 @@
 name: dev-spec-driven
 description:
   Spec-driven workflow for iOS delivery. Use when creating requirements, design, tasks, executing tasks in autopilot, maintaining traceability and checkpoint gates.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Spec-Driven iOS Workflow (Autopilot)

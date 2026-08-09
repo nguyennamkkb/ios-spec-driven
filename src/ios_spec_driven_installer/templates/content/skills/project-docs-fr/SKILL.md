@@ -1,13 +1,6 @@
 ---
 name: project-docs-fr
 description: Generate the split Functional Requirements document set (master index + per-domain files). Use when specifying system behavior, defining business rules, validation rules, error handling, NFRs. Reads Use Cases (split format) and writes one FR file per feature domain with 1:1 slug alignment.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - Bash
 ---
 
 # Required Skills & Files

@@ -1,7 +1,6 @@
 ---
 name: project-docs-wireframes
 description: Generate the split Wireframes document set (master index + per-domain files). Use when designing screens, creating wireframes, defining UI components. Reads Use Cases (split) + Functional Requirements (split) and writes one wireframe file per feature group with 1:1 slug alignment. Custom design system only (no iOS default appearance).
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files

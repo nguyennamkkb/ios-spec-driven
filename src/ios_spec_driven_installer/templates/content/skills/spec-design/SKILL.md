@@ -1,7 +1,6 @@
 ---
 name: spec-design
 description: Write technical design for features. Use when designing architecture, wireframes, file/folder structure, data flow, state management.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files

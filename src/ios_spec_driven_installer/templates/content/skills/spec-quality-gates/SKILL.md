@@ -1,7 +1,6 @@
 ---
 name: spec-quality-gates
 description: Unified quality gates for feature spec types (requirements, design, tasks). Use when creating or reviewing specs to enforce completeness, traceability, and AC coverage before approval.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Spec Quality Gates

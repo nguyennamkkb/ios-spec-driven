@@ -1,7 +1,6 @@
 ---
 name: spec-requirements
 description: Create requirements.md for a feature using EARS acceptance criteria. Use when creating specs, writing user stories, defining acceptance criteria.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
 # Required Skills & Files
