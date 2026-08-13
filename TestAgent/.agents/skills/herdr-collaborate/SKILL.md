@@ -23,18 +23,24 @@ Never use a direct message when the answer changes architecture, UI direction, d
 
 ## Direct message
 
-1. Read `herdr-context/_registry/workers.json` and select a worker with the relevant role.
-2. If `HERDR_ENV` is not `1`, do not attempt Herdr control. Write a consultation request for main instead.
-3. Send only this compact envelope:
+Use direct message only for a one-fact, low-impact question. Both workers must be live Tier 1 Herdr agents.
+
+1. Read `herdr-context/_registry/workers.json`; select a worker with the relevant role and resolve its `logical_name`, then `pane_id`, through `herdr-roster`.
+2. If `HERDR_ENV` is not `1`, the recipient target does not resolve, or the recipient is not live, do not attempt a direct message. Write a consultation request for main instead.
+3. Send this compact envelope. `reply_to_*` is mandatory so the recipient can return the message without guessing the sender name or pane.
 
 ```text
 [QUESTION] parent=<owner>/<NNN> impact=<none|low>
 Need: <one answerable fact>
-Reply: <fact and file:path:line when available>
+Reply-to-name: <sender logical name>
+Reply-to-pane: <sender pane ID>
+Reply: [REPLY] parent=<owner>/<NNN> fact=<answer> evidence=<file:path:line|none>
 ```
 
-4. Do not wait indefinitely. If no answer is available promptly or the impact becomes medium/high, escalate to consultation.
-5. The recipient answers the fact only; it does not start a task or edit files.
+4. Send through `herdr agent prompt <logical_name> "<envelope>" --wait --timeout 60000`. If name resolution fails, send through `herdr pane run <pane_id> "<envelope>"` and wait for `[REPLY]` in that pane for at most 60 seconds.
+5. The recipient must reply directly to `Reply-to-name` using `herdr agent prompt`; if that target does not resolve, it replies to `Reply-to-pane` using `herdr pane run`. It answers the fact only; it does not start a task or edit files.
+6. Sender treats a reply as usable only after receiving `[REPLY]` during the 60-second window. If there is no reply, reply transport fails, or the impact increases, do not use the fact; create a consultation request for main.
+7. If the sender uses the fact, it acknowledges the direct reply in its final answer with the fact and any evidence. The message itself remains non-durable transport, not the source of truth.
 
 ## Consultation
 
@@ -45,6 +51,7 @@ The parent owner writes `herdr-context/<owner>/<NNN>-consultation-YYYY-MM-DD-<to
 **Parent:** <owner>/<NNN>
 **Requested role:** <role>
 **Impact:** <medium|high>
+**Blocking:** <true|false>
 
 ## Question
 <precise decision or evidence needed>
@@ -57,7 +64,18 @@ The parent owner writes `herdr-context/<owner>/<NNN>-consultation-YYYY-MM-DD-<to
 - <assumptions or unverified points>
 ```
 
-Then notify main with the file path. Main selects a worker through `herdr-roster`, creates a normal request in that worker's directory with `task_kind: consultation`, and gives the resulting answer path to the parent owner. Do not ping a peer directly for this class of work.
+Then notify main with the file path through the coordinator target resolved by `herdr-roster`. Main selects a worker through `herdr-roster`, creates a normal request in that worker's directory with `task_kind: consultation`, and gives the resulting answer path to the parent owner. Do not ping a peer directly for this class of work.
+
+### Completion gate
+
+For `Blocking: true`:
+
+1. Parent owner records the consultation path in its answer draft and remains `busy`; it must not publish its final answer or transition to `idle`.
+2. Main returns the consultant answer path to the parent owner.
+3. Parent owner reads that answer, incorporates its conclusion and evidence into the final answer, then follows normal completion order.
+4. Only main may cancel a blocking consultation. The owner records the cancellation reason in its final answer before completion.
+
+For `Blocking: false`, the owner may complete without waiting, but must cite the consultation answer if it later uses it.
 
 ## Child task
 
@@ -69,3 +87,14 @@ The parent owner sends main: parent task ID, desired role, bounded task, expecte
 - Do not edit the same file in parallel without a main-defined file boundary or separate worktree.
 - If a consultant needs the parent owner's input, notify main. Do not create a peer-to-peer wait cycle.
 - Answers that affect the parent task must be represented by an answer artifact or cited source, never terminal scrollback alone.
+- A visible answer file is not a done signal. Main accepts a task only when its state is `idle` and `last_task` matches.
+- Main may audit a direct exchange through the worker transcripts, but does not relay or acknowledge a successful low-impact reply.
+
+## Smoke scenarios
+
+Run these after changing collaboration behavior; create only `herdr-context/` artifacts and do not edit source or commit.
+
+1. **Blocking consultation:** owner creates `Blocking: true`; verify it remains busy until main returns the consultant answer and its final answer cites that result.
+2. **Direct reply:** owner sends a `[QUESTION]` to a live worker; verify the recipient sends `[REPLY]` to the supplied reply target within 60 seconds. Verify the owner does not use a missing reply and main can audit both transcripts.
+3. **Worker target fallback:** invalidate the recipient logical name while retaining its pane ID; verify question delivery and direct reply use the fallback without changing task ownership.
+4. **Fresh timestamps:** compare the smoke-run UTC time with answer, `last_completed_at`, and compact `Generated`; each must be generated at its own write, not copied from examples or earlier state.

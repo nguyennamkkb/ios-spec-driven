@@ -75,7 +75,9 @@ REGISTRY=herdr-context/_registry/workers.json
 - If no registry entry exists, continue only with the current request; do not invent a role or route work yourself.
 - Read `herdr-collaborate` when another worker's input may be needed.
 - Direct-message a peer only for a low-impact factual clarification. For evidence, a decision, scope change, or child work, write a consultation request and notify main.
+- When receiving a valid `[QUESTION]`, reply directly through its `Reply-to-name`, with `Reply-to-pane` fallback, before continuing work. Never leave a direct question unanswered while silently writing an answer artifact.
 - Never assign work, change priority, change another worker's state, or edit overlapping files without main's explicit scope.
+- For a blocking consultation, remain `busy` until main returns its answer path and you integrate or document a main-authorized cancellation.
 
 ### 0.5 Declare capabilities
 
@@ -118,6 +120,8 @@ Before touching code or files:
 3. If the task is non-trivial (>2 files or unclear scope), quickly survey relevant code (`codegraph_explore` if available, otherwise `Grep`/`Read`).
 4. If `## Scope — DO and DO NOT` exists, **respect it literally**.
 5. If external input is needed, triage it with `herdr-collaborate`; do not turn a direct message into an undocumented dependency.
+6. Do not draft a final answer while a blocking consultation is pending; wait for main to return its answer path.
+7. If a direct reply is required, wait no more than 60 seconds; on timeout or target-resolution failure, escalate to consultation and do not present the fact as confirmed.
 
 ---
 
@@ -176,6 +180,19 @@ Write `<ANSWER_PATH>` with this shape:
 
 Update `STATE_PATH` atomically to mark the task done. See `herdr-state` skill for the full schema and `jq` patterns.
 
+### Completion invariant
+
+Use the current UTC timestamp at each artifact write; never copy a sample, request, or prior-state timestamp. Complete in this exact order:
+
+```text
+write final answer (after every blocking consultation is resolved)
+→ capture NOW and atomically set state=idle + last_task + last_answer_path
+→ regenerate context-compact with its own current timestamp
+→ notify main through the target resolved by herdr-roster
+```
+
+Main treats only `state=idle` plus matching `last_task` as completion. The answer file alone is not completion.
+
 ### Tier 1 (herdr)
 
 ```bash
@@ -204,8 +221,15 @@ jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW
 # 3. Trigger herdr-compact to refresh context-compact.md
 # (See herdr-compact SKILL.md — overwrites fixed file)
 
-# 4. Notify main coordinator (fast signal — atomic state update is the durable signal)
-herdr agent prompt main "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
+# 4. Notify coordinator (fast signal — atomic state update is the durable signal)
+# Resolve logical_name/pane_id through herdr-roster. Never assume "main" or "codex".
+COORD_NAME=$(jq -r '.coordinator.logical_name // empty' herdr-context/_registry/workers.json)
+COORD_PANE=$(jq -r '.coordinator.pane_id // empty' herdr-context/_registry/workers.json)
+if [ -n "$COORD_NAME" ] && herdr agent get "$COORD_NAME" >/dev/null 2>&1; then
+  herdr agent prompt "$COORD_NAME" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
+elif [ -n "$COORD_PANE" ]; then
+  herdr pane run "$COORD_PANE" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
+fi
 ```
 
 ### Tier 2 (shell-only, no herdr)
@@ -235,6 +259,10 @@ herdr agent prompt main "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
 - **Don't skip STEP 0.** If you can't determine your own name or tier, ask the coordinator — don't guess.
 - **Don't infer roles from worker names.** Main assigns roles in the shared roster; the name is only an identity key.
 - **Don't self-delegate.** Escalate consultations and child tasks to main; only main schedules another worker.
+- **Don't ignore direct questions.** Return the required `[REPLY]` to the sender's explicit reply target before continuing work.
+- **Don't assume a worker name or pane.** Resolve both from the registry for every direct message and use pane only as fallback.
+- **Don't close through a blocking consultation.** Keep the task busy until its answer is integrated or main cancels it.
+- **Don't reuse timestamps.** Capture UTC time when writing each artifact, including compact context.
 - **Don't skip the atomic `status.json` update** — it is the durable done signal. A `herdr agent prompt` alone is not durable.
 - **Don't skip `herdr-compact` after task done.** The compact file is the next session's load path — without it, institutional knowledge (constraints/risks/questions) is lost.
 
@@ -242,7 +270,7 @@ herdr agent prompt main "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
 
 ## Example
 
-Coordinator ping: `"Read herdr-context/worker-a/005-request-2026-08-13-review-pricing.md, follow it..."`
+Coordinator ping: `"Read herdr-context/worker-a/005-request-2026-08-14-review-pricing.md, follow it..."`
 
 Worker (`worker-a`) executes:
 
@@ -251,7 +279,7 @@ Worker (`worker-a`) executes:
 WORKER_NAME="worker-a"  # from path
 TIER=1              # herdr agent list works
 REQUEST_DIR="herdr-context/worker-a"
-ANSWER_PATH="herdr-context/worker-a/005-answer-2026-08-13-review-pricing.md"
+ANSWER_PATH="herdr-context/worker-a/005-answer-2026-08-14-review-pricing.md"
 STATE_PATH="herdr-context/worker-a/_state/status.json"
 COMPACT_PATH="herdr-context/worker-a/_state/context-compact.md"
 
@@ -260,7 +288,7 @@ COMPACT_PATH="herdr-context/worker-a/_state/context-compact.md"
 [ -f "$COMPACT_PATH" ] && cat "$COMPACT_PATH"
 
 # STEP 1
-cat herdr-context/worker-a/005-request-2026-08-13-review-pricing.md
+cat herdr-context/worker-a/005-request-2026-08-14-review-pricing.md
 
 # STEP 2-3: read code, analyze pricing logic
 
@@ -277,7 +305,7 @@ jq --arg nnn "005" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW"
 
 # (append any new risks/constraints/questions via herdr-state, then trigger herdr-compact)
 
-herdr agent prompt main "done: worker-a/005-answer-2026-08-13-review-pricing.md"
+herdr agent prompt "$COORD_NAME" "done: worker-a/005-answer-2026-08-14-review-pricing.md"
 ```
 
 Total time: ~3 minutes. Coordinator polls `STATE_PATH.state == "idle" && .last_task == "005"`, or gets the herdr ping, then reads the answer.

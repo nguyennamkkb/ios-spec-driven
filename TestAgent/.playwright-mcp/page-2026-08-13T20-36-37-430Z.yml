@@ -1,0 +1,271 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - link [ref=e5] [cursor=pointer]:
+      - /url: /
+      - img "MiniMax" [ref=e6]
+    - generic [ref=e7]:
+      - generic [ref=e9] [cursor=pointer]:
+        - generic [ref=e10]: Models
+        - generic [ref=e11]:
+          - generic [ref=e12]:
+            - generic [ref=e13]:
+              - img "LLM" [ref=e14]
+              - text: LLM
+            - generic [ref=e15]:
+              - link "MiniMax M3" [ref=e16]:
+                - /url: /models/text/m3
+              - link "MiniMax M2.7" [ref=e18]:
+                - /url: /models/text/m27
+              - link "MiniMax M2.5" [ref=e20]:
+                - /url: /models/text
+          - generic [ref=e22]:
+            - generic [ref=e23]:
+              - img "VIDEO" [ref=e24]
+              - text: VIDEO
+            - link "MiniMax H3" [ref=e26]:
+              - /url: /blog/minimax-h3
+          - generic [ref=e28]:
+            - generic [ref=e29]:
+              - img "SPEECH & MUSIC" [ref=e30]
+              - text: SPEECH & MUSIC
+            - generic [ref=e31]:
+              - link "MiniMax Speech 2.8" [ref=e32]:
+                - /url: /news/minimax-speech-28
+              - link "MiniMax Music 3.0" [ref=e34]:
+                - /url: https://platform.minimax.io/docs/guides/music-generation
+      - generic [ref=e37] [cursor=pointer]:
+        - generic [ref=e38]: Product
+        - generic [ref=e41]:
+          - link "MiniMax Code" [ref=e42]:
+            - /url: https://code.minimax.io
+          - link "MiniMax Design" [ref=e44]:
+            - /url: https://design.minimax.io/
+          - link "Audio" [ref=e46]:
+            - /url: https://www.minimax.io/audio
+          - link "Talkie" [ref=e48]:
+            - /url: https://www.talkie-ai.com/
+      - generic [ref=e50] [cursor=pointer]: API
+      - generic [ref=e53] [cursor=pointer]: Token Plan
+      - generic [ref=e56] [cursor=pointer]: Research
+      - generic [ref=e59] [cursor=pointer]: MiniMax H3
+      - generic [ref=e63] [cursor=pointer]:
+        - generic [ref=e64]: Company
+        - generic [ref=e66]:
+          - generic [ref=e67]:
+            - img "Intelligence with everyone" [ref=e68]
+            - text: Intelligence with everyone
+          - generic [ref=e69]:
+            - link "About" [ref=e70]:
+              - /url: /about
+            - link "News" [ref=e72]:
+              - /url: /news
+            - link "Investor Relations" [ref=e74]:
+              - /url: https://ir.minimax.io/
+    - link "Contact Us" [ref=e77] [cursor=pointer]:
+      - /url: https://platform.minimax.io/contact-us
+  - main [ref=e79]:
+    - generic [ref=e80]:
+      - generic [ref=e82]:
+        - button "Previous hero slide"
+        - button "Next hero slide"
+        - generic [ref=e84]:
+          - generic [ref=e86]:
+            - generic [ref=e88]:
+              - heading "MiniMax H 3" [level=1] [ref=e90]:
+                - generic [ref=e91]: MiniMax
+                - generic [ref=e92]:
+                  - generic [ref=e93]: H
+                  - generic [ref=e94]: "3"
+              - paragraph [ref=e96]: An open-weight, general-purpose, omni-modal generation model
+            - generic [ref=e99]:
+              - status "Loading video"
+              - button "Play video"
+              - button "Turn sound on"
+            - generic [ref=e102]:
+              - link "API" [ref=e103] [cursor=pointer]:
+                - /url: https://platform.minimax.io/docs/api-reference/video-generation-v2-create
+              - link "Try in MiniMax Design" [ref=e108] [cursor=pointer]:
+                - /url: https://design.minimax.io/
+              - link "Learn More" [ref=e113] [cursor=pointer]:
+                - /url: /blog/minimax-h3
+          - generic [ref=e119]:
+            - generic [ref=e121]:
+              - heading "MiniMax M 3" [level=1] [ref=e123]:
+                - generic [ref=e124]: MiniMax
+                - generic [ref=e125]:
+                  - generic [ref=e126]: M
+                  - generic [ref=e127]: "3"
+              - paragraph [ref=e129]: A frontier coding & agentic model built on a novel attention architecture (MSA) with 1M context
+            - generic [ref=e131]:
+              - article "Frontier Coding / Agentic" [ref=e132]
+              - article "MSA · 1M Context" [ref=e133]
+              - article "Multimodal" [ref=e134]
+            - generic [ref=e136]:
+              - link "API & Token Plan" [ref=e137] [cursor=pointer]:
+                - /url: https://platform.minimax.io/subscribe/token-plan
+              - link "Try in MiniMax Code" [ref=e142] [cursor=pointer]:
+                - /url: https://code.minimax.io
+              - link "Learn More" [ref=e147] [cursor=pointer]:
+                - /url: /models/text/m3
+          - generic [ref=e153]:
+            - generic [ref=e155]:
+              - heading "MiniMax Code" [level=1] [ref=e157]:
+                - generic [ref=e158]: MiniMax
+                - generic [ref=e159]: Code
+              - paragraph [ref=e161]: The coding harness built for MiniMax models
+            - generic [ref=e163]:
+              - article "Build Agent Team" [ref=e164]
+              - article "Know Your Habits" [ref=e165]
+              - article "All in One Chat" [ref=e166]
+            - generic [ref=e168]:
+              - link "Desktop" [ref=e169] [cursor=pointer]:
+                - /url: https://code.minimax.io/download
+              - link "Try Code Now" [ref=e174] [cursor=pointer]:
+                - /url: https://code.minimax.io
+              - link "Learn More" [ref=e179] [cursor=pointer]:
+                - /url: /blog/minimax-agent-team-long-running-1779893953
+      - generic [ref=e184]:
+        - button "Show MiniMax H3" [ref=e185] [cursor=pointer]
+        - button "Show MiniMax M 3" [ref=e187] [cursor=pointer]
+        - button "Show MiniMax Code" [ref=e189] [cursor=pointer]
+    - region [ref=e191]:
+      - generic [ref=e192]:
+        - generic [ref=e193]:
+          - heading "Flagship Models" [level=2] [ref=e194]
+          - paragraph [ref=e195]: MiniMax's latest featured models — Language / Video / Speech & Music
+        - generic [ref=e196]:
+          - article "Introducing MiniMax M3" [ref=e197]:
+            - link "Introducing MiniMax M3" [ref=e198] [cursor=pointer]:
+              - /url: /models/text/m3
+            - generic [ref=e200]:
+              - heading "Introducing MiniMax M3" [level=3] [ref=e201]
+              - paragraph [ref=e202]: Top Coding · 1M Context · Multimodal
+            - generic [ref=e203]:
+              - generic [ref=e204]: 2026-05
+              - generic [ref=e205]:
+                - text: Learn More
+                - generic [ref=e206]: ">"
+          - article "MiniMax H3" [ref=e208]:
+            - link "MiniMax H3" [ref=e209] [cursor=pointer]:
+              - /url: /blog/minimax-h3
+            - generic [ref=e211]:
+              - heading "MiniMax H3" [level=3] [ref=e212]
+              - paragraph [ref=e213]: Video Generation
+            - generic [ref=e214]:
+              - generic [ref=e215]: 2026-07
+              - generic [ref=e216]:
+                - text: Learn More
+                - generic [ref=e217]: ">"
+          - article "MiniMax Speech 2.8 & Music 3.0" [ref=e219]:
+            - link "MiniMax Speech 2.8 & Music 3.0" [ref=e220] [cursor=pointer]:
+              - /url: https://platform.minimax.io/docs/guides/music-generation
+            - generic [ref=e222]:
+              - heading "MiniMax Speech 2.8 & Music 3.0" [level=3] [ref=e223]
+              - paragraph [ref=e224]: Speech & Music
+            - generic [ref=e225]:
+              - generic [ref=e226]: 2026-06
+              - generic [ref=e227]:
+                - text: Learn More
+                - generic [ref=e228]: ">"
+    - region [ref=e230]:
+      - generic [ref=e231]:
+        - generic [ref=e232]:
+          - heading "Latest Research" [level=2] [ref=e233]
+          - paragraph [ref=e234]: Cutting-edge Tech · Model Capabilities · Engineering Practice
+        - generic [ref=e235]:
+          - 'link "MiniMax Music 3.0: Next-Generation Open-Weights, Production-Ready & Versatile Music Model" [ref=e236] [cursor=pointer]':
+            - /url: /blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model
+            - article [ref=e237]:
+              - generic [ref=e238]:
+                - generic [ref=e239]:
+                  - generic [ref=e240]: MiniMax Music 3.0
+                  - generic [ref=e241]: Music Generation
+                  - generic [ref=e242]: Open Weights
+                - 'heading "MiniMax Music 3.0: Next-Generation Open-Weights, Production-Ready & Versatile Music Model" [level=3] [ref=e243]'
+              - generic [ref=e244]:
+                - generic [ref=e245]: 2026-08-13
+                - generic [ref=e246]:
+                  - text: Learn More
+                  - generic [ref=e247]: ">"
+          - 'link "MiniMax H3: An Open Model Breaking the Boundaries Between Tasks and Modalities" [ref=e249] [cursor=pointer]':
+            - /url: /blog/minimax-h3
+            - article [ref=e250]:
+              - generic [ref=e251]:
+                - generic [ref=e252]:
+                  - generic [ref=e253]: AI
+                  - generic [ref=e254]: H3
+                  - generic [ref=e255]: Multimodal
+                  - generic [ref=e256]: Video Generation
+                - 'heading "MiniMax H3: An Open Model Breaking the Boundaries Between Tasks and Modalities" [level=3] [ref=e257]'
+              - generic [ref=e258]:
+                - generic [ref=e259]: 2026-07-31
+                - generic [ref=e260]:
+                  - text: Learn More
+                  - generic [ref=e261]: ">"
+          - 'link "MaxProof: Scaling Mathematical Proof with Generative-Verifier RL and Evolutionary Search" [ref=e263] [cursor=pointer]':
+            - /url: /blog/minimax-maxproof-math-proof-evolution
+            - article [ref=e264]:
+              - generic [ref=e265]:
+                - generic [ref=e266]:
+                  - generic [ref=e267]: AI
+                  - generic [ref=e268]: M3
+                - 'heading "MaxProof: Scaling Mathematical Proof with Generative-Verifier RL and Evolutionary Search" [level=3] [ref=e269]'
+              - generic [ref=e270]:
+                - generic [ref=e271]: 2026-06-09
+                - generic [ref=e272]:
+                  - text: Learn More
+                  - generic [ref=e273]: ">"
+          - 'link "MiniMax M3: Frontier Coding, 1M Context, Native Multimodality — All in One Model" [ref=e275] [cursor=pointer]':
+            - /url: /blog/minimax-m3
+            - article [ref=e276]:
+              - generic [ref=e277]:
+                - generic [ref=e278]:
+                  - generic [ref=e279]: AI
+                  - generic [ref=e280]: M3
+                  - generic [ref=e281]: Frontier Model
+                  - generic [ref=e282]: MSA
+                - 'heading "MiniMax M3: Frontier Coding, 1M Context, Native Multimodality — All in One Model" [level=3] [ref=e283]'
+              - generic [ref=e284]:
+                - generic [ref=e285]: 2026-06-01
+                - generic [ref=e286]:
+                  - text: Learn More
+                  - generic [ref=e287]: ">"
+        - link "View All" [ref=e290] [cursor=pointer]:
+          - /url: /blog
+          - generic [ref=e292]: ">"
+    - region [ref=e293]:
+      - generic [ref=e294]:
+        - heading "MiniMax" [level=2] [ref=e295]
+        - paragraph [ref=e296]: A World-Leading General AI Technology Company
+      - generic [ref=e297]:
+        - generic [ref=e298]: About Us
+        - paragraph [ref=e300]: Founded in early 2022, MiniMax is driven by the mission to 'co-create intelligence with everyone,' dedicated to advancing the frontiers of AI and achieving Artificial General Intelligence (AGI). MiniMax has independently developed a series of multimodal foundation models with powerful code and Agent capabilities, as well as ultra-long context processing, capable of understanding, generating, and integrating multiple modalities including text, audio, image, video, and music.
+        - paragraph [ref=e301]: Building on these proprietary models, MiniMax has launched a suite of AI-native products worldwide, including MiniMax Code, MiniMax Hub, MiniMax Audio, Talkie, and an open platform for enterprises and developers — delivering cutting-edge intelligent experiences to users around the globe.
+        - generic [ref=e302]:
+          - generic [ref=e303]:
+            - strong [ref=e304]: 0+
+            - generic [ref=e305]: Countries & Regions Served
+          - generic [ref=e306]:
+            - strong [ref=e307]: 0M+
+            - generic [ref=e308]: Global Individual Users
+          - generic [ref=e309]:
+            - strong [ref=e310]: 0M+
+            - generic [ref=e311]: Enterprise Clients & Developers
+          - generic [ref=e312]:
+            - strong [ref=e313]: 0+
+            - generic [ref=e314]: Enterprise Coverage Countries
+  - contentinfo [ref=e315]
+  - alert [ref=e316]
+  - generic [ref=e319]:
+    - generic [ref=e320]:
+      - heading "Cookie Consent" [level=3] [ref=e321]
+      - paragraph [ref=e322]:
+        - text: We use cookies to analyze website usage to improve your experience.By clicking "Accept All Cookies", you agree to the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts. You may click
+        - strong [ref=e323]: Customize
+        - text: to reject non-essential cookies or personalize the types of cookies you would like to allow.
+        - link "Read our Cookies Policy" [ref=e324] [cursor=pointer]:
+          - /url: /protocol/cookie-policy
+    - generic [ref=e325]:
+      - button "Reject All" [ref=e326] [cursor=pointer]
+      - button "Customize" [ref=e327] [cursor=pointer]
+      - button "Accept All Cookies" [ref=e328] [cursor=pointer]

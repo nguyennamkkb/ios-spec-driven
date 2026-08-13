@@ -116,6 +116,7 @@ Create `herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md`:
 **Owner:** <worker-name|main>
 **Task kind:** <primary|consultation|child>
 **Parent task:** <none|owner/NNN>
+**Blocking:** <true|false>
 
 ## Routing
 - Requested role: <role|generalist>
@@ -142,8 +143,11 @@ Write `herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md` containing:
 
 ## Collaboration
 - Use direct message only for low-impact factual clarification.
+- Resolve worker logical name first and pane ID second from `herdr-roster`; include `Reply-to-name` and `Reply-to-pane` in every direct-question envelope.
+- A recipient must return `[REPLY]` directly within 60 seconds. On timeout or transport failure, create a consultation for main; do not treat an answer artifact as a direct reply.
 - For evidence, decisions, scope change, or new work, follow `herdr-collaborate` and notify main.
 - Do not assign work, change another worker's state, or edit overlapping files without main's scope.
+- A blocking consultation keeps its parent owner busy until main returns the consultation answer path or authorizes cancellation.
 
 ## Done signal
 <Tier-specific instructions — see STEP 5 below>
@@ -165,7 +169,7 @@ jq --arg nnn "$NNN" --arg ts "$NOW" \
   $STATE > $STATE.tmp && mv $STATE.tmp $STATE
 
 # 2. Ping worker via herdr pane (see STEP 0 for pane_id from roster)
-herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: update herdr-context/<worker>/_state/status.json atomically (state=idle, last_task=$NNN, last_answer_path, last_answer_summary, queue_depth -= 1, remove from pending); append any new known_risks/known_constraints/open_questions via herdr-state; trigger herdr-compact to refresh herdr-context/<worker>/_state/context-compact.md; then herdr agent prompt main 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
+herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Do not close a parent task with a blocking consultation pending. Write final answer first, then generate NOW with date -u, atomically update herdr-context/<worker>/_state/status.json to idle, refresh herdr-compact, and notify the coordinator via herdr-roster logical-name lookup with pane fallback."
 ```
 
 Return immediately. Do not wait.
@@ -257,7 +261,7 @@ $ herdr agent list
 
 # Roster: 2 herdr workers, both idle
 # User says "audit the IAP flow" → pick worker-a (first compatible role)
-# Write: herdr-context/worker-a/004-request-2026-08-13-audit-iap.md
+# Write: herdr-context/worker-a/004-request-<current-date>-audit-iap.md
 # Ping: herdr pane run w3:p3 "..."
 # Parallel: ask worker-b to do something else → herdr-context/worker-b/004-request-...md (independent NNN counter)
 
@@ -273,3 +277,5 @@ $ herdr agent list
 - **Don't mix tier conventions** in the same request — pick the worker's tier and stick to it.
 - **Don't poll with stale shell patterns** — use `jq -r '.state'` against `_state/status.json` to detect task completion.
 - **Don't forget to update `status.json` before pinging** — coordinator must set `state = busy` + `current_task = NNN` so the worker's own state update can atomically transition back to `idle` without conflict.
+- **Don't use a hard-coded coordinator name.** Populate the registry coordinator target and use its pane fallback if the logical name is unavailable.
+- **Don't assume a direct reply happened.** Main may verify sender and recipient transcripts during smoke tests; no `[REPLY]` means escalate.

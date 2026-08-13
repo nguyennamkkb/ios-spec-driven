@@ -31,8 +31,8 @@ description: Manage the per-worker state file at `herdr-context/<worker>/_state/
   "current_task": null,
   "current_task_started_at": null,
   "last_task": "001",
-  "last_completed_at": "2026-08-13T23:05:00Z",
-  "last_answer_path": "herdr-context/mimi/001-answer-2026-08-13-deep-project-understanding.md",
+  "last_completed_at": "<generated-at-write UTC timestamp>",
+  "last_answer_path": "herdr-context/<worker>/001-answer-<current-date>-<topic>.md",
   "last_answer_summary": "Validated architecture; 7 risks identified (IAP HIGH, fake-stream HIGH, ...)",
   "queue_depth": 0,
   "pending": [],
@@ -57,7 +57,7 @@ description: Manage the per-worker state file at `herdr-context/<worker>/_state/
     ]
   },
   "open_questions": [
-    {"question": "Apply minimal IAP fix as next task?", "raised_in": "001", "raised_at": "2026-08-13T23:05:00Z"}
+    {"question": "Apply minimal IAP fix as next task?", "raised_in": "001", "raised_at": "<generated-at-write UTC timestamp>"}
   ]
 }
 ```
@@ -106,7 +106,8 @@ Always write to `.tmp` then `mv` to final path. Coordinator polling and `herdr-c
 WORKER=tiki
 STATE=herdr-context/$WORKER/_state/status.json
 
-jq '.state = "busy" | .current_task = "002" | .current_task_started_at = "2026-08-13T23:10:00Z"' \
+jq --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+   '.state = "busy" | .current_task = "002" | .current_task_started_at = $ts' \
    $STATE > $STATE.tmp && mv $STATE.tmp $STATE
 ```
 
@@ -122,7 +123,8 @@ jq --arg nnn "002" --arg topic "audit-iap" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%
 jq '.state = "busy" | .current_task = "002" | .current_task_started_at = "..."' \
   $STATE > $STATE.tmp && mv $STATE.tmp $STATE
 
-# 3. Worker finishes — write answer FIRST, then update state
+# 3. Worker finishes — write final answer FIRST, then update state
+# Do not do this while a blocking consultation is pending.
 # (a) Write answer file (durable work)
 # (b) Update state atomically: state=idle, current_task=null, last_*, queue_depth -= 1, remove from pending
 jq --arg nnn "002" --arg ans "herdr-context/tiki/002-answer-...md" \
@@ -188,5 +190,6 @@ last=$(jq -r '.last_task' $STATE 2>/dev/null)
 - **Don't store large objects** — `last_answer_summary` is ONE LINE (≤ 120 chars). Full answer is in the answer file.
 - **Don't bump `schema_version` without migration** — keep v1 stable; introduce v2 only when schema must break.
 - **Don't trust timestamps from other tools** — generate ISO-8601 with `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment of write.
+- **Don't treat an answer file as completion** — poll `state == "idle"` and matching `last_task`; answer → state → compact → notification is the required order.
 - **Don't forget `_state/` subdirectory** — `status.json` lives in `_state/`, NOT in worker root (keeps per-task artifacts separate).
 - **Don't initialize mid-task** — `init` is first-time-only. Repeated init loses carried constraints/risks.
