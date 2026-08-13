@@ -5,7 +5,6 @@ description = "iOS Spec-Driven Development toolkit installer"
 authors = [
     {name = "Nguyen Nam", email = "nguyennamkkb@gmail.com"}
 ]
-readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
 keywords = ["ios", "claude-code", "spec-driven", "development", "toolkit"]
@@ -49,6 +48,5 @@ packages = ["src/ios_spec_driven_installer"]
 [tool.hatch.build.targets.sdist]
 include = [
     "src/",
-    "README.md",
     "MANIFEST.in",
 ]
