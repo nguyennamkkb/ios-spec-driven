@@ -139,8 +139,16 @@ Write `herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md` containing:
 ### Tier 1 (herdr)
 
 ```bash
-# Find pane_id from the roster built in STEP 0
-herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: touch herdr-context/<worker>/NNN-request-...ready, then herdr agent send opencode 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
+# 1. Mark worker busy in status.json BEFORE pinging (atomic)
+STATE=herdr-context/<worker>/_state/status.json
+NNN=<NNN>
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+jq --arg nnn "$NNN" --arg ts "$NOW" \
+  '.state = "busy" | .current_task = $nnn | .current_task_started_at = $ts' \
+  $STATE > $STATE.tmp && mv $STATE.tmp $STATE
+
+# 2. Ping worker via herdr pane (see STEP 0 for pane_id from roster)
+herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: update herdr-context/<worker>/_state/status.json atomically (state=idle, last_task=$NNN, last_answer_path, last_answer_summary, queue_depth -= 1, remove from pending); append any new known_risks/known_constraints/open_questions via herdr-state; trigger herdr-compact to refresh herdr-context/<worker>/_state/context-compact.md; then herdr agent send opencode 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
 ```
 
 Return immediately. Do not wait.
@@ -179,14 +187,17 @@ Don't wait. Run `lsp_diagnostics`, code review, planning, etc. while the worker 
 ### Tier 1 + 2
 
 ```bash
-[ -f herdr-context/<worker>/NNN-request-...ready ] && echo "DONE"
+STATE=herdr-context/<worker>/_state/status.json
+state=$(jq -r '.state' $STATE 2>/dev/null)
+last=$(jq -r '.last_task' $STATE 2>/dev/null)
+[ "$state" = "idle" ] && [ "$last" = "<NNN>" ] && echo "DONE"
 ```
 
 ### Tier 3
 
 ```bash
-cat herdr-context/<worker>/NNN-status.json 2>/dev/null
-# If status == "done" → read answer file
+# Same: read state from status.json, check state + last_task
+# (Tier 3 watches status.json instead of writing it directly)
 ```
 
 ### Optional fast-path for Tier 1
@@ -235,3 +246,5 @@ $ herdr agent list
 - **Don't bundle tasks.** One request = one task = one answer.
 - **Don't block on Tier 1 wait** unless the next user action depends on the result.
 - **Don't mix tier conventions** in the same request — pick the worker's tier and stick to it.
+- **Don't poll for `.ready` files** — superseded by `status.json.state`. Use `jq` against `_state/status.json` instead.
+- **Don't forget to update `status.json` before pinging** — coordinator must set `state = busy` + `current_task = NNN` so the worker's own state update can atomically transition back to `idle` without conflict.
