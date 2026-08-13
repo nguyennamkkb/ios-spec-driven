@@ -16,7 +16,7 @@ description: Process a delegated task from `herdr-context/<my-name>/NNN-request-
 
 ### 0.1 Extract own name from the request path
 
-The subdirectory IS your identity for this protocol. If you were told to read `herdr-context/mimi/004-request-...md`, **you are mimi**.
+The subdirectory IS your identity for this protocol. If you were told to read `herdr-context/<worker-id>/004-request-...md`, **you are `<worker-id>`**.
 
 ```bash
 # Worker's name = the subdirectory in the request path
@@ -44,7 +44,40 @@ Determine tier:
 | `herdr` not available, but `touch`/`cat` work | 2 (file-based only) |
 | No shell access at all | 3 (file API only) |
 
-### 0.3 Declare capabilities
+### 0.3 Read prior state (carried context)
+
+If the worker has done tasks before, its `_state/` directory contains carry-forward knowledge (constraints, risks, questions) that you should load BEFORE starting work:
+
+```bash
+STATE=herdr-context/$WORKER_NAME/_state/status.json
+COMPACT=herdr-context/$WORKER_NAME/_state/context-compact.md
+
+# Load current state + constraints + risks + questions
+[ -f "$STATE" ] && cat "$STATE"
+
+# Read compact context for human-readable summary
+[ -f "$COMPACT" ] && cat "$COMPACT"
+```
+
+**Why:** past audits may have identified **constraints** (DO/DO NOT), **risks** that carry forward, and **open questions** awaiting user. Skipping this loses institutional knowledge.
+
+If the files don't exist, treat as fresh worker — proceed without carry-over.
+
+### 0.4 Read role and collaboration protocol
+
+Read the shared role registry before work. The worker ID is dynamic; role is assigned by main and never inferred from the name, model, pane, or tier.
+
+```bash
+REGISTRY=herdr-context/_registry/workers.json
+[ -f "$REGISTRY" ] && jq --arg w "$WORKER_NAME" '.workers[$w] // null' "$REGISTRY"
+```
+
+- If no registry entry exists, continue only with the current request; do not invent a role or route work yourself.
+- Read `herdr-collaborate` when another worker's input may be needed.
+- Direct-message a peer only for a low-impact factual clarification. For evidence, a decision, scope change, or child work, write a consultation request and notify main.
+- Never assign work, change priority, change another worker's state, or edit overlapping files without main's explicit scope.
+
+### 0.5 Declare capabilities
 
 Mental state to carry forward:
 
@@ -53,8 +86,11 @@ WORKER_NAME: <extracted from path>
 TIER: <1|2|3>
 REQUEST_DIR: herdr-context/<WORKER_NAME>/
 ANSWER_PATH: herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md
-READY_PATH: herdr-context/<WORKER_NAME>/NNN-request-YYYY-MM-DD-<topic>.ready
+STATE_PATH: herdr-context/<WORKER_NAME>/_state/status.json
+COMPACT_PATH: herdr-context/<WORKER_NAME>/_state/context-compact.md
 ```
+
+(Removed `READY_PATH` — superseded by `STATE_PATH`. See `herdr-state` skill.)
 
 ---
 
@@ -69,6 +105,7 @@ Do **not** skim. Note:
 - `## Input` — files to read, references to follow
 - `## Expected output` — required sections in the answer
 - `## Scope — DO and DO NOT` — guardrails
+- `## Collaboration` — parent task, owner, task kind, role requested, and routing rationale when present
 
 ---
 
@@ -80,6 +117,7 @@ Before touching code or files:
 2. Map inputs → approach → outputs.
 3. If the task is non-trivial (>2 files or unclear scope), quickly survey relevant code (`codegraph_explore` if available, otherwise `Grep`/`Read`).
 4. If `## Scope — DO and DO NOT` exists, **respect it literally**.
+5. If external input is needed, triage it with `herdr-collaborate`; do not turn a direct message into an undocumented dependency.
 
 ---
 
@@ -136,39 +174,54 @@ Write `<ANSWER_PATH>` with this shape:
 
 ## STEP 5 — Signal done (tier-specific — BẮT BUỘC)
 
+Update `STATE_PATH` atomically to mark the task done. See `herdr-state` skill for the full schema and `jq` patterns.
+
 ### Tier 1 (herdr)
 
 ```bash
-touch <READY_PATH>
-herdr agent send opencode "done: <WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md"
-```
+STATE=herdr-context/<WORKER_NAME>/_state/status.json
+NNN=<NNN>
+ANSWER_PATH=herdr-context/<WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+SUMMARY="<one-line from 'Understood:' section>"
 
-Both required (belt + suspenders). The `.ready` file is the durable signal; the herdr ping is the fast notification.
+# 1. Atomic update: state → idle, last_task, last_answer_*, queue_depth -= 1, remove from pending
+jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW" \
+  '.state = "idle"
+   | .current_task = null
+   | .current_task_started_at = null
+   | .last_task = $nnn
+   | .last_completed_at = $ts
+   | .last_answer_path = $ans
+   | .last_answer_summary = $sum
+   | .queue_depth -= 1
+   | .pending |= map(select(.nnn != $nnn))' \
+  $STATE > $STATE.tmp && mv $STATE.tmp $STATE
+
+# 2. Append any newly discovered risks / constraints / questions via herdr-state
+# (See herdr-state SKILL.md: append-risk, append-constraint, append-question)
+
+# 3. Trigger herdr-compact to refresh context-compact.md
+# (See herdr-compact SKILL.md — overwrites fixed file)
+
+# 4. Notify main coordinator (fast signal — atomic state update is the durable signal)
+herdr agent prompt main "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
+```
 
 ### Tier 2 (shell-only, no herdr)
 
 ```bash
-touch <READY_PATH>
-# No herdr ping — coordinator will poll for .ready
+# Same steps 1-3 as Tier 1 (atomic state update + compact refresh)
+# No herdr ping (step 4) — coordinator polls STATE_PATH
 ```
-
-Coordinator polls. If the work is time-sensitive, optionally print to stdout that you're done so the calling process can react.
 
 ### Tier 3 (no shell — file API only)
 
 ```bash
-# Write a status JSON the coordinator watches
-cat > <REQUEST_DIR>/NNN-status.json <<EOF
-{
-  "status": "done",
-  "answer_file": "<ANSWER_PATH>",
-  "ready_flag": "<READY_PATH>",
-  "timestamp": "<ISO-8601>"
-}
-EOF
+# Same as Tier 2 — coordinator watches STATE_PATH
+# If shell unavailable for jq, do read-modify-write in your language's JSON lib,
+# writing to STATE_PATH.ttmp then renaming to STATE_PATH for atomicity.
 ```
-
-Coordinator checks `status.json` for `"status": "done"`.
 
 ---
 
@@ -180,33 +233,51 @@ Coordinator checks `status.json` for `"status": "done"`.
 - **Don't invent evidence.** If you didn't read the file, don't claim you did. Cite what you actually saw.
 - **Don't ignore `DO NOT`** in the request scope section.
 - **Don't skip STEP 0.** If you can't determine your own name or tier, ask the coordinator — don't guess.
+- **Don't infer roles from worker names.** Main assigns roles in the shared roster; the name is only an identity key.
+- **Don't self-delegate.** Escalate consultations and child tasks to main; only main schedules another worker.
+- **Don't skip the atomic `status.json` update** — it is the durable done signal. A `herdr agent prompt` alone is not durable.
+- **Don't skip `herdr-compact` after task done.** The compact file is the next session's load path — without it, institutional knowledge (constraints/risks/questions) is lost.
 
 ---
 
 ## Example
 
-Coordinator ping: `"Read herdr-context/mimi/005-request-2026-08-13-review-pricing.md, follow it..."`
+Coordinator ping: `"Read herdr-context/worker-a/005-request-2026-08-13-review-pricing.md, follow it..."`
 
-Worker (mimi) executes:
+Worker (`worker-a`) executes:
 
 ```bash
 # STEP 0
-WORKER_NAME="mimi"  # from path
+WORKER_NAME="worker-a"  # from path
 TIER=1              # herdr agent list works
-REQUEST_DIR="herdr-context/mimi"
-ANSWER_PATH="herdr-context/mimi/005-answer-2026-08-13-review-pricing.md"
-READY_PATH="herdr-context/mimi/005-request-2026-08-13-review-pricing.ready"
+REQUEST_DIR="herdr-context/worker-a"
+ANSWER_PATH="herdr-context/worker-a/005-answer-2026-08-13-review-pricing.md"
+STATE_PATH="herdr-context/worker-a/_state/status.json"
+COMPACT_PATH="herdr-context/worker-a/_state/context-compact.md"
+
+# STEP 0.3: load prior state
+[ -f "$STATE_PATH" ] && cat "$STATE_PATH"
+[ -f "$COMPACT_PATH" ] && cat "$COMPACT_PATH"
 
 # STEP 1
-cat herdr-context/mimi/005-request-2026-08-13-review-pricing.md
+cat herdr-context/worker-a/005-request-2026-08-13-review-pricing.md
 
 # STEP 2-3: read code, analyze pricing logic
 
 # STEP 4: write answer (~60 lines, tables, file:line evidence)
 
-# STEP 5
-touch herdr-context/mimi/005-request-2026-08-13-review-pricing.ready
-herdr agent send opencode "done: mimi/005-answer-2026-08-13-review-pricing.md"
+# STEP 5: atomic state update + compact refresh + ping
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+SUMMARY="Pricing audit done; 3 risks found"
+jq --arg nnn "005" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW" \
+  '.state = "idle" | .current_task = null | .last_task = "005"
+   | .last_completed_at = $ts | .last_answer_path = $ans | .last_answer_summary = $sum
+   | .queue_depth -= 1 | .pending |= map(select(.nnn != "005"))' \
+  $STATE_PATH > $STATE_PATH.tmp && mv $STATE_PATH.tmp $STATE_PATH
+
+# (append any new risks/constraints/questions via herdr-state, then trigger herdr-compact)
+
+herdr agent prompt main "done: worker-a/005-answer-2026-08-13-review-pricing.md"
 ```
 
-Total time: ~3 minutes. Coordinator polls `.ready` or gets the herdr ping, then reads the answer.
+Total time: ~3 minutes. Coordinator polls `STATE_PATH.state == "idle" && .last_task == "005"`, or gets the herdr ping, then reads the answer.

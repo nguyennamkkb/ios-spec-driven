@@ -49,8 +49,8 @@ Read the `manifest:` field. The manifest path encodes the agent type:
 
 ```
 WORKERS:
-  mimi  → type=opencode, tier=1, status=idle, pane=w3:p3
-  tiki  → type=opencode, tier=1, status=working, pane=w3:p5
+  worker-a  → type=opencode, tier=1, status=idle, pane=w3:p3
+  worker-b  → type=opencode, tier=1, status=working, pane=w3:p5
   codex → type=codex-cli, tier=2 (only if NOT also in herdr)
 ```
 
@@ -62,16 +62,21 @@ herdr agent list > herdr-context/.workers.json 2>/dev/null || true
 
 Lets the next invocation diff against the previous roster.
 
+### 0.5 Read capability registry and assign roles (main only)
+
+Read `herdr-context/_registry/workers.json` through `herdr-roster`. Main is the only role authority and registry writer. The live Herdr roster says which workers are available; the capability registry says which work they may receive. Do not infer a role from a worker name, model, pane label, or tier.
+
 ---
 
 ## STEP 1 — Pick target worker
 
 **Priority:**
 
-1. **User named a worker explicitly** ("ask mimi") → use that worker. Verify it exists in the roster.
-2. **No name specified** → pick the first **idle** worker in tier 1 (herdr agents with status `idle` or `done`).
-3. **All busy** → pick the worker with the lowest NNN in `herdr-context/<worker>/` (least recently active).
-4. **No workers at all** → tell the user "no workers detected, run `herdr agent start <name>` first or specify a shell-only agent".
+1. **User named a worker explicitly** ("ask worker-a") → use that worker. Verify it exists in the roster.
+2. **No name specified** → use `herdr-roster` to select an idle compatible role, ranked by confidence. Record the routing rationale in the request.
+3. **No compatible role** → use an idle generalist only for non-specialist work; otherwise report no suitable worker.
+4. **All suitable workers busy** → ask main/user whether to wait or reprioritize; do not silently queue a conflicting task.
+5. **No workers at all** → tell the user "no workers detected, run `herdr agent start <name>` first or specify a shell-only agent".
 
 ---
 
@@ -108,6 +113,13 @@ Create `herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md`:
 # Request NNN — <short title>
 **Worker:** <worker-name>
 **Tier:** <1|2|3>
+**Owner:** <worker-name|main>
+**Task kind:** <primary|consultation|child>
+**Parent task:** <none|owner/NNN>
+
+## Routing
+- Requested role: <role|generalist>
+- Selected because: <availability + registry evidence>
 
 ## Task
 <One paragraph. Specific.>
@@ -127,6 +139,11 @@ Write `herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md` containing:
 ## Scope — DO and DO NOT
 **DO:** ...
 **DO NOT:** ...
+
+## Collaboration
+- Use direct message only for low-impact factual clarification.
+- For evidence, decisions, scope change, or new work, follow `herdr-collaborate` and notify main.
+- Do not assign work, change another worker's state, or edit overlapping files without main's scope.
 
 ## Done signal
 <Tier-specific instructions — see STEP 5 below>
@@ -234,15 +251,15 @@ cat herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md
 # Detect
 $ herdr agent list
 {"agents":[
-  {"name":"mimi","agent_status":"idle","pane_id":"w3:p3","manifest":"...opencode.toml"},
-  {"name":"tiki","agent_status":"idle","pane_id":"w3:p5","manifest":"...opencode.toml"}
+  {"name":"worker-a","agent_status":"idle","pane_id":"w3:p3","manifest":"...opencode.toml"},
+  {"name":"worker-b","agent_status":"idle","pane_id":"w3:p5","manifest":"...opencode.toml"}
 ]}
 
 # Roster: 2 herdr workers, both idle
-# User says "audit the IAP flow" → pick mimi (first idle)
-# Write: herdr-context/mimi/004-request-2026-08-13-audit-iap.md
+# User says "audit the IAP flow" → pick worker-a (first compatible role)
+# Write: herdr-context/worker-a/004-request-2026-08-13-audit-iap.md
 # Ping: herdr pane run w3:p3 "..."
-# Parallel: ask tiki to do something else → herdr-context/tiki/004-request-...md (independent NNN counter)
+# Parallel: ask worker-b to do something else → herdr-context/worker-b/004-request-...md (independent NNN counter)
 
 # Both finish at different times. Poll each independently.
 ```

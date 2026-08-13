@@ -49,8 +49,8 @@ Read the `manifest:` field. The manifest path encodes the agent type:
 
 ```
 WORKERS:
-  mimi  → type=opencode, tier=1, status=idle, pane=w3:p3
-  tiki  → type=opencode, tier=1, status=working, pane=w3:p5
+  worker-a  → type=opencode, tier=1, status=idle, pane=w3:p3
+  worker-b  → type=opencode, tier=1, status=working, pane=w3:p5
   codex → type=codex-cli, tier=2 (only if NOT also in herdr)
 ```
 
@@ -62,16 +62,21 @@ herdr agent list > herdr-context/.workers.json 2>/dev/null || true
 
 Lets the next invocation diff against the previous roster.
 
+### 0.5 Read capability registry and assign roles (main only)
+
+Read `herdr-context/_registry/workers.json` through `herdr-roster`. Main is the only role authority and registry writer. The live Herdr roster says which workers are available; the capability registry says which work they may receive. Do not infer a role from a worker name, model, pane label, or tier.
+
 ---
 
 ## STEP 1 — Pick target worker
 
 **Priority:**
 
-1. **User named a worker explicitly** ("ask mimi") → use that worker. Verify it exists in the roster.
-2. **No name specified** → pick the first **idle** worker in tier 1 (herdr agents with status `idle` or `done`).
-3. **All busy** → pick the worker with the lowest NNN in `herdr-context/<worker>/` (least recently active).
-4. **No workers at all** → tell the user "no workers detected, run `herdr agent start <name>` first or specify a shell-only agent".
+1. **User named a worker explicitly** ("ask worker-a") → use that worker. Verify it exists in the roster.
+2. **No name specified** → use `herdr-roster` to select an idle compatible role, ranked by confidence. Record the routing rationale in the request.
+3. **No compatible role** → use an idle generalist only for non-specialist work; otherwise report no suitable worker.
+4. **All suitable workers busy** → ask main/user whether to wait or reprioritize; do not silently queue a conflicting task.
+5. **No workers at all** → tell the user "no workers detected, run `herdr agent start <name>` first or specify a shell-only agent".
 
 ---
 
@@ -83,8 +88,8 @@ Tier-specific behavior:
 
 | Tier | Directory | Done signal |
 |---|---|---|
-| 1 (herdr) | `herdr-context/<worker>/` | `touch .ready` + `herdr agent send opencode "done: ..."` |
-| 2 (shell-only) | `herdr-context/<worker>/` | `touch .ready` only (coordinator polls) |
+| 1 (herdr) | `herdr-context/<worker>/` | atomic `status.json` update + `herdr agent prompt main "done: ..."` |
+| 2 (shell-only) | `herdr-context/<worker>/` | atomic `status.json` update only (main polls) |
 | 3 (no shell) | `herdr-context/<worker>/` | Write `.status.json` with `{"status": "done"}` |
 
 ---
@@ -108,6 +113,13 @@ Create `herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md`:
 # Request NNN — <short title>
 **Worker:** <worker-name>
 **Tier:** <1|2|3>
+**Owner:** <worker-name|main>
+**Task kind:** <primary|consultation|child>
+**Parent task:** <none|owner/NNN>
+
+## Routing
+- Requested role: <role|generalist>
+- Selected because: <availability + registry evidence>
 
 ## Task
 <One paragraph. Specific.>
@@ -128,6 +140,11 @@ Write `herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md` containing:
 **DO:** ...
 **DO NOT:** ...
 
+## Collaboration
+- Use direct message only for low-impact factual clarification.
+- For evidence, decisions, scope change, or new work, follow `herdr-collaborate` and notify main.
+- Do not assign work, change another worker's state, or edit overlapping files without main's scope.
+
 ## Done signal
 <Tier-specific instructions — see STEP 5 below>
 ```
@@ -139,8 +156,16 @@ Write `herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md` containing:
 ### Tier 1 (herdr)
 
 ```bash
-# Find pane_id from the roster built in STEP 0
-herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: touch herdr-context/<worker>/NNN-request-...ready, then herdr agent send opencode 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
+# 1. Mark worker busy in status.json BEFORE pinging (atomic)
+STATE=herdr-context/<worker>/_state/status.json
+NNN=<NNN>
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+jq --arg nnn "$NNN" --arg ts "$NOW" \
+  '.state = "busy" | .current_task = $nnn | .current_task_started_at = $ts' \
+  $STATE > $STATE.tmp && mv $STATE.tmp $STATE
+
+# 2. Ping worker via herdr pane (see STEP 0 for pane_id from roster)
+herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: update herdr-context/<worker>/_state/status.json atomically (state=idle, last_task=$NNN, last_answer_path, last_answer_summary, queue_depth -= 1, remove from pending); append any new known_risks/known_constraints/open_questions via herdr-state; trigger herdr-compact to refresh herdr-context/<worker>/_state/context-compact.md; then herdr agent prompt main 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
 ```
 
 Return immediately. Do not wait.
@@ -149,22 +174,30 @@ Return immediately. Do not wait.
 
 Worker is a subprocess or CLI without herdr. Two options:
 
-- **Spawn inline (blocks but simple):** `<agent-binary> "Read herdr-context/<worker>/NNN-request-...md, follow it. When done: touch herdr-context/<worker>/NNN-request-...ready, then exit."` — runs to completion before returning.
+- **Spawn inline (blocks but simple):** `<agent-binary> "Read herdr-context/<worker>/NNN-request-...md, follow it. When done: atomically update herdr-context/<worker>/_state/status.json, then exit."` — runs to completion before returning.
 - **Spawn in background:** `nohup <agent-binary> "..." > /tmp/<agent>-NNN.log 2>&1 &` — returns immediately, log for debugging.
 
 Default: background spawn. Tell the user "running in background, PID <n>, log /tmp/<agent>-NNN.log".
 
 ### Tier 3 (no shell — pure API / web)
 
-No command to run. Instead:
+No shell command to spawn. The state lives in the **same** `_state/status.json` as Tier 1/2 — only the transport differs.
 
-```bash
-cat > herdr-context/<worker>/NNN-status.json <<EOF
-{"status": "pending", "answer_file": "herdr-context/<worker>/NNN-answer-...md"}
-EOF
-```
+1. **Coordinator** updates `herdr-context/<worker>/_state/status.json` via file API (write-temp + atomic rename per `herdr-state`):
+   - `state: "busy"`, `current_task: <NNN>`, `current_task_started_at: <ISO>`
+   - `queue_depth += 1`, append `{nnn, topic, arrived_at}` to `pending[]`
 
-The worker (if it watches the directory) picks up the new request, processes, updates the status file to `{"status": "done", ...}`.
+2. **Worker** watches the directory (or is notified out-of-band). When it sees the new request file, it:
+   - Reads `_state/status.json` to load carry-forward (constraints/risks/questions)
+   - Processes the task
+   - Writes the answer file
+   - Atomically updates `_state/status.json`: `state: "idle"`, `last_task: <NNN>`, `last_answer_*`, decrement `queue_depth`, remove from `pending[]`
+   - Triggers `herdr-compact` to overwrite `_state/context-compact.md`
+   - Notifies the coordinator via the platform's file-watch or push mechanism (e.g. write a `done.json` in a watched location, or call back via web API)
+
+3. **Coordinator** polls `_state/status.json` for completion — **same code as Tier 1 + 2** (`jq -r '.state'` + `jq -r '.last_task'`).
+
+**Pitfall for Tier 3:** the worker MUST write a `schema_version: 1` `status.json` — partial schemas or missing keys will break polling.
 
 ---
 
@@ -179,14 +212,17 @@ Don't wait. Run `lsp_diagnostics`, code review, planning, etc. while the worker 
 ### Tier 1 + 2
 
 ```bash
-[ -f herdr-context/<worker>/NNN-request-...ready ] && echo "DONE"
+STATE=herdr-context/<worker>/_state/status.json
+state=$(jq -r '.state' $STATE 2>/dev/null)
+last=$(jq -r '.last_task' $STATE 2>/dev/null)
+[ "$state" = "idle" ] && [ "$last" = "<NNN>" ] && echo "DONE"
 ```
 
 ### Tier 3
 
 ```bash
-cat herdr-context/<worker>/NNN-status.json 2>/dev/null
-# If status == "done" → read answer file
+# Same: read state from status.json, check state + last_task
+# (Tier 3 watches status.json instead of writing it directly)
 ```
 
 ### Optional fast-path for Tier 1
@@ -194,7 +230,7 @@ cat herdr-context/<worker>/NNN-status.json 2>/dev/null
 If you didn't return immediately and want to block:
 
 ```bash
-herdr agent wait <worker> --status idle --timeout 600000
+herdr agent wait <worker> --until idle --timeout 600000
 ```
 
 Only use this if the next user message logically depends on the result.
@@ -215,15 +251,15 @@ cat herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md
 # Detect
 $ herdr agent list
 {"agents":[
-  {"name":"mimi","agent_status":"idle","pane_id":"w3:p3","manifest":"...opencode.toml"},
-  {"name":"tiki","agent_status":"idle","pane_id":"w3:p5","manifest":"...opencode.toml"}
+  {"name":"worker-a","agent_status":"idle","pane_id":"w3:p3","manifest":"...opencode.toml"},
+  {"name":"worker-b","agent_status":"idle","pane_id":"w3:p5","manifest":"...opencode.toml"}
 ]}
 
 # Roster: 2 herdr workers, both idle
-# User says "audit the IAP flow" → pick mimi (first idle)
-# Write: herdr-context/mimi/004-request-2026-08-13-audit-iap.md
+# User says "audit the IAP flow" → pick worker-a (first compatible role)
+# Write: herdr-context/worker-a/004-request-2026-08-13-audit-iap.md
 # Ping: herdr pane run w3:p3 "..."
-# Parallel: ask tiki to do something else → herdr-context/tiki/004-request-...md (independent NNN counter)
+# Parallel: ask worker-b to do something else → herdr-context/worker-b/004-request-...md (independent NNN counter)
 
 # Both finish at different times. Poll each independently.
 ```
@@ -235,3 +271,5 @@ $ herdr agent list
 - **Don't bundle tasks.** One request = one task = one answer.
 - **Don't block on Tier 1 wait** unless the next user action depends on the result.
 - **Don't mix tier conventions** in the same request — pick the worker's tier and stick to it.
+- **Don't poll with stale shell patterns** — use `jq -r '.state'` against `_state/status.json` to detect task completion.
+- **Don't forget to update `status.json` before pinging** — coordinator must set `state = busy` + `current_task = NNN` so the worker's own state update can atomically transition back to `idle` without conflict.
