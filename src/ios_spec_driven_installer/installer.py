@@ -9,7 +9,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Dict, Literal
 
-IDEType = Literal["claude", "opencode", "trae"]
+IDEType = Literal["claude", "opencode", "trae", "agents"]
 
 
 class Installer:
@@ -20,7 +20,7 @@ class Installer:
 
         Args:
             target_dir: Target directory for installation
-            ide: Target IDE ("claude", "opencode", or "trae")
+            ide: Target IDE ("claude", "opencode", "trae", or "agents")
             backup: Whether to backup existing files
         """
         self.target_dir = Path(target_dir).resolve()
@@ -42,6 +42,10 @@ class Installer:
         elif ide == "opencode":
             self.target_config_dir = self.target_dir / ".opencode"
             self.target_config_file = self.target_dir / "opencode.json"
+            self.target_mcp = None
+        elif ide == "agents":
+            self.target_config_dir = self.target_dir / ".agents"
+            self.target_config_file = self.target_dir / "agents.json"
             self.target_mcp = None
         else:  # trae
             self.target_config_dir = self.target_dir / ".trae"
@@ -181,6 +185,7 @@ class Installer:
         - Claude Code: .claude/
         - OpenCode: .opencode/
         - Trae: .trae/
+        - Agents: .agents/
 
         Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
         Also handles legacy .claude/ references for backward compatibility
@@ -194,7 +199,7 @@ class Installer:
         content = source_file.read_text(encoding="utf-8")
 
         # Get IDE-specific directory
-        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
+        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/", "agents": ".agents/"}
         ide_dir = ide_dir_map.get(self.ide, ".trae/")
 
         # Replace escaped placeholder (for Python f-strings)
@@ -204,8 +209,8 @@ class Installer:
         content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
 
         # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide in ("opencode", "trae"):
-            content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
+        if self.ide in ("opencode", "trae", "agents"):
+            content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".agents/" if self.ide == "agents" else ".trae/")
 
         # Kind-specific frontmatter rewrites
         if kind == "agent":
@@ -355,6 +360,18 @@ class Installer:
                     self.target_dir / "AGENTS.md",
                 )
 
+        elif self.ide == "agents":
+            # Copy Agents config (mirror opencode: config at root, AGENTS.md at root)
+            if (self.format_dir / "agents.json").exists():
+                shutil.copy2(self.format_dir / "agents.json", self.target_config_file)
+
+            # Copy AGENTS.md to project root (same level as agents.json)
+            if (self.format_dir / "AGENTS.md").exists():
+                shutil.copy2(
+                    self.format_dir / "AGENTS.md",
+                    self.target_dir / "AGENTS.md",
+                )
+
         else:  # trae
             # Copy Trae config
             if (self.format_dir / "trae.json").exists():
@@ -368,7 +385,7 @@ class Installer:
         manual sync needed (closes Issue C: drift between validate() and
         templates).
         """
-        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
+        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae", "agents": ".agents"}
         config_prefix = config_prefix_map.get(self.ide, ".trae")
 
         required = []
@@ -421,6 +438,9 @@ class Installer:
         elif self.ide == "opencode":
             required.append("opencode.json")
             required.append("AGENTS.md")
+        elif self.ide == "agents":
+            required.append("agents.json")
+            required.append("AGENTS.md")
         else:  # trae
             required.append(".trae/trae.json")
 
@@ -443,6 +463,7 @@ class Installer:
             "claude": ".claude",
             "opencode": ".opencode",
             "trae": ".trae",
+            "agents": ".agents",
         }.get(self.ide, ".trae")
 
         for file_path in required_files:
@@ -473,8 +494,8 @@ class Installer:
         """Remove toolkit files
 
         Removes:
-        - Config directory (.claude/, .opencode/, or .trae/)
-        - Config files (.mcp.json, opencode.json, or .trae/trae.json)
+        - Config directory (.claude/, .opencode/, .agents/, or .trae/)
+        - Config files (.mcp.json, opencode.json, agents.json, or .trae/trae.json)
         - Behavioral guidelines (CLAUDE.md or AGENTS.md)
         """
         # Remove config directory
@@ -486,6 +507,8 @@ class Installer:
             self.target_mcp.unlink()
         elif self.ide == "opencode" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
+        elif self.ide == "agents" and self.target_config_file and self.target_config_file.exists():
+            self.target_config_file.unlink()
         elif self.ide == "trae" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
 
@@ -494,7 +517,7 @@ class Installer:
             claude_md = self.target_dir / "CLAUDE.md"
             if claude_md.exists():
                 claude_md.unlink()
-        elif self.ide == "opencode":
+        elif self.ide in ("opencode", "agents"):
             agents_md = self.target_dir / "AGENTS.md"
             if agents_md.exists():
                 agents_md.unlink()
