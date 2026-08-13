@@ -60,7 +60,7 @@ Also update `spec-state.json` after each approval.
 
 After all 3 specs approved:
 - Display completion summary
-- Offer next step: `/execute <feature-name>`
+- Offer next step: `/ios-execute <feature-name>`
 
 ## Rules
 - Write files only under `{{IDE_CONFIG_DIR}}specs/<feature-name>/`
@@ -75,7 +75,7 @@ After all 3 specs approved:
 
 ## Usage
 ```
-/spec login
-/spec "login feature"
-/spec "login" --mode strict
+/ios-spec login
+/ios-spec "login feature"
+/ios-spec "login" --mode strict
 ```

@@ -1,7 +1,6 @@
 ---
 name: mcp-xcode
 description: Build iOS apps with Xcode MCP during autopilot checkpoints and recovery loops.
-allowed-tools: Read, MCP, Bash
 ---
 
 # Xcode MCP Checkpoint Skill

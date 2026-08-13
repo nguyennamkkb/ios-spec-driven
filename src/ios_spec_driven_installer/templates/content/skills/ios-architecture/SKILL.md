@@ -2,7 +2,6 @@
 name: ios-architecture
 description: 
   SwiftUI project structure guidance. Use when creating new projects, new features, new screens, file placement, file naming, folder organization, code refactoring, ViewModel separation, standard directory structure, MVVM. Follows user intent rather than enforcing specific architectural patterns.
-allowed-tools: Read, Grep, Glob, Bash
 ---
 
 # SwiftUI MVVM Structure (User-Driven)

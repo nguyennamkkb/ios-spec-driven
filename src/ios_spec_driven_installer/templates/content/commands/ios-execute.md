@@ -13,7 +13,7 @@ Before executing, verify ALL:
 - `stage = approved_tasks` in spec-state.json
 - `requirements.md`, `design.md`, `tasks.md` all exist
 
-If prerequisites fail → tell user to run `/spec <feature-name>` first.
+If prerequisites fail → tell user to run `/ios-spec <feature-name>` first.
 
 ## Workflow: 4 Phases
 
@@ -82,7 +82,7 @@ After each phase, run gate checks:
 
 ## Usage
 ```
-/execute login
-/execute "login feature"
-/execute login --mode autopilot
+/ios-execute login
+/ios-execute "login feature"
+/ios-execute login --mode autopilot
 ```
