@@ -122,7 +122,7 @@ After the 5 discovery questions are answered, ask:
 }
 ```
 
-If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template` (or installer's `templates/content/project-docs-state.json.template`).
+If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
 
 **Size affects downstream steps (1–7)**:
 

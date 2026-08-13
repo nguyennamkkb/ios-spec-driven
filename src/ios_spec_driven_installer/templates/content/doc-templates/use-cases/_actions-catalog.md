@@ -124,7 +124,6 @@ What happens when a flow fails, is interrupted, or needs to be undone.
 
 | Date | Author | New Entry ID | Section | Justification | Project |
 |------|--------|--------------|---------|---------------|---------|
-| _none_ | _none_ | _none_ | _none_ | _Template starts empty; PMs add entries here when a project's UCs require a reaction pattern not in the base._ | _none_ |
 
 **Rule**: The `## Quality Check` section in `use-cases/_domain-skeleton.md` (catalog discipline check) rejects any UC step that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
 

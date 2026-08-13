@@ -134,7 +134,6 @@ Every NFR must be **measurable** — no "fast", "secure", "reliable". Numbers, p
 
 | Date | Author | New Entry ID | Section | Justification | Project |
 |------|--------|--------------|---------|---------------|---------|
-| _none_ | _none_ | _none_ | _none_ | _Template starts empty; Tech Leads add entries here when a project's FRs require an NFR measurement not in the base._ | _none_ |
 
 **Rule**: The `## Quality Check` section in `functional-requirements/_fr-skeleton.md` (catalog discipline check) rejects any FR's "NFRs Satisfied" field that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
 

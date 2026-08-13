@@ -389,7 +389,7 @@ gantt
 - Sources reviewed: [X] (must be ≥28)
 - Intelligence platforms accessed: [List with paywall status]
 - Open assumptions: [X]
-- Recommended next action: project-docs-orchestrator
+- Recommended next action: project-docs-workflow
 
 ---
 

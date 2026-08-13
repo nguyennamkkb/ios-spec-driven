@@ -324,7 +324,6 @@ For SwiftUI implementation details, see `ios-components` skill. Common patterns:
 
 | Date | Author | New Entry ID | Section | Justification | Project |
 |------|--------|--------------|---------|---------------|---------|
-| _none_ | _none_ | _none_ | _none_ | _Template starts empty; Designers add entries here when a project's wireframes need an app-wide pattern not in the base._ | _none_ |
 
 **Rule**: The `## Quality Check` section in `wireframes/_wireframes-skeleton.md` (catalog discipline check) rejects any wireframe that cites `_app-wide-patterns.md §X.Y` not found in either the base file (this file's sections §1–§6) OR this Extension Log.
 

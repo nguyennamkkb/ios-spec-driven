@@ -416,7 +416,6 @@ Any deviation requires explicit documentation in the per-domain file §F.3 "Shar
 
 | Date | Author | New Component | Section | Justification | Project |
 |------|--------|---------------|---------|---------------|---------|
-| _none_ | _none_ | _none_ | _none_ | _Template starts empty; Designers add custom components here when no template component matches._ | _none_ |
 
 **Rule**: The `## Quality Check` section in `wireframes/_wireframes-skeleton.md` (catalog discipline check) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
 
