@@ -1,6 +1,6 @@
 ---
 name: herdr-state
-description: Manage the per-worker state file at `herdr-context/<worker>/_state/status.json`. Atomic read/write/update with schema-versioned JSON. Replaces ephemeral `.ready` files. Use when worker starts (load prior constraints/risks/questions), worker completes task (update state), coordinator polls (read), or `herdr-compact` needs current state.
+description: Manage the per-worker state file at `herdr-context/<worker>/_state/status.json`. Atomic read/write/update with schema-versioned JSON. Use when worker starts (load prior constraints/risks/questions), worker completes task (update state), coordinator polls (read), or `herdr-compact` needs current state.
 ---
 
 # MANAGE WORKER STATE FILE
@@ -9,7 +9,7 @@ description: Manage the per-worker state file at `herdr-context/<worker>/_state/
 
 - Worker needs to **load prior state** at task start (constraints, risks, questions carried forward).
 - Worker needs to **atomically update state** on task completion (`state: busy → idle`, `last_task`, `last_answer_path`, etc.).
-- Coordinator needs to **poll** worker status (replaces `ls .ready` check).
+- Coordinator needs to **poll** worker status via `jq` against `status.json`.
 - `herdr-compact` needs current state to build the compact file.
 
 ## File location
@@ -172,41 +172,21 @@ jq --arg ri "002" \
   $STATE > $STATE.tmp && mv $STATE.tmp $STATE
 ```
 
-### Coordinator poll (replaces .ready check)
+### Coordinator poll
 
 ```bash
-# Was:  [ -f herdr-context/tiki/001-request-...ready ] && echo "DONE"
-# Now:
-state=$(jq -r '.state' $STATE)
-last=$(jq -r '.last_task' $STATE)
+STATE=herdr-context/<worker>/_state/status.json
+state=$(jq -r '.state' $STATE 2>/dev/null)
+last=$(jq -r '.last_task' $STATE 2>/dev/null)
 [ "$state" = "idle" ] && [ "$last" = "002" ] && echo "002 done"
 ```
 
 ## Pitfalls
 
 - **Don't read-then-write without atomic rename** — concurrent updates lose data. Always `tmp` + `mv`.
-- **Don't keep `.ready` files** — superseded by `status.json.state`. Delete orphans.
 - **Don't grow `known_risks` unbounded** — when a risk is resolved, remove it (or move to a separate `resolved_risks[]` with timestamp if audit trail needed).
 - **Don't store large objects** — `last_answer_summary` is ONE LINE (≤ 120 chars). Full answer is in the answer file.
 - **Don't bump `schema_version` without migration** — keep v1 stable; introduce v2 only when schema must break.
 - **Don't trust timestamps from other tools** — generate ISO-8601 with `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment of write.
 - **Don't forget `_state/` subdirectory** — `status.json` lives in `_state/`, NOT in worker root (keeps per-task artifacts separate).
 - **Don't initialize mid-task** — `init` is first-time-only. Repeated init loses carried constraints/risks.
-
-## Migration from `.ready` to status.json
-
-If existing `.ready` files are present (legacy):
-
-```bash
-# 1. Initialize status.json from existing artifacts
-for worker in mimi tiki; do
-  # ... init status.json with last completed from highest NNN answer ...
-done
-
-# 2. Delete legacy .ready files
-find herdr-context -name '*.ready' -delete
-
-# 3. (optional) Trigger herdr-compact to refresh compact file
-```
-
-This is a one-time cleanup. New delegations never create `.ready` files.

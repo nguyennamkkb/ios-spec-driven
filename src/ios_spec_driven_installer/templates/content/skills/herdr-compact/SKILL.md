@@ -121,7 +121,8 @@ mkdir -p $DIR/_state
   echo "## Recent tasks (last $LAST_N)"
   ls $DIR 2>/dev/null | grep -E '^[0-9]{3}-answer' | sort -r | head -$LAST_N | while read f; do
     nnn=$(echo "$f" | cut -c1-3)
-    title=$(head -2 "$DIR/$f" 2>/dev/null | tail -1 | sed 's/^# Answer [0-9]\{3\} — //')
+    title=$(grep -m1 '^# Answer [0-9]\{3\} — ' "$DIR/$f" 2>/dev/null | sed 's/^# Answer [0-9]\{3\} — //')
+    [ -n "$title" ] || title="untitled"
     summary=$(grep 'Understood:' "$DIR/$f" 2>/dev/null | head -1 | sed 's/^\*\*Understood:\*\* //' | head -c 120)
     echo "- $nnn — $title: $summary"
   done

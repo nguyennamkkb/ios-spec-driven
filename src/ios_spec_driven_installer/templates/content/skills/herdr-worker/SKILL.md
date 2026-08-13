@@ -158,7 +158,7 @@ Write `<ANSWER_PATH>` with this shape:
 
 ## STEP 5 — Signal done (tier-specific — BẮT BUỘC)
 
-Update `STATE_PATH` atomically to mark the task done. **No `.ready` files.** See `herdr-state` skill for the full schema and `jq` patterns.
+Update `STATE_PATH` atomically to mark the task done. See `herdr-state` skill for the full schema and `jq` patterns.
 
 ### Tier 1 (herdr)
 
@@ -188,8 +188,8 @@ jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW
 # 3. Trigger herdr-compact to refresh context-compact.md
 # (See herdr-compact SKILL.md — overwrites fixed file)
 
-# 4. Notify coordinator (fast signal — atomic state update is the durable signal)
-herdr agent send opencode "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
+# 4. Notify main coordinator (fast signal — atomic state update is the durable signal)
+herdr agent prompt main "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
 ```
 
 ### Tier 2 (shell-only, no herdr)
@@ -217,7 +217,7 @@ herdr agent send opencode "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.m
 - **Don't invent evidence.** If you didn't read the file, don't claim you did. Cite what you actually saw.
 - **Don't ignore `DO NOT`** in the request scope section.
 - **Don't skip STEP 0.** If you can't determine your own name or tier, ask the coordinator — don't guess.
-- **Don't create `.ready` files.** Superseded by `status.json.state` atomic update. See `herdr-state` skill.
+- **Don't skip the atomic `status.json` update** — it is the durable done signal. A `herdr agent prompt` alone is not durable.
 - **Don't skip `herdr-compact` after task done.** The compact file is the next session's load path — without it, institutional knowledge (constraints/risks/questions) is lost.
 
 ---
@@ -259,7 +259,7 @@ jq --arg nnn "005" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW"
 
 # (append any new risks/constraints/questions via herdr-state, then trigger herdr-compact)
 
-herdr agent send opencode "done: mimi/005-answer-2026-08-13-review-pricing.md"
+herdr agent prompt main "done: mimi/005-answer-2026-08-13-review-pricing.md"
 ```
 
 Total time: ~3 minutes. Coordinator polls `STATE_PATH.state == "idle" && .last_task == "005"`, or gets the herdr ping, then reads the answer.

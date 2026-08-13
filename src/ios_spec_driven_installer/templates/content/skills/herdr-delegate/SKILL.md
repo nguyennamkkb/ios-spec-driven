@@ -83,8 +83,8 @@ Tier-specific behavior:
 
 | Tier | Directory | Done signal |
 |---|---|---|
-| 1 (herdr) | `herdr-context/<worker>/` | `touch .ready` + `herdr agent send opencode "done: ..."` |
-| 2 (shell-only) | `herdr-context/<worker>/` | `touch .ready` only (coordinator polls) |
+| 1 (herdr) | `herdr-context/<worker>/` | atomic `status.json` update + `herdr agent prompt main "done: ..."` |
+| 2 (shell-only) | `herdr-context/<worker>/` | atomic `status.json` update only (main polls) |
 | 3 (no shell) | `herdr-context/<worker>/` | Write `.status.json` with `{"status": "done"}` |
 
 ---
@@ -148,7 +148,7 @@ jq --arg nnn "$NNN" --arg ts "$NOW" \
   $STATE > $STATE.tmp && mv $STATE.tmp $STATE
 
 # 2. Ping worker via herdr pane (see STEP 0 for pane_id from roster)
-herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: update herdr-context/<worker>/_state/status.json atomically (state=idle, last_task=$NNN, last_answer_path, last_answer_summary, queue_depth -= 1, remove from pending); append any new known_risks/known_constraints/open_questions via herdr-state; trigger herdr-compact to refresh herdr-context/<worker>/_state/context-compact.md; then herdr agent send opencode 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
+herdr pane run <pane_id> "Read herdr-context/<worker>/NNN-request-YYYY-MM-DD-<topic>.md, follow it. Write answer to herdr-context/<worker>/NNN-answer-YYYY-MM-DD-<topic>.md. When done: update herdr-context/<worker>/_state/status.json atomically (state=idle, last_task=$NNN, last_answer_path, last_answer_summary, queue_depth -= 1, remove from pending); append any new known_risks/known_constraints/open_questions via herdr-state; trigger herdr-compact to refresh herdr-context/<worker>/_state/context-compact.md; then herdr agent prompt main 'done: <worker>/NNN-answer-YYYY-MM-DD-<topic>.md'."
 ```
 
 Return immediately. Do not wait.
@@ -157,22 +157,30 @@ Return immediately. Do not wait.
 
 Worker is a subprocess or CLI without herdr. Two options:
 
-- **Spawn inline (blocks but simple):** `<agent-binary> "Read herdr-context/<worker>/NNN-request-...md, follow it. When done: touch herdr-context/<worker>/NNN-request-...ready, then exit."` — runs to completion before returning.
+- **Spawn inline (blocks but simple):** `<agent-binary> "Read herdr-context/<worker>/NNN-request-...md, follow it. When done: atomically update herdr-context/<worker>/_state/status.json, then exit."` — runs to completion before returning.
 - **Spawn in background:** `nohup <agent-binary> "..." > /tmp/<agent>-NNN.log 2>&1 &` — returns immediately, log for debugging.
 
 Default: background spawn. Tell the user "running in background, PID <n>, log /tmp/<agent>-NNN.log".
 
 ### Tier 3 (no shell — pure API / web)
 
-No command to run. Instead:
+No shell command to spawn. The state lives in the **same** `_state/status.json` as Tier 1/2 — only the transport differs.
 
-```bash
-cat > herdr-context/<worker>/NNN-status.json <<EOF
-{"status": "pending", "answer_file": "herdr-context/<worker>/NNN-answer-...md"}
-EOF
-```
+1. **Coordinator** updates `herdr-context/<worker>/_state/status.json` via file API (write-temp + atomic rename per `herdr-state`):
+   - `state: "busy"`, `current_task: <NNN>`, `current_task_started_at: <ISO>`
+   - `queue_depth += 1`, append `{nnn, topic, arrived_at}` to `pending[]`
 
-The worker (if it watches the directory) picks up the new request, processes, updates the status file to `{"status": "done", ...}`.
+2. **Worker** watches the directory (or is notified out-of-band). When it sees the new request file, it:
+   - Reads `_state/status.json` to load carry-forward (constraints/risks/questions)
+   - Processes the task
+   - Writes the answer file
+   - Atomically updates `_state/status.json`: `state: "idle"`, `last_task: <NNN>`, `last_answer_*`, decrement `queue_depth`, remove from `pending[]`
+   - Triggers `herdr-compact` to overwrite `_state/context-compact.md`
+   - Notifies the coordinator via the platform's file-watch or push mechanism (e.g. write a `done.json` in a watched location, or call back via web API)
+
+3. **Coordinator** polls `_state/status.json` for completion — **same code as Tier 1 + 2** (`jq -r '.state'` + `jq -r '.last_task'`).
+
+**Pitfall for Tier 3:** the worker MUST write a `schema_version: 1` `status.json` — partial schemas or missing keys will break polling.
 
 ---
 
@@ -205,7 +213,7 @@ last=$(jq -r '.last_task' $STATE 2>/dev/null)
 If you didn't return immediately and want to block:
 
 ```bash
-herdr agent wait <worker> --status idle --timeout 600000
+herdr agent wait <worker> --until idle --timeout 600000
 ```
 
 Only use this if the next user message logically depends on the result.
@@ -246,5 +254,5 @@ $ herdr agent list
 - **Don't bundle tasks.** One request = one task = one answer.
 - **Don't block on Tier 1 wait** unless the next user action depends on the result.
 - **Don't mix tier conventions** in the same request — pick the worker's tier and stick to it.
-- **Don't poll for `.ready` files** — superseded by `status.json.state`. Use `jq` against `_state/status.json` instead.
+- **Don't poll with stale shell patterns** — use `jq -r '.state'` against `_state/status.json` to detect task completion.
 - **Don't forget to update `status.json` before pinging** — coordinator must set `state = busy` + `current_task = NNN` so the worker's own state update can atomically transition back to `idle` without conflict.
