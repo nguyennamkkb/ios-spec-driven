@@ -221,15 +221,10 @@ jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW
 # 3. Trigger herdr-compact to refresh context-compact.md
 # (See herdr-compact SKILL.md — overwrites fixed file)
 
-# 4. Notify coordinator (fast signal — atomic state update is the durable signal)
-# Resolve logical_name/pane_id through herdr-roster. Never assume "main" or "codex".
-COORD_NAME=$(jq -r '.coordinator.logical_name // empty' herdr-context/_registry/workers.json)
+# 4. Notify coordinator via pane run (fast signal — atomic state update is the durable signal)
+# Resolve pane_id through herdr-roster. Never assume "main" or "codex".
 COORD_PANE=$(jq -r '.coordinator.pane_id // empty' herdr-context/_registry/workers.json)
-if [ -n "$COORD_NAME" ] && herdr agent get "$COORD_NAME" >/dev/null 2>&1; then
-  herdr agent prompt "$COORD_NAME" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
-elif [ -n "$COORD_PANE" ]; then
-  herdr pane run "$COORD_PANE" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
-fi
+herdr pane run "$COORD_PANE" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
 ```
 
 ### Tier 2 (shell-only, no herdr)
@@ -263,7 +258,7 @@ fi
 - **Don't assume a worker name or pane.** Resolve both from the registry for every direct message and use pane only as fallback.
 - **Don't close through a blocking consultation.** Keep the task busy until its answer is integrated or main cancels it.
 - **Don't reuse timestamps.** Capture UTC time when writing each artifact, including compact context.
-- **Don't skip the atomic `status.json` update** — it is the durable done signal. A `herdr agent prompt` alone is not durable.
+- **Don't skip the atomic `status.json` update** — it is the durable done signal. A `herdr pane run` alone is not durable.
 - **Don't skip `herdr-compact` after task done.** The compact file is the next session's load path — without it, institutional knowledge (constraints/risks/questions) is lost.
 
 ---
@@ -305,7 +300,7 @@ jq --arg nnn "005" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW"
 
 # (append any new risks/constraints/questions via herdr-state, then trigger herdr-compact)
 
-herdr agent prompt "$COORD_NAME" "done: worker-a/005-answer-2026-08-14-review-pricing.md"
+herdr pane run "$COORD_PANE" "done: worker-a/005-answer-2026-08-14-review-pricing.md"
 ```
 
 Total time: ~3 minutes. Coordinator polls `STATE_PATH.state == "idle" && .last_task == "005"`, or gets the herdr ping, then reads the answer.
