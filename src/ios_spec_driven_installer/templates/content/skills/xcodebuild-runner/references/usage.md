@@ -3,19 +3,19 @@
 ## Quick Start
 
 ```bash
-# Chạy 1 lệnh duy nhất (kill + check + build)
+# Chạy 1 lệnh duy nhất (dừng build cũ của project + check + build)
 bash .agents/skills/xcodebuild-runner/scripts/xcodebuild.sh
 ```
 
 ## Workflow chi tiết
 
-### Bước 1: Kill processes cũ (giải phóng tài nguyên)
+### Bước 1: Dừng build cũ của đúng project
 ```bash
-bash .agents/skills/xcodebuild-runner/scripts/kill-processes.sh
+bash .agents/skills/xcodebuild-runner/scripts/kill-processes.sh --workspace "$(pwd)/AR-DRAWING.xcworkspace"
 ```
 Output:
-- `[KILLED] 5 processes` — nếu có process đang chạy
-- `[OK] No processes to kill` — nếu sạch
+- `[STOPPING] Previous build ... (PID 12345)` — nếu có build cũ của project
+- `[OK] No previous build ...` — nếu không có build cũ
 
 ### Bước 2: Check simulator
 ```bash
@@ -47,7 +47,7 @@ Output (success):
 [SCHEME] AR-DRAWING
 [DEVICE] iPhone 17 (iOS 27.0)
 [UDID] D696F193-...
-[KILLED] 3 processes
+[OK] No previous build for /path/to/AR-DRAWING.xcworkspace
 [BUILDING]...
 
 [STATUS] SUCCESS
@@ -105,9 +105,9 @@ bash .agents/skills/xcodebuild-runner/scripts/xcodebuild.sh
 
 ### 2. Debug nhanh
 ```bash
-# Chỉ check simulator + kill processes
+# Chỉ check simulator hoặc dừng build cũ của project
 bash .agents/skills/xcodebuild-runner/scripts/check-simulator.sh
-bash .agents/skills/xcodebuild-runner/scripts/kill-processes.sh
+bash .agents/skills/xcodebuild-runner/scripts/kill-processes.sh --workspace "$(pwd)/AR-DRAWING.xcworkspace"
 ```
 
 ### 3. Clean build khi gặp lỗi lạ

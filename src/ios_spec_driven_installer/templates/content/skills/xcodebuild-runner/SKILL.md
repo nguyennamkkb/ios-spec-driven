@@ -1,6 +1,6 @@
 ---
 name: xcodebuild-runner
-description: Chạy xcodebuild cho iOS Simulator một cách tối ưu — kiểm tra simulator, kill processes cũ, filter output chỉ giữ errors/warnings quan trọng. Dùng khi cần build iOS app để verify code hoạt động, không dump toàn bộ log thừa.
+description: Chạy xcodebuild cho iOS Simulator một cách tối ưu — dừng build cũ của đúng project, kiểm tra simulator, filter output chỉ giữ errors/warnings quan trọng. Dùng khi cần build iOS app để verify code hoạt động, không dump toàn bộ log thừa.
 ---
 
 # xcodebuild-runner Skill
@@ -31,7 +31,7 @@ bash scripts/xcodebuild.sh --scheme AR-DRAWING
 `xcodebuild.sh` tự động làm tất cả:
 1. Detect workspace / project
 2. Detect scheme (hoặc dùng `--scheme` override)
-3. Kill processes cũ (`xcodebuild`, `swift-frontend`, ...)
+3. Dừng build `xcodebuild` cũ của đúng workspace/project hiện tại
 4. Check simulator đang boot — nếu không có thì báo user
 5. Run build + filter output
 6. Trả về status: `SUCCESS` / `FAILED` / `CACHE_CORRUPT` / `NO_SIMULATOR`
@@ -55,7 +55,7 @@ Tìm trong JSON `workspace.schemes[].name` — chọn scheme app (không phải 
 | Script | Loại | Mục đích |
 |--------|------|----------|
 | `scripts/xcodebuild.sh` | **Main** | User gọi trực tiếp. Build + filter output. |
-| `scripts/kill-processes.sh` | Internal helper | `xcodebuild.sh` tự gọi. Kill processes cũ. |
+| `scripts/kill-processes.sh` | Internal helper | `xcodebuild.sh` tự gọi. Chỉ dừng cây process của build cũ cho đúng workspace/project. |
 | `scripts/check-simulator.sh` | Internal helper | `xcodebuild.sh` tự gọi. Check booted simulator. |
 
 > ⚠️ Không cần gọi `kill-processes.sh` / `check-simulator.sh` riêng — `xcodebuild.sh` tự quản lý.
@@ -100,7 +100,7 @@ rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT}-*
 
 ❌ ĐỪNG chạy `xcodebuild build` thẳng không filter — output 1000+ dòng
 ❌ ĐỪNG dump toàn bộ warnings — chỉ relevant
-❌ ĐỪNG skip kill processes — máy chậm
+❌ ĐỪNG global-kill `clang`, `swift-frontend`, `ld`, hay process của project khác
 ❌ ĐỪNG assume simulator có sẵn — luôn check
 
 ## Examples

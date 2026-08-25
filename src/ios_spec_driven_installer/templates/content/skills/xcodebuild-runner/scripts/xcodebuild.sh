@@ -64,10 +64,16 @@ if [ -z "$WORKSPACE" ] && [ -z "$PROJECT" ]; then
 fi
 
 if [ -n "$WORKSPACE" ]; then
-    BUILD_TARGET="-workspace $WORKSPACE"
+    TARGET_TYPE="workspace"
+    TARGET_PATH="$PROJECT_DIR/$WORKSPACE"
+    BUILD_TARGET=("-workspace" "$TARGET_PATH")
+    BUILD_TARGET_DISPLAY="-workspace $TARGET_PATH"
     PROJECT_NAME="$WORKSPACE"
 else
-    BUILD_TARGET="-project $PROJECT"
+    TARGET_TYPE="project"
+    TARGET_PATH="$PROJECT_DIR/$PROJECT"
+    BUILD_TARGET=("-project" "$TARGET_PATH")
+    BUILD_TARGET_DISPLAY="-project $TARGET_PATH"
     PROJECT_NAME="$PROJECT"
 fi
 
@@ -124,10 +130,10 @@ fi
 UDID=$(echo "$SIM_OUTPUT" | grep "^\[UDID\]" | awk '{print $2}')
 
 # ============================================================
-# Step 4: Kill old processes
+# Step 4: Stop an existing build for this project only
 # ============================================================
 
-"$SCRIPT_DIR/kill-processes.sh" | grep -E "^\["
+"$SCRIPT_DIR/kill-processes.sh" "--$TARGET_TYPE" "$TARGET_PATH" | grep -E "^\["
 
 # ============================================================
 # Step 5: Run build (capture full log)
@@ -135,14 +141,18 @@ UDID=$(echo "$SIM_OUTPUT" | grep "^\[UDID\]" | awk '{print $2}')
 
 echo "[BUILDING]..."
 START_TIME=$(date +%s)
+NUM_CORES=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
-# Build với output capture
+# Build với output capture và tối ưu tốc độ
 xcodebuild build \
-    $BUILD_TARGET \
+    "${BUILD_TARGET[@]}" \
     -scheme "$SCHEME" \
     -destination "platform=iOS Simulator,id=$UDID" \
     -configuration Debug \
     COMPILER_INDEX_STORE_ENABLE=NO \
+    ONLY_ACTIVE_ARCH=YES \
+    BUILD_LIBRARY_FOR_DISTRIBUTION=NO \
+    -jobs "$NUM_CORES" \
     > "$BUILD_LOG" 2>&1 || BUILD_EXIT=$?
 
 END_TIME=$(date +%s)
@@ -199,8 +209,8 @@ ERROR_COUNT=$(echo "$ERRORS_PROJECT" | grep -c "error:" || true)
 ERROR_DEPS_COUNT=$(echo "$ERRORS_DEPS" | grep -c "error:" || true)
 WARNING_COUNT=$(echo "$WARNINGS" | grep -c "warning:" || true)
 
-# Detect cache corrupt: build exit != 0 nhưng không có errors thật
-HAS_CACHE_CORRUPT=$(grep -qE "Could not read priors" "$BUILD_LOG" && echo "yes" || echo "no")
+# Detect cache corrupt: build exit != 0 nhưng không có errors thật (do swiftinterface/swiftmodule cache)
+HAS_CACHE_CORRUPT=$(grep -qE "(swiftinterface|swiftmodule).*error" "$BUILD_LOG" && echo "yes" || echo "no")
 
 # ============================================================
 # Step 7: Output
@@ -220,7 +230,7 @@ if [ -z "${BUILD_EXIT:-}" ]; then
         echo "[HINT] Build success nhưng pre-built cache bị corrupt."
         echo "       Đề xuất clean để build nhanh hơn lần sau:"
         echo "       rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
-        echo "       xcodebuild -resolvePackageDependencies $BUILD_TARGET -scheme $SCHEME"
+        echo "       xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
     fi
 
     exit 0
@@ -237,7 +247,7 @@ elif [ "$HAS_CACHE_CORRUPT" = "yes" ] \
     echo "[HINT] Pre-built framework cache bị corrupt. Đã tự detect."
     echo "       Chạy lần lượt:"
     echo "       1. rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
-    echo "       2. xcodebuild -resolvePackageDependencies $BUILD_TARGET -scheme $SCHEME"
+    echo "       2. xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
     echo "       3. bash $0 --scheme $SCHEME"
     exit 2
 else
@@ -268,7 +278,7 @@ else
         echo ""
         echo "[HINT] Pre-built framework cache bị corrupt."
         echo "       Chạy: rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
-        echo "       Sau đó: xcodebuild -resolvePackageDependencies $BUILD_TARGET -scheme $SCHEME"
+        echo "       Sau đó: xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
     fi
 
     exit 1

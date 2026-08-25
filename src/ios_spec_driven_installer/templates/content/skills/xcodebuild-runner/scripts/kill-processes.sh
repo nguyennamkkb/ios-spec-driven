@@ -1,47 +1,55 @@
 #!/bin/bash
-# Kill các processes xcodebuild/swift-frontend đang chạy để giải phóng RAM/CPU
-# Kill: xcodebuild, swift-frontend, swift-driver, clang, ld, lld, dsymutil, clang-frontend
+# Stop only a previous xcodebuild invocation for the supplied workspace/project.
+# Its descendants are stopped recursively; unrelated compiler and Xcode processes
+# are never searched for or killed.
 
-set -e
+set -euo pipefail
 
-KILLED=0
-PATTERNS=(
-    "xcodebuild"
-    "swift-frontend"
-    "swift-driver"
-    "clang"
-    "ld "
-    "lld"
-    "dsymutil"
-    "clang-frontend"
-)
+if [ "$#" -ne 2 ] || { [ "$1" != "--workspace" ] && [ "$1" != "--project" ]; }; then
+    echo "Usage: $0 (--workspace|--project) /absolute/path/to/target" >&2
+    exit 1
+fi
 
-for pattern in "${PATTERNS[@]}"; do
-    PIDS=$(pgrep -f "$pattern" 2>/dev/null | grep -v "$$" | grep -v "grep" || true)
-    for pid in $PIDS; do
-        # Chỉ kill nếu user-owned process
-        if ps -p "$pid" -o user= 2>/dev/null | grep -q "$USER"; then
-            kill -TERM "$pid" 2>/dev/null || true
-            KILLED=$((KILLED + 1))
-        fi
+TARGET_FLAG="$1"
+TARGET_PATH="$2"
+PIDS=()
+
+while read -r PID OWNER COMMAND; do
+    [ "$OWNER" = "$USER" ] || continue
+    [[ "$COMMAND" == *"xcodebuild"* ]] || continue
+    [[ "$COMMAND" == *"$TARGET_FLAG $TARGET_PATH"* ]] || continue
+    PIDS+=("$PID")
+done < <(ps -axo pid=,user=,command=)
+
+stop_process_tree() {
+    local pid="$1"
+    local signal="$2"
+    local child_pids
+
+    child_pids=$(pgrep -P "$pid" 2>/dev/null || true)
+    for child_pid in $child_pids; do
+        stop_process_tree "$child_pid" "$signal"
     done
+    kill "-$signal" "$pid" 2>/dev/null || true
+}
+
+if [ "${#PIDS[@]}" -eq 0 ]; then
+    echo "[OK] No previous build for $TARGET_PATH"
+    exit 0
+fi
+
+for PID in "${PIDS[@]}"; do
+    echo "[STOPPING] Previous build for $TARGET_PATH (PID $PID)"
+    stop_process_tree "$PID" TERM
 done
 
-# Đợi 1s để processes cleanup
 sleep 1
 
-# Force kill nếu còn sót
-for pattern in "${PATTERNS[@]}"; do
-    PIDS=$(pgrep -f "$pattern" 2>/dev/null | grep -v "$$" | grep -v "grep" || true)
-    for pid in $PIDS; do
-        if ps -p "$pid" -o user= 2>/dev/null | grep -q "$USER"; then
-            kill -KILL "$pid" 2>/dev/null || true
-        fi
-    done
+for PID in "${PIDS[@]}"; do
+    if kill -0 "$PID" 2>/dev/null; then
+        echo "[FORCING] Previous build for $TARGET_PATH (PID $PID)"
+        stop_process_tree "$PID" KILL
+    fi
 done
 
-if [ $KILLED -gt 0 ]; then
-    echo "[KILLED] $KILLED processes"
-else
-    echo "[OK] No processes to kill"
-fi
+echo "[STOPPED] ${#PIDS[@]} previous build(s)"
