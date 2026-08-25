@@ -224,12 +224,15 @@ if [ -z "${BUILD_EXIT:-}" ]; then
     fi
 
     exit 0
-elif [ "$HAS_CACHE_CORRUPT" = "yes" ] && [ "$ERROR_COUNT" -eq 0 ]; then
-    # Build fail nhưng chỉ vì cache corrupt, không có source code errors
+elif [ "$HAS_CACHE_CORRUPT" = "yes" ] \
+    && [ "$ERROR_COUNT" -eq 0 ] \
+    && [ "$ERROR_DEPS_COUNT" -eq 0 ]; then
+    # Build fail nhưng chỉ vì cache corrupt, không có errors nào
+    # Lưu ý: chưa chắc chắn 100% source code OK — chỉ là không có errors thật
     echo ""
     echo "[STATUS] CACHE_CORRUPT"
     echo "[BUILD_TIME] ${BUILD_TIME}s"
-    echo "[ERRORS] 0 (source code OK)"
+    echo "[ERRORS] 0 detected"
     echo ""
     echo "[HINT] Pre-built framework cache bị corrupt. Đã tự detect."
     echo "       Chạy lần lượt:"
