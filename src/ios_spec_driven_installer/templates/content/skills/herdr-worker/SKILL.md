@@ -44,22 +44,26 @@ Determine tier:
 | `herdr` not available, but `touch`/`cat` work | 2 (file-based only) |
 | No shell access at all | 3 (file API only) |
 
-### 0.3 Read prior state (carried context)
+### 0.3 Read prior state and long-term memory (carried context)
 
-If the worker has done tasks before, its `_state/` directory contains carry-forward knowledge (constraints, risks, questions) that you should load BEFORE starting work:
+If the worker has done tasks before, its `_state/` directory contains carry-forward knowledge (constraints, risks, questions, curated memory) that you should load BEFORE starting work:
 
 ```bash
 STATE=herdr-context/$WORKER_NAME/_state/status.json
 COMPACT=herdr-context/$WORKER_NAME/_state/context-compact.md
+MEMORY=herdr-context/$WORKER_NAME/_state/MEMORY.md
 
 # Load current state + constraints + risks + questions
 [ -f "$STATE" ] && cat "$STATE"
 
 # Read compact context for human-readable summary
 [ -f "$COMPACT" ] && cat "$COMPACT"
+
+# Read persistent long-term memory for domain knowledge, quirks & patterns
+[ -f "$MEMORY" ] && cat "$MEMORY"
 ```
 
-**Why:** past audits may have identified **constraints** (DO/DO NOT), **risks** that carry forward, and **open questions** awaiting user. Skipping this loses institutional knowledge.
+**Why:** past audits may have identified **constraints** (DO/DO NOT), **risks** that carry forward, **open questions** awaiting user, and **domain knowledge / codebase quirks** stored in `MEMORY.md`. Skipping this loses institutional knowledge.
 
 If the files don't exist, treat as fresh worker — proceed without carry-over.
 
@@ -90,6 +94,7 @@ REQUEST_DIR: herdr-context/<WORKER_NAME>/
 ANSWER_PATH: herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md
 STATE_PATH: herdr-context/<WORKER_NAME>/_state/status.json
 COMPACT_PATH: herdr-context/<WORKER_NAME>/_state/context-compact.md
+MEMORY_PATH: herdr-context/<WORKER_NAME>/_state/MEMORY.md
 ```
 
 (Removed `READY_PATH` — superseded by `STATE_PATH`. See `herdr-state` skill.)
@@ -117,11 +122,12 @@ Before touching code or files:
 
 1. Identify the question being asked (not the surface request, the underlying intent).
 2. Map inputs → approach → outputs.
-3. If the task is non-trivial (>2 files or unclear scope), quickly survey relevant code (`codegraph_explore` if available, otherwise `Grep`/`Read`).
-4. If `## Scope — DO and DO NOT` exists, **respect it literally**.
-5. If external input is needed, triage it with `herdr-collaborate`; do not turn a direct message into an undocumented dependency.
-6. Do not draft a final answer while a blocking consultation is pending; wait for main to return its answer path.
-7. If a direct reply is required, wait no more than 60 seconds; on timeout or target-resolution failure, escalate to consultation and do not present the fact as confirmed.
+3. Consult loaded prior state and `MEMORY.md` for known domain architecture, codebase quirks, or past pitfalls relevant to the task.
+4. If the task is non-trivial (>2 files or unclear scope), quickly survey relevant code (`codegraph_explore` if available, otherwise `Grep`/`Read`).
+5. If `## Scope — DO and DO NOT` exists, **respect it literally**.
+6. If external input is needed, triage it with `herdr-collaborate`; do not turn a direct message into an undocumented dependency.
+7. Do not draft a final answer while a blocking consultation is pending; wait for main to return its answer path.
+8. If a direct reply is required, wait no more than 60 seconds; on timeout or target-resolution failure, escalate to consultation and do not present the fact as confirmed.
 
 ---
 
@@ -187,6 +193,7 @@ Use the current UTC timestamp at each artifact write; never copy a sample, reque
 ```text
 write final answer (after every blocking consultation is resolved)
 → capture NOW and atomically set state=idle + last_task + last_answer_path
+→ update MEMORY.md if new persistent domain knowledge or quirks were discovered
 → regenerate context-compact with its own current timestamp
 → notify main through the target resolved by herdr-roster
 ```
@@ -199,6 +206,7 @@ Main treats only `state=idle` plus matching `last_task` as completion. The answe
 STATE=herdr-context/<WORKER_NAME>/_state/status.json
 NNN=<NNN>
 ANSWER_PATH=herdr-context/<WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md
+MEMORY_PATH=herdr-context/<WORKER_NAME>/_state/MEMORY.md
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 SUMMARY="<one-line from 'Understood:' section>"
 
@@ -218,10 +226,13 @@ jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW
 # 2. Append any newly discovered risks / constraints / questions via herdr-state
 # (See herdr-state SKILL.md: append-risk, append-constraint, append-question)
 
-# 3. Trigger herdr-compact to refresh context-compact.md
+# 3. Update long-term memory (MEMORY.md) if high-value domain facts/quirks were learned
+# (Append or curate sections in $MEMORY_PATH; never wipe existing knowledge)
+
+# 4. Trigger herdr-compact to refresh context-compact.md
 # (See herdr-compact SKILL.md — overwrites fixed file)
 
-# 4. Notify coordinator via pane run (fast signal — atomic state update is the durable signal)
+# 5. Notify coordinator via pane run (fast signal — atomic state update is the durable signal)
 # Resolve pane_id through herdr-roster. Never assume "main" or "codex".
 COORD_PANE=$(jq -r '.coordinator.pane_id // empty' herdr-context/_registry/workers.json)
 herdr pane run "$COORD_PANE" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic>.md"
@@ -230,8 +241,8 @@ herdr pane run "$COORD_PANE" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic
 ### Tier 2 (shell-only, no herdr)
 
 ```bash
-# Same steps 1-3 as Tier 1 (atomic state update + compact refresh)
-# No herdr ping (step 4) — coordinator polls STATE_PATH
+# Same steps 1-4 as Tier 1 (atomic state update + memory update + compact refresh)
+# No herdr ping (step 5) — coordinator polls STATE_PATH
 ```
 
 ### Tier 3 (no shell — file API only)
@@ -259,6 +270,7 @@ herdr pane run "$COORD_PANE" "done: <WORKER_NAME>/<NNN>-answer-YYYY-MM-DD-<topic
 - **Don't close through a blocking consultation.** Keep the task busy until its answer is integrated or main cancels it.
 - **Don't reuse timestamps.** Capture UTC time when writing each artifact, including compact context.
 - **Don't skip the atomic `status.json` update** — it is the durable done signal. A `herdr pane run` alone is not durable.
+- **Don't wipe `MEMORY.md`** — keep long-term domain knowledge and codebase quirks cumulative across tasks.
 - **Don't skip `herdr-compact` after task done.** The compact file is the next session's load path — without it, institutional knowledge (constraints/risks/questions) is lost.
 
 ---

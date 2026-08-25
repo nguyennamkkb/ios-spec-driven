@@ -70,6 +70,7 @@ Produce a **single, fixed, human-readable Markdown** that captures everything a 
 - Q2: <question> (raised in 002, at <ISO>)
 
 ## Pointers
+- Long-term memory: `herdr-context/<worker>/_state/MEMORY.md`
 - Last answer: `herdr-context/<worker>/NNN-answer-...md`
 - All answers: `ls herdr-context/<worker>/NNN-answer-*.md`
 
@@ -137,6 +138,7 @@ mkdir -p $DIR/_state
 
   echo
   echo "## Pointers"
+  echo "- Long-term memory: herdr-context/$WORKER/_state/MEMORY.md"
   jq -r '"- Last answer: \(.last_answer_path // "n/a")\n- All answers: ls herdr-context/'"$WORKER"'/NNN-answer-*.md"' $STATE
 
   echo

@@ -1,24 +1,28 @@
 ---
 name: herdr-state
-description: Manage the per-worker state file at `herdr-context/<worker>/_state/status.json`. Atomic read/write/update with schema-versioned JSON. Use when worker starts (load prior constraints/risks/questions), worker completes task (update state), coordinator polls (read), or `herdr-compact` needs current state.
+description: Manage the per-worker state and long-term memory at `herdr-context/<worker>/_state/` (`status.json`, `MEMORY.md`). Atomic read/write/update with schema-versioned JSON and curated Markdown memory. Use when worker starts (load prior constraints/risks/memory), worker completes task (update state and memory), coordinator polls (read), or `herdr-compact` needs current state.
 ---
 
-# MANAGE WORKER STATE FILE
+# MANAGE WORKER STATE & LONG-TERM MEMORY
 
 ## When to use
 
-- Worker needs to **load prior state** at task start (constraints, risks, questions carried forward).
+- Worker needs to **load prior state and memory** at task start (constraints, risks, questions, curated long-term knowledge).
 - Worker needs to **atomically update state** on task completion (`state: busy → idle`, `last_task`, `last_answer_path`, etc.).
+- Worker needs to **curate and preserve long-term knowledge** in `MEMORY.md` across sessions and tasks.
 - Coordinator needs to **poll** worker status via `jq` against `status.json`.
 - `herdr-compact` needs current state to build the compact file.
 
 ## File location
 
 ```
-<workspace>/herdr-context/<worker>/_state/status.json
+<workspace>/herdr-context/<worker>/_state/
+  ├── status.json          (Machine-readable runtime state & atomic polling)
+  ├── context-compact.md   (Auto-generated cached summary)
+  └── MEMORY.md            (Curated persistent long-term knowledge base)
 ```
 
-`_state/` subdirectory separates **per-task artifacts** (`NNN-request-*.md`, `NNN-answer-*.md`) from **state** (status.json, context-compact.md). Convention — create the directory if missing.
+`_state/` subdirectory separates **per-task artifacts** (`NNN-request-*.md`, `NNN-answer-*.md`) from **state & memory** (`status.json`, `context-compact.md`, `MEMORY.md`). Convention — create the directory if missing.
 
 ## Schema (v1)
 
@@ -77,6 +81,8 @@ If file missing → worker is uninitialized; treat as fresh, then init before an
 
 ```bash
 mkdir -p herdr-context/<worker>/_state
+
+# 1. Initialize machine-readable runtime state
 cat > herdr-context/<worker>/_state/status.json <<'EOF'
 {
   "schema_version": 1,
@@ -95,6 +101,28 @@ cat > herdr-context/<worker>/_state/status.json <<'EOF'
   "known_constraints": {"do": [], "do_not": []},
   "open_questions": []
 }
+EOF
+
+# 2. Initialize curated long-term memory (if not exists)
+[ -f herdr-context/<worker>/_state/MEMORY.md ] || cat > herdr-context/<worker>/_state/MEMORY.md <<'EOF'
+# Worker Memory — <worker>
+
+> Persistent long-term knowledge curated across tasks. Worker reads on start and updates when high-value domain knowledge, codebase quirks, or patterns are learned.
+
+## 1. Domain & Architecture Knowledge
+- [Core Architecture]: ...
+
+## 2. Codebase Quirks & Gotchas
+- [Gotcha]: ...
+
+## 3. High-Value Learned Patterns
+- [Pattern]: ...
+
+## 4. Key File Pointers & References
+- ...
+
+## 5. Task Learnings History
+- ...
 EOF
 ```
 
@@ -191,5 +219,6 @@ last=$(jq -r '.last_task' $STATE 2>/dev/null)
 - **Don't bump `schema_version` without migration** — keep v1 stable; introduce v2 only when schema must break.
 - **Don't trust timestamps from other tools** — generate ISO-8601 with `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment of write.
 - **Don't treat an answer file as completion** — poll `state == "idle"` and matching `last_task`; answer → state → compact → notification is the required order.
-- **Don't forget `_state/` subdirectory** — `status.json` lives in `_state/`, NOT in worker root (keeps per-task artifacts separate).
-- **Don't initialize mid-task** — `init` is first-time-only. Repeated init loses carried constraints/risks.
+- **Don't forget `_state/` subdirectory** — `status.json` and `MEMORY.md` live in `_state/`, NOT in worker root (keeps per-task artifacts separate).
+- **Don't initialize mid-task** — `init` is first-time-only. Repeated init loses carried constraints/risks and long-term memory.
+- **Don't wipe `MEMORY.md`** — unlike `context-compact.md` (which auto-overwrites), `MEMORY.md` is cumulative and curated. Only append or selectively edit sections.
