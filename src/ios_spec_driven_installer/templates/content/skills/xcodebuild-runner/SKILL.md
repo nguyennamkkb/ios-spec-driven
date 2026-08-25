@@ -22,6 +22,29 @@ Chạy `xcodebuild` cho iOS Simulator với output tối ưu — chỉ hiển th
 
 ## Workflow
 
+### Step 0: Tìm scheme (nếu chưa biết)
+
+```bash
+# Workspace
+xcodebuild -workspace <workspace>.xcworkspace -list -json | python3 -m json.tool
+
+# Project (không có workspace)
+xcodebuild -project <project>.xcodeproj -list -json | python3 -m json.tool
+```
+
+Tìm trong JSON `workspace.schemes[].name` hoặc `schemes[].name` — chọn scheme app (không phải Pods/dependency).
+
+Ví dụ filter nhanh:
+```bash
+# Chỉ lấy tên schemes
+xcodebuild -workspace <workspace>.xcworkspace -list -json | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+for s in data.get('workspace', {}).get('schemes', []):
+    print(s['name'])
+"
+```
+
 ### Step 1: Kill old processes (giải phóng RAM/CPU)
 
 ```bash
@@ -43,12 +66,8 @@ Output:
 ### Step 3: Run build
 
 ```bash
-# Auto-detect scheme (lấy scheme đầu tiên không phải Pods)
-bash scripts/xcodebuild.sh
-
-# Hoặc chỉ định scheme cụ thể (khuyến nghị khi auto-detect sai)
+# Chỉ định scheme cụ thể (khuyến nghị)
 bash scripts/xcodebuild.sh --scheme AR-DRAWING
-bash scripts/xcodebuild.sh --scheme MyApp
 ```
 
 Tự động:
@@ -56,9 +75,11 @@ Tự động:
 - Detect scheme (hoặc dùng `--scheme` override)
 - Dùng booted simulator
 - Filter output (chỉ errors + warnings)
-- Trả về status: SUCCESS / FAILED / NO_SIMULATOR
+- Trả về status: SUCCESS / FAILED / CACHE_CORRUPT / NO_SIMULATOR
 
 > 💡 **Khuyến nghị**: luôn dùng `--scheme` khi biết tên scheme chính xác. Auto-detect chỉ là fallback — có thể chọn nhầm scheme của Pods nếu filter không đủ.
+
+> 📋 **Chưa biết scheme?** → xem **Step 0** ở trên.
 
 ## Scripts
 

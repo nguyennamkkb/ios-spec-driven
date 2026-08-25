@@ -26,6 +26,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -h|--help)
             echo "Usage: $0 [--scheme SCHEME_NAME]"
+            echo ""
+            echo "Options:"
+            echo "  --scheme NAME   Chỉ định scheme cụ thể (khuyến nghị)"
+            echo "  -h, --help      Hiển thị help"
             exit 0
             ;;
         *)
