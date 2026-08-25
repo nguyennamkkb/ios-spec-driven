@@ -161,6 +161,8 @@ BUILD_TIME=$((END_TIME - START_TIME))
 # - Pre-built framework (swiftinterface/swiftmodule, could not read priors)
 
 # Errors trong source code của project (filter bỏ Pods/SPM)
+# KHÔNG giới hạn số lượng — lỗi có thể cascading (lỗi A gây ra lỗi B, C...)
+# → cần xem TẤT CẢ errors để hiểu context
 ERRORS_PROJECT=$(grep -E "error:" "$BUILD_LOG" \
     | grep -v -E "^[[:space:]]{8,}error:" \
     | grep -v -E "(swiftinterface|swiftmodule)" \
@@ -168,7 +170,7 @@ ERRORS_PROJECT=$(grep -E "error:" "$BUILD_LOG" \
     | grep -v -E "sendLog|print\(" \
     | grep -v -E "/Pods/|SourcePackages/|\.build/checkouts/" \
     | grep -v -E "in target '.*' from project '(Pods|.*Package)'" \
-    | head -50 || true)
+    || true)
 
 # Errors trong Pods/SPM (chỉ dùng khi build FAILED)
 ERRORS_DEPS=$(grep -E "error:" "$BUILD_LOG" \
@@ -177,9 +179,10 @@ ERRORS_DEPS=$(grep -E "error:" "$BUILD_LOG" \
     | grep -v -E "could not read priors" \
     | grep -v -E "sendLog|print\(" \
     | grep -E "/Pods/|SourcePackages/|\.build/checkouts/|in target '.*' from project '(Pods|.*Package)'" \
-    | head -20 || true)
+    || true)
 
 # Lọc warnings tương tự — bỏ source code strings + pre-built cache + Pods/SPM
+# Giới hạn 50 warnings vì warnings ít critical và thường nhiều
 WARNINGS=$(grep -E "warning:" "$BUILD_LOG" \
     | grep -v -E "^[[:space:]]{8,}warning:" \
     | grep -v -E "(swiftinterface|swiftmodule)" \
@@ -190,7 +193,7 @@ WARNINGS=$(grep -E "warning:" "$BUILD_LOG" \
     | grep -v -E "sendLog|print\(" \
     | grep -v -E "/Pods/|SourcePackages/|\.build/checkouts/" \
     | grep -v -E "in target '.*' from project '(Pods|.*Package)'" \
-    | head -20 || true)
+    | head -50 || true)
 
 ERROR_COUNT=$(echo "$ERRORS_PROJECT" | grep -c "error:" || true)
 ERROR_DEPS_COUNT=$(echo "$ERRORS_DEPS" | grep -c "error:" || true)

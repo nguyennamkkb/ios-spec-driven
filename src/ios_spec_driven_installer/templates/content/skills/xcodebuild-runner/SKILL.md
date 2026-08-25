@@ -22,7 +22,23 @@ Chạy `xcodebuild` cho iOS Simulator với output tối ưu — chỉ hiển th
 
 ## Workflow
 
-### Step 0: Tìm scheme (nếu chưa biết)
+Chỉ cần **1 lệnh duy nhất**:
+
+```bash
+bash scripts/xcodebuild.sh --scheme AR-DRAWING
+```
+
+`xcodebuild.sh` tự động làm tất cả:
+1. Detect workspace / project
+2. Detect scheme (hoặc dùng `--scheme` override)
+3. Kill processes cũ (`xcodebuild`, `swift-frontend`, ...)
+4. Check simulator đang boot — nếu không có thì báo user
+5. Run build + filter output
+6. Trả về status: `SUCCESS` / `FAILED` / `CACHE_CORRUPT` / `NO_SIMULATOR`
+
+> 💡 **Khuyến nghị**: luôn dùng `--scheme` khi biết tên scheme. Auto-detect chỉ là fallback.
+
+### Bước 0 (tuỳ chọn): Tìm scheme nếu chưa biết
 
 ```bash
 # Workspace
@@ -32,62 +48,17 @@ xcodebuild -workspace <workspace>.xcworkspace -list -json | python3 -m json.tool
 xcodebuild -project <project>.xcodeproj -list -json | python3 -m json.tool
 ```
 
-Tìm trong JSON `workspace.schemes[].name` hoặc `schemes[].name` — chọn scheme app (không phải Pods/dependency).
+Tìm trong JSON `workspace.schemes[].name` — chọn scheme app (không phải Pods/dependency).
 
-Ví dụ filter nhanh:
-```bash
-# Chỉ lấy tên schemes
-xcodebuild -workspace <workspace>.xcworkspace -list -json | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for s in data.get('workspace', {}).get('schemes', []):
-    print(s['name'])
-"
-```
+## Scripts (internal)
 
-### Step 1: Kill old processes (giải phóng RAM/CPU)
+| Script | Loại | Mục đích |
+|--------|------|----------|
+| `scripts/xcodebuild.sh` | **Main** | User gọi trực tiếp. Build + filter output. |
+| `scripts/kill-processes.sh` | Internal helper | `xcodebuild.sh` tự gọi. Kill processes cũ. |
+| `scripts/check-simulator.sh` | Internal helper | `xcodebuild.sh` tự gọi. Check booted simulator. |
 
-```bash
-bash scripts/kill-processes.sh
-```
-
-Kill tất cả `xcodebuild`, `swift-frontend`, `clang`, `ld` processes đang chạy để giảm tải máy.
-
-### Step 2: Check simulator
-
-```bash
-bash scripts/check-simulator.sh
-```
-
-Output:
-- Nếu **booted**: dùng simulator đó
-- Nếu **không có booted**: list available simulators + báo user cần bật
-
-### Step 3: Run build
-
-```bash
-# Chỉ định scheme cụ thể (khuyến nghị)
-bash scripts/xcodebuild.sh --scheme AR-DRAWING
-```
-
-Tự động:
-- Detect workspace hoặc project
-- Detect scheme (hoặc dùng `--scheme` override)
-- Dùng booted simulator
-- Filter output (chỉ errors + warnings)
-- Trả về status: SUCCESS / FAILED / CACHE_CORRUPT / NO_SIMULATOR
-
-> 💡 **Khuyến nghị**: luôn dùng `--scheme` khi biết tên scheme chính xác. Auto-detect chỉ là fallback — có thể chọn nhầm scheme của Pods nếu filter không đủ.
-
-> 📋 **Chưa biết scheme?** → xem **Step 0** ở trên.
-
-## Scripts
-
-| Script | Mục đích |
-|--------|----------|
-| `scripts/kill-processes.sh` | Kill xcodebuild/swift-frontend processes |
-| `scripts/check-simulator.sh` | Check booted simulator, return device ID |
-| `scripts/xcodebuild.sh` | Main build script với output filter |
+> ⚠️ Không cần gọi `kill-processes.sh` / `check-simulator.sh` riêng — `xcodebuild.sh` tự quản lý.
 
 ## Output format
 
@@ -134,34 +105,31 @@ rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT}-*
 
 ## Examples
 
-### Example 1: Standard build (auto-detect)
-```bash
-bash scripts/kill-processes.sh
-bash scripts/check-simulator.sh  # Returns: iPhone 17 booted
-bash scripts/xcodebuild.sh      # Returns: SUCCESS, 0 errors
-```
-
-### Example 2: Build với scheme cụ thể
+### Example 1: Standard build
 ```bash
 bash scripts/xcodebuild.sh --scheme AR-DRAWING
-# Output: [SCHEME] AR-DRAWING (override)
+# Output: SUCCESS, 0 errors, 4 warnings
 ```
 
-### Example 3: No simulator booted
+### Example 2: No simulator booted
 ```bash
-bash scripts/check-simulator.sh
+bash scripts/xcodebuild.sh --scheme AR-DRAWING
 # Output: NO_SIMULATOR
 # "Không tìm thấy simulator đang bật. Vui lòng mở Simulator app và bật 1 device."
 ```
 
-### Example 4: Build với errors
+### Example 3: Build với errors (cascading)
 ```bash
-bash scripts/xcodebuild.sh
-# Output: FAILED, 3 errors
-# Liệt kê 3 errors chi tiết với file:line
+bash scripts/xcodebuild.sh --scheme AR-DRAWING
+# Output: FAILED, 5 errors
+# [ERRORS]
+#   /path/HomeViewController.swift:142:28: error: cannot find 'foo' in scope
+#   /path/HomeViewController.swift:200:13: error: type mismatch
+#   ...
+# (Hiển thị TẤT CẢ errors — không truncate vì lỗi có thể cascading)
 ```
 
-### Example 5: Build cho project khác (tái sử dụng skill)
+### Example 4: Build cho project khác (tái sử dụng skill)
 ```bash
 cd /path/to/other/ios-project
 bash /path/to/xcodebuild-runner/scripts/xcodebuild.sh --scheme OtherApp
