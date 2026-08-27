@@ -1,96 +1,107 @@
 ---
 name: xcodebuild-runner
-description: Chạy xcodebuild cho iOS Simulator một cách tối ưu — dừng build cũ của đúng project, kiểm tra simulator, filter output chỉ giữ errors/warnings quan trọng. Dùng khi cần build iOS app để verify code hoạt động, không dump toàn bộ log thừa.
+description: Run iOS simulator builds and XCTest suites with a shared cache, one active xcodebuild job, and concise diagnostics.
 ---
 
 # xcodebuild-runner Skill
 
-Chạy `xcodebuild` cho iOS Simulator với output tối ưu — chỉ hiển thị errors/warnings quan trọng, không dump toàn bộ log.
+Run builds and XCTest suites for an iOS Simulator without verbose `xcodebuild` logs.
 
 ## When to use
 
-- User yêu cầu "build", "compile", "check lỗi" iOS app
-- User yêu cầu kiểm tra code Swift có compile được không
-- Cần verify build trước khi commit
-- Cần biết app build thành công/thất bại trên simulator nào
+- The user asks to build, compile, test, or check an iOS app for errors.
+- You need to verify Swift compilation or XCTest results before committing.
 
 ## When NOT to use
 
-- Build cho real device (cần signing config)
-- Archive cho App Store (cần distribution config)
-- Test flight upload
+- Physical-device testing, App Store archives, or TestFlight uploads.
 
 ## Workflow
 
-Chỉ cần **1 lệnh duy nhất**:
+Build:
 
 ```bash
-bash scripts/xcodebuild.sh --scheme AR-DRAWING
+bash scripts/xcodebuild.sh --scheme Carbina
 ```
 
-`xcodebuild.sh` tự động làm tất cả:
-1. Detect workspace / project
-2. Detect scheme (hoặc dùng `--scheme` override)
-3. Dừng build `xcodebuild` cũ của đúng workspace/project hiện tại
-4. Check simulator đang boot — nếu không có thì báo user
-5. Run build + filter output
-6. Trả về status: `SUCCESS` / `FAILED` / `CACHE_CORRUPT` / `NO_SIMULATOR`
+Test all bundles configured by a scheme:
 
-> 💡 **Khuyến nghị**: luôn dùng `--scheme` khi biết tên scheme. Auto-detect chỉ là fallback.
+```bash
+bash scripts/xcodebuild-test.sh --scheme Carbina
+```
 
-### Bước 0 (tuỳ chọn): Tìm scheme nếu chưa biết
+Run a smaller scope while investigating:
+
+```bash
+bash scripts/xcodebuild-test.sh --scheme Carbina \
+  --only-testing CarbinaTests/AppShellTests
+```
+
+Both commands share `.build-cli`; no `.test-cli` cache is created. They acquire the same temporary lock before invoking `xcodebuild`. If another build or test is active for the project, the new command exits with `[STATUS] BUSY` instead of competing for the cache or terminating the active job.
+
+Pass `--scheme` whenever the app scheme is known. Auto-detection prefers the project-named app scheme.
+
+### Test timeout
+
+Tests run serially on one simulator destination and default to a five-minute timeout. Use `--timeout SECONDS` only for a known long-running suite. A timed-out run is stopped and returns `[STATUS] TIMEOUT`.
+
+### Find the scheme when it is unknown
 
 ```bash
 # Workspace
 xcodebuild -workspace <workspace>.xcworkspace -list -json | python3 -m json.tool
 
-# Project (không có workspace)
+# Project (without a workspace)
 xcodebuild -project <project>.xcodeproj -list -json | python3 -m json.tool
 ```
 
-Tìm trong JSON `workspace.schemes[].name` — chọn scheme app (không phải Pods/dependency).
+Choose the app scheme, not a Pods, widget, dependency, or test-only scheme.
 
 ## Scripts (internal)
 
-| Script | Loại | Mục đích |
-|--------|------|----------|
-| `scripts/xcodebuild.sh` | **Main** | User gọi trực tiếp. Build + filter output. |
-| `scripts/kill-processes.sh` | Internal helper | `xcodebuild.sh` tự gọi. Chỉ dừng cây process của build cũ cho đúng workspace/project. |
-| `scripts/check-simulator.sh` | Internal helper | `xcodebuild.sh` tự gọi. Check booted simulator. |
+| Script | Type | Purpose |
+|--------|------|---------|
+| `scripts/xcodebuild.sh` | **Main** | Builds and filters output. |
+| `scripts/xcodebuild-test.sh` | **Main** | Runs XCTest and prints concise failures. |
+| `scripts/run-lock.sh` | Internal helper | Coordinates the shared cache so only one build/test runs. |
+| `scripts/kill-processes.sh` | Internal helper | Stops an orphaned `xcodebuild` process for the same project only. |
+| `scripts/check-simulator.sh` | Internal helper | Checks for a booted simulator. |
 
-> ⚠️ Không cần gọi `kill-processes.sh` / `check-simulator.sh` riêng — `xcodebuild.sh` tự quản lý.
+> ⚠️ Invoke only the two main scripts; the helpers are managed automatically.
 
 ## Output format
 
-Script trả về JSON-like output để dễ parse:
+The script returns JSON-like output for easy parsing:
 
 ```
-[STATUS] SUCCESS | FAILED | CACHE_CORRUPT | NO_SIMULATOR
-[SCHEME] AR-DRAWING
+[STATUS] SUCCESS | FAILED | BUSY | CACHE_CORRUPT | NO_SIMULATOR
+[SCHEME] Carbina
 [DESTINATION] iPhone 17 (iOS 27.0)
 [ERRORS] 3
 [WARNINGS] 12
-[BUILD_TIME] 2m 15s
+[BUILD_TIME] 135s
 
 [ERRORS]
 1. HomeViewController.swift:142 — cannot find 'foo' in scope
 2. ...
 ```
 
-> ⚠️ **Chỉ hiển thị danh sách ERRORS** — warnings chỉ đếm số lượng (`[WARNINGS] N`), không list chi tiết vì warnings thường ít ảnh hưởng nghiêm trọng.
+For tests, the summary also includes `[TESTS]`, `[FAILURES]`, and `[TEST_TIME]`; failed assertions appear under `[TEST_FAILURES]`. Warning lines are counted but not dumped.
 
-Không dump:
-- **Danh sách warnings** (chỉ đếm count) — tránh noise
-- Pre-built framework errors (thường do cache corrupt, không phải code issue)
-- Verbose build steps
-- dSYM warnings (build setting, không quan trọng)
-- Dependency resolution logs
+Do not dump:
 
-## Bypass cache khi cần
+- **Warning lists** (only the count is shown) to avoid noise.
+- Pre-built framework errors, which are often caused by a corrupt cache rather than application code.
+- Verbose build steps.
+- dSYM warnings, which are typically unimportant build-setting issues.
+- Dependency-resolution logs.
 
-Nếu build fail với lỗi pre-built framework corrupt, script sẽ tự in `[HINT]` với lệnh clean. Hoặc chạy thủ công:
+## Bypass the cache when needed
+
+If the build fails because of a corrupt pre-built framework, the script prints a `[HINT]` with cleanup commands. You can also run:
+
 ```bash
-# Tên project basename tự động (bỏ extension .xcworkspace / .xcodeproj)
+# Automatically derive the project basename by removing the .xcworkspace or .xcodeproj extension.
 PROJECT=$(basename *.xcworkspace *.xcodeproj 2>/dev/null | head -1 | cut -d. -f1)
 xcodebuild -resolvePackageDependencies -workspace *.xcworkspace -scheme <YourScheme>
 rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT}-*
@@ -98,52 +109,47 @@ rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT}-*
 
 ## Anti-patterns
 
-❌ ĐỪNG chạy `xcodebuild build` thẳng không filter — output 1000+ dòng
-❌ ĐỪNG dump toàn bộ warnings — chỉ relevant
-❌ ĐỪNG global-kill `clang`, `swift-frontend`, `ld`, hay process của project khác
-❌ ĐỪNG assume simulator có sẵn — luôn check
+❌ Do not run unfiltered `xcodebuild build`; it produces 1,000+ lines of output.
+❌ Do not dump all warnings; retain only what is relevant.
+❌ Do not globally kill `clang`, `swift-frontend`, `ld`, or processes from another project.
+❌ Do not assume a simulator is available; always check.
 
 ## Examples
 
-### Example 1: Standard build
+### Build
+
 ```bash
-bash scripts/xcodebuild.sh --scheme AR-DRAWING
+bash scripts/xcodebuild.sh --scheme Carbina
 # Output: SUCCESS, 0 errors, 4 warnings
 ```
 
-### Example 2: No simulator booted
+### Test a class
+
 ```bash
-bash scripts/xcodebuild.sh --scheme AR-DRAWING
-# Output: NO_SIMULATOR
-# "Không tìm thấy simulator đang bật. Vui lòng mở Simulator app và bật 1 device."
+bash scripts/xcodebuild-test.sh --scheme Carbina --only-testing CarbinaTests/AppShellTests
+# Output: SUCCESS, 24 tests, 0 failures
 ```
 
-### Example 3: Build với errors (cascading)
+### Test failures
+
 ```bash
-bash scripts/xcodebuild.sh --scheme AR-DRAWING
-# Output: FAILED, 5 errors
-# [ERRORS]
-#   /path/HomeViewController.swift:142:28: error: cannot find 'foo' in scope
-#   /path/HomeViewController.swift:200:13: error: type mismatch
-#   ...
-# (Hiển thị TẤT CẢ errors — không truncate vì lỗi có thể cascading)
+./scripts/xcodebuild-test.sh --scheme Carbina
+# Output: FAILED with XCTest assertion failures only
 ```
 
-### Example 4: Build cho project khác (tái sử dụng skill)
+### Another project
+
 ```bash
 cd /path/to/other/ios-project
-bash /path/to/xcodebuild-runner/scripts/xcodebuild.sh --scheme OtherApp
-# Tự detect workspace/project mới, dùng scheme "OtherApp"
+bash /path/to/xcodebuild-runner/scripts/xcodebuild-test.sh --scheme OtherApp
 ```
 
-## Integration với skill khác
+## Integration with other skills
 
-- **investigate**: Khi build fail → dùng investigate để phân tích root cause
-- **careful**: Khi cần clean DerivedData → dùng careful
+- When a build or test fails, inspect the reported source errors or assertions before changing the cache.
 
 ## Notes
 
-- Script assume project ở working directory hiện tại (`pwd` = root của iOS project)
-- iOS Simulator ID có thể thay đổi khi user reset
-- **Tái sử dụng cho project khác**: chỉ cần `cd` vào project khác + dùng `--scheme`. Skill tự detect workspace/project mới.
-- Auto-detect scheme: lấy scheme đầu tiên trong workspace không phải Pods/dependencies. Nếu sai → dùng `--scheme` override.
+- Scripts assume `pwd` is the iOS project root.
+- `.build-cli/` is the only CLI DerivedData cache; ignore it in version control when appropriate.
+- A booted simulator is required. Its ID may change after it is reset.

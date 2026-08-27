@@ -1,12 +1,12 @@
 #!/bin/bash
-# Main build script. Tự động detect workspace/project + scheme, build, filter output.
-# Output: chỉ errors + warnings + status. Không dump full log.
+# Main build script. Automatically detects the workspace/project and scheme, builds, and filters output.
+# Output: errors, warnings, and status only. Does not dump the full log.
 #
 # Usage:
 #   bash xcodebuild.sh                    # Auto-detect scheme
 #   bash xcodebuild.sh --scheme MyApp     # Override scheme
 
-set -e
+set -euo pipefail
 
 # ============================================================
 # Argument parsing
@@ -28,8 +28,8 @@ while [[ $# -gt 0 ]]; do
             echo "Usage: $0 [--scheme SCHEME_NAME]"
             echo ""
             echo "Options:"
-            echo "  --scheme NAME   Chỉ định scheme cụ thể (khuyến nghị)"
-            echo "  -h, --help      Hiển thị help"
+            echo "  --scheme NAME   Specify a scheme (recommended)"
+            echo "  -h, --help      Show help"
             exit 0
             ;;
         *)
@@ -48,7 +48,13 @@ done
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(pwd)"
 BUILD_LOG=$(mktemp -t xcodebuild_log)
-trap "rm -f $BUILD_LOG" EXIT
+source "$SCRIPT_DIR/run-lock.sh"
+
+cleanup() {
+    rm -f "$BUILD_LOG"
+    release_run_lock
+}
+trap cleanup EXIT
 
 # ============================================================
 # Step 1: Detect workspace / project
@@ -59,7 +65,7 @@ PROJECT=$(ls -d *.xcodeproj 2>/dev/null | head -1 || true)
 
 if [ -z "$WORKSPACE" ] && [ -z "$PROJECT" ]; then
     echo "[STATUS] NO_PROJECT"
-    echo "Không tìm thấy .xcworkspace hoặc .xcodeproj trong $(pwd)"
+    echo "No .xcworkspace or .xcodeproj found in $(pwd)"
     exit 1
 fi
 
@@ -77,43 +83,44 @@ else
     PROJECT_NAME="$PROJECT"
 fi
 
-# Tên project dùng cho DerivedData path (bỏ extension .xcworkspace / .xcodeproj)
+# Project name used for the DerivedData path (without the .xcworkspace or .xcodeproj extension).
 PROJECT_BASENAME=$(basename "$PROJECT_NAME" | cut -d. -f1)
 
 # ============================================================
 # Step 2: Detect scheme
 # ============================================================
 
-# Ưu tiên dùng --scheme override nếu có
 if [ -n "$SCHEME_OVERRIDE" ]; then
     SCHEME="$SCHEME_OVERRIDE"
     echo "[SCHEME] $SCHEME (override)"
 else
-    # Auto-detect từ workspace/project
-    if [ -n "$WORKSPACE" ]; then
-        # Lấy scheme đầu tiên không phải Pods/dependencies
-        # Bỏ dòng "Schemes:" (header) và các dòng scheme phổ biến của dependencies
-        SCHEME=$(xcodebuild -workspace "$WORKSPACE" -list 2>/dev/null \
-            | grep -E "^\s+[A-Za-z]" \
-            | grep -v -E "^\s+Schemes:" \
-            | grep -v -E "(Pods|TikTok|Firebase|Google|SnapKit|Alamofire|Reactive|Moya|RxSwift|FBSDK|Lottie|Fitted|Adjust|DGCharts)" \
-            | head -1 | xargs || true)
-    else
-        SCHEME=$(xcodebuild -project "$PROJECT" -list 2>/dev/null \
-            | grep -E "^\s+[A-Za-z]" \
-            | grep -v -E "^\s+Schemes:" \
-            | head -1 | xargs || true)
-    fi
+    SCHEME=$(xcodebuild "${BUILD_TARGET[@]}" -list -json 2>/dev/null | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+container = data.get(sys.argv[1], {})
+schemes = container.get("schemes", [])
+project_name = sys.argv[2]
+if project_name in schemes:
+    print(project_name)
+else:
+    ignored = ("test", "widget", "pods", "firebase", "google")
+    for candidate in schemes:
+        if not any(word in candidate.lower() for word in ignored):
+            print(candidate)
+            break
+' "$TARGET_TYPE" "$PROJECT_BASENAME" || true)
 
     if [ -z "$SCHEME" ]; then
         echo "[STATUS] NO_SCHEME"
-        echo "Không tìm thấy scheme iOS app trong $PROJECT_NAME"
-        echo "Gợi ý: dùng --scheme để chỉ định: bash $0 --scheme YourSchemeName"
+        echo "No iOS app scheme found in $PROJECT_NAME"
+        echo "Hint: specify one with --scheme: bash $0 --scheme YourSchemeName"
         exit 1
     fi
 
     echo "[SCHEME] $SCHEME (auto-detected)"
 fi
+
+acquire_run_lock "$PROJECT_DIR/.build-cli" || exit $?
 
 # ============================================================
 # Step 3: Check simulator
@@ -142,12 +149,14 @@ UDID=$(echo "$SIM_OUTPUT" | grep "^\[UDID\]" | awk '{print $2}')
 echo "[BUILDING]..."
 START_TIME=$(date +%s)
 NUM_CORES=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
+if [ "$NUM_CORES" -gt 8 ]; then NUM_CORES=8; fi
 
-# Build với output capture và tối ưu tốc độ
+# Build while capturing output and optimizing speed (using .build-cli independently from the Xcode IDE).
 xcodebuild build \
     "${BUILD_TARGET[@]}" \
     -scheme "$SCHEME" \
     -destination "platform=iOS Simulator,id=$UDID" \
+    -derivedDataPath "$PROJECT_DIR/.build-cli" \
     -configuration Debug \
     COMPILER_INDEX_STORE_ENABLE=NO \
     ONLY_ACTIVE_ARCH=YES \
@@ -159,20 +168,20 @@ END_TIME=$(date +%s)
 BUILD_TIME=$((END_TIME - START_TIME))
 
 # ============================================================
-# Step 6: Filter output - chỉ errors + warnings quan trọng
+# Step 6: Filter output to essential errors and warnings.
 # ============================================================
 
-# Tách errors thành 2 loại:
-# - ERRORS_PROJECT: trong source code của project (luôn luôn in)
-# - ERRORS_DEPS: trong Pods/SPM (chỉ in khi build FAILED để user biết cần fix)
+# Split errors into two categories:
+# - ERRORS_PROJECT: in the project source code (always printed)
+# - ERRORS_DEPS: in Pods/SPM (printed only when the build fails so the user knows they need attention)
 #
-# Bỏ qua:
-# - Source code strings (indent > 8 spaces) — vd: `sendLog("...error: ...")`
+# Exclude:
+# - Source-code strings (indentation > 8 spaces), for example: `sendLog("...error: ...")`
 # - Pre-built framework (swiftinterface/swiftmodule, could not read priors)
 
-# Errors trong source code của project (filter bỏ Pods/SPM)
-# KHÔNG giới hạn số lượng — lỗi có thể cascading (lỗi A gây ra lỗi B, C...)
-# → cần xem TẤT CẢ errors để hiểu context
+# Errors in the project source code (excluding Pods/SPM).
+# Do NOT limit the count: errors may cascade (error A can cause errors B, C, and so on).
+# Show ALL errors to preserve context.
 ERRORS_PROJECT=$(grep -E "error:" "$BUILD_LOG" \
     | grep -v -E "^[[:space:]]{8,}error:" \
     | grep -v -E "(swiftinterface|swiftmodule)" \
@@ -182,7 +191,7 @@ ERRORS_PROJECT=$(grep -E "error:" "$BUILD_LOG" \
     | grep -v -E "in target '.*' from project '(Pods|.*Package)'" \
     || true)
 
-# Errors trong Pods/SPM (chỉ dùng khi build FAILED)
+# Errors in Pods/SPM (used only when the build fails).
 ERRORS_DEPS=$(grep -E "error:" "$BUILD_LOG" \
     | grep -v -E "^[[:space:]]{8,}error:" \
     | grep -v -E "(swiftinterface|swiftmodule)" \
@@ -191,8 +200,8 @@ ERRORS_DEPS=$(grep -E "error:" "$BUILD_LOG" \
     | grep -E "/Pods/|SourcePackages/|\.build/checkouts/|in target '.*' from project '(Pods|.*Package)'" \
     || true)
 
-# Lọc warnings tương tự — bỏ source code strings + pre-built cache + Pods/SPM
-# Giới hạn 50 warnings vì warnings ít critical và thường nhiều
+# Filter warnings similarly, excluding source-code strings, pre-built cache, and Pods/SPM.
+# Limit warnings to 50 because they are less critical and often numerous.
 WARNINGS=$(grep -E "warning:" "$BUILD_LOG" \
     | grep -v -E "^[[:space:]]{8,}warning:" \
     | grep -v -E "(swiftinterface|swiftmodule)" \
@@ -209,7 +218,7 @@ ERROR_COUNT=$(echo "$ERRORS_PROJECT" | grep -c "error:" || true)
 ERROR_DEPS_COUNT=$(echo "$ERRORS_DEPS" | grep -c "error:" || true)
 WARNING_COUNT=$(echo "$WARNINGS" | grep -c "warning:" || true)
 
-# Detect cache corrupt: build exit != 0 nhưng không có errors thật (do swiftinterface/swiftmodule cache)
+# Detect a corrupt cache: a nonzero build exit with no real errors, caused by a swiftinterface/swiftmodule cache.
 HAS_CACHE_CORRUPT=$(grep -qE "(swiftinterface|swiftmodule).*error" "$BUILD_LOG" && echo "yes" || echo "no")
 
 # ============================================================
@@ -222,13 +231,13 @@ if [ -z "${BUILD_EXIT:-}" ]; then
     echo "[BUILD_TIME] ${BUILD_TIME}s"
     echo "[ERRORS] $ERROR_COUNT"
     echo "[WARNINGS] $WARNING_COUNT"
-    # Chỉ hiển thị count — không list chi tiết warnings (chỉ errors mới quan trọng)
+    # Show only the count; warnings are not listed because errors are more important.
 
-    # Nếu có cache corrupt warning nhưng build vẫn success → báo thêm
+    # Also report a corrupt-cache warning if the build still succeeds.
     if [ "$HAS_CACHE_CORRUPT" = "yes" ]; then
         echo ""
-        echo "[HINT] Build success nhưng pre-built cache bị corrupt."
-        echo "       Đề xuất clean để build nhanh hơn lần sau:"
+        echo "[HINT] The build succeeded, but the pre-built cache is corrupt."
+        echo "       Clean it to make the next build faster:"
         echo "       rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
         echo "       xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
     fi
@@ -237,15 +246,15 @@ if [ -z "${BUILD_EXIT:-}" ]; then
 elif [ "$HAS_CACHE_CORRUPT" = "yes" ] \
     && [ "$ERROR_COUNT" -eq 0 ] \
     && [ "$ERROR_DEPS_COUNT" -eq 0 ]; then
-    # Build fail nhưng chỉ vì cache corrupt, không có errors nào
-    # Lưu ý: chưa chắc chắn 100% source code OK — chỉ là không có errors thật
+    # The build failed only because of a corrupt cache, with no real errors.
+    # Note: this does not guarantee that the source code is correct; it means no real errors were found.
     echo ""
     echo "[STATUS] CACHE_CORRUPT"
     echo "[BUILD_TIME] ${BUILD_TIME}s"
     echo "[ERRORS] 0 detected"
     echo ""
-    echo "[HINT] Pre-built framework cache bị corrupt. Đã tự detect."
-    echo "       Chạy lần lượt:"
+    echo "[HINT] A corrupt pre-built framework cache was detected."
+    echo "       Run these commands in order:"
     echo "       1. rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
     echo "       2. xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
     echo "       3. bash $0 --scheme $SCHEME"
@@ -258,27 +267,27 @@ else
     echo "[ERRORS_DEPS] $ERROR_DEPS_COUNT"
     echo "[WARNINGS] $WARNING_COUNT"
 
-    # In errors trong source code của project
+    # Print errors from the project source code.
     if [ -n "$ERRORS_PROJECT" ] && [ "$ERROR_COUNT" -gt 0 ]; then
         echo ""
         echo "[ERRORS]"
         echo "$ERRORS_PROJECT"
     fi
 
-    # In errors trong Pods/SPM (chỉ khi build FAILED)
+    # Print errors from Pods/SPM only when the build fails.
     if [ -n "$ERRORS_DEPS" ] && [ "$ERROR_DEPS_COUNT" -gt 0 ]; then
         echo ""
         echo "[ERRORS_DEPS] (Pods/SPM)"
         echo "$ERRORS_DEPS"
     fi
-    # Chỉ hiển thị count warnings — không list chi tiết (errors mới quan trọng)
+    # Show only the warning count; errors are more important.
 
-    # Nếu lỗi do pre-built framework corrupt, gợi ý clean
+    # If a corrupt pre-built framework cache caused the error, suggest a cleanup.
     if grep -qE "(swiftinterface|swiftmodule).*error" "$BUILD_LOG"; then
         echo ""
-        echo "[HINT] Pre-built framework cache bị corrupt."
-        echo "       Chạy: rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
-        echo "       Sau đó: xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
+        echo "[HINT] The pre-built framework cache is corrupt."
+        echo "       Run: rm -rf ~/Library/Developer/Xcode/DerivedData/${PROJECT_BASENAME}-*"
+        echo "       Then: xcodebuild -resolvePackageDependencies $BUILD_TARGET_DISPLAY -scheme $SCHEME"
     fi
 
     exit 1

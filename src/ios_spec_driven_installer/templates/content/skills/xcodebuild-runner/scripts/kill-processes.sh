@@ -12,12 +12,13 @@ fi
 
 TARGET_FLAG="$1"
 TARGET_PATH="$2"
+xcode_target_flag="-${TARGET_FLAG#--}"
 PIDS=()
 
 while read -r PID OWNER COMMAND; do
     [ "$OWNER" = "$USER" ] || continue
-    [[ "$COMMAND" == *"xcodebuild"* ]] || continue
-    [[ "$COMMAND" == *"$TARGET_FLAG $TARGET_PATH"* ]] || continue
+    [[ "$COMMAND" =~ (^|[[:space:]])([^[:space:]]*/)?xcodebuild([[:space:]]|$) ]] || continue
+    [[ "$COMMAND" == *"$xcode_target_flag $TARGET_PATH"* ]] || continue
     PIDS+=("$PID")
 done < <(ps -axo pid=,user=,command=)
 
