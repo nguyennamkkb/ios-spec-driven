@@ -267,6 +267,33 @@ wireframes/0N-[slug]/
 
 After divergent concepts are generated (Step 1) and before allocating WF-XXX IDs, score each concept.
 
+**v2.1 — Concepts MUST be rendered in Pencil Low-Fi BEFORE UX Direction Gate** (per pencil-mcp-clarifications §4):
+
+UX Direction Gate must evaluate both:
+- **Concept rationale** (text description)
+- **Pencil Low-Fi render evidence** (visual composition)
+
+A concept may read well in text but fail in actual composition (weak scan, high density, hidden CTA, broken hierarchy). Gate must score rendered evidence.
+
+**Pencil Low-Fi rendering** (delegated to `/pencil-ui` pipeline):
+
+For each EI in this domain, render divergent concepts in Pencil:
+
+| EI Class | Concepts to render |
+|---|---|
+| **Core** | all 3 concepts (A/B/C) |
+| **Supporting** | 2 structurally distinct concepts |
+| **Commodity** | skip with justification (native convention, no meaningful structural alternative) |
+
+**Pencil naming** for pre-selection Low-Fi (canonical from contract):
+- `EI-XXX / Concept-A / lowfi`
+- `EI-XXX / Concept-B / lowfi`
+- `EI-XXX / Concept-C / lowfi`
+
+**Do NOT allocate WF-XXX** until UX Direction Gate passes with rendered evidence.
+
+UX Direction Gate rubric (per addendum §6, v2 NEW):
+
 **UX Direction Gate rubric** (per addendum §6, v2 NEW):
 
 | Criterion | Weight |

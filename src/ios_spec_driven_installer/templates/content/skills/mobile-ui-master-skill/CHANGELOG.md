@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.0 — Review Gate for Pencil MCP Integration (Project Docs Workflow v2.1)
+
+- Added **§0.4 `mode=review` — Visual Reality Reviewer** (NEW third mode):
+  - Input: 6 upstream doc-sets + UI Blueprint + VD + Pencil screenshot/render
+  - Review visual fidelity against EI + WF + UI Blueprint + VD
+  - Must NOT: allocate EI/WF/FR, silently redesign, change VD without approval
+  - 12 review questions (First Glance, Scan, hierarchy, CTA timing, etc.)
+  - Loop-back rules per finding type
+- Added **§18.3 Review Gate rubric** (100 points, NEW):
+  - Product / Behavior Fidelity 15, Perceptual Fidelity 25, Structural Fidelity to WF 15, Visual Hierarchy & Readability 15, Accessibility Reality Check 10, Platform Fit 5, State Clarity 5, Design-System Fidelity 5, Adaptive / Responsive Fidelity 5
+  - Pass: Total ≥80, no dim <3, Product/Behavior ≥4, Perceptual ≥4, Structural ≥4, Accessibility ≥4
+  - 7 Hard Fail conditions: First Glance inverted, primary action hidden, required state undistinguishable, Pencil changes product behavior, Pencil changes structural decision (unapproved), critical content clipped/overlap, accessibility blocks core task
+  - Severity levels: BLOCKER / HIGH / MEDIUM / LOW with specific format
+- Added **§19 v2.1 references** for `mode=review` — explicit must-load reference list
+- **Backward compatible with v1.3.0**: v2 invocation uses 3 explicit modes (experience/ui/review). v1.2 invocation (no mode flag) still works.
+
 ## 1.3.0 — Explicit Invocation Modes for Project Docs Workflow v2
 
 - Added **§0 Invocation Contract** defining two explicit modes:

@@ -298,6 +298,98 @@ When resuming a partially completed pipeline:
 
 ---
 
+## Pencil Naming Convention (v2.1 NEW — canonical for Pencil artifacts)
+
+Pencil artifacts (frames, components, states, variants) use canonical naming derived from Workflow IDs. This convention is the **single source of truth** for Pencil traceability — no separate gitignored docs file.
+
+**Rules:**
+- All Pencil naming obeys project ID boundaries (WF-XXX, EI-XXX, VD-XXX).
+- Pencil **does NOT allocate** EI-XXX / WF-XXX / VD-XXX (these are workflow responsibilities).
+- Pencil **does NOT rename** existing IDs (workflow IDs are stable forever).
+- Naming is hierarchical, slash-separated, case-sensitive.
+
+### Canonical naming patterns
+
+| Artifact | Pattern | Example |
+|---|---|---|
+| **Pencil Frame** (pre-selection low-fi) | `EI-XXX / Concept-A / lowfi` | `EI-007 / Concept-A / lowfi` |
+| **Pencil Frame** (pre-selection low-fi) | `EI-XXX / Concept-B / lowfi` | `EI-007 / Concept-B / lowfi` |
+| **Pencil Frame** (pre-selection low-fi) | `EI-XXX / Concept-C / lowfi` | `EI-007 / Concept-C / lowfi` |
+| **Approved Wireframe** | `WF-XXX / Screen Name` | `WF-013 / Style Selection` |
+| **State** | `WF-XXX / state-name` | `WF-013 / default`, `WF-013 / selected`, `WF-013 / loading`, `WF-013 / error` |
+| **Adaptive variant** | `WF-XXX / variant-name` | `WF-013 / compact`, `WF-013 / tablet`, `WF-013 / landscape` |
+| **Component** | `COMP / Name` | `COMP / PrimaryButton`, `COMP / StyleOption`, `COMP / ResultPreview`, `COMP / InlineError` |
+| **Visual Direction document/page** | `VD-XXX / Mood Name` | `VD-001 / Calm Editorial` |
+
+### No new ID prefix
+
+Pencil Low-Fi concepts use **local labels** (`Concept-A` / `Concept-B` / `Concept-C`) within the scope of an EI. Do NOT create new ID prefixes like `LF-XXX` or `WC-XXX` — this prevents ID explosion and preserves EI ownership.
+
+### Traceability chain (end-to-end)
+
+```
+UC-012 (Use Case, Step 3)
+  ↓
+EI-007 (Experience Intent, Step 4)
+  ↓
+WF-013 (Wireframe, Step 5 — allocated AFTER UX Direction Gate)
+  ↓
+VD-001 (Visual Direction, Step 8)
+  ↓
+Pencil Frame: "WF-013 / Style Selection"
+  ↓
+SwiftUI implementation: StyleSelectionView.swift
+```
+
+This chain is preserved end-to-end through Pencil naming.
+
+---
+
+## Pencil Handoff Rules (v2.1 NEW)
+
+Project Docs pipeline does NOT execute Pencil MCP. Pencil rendering happens in a **separate pipeline** (`/pencil-ui`) after Step 8 UI Design Blueprint is approved.
+
+### Handoff contracts
+
+**Project Docs → Pencil:**
+- Step 5 Wireframe Exploration invokes Pencil Low-Fi to render divergent concepts (A/B/C) BEFORE UX Direction Gate. Only the selected concept receives `WF-XXX` after Gate passes.
+- Step 8 UI Design Blueprint is the **executable specification** handed off to Pencil High-Fi.
+
+**Pencil → Project Docs:**
+- Pencil artifact is the **visual implementation** of the design specification.
+- Pencil calls `mobile-ui-master-skill` with `mode=review` to validate visual fidelity (does NOT call `mode=ui` to avoid re-deciding design).
+- Review findings flow back via loop-back rules (see §Loop-back Rules).
+
+### Responsibilities
+
+**`mobile-ui-master-skill`** owns:
+- Design reasoning
+- Perceptual reasoning
+- UI specification reasoning
+- Design critique
+
+**`mobile-ui-pencil-renderer`** owns:
+- Pencil MCP execution
+- Canvas manipulation
+- Frame/component creation
+- Rendering
+- Revision application
+- Pencil naming (obeys contract §Pencil Naming Convention)
+- Render artifact extraction
+
+### Prohibitions
+
+**`mobile-ui-pencil-renderer` MUST NOT:**
+- Allocate EI-XXX / WF-XXX / VD-XXX
+- Silently modify Product Truth (UC behavior, business rules)
+- Silently modify WF structure (composition, navigation)
+- Change visual style into new business behavior
+- Call `mobile-ui-master-skill` with `mode=ui` (would re-decide design)
+
+If Pencil renderer detects upstream issues → raise loop-back request (see §Loop-back Rules).
+
+---
+
 ## Template References
 
 Each document uses a template from the `doc-templates/` directory.
@@ -578,6 +670,21 @@ UI → WF revision request
 → impacted downstream rerun
 ```
 
+**v2.1 NEW — Loop-back từ Pencil Review:**
+
+Khi Pencil review (`mode=review`) phát hiện vấn đề, loop-back theo ownership:
+
+| Phát hiện trong Pencil Review | Loop về |
+|---|---|
+| First Glance thesis sai (visual reality không match EI perceptual hypothesis) | Experience Model — reopen EI allocation |
+| Composition không realize EI (structural issue trong rendered artifact) | Wireframe — reopen UX Direction Gate |
+| Behavior thiếu (user không thể complete core task theo rendered UI) | UC + FR — update UC, derive FR |
+| State transition thiếu (required state undistinguishable) | UX Flow — add state coverage |
+| Visual language yếu (VD chưa phù hợp với rendered reality) | UI Design — revise VD-XXX or rerun Visual Direction Contract |
+| Chỉ visual polish (optical alignment, spacing, decoration) | Pencil — edit trực tiếp, không loop |
+
+**Important**: Pencil renderer MUST raise loop-back request khi phát hiện issue upstream — không được silently modify.
+
 ---
 
 ## v1 → v2 Migration Rules (v2 NEW)
@@ -669,3 +776,10 @@ Sau migration, không dùng field `design_system` (đã deprecate). Nếu user c
 16. **EI Counter Hypothesis required** — Mọi EI đều phải có Counter Hypothesis (Core EI mandatory; Supporting EI mandatory nhưng có thể ngắn; Commodity EI cho phép `N/A + justification`). Counter Hypothesis phải đề xuất một alternative attention anchor thực sự khác, giải thích perceptual/task impact, và giải thích vì sao chosen hypothesis tốt hơn.
 17. **Visual style does NOT change structural decision** — Nếu UI Design phát hiện visual style cần layout khác (vd Glassmorphism cần negative space nhiều hơn), KHÔNG tự động thay layout. Phải loop về Wireframe Gate.
 18. **PR/UC truth wins over creative hypothesis** — Authority by Concern (xem §Authority by Concern): Mỗi artifact owns concern riêng, không có rank order giữa các concern. Reconciliation: PRD/UC truth > creative hypothesis. Mọi conflict resolve qua ownership (UC owns user behavior, EI owns perceptual, etc.).
+
+**v2.1 additions:**
+
+19. **UI Design Blueprint is a specification, not visual proof** — `UI_Design.md` is executable design specification (input cho Pencil MCP), không phải final rendered interface. Visual fidelity chỉ được claim sau khi Pencil rendering + Review Gate pass.
+20. **Pencil naming obeys contract** — Mọi Pencil frame / component / state / variant phải dùng canonical naming pattern theo §Pencil Naming Convention. Pencil KHÔNG allocate EI/WF/VD IDs (đó là workflow responsibility).
+21. **Pencil renderer does NOT call `mode=ui`** — Chỉ gọi `mode=review` sau khi render. Gọi `mode=ui` sẽ re-decide design → drift từ approved spec.
+22. **Pencil loop-back is mandatory** — Khi Pencil review phát hiện issue upstream, MUST raise loop-back request theo §Loop-back Rules. Không silently modify.

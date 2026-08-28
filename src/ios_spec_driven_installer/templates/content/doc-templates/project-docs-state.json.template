@@ -23,6 +23,13 @@
     "confirmed_at": null
   },
 
+  "pencil": {
+    "lowfi_status": "pending",
+    "highfi_status": "pending",
+    "review_status": "pending",
+    "approved_at": null
+  },
+
   "migration": {
     "from_schema": null,
     "legacy_design_system": null

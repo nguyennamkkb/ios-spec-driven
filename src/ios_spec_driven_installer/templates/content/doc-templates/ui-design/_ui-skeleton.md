@@ -33,13 +33,23 @@ Canonical 6-section skeleton for `ui-design/0N-[slug].md` files. Each per-domain
 
 ---
 
-## B. Component Realization
+## B. Component Specification
+
+**v2.1 rename**: "Component Realization" → "Component Specification" (this is executable specification, not final implementation).
 
 ### B.0 Component index
 
-| WF-XXX | Custom components | Preset components | Token paths used |
+| WF-XXX | Custom components (Pencil name) | Preset components | Token paths used |
 |---|---|---|---|
-| WF-XXX | <list> | <list> | <list> |
+| WF-XXX | <COMP / Name list> | <list> | <list> |
+
+**Pencil naming convention** (canonical, from contract §Pencil Naming Convention):
+- Frame: `WF-XXX / Screen Name`
+- State: `WF-XXX / state-name` (default, selected, loading, error, etc.)
+- Variant: `WF-XXX / variant-name` (compact, tablet, landscape, etc.)
+- Component: `COMP / Name` (e.g., `COMP / PrimaryButton`, `COMP / StyleOption`)
+
+Pencil renderer uses these names verbatim to preserve traceability from spec → rendered artifact → SwiftUI.
 | WF-YYY | <list> | <list> | <list> |
 | ... | ... | ... | ... |
 

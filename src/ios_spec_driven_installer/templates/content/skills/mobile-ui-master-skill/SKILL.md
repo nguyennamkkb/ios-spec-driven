@@ -108,11 +108,72 @@ Modes differ in **what they are allowed to commit**:
 | Allocate `WF-XXX` | ❌ No | ❌ No (Wireframe skill) |
 | Allocate `VD-XXX` | ❌ No | ✅ Yes |
 | Choose component library | ❌ No | ✅ Yes |
-| Choose design token preset | ❌ No | ✅ Yes (Adopt/Blend/Derive) |
+| Choose design token preset | � No | ✅ Yes (Adopt/Blend/Derive) |
 | Define interaction gravity | ✅ Yes | ✅ Yes (refine) |
 | Define state attention shifts | ⚠️ Hypothesize only | ✅ Finalize |
-| Produce screen mockup | ❌ No | ✅ Yes |
+| Produce screen mockup | ❌ No | ✅ Yes (in UI Blueprint, NOT final rendered) |
 | Run Perceptual Fidelity check | ✅ Yes (Experience Gate) | ✅ Yes (UI Gate) |
+| Review rendered visual reality | ❌ No | ❌ No (call `mode=review`) |
+| Allocate new EI / WF / FR | ❌ No | ❌ No |
+
+### 0.4 `mode=review` — Visual Reality Reviewer (v2.1 NEW)
+
+**Purpose**: Review a **rendered Pencil artifact** (screenshot/render) against the approved design specification (EI + WF + UI Blueprint + VD). Does NOT redesign from scratch.
+
+**Input**:
+- All 6 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow)
+- UI Design Blueprint (visual specification)
+- VD-XXX (Visual Direction)
+- **Pencil screenshot/render** (visual artifact to review)
+
+**Runs**:
+- Compare visual reality against design intent
+- Detect First Glance inversion, hierarchy disruption, state undistinguishability
+- Validate Perceptual Fidelity, Structural Fidelity to WF, Accessibility Reality Check
+- Generate BLOCKER / HIGH / MEDIUM / LOW severity findings
+- Produce Pencil revision instructions (specific, actionable)
+
+**Must NOT**:
+- Silently redesign user flow (no new EI / WF / FR allocation)
+- Change Visual Direction (no VD-XXX change without user approval)
+- Replace product requirements
+- Introduce new CTA without Product Truth source
+
+**Output**:
+- **Review report** (BLOCKER / HIGH / MEDIUM / LOW)
+- **Pencil revision instructions** (per finding: Observation → Impact → Expected → Revision)
+- **Loop-back requests** (when upstream issue detected — see contract §Loop-back Rules)
+
+**Review questions** (check each):
+1. Does First Glance match EI?
+2. Does the actual scan follow the intended Scan Trace?
+3. Did visual styling invert hierarchy?
+4. Is CTA appearing at the intended attention moment?
+5. Are spacing/density relationships working?
+6. Is information grouping clear?
+7. Is interaction discoverable?
+8. Are selected/loading/error states obvious?
+9. Is accessibility visually feasible?
+10. Is the UI platform-appropriate?
+11. Did Pencil introduce structural drift from WF?
+12. Did visual polish introduce product behavior drift?
+
+---
+
+**Loop-back từ Pencil Review** (khi phát hiện issue):
+
+| Phát hiện | Loop về |
+|---|---|
+| First Glance thesis sai | Experience Model — reopen EI allocation |
+| Composition không realize EI | Wireframe — reopen UX Direction Gate |
+| Behavior thiếu (user không thể complete core task) | UC + FR — update UC, derive FR |
+| State transition thiếu | UX Flow — add state coverage |
+| Visual language yếu | UI Design — revise VD-XXX |
+| Chỉ visual polish | Pencil edit trực tiếp (không loop) |
+
+---
+
+# Mobile UI Master
 
 ---
 
@@ -851,6 +912,76 @@ Total: 100 points.
 - **C. Suppressed element becomes focal** — EI marked peripheral/suppressed (e.g. upgrade prompt), but UI made it focal.
 - **D. State attention contradicts Experience Intent** — Error state must dominate to make recovery clear, but visual treatment keeps hero content winning.
 
+### 18.3 Review Gate — for `mode=review` (v2.1 NEW)
+
+Review Gate kiểm tra **visual reality** (Pencil render) against design specification (EI + WF + UI Blueprint + VD).
+
+Total: 100 points.
+
+| Dimension | Weight | Description |
+|---|---:|---|
+| Product / Behavior Fidelity | 15 | Visual does not introduce product behavior drift; UC behavior preserved |
+| Perceptual Fidelity | 25 | First Glance matches EI; Scan Trace preserved; CTA attention timing correct |
+| Structural Fidelity to WF | 15 | Composition matches WF; no structural drift from Pencil render |
+| Visual Hierarchy & Readability | 15 | Hierarchy correct; typography/contrast/zone readability |
+| Accessibility Reality Check | 10 | Visual accessibility (target size, contrast, VoiceOver labels visible) |
+| Platform Fit | 5 | iOS/Android conventions respected |
+| State Clarity | 5 | Loading/selected/error/disabled states visually distinguishable |
+| Design-System Fidelity | 5 | Token mapping complete; no style soup |
+| Adaptive / Responsive Fidelity | 5 | Compact/tablet/landscape variants present where required |
+
+**Scoring per dimension**: 1–5. Quy đổi theo weight.
+
+**Pass conditions**:
+- Total ≥ 80/100
+- No dimension < 3/5
+- Product / Behavior Fidelity ≥ 4/5
+- Perceptual Fidelity ≥ 4/5
+- Structural Fidelity ≥ 4/5
+- Accessibility Reality Check ≥ 4/5
+
+**Hard Fail** (fail bất kể tổng điểm):
+1. **First Glance bị đảo so với EI** — visual reality đảo ngược perceptual thesis.
+2. **Primary action trở nên khó tìm** — user không thể locate core CTA.
+3. **Required state không phân biệt được** — selected/loading/error states trông giống nhau.
+4. **Pencil render thay đổi product behavior** — visual thêm behavior không có trong UC/FR.
+5. **Pencil render thay đổi structural decision chưa được approve** — composition drift từ WF.
+6. **Critical content bị clip/overlap** — core UI element bị che hoặc cắt.
+7. **Accessibility issue ngăn user hoàn thành core task** — visual a11y blocker.
+
+**Severity for review findings** (khác với gate scoring):
+- **BLOCKER** — same as Hard Fail conditions above; must fix before approval.
+- **HIGH** — scan order weak, secondary competes with focal, density too high, tablet adaptation breaks, interaction discoverability weak.
+- **MEDIUM** — spacing rhythm inconsistent, visual grouping could improve, icon/text relationship weak, minor contrast issue, motion continuity unclear.
+- **LOW** — optical alignment, minor spacing polish, small radius inconsistency, decorative refinement.
+
+**Output format** (per finding):
+
+```markdown
+[BLOCKER]
+Observation: <what was found>
+Impact: <what perceptual/task consequence>
+Expected: <what EI/WF requires>
+Revision: <specific Pencil instruction>
+```
+
+Example:
+
+```markdown
+[BLOCKER]
+Observation: Style chips visually compete with the transformed room.
+Impact: First Glance shifts from outcome preview to controls.
+Expected: EI-007 requires room transformation to dominate.
+Revision: Reduce chip contrast and vertical footprint.
+         Increase visual breathing room around result preview.
+         Keep primary confirmation CTA unchanged.
+```
+
+**Relationship giữa UI Gate (§18.2) và Review Gate (§18.3)**:
+- UI Gate review **specification** (UI Design Blueprint text)
+- Review Gate review **rendered visual reality** (Pencil screenshot)
+- UI Gate có thể pass trong khi Review Gate fail (vd: spec đúng nhưng render sai)
+
 ---
 
 ## 19. Cross-mode references
@@ -866,3 +997,17 @@ When invoked in `mode=ui`, this skill MUST load:
 - `references/05-mobile-first-platform-guidelines.md`
 
 If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Experience Gate / Wireframe Gate instead.
+
+**v2.1 — `mode=review` references:**
+
+When invoked in `mode=review`, this skill MUST load:
+- `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against EI)
+- `references/04-mobile-accessibility-review.md` (Accessibility Reality Check)
+- `references/05-mobile-first-platform-guidelines.md` (Platform Fit check)
+
+`mode=review` MUST also receive:
+- Pencil screenshot/render (visual artifact to review)
+- VD-XXX (Visual Direction for Design-System Fidelity check)
+- WF-XXX (for Structural Fidelity comparison)
+
+If `mode=review` discovers issues that cannot be fixed in Pencil (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.

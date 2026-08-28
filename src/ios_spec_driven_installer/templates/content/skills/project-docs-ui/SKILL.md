@@ -48,6 +48,12 @@ Before executing this skill, you MUST read these files:
 - **No placeholders.** TBD, TODO, blank sections fail Quality Check.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
+**v2.1 additions:**
+
+- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim visual fidelity until Pencil rendering and Review Gate (`mobile-ui-master-skill` `mode=review`) pass. `UI_Design.md` is the executable input for Pencil MCP, not the final rendered UI.
+- **Pencil naming follows contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Pencil Naming Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
+- **No new ID prefixes.** Pencil concepts use local labels (`Concept-A/B/C`) within EI scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
+
 ---
 
 # Create UI Design Document Set
@@ -71,16 +77,26 @@ ui-design/
 └── ...
 ```
 
+**v2.1 — This skill produces an executable UI design specification.**
+
+It does NOT produce the final rendered interface.
+
+The visual implementation is performed later by Pencil MCP (separate pipeline `/pencil-ui`).
+
 **v2 outputs (delivered to next step):**
-- `VD-XXX` IDs (product-level visual language, consumed by Roadmap for risk detection)
+- `VD-XXX` IDs (product-level visual language, consumed by Roadmap for risk detection AND by Pencil renderer)
 - Visual Direction Contract (12 sections per addendum §7)
 - Design tokens (Adopt/Blend/Derive strategy)
-- Component realization (states, variants, properties)
-- Per-WF UI mockup / spec
+- Component specification (states, variants, properties, token references)
+- Per-WF UI specification (composition + token mapping + adaptive + a11y + motion intent)
 - Motion behavior
 - Accessibility mapping
 - Adaptive behavior
 - UI Gate score
+
+**Status metadata** (set in `UI_Design.md` master template):
+- After this skill: `Visual Status: Not Render-Validated`
+- After Pencil renderer + Review Gate pass: `Visual Status: Render-Validated`
 
 ## Prerequisites
 
@@ -215,16 +231,21 @@ Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum 
 11. **Adaptive Behavior** — compact phone, reference phone, large phone, tablet, landscape
 12. **First Glance Preservation** — verification that typography/color/imagery/surface/motion do NOT invert EI attention order
 
-### Step 4: Per-Screen UI Realization
+### Step 4: Per-Screen UI Specification
+
+**v2.1 rename**: "UI Realization" → "UI Specification" (this skill produces executable specification, not final rendered UI).
 
 For each WF-XXX (from Wireframes Step 5):
 
-- Apply Visual Direction Contract tokens
+- Apply Visual Direction Contract tokens (use `${token.path}` references)
 - Specify component variants + states (cite `_visual-direction-contract.md §9`)
-- Specify motion (trigger + duration + reduced-motion variant)
+- Specify motion intent (trigger + duration + reduced-motion variant)
 - Specify accessibility (target size ≥44pt, contrast ≥4.5:1, VoiceOver order, Dynamic Type behavior)
 - Specify adaptive behavior (compact / reference / large / tablet / landscape)
 - Reference Source UC + Source EI + Source WF + Source FR (when FR exists)
+- Use Pencil canonical naming: frame `WF-XXX / Screen Name`, state `WF-XXX / state-name`, variant `WF-XXX / variant-name`, component `COMP / Name`
+
+**Important**: Do NOT prescribe exact pixel coordinates (`x=24, y=162, ...`) unless technical constraint. Pencil handles exact placement, visual balancing, optical alignment.
 
 ### Step 5: Verify First Glance Preservation
 
@@ -353,6 +374,8 @@ Validation by:
 
 ## Output Contract
 
+**v2.1 — This output is Pencil-ready UI Design Blueprint (executable specification), NOT final UI.**
+
 - File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (master index, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/ui-design/0N-*.md` (per-domain, slug-aligned) + 2 reference files
 - **Always split format** — never monolithic
 - **1:1 slug alignment** with `wireframes/`, `use-cases/`, `experience-model/`, `functional-requirements/`, `ux-flows/`
@@ -363,3 +386,10 @@ Validation by:
 - First Glance Preservation verified for every Core EI
 - State file updated: `visual_direction.status = "gate_passed"`, `gate_results.ui = "passed"` (orchestrator will set `status = "approved"` + `confirmed_at` after user Approve)
 - No silent modification of upstream (UC/WF/EI/FR/UX Flow)
+- **Visual Status** in `UI_Design.md` master: `Not Render-Validated` (becomes `Render-Validated` after Pencil + Review Gate pass)
+
+**After UI Design Blueprint is approved, next step:**
+```text
+Run /pencil-ui <project>
+```
+(Pencil rendering happens in a separate pipeline — see `/pencil-ui` command documentation.)

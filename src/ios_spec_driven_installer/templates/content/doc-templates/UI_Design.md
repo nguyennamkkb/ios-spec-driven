@@ -5,7 +5,15 @@
 **Author**: AI Design Critic Agent  
 **Step**: 8 of 9 (Project Docs Workflow v2)  
 **Upstream**: PRD, UC, EI, WF, FR, UX Flow (all 6 doc-sets)  
-**Downstream**: Project Implementation Roadmap (Step 9)
+**Downstream**: Project Implementation Roadmap (Step 9); also Pencil MCP renderer (`/pencil-ui`) for visual execution
+
+---
+
+## Artifact Metadata
+
+- **Artifact Type**: Executable UI Design Blueprint (input for Pencil MCP)
+- **Visual Status**: `Not Render-Validated` (becomes `Render-Validated` after Pencil rendering + Review Gate pass)
+- **NOT**: This is NOT the final rendered UI. Final UI requires `/pencil-ui <project>` + `mode=review` pass.
 
 ---
 
@@ -148,10 +156,21 @@ Run before declaring UI Design complete.
 - [ ] VD-XXX IDs sequential, no renumbering
 - [ ] Slug 1:1 alignment with wireframes/, experience-model/, use-cases/, functional-requirements/, ux-flows/
 - [ ] File safety (all under specs/<project>/ui-design/)
+- [ ] Visual Status metadata = "Not Render-Validated"
 ```
 
 ---
 
 ## 9. Next Step
+
+**After UI Design Blueprint is approved**, run Pencil rendering pipeline:
+
+```text
+/pencil-ui <project>
+```
+
+This is a **separate pipeline** (`mobile-ui-pencil-renderer` skill + `/pencil-ui` command). Pencil renders the visual implementation, then `mobile-ui-master-skill` with `mode=review` validates visual fidelity against EI/WF/UI Blueprint.
+
+When Pencil Review Gate passes (mode=review ≥80/100, no hard fail), `Visual Status` in this document becomes `Render-Validated`.
 
 When UI Design is approved, proceed to `/ios-project-docs <name> --continue` to start Implementation Roadmap (Step 9).
