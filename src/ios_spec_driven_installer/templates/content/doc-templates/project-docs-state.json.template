@@ -1,20 +1,44 @@
 {
-  "$schema_version": "project-docs-state-v1",
+  "$schema_version": "project-docs-state-v2",
+
   "project": "<project-name>",
-  "size": "small",
+  "size": "medium",
   "size_confirmed_at": null,
-  "design_system": null,
-  "design_system_confirmed_at": null,
+
   "current_step": 1,
   "completed_steps": [],
+
+  "experience": {
+    "status": "pending",
+    "confirmed_at": null
+  },
+
+  "visual_direction": {
+    "id": null,
+    "strategy": null,
+    "primary_preset": null,
+    "secondary_preset": null,
+    "secondary_scope": [],
+    "status": "pending",
+    "confirmed_at": null
+  },
+
+  "migration": {
+    "from_schema": null,
+    "legacy_design_system": null
+  },
+
   "gate_results": {
     "prd": "pending",
     "overview": "pending",
     "uc": "pending",
-    "fr": "pending",
+    "experience": "pending",
     "wireframes": "pending",
+    "fr": "pending",
     "flows": "pending",
+    "ui": "pending",
     "roadmap": "pending"
   },
+
   "validator_runs": []
 }

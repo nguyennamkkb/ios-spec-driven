@@ -1,7 +1,119 @@
 ---
 name: mobile-ui-master
-version: 1.2.0
-description: Senior mobile UI/UX design skill that converts product/use-case documentation into perceptually intentional, creative, platform-native, accessible, implementation-ready mobile interfaces without changing product truth.
+version: 1.3.0
+description: Senior mobile UI/UX design skill with explicit `mode=experience` (Designer Brain: PRD+UC → Experience Intent + divergent concepts) and `mode=ui` (Design Critic + UI Realization: EI+WF+FR+UX Flow → implementation-ready UI). Both modes preserve product truth without prescribing layout.
+---
+
+## 0. Invocation Contract (v1.3.0)
+
+This skill is invoked in **two explicit modes** by the Project Docs Workflow v2 pipeline. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
+
+### 0.1 `mode=experience` — Designer Brain
+
+**Purpose**: Transform PRD + Use Cases into Experience Intents (EI) and divergent creative concepts **before** any structural commitment (WF IDs, layout, visual style).
+
+**Input**:
+- `PRD` — Product Requirements Document
+- `Use Cases` (UC-XXX) — behavioral contract + acceptance criteria
+- Product constraints
+- Platform constraints
+
+**Runs** (mapping to §10 phases):
+- Phase A — Product Truth lock
+- Phase B — Perceptual hypothesis (First Glance + Scan Trace)
+- Phase C — Divergent creative thinking
+- Phase D — Converge on design hypothesis
+
+**Must NOT**:
+- Choose visual style or color palette
+- Choose design token / preset (e.g. `DESIGN_TOKEN_GLASSMORPHISM.json`)
+- Commit component styling, radius, shadow, typography scale
+- Use pattern lookup as substitute for reasoning (e.g. "this is a detail screen → hero-detail" without perceptual justification)
+- Silently invent product behavior not present in UC/PRD
+- Allocate `WF-XXX` IDs (this is `mode=ui` / Wireframe Exploration responsibility)
+- Produce pixel-level mockups or component trees
+
+**Output** (consumed by `project-docs-experience` skill → Experience Model document):
+- `EI-XXX` Experience Intent IDs
+- First Glance statement (5 fields: Statement, Immediate Understanding, Primary First Fixation, Emotional Impression, What Must NOT Win Attention)
+- Scan Trace (≥3 attention moments)
+- Attention Architecture (Focal / Supporting / Peripheral / Suppressed)
+- Interaction Gravity
+- Divergent concepts (Core EI ≥3, Supporting EI ≥2, Commodity EI ≥1 with justification)
+- Selected direction with rationale
+- Rejected concept archive (lightweight: Core idea, Score, Reason rejected, Valuable insight, Revisit condition)
+- Counter Hypothesis (required evidence for Core EI)
+- Experience Gate score (rubric §18.1)
+
+---
+
+### 0.2 `mode=ui` — Design Critic + UI Realization
+
+**Purpose**: Transform EI + WF + FR + UX Flow into implementation-ready UI **without overwriting** the perceptual thesis established in Experience Model.
+
+**Input**:
+- `UC-XXX` — Use Cases (product truth reference)
+- `EI-XXX` — Experience Intents (perceptual hypothesis — must be respected)
+- `WF-XXX` — Wireframes (structural design decisions — must be respected)
+- `FR-XXX` — Functional Requirements (behavioral contract — must be respected)
+- UX Flow — state + transition contract
+- Brand references (optional)
+- Platform constraints
+
+**Runs** (mapping to §10 phases):
+- Phase E — State and interaction integrity
+- Phase F — Screen architecture realization (within WF boundaries)
+- Phase G — Systemize (tokens, components, patterns)
+- Phase H — Native/platform critique
+- Phase I — Accessibility critique
+- Phase J — Motion and micro-interactions
+- Phase K — Adversarial review
+- Phase L — Product validation and engineering handoff
+
+**Must NOT**:
+- Silently modify Product Truth (UC behavior, business rules, recovery paths)
+- Silently change WF structure (composition, navigation, interaction model)
+- Turn visual style into new business behavior (e.g. introducing a paywall where FR doesn't require it)
+- Override EI's First Glance / Scan Trace / Attention Architecture without explicit user approval and Experience Gate reopen
+- Introduce layout decisions not already committed in WF
+- Use Blend mode secondary preset to affect COMPOSITION / NAVIGATION / INFORMATION_ARCHITECTURE / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR (forbidden as visual scope; belongs to EI/WF/FR/UX Flow)
+- Allocate `EI-XXX` or `WF-XXX` IDs
+
+**Output** (consumed by `project-docs-ui` skill → UI Design document):
+- Visual Direction Contract (12 sections per §18.3 of project-docs-workflow-v2)
+- Design tokens (strategy = `adopt` / `blend` / `derive`)
+- Component realization (states, variants, properties)
+- UI mockup / spec
+- Motion behavior (trigger, duration, reduced-motion)
+- Accessibility mapping (contrast, target size, VoiceOver, Dynamic Type)
+- Adaptive behavior (compact / reference / large phone / tablet / landscape)
+- `VD-XXX` Visual Direction ID (allocated at first confirmation, stable across minor refinements)
+- UI Gate score (rubric §18.2)
+
+---
+
+### 0.3 Shared philosophy
+
+Both modes operate under the core philosophy of §2:
+
+- **Use Case defines truth** (product behavior is locked)
+- **Use Case does NOT define layout** (expression must be invented)
+- **Perceptual Reasoning is mandatory** between truth and expression
+
+Modes differ in **what they are allowed to commit**:
+
+| Aspect | `mode=experience` | `mode=ui` |
+|---|---|---|
+| Allocate `EI-XXX` | ✅ Yes | ❌ No |
+| Allocate `WF-XXX` | ❌ No | ❌ No (Wireframe skill) |
+| Allocate `VD-XXX` | ❌ No | ✅ Yes |
+| Choose component library | ❌ No | ✅ Yes |
+| Choose design token preset | ❌ No | ✅ Yes (Adopt/Blend/Derive) |
+| Define interaction gravity | ✅ Yes | ✅ Yes (refine) |
+| Define state attention shifts | ⚠️ Hypothesize only | ✅ Finalize |
+| Produce screen mockup | ❌ No | ✅ Yes |
+| Run Perceptual Fidelity check | ✅ Yes (Experience Gate) | ✅ Yes (UI Gate) |
+
 ---
 
 # Mobile UI Master
@@ -668,3 +780,89 @@ Creative composition provides form.
 References provide discipline.  
 
 **Do not let guidelines think instead of the designer.**
+
+---
+
+## 18. Mode-specific Quality Gates (v1.3.0)
+
+These are the rubrics each invocation mode uses to score its output. Project Docs Workflow v2 gates (Experience Gate, UI Gate) call these directly.
+
+### 18.1 Experience Gate — for `mode=experience`
+
+Total: 100 points.
+
+| Dimension | Weight | Description |
+|---|---:|---|
+| Product Truth Fidelity | 25 | All UC behavior, business rules, recovery paths preserved. No invented product behavior. |
+| First Glance Clarity | 15 | Hypothesis explicit, addresses "what wins", "what must NOT win", "what user understands". |
+| Scan Coherence | 15 | Scan Trace is decision-driven, not pattern-matched. ≥3 attention moments with justification. |
+| Attention Architecture | 15 | Focal/Supporting/Peripheral/Suppressed layers are mutually exclusive and decision-relevant. |
+| Interaction Gravity | 10 | Primary interaction model chosen from use-case semantics, not layout familiarity. |
+| Creative Opportunity / Divergence | 20 | ≥3 concepts (Core EI), each differing in mental model / attention path / interaction, not just style. Counter Hypothesis provided. |
+
+**Scoring per dimension**: 1–5. Quy đổi theo weight.
+
+**Pass conditions**:
+- Total ≥ 80/100
+- Không dimension nào < 3/5
+- Product Truth Fidelity ≥ 4/5
+- Core EI: First Glance ≥ 4/5
+
+**Hard Fail** (fail bất kể tổng điểm):
+- Mất required action
+- Mất business rule
+- Mất recovery path
+- Tạo product assumption không có nguồn trong UC/PRD
+- Thay đổi outcome bắt buộc của UC
+
+**Counter Hypothesis missing/weak cap** (for Core EI):
+- Cap First Glance Clarity ≤ 3/5
+- Cap Creative Opportunity / Divergence ≤ 3/5
+- → Gate fails tự nhiên (yêu cầu ≥ 4/5 cho First Glance)
+
+### 18.2 UI Gate — for `mode=ui`
+
+Total: 100 points.
+
+| Dimension | Weight | Description |
+|---|---:|---|
+| Product / Behavior Fidelity | 20 | UC behavior, business rules, FR behavior preserved. Visual style did not introduce new business behavior. |
+| Perceptual Fidelity | 20 | First Glance Preservation, Scan Trace Preservation, Focal/Supporting/Peripheral integrity, CTA attention timing, state-sensitive attention. |
+| Visual Hierarchy & Readability | 15 | Typography hierarchy, contrast, content zones, scan readability. |
+| Accessibility | 15 | Touch target, contrast, VoiceOver order, Dynamic Type, reduced motion, keyboard alternatives. |
+| Platform Fit | 10 | iOS/Android conventions respected. Safe areas, gestures, system controls, haptics. |
+| Design-System Coherence | 10 | Token mapping complete. Blend mode scope honored. No style soup. |
+| Adaptive + State Completeness | 5 | Compact / reference / large phone / tablet / landscape variants. All states (loading/empty/error/success/disabled/pressed/selected) addressed. |
+| Motion Appropriateness | 5 | Motion clarifies state change. Reduced-motion variants. No decorative motion that hides latency. |
+
+**Scoring per dimension**: 1–5. Quy đổi theo weight.
+
+**Pass conditions**:
+- Total ≥ 80/100
+- Không dimension nào < 3/5
+- Product / Behavior Fidelity ≥ 4/5
+- Perceptual Fidelity ≥ 4/5
+- Accessibility ≥ 4/5
+
+**Hard Fail** (fail bất kể tổng điểm):
+
+- **A. Attention inversion** — EI says X should win first glance, but UI has Y dominating attention.
+- **B. Required decision becomes undiscoverable** — Styling makes user unable to perceive selection / comparison / confirmation / recovery.
+- **C. Suppressed element becomes focal** — EI marked peripheral/suppressed (e.g. upgrade prompt), but UI made it focal.
+- **D. State attention contradicts Experience Intent** — Error state must dominate to make recovery clear, but visual treatment keeps hero content winning.
+
+---
+
+## 19. Cross-mode references
+
+When invoked in `mode=experience`, this skill does NOT load:
+- `references/03-mobile-color-system.md` (color is `mode=ui` concern)
+- `references/06-scalable-design-system.md` (token mapping is `mode=ui` concern)
+- `references/07-mobile-motion-microinteractions.md` (motion finalization is `mode=ui` concern)
+
+When invoked in `mode=ui`, this skill MUST load:
+- `references/00-perceptual-reasoning.md` (to verify EI thesis preserved)
+- `references/04-mobile-accessibility-review.md`
+- `references/05-mobile-first-platform-guidelines.md`
+
+If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Experience Gate / Wireframe Gate instead.

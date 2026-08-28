@@ -1,6 +1,6 @@
 ---
 name: project-docs-workflow
-description: Orchestrate the full project documentation chain from PRD through Roadmap. Runs each step in order, invokes per-doc skills, handles resume and mode switching. Use when generating or continuing a complete project documentation set.
+description: Orchestrate the 9-step project documentation chain (PRD → Overview → Use Cases → Experience Model → Wireframes → Functional Requirements → UX Flows → UI Design → Roadmap). Invokes per-doc skills, allocates EI-XXX/VD-XXX IDs, runs Quality Gates, handles resume and mode switching. v2 pipeline: introduces Experience Intent (designer brain) before structural commitment and Visual Direction (UI) as separate final step.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
@@ -8,47 +8,92 @@ allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 
 Before executing this workflow, you MUST read these files:
 
+**Templates (one per step):**
+
 1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md`
 2. `{{IDE_CONFIG_DIR}}doc-templates/Project_Overview.md`
 3. `{{IDE_CONFIG_DIR}}doc-templates/Use_Cases.md` + `{{IDE_CONFIG_DIR}}doc-templates/use-cases/` folder (split format)
-4. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/` folder (split format)
+4. `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` + `{{IDE_CONFIG_DIR}}doc-templates/experience-model/` folder (split format) **[v2 NEW]**
 5. `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `{{IDE_CONFIG_DIR}}doc-templates/wireframes/` folder (split format)
-6. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/` folder (split format)
-7. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `{{IDE_CONFIG_DIR}}doc-templates/roadmap/` folder (split format)
-8. `{{IDE_CONFIG_DIR}}skills/project-docs-prd/SKILL.md`
-9. `{{IDE_CONFIG_DIR}}skills/project-docs-overview/SKILL.md`
-10. `{{IDE_CONFIG_DIR}}skills/project-docs-uc/SKILL.md`
-11. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/SKILL.md`
-12. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md`
-13. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
-  14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
-  15. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment)
+6. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/` folder (split format)
+7. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/` folder (split format)
+8. `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` + `{{IDE_CONFIG_DIR}}doc-templates/ui-design/` folder (split format) **[v2 NEW]**
+9. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `{{IDE_CONFIG_DIR}}doc-templates/roadmap/` folder (split format)
 
-  Only after reading all prerequisites, proceed with the workflow below.
+**Per-doc skills (one per step):**
+
+10. `{{IDE_CONFIG_DIR}}skills/project-docs-prd/SKILL.md`
+11. `{{IDE_CONFIG_DIR}}skills/project-docs-overview/SKILL.md`
+12. `{{IDE_CONFIG_DIR}}skills/project-docs-uc/SKILL.md`
+13. `{{IDE_CONFIG_DIR}}skills/project-docs-experience/SKILL.md` **[v2 NEW]**
+14. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md`
+15. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/SKILL.md`
+16. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
+17. `{{IDE_CONFIG_DIR}}skills/project-docs-ui/SKILL.md` **[v2 NEW]**
+18. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
+19. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment + EI/VD ownership)
+20. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` (4-phase process chung)
+21. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` (v1.3+, invoked with `mode=experience` at Step 4 and `mode=ui` at Step 8)
+
+Only after reading all prerequisites, proceed with the workflow below.
 
 ## Non-Negotiable Rules
 
 - MUST write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
-- MUST NOT skip a step in the chain without explicit user confirmation
+- MUST NOT skip a step in the chain without explicit user confirmation (v2: Step 4 Experience Model is mandatory — no skip)
 - MUST NOT proceed past a failing Quality Check
 - MUST NOT overwrite an existing file without user confirmation
 - MUST NOT fabricate prerequisite content for missing upstream documents
 - MUST invoke per-doc skills for document creation, never inline the content here
 - MUST read the `## Quality Check` section at end of each template for validation, never inline the checks here
 - MUST pause for user confirmation between steps
-- MUST keep section IDs and naming stable across all documents for traceability
+- MUST keep section IDs and naming stable across all documents for traceability (EI-XXX and VD-XXX included)
 - MUST run the `## Quality Check` section on existing documents before skipping on resume
+- **MUST NOT let UC allocate WF-XXX** — UC owns Goal Flow only; WF-XXX allocated only at Step 5 Wireframes
+- **MUST NOT let UC, Experience Model, or Wireframes choose design token/preset** — Design System selection only at Step 8 UI Design
+- **MUST apply Layout Leakage Test** to every FR before accepting it (FR must survive layout swap)
+- **MUST NOT let Wireframe silently create FR** — use Design-Discovered Requirement Protocol (WF → candidate → user → UC → FR)
+- **MUST require Counter Hypothesis** for Core EI (Supporting mandatory; Commodity allows N/A + justification)
+- **MUST enforce loop-back rules** when downstream detects upstream issues (see contract §Loop-back Rules)
 
 ### State file management
 
-Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
+Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template` (v2 schema).
 
-- `project-docs-prd` creates it on first run (after Q6 Size confirmation in Phase 1.5).
-- `project-docs-prd` writes `size` + `size_confirmed_at` immediately after user picks.
-- `project-docs-wireframes` writes `design_system` + `design_system_confirmed_at` in Step 0.4 (Design System Selection).
+**v2 state fields:**
+- `project-docs-prd` creates it on first run (after Q6 Size confirmation in Phase 1.5). Schema = `project-docs-state-v2`.
+- `project-docs-prd` writes `size` (small/medium/large) + `size_confirmed_at` (ISO timestamp) immediately after user picks.
+- `project-docs-experience` writes `experience.status = "gate_passed"` after Experience Gate passes (NOT `confirmed_at` — that's reserved for User Approval).
+- `project-docs-wireframes` writes `gate_results.wireframes` after UX Direction Gate passes.
+- `project-docs-ui` writes `visual_direction` block (`id`, `strategy`, `primary_preset`, `secondary_preset`, `secondary_scope`, `status = "gate_passed"`) after UI Gate passes (NOT `confirmed_at` — User Approval).
+- **Orchestrator** writes `status = "approved"` + `confirmed_at = <ISO>` for `experience` and `visual_direction` AFTER user explicitly says "Approve". Skills never set User Approved state.
 - Each subsequent skill updates `current_step`, `completed_steps`, and `gate_results` field for its gate.
 - Validator runs append a record to `validator_runs`.
 - Resume protocol reads this file FIRST before scanning files.
+
+**State lifecycle (v2):**
+
+```text
+pending
+  ↓ (skill produces artifact)
+generated
+  ↓ (skill self-verifies via Quality Check + Gate)
+gate_passed
+  ↓ (orchestrator presents summary to user)
+approved           ← user says "Approve"
+  (or)
+modified          ← user says "Modify" → loop back to skill
+paused            ← user says "Pause" → record progress for resume
+```
+
+`gate_results.<step>` is set to `"passed"` by the skill when gate passes.
+`status` and `confirmed_at` are set to `"approved"` + ISO timestamp by the orchestrator ONLY after user "Approve".
+
+Skills NEVER set User Approved state. This separation prevents skills from conflating self-verification with user authorization.
+
+**v1 → v2 migration:**
+- v1 projects: copy `design_system` value to `migration.legacy_design_system`, set `migration.from_schema = "project-docs-state-v1"`, leave `visual_direction.*` as null. Step 8 UI will ask user: Adopt / Inspiration / Ignore.
+- Fresh v2 projects: `design_system` field absent, `migration` block present with `from_schema = null`.
 
 If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
 
@@ -58,17 +103,20 @@ If the state file is missing on resume, default `size = "medium"` (backward comp
 
 - User invokes `/ios-project-docs [project-name]` to start a new project doc set
 - User invokes `/ios-project-docs [project-name] --continue` to resume an interrupted set
-- All seven project documents need to be created or updated end-to-end
+- All nine project documents need to be created or updated end-to-end (Step 2 may be skipped if `size=small` with user confirmation)
 
 ## Objective
 
-Orchestrate the full documentation chain. Delegate document creation to per-doc skills, validation to the `## Quality Check` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`.
+Orchestrate the full v2 documentation chain (9 steps). Delegate document creation to per-doc skills, validation to the `## Quality Check` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`. Allocate `EI-XXX` IDs in Experience Model (Step 4) and `VD-XXX` IDs in UI Design (Step 8). Enforce v2 non-negotiables: UC owns Goal Flow only (no WF-XXX); Experience Model owns EI only (no WF-XXX, no design tokens); Wireframes owns WF-XXX (no design tokens); UI Design owns VD-XXX + design tokens.
 
 ## Prerequisites
 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/` does not exist OR only contains files for completed stages
-- All seven templates exist in `{{IDE_CONFIG_DIR}}doc-templates/`
+- All nine templates exist in `{{IDE_CONFIG_DIR}}doc-templates/` (7 v1 + Experience_Model.md + UI_Design.md)
+- All eleven per-doc skills loaded (9 step skills + project-docs-contract + project-docs-lifecycle)
+- `mobile-ui-master-skill` v1.3+ available (invoked with `mode=experience` at Step 4, `mode=ui` at Step 8)
 - User has confirmed project scope and naming
+- For v1 projects resuming, see contract §v1 → v2 Migration Rules
 
 ---
 
@@ -76,19 +124,26 @@ Orchestrate the full documentation chain. Delegate document creation to per-doc 
 
 Each step produces a **master index** + **per-domain files** (split format from Step 3 onward). Steps must run in order because downstream docs depend on upstream ones.
 
+**v2 9-step pipeline:**
+
 | Step | Document | Per-doc skill | Quality gate | Depends on | Template + folder |
 |------|----------|--------------|-------------|-----------|---------------------|
 | 1 | PRD.md | project-docs-prd | gate-prd | none | PRD.md |
 | 2 | Project_Overview.md | project-docs-overview | gate-overview | PRD | Project_Overview.md |
 | 3 | Use_Cases.md + use-cases/ | project-docs-uc | gate-uc | PRD, Overview | Use_Cases.md + use-cases/ folder |
-| 4 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | gate-fr | PRD, Overview, Use_Cases | Functional_Requirements.md + functional-requirements/ folder |
-| 5 | Wireframes.md + wireframes/ | project-docs-wireframes | gate-wireframes | PRD, Use_Cases, FR | Wireframes.md + wireframes/ folder |
-| 6 | UX_Flows.md + ux-flows/ | project-docs-flows | gate-flows | PRD, Use_Cases, WF, FR | UX_Flows.md + ux-flows/ folder |
-| 7 | Project_Implementation_Roadmap.md + roadmap/ | project-docs-roadmap | gate-roadmap | all above | Project_Implementation_Roadmap.md + roadmap/ folder |
+| **4** | **Experience_Model.md + experience-model/** **[v2 NEW]** | **project-docs-experience** | **gate-experience** | **PRD, Overview, UC** | **Experience_Model.md + experience-model/ folder** |
+| 5 | Wireframes.md + wireframes/ | project-docs-wireframes | gate-wireframes | PRD, UC, EI, (FR if exists) | Wireframes.md + wireframes/ folder |
+| 6 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | gate-fr | PRD, Overview, UC, EI, WF | Functional_Requirements.md + functional-requirements/ folder |
+| 7 | UX_Flows.md + ux-flows/ | project-docs-flows | gate-flows | PRD, UC, WF, FR, EI | UX_Flows.md + ux-flows/ folder |
+| **8** | **UI_Design.md + ui-design/** **[v2 NEW]** | **project-docs-ui** | **gate-ui** | **PRD, UC, EI, WF, FR, UX Flow** | **UI_Design.md + ui-design/ folder** |
+| 9 | Project_Implementation_Roadmap.md + roadmap/ | project-docs-roadmap | gate-roadmap | all above | Project_Implementation_Roadmap.md + roadmap/ folder |
 
-**Slug alignment** (Steps 3-7): per-domain files share the same `{NN}-{slug}.md` filename across `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/`. Index `{NN}` matches PRD feature-group order.
+**Slug alignment** (Steps 3-9): per-domain files share the same `{NN}-{slug}.md` filename across `use-cases/`, `experience-model/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `ui-design/`, `roadmap/`. Index `{NN}` matches PRD feature-group order.
 
-**Sub-spec rule**: if any per-domain file exceeds threshold (>5 High FRs OR >15 total FRs OR >500 lines), split into a `{NN}-{slug}/` sub-folder. See `project-docs-contract` for details.
+**Sub-spec rule**: per-doc triggers (see `project-docs-contract` §Sub-Spec Splitting):
+- UC / WF / FR / UX Flow / Roadmap: >5 High-priority items OR >15 total items OR >~500 dòng.
+- **Experience Model: >8 EI/domain OR >~500 dòng** (effective: selected concepts + rejected archive + matrices + reasoning).
+- **UI Design: >8 WF designs/domain OR >~500 dòng** (split theo sub-feature, không theo technical layer).
 
 Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.
 
@@ -113,11 +168,14 @@ For each step in the chain:
    - **Modify**: revise current document, re-run Quality Check
    - **Pause**: stop workflow, record progress for resume
 
-### Step 8: Completion
+### Step 10: Completion
 
-After Roadmap is approved:
-- Display completion summary listing all files created (master + per-domain for Steps 3-7)
+After Roadmap (Step 9) is approved:
+- Display completion summary listing all files created (master + per-domain for Steps 3-9)
 - For each doc set show: master file path, per-domain folder, # of per-domain files, total IDs across all files
+- ID inventory: UC count, EI count, WF count, FR count, NFR count, BR/AC/AF/TF/SF/ERR/VR counts, VD count
+- For Experience Model: number of Core EI vs Supporting EI vs Commodity EI; Experience Gate score
+- For UI Design: VD ID, strategy (adopt/blend/derive), primary/secondary preset (if any), UI Gate score
 - Offer next step: `/ios-spec <feature-name>` to begin feature-level spec creation
 - Record final status in the project directory
 
@@ -129,15 +187,19 @@ After Roadmap is approved:
 
 Validation is performed per-step by reading the `## Quality Check` section at end of each template file. The check is self-verified by the agent — there is no external skill to invoke.
 
+**v2 9-step validation sources:**
+
 | Step | Validation Source |
 |------|-------------------|
-| PRD | `Quality Check` in `doc-templates/PRD.md` |
-| Overview | `Quality Check` in `doc-templates/Project_Overview.md` |
-| Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain + `use-cases/_screen-uc-coverage.md` cross-cutting |
-| Functional Reqs | `Quality Check` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting |
-| Wireframes | `Quality Check` in `Wireframes.md` master + `wireframes/_wireframes-skeleton.md` per-domain |
-| UX Flows | `Quality Check` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
-| Roadmap | `Quality Check` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` |
+| 1 PRD | `Quality Check` in `doc-templates/PRD.md` |
+| 2 Overview | `Quality Check` in `doc-templates/Project_Overview.md` |
+| 3 Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain + `use-cases/_screen-uc-coverage.md` cross-cutting |
+| **4 Experience** [v2 NEW] | `Quality Check` in `Experience_Model.md` master + `experience-model/_experience-skeleton.md` per-domain + `experience-model/_uc-ei-coverage.md` mandatory matrix. **Plus Experience Gate rubric** (mobile-ui-master-skill §18.1) called by `project-docs-experience`. |
+| 5 Wireframes | `Quality Check` in `Wireframes.md` master + `wireframes/_wireframes-skeleton.md` per-domain. **Plus UX Direction Gate rubric** (see contract §Scaling Guidance or wireframe skill) for divergent concepts. |
+| 6 Functional Reqs | `Quality Check` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage Test** (contract §Layout Leakage Rule). |
+| 7 UX Flows | `Quality Check` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
+| **8 UI Design** [v2 NEW] | `Quality Check` in `UI_Design.md` master + `ui-design/_ui-skeleton.md` per-domain + `ui-design/_visual-direction-contract.md`. **Plus UI Gate rubric** (mobile-ui-master-skill §18.2) called by `project-docs-ui`. First Glance Preservation hard checks. |
+| 9 Roadmap | `Quality Check` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` |
 
 ---
 
@@ -189,7 +251,14 @@ If any check fails, hold at the current step and report the issue.
 
 ## Output Contract
 
-After Roadmap is approved, present:
-- Completion summary listing all files created
-- Next-step recommendation: `/ios-spec` for the first feature
-- Final status recorded in the project directory
+After Roadmap (Step 9) is approved, present:
+
+- **Completion summary** listing all files created (master + per-domain for Steps 3-9, single file for Steps 1-2)
+- **ID inventory** per prefix: UC, EI, WF, FR, NFR, AC, AF, TF, SF, BR, ERR, VR, VD
+- **Experience Model summary**: Core/Supporting/Commodity EI counts, Experience Gate score
+- **UI Design summary**: VD ID + strategy + presets + UI Gate score
+- **Gate results map**: status of all 9 gates (prd, overview, uc, experience, wireframes, fr, flows, ui, roadmap)
+- **Next-step recommendation**: `/ios-spec <feature-name>` for first feature
+- **Final status recorded** in project directory
+
+The `.project-docs-state.json` file ends in final state with all `gate_results.*` = "passed" and `completed_steps` containing all 9 step numbers.

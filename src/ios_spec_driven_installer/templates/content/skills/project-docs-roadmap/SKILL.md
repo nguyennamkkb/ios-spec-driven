@@ -1,6 +1,6 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Use when planning implementation phases, mapping feature specs to files, building dependency graphs. Reads all upstream split doc sets and writes one roadmap file per feature group with 1:1 slug alignment.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). v2: reads ALL 7 upstream doc-sets including Experience Model (EI) + UI Design (VD) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before /ios-spec.
 ---
 
 # Required Skills & Files
@@ -17,21 +17,30 @@ Before executing this skill, you MUST read these files:
 8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (tech stack + project structure)
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
+11. `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides perceptual thesis for risk detection)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
+14. `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
 
 ## Non-Negotiable Rules
 
-- **All 5 upstream doc sets (UC, FR, WF, Flows) must be approved first.** Roadmap is the final step.
-- **Slug 1:1 alignment**: `roadmap/0N-[slug].md` slug MUST match `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md` slug.
+- **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
+- **Slug 1:1 alignment** across **7** doc-sets: `roadmap/0N-[slug].md` slug MUST match `use-cases/`, `experience-model/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `ui-design/` slug.
 - **project-structure = directories and files only.** Never include code in roadmap deliverables.
-- **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer. Same rule applies per-domain at the roadmap level: any `roadmap/0N-[slug].md` with >5 High FRs OR >15 total FRs OR >500 lines MUST be split into `roadmap/0N-[slug]/` sub-folder with `00-index.md + 0M-[sub].md`.
+- **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer. Same rule applies per-domain at the roadmap level.
 - **Phase constraints**: phase count follows `project-docs-contract` scaling — Small (1-2), Medium (2-4), Large (4+). **Maximum 3 specs per phase.**
 - Each phase must state: entry criteria, deliverables, exit criteria (in `_phase-summary.md`).
 - Dependencies must be explicit edges (Spec A depends on Spec B), in `_dependency-graph.md`. **No circular deps.**
 - **Every feature spec must list its screens (WF-XXX).** No spec without screen mapping.
 - **Every WF-XXX must map to exactly one feature spec.** No orphan screens.
-- **Traceability chain**: every FR/UC/WF must appear in at least one file's `Covers` field.
+- **v2 NEW: Read EI + UI for risk detection.** Flag specs with:
+  - High animation risk (EI motion language, UI motion spec)
+  - Custom interaction risk (EI interaction gravity, WF composition)
+  - Image processing risk (UI imagery + NFR)
+  - Complex state risk (UX Flow state count)
+  - Design-system implementation risk (UI Design tokens, custom components)
+  - Accessibility complexity (A11y mapping in UI Design)
+- **Traceability chain**: every FR/UC/EI/WF must appear in at least one file's `Covers` field.
 - **Always create split format from the start** — master + N domain files + dependency graph + phase summary in one pass. Never produce a monolithic intermediate.
 - Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
@@ -68,8 +77,10 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists (tech stack + project structure)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split) exists AND is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` (split) exists AND is approved (v2 NEW)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` (split) exists AND is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (split) exists AND is approved (v2 NEW)
 
 ---
 
@@ -78,12 +89,14 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 ### Step 1: Read Context (Selective per Domain)
 
 **Selective-read rule**: for each per-domain roadmap file you generate, read only:
-- The matching `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md` (all 4 upstream files for the same slug)
+- The matching `use-cases/0N-[slug].md`, `experience-model/0N-[slug].md` (v2 NEW), `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md`, `ui-design/0N-[slug].md` (v2 NEW) — all 6 upstream files for the same slug.
 
 **Cache once**:
-- `use-cases/_screen-uc-coverage.md` (UC↔Screen matrix)
+- `use-cases/_screen-uc-coverage.md` (UC↔Screen matrix — may be reduced in v2)
+- `experience-model/_uc-ei-coverage.md` (UC↔EI matrix, v2 NEW)
 - `functional-requirements/_fr-uc-traceability.md` (FR↔UC matrix)
 - `wireframes/_common-components.md` (component catalog)
+- `ui-design/_visual-direction-contract.md` (VD reference, v2 NEW)
 
 ### Step 2: Create Directory Structure
 
@@ -100,6 +113,21 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md \
 ```
 
 The `_dependency-graph.md` and `_phase-summary.md` are **generated** based on the actual specs you produce. Don't copy the template — generate them per Step 6-7.
+
+### Step 3.5: Risk Detection from EI + UI (v2 NEW)
+
+After reading upstream files, identify risk signals for each domain:
+
+| Risk Type | Signal Source | Example |
+|---|---|---|
+| Animation risk | UI motion spec, EI motion language | Continuous gesture-driven motion, complex transitions |
+| Custom interaction risk | EI Interaction Gravity, WF composition | Direct manipulation, spatial canvas, gesture-first |
+| Image processing risk | UI imagery + NFR | Real-time filters, complex cropping, generated imagery |
+| Complex state risk | UX Flow state count | Multi-domain journeys with >5 state transitions |
+| Design-system implementation risk | UI Design tokens, custom components | Derive strategy (no preset), many custom components |
+| Accessibility complexity | UI A11y mapping | Custom VoiceOver semantics, complex keyboard alternatives |
+
+Add risk flags to per-domain spec list (Step 4).
 
 ### Step 4: Build Spec List with Sub-Spec Splitting
 

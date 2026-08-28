@@ -1,6 +1,6 @@
 ---
 name: project-docs-fr
-description: Generate the split Functional Requirements document set (master index + per-domain files). Use when specifying system behavior, defining business rules, validation rules, error handling, NFRs. Reads Use Cases (split format) and writes one FR file per feature domain with 1:1 slug alignment.
+description: Generate the split Functional Requirements document set (master index + per-domain files). v2: derives from UC + EI rationale + WF design evidence (NOT from layout). Apply Layout Leakage Test on every FR. Supports v1→v2 batch Layout Leakage Audit (KEEP/SPLIT/RECLASSIFY/ESCALATE). Reads Use Cases + Experience Model + Wireframes (all split format).
 ---
 
 # Required Skills & Files
@@ -11,18 +11,22 @@ Before executing this skill, you MUST read these files:
 2. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` — 7-section domain file skeleton
 3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
-5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (sub-spec splitting rule)
+5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Layout Leakage Rule, sub-spec rule, EI/VD ownership)
 6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
 7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (architecture context for NFR design)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` — Use Cases master (split format v2.0+, REQUIRED; stop if missing)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` — per-domain UC files (each will have a matching FR file)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — Use Cases master + per-domain files (split format, REQUIRED; stop if missing)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/0N-*.md` — Experience Model (v2 NEW; provides EI rationale)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/0N-*.md` — Wireframes (provides design evidence)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_layout-leakage-audit.md` — only for v1→v2 migration (existing v1 FR batch audit)
 
 ## Non-Negotiable Rules
 
-- **Use Cases must be approved first.** FR cannot be written until `project-docs-uc` is complete. The split format mandates 1:1 slug alignment.
-- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match the corresponding `use-cases/0N-[slug].md` slug. Same PRD feature-group order, same index.
-- **Read PRD + Overview + UC first.** No FR creation without all three prerequisites. Overview provides architecture context (tech stack, design system, platform constraints) needed for NFR design.
+- **Use Cases must be approved first.** FR cannot be written until `project-docs-uc` is complete.
+- **v2: Experience Model + Wireframes also approved first.** FR derives from UC + EI rationale + WF design evidence. Without EI and WF, FR cannot reference experience rationale or design evidence.
+- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match `use-cases/0N-[slug].md` AND `experience-model/0N-[slug].md` AND `wireframes/0N-[slug].md` slug. Same PRD feature-group order, same index.
+- **Read PRD + Overview + UC + EI + WF first.** No FR creation without all five prerequisites. Overview provides architecture context for NFR design.
 - **Every FR traces to a UC.** Orphan FRs fail the Quality Check.
+- **Every FR ideally references relevant EI (experience rationale) and WF (design evidence).** STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
 - **Derive, don't invent.** Every FR field comes from a specific UC field. No FR content without UC source.
 - **Carry forward ACs verbatim.** Do not rewrite UC acceptance criteria. If untestable, flag — don't fix silently.
 - **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
@@ -33,9 +37,12 @@ Before executing this skill, you MUST read these files:
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 - **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
 - **FR count ≥ UC count.** Each UC produces at least one FR. Complex UCs produce multiple FRs.
+- **v2 NEW: Layout Leakage Test mandatory for every FR.** Before accepting any FR, ask: "If we completely swap the layout, does this FR still hold?" YES → FR valid. NO → presentation decision, move to WF/UI (Layout Leakage Rule).
+- **v2 NEW: Design-Discovered Requirement Protocol.** If Wireframes reveals a behavior not in UC: WF → candidate → user review → update UC → derive FR. **NEVER** create FR directly from Wireframes.
+- **v2 NEW: v1→v2 batch Layout Leakage Audit.** For v1 projects resuming, classify every FR as KEEP / SPLIT / RECLASSIFY / ESCALATE in `_layout-leakage-audit.md` (batch per-domain, not per-FR).
 - **Context-dependent behaviors from UC State Variations.** Every High-priority UC's state variations must become rows in FR §B ter.
-- **Component behaviors from UC §B Alternative Flows + §C Screen-Context secondary actions.** Every multi-screen UC expression must become rows in FR §B bis.
-- **Sub-spec rule.** Any FR domain with >5 high-priority FRs OR >15 total FRs must be split into a sub-spec folder (see `_fr-uc-traceability.md §7`).
+- **Component behaviors from UC §B Alternative Flows.** Every multi-screen UC expression must become rows in FR §B bis. (No longer from UC §C Screen-Context — that section removed in v2.)
+- **Sub-spec rule.** Any FR domain with >5 high-priority FRs OR >15 total FRs OR >500 lines must be split into a sub-spec folder.
 - **Always create split format from the start.** Never write a monolithic `Functional_Requirements.md` intermediate.
 
 ---
@@ -80,15 +87,19 @@ Source of truth is `use-cases/0N-*.md` (already approved). NFR catalog drives qu
 
 Apply the **selective-read protocol** — for each FR, read only the owning domain file.
 
-1. Read `Use_Cases.md` §3 Domain Map → list of `use-cases/0N-[slug].md` files (these will be 1:1 with your FR files)
-2. Read `Project_Overview.md` once for architecture context (tech stack, design system, platform constraints) — needed for NFR design
-3. Read `PRD.md` once for product goals and scope
-4. For each `use-cases/0N-[slug].md` (one per PRD feature group):
-   a. Read §B Use Cases — extract UCs, main flow, AFs, ACs
-   b. Read §B per-UC State Variations — for FR §B ter
-   c. Read §C Screen-Context secondary actions by Layer — for FR §B bis (multi-screen expressions)
+1. Read `Use_Cases.md` §3 Domain Map → list of `use-cases/0N-[slug].md` files (1:1 with your FR files)
+2. Read `Experience_Model.md` §3 Domain Map → list of `experience-model/0N-[slug].md` files (1:1)
+3. Read `Wireframes.md` §3 Domain Map → list of `wireframes/0N-[slug].md` files (1:1)
+4. Read `Project_Overview.md` once for architecture context (tech stack, design system, platform constraints) — needed for NFR design
+5. Read `PRD.md` once for product goals and scope
+6. For each domain `{NN}-{slug}` (one per PRD feature group):
+   a. Read `use-cases/{NN}-{slug}.md §A, §B, §C (Goal Flows), §F`
+   b. Read `experience-model/{NN}-{slug}.md §A, §B (EI + First Glance), §C (Selected Direction), §F`
+   c. Read `wireframes/{NN}-{slug}.md §A, §C (Selected Composition + WF Allocation), §D (Per-Screen)`
 
 **DO NOT** load every domain file at once. Process them one at a time.
+
+**v1→v2 migration case:** if v1 FR already exists, also read `_layout-leakage-audit.md` (generated by previous step) and apply KEEP/SPLIT/RECLASSIFY/ESCALATE classification batch.
 
 ### Step 1: Create Directory Structure
 
@@ -254,9 +265,107 @@ Read and self-verify every item in all three before declaring the document set c
 
 ---
 
+## Layout Leakage Audit (v2 NEW — for v1→v2 migration)
+
+When a v1 project resumes mid-flight with existing FRs, classify each FR before writing new ones.
+
+### 4-class classification (batch per-domain)
+
+| Class | Meaning | Action |
+|---|---|---|
+| **KEEP** | FR hợp lệ, layout-independent | Giữ nguyên trong FR. |
+| **SPLIT** | FR trộn behavior + presentation | Tách: phần behavior giữ ở FR, phần presentation move về WF/UI. |
+| **RECLASSIFY** | FR hoàn toàn là presentation decision | Move toàn bộ về WF/UI. Mark `MIGRATED_TO_PRESENTATION`. Không recycle ID. |
+| **ESCALATE** | Có vẻ presentation nhưng có thể là product invariant | Cần UC/BR source. Không có source → escalate user decision. |
+
+### Layout Leakage Test (apply per FR)
+
+> Nếu thay layout hoàn toàn, requirement này vẫn phải đúng không?
+
+- **YES** → FR hợp lệ (KEEP or SPLIT-behavior)
+- **NO** → presentation decision (RECLASSIFY)
+
+### Migration report
+
+Generate `functional-requirements/_layout-leakage-audit.md`:
+
+```markdown
+| FR | Classification | Action | Destination | Source Impact |
+|----|----------------|--------|-------------|---------------|
+| FR-021 | KEEP | none | FR | none |
+| FR-022 | SPLIT | preserve behavior | FR + WF | none |
+| FR-023 | RECLASSIFY | move | UI | none |
+| FR-024 | ESCALATE | product review | UC/BR | requires decision |
+```
+
+### Migration Pass criteria
+
+```text
+100% FR đã được classify
+0 unresolved Critical
+0 unresolved High
+```
+
+### Migration Instability Warning (>20%)
+
+If >20% FR in a domain needs SPLIT/RECLASSIFY/ESCALATE:
+
+```text
+MIGRATION INSTABILITY WARNING
+```
+
+Shows FR cũ bị solution-biased mạnh. Không auto-fail nếu semantic repair rõ ràng. Nếu phần lớn cần ESCALATE → reopen UC gate.
+
+### User approval (batch)
+
+After classification, user approves batch:
+
+```text
+Approve batch
+Modify batch
+Pause
+```
+
+NOT per-FR. See contract §Layout Leakage Rule.
+
+---
+
+## Design-Discovered Requirement Protocol (v2 NEW)
+
+If Wireframes reveals a behavior not present in UC/FR (e.g., comparison view requires simultaneous display for the user to understand differences), follow the protocol:
+
+```text
+WF phát hiện candidate behavior mới
+        ↓
+WF ghi vào file: "Design-discovered requirement candidate"
+        ↓
+User review
+        ↓
+Update UC (với rationale tại sao cần behavior này)
+        ↓
+Derive FR mới từ UC đã update
+        ↓
+Update downstream: FR → UX Flow → UI
+```
+
+**Cấm tuyệt đối:**
+
+```text
+WF → tự tạo FR
+WF → silently modify UC
+```
+
+Mọi behavior mới phải đi qua UC trước. Đảm bảo Product Truth không bị silently mở rộng bởi design exploration.
+
+If FR is being created because of a design discovery, document the source: "Discovered during Wireframes step. UC updated to add UC-XXX. FR derived from UC-XXX."
+
+---
+
 ## Error Handling
 
 - **Missing or non-split-format Use_Cases.md**: stop. Direct user to complete `project-docs-uc` first. FR requires split UC format (1:1 slug alignment impossible otherwise).
+- **Missing Experience_Model.md (v2 NEW)**: stop. Direct user to complete `project-docs-experience` (Step 4) first.
+- **Missing Wireframes.md**: stop. Direct user to complete `project-docs-wireframes` (Step 5) first.
 - **Slug mismatch between UC and FR**: STOP. Renumber or rename so `functional-requirements/0N-[slug].md` matches `use-cases/0N-[slug].md`.
 - **FR with no UC source**: re-trace or remove. Orphan FRs fail the gate.
 - **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to UC author.

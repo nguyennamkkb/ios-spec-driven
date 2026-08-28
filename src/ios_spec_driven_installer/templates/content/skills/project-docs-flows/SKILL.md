@@ -1,6 +1,6 @@
 ---
 name: project-docs-flows
-description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). Use when mapping user journeys, documenting flows, creating navigation diagrams. Reads Wireframes (split) and writes one flow file per feature group with 1:1 slug alignment. Cross-domain journeys live in _cross-cutting-flows.md.
+description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). v2: Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + UC + EI + FR. Reads Wireframes + Experience Model + Use Cases + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md.
 ---
 
 # Required Skills & Files
@@ -17,20 +17,24 @@ Before executing this skill, you MUST read these files:
 8. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split format)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split format, REQUIRED; provides UC + Goal Flow)
+12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides EI + state attention shifts)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format, REQUIRED; provides error/recovery behavior)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format, REQUIRED; provides WF-XXX)
 
 ## Non-Negotiable Rules
 
-- **Wireframes (split) must be approved first.** Flows read Wireframes §B per-screen.
+- **Wireframes (split) must be approved first.** Flows read Wireframes §D per-screen.
+- **v2 NEW: Experience Model + Functional Requirements also approved first.** Flows reference EI (state attention shifts) + FR (error/recovery behavior) per step.
 - **Every WF-XXX from `wireframes/` MUST appear in ≥1 flow.** No orphaned screens.
 - **Every critical user goal MUST have success path AND recovery path.** No dead ends.
+- **v2 NEW: Detailed Interaction Flow covers:** loading, success, error, recovery, interruption, cancel, back, retry, permission, offline. Each is a state transition path with explicit WF-XXX + UC-XXX + EI-XXX + FR-XXX references.
+- **v2 NEW: State attention shifts respected.** If EI marks error state as focal, flow must NOT skip over error handling. If EI marks peripheral as suppressed, flow does not promote peripheral to focal.
 - **All Mermaid diagrams MUST use the same syntax and color coding** (green/red/blue/yellow, see master §0).
 - **Multi-domain journeys live in `_cross-cutting-flows.md`** — NOT duplicated in per-domain files. Per-domain `§D/§E` cross-reference by Journey ID.
 - **App-wide patterns cited from `_app-wide-patterns.md`** — NOT reproduced in per-domain files.
 - **MUST NOT include placeholder flows.** Every flow has real screens, real transitions, real outcomes.
-- **Slug 1:1 alignment**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug.
+- **Slug 1:1 alignment**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `use-cases/0N-[slug].md`, `experience-model/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug.
 - **Always create split format from the start** — master + N domain files + cross-cutting journeys + app-wide patterns in one pass. Never produce monolithic intermediate.
 - **Per-domain sub-spec rule**: if a per-domain file has >5 High-priority flows OR >15 total flows OR >500 lines, split into `ux-flows/0N-[slug]/` sub-folder.
 - Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
@@ -75,10 +79,11 @@ Source of truth is `wireframes/` (per-screen layouts) and `use-cases/` (per-scre
 
 ### Step 1: Read Context (Selective per Domain)
 
-**Selective-read rule**: for each per-domain flow file you generate, read only:
-- The matching `wireframes/0N-[slug].md` (screens in this domain)
-- The matching `use-cases/0N-[slug].md` (UC main flow + AFs + sub-flows → these drive flow paths)
-- The matching `functional-requirements/0N-[slug].md` (FR error scenarios → drive recovery paths)
+**Selective-read rule** (v2): for each per-domain flow file you generate, read only:
+- The matching `wireframes/0N-[slug].md §A, §C (Selected Composition + WF Allocation), §D (Per-Screen)` (screens in this domain)
+- The matching `use-cases/0N-[slug].md §A, §B, §C (Goal Flows), §F` (UC main flow + AFs + Goal Flows → these drive flow paths)
+- **v2 NEW**: The matching `experience-model/0N-[slug].md §A, §B (EI + First Glance + Attention Architecture), §C (Selected Direction)` (state attention shifts)
+- The matching `functional-requirements/0N-[slug].md §B, §B ter, §D (Error Scenarios Index)` (FR error/recovery behavior)
 
 **Cache once**:
 - `ux-flows/_app-wide-patterns.md` (error/loading/offline/a11y)

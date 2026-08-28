@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 — Explicit Invocation Modes for Project Docs Workflow v2
+
+- Added **§0 Invocation Contract** defining two explicit modes:
+  - `mode=experience` — Designer Brain: PRD + UC → EI + divergent concepts before structural commitment.
+  - `mode=ui` — Design Critic + UI Realization: EI + WF + FR + UX Flow → implementation-ready UI without overwriting the perceptual thesis.
+- Each mode now declares **strict Input / Runs / Must NOT / Output** boundaries so the skill cannot overstep its role in the v2 pipeline.
+- Added **§18 Mode-specific Quality Gates**:
+  - **Experience Gate** rubric (100đ): Product Truth Fidelity (25), First Glance Clarity (15), Scan Coherence (15), Attention Architecture (15), Interaction Gravity (10), Creative Opportunity / Divergence (20). Pass ≥80, no dim <3, Product Truth ≥4, Core EI First Glance ≥4. Hard Fail on lost required action / business rule / recovery path / invented product behavior / changed UC outcome.
+  - **UI Gate** rubric (100đ): Product/Behavior Fidelity (20), Perceptual Fidelity (20), Visual Hierarchy & Readability (15), Accessibility (15), Platform Fit (10), Design-System Coherence (10), Adaptive + State Completeness (5), Motion Appropriateness (5). Pass ≥80, no dim <3, Product/Behavior ≥4, Perceptual ≥4, A11y ≥4. Hard Fail on Attention inversion / Decision undiscoverable / Suppressed→focal / State attention contradicts EI.
+- Added **§19 Cross-mode references** — explicit do-not-load list for `mode=experience` and mandatory-load list for `mode=ui`.
+- **Backward compatible with v1.2.0**: the existing single-flow workflow (Phase A–L) is preserved and tagged with mode membership. v1.2 invocation (no mode flag) defaults to the full single-flow behavior; v2 invocation uses explicit modes.
+
 ## 1.2.0 — Perceptual Reasoning
 
 - Added `references/00-perceptual-reasoning.md` as the mandatory bridge between use-case understanding and UI composition.
