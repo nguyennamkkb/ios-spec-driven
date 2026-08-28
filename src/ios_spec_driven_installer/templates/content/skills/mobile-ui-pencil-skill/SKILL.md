@@ -21,6 +21,7 @@ The skill optimizes for iOS-quality layout but remains applicable to Android mob
 8. **Geometry review and visual review are separate phases.**
 9. **Do not declare completion while any P0 or P1 issue remains.**
 10. **Screenshot evidence is required for final visual judgment when screenshot capability exists.**
+11. **Use real icon elements for interface symbols.** When a visual represents an action, navigation destination, state, mood, or other UI symbol, use the project's icon component/asset or the available icon-library element. Never use a Unicode character, emoji, or `text` node as a quick fixture substitute. The only exception is when that character is the actual product content or an explicitly specified typographic mark.
 
 ## Required workflow
 
@@ -147,6 +148,13 @@ If no component exists, create reusable components for repeated patterns such as
 - chips
 - navigation actions
 
+For icons and symbolic UI:
+
+- inspect the existing design system, assets, and supported icon libraries before drawing a substitute;
+- create an `icon` element with a semantic name (for example, `Calendar Icon`), and keep its visual size separate from its enclosing touch target;
+- use a generated/custom asset only when the needed symbol is branded or unavailable in the approved icon source;
+- do not use text content such as `+`, `✦`, `☼`, arrows, or emoji to stand in for an interface icon, including in static fixtures.
+
 Load:
 
 - `references/components.md`
@@ -213,6 +221,7 @@ Evaluate:
 - edge alignment
 - whitespace
 - typography hierarchy
+- icon/source correctness: symbols are icon or asset elements, not text-glyph stand-ins
 - excessive cards
 - generic AI-dashboard appearance
 - balance
@@ -274,6 +283,7 @@ Every semantic group wrapped in a card
 Nested cards without hierarchy reason
 Text width hard-coded where fill/wrap is required
 Icon tap target equal only to visual icon bounds
+Unicode, emoji, or text glyph used as a stand-in for an interface icon
 Footer visually placed at bottom but not structurally anchored
 Unequal spacing with no visual rationale
 Mixing unrelated alignment axes inside one container
