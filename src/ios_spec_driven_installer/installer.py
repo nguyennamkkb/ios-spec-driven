@@ -230,24 +230,47 @@ class Installer:
 
     def _copy_content(self):
         """Copy shared content to target directory"""
-        # Copy skills (with path transformation)
+        # Copy skills (with path transformation for .md; copy other files
+        # as-is so executable bits and binary content survive)
         if (self.content_dir / "skills").exists():
             skills_target = self.target_config_dir / "skills"
             skills_target.mkdir(parents=True, exist_ok=True)
 
             for skill_dir in (self.content_dir / "skills").iterdir():
-                if skill_dir.is_dir():
-                    skill_target_dir = skills_target / skill_dir.name
-                    skill_target_dir.mkdir(parents=True, exist_ok=True)
+                if not skill_dir.is_dir():
+                    continue
+                skill_target_dir = skills_target / skill_dir.name
+                skill_target_dir.mkdir(parents=True, exist_ok=True)
 
-                    # rglob to pick up skill references/ subfolders
-                    # (e.g. stop-slop/references/*.md). Relative path under
-                    # the skill dir is preserved on the target.
-                    for skill_file in skill_dir.rglob("*.md"):
-                        rel = skill_file.relative_to(skill_dir)
-                        self._transform_content_file(
-                            skill_file, skill_target_dir / rel
-                        )
+                # Copy ALL files inside the skill (not just .md). Subdirs
+                # like scripts/, agents/, evals/, references/ all carry
+                # content the skill needs at runtime. .md gets placeholder
+                # transformation; everything else is copied raw via
+                # shutil.copy2 so executable bits (chmod +x on .sh) are
+                # preserved.
+                for skill_file in skill_dir.rglob("*"):
+                    # Skip dotfiles anywhere in the path (.DS_Store,
+                    # .gitkeep, macOS metadata) — they have no value to
+                    # the skill and just bloat the install.
+                    if any(
+                        part.startswith(".")
+                        for part in skill_file.relative_to(skill_dir).parts
+                    ):
+                        continue
+                    if not skill_file.is_file():
+                        continue
+
+                    rel = skill_file.relative_to(skill_dir)
+                    target_file = skill_target_dir / rel
+                    target_file.parent.mkdir(parents=True, exist_ok=True)
+
+                    if skill_file.suffix == ".md":
+                        self._transform_content_file(skill_file, target_file)
+                    else:
+                        # Non-text or shell scripts: copy2 preserves mode,
+                        # mtime, and exec bit. Safe for any file type
+                        # since none of our skill assets are binary.
+                        shutil.copy2(skill_file, target_file)
 
         # Copy agents (agents are now optional — only placeholder.md ships.
         # Use _transform_content_file for plain content transformation, no
