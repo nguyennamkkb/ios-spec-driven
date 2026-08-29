@@ -84,6 +84,21 @@ Pencil renderer uses these names verbatim to preserve traceability from spec →
 **Source FR** (when exists): FR-XXX (cite FR-XXX §B for behavior)  
 **Source UX Flow** (when exists): <state transition path>
 
+**Screen Value Contract** (preserve WF decision):
+- Screen value: <useful understanding, progress, or outcome>
+- Primary meaning/action: <what wins and what user does now>
+- Minimum evidence visible now: <required before decision>
+- Supporting/deferred information: <what stays quiet or appears later>
+- Dominant information carrier: <object / preview / comparison / sequence / timeline / visualization / canvas / editorial flow>
+
+**Creative Information Composition**:
+- Grouping map: <relationship per group: sequence/comparison/object-control/cause-effect/spatial/editorial>
+- Container inventory: <each visible surface + semantic/interaction justification>
+- Non-container hierarchy: <type / scale / alignment / proximity / imagery / color / motion / whitespace>
+- Open-space role: <focal isolation / pacing / interaction area / completion signal>
+- Overload strategy: <long copy, large data set, returning/power-user density>
+- Empty-state value: <what is absent + useful context/value preview + safe next action>
+
 **Layout** (reference WF §D for composition, this section adds visual):
 
 <ASCII layout with token references>
@@ -202,6 +217,9 @@ Before declaring this domain file complete:
 
 - [ ] Section A: Visual Direction reference complete (VD-XXX + strategy + presets + scope)
 - [ ] Section B: every WF has full Component spec + Layout + 7 States + A11y + Motion + Adaptive
+- [ ] Every WF preserves its Screen Value Contract and documents information budget, grouping map, container inventory/justification, open-space role, overload strategy, and empty-state value
+- [ ] No decorative card-in-card or identical boxed treatment for every information group; hierarchy works through at least two non-container mechanisms
+- [ ] Normal state is not under-designed or padded with filler; dense/long-content state does not hide required evidence, recovery, or primary decision
 - [ ] Section C: every motion has 7-field spec (trigger, from, to, role, duration, easing, reduced-motion)
 - [ ] Section D: every WF has A11y mapping (target size, contrast, VoiceOver, Dynamic Type, reduced motion)
 - [ ] Section E: every WF has adaptive variants for compact / reference / large / tablet / landscape

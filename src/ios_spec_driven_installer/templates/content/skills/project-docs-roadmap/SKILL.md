@@ -17,14 +17,17 @@ Before executing this skill, you MUST read these files:
 8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (tech stack + project structure)
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
-11. `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides perceptual thesis for risk detection)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides perceptual thesis for risk detection)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
-14. `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
+15. `{{IDE_CONFIG_DIR}}specs/[project-name]/.project-docs-state.json` — Pencil High-Fi approval state
+16. `{{IDE_CONFIG_DIR}}specs/[project-name]/pencil/Pencil_Manifest.md` — per-WF render/review evidence
 
 ## Non-Negotiable Rules
 
 - **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
+- **Pencil High-Fi is a hard prerequisite.** Require `highfi_status = "reviewed"`, `highfi_review_status = "passed"`, aggregate `review_status = "passed"`, non-null `approved_at`, complete manifest evidence, and `UI_Design.md` Visual Status = `Render-Validated` before reading roadmap inputs.
 - **Slug 1:1 alignment** across **7** doc-sets: `roadmap/0N-[slug].md` slug MUST match `use-cases/`, `experience-model/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `ui-design/` slug.
 - **project-structure = directories and files only.** Never include code in roadmap deliverables.
 - **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer. Same rule applies per-domain at the roadmap level.
@@ -81,6 +84,10 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (split) exists AND is approved (v2 NEW)
+- `.project-docs-state.json` satisfies the Pencil High-Fi hard prerequisite above
+- `pencil/Pencil_Manifest.md` has reviewed evidence for every required WF state/variant
+
+If any Pencil prerequisite is missing, STOP at the Step 8 handoff and direct the user to `/pencil-ui <project> --highfi` or `--review`; do not create any Roadmap file.
 
 ---
 

@@ -32,7 +32,6 @@ Step 4:  Experience_Model.md                     (master index ≤200 dòng) [NE
         + experience-model/_uc-ei-coverage.md   (UC↔EI matrix — mandatory)
 Step 5:  Wireframes.md                           (master index ≤200 dòng)
         + wireframes/0N-[slug].md               (slug 1:1 với use-cases/ + functional-requirements/)
-        + wireframes/_wireframes-skeleton.md
         + wireframes/_common-components.md
         + wireframes/_app-wide-patterns.md
 Step 6:  Functional_Requirements.md              (master index ≤200 dòng)
@@ -210,7 +209,7 @@ In split format, each row below applies per-domain file where applicable.
 | Overview | Architecture, tech stack, roadmap summary, team structure, **Experience Constraints** (iPhone-first, offline-critical, camera-first, one-handed usage, frequent repeat task, accessibility-sensitive) | Market analysis (reference PRD), detailed UC flows, Experience Intent allocation |
 | Use Cases (master + per-domain) | Actor interactions, primary/alt flows, pre/post conditions, **Goal Flow (Task Flow in UC §D, layout-agnostic — UC-only reference, NOT WF-bound)**, business rules, AC, BR | Feature specifications (FR territory), **screen layouts**, **WF-ID allocation** (Wireframe territory), **Experience Intent allocation** (Experience Model territory) |
 | **Experience Model (master + per-domain) [v2 NEW]** | **EI allocation**, **First Glance hypothesis**, **Scan Trace**, **Attention Architecture** (Focal/Supporting/Peripheral/Suppressed), **Interaction Gravity**, **divergent concepts** (≥2 per EI, Core ≥3), **Counter Hypothesis**, **rejected concept archive**, **`_uc-ei-coverage.md` matrix** (UC↔EI bidirectional, mandatory) | Visual style/design tokens (UI territory), component styling, screen topology, **WF-ID allocation** (Wireframe territory), behavioral spec (FR territory) |
-| Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại Step 5, sau Experience), screen layouts, component placement, visual hierarchy, **divergent composition concepts** (Concept A/B/C cho Core EI), **UX Direction Gate** scoring, **common component catalog** (cross-cutting), **app-wide patterns** (a11y/responsive/dark mode — cross-cutting) | **Design system selection** (UI territory), Experience Intent allocation (Experience Model territory), behavioral spec (FR territory) |
+| Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại Step 5, sau Experience), screen layouts, component placement, visual hierarchy, **divergent composition concepts**, **Functional Prototype Sprint** (function visibility, state progression, disclosure, screen economy), **UX Direction Gate** scoring, **common component catalog** and **app-wide patterns** | **Design system selection** (UI territory), Experience Intent allocation (Experience Model territory), behavioral spec (FR territory) |
 | FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping, **Layout Leakage Audit** classification (KEEP/SPLIT/RECLASSIFY/ESCALATE) cho v1→v2 migration | **Screen layouts**, **navigation flows**, **layout-derived requirements** (Layout Leakage Rule), **design system mapping** (UI territory) |
 | UX Flows (master + per-domain) | **Detailed Interaction Flow** (loading/error/recovery/interruption/cancel/back/retry/permission/offline), navigation paths, state transitions, **multi-domain journeys** (cross-cutting), **app-wide patterns** (error/loading/offline — cross-cutting) | Screen content details (reference WF), behavioral spec (FR territory), Experience Intent allocation (Experience Model territory) |
 | **UI Design (master + per-domain) [v2 NEW]** | **VD-ID allocation**, **Visual Direction Contract** (12 sections: typography, color, spacing, shape, surface, imagery, iconography, motion, states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component realization**, **UI mockup**, **UI Gate** scoring (Perceptual Fidelity 20, Product/Behavior 20, A11y 15, ...) | **EI/WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
@@ -315,6 +314,8 @@ Pencil artifacts (frames, components, states, variants) use canonical naming der
 | **Pencil Frame** (pre-selection low-fi) | `EI-XXX / Concept-A / lowfi` | `EI-007 / Concept-A / lowfi` |
 | **Pencil Frame** (pre-selection low-fi) | `EI-XXX / Concept-B / lowfi` | `EI-007 / Concept-B / lowfi` |
 | **Pencil Frame** (pre-selection low-fi) | `EI-XXX / Concept-C / lowfi` | `EI-007 / Concept-C / lowfi` |
+| **Functional Prototype state** | `EI-XXX / Prototype-A / P0` | `EI-007 / Prototype-A / P0` |
+| **Functional Prototype state** | `EI-XXX / Prototype-B / P1` | `EI-007 / Prototype-B / P1` |
 | **Approved Wireframe** | `WF-XXX / Screen Name` | `WF-013 / Style Selection` |
 | **State** | `WF-XXX / state-name` | `WF-013 / default`, `WF-013 / selected`, `WF-013 / loading`, `WF-013 / error` |
 | **Adaptive variant** | `WF-XXX / variant-name` | `WF-013 / compact`, `WF-013 / tablet`, `WF-013 / landscape` |
@@ -323,7 +324,7 @@ Pencil artifacts (frames, components, states, variants) use canonical naming der
 
 ### No new ID prefix
 
-Pencil Low-Fi concepts use **local labels** (`Concept-A` / `Concept-B` / `Concept-C`) within the scope of an EI. Do NOT create new ID prefixes like `LF-XXX` or `WC-XXX` — this prevents ID explosion and preserves EI ownership.
+Pencil Low-Fi concepts and Functional Prototype states use **local labels** (`Concept-A/B/C`, `Prototype-A/B`, `P0/P1/...`) within the scope of an EI. Do NOT create new ID prefixes like `LF-XXX`, `PT-XXX`, `PROTO-XXX`, `FP-XXX`, or `WC-XXX` — this prevents ID explosion and preserves EI ownership.
 
 ### Traceability chain (end-to-end)
 
@@ -347,17 +348,19 @@ This chain is preserved end-to-end through Pencil naming.
 
 ## Pencil Handoff Rules (v2.1 NEW)
 
-Project Docs pipeline does NOT execute Pencil MCP. Pencil rendering happens in a **separate pipeline** (`/pencil-ui`) after Step 8 UI Design Blueprint is approved.
+Project Docs does not manipulate the Pencil canvas. It performs three explicit, resumable handoffs to the **separate** `/pencil-ui` pipeline: Low-Fi and Functional Prototype during Step 5, then High-Fi after Step 8 approval.
 
 ### Handoff contracts
 
 **Project Docs → Pencil:**
-- Step 5 Wireframe Exploration invokes Pencil Low-Fi to render divergent concepts (A/B/C) BEFORE UX Direction Gate. Only the selected concept receives `WF-XXX` after Gate passes.
-- Step 8 UI Design Blueprint is the **executable specification** handed off to Pencil High-Fi.
+- Step 5 persists divergent concept rationale in `wireframes/0N-[slug].md §B`, records a Low-Fi handoff, then pauses for `/pencil-ui --lowfi`.
+- After Low-Fi evidence review, Step 5 selects prototype candidates and persists Function Visibility Matrix + state sequences in §D, then pauses for `/pencil-ui --prototype`. Only after prototype evidence, stress tests, comparison, and the existing UX Direction Gate may the winner receive `WF-XXX`.
+- Step 8 UI Design Blueprint is the **executable specification** handed off to `/pencil-ui --highfi` after UI Gate + explicit user approval. Roadmap stays blocked until High-Fi review and approval are recorded.
 
 **Pencil → Project Docs:**
 - Pencil artifact is the **visual implementation** of the design specification.
 - Pencil calls `mobile-ui-master-skill` with `mode=review` to validate visual fidelity (does NOT call `mode=ui` to avoid re-deciding design).
+- Pencil records per-EI/per-WF evidence in `pencil/Pencil_Manifest.md` and target-specific review state. Low-Fi and Prototype approval resume their exact Step 5 checkpoints; High-Fi approval unlocks Step 9.
 - Review findings flow back via loop-back rules (see §Loop-back Rules).
 
 ### Responsibilities
@@ -369,13 +372,15 @@ Project Docs pipeline does NOT execute Pencil MCP. Pencil rendering happens in a
 - Design critique
 
 **`mobile-ui-pencil-renderer`** owns:
-- Pencil MCP execution
+- Pencil runtime execution (Pencil MCP when available, otherwise the installed `pencil-design` CLI adapter)
 - Canvas manipulation
 - Frame/component creation
 - Rendering
 - Revision application
 - Pencil naming (obeys contract §Pencil Naming Convention)
 - Render artifact extraction
+- `.project-docs-state.json` Pencil block updates and `pencil/Pencil_Manifest.md` evidence updates
+- The metadata-only `Visual Status` transition in `UI_Design.md` after final High-Fi review + explicit user approval
 
 ### Prohibitions
 
@@ -385,6 +390,7 @@ Project Docs pipeline does NOT execute Pencil MCP. Pencil rendering happens in a
 - Silently modify WF structure (composition, navigation)
 - Change visual style into new business behavior
 - Call `mobile-ui-master-skill` with `mode=ui` (would re-decide design)
+- Modify the UI Blueprint body; its only permitted upstream write is changing `Visual Status` metadata to `Render-Validated` after the final High-Fi approval contract is satisfied
 
 If Pencil renderer detects upstream issues → raise loop-back request (see §Loop-back Rules).
 
@@ -410,8 +416,7 @@ Each document uses a template from the `doc-templates/` directory.
     _uc-ei-coverage.md                            # mandatory UC↔EI matrix
     0N-[slug].md
   Wireframes.md                                   # master index
-  wireframes/                                     # per-domain wireframe files
-    _wireframes-skeleton.md
+  wireframes/                                     # per-domain wireframe files (skeleton merged into project-docs-wireframes/SKILL.md §5.2)
     _common-components.md
     _app-wide-patterns.md
     0N-[slug].md

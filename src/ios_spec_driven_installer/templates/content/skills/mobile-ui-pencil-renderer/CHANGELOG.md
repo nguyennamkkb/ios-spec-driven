@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 — Functional Prototype Sprint
+
+- Added resumable `--prototype` rendering between reviewed Low-Fi and the Step 5 UX Direction Gate.
+- Added neutral state-sequence rendering and canonical `EI-XXX / Prototype-X / P<n>` naming without a new workflow ID prefix.
+- Added target-specific prototype state, manifest evidence, review reporting, and revision handling.
+- Added `references/prototype-rendering.md`; function placement remains owned by Step 5 reasoning, not the renderer.
+
+## 1.2.0 — Screen Value and Anti-Boxing Review
+
+- Added the Creative Information Composition reference to both Low-Fi and High-Fi review inputs.
+- Review now checks screen value, purposeful whitespace, empty/overloaded states, and semantic justification for visible containers.
+- Boxed/card-stack composition that obscures meaning is treated as a gate failure instead of visual polish feedback.
+
+## 1.1.0 — Resumable Step 5 / Step 8 Handoffs
+
+- Split Low-Fi and High-Fi render/review state so a passed Low-Fi check cannot mark the full Pencil pipeline complete.
+- Added explicit Step 5 and Step 8 handoff fields, target-specific prerequisites, selective per-frame reads, and deterministic auto-mode routing.
+- Added persistent `pencil/Pencil_Manifest.md` evidence for each EI concept and WF/state/variant.
+- Added Pencil CLI adapter fallback when host-provided Pencil MCP is unavailable.
+- Defined metadata ownership: only final approved High-Fi review may change `UI_Design.md` Visual Status to `Render-Validated`; specification bodies remain read-only.
+- Blocked Roadmap until High-Fi review, approval timestamp, manifest evidence, and UI metadata agree.
+
 ## 1.0.0 — Pencil MCP Renderer Skill (initial release)
 
 **Project Docs Workflow v2.1 — Pencil integration milestone.**

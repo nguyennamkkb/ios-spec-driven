@@ -71,13 +71,17 @@ After rendering, self-check each frame:
 
 - Pencil document with all rendered concepts
 - Screenshots saved for UX Direction Gate review
-- State updated: `pencil.lowfi_status = "rendered"`
+- `pencil/Pencil_Manifest.md` updated with one evidence row per required concept
+- State updated: `pencil.lowfi_status = "rendered"`, `pencil.review_target = "lowfi"`
 
 ## UX Direction Gate handoff
 
-After Low-Fi rendering, invoke `mobile-ui-master-skill` with `mode=review` (or use Wireframe Gate scoring) to score each concept. Gate evaluates:
+After Low-Fi rendering, invoke `mobile-ui-master-skill` with `mode=review`, target `lowfi`, to validate that the neutral evidence is complete and usable. On pass set `lowfi_status = "reviewed"` and `lowfi_review_status = "passed"`; do not set aggregate `review_status` or `approved_at`.
 
-- Concept rationale (text)
-- Low-Fi render evidence (visual composition)
+Then resume Project Docs Step 5. It selects Functional Prototype candidates and persists their Function Visibility Matrix + state sequences before the next Pencil handoff. Do not run the UX Direction Gate yet.
 
-Direction with highest score = recommendation. User may override with explicit reason.
+- Core EI prototypes the top two reviewed Low-Fi directions.
+- Supporting EI prototypes the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based.
+- Commodity EI may skip with justification.
+
+After Functional Prototype evidence passes its target check, Step 5 runs stress tests, comparison, and the existing weighted UX Direction Gate.

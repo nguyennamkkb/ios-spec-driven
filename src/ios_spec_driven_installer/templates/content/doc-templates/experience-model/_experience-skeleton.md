@@ -89,6 +89,18 @@ Minimum 3 attention moments. Single-purpose surface can have <5 with justificati
 
 <one of: direct manipulation | swipe exploration | tap choice | bottom action | inline action | context action>
 
+#### Screen Value Contract
+
+```markdown
+**Screen value**: <useful understanding, progress, or outcome delivered>
+**Primary meaning**: <what must be understood first>
+**Primary decision/action**: <what belongs on this screen now>
+**Minimum evidence**: <what must remain visible before that decision>
+**Supporting context**: <helpful but non-competing content>
+**Deferred content**: <what can appear later, on demand, or elsewhere>
+**Memorable carrier**: <content-led idea: object, preview, comparison, sequence, visualization, canvas, etc.>
+```
+
 #### Counter Hypothesis (mandatory for Core)
 
 ```markdown
@@ -178,7 +190,8 @@ For each EI, edge cases + persona-specific concerns:
 Before declaring this domain file complete:
 
 - [ ] Section A complete (Scope IN/OUT explicit)
-- [ ] Section B: every EI has 5-field First Glance + Scan + Attention + Interaction Gravity + Counter Hypothesis (Core)
+- [ ] Section B: every EI has 5-field First Glance + Scan + Attention + Interaction Gravity + Screen Value Contract + Counter Hypothesis (Core)
+- [ ] Core EI concepts differ in value carrier/information pacing, not merely card/container styling
 - [ ] Section C: selected direction has rationale + Experience Gate score
 - [ ] Section D: rejected concepts archived (5-8 lines each, lightweight)
 - [ ] Section E: persona concerns noted

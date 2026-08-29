@@ -23,7 +23,7 @@ Re-render
     ↓
 Re-review
     ↓
-[BLOCKER cleared?] ──Yes──→ review_status = "passed"
+[BLOCKER cleared?] ──Yes──→ target review status = "passed"
     ↓
     No
     ↓
@@ -50,7 +50,7 @@ Revision: <specific Pencil instruction>
 
 | Severity | Required Action |
 |---|---|
-| **BLOCKER** | MUST fix before `review_status = "passed"`. Iterate until cleared. |
+| **BLOCKER** | MUST fix before the active target review can pass. Iterate until cleared. |
 | **HIGH** | SHOULD fix before approval. User may accept with USER OVERRIDE block. |
 | **MEDIUM** | SHOULD fix. Optional for v1; fix in v2. |
 | **LOW** | Polish. Optional. Fix if time permits. |
@@ -87,8 +87,8 @@ Round 1:
 Round 2:
   Apply revision: improve spacing rhythm
   Re-review → 0 BLOCKER, 0 MEDIUM
-review_status = "passed"
-approved_at = "<ISO>"
+highfi_review_status = "passed"
+user approval → review_status = "passed", approved_at = "<ISO>"
 ```
 
 ## State updates
@@ -98,12 +98,15 @@ After each round:
 ```json
 {
   "pencil": {
-    "review_status": "passed | failed"
+    "review_target": "lowfi | prototype | highfi",
+    "lowfi_review_status": "pending | passed | failed",
+    "prototype_review_status": "pending | passed | failed",
+    "highfi_review_status": "pending | passed | failed"
   }
 }
 ```
 
-`approved_at` set ONLY after final approval (no BLOCKER + user Approve).
+Update only the active target field. Low-Fi and Prototype never change aggregate `review_status` or `approved_at`. High-Fi may set aggregate `review_status` and `approved_at` only after its gate passes and the user explicitly approves.
 
 ## Anti-patterns
 

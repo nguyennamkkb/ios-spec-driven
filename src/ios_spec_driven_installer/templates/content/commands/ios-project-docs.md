@@ -25,7 +25,7 @@ Create full project documentation for $ARGUMENTS.
 **State file (`.project-docs-state.json`)**:
 
 - Schema v2 (`project-docs-state-v2`)
-- Stores `size`, `experience.status`, `visual_direction.{id, strategy, primary_preset, secondary_preset, secondary_scope}`, `migration.legacy_design_system`, `current_step`, `completed_steps`, `gate_results` (9 keys: prd, overview, uc, experience, wireframes, fr, flows, ui, roadmap)
+- Stores `size`, `experience.status`, `visual_direction.{id, strategy, primary_preset, secondary_preset, secondary_scope}`, resumable `pencil.{phase, handoff_step, review_target, lowfi_status, lowfi_review_status, highfi_status, highfi_review_status, review_status, manifest, approved_at}`, `migration.legacy_design_system`, `current_step`, `completed_steps`, `gate_results` (9 keys: prd, overview, uc, experience, wireframes, fr, flows, ui, roadmap)
 - Quality Check sections read it to apply per-size thresholds
 - Resume protocol reads this file first
 
@@ -78,18 +78,23 @@ Each step must run in order. For each step:
 ### Step 4: Experience_Model.md (after Step 3 approved) [v2 NEW]
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` + `experience-model/_experience-skeleton.md` + `_uc-ei-coverage.md`
 2. Invoke skill `project-docs-experience` (which invokes `mobile-ui-master-skill` with `mode=experience`)
-3. Generate EI-XXX, divergent concepts, Counter Hypothesis, _uc-ei-coverage.md
+3. Generate EI-XXX, Screen Value Contract, divergent value carriers/concepts, Counter Hypothesis, and `_uc-ei-coverage.md`
 4. Run **Experience Gate** rubric (mobile-ui-master-skill §18.1) + Quality Check in templates
 5. Update state: `experience.status = "completed"`, `gate_results.experience = "passed"`
 6. Ask user: **Approve / Modify / Pause**
 
 ### Step 5: Wireframes.md (after Step 4 approved)
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + Experience Model + Use Cases
-2. Invoke skill `project-docs-wireframes` (restate EI, generate divergent composition concepts, run UX Direction Gate, allocate WF-XXX)
-3. Run **UX Direction Gate** rubric + Quality Check
-4. **Do NOT select design system** (that happens at Step 8)
-5. Update state: `gate_results.wireframes = "passed"`
-6. Ask user: **Approve / Modify / Pause**
+2. Invoke skill `project-docs-wireframes` to restate EI/Screen Value, persist divergent composition concepts, information budgets, and container justifications in each matching `wireframes/0N-[slug].md §B`. Do **not** allocate WF-XXX yet.
+3. Seed/update `pencil/Pencil_Manifest.md`. Set `pencil.phase = "lowfi"`, `handoff_step = 5`, `review_target = "lowfi"`, `lowfi_status = "requested"`, then **pause** and hand off to `/pencil-ui <project> --lowfi`.
+4. On `/ios-project-docs <project> --continue`, require `lowfi_status = "reviewed"`, `lowfi_review_status = "passed"`, and Low-Fi evidence for every required EI concept in the manifest.
+5. Select Functional Prototype candidates by EI class; persist the Function Visibility Matrix and state sequences in §D. Set `pencil.phase = "prototype"`, `review_target = "prototype"`, `prototype_status = "requested"`, then pause for `/pencil-ui <project> --prototype`.
+6. Resume only when `prototype_status = "reviewed"`, `prototype_review_status = "passed"`, and every required prototype state has manifest evidence.
+7. Run Prototype Critique, Remove 30% Stress Test, Power User Stress Test, and Prototype Comparison. Run the existing **UX Direction Gate** using rationale + Low-Fi + Functional Prototype evidence.
+8. Allocate WF-XXX only for the approved winner and complete §G Approved Wireframes.
+9. **Do NOT select design system** (that happens at Step 8).
+10. Update state: `gate_results.wireframes = "passed"`, `pencil.phase = "idle"`, `handoff_step = null`, `review_target = null`.
+11. Ask user: **Approve / Modify / Pause**.
 
 ### Step 6: Functional_Requirements.md (after Step 5 approved)
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + UC + EI + WF
@@ -111,13 +116,15 @@ Each step must run in order. For each step:
 2. Invoke skill `project-docs-ui` (which invokes `mobile-ui-master-skill` with `mode=ui`)
 3. Choose Design Token strategy: Adopt / Blend (max 2 visual axes) / Derive
 4. Allocate VD-XXX ID + generate Visual Direction Contract (12 sections)
-5. Generate per-WF component realization, motion spec, a11y mapping, adaptive behavior
+5. Generate per-WF creative information composition (value density + anti-boxing audit), component realization, motion spec, a11y mapping, and adaptive behavior
 6. Run **UI Gate** rubric (mobile-ui-master-skill §18.2) + First Glance Preservation checks
 7. Update state: `visual_direction` block, `gate_results.ui = "passed"`
-8. Ask user: **Approve / Modify / Pause**
+8. Ask user: **Approve / Modify / Pause**.
+9. After explicit approval, seed/update High-Fi rows in `pencil/Pencil_Manifest.md`; set `pencil.phase = "highfi"`, `handoff_step = 8`, `review_target = "highfi"`, `highfi_status = "requested"`, then **pause** and hand off to `/pencil-ui <project> --highfi`.
 
-### Step 9: Project_Implementation_Roadmap.md (after Step 8 approved)
-1. Read `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + ALL 8 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI)
+### Step 9: Project_Implementation_Roadmap.md (after Step 8 + Pencil High-Fi approved)
+0. On resume, require `pencil.highfi_status = "reviewed"`, `highfi_review_status = "passed"`, aggregate `review_status = "passed"`, non-null `approved_at`, complete manifest evidence, and `UI_Design.md` Visual Status = `Render-Validated`. Otherwise remain paused at the Step 8 handoff.
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + all 8 upstream doc-sets (PRD, Overview, UC, EI, WF, FR, UX Flow, UI)
 2. Invoke skill `project-docs-roadmap`
 3. Run risk detection from EI + UI (animation / custom interaction / image processing / complex state / design-system / a11y complexity)
 4. Run Quality Check sections in Roadmap master + per-domain + `_dependency-graph.md` + `_phase-summary.md`
@@ -138,6 +145,7 @@ Each step must run in order. For each step:
 - Write files only under `{{IDE_CONFIG_DIR}}specs/<project-name>/`
 - Never skip a step without user approval (v2: Step 4 Experience Model is mandatory — no skip)
 - Never proceed past a failing Quality Check or Gate
+- Never bypass a Pencil handoff: Step 5 requires reviewed Low-Fi evidence; Step 9 requires approved High-Fi evidence and `Render-Validated` metadata
 - Never overwrite without user confirmation
 - **Step 4 EI allocation**: only `project-docs-experience` allocates EI-XXX
 - **Step 5 WF allocation**: only `project-docs-wireframes` allocates WF-XXX (after Experience Gate passes)

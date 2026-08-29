@@ -75,11 +75,12 @@ After rendering, self-check each frame:
 
 - Pencil document with all approved WF, states, variants, components
 - Screenshots saved per frame for review
-- State updated: `pencil.highfi_status = "rendered"`
+- `pencil/Pencil_Manifest.md` updated for every required WF/state/variant
+- State updated: `pencil.highfi_status = "rendered"`, `pencil.review_target = "highfi"`
 
 ## Review handoff
 
-After High-Fi rendering complete, invoke `mobile-ui-master-skill` with `mode=review` for visual fidelity validation.
+After High-Fi rendering completes, invoke `mobile-ui-master-skill` with `mode=review`, target `highfi`, for visual fidelity validation using only the matching WF and relevant upstream sections.
 
 Review evaluates:
 - Product / Behavior Fidelity (no behavior drift)
@@ -92,4 +93,4 @@ Review evaluates:
 - Design-System Fidelity
 - Adaptive / Responsive Fidelity
 
-If BLOCKER found → revision loop. If no BLOCKER → `review_status = "passed"`, `approved_at = <ISO>`.
+If BLOCKER found → revision loop. If the gate passes, set `highfi_status = "reviewed"` and `highfi_review_status = "passed"`. Only after explicit user approval set aggregate `review_status = "passed"`, `approved_at = <ISO>`, update the manifest approval record, and change only `UI_Design.md` Visual Status metadata to `Render-Validated`.

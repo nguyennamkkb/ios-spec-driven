@@ -24,7 +24,7 @@ Before executing this skill, you MUST read these files:
   - Overview → check `doc-templates/Project_Overview.md` §Quality Check
   - Use Cases → check `doc-templates/Use_Cases.md` + `use-cases/_domain-skeleton.md` + `use-cases/_screen-uc-coverage.md` §Quality Check
   - Functional Requirements → check `doc-templates/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Quality Check
-  - Wireframes → check `doc-templates/Wireframes.md` + `wireframes/_wireframes-skeleton.md` §Quality Check
+  - Wireframes → check `doc-templates/Wireframes.md` §Quality Check (covers per-domain Quality Check; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
   - UX Flows → check `doc-templates/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Quality Check
   - Roadmap → check `doc-templates/Project_Implementation_Roadmap.md` + `roadmap/_roadmap-skeleton.md` + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` §Quality Check
 

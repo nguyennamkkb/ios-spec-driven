@@ -1,12 +1,11 @@
 ---
 name: mobile-ui-master
-version: 1.3.0
-description: Senior mobile UI/UX design skill with explicit `mode=experience` (Designer Brain: PRD+UC → Experience Intent + divergent concepts) and `mode=ui` (Design Critic + UI Realization: EI+WF+FR+UX Flow → implementation-ready UI). Both modes preserve product truth without prescribing layout.
+description: "Senior mobile UI/UX design skill with three explicit modes: mode=experience for Experience Intent and screen value, mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth."
 ---
 
-## 0. Invocation Contract (v1.3.0)
+## 0. Invocation Contract (v1.6.0)
 
-This skill is invoked in **two explicit modes** by the Project Docs Workflow v2 pipeline. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
+This skill is invoked in **three explicit modes** by the Project Docs Workflow v2.1 pipelines. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
 
 ### 0.1 `mode=experience` — Designer Brain
 
@@ -39,6 +38,7 @@ This skill is invoked in **two explicit modes** by the Project Docs Workflow v2 
 - Scan Trace (≥3 attention moments)
 - Attention Architecture (Focal / Supporting / Peripheral / Suppressed)
 - Interaction Gravity
+- Screen Value Contract (value, primary meaning/action, minimum evidence, supporting/deferred information, memorable carrier)
 - Divergent concepts (Core EI ≥3, Supporting EI ≥2, Commodity EI ≥1 with justification)
 - Selected direction with rationale
 - Rejected concept archive (lightweight: Core idea, Score, Reason rejected, Valuable insight, Revisit condition)
@@ -87,6 +87,7 @@ This skill is invoked in **two explicit modes** by the Project Docs Workflow v2 
 - Motion behavior (trigger, duration, reduced-motion)
 - Accessibility mapping (contrast, target size, VoiceOver, Dynamic Type)
 - Adaptive behavior (compact / reference / large phone / tablet / landscape)
+- Per-screen information budget, grouping map, container inventory with justification, open-space role, and overload/empty-state strategy
 - `VD-XXX` Visual Direction ID (allocated at first confirmation, stable across minor refinements)
 - UI Gate score (rubric §18.2)
 
@@ -121,14 +122,19 @@ Modes differ in **what they are allowed to commit**:
 **Purpose**: Review a **rendered Pencil artifact** (screenshot/render) against the approved design specification (EI + WF + UI Blueprint + VD). Does NOT redesign from scratch.
 
 **Input**:
-- All 6 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow)
-- UI Design Blueprint (visual specification)
-- VD-XXX (Visual Direction)
+- `review_target = lowfi | prototype | highfi`
+- Low-Fi target: current EI + source UC/UX Goal + persisted wireframe §B concept rationale
+- Prototype target: current EI/UC + reviewed Low-Fi evidence + persisted wireframe §D prototype specification, Function Visibility Matrix, state sequence, and matching state renders
+- High-Fi target: current WF + matching EI/UC + relevant FR/UX Flow + matching UI spec + applicable VD subset
 - **Pencil screenshot/render** (visual artifact to review)
+- Matching `pencil/Pencil_Manifest.md` evidence row
 
 **Runs**:
-- Compare visual reality against design intent
+- Low-Fi: verify evidence completeness, neutral styling, structural distinction, and fidelity to EI/UC so Project Docs can run UX Direction Gate
+- Prototype: verify state-sequence completeness, function visibility/disclosure fidelity, task completion/recovery, neutrality, and evidence usability; do not choose the winner
+- High-Fi: compare visual reality against approved design intent
 - Detect First Glance inversion, hierarchy disruption, state undistinguishability
+- Detect boxed/card-stack hierarchy, meaningless emptiness, overloaded focal paths, and loss of screen value
 - Validate Perceptual Fidelity, Structural Fidelity to WF, Accessibility Reality Check
 - Generate BLOCKER / HIGH / MEDIUM / LOW severity findings
 - Produce Pencil revision instructions (specific, actionable)
@@ -143,6 +149,7 @@ Modes differ in **what they are allowed to commit**:
 - **Review report** (BLOCKER / HIGH / MEDIUM / LOW)
 - **Pencil revision instructions** (per finding: Observation → Impact → Expected → Revision)
 - **Loop-back requests** (when upstream issue detected — see contract §Loop-back Rules)
+- **Target result**: Low-Fi evidence pass/fail, Functional Prototype evidence pass/fail, or High-Fi Review Gate pass/fail; never reuse one target's result for another
 
 **Review questions** (check each):
 1. Does First Glance match EI?
@@ -157,6 +164,14 @@ Modes differ in **what they are allowed to commit**:
 10. Is the UI platform-appropriate?
 11. Did Pencil introduce structural drift from WF?
 12. Did visual polish introduce product behavior drift?
+13. Is the screen's value understandable without reading every block?
+14. Does each visible container have a semantic or interaction justification?
+15. Is whitespace purposeful rather than evidence of missing value expression?
+16. Does density preserve one coherent focal path across normal and edge states?
+17. For prototype target, does each state expose only functions justified by the persisted visibility classification?
+18. For prototype target, can the task reach success or recovery without a dead end or lost progress?
+19. For prototype target, do contextual/progressive actions appear at the moment their context exists?
+20. For prototype target, is interaction evidence neutral enough to compare directions without style bias?
 
 ---
 
@@ -784,7 +799,7 @@ Any critical `FAIL` blocks sign-off.
 Unless the user requests another format, produce:
 
 1. **Use Case Lock** — product truth only.
-2. **Perceptual Intent** — First Glance, immediate understanding, scan trace, focal/supporting/peripheral.
+2. **Perceptual Intent + Screen Value Contract** — First Glance, immediate understanding, scan trace, focal/supporting/peripheral, primary value/action, minimum evidence, deferred information.
 3. **Creative Directions** — concise structural/mental-model alternatives when useful.
 4. **Selected Design Thesis** — why it wins.
 5. **Screen Architecture** — regions and relationships realizing the thesis.
@@ -829,6 +844,7 @@ Load selectively:
 - stakeholder argument, engineering collaboration -> `references/09-design-leadership-and-dev-collaboration.md`
 - creative divergence/convergence -> `references/10-creative-direction-protocol.md`
 - artifact/output/review requirements -> `references/11-deliverable-and-review-protocol.md`
+- creative information composition, anti-boxing, empty/overload balance -> `references/12-creative-information-composition.md`
 
 ## 17. Final principle
 
@@ -844,7 +860,7 @@ References provide discipline.
 
 ---
 
-## 18. Mode-specific Quality Gates (v1.3.0)
+## 18. Mode-specific Quality Gates (v1.5.0)
 
 These are the rubrics each invocation mode uses to score its output. Project Docs Workflow v2 gates (Experience Gate, UI Gate) call these directly.
 
@@ -859,7 +875,7 @@ Total: 100 points.
 | Scan Coherence | 15 | Scan Trace is decision-driven, not pattern-matched. ≥3 attention moments with justification. |
 | Attention Architecture | 15 | Focal/Supporting/Peripheral/Suppressed layers are mutually exclusive and decision-relevant. |
 | Interaction Gravity | 10 | Primary interaction model chosen from use-case semantics, not layout familiarity. |
-| Creative Opportunity / Divergence | 20 | ≥3 concepts (Core EI), each differing in mental model / attention path / interaction, not just style. Counter Hypothesis provided. |
+| Creative Opportunity / Divergence | 20 | ≥3 concepts (Core EI), each differing in mental model / attention path / interaction and value carrier, not just style or card treatment. Screen Value Contract + Counter Hypothesis provided. |
 
 **Scoring per dimension**: 1–5. Quy đổi theo weight.
 
@@ -875,6 +891,7 @@ Total: 100 points.
 - Mất recovery path
 - Tạo product assumption không có nguồn trong UC/PRD
 - Thay đổi outcome bắt buộc của UC
+- Screen value không thể phát biểu rõ hoặc các concept chỉ đổi container/card styling
 
 **Counter Hypothesis missing/weak cap** (for Core EI):
 - Cap First Glance Clarity ≤ 3/5
@@ -889,7 +906,7 @@ Total: 100 points.
 |---|---:|---|
 | Product / Behavior Fidelity | 20 | UC behavior, business rules, FR behavior preserved. Visual style did not introduce new business behavior. |
 | Perceptual Fidelity | 20 | First Glance Preservation, Scan Trace Preservation, Focal/Supporting/Peripheral integrity, CTA attention timing, state-sensitive attention. |
-| Visual Hierarchy & Readability | 15 | Typography hierarchy, contrast, content zones, scan readability. |
+| Visual Hierarchy & Readability | 15 | Screen value is legible; typography/scale/alignment/proximity/whitespace establish hierarchy before containers; density and content zones preserve scan readability. |
 | Accessibility | 15 | Touch target, contrast, VoiceOver order, Dynamic Type, reduced motion, keyboard alternatives. |
 | Platform Fit | 10 | iOS/Android conventions respected. Safe areas, gestures, system controls, haptics. |
 | Design-System Coherence | 10 | Token mapping complete. Blend mode scope honored. No style soup. |
@@ -911,8 +928,10 @@ Total: 100 points.
 - **B. Required decision becomes undiscoverable** — Styling makes user unable to perceive selection / comparison / confirmation / recovery.
 - **C. Suppressed element becomes focal** — EI marked peripheral/suppressed (e.g. upgrade prompt), but UI made it focal.
 - **D. State attention contradicts Experience Intent** — Error state must dominate to make recovery clear, but visual treatment keeps hero content winning.
+- **E. Container-driven hierarchy obscures value** — repeated or nested decorative boxes replace meaningful grouping and make the primary value/action unclear.
+- **F. Value-density failure** — normal/empty state has no useful value or next action, or overload hides required evidence, recovery, or primary decision.
 
-### 18.3 Review Gate — for `mode=review` (v2.1 NEW)
+### 18.3 Review Gate — for `mode=review`, target `highfi` (v2.1 NEW)
 
 Review Gate kiểm tra **visual reality** (Pencil render) against design specification (EI + WF + UI Blueprint + VD).
 
@@ -923,7 +942,7 @@ Total: 100 points.
 | Product / Behavior Fidelity | 15 | Visual does not introduce product behavior drift; UC behavior preserved |
 | Perceptual Fidelity | 25 | First Glance matches EI; Scan Trace preserved; CTA attention timing correct |
 | Structural Fidelity to WF | 15 | Composition matches WF; no structural drift from Pencil render |
-| Visual Hierarchy & Readability | 15 | Hierarchy correct; typography/contrast/zone readability |
+| Visual Hierarchy & Readability | 15 | Screen value remains legible; hierarchy does not depend on repeated containers; empty/normal/dense states preserve a coherent scan path |
 | Accessibility Reality Check | 10 | Visual accessibility (target size, contrast, VoiceOver labels visible) |
 | Platform Fit | 5 | iOS/Android conventions respected |
 | State Clarity | 5 | Loading/selected/error/disabled states visually distinguishable |
@@ -948,6 +967,8 @@ Total: 100 points.
 5. **Pencil render thay đổi structural decision chưa được approve** — composition drift từ WF.
 6. **Critical content bị clip/overlap** — core UI element bị che hoặc cắt.
 7. **Accessibility issue ngăn user hoàn thành core task** — visual a11y blocker.
+8. **Boxed composition hides meaning** — repeated/nested decorative containers flatten hierarchy or obscure the primary value/action.
+9. **Value-density failure** — screen is meaninglessly empty or overloaded enough to hide required evidence, recovery, or decision.
 
 **Severity for review findings** (khác với gate scoring):
 - **BLOCKER** — same as Hard Fail conditions above; must fix before approval.
@@ -982,6 +1003,34 @@ Revision: Reduce chip contrast and vertical footprint.
 - Review Gate review **rendered visual reality** (Pencil screenshot)
 - UI Gate có thể pass trong khi Review Gate fail (vd: spec đúng nhưng render sai)
 
+### 18.4 Low-Fi Evidence Gate — for `mode=review`, target `lowfi`
+
+This gate validates that Low-Fi evidence is usable by the Step 5 UX Direction Gate; it does not select a direction or allocate WF-XXX.
+
+Pass only when:
+- Every Core EI has three structurally distinct renders; every Supporting EI has two; every skipped Commodity EI has a justification.
+- Frame names follow the canonical `EI-XXX / Concept-X / lowfi` pattern and every render has a manifest evidence row.
+- Neutral foundation is preserved: no design tokens, branded palette, glass/gradient, decorative imagery, or polish that biases selection.
+- Each render faithfully realizes its source EI/UC rationale without inventing behavior, clipping core content, or hiding the primary task.
+- Evidence is legible enough to evaluate scan, density, hierarchy, reachability, and accessibility feasibility.
+
+Any missing concept/evidence, premature styling, product-behavior drift, or unusable render is a BLOCKER. On pass, set only the Low-Fi target result; Project Docs resumes and runs the weighted UX Direction Gate with rationale + rendered evidence.
+
+### 18.5 Functional Prototype Evidence Check — for `mode=review`, target `prototype`
+
+This target validates that Step 5 can use the rendered state progression as evidence. It does not add a new weighted gate, select a direction, allocate `WF-XXX`, or replace the UX Direction Gate.
+
+Pass only when:
+- Every required Core candidate has every specified state frame; conditional Supporting coverage and Commodity skips match the Step 5 rules.
+- Canonical names follow `EI-XXX / Prototype-X / P<n>` and every rendered state has a manifest evidence row.
+- State progression reaches the documented primary outcome or recovery without a dead end, unexplained mode change, or lost progress.
+- Function visibility matches the persisted matrix: `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`.
+- Contextual/progressive functions appear only when their context exists; renderer does not invent, remove, or reclassify product behavior.
+- Neutral rendering with realistic content makes task cost, reachability, density, disclosure, and accessibility feasibility reviewable.
+- No prototype frame uses a premature `WF-XXX` or creates a new prototype ID prefix.
+
+Missing states/evidence, product-truth drift, contradictory function visibility, unusable progression, premature styling, or renderer-owned UX decisions are BLOCKERs. On pass, set only the Prototype target result; Step 5 then runs Remove 30%, Power User, comparison, and the existing weighted UX Direction Gate.
+
 ---
 
 ## 19. Cross-mode references
@@ -991,10 +1040,14 @@ When invoked in `mode=experience`, this skill does NOT load:
 - `references/06-scalable-design-system.md` (token mapping is `mode=ui` concern)
 - `references/07-mobile-motion-microinteractions.md` (motion finalization is `mode=ui` concern)
 
+When invoked in `mode=experience`, this skill MUST load:
+- `references/12-creative-information-composition.md` to define Screen Value Contract and divergent value carriers before structural commitment
+
 When invoked in `mode=ui`, this skill MUST load:
 - `references/00-perceptual-reasoning.md` (to verify EI thesis preserved)
 - `references/04-mobile-accessibility-review.md`
 - `references/05-mobile-first-platform-guidelines.md`
+- `references/12-creative-information-composition.md` for information budget, container justification, and empty/overload strategy
 
 If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Experience Gate / Wireframe Gate instead.
 
@@ -1004,10 +1057,13 @@ When invoked in `mode=review`, this skill MUST load:
 - `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against EI)
 - `references/04-mobile-accessibility-review.md` (Accessibility Reality Check)
 - `references/05-mobile-first-platform-guidelines.md` (Platform Fit check)
+- `references/12-creative-information-composition.md` (screen value, anti-boxing, and density audit)
 
 `mode=review` MUST also receive:
 - Pencil screenshot/render (visual artifact to review)
-- VD-XXX (Visual Direction for Design-System Fidelity check)
-- WF-XXX (for Structural Fidelity comparison)
+- Matching manifest evidence row
+- For target `lowfi`: source EI/UC and persisted concept rationale; do not load VD/UI/WF/FR/UX Flow
+- For target `prototype`: source EI/UC, reviewed Low-Fi evidence, persisted §D prototype specification, Function Visibility Matrix, state sequence, and matching state renders; do not load allocated WF/FR/UX Flow/UI/VD
+- For target `highfi`: matching VD/WF/UI specification and only the relevant EI/UC/FR/UX Flow sections
 
 If `mode=review` discovers issues that cannot be fixed in Pencil (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.

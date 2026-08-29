@@ -1,9 +1,23 @@
 # Changelog
 
+## 1.6.0 — Functional Prototype Evidence Review
+
+- Extended `mode=review` with target `prototype`; no new master mode was added.
+- Added a non-weighted Functional Prototype Evidence Check for state progression, function visibility/disclosure, task completion/recovery, neutrality, and manifest coverage.
+- Kept winner selection and the weighted UX Direction Gate in Step 5; review cannot allocate `WF-XXX` or reclassify function placement.
+
+## 1.5.0 — Creative Information Composition and Screen Value Density
+
+- Added `references/12-creative-information-composition.md` with two reusable capabilities: Screen Value Contract and information-density balancing.
+- Added container justification and anti-boxing rules so cards/surfaces follow semantic or interaction boundaries instead of becoming the default layout language.
+- Added explicit handling for under-filled normal screens, true empty states, overloaded screens, purposeful whitespace, and progressive disclosure.
+- Integrated the protocol into `mode=experience`, `mode=ui`, Low-Fi evidence review, and High-Fi Review Gate.
+- Added hard failures for boxed composition that obscures value and value-density failures that hide meaning, evidence, recovery, or the primary decision.
+
 ## 1.4.0 — Review Gate for Pencil MCP Integration (Project Docs Workflow v2.1)
 
 - Added **§0.4 `mode=review` — Visual Reality Reviewer** (NEW third mode):
-  - Input: 6 upstream doc-sets + UI Blueprint + VD + Pencil screenshot/render
+  - Input is target-specific and selective: Low-Fi uses matching EI/UC/concept rationale; High-Fi uses matching WF/UI/VD plus relevant upstream sections and Pencil evidence
   - Review visual fidelity against EI + WF + UI Blueprint + VD
   - Must NOT: allocate EI/WF/FR, silently redesign, change VD without approval
   - 12 review questions (First Glance, Scan, hierarchy, CTA timing, etc.)
@@ -14,6 +28,7 @@
   - 7 Hard Fail conditions: First Glance inverted, primary action hidden, required state undistinguishable, Pencil changes product behavior, Pencil changes structural decision (unapproved), critical content clipped/overlap, accessibility blocks core task
   - Severity levels: BLOCKER / HIGH / MEDIUM / LOW with specific format
 - Added **§19 v2.1 references** for `mode=review` — explicit must-load reference list
+- Added **§18.4 Low-Fi Evidence Gate** so pre-WF renders can be validated without impossible UI/WF/FR prerequisites or falsely completing High-Fi review state
 - **Backward compatible with v1.3.0**: v2 invocation uses 3 explicit modes (experience/ui/review). v1.2 invocation (no mode flag) still works.
 
 ## 1.3.0 — Explicit Invocation Modes for Project Docs Workflow v2

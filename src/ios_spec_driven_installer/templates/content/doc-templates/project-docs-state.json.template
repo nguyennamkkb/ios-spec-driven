@@ -24,9 +24,17 @@
   },
 
   "pencil": {
+    "phase": "idle",
+    "handoff_step": null,
+    "review_target": null,
     "lowfi_status": "pending",
+    "lowfi_review_status": "pending",
+    "prototype_status": "pending",
+    "prototype_review_status": "pending",
     "highfi_status": "pending",
+    "highfi_review_status": "pending",
     "review_status": "pending",
+    "manifest": "pencil/Pencil_Manifest.md",
     "approved_at": null
   },
 

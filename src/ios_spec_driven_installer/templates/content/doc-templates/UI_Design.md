@@ -12,7 +12,7 @@
 ## Artifact Metadata
 
 - **Artifact Type**: Executable UI Design Blueprint (input for Pencil MCP)
-- **Visual Status**: `Not Render-Validated` (becomes `Render-Validated` after Pencil rendering + Review Gate pass)
+- **Visual Status**: `Not Render-Validated` (becomes `Render-Validated` after High-Fi Pencil rendering + Review Gate pass + explicit user approval)
 - **NOT**: This is NOT the final rendered UI. Final UI requires `/pencil-ui <project>` + `mode=review` pass.
 
 ---
@@ -156,7 +156,7 @@ Run before declaring UI Design complete.
 - [ ] VD-XXX IDs sequential, no renumbering
 - [ ] Slug 1:1 alignment with wireframes/, experience-model/, use-cases/, functional-requirements/, ux-flows/
 - [ ] File safety (all under specs/<project>/ui-design/)
-- [ ] Visual Status metadata = "Not Render-Validated"
+- [ ] Visual Status metadata is consistent with Pencil state: `Not Render-Validated` before final High-Fi approval, or `Render-Validated` only when `pencil.highfi_review_status = "passed"`, `pencil.review_status = "passed"`, and `pencil.approved_at` is non-null
 ```
 
 ---
@@ -171,6 +171,6 @@ Run before declaring UI Design complete.
 
 This is a **separate pipeline** (`mobile-ui-pencil-renderer` skill + `/pencil-ui` command). Pencil renders the visual implementation, then `mobile-ui-master-skill` with `mode=review` validates visual fidelity against EI/WF/UI Blueprint.
 
-When Pencil Review Gate passes (mode=review ≥80/100, no hard fail), `Visual Status` in this document becomes `Render-Validated`.
+When the High-Fi Pencil Review Gate passes (mode=review ≥80/100, no hard fail) **and the user explicitly approves**, `/pencil-ui` may update only the `Visual Status` metadata in this document to `Render-Validated`. The UI Blueprint body remains owned by `project-docs-ui`; any body change requires a loop-back.
 
-When UI Design is approved, proceed to `/ios-project-docs <name> --continue` to start Implementation Roadmap (Step 9).
+After `Visual Status = Render-Validated`, resume `/ios-project-docs <name> --continue`. Step 9 starts only if the High-Fi state and manifest evidence also pass the Roadmap preflight.

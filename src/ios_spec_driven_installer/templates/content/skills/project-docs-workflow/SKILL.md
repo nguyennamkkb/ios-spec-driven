@@ -33,7 +33,9 @@ Before executing this workflow, you MUST read these files:
 18. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
 19. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment + EI/VD ownership)
 20. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` (4-phase process chung)
-21. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` (v1.3+, invoked with `mode=experience` at Step 4 and `mode=ui` at Step 8)
+21. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` (v1.5+, invoked with `mode=experience` at Step 4, `mode=ui` at Step 8, and `mode=review` by Pencil)
+22. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/SKILL.md` (separate rendering pipeline used at the Step 5 and Step 8 handoffs)
+23. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/templates/pencil-manifest.md` (persistent render/review evidence template)
 
 Only after reading all prerequisites, proceed with the workflow below.
 
@@ -55,6 +57,8 @@ Only after reading all prerequisites, proceed with the workflow below.
 - **MUST NOT let Wireframe silently create FR** — use Design-Discovered Requirement Protocol (WF → candidate → user → UC → FR)
 - **MUST require Counter Hypothesis** for Core EI (Supporting mandatory; Commodity allows N/A + justification)
 - **MUST enforce loop-back rules** when downstream detects upstream issues (see contract §Loop-back Rules)
+- **MUST pause at the Step 5 Low-Fi handoff** after concept rationale is persisted and before UX Direction Gate / WF allocation
+- **MUST pause at the Step 8 High-Fi handoff** after UI Design approval and block Roadmap until rendered evidence is reviewed and explicitly approved
 
 ### State file management
 
@@ -70,6 +74,8 @@ Every project MUST have `.project-docs-state.json` at root, mirroring the templa
 - Each subsequent skill updates `current_step`, `completed_steps`, and `gate_results` field for its gate.
 - Validator runs append a record to `validator_runs`.
 - Resume protocol reads this file FIRST before scanning files.
+- Pencil handoffs use `pencil.phase`, `handoff_step`, and `review_target`; Low-Fi and High-Fi use separate status + review-status fields. The aggregate `pencil.review_status` and `approved_at` are final High-Fi approval only.
+- `pencil.manifest` points to `pencil/Pencil_Manifest.md`, the persistent per-EI/per-WF evidence index.
 
 **State lifecycle (v2):**
 
@@ -94,6 +100,7 @@ Skills NEVER set User Approved state. This separation prevents skills from confl
 **v1 → v2 migration:**
 - v1 projects: copy `design_system` value to `migration.legacy_design_system`, set `migration.from_schema = "project-docs-state-v1"`, leave `visual_direction.*` as null. Step 8 UI will ask user: Adopt / Inspiration / Ignore.
 - Fresh v2 projects: `design_system` field absent, `migration` block present with `from_schema = null`.
+- Existing v2.1 Pencil blocks that lack target-specific fields are extended in place with `phase = "idle"`, null `handoff_step`/`review_target`, separate Low-Fi/High-Fi review statuses, and the manifest path. Never treat a legacy aggregate `review_status = "passed"` as High-Fi approval; reconstruct manifest evidence and obtain explicit High-Fi approval first.
 
 If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
 
@@ -114,7 +121,7 @@ Orchestrate the full v2 documentation chain (9 steps). Delegate document creatio
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/` does not exist OR only contains files for completed stages
 - All nine templates exist in `{{IDE_CONFIG_DIR}}doc-templates/` (7 v1 + Experience_Model.md + UI_Design.md)
 - All eleven per-doc skills loaded (9 step skills + project-docs-contract + project-docs-lifecycle)
-- `mobile-ui-master-skill` v1.3+ available (invoked with `mode=experience` at Step 4, `mode=ui` at Step 8)
+- `mobile-ui-master-skill` v1.5+ and `mobile-ui-pencil-renderer` available for Screen Value, creative information composition, and target-specific Low-Fi/High-Fi review handoffs
 - User has confirmed project scope and naming
 - For v1 projects resuming, see contract §v1 → v2 Migration Rules
 
@@ -168,6 +175,25 @@ For each step in the chain:
    - **Modify**: revise current document, re-run Quality Check
    - **Pause**: stop workflow, record progress for resume
 
+### Pencil handoff checkpoints
+
+The renderer is a separate pipeline. This orchestrator prepares durable inputs, records the handoff in state, and pauses; it does not manipulate the Pencil canvas itself.
+
+**Step 5 — Low-Fi before UX Direction Gate:**
+
+1. Persist every concept rationale in the canonical `wireframes/0N-[slug].md §B` before pausing.
+2. Create/update `pencil/Pencil_Manifest.md` from the installed template.
+3. Set `pencil.phase = "lowfi"`, `handoff_step = 5`, `review_target = "lowfi"`, and `lowfi_status = "requested"`.
+4. Pause with `/pencil-ui <project> --lowfi`.
+5. Resume only when Low-Fi is `reviewed`, `lowfi_review_status = "passed"`, and the manifest contains evidence for every required concept. Then run UX Direction Gate and allocate WF-XXX.
+
+**Step 8 — High-Fi before Roadmap:**
+
+1. After UI Design passes its gate and the user approves it, create/update manifest rows for every approved WF state/variant.
+2. Set `pencil.phase = "highfi"`, `handoff_step = 8`, `review_target = "highfi"`, and `highfi_status = "requested"`.
+3. Pause with `/pencil-ui <project> --highfi`.
+4. Roadmap remains blocked until High-Fi is `reviewed`, `highfi_review_status = "passed"`, aggregate `review_status = "passed"`, `approved_at` is non-null, manifest evidence is complete, and `UI_Design.md` says `Render-Validated`.
+
 ### Step 10: Completion
 
 After Roadmap (Step 9) is approved:
@@ -195,7 +221,7 @@ Validation is performed per-step by reading the `## Quality Check` section at en
 | 2 Overview | `Quality Check` in `doc-templates/Project_Overview.md` |
 | 3 Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain + `use-cases/_screen-uc-coverage.md` cross-cutting |
 | **4 Experience** [v2 NEW] | `Quality Check` in `Experience_Model.md` master + `experience-model/_experience-skeleton.md` per-domain + `experience-model/_uc-ei-coverage.md` mandatory matrix. **Plus Experience Gate rubric** (mobile-ui-master-skill §18.1) called by `project-docs-experience`. |
-| 5 Wireframes | `Quality Check` in `Wireframes.md` master + `wireframes/_wireframes-skeleton.md` per-domain. **Plus UX Direction Gate rubric** (see contract §Scaling Guidance or wireframe skill) for divergent concepts. |
+| 5 Wireframes | `Quality Check` in `Wireframes.md` master (covers per-domain Quality Check; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md §5.2`). **Plus UX Direction Gate rubric** (see contract §Scaling Guidance or wireframe skill) for divergent concepts + Functional Prototype evidence. |
 | 6 Functional Reqs | `Quality Check` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage Test** (contract §Layout Leakage Rule). |
 | 7 UX Flows | `Quality Check` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
 | **8 UI Design** [v2 NEW] | `Quality Check` in `UI_Design.md` master + `ui-design/_ui-skeleton.md` per-domain + `ui-design/_visual-direction-contract.md`. **Plus UI Gate rubric** (mobile-ui-master-skill §18.2) called by `project-docs-ui`. First Glance Preservation hard checks. |
@@ -208,14 +234,16 @@ Validation is performed per-step by reading the `## Quality Check` section at en
 ### Resume protocol
 
 When resuming an interrupted workflow:
-1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files
-2. For each step's doc set, check both master file AND per-domain folder:
+1. Read `.project-docs-state.json` first. If `pencil.handoff_step` is 5 or 8, validate the corresponding target-specific review state and manifest before scanning for the next document.
+2. If handoff evidence is incomplete, remain paused and report the exact `/pencil-ui` action required. Never infer completion from screenshots or document presence alone.
+3. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
+4. For each step's doc set, check both master file AND per-domain folder:
    - Step 3+: master `{Name}.md` + `{name}/` folder with `0N-*.md` files
    - If any per-domain file is missing but the master exists, treat step as incomplete
-3. For each existing document (master + per-domain), run the `## Quality Check` section at end of its template to verify integrity
-4. Skip steps whose docs exist and pass the Quality Check
-5. Re-enter the chain at the first incomplete step
-6. If a document exists but fails the Quality Check, offer the user:
+5. For each existing document (master + per-domain), run the `## Quality Check` section at end of its template to verify integrity
+6. Skip steps whose docs exist and pass the Quality Check
+7. Re-enter the chain at the first incomplete step
+8. If a document exists but fails the Quality Check, offer the user:
    - **Fix**: revise and re-validate the failing document
    - **Recreate**: delete and regenerate from scratch
 

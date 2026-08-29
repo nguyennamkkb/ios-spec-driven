@@ -1,7 +1,6 @@
 ---
 name: mobile-ui-pencil-renderer
-version: 1.0.0
-description: Pencil MCP integration for visual rendering and review. Owns Pencil MCP execution (canvas manipulation, frame/component creation, rendering, revision application, Pencil naming). Consumes UI Design Blueprint from `project-docs-ui` (Step 8). Invokes `mobile-ui-master-skill` with `mode=review` for visual fidelity validation. MUST NOT allocate EI/WF/VD or modify upstream artifacts silently.
+description: Resumable Pencil rendering and target-specific review for Project Docs Step 5 Low-Fi and Functional Prototype handoffs plus Step 8 High-Fi. Uses Pencil MCP or the installed pencil-design CLI adapter. Owns canvas execution, manifest evidence, Pencil state transitions, and the final metadata-only Render-Validated update. MUST NOT allocate EI/WF/VD or silently change specification bodies.
 ---
 
 # Required Skills & Files
@@ -13,30 +12,33 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md §Pencil Naming Convention` — canonical naming patterns
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md §Pencil Handoff Rules` — responsibility split
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md §Loop-back Rules` — when to escalate upstream
-6. `{{IDE_CONFIG_DIR}}references/pencil-naming.md` — Pencil-specific naming details
-7. `{{IDE_CONFIG_DIR}}references/lowfi-rendering.md` — Low-Fi rendering protocol
-8. `{{IDE_CONFIG_DIR}}references/highfi-rendering.md` — High-Fi rendering protocol
-9. `{{IDE_CONFIG_DIR}}references/revision-protocol.md` — revision loop workflow
+6. `{{IDE_CONFIG_DIR}}skills/pencil-design/SKILL.md` — CLI execution adapter when Pencil MCP is unavailable
+7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/pencil-naming.md` — Pencil-specific naming details
+8. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/lowfi-rendering.md` — Low-Fi rendering protocol
+9. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/prototype-rendering.md` — Functional Prototype state-sequence protocol; read only for `--prototype`
+10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/highfi-rendering.md` — High-Fi rendering protocol
+11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/revision-protocol.md` — revision loop workflow
+12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/templates/pencil-manifest.md` — persistent evidence template
+13. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — screen value, anti-boxing, and density review protocol
 
-**Project artifacts (consumed, not modified):**
+**Project artifacts (selectively consumed; Pencil state/manifest are writable):**
 
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` — UI Design Blueprint
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/ui-design/_visual-direction-contract.md` — VD
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/ui-design/0N-*.md` — per-WF UI Specification
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — WF (for Structural Fidelity)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — EI (for Perceptual Fidelity)
-15. `{{IDE_CONFIG_DIR}}specs/[project-name]/.project-docs-state.json` — state file (read-only)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/.project-docs-state.json` — resumable state (Pencil block is writable)
+15. `{{IDE_CONFIG_DIR}}specs/[project-name]/pencil/Pencil_Manifest.md` — persistent evidence index (create from template if absent and replace every template placeholder with project data)
+16. Low-Fi only: matching `wireframes/0N-[slug].md §B`, `experience-model/0N-[slug].md`, and source `use-cases/0N-[slug].md`
+17. Prototype only: matching `wireframes/0N-[slug].md §D`, reviewed Low-Fi evidence, source EI, and source UC
+18. High-Fi only: matching `ui-design/0N-[slug].md`, WF/EI/UC sources, relevant FR/UX Flow sections, and cached `_visual-direction-contract.md`
 
 ## Non-Negotiable Rules
 
-- **Renderer owns Pencil MCP execution** — canvas manipulation, frame/component creation, rendering, revision application, Pencil naming (per contract), render artifact extraction.
+- **Renderer owns Pencil runtime execution** — use Pencil MCP when available; otherwise execute through the installed `pencil-design` CLI skill. Canvas manipulation, frame/component creation, rendering, revisions, naming, and evidence extraction remain renderer-owned.
 - **Renderer MUST NOT allocate IDs** — no `EI-XXX`, `WF-XXX`, `VD-XXX`. These are workflow responsibilities (Step 4 / 5 / 8).
-- **Renderer MUST NOT modify upstream silently** — no silent changes to UC, EI, WF, FR, UX Flow, VD, UI Design Blueprint. If issue detected → raise loop-back request.
+- **Renderer MUST NOT modify specification bodies silently** — no silent changes to UC, EI, WF, FR, UX Flow, VD, or UI Blueprint content. The sole direct upstream write is the `UI_Design.md` Visual Status metadata change after final High-Fi approval.
 - **Renderer MUST obey Pencil naming contract** — all frames / states / variants / components use canonical patterns (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
-- **Renderer MUST invoke `mode=review` after rendering** — visual fidelity validation against EI + WF + UI Blueprint + VD.
+- **Renderer MUST invoke `mode=review` after rendering** — Low-Fi and Functional Prototype use target-specific evidence checks; High-Fi validates fidelity against EI + WF + UI Blueprint + VD.
 - **Renderer MUST NOT invoke `mode=ui`** — `mode=ui` re-decides design → drift from approved spec. Renderer consumes UI Blueprint, does not regenerate.
-- **No new ID prefix** — Pencil concepts use local labels (`Concept-A/B/C`) within EI scope.
-- **Pencil file/document is source of truth for visual artifact** — state file only tracks progress (`lowfi_status` / `highfi_status` / `review_status` / `approved_at`), not Pencil content.
+- **No new ID prefix** — Pencil concepts and prototype states use local labels (`Concept-A/B/C`, `Prototype-A/B`, `P0/P1/...`) within EI scope.
+- **Pencil file/document is source of truth for visual artifact** — state tracks workflow progress; `pencil/Pencil_Manifest.md` indexes per-EI/per-WF evidence without duplicating the visual artifact.
 - **Loop-back mandatory on upstream issue** — see contract §Loop-back Rules.
 - **No placeholders.** TBD, TODO, blank sections fail Quality Check.
 
@@ -46,19 +48,24 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- User invokes `/pencil-ui <project>` after UI Design Blueprint (Step 8) is approved
-- Three modes: `--lowfi` (concept rendering before UX Direction Gate), `--highfi` (after UI Design Blueprint approved), `--review` (after render to validate fidelity)
+- Project Docs pauses at Step 5 and requests `/pencil-ui <project> --lowfi`
+- Project Docs resumes Step 5, selects prototype candidates, then requests `/pencil-ui <project> --prototype`
+- Project Docs pauses after Step 8 approval and requests `/pencil-ui <project> --highfi`
+- Four actions: `--lowfi`, `--prototype`, `--highfi`, and `--review` for the active target
 - Auto-detect mode from state if no flag specified (recommended)
 
 ## Objective
 
-Render visual implementation from approved design specification (UI Design Blueprint + VD + EI + WF). Validate fidelity via `mode=review`. Loop-back to upstream if issues detected.
+Render the requested Low-Fi, Functional Prototype, or High-Fi handoff, validate the same target via `mode=review`, persist evidence, and return control to the exact Project Docs checkpoint.
 
 ## Prerequisites
 
-- All upstream doc-sets approved (PRD, UC, EI, WF, FR, UX Flow, UI Blueprint)
-- `mobile-ui-master-skill` v1.3+ available for `mode=review`
-- Pencil MCP connection available
+- Low-Fi: PRD, UC, and EI approved; concept rationale already persisted in matching `wireframes/0N-[slug].md §B`; state requests Step 5 Low-Fi. WF/FR/UX Flow/UI Blueprint are not prerequisites.
+- Prototype: Low-Fi evidence reviewed; Step 5 has selected candidates and persisted Function Visibility Matrix + state sequences in matching `wireframes/0N-[slug].md §D`; state requests Step 5 Prototype. WF/FR/UX Flow/UI Blueprint are not prerequisites.
+- High-Fi: PRD, UC, EI, WF, FR, UX Flow, and UI Blueprint approved; state requests Step 8 High-Fi.
+- Review: requested target has rendered evidence in `pencil/Pencil_Manifest.md`.
+- `mobile-ui-master-skill` v1.6+ available for target-specific `mode=review` and Functional Prototype Evidence Check.
+- Pencil MCP connection available **or** `pencil-design` CLI adapter installed and operational.
 
 ---
 
@@ -66,20 +73,35 @@ Render visual implementation from approved design specification (UI Design Bluep
 
 ### Step 0: Detect Mode
 
-Read `.project-docs-state.json.pencil` block:
+Read the `pencil` block in `.project-docs-state.json`:
 
 ```text
-lowfi_status: pending
-highfi_status: pending
-review_status: pending
+phase: lowfi | prototype | highfi | idle | complete
+handoff_step: 5 | 8 | null
+review_target: lowfi | prototype | highfi | null
+lowfi_status: pending | requested | in_progress | rendered | reviewed
+lowfi_review_status: pending | passed | failed
+prototype_status: pending | requested | in_progress | rendered | reviewed
+prototype_review_status: pending | passed | failed
+highfi_status: pending | requested | in_progress | rendered | reviewed
+highfi_review_status: pending | passed | failed
+review_status: pending | passed | failed
 ```
 
-Determine mode:
-- If `lowfi_status = "pending"` AND concepts not yet rendered → `--lowfi`
-- If `highfi_status = "pending"` AND low-fi approved → `--highfi`
-- If render complete AND `review_status = "pending"` → `--review`
+If `phase`, `handoff_step`, `review_target`, either target-specific review status, or `manifest` is missing, this is a legacy Pencil block. Preserve its existing values, add the missing fields, and return control to `/ios-project-docs --continue` to establish a target handoff. A legacy aggregate pass is ambiguous and MUST NOT unlock High-Fi or Roadmap.
 
-User can override with explicit flags (`--lowfi`, `--highfi`, `--review`).
+Determine mode:
+- `phase = lowfi` + `lowfi_status = requested|in_progress` → `--lowfi`
+- `phase = lowfi` + `lowfi_status = rendered` → `--review` with target `lowfi`
+- `phase = prototype` + `prototype_status = requested|in_progress` → `--prototype`
+- `phase = prototype` + `prototype_status = rendered` → `--review` with target `prototype`
+- `phase = highfi` + `highfi_status = requested|in_progress` → `--highfi`
+- `phase = highfi` + `highfi_status = rendered` → `--review` with target `highfi`
+- Final High-Fi `review_status = passed` + non-null `approved_at` → complete
+
+User can override with explicit flags (`--lowfi`, `--prototype`, `--highfi`, `--review`).
+
+An override may choose an action but may not bypass its target-specific prerequisites. Never infer High-Fi readiness from a passed Low-Fi review.
 
 ### Step 1: Read Approved Design Specification
 
@@ -87,11 +109,18 @@ For current mode, read:
 
 | Mode | Read | Skip |
 |---|---|---|
-| `--lowfi` | EI-XXX + Concepts A/B/C + UC + UX Goal | UI Blueprint (not yet created) |
-| `--highfi` | UI Blueprint + VD-XXX + WF-XXX + UC + EI + FR + UX Flow | (full spec) |
-| `--review` | UI Blueprint + VD + WF + EI + UC + FR + Pencil render | — |
+| `--lowfi` | Current domain's EI + persisted §B concepts + source UC/UX Goal | WF allocation, FR, UX Flow, UI Blueprint, design tokens |
+| `--prototype` | Current EI/UC + reviewed Low-Fi evidence + persisted §D prototype specification | WF allocation, FR, UX Flow, UI Blueprint, design tokens |
+| `--highfi` | Current WF's UI spec + VD subset + source EI/UC + relevant FR/UX Flow | Unrelated domains and unused upstream sections |
+| `--review` target=lowfi | Current EI + source UC + §B rationale + Low-Fi render + manifest row | UI/VD/WF/FR/UX Flow |
+| `--review` target=prototype | Current EI/UC + §D prototype specification + state renders + manifest rows | WF allocation, FR, UX Flow, UI Blueprint, VD |
+| `--review` target=highfi | Current WF + matching EI/UC + relevant FR/UX Flow + UI spec/VD + render + manifest row | Unrelated domains |
+
+Cache project-wide contracts once, then process one EI/WF at a time. Do not load every upstream document into every review invocation.
 
 ### Step 2: Render (mode-specific)
+
+Before the first canvas mutation, set the requested target status to `in_progress`. Preserve that status and all existing manifest evidence if execution is interrupted.
 
 #### Step 2A: Low-Fi Rendering (`--lowfi`)
 
@@ -115,11 +144,26 @@ For current mode, read:
 
 **After render:**
 - Screenshot/save each concept
-- Update state: `pencil.lowfi_status = "rendered"`
-- Invoke `mobile-ui-master-skill` with `mode=review` → gate scores concepts
-- UX Direction Gate (in Step 5) uses rendered evidence + concept rationale
+- Record frame name, evidence path, and status in `pencil/Pencil_Manifest.md`
+- Update state: `pencil.lowfi_status = "rendered"`, `review_target = "lowfi"`
+- Invoke `mobile-ui-master-skill` with `mode=review`, target `lowfi` → gate scores concepts
+- Return to Step 5 to select Functional Prototype candidates; do not run UX Direction Gate yet
 
-#### Step 2B: High-Fi Rendering (`--highfi`)
+#### Step 2B: Functional Prototype Rendering (`--prototype`)
+
+Read `references/prototype-rendering.md`, then render the exact state sequences specified in `wireframes/0N-[slug].md §D`.
+
+- Core EI: top two reviewed Low-Fi directions.
+- Supporting EI: winner when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based.
+- Commodity EI: skip with justification when native convention is sufficient.
+- Use neutral, realistic content and sequential frames when clickable interaction is unavailable.
+- Canonical names: `EI-XXX / Prototype-A / P0`, `EI-XXX / Prototype-A / P1`, and so on.
+- Record one manifest row per required state.
+- Set `prototype_status = "rendered"`, `review_target = "prototype"`, then invoke `mode=review`, target `prototype` for the Functional Prototype Evidence Check.
+
+The renderer MUST NOT reclassify function visibility or alter the state sequence. Raise a Step 5 loop-back when the prototype specification is incomplete or contradictory.
+
+#### Step 2C: High-Fi Rendering (`--highfi`)
 
 **Per approved WF (Step 5 output), render visual implementation:**
 
@@ -136,17 +180,14 @@ For current mode, read:
 
 **After render:**
 - Screenshot each WF + state + variant
-- Update state: `pencil.highfi_status = "rendered"`
+- Record frame name, evidence path, and status in `pencil/Pencil_Manifest.md`
+- Update state: `pencil.highfi_status = "rendered"`, `review_target = "highfi"`
 
-#### Step 2C: Review (`--review`)
+#### Step 2D: Review (`--review`)
 
-After `--lowfi` or `--highfi` rendering complete, invoke review:
+After `--lowfi`, `--prototype`, or `--highfi` rendering completes, invoke review:
 
-**Input to `mode=review`:**
-- All 6 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow)
-- UI Design Blueprint (Step 8) if exists
-- VD-XXX
-- Pencil screenshot/render (visual artifact)
+**Input to `mode=review`:** use only the target-specific rows defined in Step 1. Every invocation includes the Pencil render and its manifest row; Low-Fi omits artifacts that do not exist yet.
 
 **Process:**
 1. Invoke `mobile-ui-master-skill` with `mode=review`
@@ -157,8 +198,10 @@ After `--lowfi` or `--highfi` rendering complete, invoke review:
 6. Re-review (iterate until no BLOCKER)
 
 **Update state:**
-- `pencil.review_status = "passed"` (no BLOCKER) or `"failed"` (BLOCKER remains)
-- If passed: `pencil.approved_at = <ISO timestamp>` (only after final approval)
+- Low-Fi: set `lowfi_review_status = "passed"|"failed"`; on pass set `lowfi_status = "reviewed"`. Do not change aggregate `review_status` or `approved_at`.
+- Prototype: set `prototype_review_status = "passed"|"failed"`; on pass set `prototype_status = "reviewed"`. Do not change aggregate `review_status` or `approved_at`.
+- High-Fi: set `highfi_review_status = "passed"|"failed"`; on pass set `highfi_status = "reviewed"`.
+- Only after explicit final High-Fi user approval: set aggregate `review_status = "passed"`, `approved_at = <ISO timestamp>`, `phase = "complete"`, `handoff_step = null`, and `review_target = null`; update manifest approval record; change only `UI_Design.md` Visual Status metadata to `Render-Validated`.
 
 ### Step 3: Loop-back on Upstream Issues
 
@@ -181,9 +224,17 @@ After each successful step:
 ```json
 {
   "pencil": {
-    "lowfi_status": "pending | rendered | reviewed",
-    "highfi_status": "pending | rendered | reviewed",
+    "phase": "idle | lowfi | prototype | highfi | complete",
+    "handoff_step": "5 | 8 | null",
+    "review_target": "lowfi | prototype | highfi | null",
+    "lowfi_status": "pending | requested | in_progress | rendered | reviewed",
+    "lowfi_review_status": "pending | passed | failed",
+    "prototype_status": "pending | requested | in_progress | rendered | reviewed",
+    "prototype_review_status": "pending | passed | failed",
+    "highfi_status": "pending | requested | in_progress | rendered | reviewed",
+    "highfi_review_status": "pending | passed | failed",
     "review_status": "pending | passed | failed",
+    "manifest": "pencil/Pencil_Manifest.md",
     "approved_at": "<ISO timestamp or null>"
   }
 }
@@ -196,15 +247,20 @@ Pencil document/file remains source of truth for visual artifact.
 ## Validation
 
 - Pencil Low-Fi: render complete for all Core EI (3 concepts each) + Supporting EI (2 concepts each). Skip Commodity with justification.
+- Functional Prototype: every required candidate has a complete, ordered state sequence and manifest evidence matching the persisted Function Visibility Matrix.
 - Pencil High-Fi: render complete for all approved WF (all states + variants per Component Specification).
-- Review Gate (`mode=review`) passed: total ≥80, no dim <3, no Hard Fail.
-- State file: `pencil.{lowfi_status, highfi_status, review_status, approved_at}` all updated.
+- Low-Fi target: `mode=review` Low-Fi Evidence Gate passes; Step 5 later runs the weighted UX Direction Gate.
+- Prototype target: Functional Prototype Evidence Check passes; Step 5 then runs Remove 30%, Power User, comparison, and the existing weighted UX Direction Gate.
+- High-Fi target: Review Gate passes with total ≥80, no dimension <3, and no Hard Fail.
+- All targets: screen value is legible, required information is neither meaninglessly absent nor overloaded, and visible containers pass semantic/interaction justification.
+- Manifest has no missing required EI/WF evidence for the target.
+- State fields for phase, target, render, review, manifest, and approval are mutually consistent.
 
 ---
 
 ## Error Handling
 
-- **Pencil MCP unavailable**: report error, pause workflow, do NOT retry indefinitely.
+- **No Pencil runtime** (neither MCP nor working CLI adapter): report error, preserve handoff state, pause, and do NOT retry indefinitely.
 - **`mode=review` returns BLOCKER**: do NOT auto-fix. Generate revision instruction + apply. Iterate. If iteration >3 rounds, raise loop-back.
 - **Upstream spec changed during render**: STOP. Re-read spec. Restart render from scratch (never partially update).
 - **User override on direction selection**: respect but log reason. UI Gate (Step 8) may need reopen.
@@ -218,6 +274,6 @@ Pencil document/file remains source of truth for visual artifact.
 
 - **Pencil artifact**: Pencil document/file with all frames / states / variants / components using canonical naming.
 - **Screenshots/renders**: extracted from Pencil for review and traceability.
-- **State updates**: `pencil.{lowfi_status, highfi_status, review_status, approved_at}` updated per step.
-- **No upstream modification**: UC / EI / WF / FR / UX Flow / VD / UI Blueprint all unchanged. If modification needed, loop-back raised.
+- **State + manifest updates**: target-specific Pencil state and `pencil/Pencil_Manifest.md` evidence updated per step.
+- **No specification-body modification**: UC / EI / WF / FR / UX Flow / VD / UI Blueprint bodies remain unchanged. The only permitted metadata write is final `Render-Validated` after approved High-Fi review; all other changes require loop-back.
 - **No ID allocation**: no `EI-XXX` / `WF-XXX` / `VD-XXX` IDs created by this skill.

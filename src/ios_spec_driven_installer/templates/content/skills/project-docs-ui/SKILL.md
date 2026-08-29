@@ -13,16 +13,17 @@ Before executing this skill, you MUST read these files:
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
 6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
-7. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
+7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
+8. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
 **v2 upstream (all REQUIRED):**
 
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` (product truth)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` (perceptual thesis)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` (structural design)
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (behavioral contract)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` (state + transition contract)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` (product truth)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` (perceptual thesis)
+12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` (structural design)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (behavioral contract)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` (state + transition contract)
 
 ## Non-Negotiable Rules
 
@@ -41,9 +42,12 @@ Before executing this skill, you MUST read these files:
   - If secondary needs >2 axes → must Derive new VD instead of Blend
 - **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert EI's attention order. If secondary object becomes more prominent than primary task → fail.
 - **Mandatory: invoke `mobile-ui-master-skill` with `mode=ui`** for UI Realization + Design Critic.
-- **UI Gate (mobile-ui-master-skill §18.2) must pass** before proceeding to Roadmap (Step 9).
+- **UI Gate (mobile-ui-master-skill §18.2) must pass** before the Step 8 High-Fi handoff. Roadmap remains blocked until final High-Fi review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per EI Attention Architecture §D state-sensitive rules). Visual treatment cannot override EI's state attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
+- **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
+- **Every visible container needs semantic/interaction justification.** Decorative card-in-card and identical boxed treatment for unrelated groups fail UI Gate.
+- **Normal, empty, and high-density states must express value intentionally.** Do not fill blank space with decorative information or hide required evidence to make a crowded screen look clean.
 - **Stable IDs.** VD-XXX sequential, never renumbered.
 - **No placeholders.** TBD, TODO, blank sections fail Quality Check.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
@@ -92,16 +96,17 @@ The visual implementation is performed later by Pencil MCP (separate pipeline `/
 - Motion behavior
 - Accessibility mapping
 - Adaptive behavior
+- Creative information composition: per-screen value contract, information budget, container inventory, purposeful whitespace, empty/overload strategy
 - UI Gate score
 
 **Status metadata** (set in `UI_Design.md` master template):
 - After this skill: `Visual Status: Not Render-Validated`
-- After Pencil renderer + Review Gate pass: `Visual Status: Render-Validated`
+- After High-Fi renderer + Review Gate pass + explicit user approval: `Visual Status: Render-Validated`
 
 ## Prerequisites
 
-- All 5 upstream doc-sets approved (PRD + UC + EI + WF + FR + UX Flow)
-- `mobile-ui-master-skill` v1.3+ available for `mode=ui` invocation
+- All 6 upstream doc-sets approved (PRD + UC + EI + WF + FR + UX Flow)
+- `mobile-ui-master-skill` v1.5+ available for `mode=ui` invocation
 - `shared/DESIGN_TOKEN_*.json` available (10 files)
 - v1 mid-flight: `state.migration.legacy_design_system` reviewed (user must choose Adopt / Inspiration / Ignore)
 
@@ -136,6 +141,7 @@ Mandatory. The master skill in `mode=ui` performs:
 - Accessibility (target size, contrast, VoiceOver, Dynamic Type, reduced motion)
 - Motion (continuity between states, reduced-motion variants)
 - Adversarial review (vs EI First Glance, vs FR behavior, vs WF structure)
+- Value-density and anti-boxing audit using `references/12-creative-information-composition.md`
 
 **Invocation:**
 
@@ -237,6 +243,7 @@ Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum 
 
 For each WF-XXX (from Wireframes Step 5):
 
+- Restate and preserve the Screen Value Contract, information budget, dominant carrier, and grouping/container justifications
 - Apply Visual Direction Contract tokens (use `${token.path}` references)
 - Specify component variants + states (cite `_visual-direction-contract.md §9`)
 - Specify motion intent (trigger + duration + reduced-motion variant)
@@ -244,6 +251,7 @@ For each WF-XXX (from Wireframes Step 5):
 - Specify adaptive behavior (compact / reference / large / tablet / landscape)
 - Reference Source UC + Source EI + Source WF + Source FR (when FR exists)
 - Use Pencil canonical naming: frame `WF-XXX / Screen Name`, state `WF-XXX / state-name`, variant `WF-XXX / variant-name`, component `COMP / Name`
+- Define how normal, empty, long-content, returning, and power-user states avoid meaningless emptiness or overload
 
 **Important**: Do NOT prescribe exact pixel coordinates (`x=24, y=162, ...`) unless technical constraint. Pencil handles exact placement, visual balancing, optical alignment.
 
@@ -286,6 +294,8 @@ Apply UI Gate rubric (mobile-ui-master-skill §18.2):
 - **B. Required decision becomes undiscoverable** — selection/comparison/confirmation/recovery not perceived
 - **C. Suppressed element becomes focal** — peripheral (e.g. upgrade prompt) becomes focal
 - **D. State attention contradicts Experience Intent** — error state must dominate for recovery, but visual keeps hero content winning
+- **E. Container-driven hierarchy obscures value** — repeated/nested decorative boxes flatten unrelated information into equal visual weight
+- **F. Value-density failure** — blank/empty state lacks meaningful value/next action, or overload hides evidence, recovery, or the primary decision
 
 ### Step 7: Create UI Domain Files
 
@@ -294,7 +304,7 @@ For each PRD feature group (1:1 with WF/UC/EI/FR/UX Flow), create `ui-design/0N-
 | Section | Required content |
 |---------|------------------|
 | **A. Domain Overview** | What / Source WF + Source EI + Source UC list / Visual Direction reference (VD-XXX) / Entry-Exit summary |
-| **B. Component Realization** | Each WF-XXX in this domain: full UI spec with token mapping + states + variants + a11y + adaptive |
+| **B. Component Realization** | Each WF-XXX: Screen Value Contract + information budget/container audit + full UI spec with token mapping + states + variants + a11y + adaptive |
 | **C. Motion Spec** | Each motion: trigger + duration + easing + reduced-motion variant |
 | **D. Accessibility Mapping** | Contrast ratios, target sizes, VoiceOver order, Dynamic Type behavior, keyboard alternatives |
 | **E. Adaptive Behavior** | Per-screen: compact / reference / large / tablet / landscape variants |
@@ -386,10 +396,10 @@ Validation by:
 - First Glance Preservation verified for every Core EI
 - State file updated: `visual_direction.status = "gate_passed"`, `gate_results.ui = "passed"` (orchestrator will set `status = "approved"` + `confirmed_at` after user Approve)
 - No silent modification of upstream (UC/WF/EI/FR/UX Flow)
-- **Visual Status** in `UI_Design.md` master: `Not Render-Validated` (becomes `Render-Validated` after Pencil + Review Gate pass)
+- **Visual Status** in `UI_Design.md` master: `Not Render-Validated` (becomes `Render-Validated` only after approved High-Fi Review Gate; renderer may change this metadata line but not the Blueprint body)
 
 **After UI Design Blueprint is approved, next step:**
 ```text
-Run /pencil-ui <project>
+Orchestrator records the Step 8 handoff, then run /pencil-ui <project> --highfi
 ```
-(Pencil rendering happens in a separate pipeline — see `/pencil-ui` command documentation.)
+(Pencil rendering happens in a separate pipeline. Resume `/ios-project-docs --continue` for Roadmap only after state, manifest, and `Render-Validated` metadata agree.)

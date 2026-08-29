@@ -325,7 +325,7 @@ For SwiftUI implementation details, see `ios-components` skill. Common patterns:
 | Date | Author | New Entry ID | Section | Justification | Project |
 |------|--------|--------------|---------|---------------|---------|
 
-**Rule**: The `## Quality Check` section in `wireframes/_wireframes-skeleton.md` (catalog discipline check) rejects any wireframe that cites `_app-wide-patterns.md §X.Y` not found in either the base file (this file's sections §1–§6) OR this Extension Log.
+**Rule**: The `## Quality Check` section in `Wireframes.md` master (catalog discipline check) rejects any wireframe that cites `_app-wide-patterns.md §X.Y` not found in either the base file (this file's sections §1–§6) OR this Extension Log.
 
 **Adding new entries**:
 - DO NOT edit the base catalog (this template).

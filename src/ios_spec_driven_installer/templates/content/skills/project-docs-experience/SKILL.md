@@ -13,9 +13,10 @@ Before executing this skill, you MUST read these files:
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (EI ownership, No premature screen binding, No premature styling, Counter Hypothesis rule)
 6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` — invoked with **`mode=experience`** for Perceptual Reasoning + Creative Divergence
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — UC (REQUIRED; provides UC-XXX + Experience Implications observations)
+7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — Screen Value Contract + divergent value carriers
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — UC (REQUIRED; provides UC-XXX + Experience Implications observations)
 
 ## Non-Negotiable Rules
 
@@ -27,6 +28,7 @@ Before executing this skill, you MUST read these files:
 - **Mandatory: produce `_uc-ei-coverage.md` matrix.** Bidirectional UC ↔ EI mapping with N/A-EXPERIENCE justification for background/system UCs.
 - **Counter Hypothesis mandatory for Core EI.** Supporting EI mandatory but can be shorter. Commodity EI allows `N/A + justification`.
 - **Divergent concepts required:** Core EI ≥3 directions, Supporting EI ≥2 directions, Commodity EI ≥1 direction (with justification).
+- **Screen Value Contract required per EI.** Define value, primary meaning/action, minimum evidence, supporting/deferred information, and a content-led memorable carrier before proposing containers or components.
 - **Rejection archive is lightweight** (~5-8 dòng/concept rejected, ~8-12 dòng/concept selected): Core idea, Score, Reason rejected, Valuable insight, Revisit condition. NO visual/mockup in Experience archive (UI territory).
 - **Experience Gate (mobile-ui-master-skill §18.1) must pass** before proceeding to Wireframes (Step 5).
 - **Stable IDs.** EI-XXX sequential, never renumbered. Merging/splitting concepts NEVER recycles IDs.
@@ -64,6 +66,7 @@ experience-model/
 - Scan Trace (per EI, ≥3 attention moments)
 - Attention Architecture (Focal/Supporting/Peripheral/Suppressed per EI)
 - Interaction Gravity (per EI)
+- Screen Value Contract + divergent information carriers (per EI)
 - Divergent concepts with archive (per EI)
 - Counter Hypothesis (per Core EI)
 - `_uc-ei-coverage.md` matrix (mandatory)
@@ -73,7 +76,7 @@ experience-model/
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists and is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` exist and approved (UC skill §Experience Implications observations are READ but NOT binding)
-- `mobile-ui-master-skill` v1.3+ available for `mode=experience` invocation
+- `mobile-ui-master-skill` v1.5+ available for `mode=experience` invocation
 
 ---
 
@@ -84,7 +87,8 @@ experience-model/
 This is mandatory. The master skill in `mode=experience` performs:
 - Product Truth lock (re-confirms UC invariants)
 - Perceptual Reasoning (First Glance, Scan, Attention Architecture)
-- Creative Divergence (≥3 concepts per Core EI)
+- Screen Value Contract + Creative Information Composition
+- Creative Divergence (≥3 concepts per Core EI with meaningfully different value carriers)
 - Convergence (selected direction + rejected archive)
 
 **Invocation:**
@@ -98,7 +102,7 @@ Inputs:
   - Experience Implications observations from UC §B
   - Product constraints (from Project_Overview)
   - Platform constraints (from Project_Overview)
-Output expected: EI candidates + First Glance + Scan + Attention + Interaction Gravity + Concepts + Experience Gate score
+Output expected: EI candidates + First Glance + Scan + Attention + Interaction Gravity + Screen Value Contract + value carriers + Concepts + Experience Gate score
 ```
 
 ### Step 1: Perceptual Reasoning (per UC domain)
@@ -144,7 +148,21 @@ Minimum 3 attention moments. Default 5. Single-purpose surface can have <5 with 
 
 Choose from: direct manipulation, swipe exploration, tap choice, bottom action, inline action, context action.
 
-#### 1.5 Counter Hypothesis (required for Core EI)
+#### 1.5 Screen Value Contract
+
+```markdown
+**Screen value**: <useful understanding, progress, or outcome>
+**Primary meaning**: <what must be understood first>
+**Primary decision/action**: <what belongs here now>
+**Minimum evidence**: <what must be visible before the decision>
+**Supporting context**: <helpful but non-competing information>
+**Deferred content**: <what appears later/on demand/elsewhere>
+**Memorable carrier**: <content-led device that makes value tangible>
+```
+
+Core EI concepts must explore at least two different information carriers or pacing strategies. Changing card shape, color, or surface does not count as divergence.
+
+#### 1.6 Counter Hypothesis (required for Core EI)
 
 ```markdown
 **Chosen First Glance**: <chosen perceptual anchor>

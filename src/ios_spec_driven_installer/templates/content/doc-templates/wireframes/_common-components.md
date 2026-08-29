@@ -417,7 +417,7 @@ Any deviation requires explicit documentation in the per-domain file §F.3 "Shar
 | Date | Author | New Component | Section | Justification | Project |
 |------|--------|---------------|---------|---------------|---------|
 
-**Rule**: The `## Quality Check` section in `wireframes/_wireframes-skeleton.md` (catalog discipline check) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
+**Rule**: The `## Quality Check` section in `Wireframes.md` master (catalog discipline check) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
 
 **Adding new components**:
 - DO NOT edit the base catalog (this template).

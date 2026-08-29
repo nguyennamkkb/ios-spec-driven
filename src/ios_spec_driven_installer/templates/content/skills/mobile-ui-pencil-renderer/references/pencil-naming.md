@@ -18,6 +18,8 @@ UC-012 (Step 3) → EI-007 (Step 4) → WF-013 (Step 5) → VD-001 (Step 8) → 
 | Pre-selection Low-Fi concept | `EI-XXX / Concept-A / lowfi` | `EI-007 / Concept-A / lowfi` |
 | Pre-selection Low-Fi concept | `EI-XXX / Concept-B / lowfi` | `EI-007 / Concept-B / lowfi` |
 | Pre-selection Low-Fi concept | `EI-XXX / Concept-C / lowfi` | `EI-007 / Concept-C / lowfi` |
+| Functional Prototype state | `EI-XXX / Prototype-A / P0` | `EI-007 / Prototype-A / P0` |
+| Functional Prototype state | `EI-XXX / Prototype-B / P1` | `EI-007 / Prototype-B / P1` |
 | Approved Wireframe frame | `WF-XXX / Screen Name` | `WF-013 / Style Selection` |
 | State (per frame) | `WF-XXX / state-name` | `WF-013 / default`, `WF-013 / selected`, `WF-013 / loading`, `WF-013 / error` |
 | Adaptive variant | `WF-XXX / variant-name` | `WF-013 / compact`, `WF-013 / tablet`, `WF-013 / landscape` |
@@ -31,6 +33,7 @@ UC-012 (Step 3) → EI-007 (Step 4) → WF-013 (Step 5) → VD-001 (Step 8) → 
 - **Space-tolerant** in Name parts (`Style Selection`, `Calm Editorial`).
 - **No new ID prefixes** — no `LF-XXX`, `WC-XXX`. Pre-selection concepts use local labels within EI scope.
 - **Pencil does NOT allocate** EI-XXX / WF-XXX / VD-XXX. These are workflow responsibilities.
+- `Prototype-A/B` and `P0/P1/...` are local labels inside an EI, not workflow IDs. Do not create `PT-XXX`, `PROTO-XXX`, or `FP-XXX`.
 - **Names are stable** — once allocated, never renamed. Pencil renderer creates new names with `-v2` suffix if conflict.
 - **Component name reuse** — `COMP / PrimaryButton` can be reused across WF (one component, many instances).
 
