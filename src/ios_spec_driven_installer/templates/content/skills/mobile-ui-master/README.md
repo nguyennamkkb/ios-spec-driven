@@ -1,4 +1,4 @@
-# mobile-ui-master-skill
+# mobile-ui-master
 
 A source-grounded master skill for designing mobile interfaces from use cases and product documentation **without turning requirements or guidelines into rigid screen templates**.
 

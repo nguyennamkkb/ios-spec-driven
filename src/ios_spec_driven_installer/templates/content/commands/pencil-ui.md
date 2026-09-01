@@ -22,7 +22,7 @@ Pencil does NOT decide UX. Pencil materializes design intent that was reasoned e
 - `--lowfi`: Render divergent concepts (A/B/C) BEFORE UX Direction Gate. Neutral foundation, no visual polish.
 - `--prototype`: Render Step 5 prototype candidates as neutral state sequences before UX Direction Gate.
 - `--highfi`: Render approved WF with Visual Direction Contract applied. All states + variants.
-- `--review`: Validate rendered Pencil artifact via `mobile-ui-master-skill` `mode=review`. Detect First Glance inversion, hierarchy disruption, state indistinguishability.
+- `--review`: Validate rendered Pencil artifact via `mobile-ui-master` `mode=review`. Detect First Glance inversion, hierarchy disruption, state indistinguishability.
 - `<project-name>` (positional arg): project directory name
 - `--auto`: auto-detect mode from state (default if no flag specified)
 
@@ -94,7 +94,7 @@ For each EI (`--lowfi` / `--prototype`) or WF (`--highfi`):
 
 ### Phase 3: Review (--review)
 
-1. Resolve `review_target` from state (`lowfi`, `prototype`, or `highfi`) and invoke `mobile-ui-master-skill` with `mode=review` using the target-specific input set.
+1. Resolve `review_target` from state (`lowfi`, `prototype`, or `highfi`) and invoke `mobile-ui-master` with `mode=review` using the target-specific input set.
 2. Receive Review Gate score + findings (BLOCKER / HIGH / MEDIUM / LOW).
 3. **If BLOCKER** → apply revisions, iterate (see `mobile-ui-pencil-renderer/references/revision-protocol.md`).
 4. **If HIGH** → user decision: fix or USER OVERRIDE.
@@ -165,8 +165,8 @@ Apply revisions OR raise loop-back request
 | `skills/mobile-ui-pencil-renderer/references/highfi-rendering.md` | High-Fi rendering protocol |
 | `skills/mobile-ui-pencil-renderer/references/revision-protocol.md` | Revision loop workflow |
 | `skills/mobile-ui-pencil-renderer/templates/pencil-review-report.md` | Review report template |
-| `skills/mobile-ui-master-skill/SKILL.md §0.4` | `mode=review` invocation contract |
-| `skills/mobile-ui-master-skill/SKILL.md §18.3` | Review Gate rubric |
+| `skills/mobile-ui-master/SKILL.md §0.4` | `mode=review` invocation contract |
+| `skills/mobile-ui-master/SKILL.md §18.3` | Review Gate rubric |
 | `skills/project-docs-contract/SKILL.md §Pencil Naming Convention` | Canonical naming rules |
 | `skills/project-docs-contract/SKILL.md §Pencil Handoff Rules` | Responsibility split |
 | `skills/project-docs-contract/SKILL.md §Loop-back Rules` | Loop-back cases |

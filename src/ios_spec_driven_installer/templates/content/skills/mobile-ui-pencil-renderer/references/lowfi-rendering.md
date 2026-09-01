@@ -76,7 +76,7 @@ After rendering, self-check each frame:
 
 ## UX Direction Gate handoff
 
-After Low-Fi rendering, invoke `mobile-ui-master-skill` with `mode=review`, target `lowfi`, to validate that the neutral evidence is complete and usable. On pass set `lowfi_status = "reviewed"` and `lowfi_review_status = "passed"`; do not set aggregate `review_status` or `approved_at`.
+After Low-Fi rendering, invoke `mobile-ui-master` with `mode=review`, target `lowfi`, to validate that the neutral evidence is complete and usable. On pass set `lowfi_status = "reviewed"` and `lowfi_review_status = "passed"`; do not set aggregate `review_status` or `approved_at`.
 
 Then resume Project Docs Step 5. It selects Functional Prototype candidates and persists their Function Visibility Matrix + state sequences before the next Pencil handoff. Do not run the UX Direction Gate yet.
 

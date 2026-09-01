@@ -27,10 +27,10 @@ Create full project documentation for $ARGUMENTS.
 ## Quality Check Integration
 
 - After each step, run the corresponding template `## Quality Check`.
-- Step 4 runs **Experience Gate** (`mobile-ui-master-skill §18.1`).
+- Step 4 runs **Experience Gate** (`mobile-ui-master §18.1`).
 - Step 5 runs **Low-Fi Evidence Gate + Functional Prototype Evidence + UX Direction Gate**.
-- Step 8 runs **UI Gate** (`mobile-ui-master-skill §18.2`).
-- Pencil High-Fi runs **Review Gate** (`mobile-ui-master-skill §18.3`).
+- Step 8 runs **UI Gate** (`mobile-ui-master §18.2`).
+- Pencil High-Fi runs **Review Gate** (`mobile-ui-master §18.3`).
 - Critical / Hard-Fail blocks progression. Major warns unless `--strict`.
 
 ---
@@ -78,7 +78,7 @@ Stores:
 
 Renderer never sets user-approved state.
 
-After each render, the renderer auto-invokes `mobile-ui-master-skill mode=review` for the active target:
+After each render, the renderer auto-invokes `mobile-ui-master mode=review` for the active target:
 - `target=lowfi` → Low-Fi Evidence Gate §18.4 (sets `lowfi_review_status`)
 - `target=prototype` → Functional Prototype Evidence Check §18.5 (sets `prototype_review_status`)
 - `target=highfi` → Review Gate §18.3 (sets `highfi_review_status`)
@@ -162,7 +162,7 @@ UC MUST NOT prescribe:
    - `_uc-ei-coverage.md`
    - approved Use Cases + relevant PRD constraints
 2. Invoke `project-docs-experience`
-   - internally calls `mobile-ui-master-skill mode=experience`
+   - internally calls `mobile-ui-master mode=experience`
 3. Generate:
    - `EI-XXX`
    - **Experience / Perceptual Value Contract**
@@ -279,7 +279,7 @@ No new ID prefix.
 ```
 
 4. Renderer creates neutral sequential prototype states
-5. Renderer auto-invokes `mobile-ui-master-skill mode=review target=prototype` (Functional Prototype Evidence Check §18.5). On pass:
+5. Renderer auto-invokes `mobile-ui-master mode=review target=prototype` (Functional Prototype Evidence Check §18.5). On pass:
    - `prototype_status = "reviewed"`
    - `prototype_review_status = "passed"`
 6. Resume only when:
@@ -429,7 +429,7 @@ Never `WF → FR` directly.
    - `_visual-direction-contract.md`
    - relevant UC/EI/WF/FR/UX Flow
 2. Invoke `project-docs-ui`
-   - internally calls `mobile-ui-master-skill mode=ui`
+   - internally calls `mobile-ui-master mode=ui`
 3. Choose Visual Direction strategy:
    - Adopt
    - Blend
@@ -480,7 +480,7 @@ Pause and hand off:
 Renderer:
 - executes approved UI Blueprint
 - applies VD/tokens/components/states
-- calls `mobile-ui-master-skill mode=review target=highfi`
+- calls `mobile-ui-master mode=review target=highfi`
 - applies revision loop when needed
 - updates `UI_Design.md` **Visual Status metadata only**
 
@@ -592,7 +592,7 @@ Completion is not Step 10 and must not alter `current_step` to 10.
 
 - allocate EI/WF/VD IDs
 - silently modify UC/EI/WF/FR/Flow/UI Blueprint
-- call `mobile-ui-master-skill mode=ui`
+- call `mobile-ui-master mode=ui`
 - skip manifest evidence
 - reclassify Function Visibility Matrix (function visibility is owned by Step 5 §D specification, not the renderer)
 - set `prototype_review_status` to anything other than what the master-skill §18.5 evidence check returns

@@ -66,7 +66,7 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         manifest = read(
             "skills/mobile-ui-pencil-renderer/templates/pencil-manifest.md"
         )
-        master = read("skills/mobile-ui-master-skill/SKILL.md")
+        master = read("skills/mobile-ui-master/SKILL.md")
 
         self.assertIn("## Functional Prototype Evidence", manifest)
         self.assertIn("prototype | Functional Prototype Evidence Check", manifest)

@@ -16,8 +16,8 @@ Before executing this skill, you MUST read these files:
 7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule + EI ownership)
 8. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
 9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
-10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
-11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
+10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
+11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
 12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/prototype-rendering.md` — prototype evidence boundary and canonical state-sequence contract
 
 **v2 NEW required (Experience Model is upstream of Wireframes):**

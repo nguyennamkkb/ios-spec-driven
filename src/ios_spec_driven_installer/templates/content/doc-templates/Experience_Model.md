@@ -58,7 +58,7 @@ See `_uc-ei-coverage.md` for full matrix.
 
 ## 6. Experience Gate Results
 
-Per `mobile-ui-master-skill` §18.1 rubric (100 points):
+Per `mobile-ui-master` §18.1 rubric (100 points):
 
 | Dimension | Weight | Score |
 |---|---:|---:|
@@ -122,4 +122,4 @@ Run before declaring Experience Model complete.
 
 When Experience Model is approved, proceed to `/ios-project-docs <name> --continue` to start Wireframe Exploration (Step 5).
 
-`mobile-ui-master-skill` will be invoked with `mode=experience` for EI candidates and `mode=ui` later for visual realization.
+`mobile-ui-master` will be invoked with `mode=experience` for EI candidates and `mode=ui` later for visual realization.

@@ -1,6 +1,6 @@
 ---
 name: project-docs-ui
-description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). v2 NEW Step 8: Visual Expression layer. Allocates VD-XXX IDs. Derives Visual Direction from EI + WF + FR + UX Flow. Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master-skill` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
+description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). v2 NEW Step 8: Visual Expression layer. Allocates VD-XXX IDs. Derives Visual Direction from EI + WF + FR + UX Flow. Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
 ---
 
 # Required Skills & Files
@@ -12,8 +12,8 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_visual-direction-contract.md` — Visual Direction Contract template
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
-6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
-7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
+6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
+7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 8. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
 **v2 upstream (all REQUIRED):**
@@ -41,8 +41,8 @@ Before executing this skill, you MUST read these files:
   - Forbidden as secondary scope: COMPOSITION, NAVIGATION, INFORMATION_ARCHITECTURE, USER_FLOW, INTERACTION_MODEL, PRODUCT_BEHAVIOR (these belong to EI/WF/FR/UX Flow)
   - If secondary needs >2 axes → must Derive new VD instead of Blend
 - **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert EI's attention order. If secondary object becomes more prominent than primary task → fail.
-- **Mandatory: invoke `mobile-ui-master-skill` with `mode=ui`** for UI Realization + Design Critic.
-- **UI Gate (mobile-ui-master-skill §18.2) must pass** before the Step 8 High-Fi handoff. Roadmap remains blocked until final High-Fi review + explicit approval.
+- **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
+- **UI Gate (mobile-ui-master §18.2) must pass** before the Step 8 High-Fi handoff. Roadmap remains blocked until final High-Fi review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per EI Attention Architecture §D state-sensitive rules). Visual treatment cannot override EI's state attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
@@ -54,7 +54,7 @@ Before executing this skill, you MUST read these files:
 
 **v2.1 additions:**
 
-- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim visual fidelity until Pencil rendering and Review Gate (`mobile-ui-master-skill` `mode=review`) pass. `UI_Design.md` is the executable input for Pencil MCP, not the final rendered UI.
+- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim visual fidelity until Pencil rendering and Review Gate (`mobile-ui-master` `mode=review`) pass. `UI_Design.md` is the executable input for Pencil MCP, not the final rendered UI.
 - **Pencil naming follows contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Pencil Naming Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
 - **No new ID prefixes.** Pencil concepts use local labels (`Concept-A/B/C`) within EI scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
 
@@ -106,7 +106,7 @@ The visual implementation is performed later by Pencil MCP (separate pipeline `/
 ## Prerequisites
 
 - All 6 upstream doc-sets approved (PRD + UC + EI + WF + FR + UX Flow)
-- `mobile-ui-master-skill` v1.5+ available for `mode=ui` invocation
+- `mobile-ui-master` v1.5+ available for `mode=ui` invocation
 - `shared/DESIGN_TOKEN_*.json` available (10 files)
 - v1 mid-flight: `state.migration.legacy_design_system` reviewed (user must choose Adopt / Inspiration / Ignore)
 
@@ -131,7 +131,7 @@ C. Ignore and derive new direction
 
 Do NOT auto-confirm. Wait for user decision.
 
-### Step 1: Invoke `mobile-ui-master-skill` with `mode=ui`
+### Step 1: Invoke `mobile-ui-master` with `mode=ui`
 
 Mandatory. The master skill in `mode=ui` performs:
 
@@ -146,7 +146,7 @@ Mandatory. The master skill in `mode=ui` performs:
 **Invocation:**
 
 ```text
-Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md §0.2
+Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.2
 Invoke with: mode=ui
 Inputs:
   - UC (product truth reference)
@@ -269,7 +269,7 @@ If verification fails → adjust Visual Direction OR loop back to EI.
 
 ### Step 6: Run UI Gate
 
-Apply UI Gate rubric (mobile-ui-master-skill §18.2):
+Apply UI Gate rubric (mobile-ui-master §18.2):
 
 | Dimension | Weight |
 |---|---:|
@@ -348,7 +348,7 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 
 ### Step 10: Quality Check + Confirmation
 
-1. Run UI Gate (mobile-ui-master-skill §18.2) on full UI Design
+1. Run UI Gate (mobile-ui-master §18.2) on full UI Design
 2. Verify First Glance Preservation for every Core EI
 3. Run Quality Check sections at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` (master index)
@@ -362,7 +362,7 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 ## Validation
 
 Validation by:
-- **UI Gate rubric** (mobile-ui-master-skill §18.2) — full scoring
+- **UI Gate rubric** (mobile-ui-master §18.2) — full scoring
 - **First Glance Preservation hard checks** — every Core EI verified
 - **Quality Check sections** at end of templates
 

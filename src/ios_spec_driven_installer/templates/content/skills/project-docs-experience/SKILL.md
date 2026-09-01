@@ -1,6 +1,6 @@
 ---
 name: project-docs-experience
-description: Generate the split Experience Model document set (master index + per-domain files + mandatory UC↔EI coverage matrix). Owns Experience Intent (EI-XXX) allocation — Designer Brain layer between UC and Wireframes. Produces First Glance / Scan Trace / Attention Architecture / divergent concepts before any structural commitment. Calls `mobile-ui-master-skill` with `mode=experience`. NO WF-XXX, NO design token selection.
+description: Generate the split Experience Model document set (master index + per-domain files + mandatory UC↔EI coverage matrix). Owns Experience Intent (EI-XXX) allocation — Designer Brain layer between UC and Wireframes. Produces First Glance / Scan Trace / Attention Architecture / divergent concepts before any structural commitment. Calls `mobile-ui-master` with `mode=experience`. NO WF-XXX, NO design token selection.
 ---
 
 # Required Skills & Files
@@ -12,8 +12,8 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/experience-model/_uc-ei-coverage.md` — mandatory UC ↔ EI coverage matrix template
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (EI ownership, No premature screen binding, No premature styling, Counter Hypothesis rule)
-6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` — invoked with **`mode=experience`** for Perceptual Reasoning + Creative Divergence
-7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — Screen Value Contract + divergent value carriers
+6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=experience`** for Perceptual Reasoning + Creative Divergence
+7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract + divergent value carriers
 8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED)
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED)
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — UC (REQUIRED; provides UC-XXX + Experience Implications observations)
@@ -24,13 +24,13 @@ Before executing this skill, you MUST read these files:
 - **EI-XXX IDs allocated here ONLY.** No upstream (UC) or downstream (Wireframe) skill allocates EI-XXX.
 - **WF-XXX IDs are NOT allocated here.** WF-XXX is allocated by Wireframes skill (Step 5) AFTER Experience Gate passes.
 - **Design token / preset is NOT selected here.** Visual style selection happens at UI Design (Step 8).
-- **Mandatory: invoke `mobile-ui-master-skill` with `mode=experience`.** This is the Designer Brain phase.
+- **Mandatory: invoke `mobile-ui-master` with `mode=experience`.** This is the Designer Brain phase.
 - **Mandatory: produce `_uc-ei-coverage.md` matrix.** Bidirectional UC ↔ EI mapping with N/A-EXPERIENCE justification for background/system UCs.
 - **Counter Hypothesis mandatory for Core EI.** Supporting EI mandatory but can be shorter. Commodity EI allows `N/A + justification`.
 - **Divergent concepts required:** Core EI ≥3 directions, Supporting EI ≥2 directions, Commodity EI ≥1 direction (with justification).
 - **Screen Value Contract required per EI.** Define value, primary meaning/action, minimum evidence, supporting/deferred information, and a content-led memorable carrier before proposing containers or components.
 - **Rejection archive is lightweight** (~5-8 dòng/concept rejected, ~8-12 dòng/concept selected): Core idea, Score, Reason rejected, Valuable insight, Revisit condition. NO visual/mockup in Experience archive (UI territory).
-- **Experience Gate (mobile-ui-master-skill §18.1) must pass** before proceeding to Wireframes (Step 5).
+- **Experience Gate (mobile-ui-master §18.1) must pass** before proceeding to Wireframes (Step 5).
 - **Stable IDs.** EI-XXX sequential, never renumbered. Merging/splitting concepts NEVER recycles IDs.
 - **No placeholders.** TBD, TODO, blank sections fail Quality Check.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
@@ -44,7 +44,7 @@ Before executing this skill, you MUST read these files:
 - PRD, Project_Overview, and Use Cases (Step 3) are approved
 - Need to perform "designer brain" reasoning BEFORE any structural commitment
 - Want to allocate Experience Intents and produce divergent creative concepts
-- Ready to invoke `mobile-ui-master-skill` with `mode=experience`
+- Ready to invoke `mobile-ui-master` with `mode=experience`
 
 ## Objective
 
@@ -76,13 +76,13 @@ experience-model/
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists and is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` exist and approved (UC skill §Experience Implications observations are READ but NOT binding)
-- `mobile-ui-master-skill` v1.5+ available for `mode=experience` invocation
+- `mobile-ui-master` v1.5+ available for `mode=experience` invocation
 
 ---
 
 ## Workflow
 
-### Step 0: Invoke `mobile-ui-master-skill` with `mode=experience`
+### Step 0: Invoke `mobile-ui-master` with `mode=experience`
 
 This is mandatory. The master skill in `mode=experience` performs:
 - Product Truth lock (re-confirms UC invariants)
@@ -94,7 +94,7 @@ This is mandatory. The master skill in `mode=experience` performs:
 **Invocation:**
 
 ```text
-Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md §0.1
+Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.1
 Invoke with: mode=experience
 Inputs:
   - PRD
@@ -301,7 +301,7 @@ Revisit if: <condition under which to reconsider>
 
 ### Step 4: Convergence + Selected Direction
 
-For each EI, score all divergent concepts using **Experience Gate rubric** (mobile-ui-master-skill §18.1):
+For each EI, score all divergent concepts using **Experience Gate rubric** (mobile-ui-master §18.1):
 
 | Dimension | Weight |
 |---|---:|
@@ -354,7 +354,7 @@ Do NOT copy detailed EI content here — it lives in domain files.
 
 ### Step 7: Quality Check + Experience Gate
 
-1. Run Experience Gate (mobile-ui-master-skill §18.1) on full Experience Model
+1. Run Experience Gate (mobile-ui-master §18.1) on full Experience Model
 2. Verify `_uc-ei-coverage.md` satisfies all 5 coverage rules (A-E)
 3. Verify Counter Hypothesis present for all Core EI
 4. Run Quality Check sections at end of:
@@ -370,7 +370,7 @@ Do NOT copy detailed EI content here — it lives in domain files.
 ## Validation
 
 Validation is performed by:
-- **Experience Gate rubric** (mobile-ui-master-skill §18.1) — called on full Experience Model
+- **Experience Gate rubric** (mobile-ui-master §18.1) — called on full Experience Model
 - **Quality Check sections** at end of templates:
   - `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` (master index)
   - `{{IDE_CONFIG_DIR}}doc-templates/experience-model/_experience-skeleton.md` (per-domain file)

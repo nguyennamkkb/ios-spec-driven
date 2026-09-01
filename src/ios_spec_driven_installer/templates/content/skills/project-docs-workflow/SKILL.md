@@ -33,7 +33,7 @@ Before executing this workflow, you MUST read these files:
 18. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
 19. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment + EI/VD ownership)
 20. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` (4-phase process chung)
-21. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md` (v1.5+, invoked with `mode=experience` at Step 4, `mode=ui` at Step 8, and `mode=review` by Pencil)
+21. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` (v1.5+, invoked with `mode=experience` at Step 4, `mode=ui` at Step 8, and `mode=review` by Pencil)
 22. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/SKILL.md` (separate rendering pipeline used at the Step 5 and Step 8 handoffs)
 23. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/templates/pencil-manifest.md` (persistent render/review evidence template)
 
@@ -121,7 +121,7 @@ Orchestrate the full v2 documentation chain (9 steps). Delegate document creatio
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/` does not exist OR only contains files for completed stages
 - All nine templates exist in `{{IDE_CONFIG_DIR}}doc-templates/` (7 v1 + Experience_Model.md + UI_Design.md)
 - All eleven per-doc skills loaded (9 step skills + project-docs-contract + project-docs-lifecycle)
-- `mobile-ui-master-skill` v1.5+ and `mobile-ui-pencil-renderer` available for Screen Value, creative information composition, and target-specific Low-Fi/High-Fi review handoffs
+- `mobile-ui-master` v1.5+ and `mobile-ui-pencil-renderer` available for Screen Value, creative information composition, and target-specific Low-Fi/High-Fi review handoffs
 - User has confirmed project scope and naming
 - For v1 projects resuming, see contract §v1 → v2 Migration Rules
 
@@ -220,11 +220,11 @@ Validation is performed per-step by reading the `## Quality Check` section at en
 | 1 PRD | `Quality Check` in `doc-templates/PRD.md` |
 | 2 Overview | `Quality Check` in `doc-templates/Project_Overview.md` |
 | 3 Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain + `use-cases/_screen-uc-coverage.md` cross-cutting |
-| **4 Experience** [v2 NEW] | `Quality Check` in `Experience_Model.md` master + `experience-model/_experience-skeleton.md` per-domain + `experience-model/_uc-ei-coverage.md` mandatory matrix. **Plus Experience Gate rubric** (mobile-ui-master-skill §18.1) called by `project-docs-experience`. |
+| **4 Experience** [v2 NEW] | `Quality Check` in `Experience_Model.md` master + `experience-model/_experience-skeleton.md` per-domain + `experience-model/_uc-ei-coverage.md` mandatory matrix. **Plus Experience Gate rubric** (mobile-ui-master §18.1) called by `project-docs-experience`. |
 | 5 Wireframes | `Quality Check` in `Wireframes.md` master (covers per-domain Quality Check; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md §5.2`). **Plus UX Direction Gate rubric** (see contract §Scaling Guidance or wireframe skill) for divergent concepts + Functional Prototype evidence. |
 | 6 Functional Reqs | `Quality Check` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage Test** (contract §Layout Leakage Rule). |
 | 7 UX Flows | `Quality Check` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
-| **8 UI Design** [v2 NEW] | `Quality Check` in `UI_Design.md` master + `ui-design/_ui-skeleton.md` per-domain + `ui-design/_visual-direction-contract.md`. **Plus UI Gate rubric** (mobile-ui-master-skill §18.2) called by `project-docs-ui`. First Glance Preservation hard checks. |
+| **8 UI Design** [v2 NEW] | `Quality Check` in `UI_Design.md` master + `ui-design/_ui-skeleton.md` per-domain + `ui-design/_visual-direction-contract.md`. **Plus UI Gate rubric** (mobile-ui-master §18.2) called by `project-docs-ui`. First Glance Preservation hard checks. |
 | 9 Roadmap | `Quality Check` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` |
 
 ---

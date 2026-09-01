@@ -7,8 +7,8 @@ description: Resumable Pencil rendering and target-specific review for Project D
 
 Before executing this skill, you MUST read these files:
 
-1. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md §0.4` — `mode=review` invocation contract
-2. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/SKILL.md §18.3` — Review Gate rubric
+1. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.4` — `mode=review` invocation contract
+2. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §18.3` — Review Gate rubric
 3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md §Pencil Naming Convention` — canonical naming patterns
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md §Pencil Handoff Rules` — responsibility split
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md §Loop-back Rules` — when to escalate upstream
@@ -19,7 +19,7 @@ Before executing this skill, you MUST read these files:
 10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/highfi-rendering.md` — High-Fi rendering protocol
 11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/revision-protocol.md` — revision loop workflow
 12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/templates/pencil-manifest.md` — persistent evidence template
-13. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master-skill/references/12-creative-information-composition.md` — screen value, anti-boxing, and density review protocol
+13. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — screen value, anti-boxing, and density review protocol
 
 **Project artifacts (selectively consumed; Pencil state/manifest are writable):**
 
@@ -64,7 +64,7 @@ Render the requested Low-Fi, Functional Prototype, or High-Fi handoff, validate 
 - Prototype: Low-Fi evidence reviewed; Step 5 has selected candidates and persisted Function Visibility Matrix + state sequences in matching `wireframes/0N-[slug].md §D`; state requests Step 5 Prototype. WF/FR/UX Flow/UI Blueprint are not prerequisites.
 - High-Fi: PRD, UC, EI, WF, FR, UX Flow, and UI Blueprint approved; state requests Step 8 High-Fi.
 - Review: requested target has rendered evidence in `pencil/Pencil_Manifest.md`.
-- `mobile-ui-master-skill` v1.6+ available for target-specific `mode=review` and Functional Prototype Evidence Check.
+- `mobile-ui-master` v1.6+ available for target-specific `mode=review` and Functional Prototype Evidence Check.
 - Pencil MCP connection available **or** `pencil-design` CLI adapter installed and operational.
 
 ---
@@ -146,7 +146,7 @@ Before the first canvas mutation, set the requested target status to `in_progres
 - Screenshot/save each concept
 - Record frame name, evidence path, and status in `pencil/Pencil_Manifest.md`
 - Update state: `pencil.lowfi_status = "rendered"`, `review_target = "lowfi"`
-- Invoke `mobile-ui-master-skill` with `mode=review`, target `lowfi` → gate scores concepts
+- Invoke `mobile-ui-master` with `mode=review`, target `lowfi` → gate scores concepts
 - Return to Step 5 to select Functional Prototype candidates; do not run UX Direction Gate yet
 
 #### Step 2B: Functional Prototype Rendering (`--prototype`)
@@ -190,7 +190,7 @@ After `--lowfi`, `--prototype`, or `--highfi` rendering completes, invoke review
 **Input to `mode=review`:** use only the target-specific rows defined in Step 1. Every invocation includes the Pencil render and its manifest row; Low-Fi omits artifacts that do not exist yet.
 
 **Process:**
-1. Invoke `mobile-ui-master-skill` with `mode=review`
+1. Invoke `mobile-ui-master` with `mode=review`
 2. Receive review report (BLOCKER / HIGH / MEDIUM / LOW per finding)
 3. For each finding: generate Pencil revision instruction
 4. Apply revision to Pencil

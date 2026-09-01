@@ -359,13 +359,13 @@ Project Docs does not manipulate the Pencil canvas. It performs three explicit, 
 
 **Pencil → Project Docs:**
 - Pencil artifact is the **visual implementation** of the design specification.
-- Pencil calls `mobile-ui-master-skill` with `mode=review` to validate visual fidelity (does NOT call `mode=ui` to avoid re-deciding design).
+- Pencil calls `mobile-ui-master` with `mode=review` to validate visual fidelity (does NOT call `mode=ui` to avoid re-deciding design).
 - Pencil records per-EI/per-WF evidence in `pencil/Pencil_Manifest.md` and target-specific review state. Low-Fi and Prototype approval resume their exact Step 5 checkpoints; High-Fi approval unlocks Step 9.
 - Review findings flow back via loop-back rules (see §Loop-back Rules).
 
 ### Responsibilities
 
-**`mobile-ui-master-skill`** owns:
+**`mobile-ui-master`** owns:
 - Design reasoning
 - Perceptual reasoning
 - UI specification reasoning
@@ -389,7 +389,7 @@ Project Docs does not manipulate the Pencil canvas. It performs three explicit, 
 - Silently modify Product Truth (UC behavior, business rules)
 - Silently modify WF structure (composition, navigation)
 - Change visual style into new business behavior
-- Call `mobile-ui-master-skill` with `mode=ui` (would re-decide design)
+- Call `mobile-ui-master` with `mode=ui` (would re-decide design)
 - Modify the UI Blueprint body; its only permitted upstream write is changing `Visual Status` metadata to `Render-Validated` after the final High-Fi approval contract is satisfied
 
 If Pencil renderer detects upstream issues → raise loop-back request (see §Loop-back Rules).

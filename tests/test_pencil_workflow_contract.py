@@ -73,7 +73,7 @@ class PencilWorkflowContractTests(unittest.TestCase):
 
     def test_manifest_and_master_skill_v15_are_packaged_sources(self):
         manifest = CONTENT / "skills" / "mobile-ui-pencil-renderer" / "templates" / "pencil-manifest.md"
-        master = read("skills/mobile-ui-master-skill/SKILL.md")
+        master = read("skills/mobile-ui-master/SKILL.md")
 
         self.assertTrue(manifest.is_file())
         self.assertIn("Invocation Contract (v1.6.0)", master)
@@ -82,7 +82,7 @@ class PencilWorkflowContractTests(unittest.TestCase):
 
     def test_creative_information_protocol_is_persisted_across_layers(self):
         reference = read(
-            "skills/mobile-ui-master-skill/references/12-creative-information-composition.md"
+            "skills/mobile-ui-master/references/12-creative-information-composition.md"
         )
         experience = read("doc-templates/experience-model/_experience-skeleton.md")
         wireframes = read("skills/project-docs-wireframes/SKILL.md")

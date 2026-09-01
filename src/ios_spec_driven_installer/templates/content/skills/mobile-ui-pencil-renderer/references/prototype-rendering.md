@@ -66,4 +66,4 @@ Before returning to Step 5, verify:
 - Touch/reachability and assistive-technology feasibility can be evaluated.
 - No frame uses a premature `WF-XXX` or a new prototype ID prefix.
 
-Invoke `mobile-ui-master-skill` with `mode=review`, target `prototype`. This is a Functional Prototype Evidence Check, not a new weighted design gate. On pass set `prototype_status = "reviewed"` and `prototype_review_status = "passed"`, then return to Project Docs Step 5 for stress tests, comparison, and the existing UX Direction Gate.
+Invoke `mobile-ui-master` with `mode=review`, target `prototype`. This is a Functional Prototype Evidence Check, not a new weighted design gate. On pass set `prototype_status = "reviewed"` and `prototype_review_status = "passed"`, then return to Project Docs Step 5 for stress tests, comparison, and the existing UX Direction Gate.

@@ -77,7 +77,7 @@ For full component spec, see per-domain file §B and `_visual-direction-contract
 
 ## 6. UI Gate Result
 
-Per `mobile-ui-master-skill` §18.2 rubric (100 points):
+Per `mobile-ui-master` §18.2 rubric (100 points):
 
 | Dimension | Weight | Score |
 |---|---:|---:|
@@ -169,7 +169,7 @@ Run before declaring UI Design complete.
 /pencil-ui <project>
 ```
 
-This is a **separate pipeline** (`mobile-ui-pencil-renderer` skill + `/pencil-ui` command). Pencil renders the visual implementation, then `mobile-ui-master-skill` with `mode=review` validates visual fidelity against EI/WF/UI Blueprint.
+This is a **separate pipeline** (`mobile-ui-pencil-renderer` skill + `/pencil-ui` command). Pencil renders the visual implementation, then `mobile-ui-master` with `mode=review` validates visual fidelity against EI/WF/UI Blueprint.
 
 When the High-Fi Pencil Review Gate passes (mode=review ≥80/100, no hard fail) **and the user explicitly approves**, `/pencil-ui` may update only the `Visual Status` metadata in this document to `Render-Validated`. The UI Blueprint body remains owned by `project-docs-ui`; any body change requires a loop-back.
 

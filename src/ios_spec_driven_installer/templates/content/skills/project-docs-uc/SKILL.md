@@ -74,7 +74,7 @@ Source of truth is `PRD.md`. UC owns product behavior, NOT screens or layout.
 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists and is approved
-- `mobile-ui-master-skill` NOT loaded at this step (it loads at Experience Model for `mode=experience`)
+- `mobile-ui-master` NOT loaded at this step (it loads at Experience Model for `mode=experience`)
 
 ---
 

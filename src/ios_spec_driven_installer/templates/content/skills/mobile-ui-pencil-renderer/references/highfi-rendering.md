@@ -80,7 +80,7 @@ After rendering, self-check each frame:
 
 ## Review handoff
 
-After High-Fi rendering completes, invoke `mobile-ui-master-skill` with `mode=review`, target `highfi`, for visual fidelity validation using only the matching WF and relevant upstream sections.
+After High-Fi rendering completes, invoke `mobile-ui-master` with `mode=review`, target `highfi`, for visual fidelity validation using only the matching WF and relevant upstream sections.
 
 Review evaluates:
 - Product / Behavior Fidelity (no behavior drift)
