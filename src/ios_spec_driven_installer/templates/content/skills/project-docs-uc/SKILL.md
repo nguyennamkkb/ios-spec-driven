@@ -172,7 +172,7 @@ cp {{IDE_CONFIG_DIR}}doc-templates/use-cases/_domain-skeleton.md \
    {{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/_domain-skeleton.md
 ```
 
-**v2 change:** No more `_screen-uc-coverage.md` here — that cross-cutting concern moves to Experience Model's `_uc-ei-coverage.md` matrix (Step 4).
+**v2 change:** No more `_screen-uc-coverage.md` here — that cross-cutting concern moves to Experience Model's `_uc-ei-coverage.md` matrix (Step 3A).
 
 If `_actions-catalog.md` already exists in the project (the PM extended it), do NOT overwrite — the canonical is the version that lives in the project.
 

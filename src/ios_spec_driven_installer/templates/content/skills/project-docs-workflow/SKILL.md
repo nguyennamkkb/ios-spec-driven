@@ -225,7 +225,7 @@ Validation is performed per-step by reading the `## Quality Check` section at en
 | Step | Validation Source |
 |------|-------------------|
 | 1 PRD | `Quality Check` in `doc-templates/PRD.md` |
-| 2 Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain + `use-cases/_screen-uc-coverage.md` cross-cutting |
+| 2 Use Cases | `Quality Check` in `Use_Cases.md` master + `use-cases/_domain-skeleton.md` per-domain |
 | **3A Experience** [v2 NEW] | `Quality Check` in `Experience_Model.md` master + `experience-model/_experience-skeleton.md` per-domain + `experience-model/_uc-ei-coverage.md` mandatory matrix. **Plus Experience Gate rubric** (mobile-ui-master §18.1) called by `project-docs-experience`. |
 | **3B Concept Sprint** [v2.3 NEW] | Concept Gate §18.6 (mobile-ui-master) via `/pencil-ui --concept` auto-review; `Prototype_Concept.md` completeness (directions, rejected archive, Identity Statement); user-recorded `concept_direction`. |
 | 3C Wireframes | `Quality Check` in `Wireframes.md` master (covers per-domain Quality Check; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md §5.2`). **Plus UX Direction Gate rubric** (see contract §Scaling Guidance or wireframe skill) for divergent concepts + Functional Prototype evidence. |

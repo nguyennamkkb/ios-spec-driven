@@ -21,7 +21,7 @@ Before executing this skill, you MUST read these files:
 - MUST record progress on pause so the next session can resume
 - MUST run the `## Quality Check` section at the end of each template file with the current doc-type:
   - PRD → check `doc-templates/PRD.md` §Quality Check
-  - Use Cases → check `doc-templates/Use_Cases.md` + `use-cases/_domain-skeleton.md` + `use-cases/_screen-uc-coverage.md` §Quality Check
+  - Use Cases → check `doc-templates/Use_Cases.md` + `use-cases/_domain-skeleton.md` §Quality Check
   - Functional Requirements → check `doc-templates/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Quality Check
   - Wireframes → check `doc-templates/Wireframes.md` §Quality Check (covers per-domain Quality Check; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
   - UX Flows → check `doc-templates/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Quality Check

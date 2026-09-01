@@ -25,7 +25,6 @@ Step 1:  PRD.md                                  (market, problem, competitors, 
 Step 2:  Use_Cases.md                            (master index ≤200 dòng)
         + use-cases/0N-[slug].md                (one per PRD feature group)
         + use-cases/_actions-catalog.md         (canonical reactions)
-        + use-cases/_screen-uc-coverage.md      (UC↔Screen matrices)
 Step 3:  Prototype Concept + Wireframes (Creative Core — 3A→3H)
         3A: Experience_Model.md                 (master index ≤200 dòng)
             + experience-model/0N-[slug].md     (one per PRD feature group)
@@ -410,7 +409,6 @@ Each document uses a template from the `doc-templates/` directory.
   use-cases/                                      # per-domain UC files
     _actions-catalog.md
     _domain-skeleton.md
-    _screen-uc-coverage.md
     0N-[slug].md
   Experience_Model.md                             # master index [v2 NEW]
   experience-model/                               # per-domain EI files [v2 NEW]
@@ -482,7 +480,7 @@ Rules:
 
 - The flat `0N-[slug].md` is replaced by the folder.
 - IDs stay globally unique across all sub-specs.
-- Cross-cutting matrices (`_screen-uc-coverage.md`, `_fr-uc-traceability.md`, `_phase-summary.md`, `_dependency-graph.md`, **`_uc-ei-coverage.md`** [v2 NEW]) are updated to reflect the new structure.
+- Cross-cutting matrices (`_fr-uc-traceability.md`, `_phase-summary.md`, `_dependency-graph.md`, **`_uc-ei-coverage.md`** [v2 NEW]) are updated to reflect the new structure.
 - Sub-spec IDs must NOT renumber. `FR-012` stays `FR-012` regardless of file.
 - **Experience Model archive format** (lightweight, ~5-8 dòng/concept rejected, ~8-12 dòng/concept selected): chỉ giữ `Core idea | Score | Reason rejected | Valuable insight | Revisit condition`. KHÔNG lưu visual/mockup chi tiết trong Experience (đó là UI territory).
 - Sub-spec naming: `[FeatureGroup]-[SubFeature]` (e.g., `auth-login`, `auth-signup`).

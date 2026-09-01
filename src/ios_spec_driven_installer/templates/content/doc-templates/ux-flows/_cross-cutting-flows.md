@@ -55,7 +55,6 @@ flowchart TD
 - `ux-flows/02-browse.md` §D.1 (receives from WF-002)
 - `wireframes/0N-auth.md §B.2 Onboarding (WF-002)` — source of entry point
 - `use-cases/01-auth.md §B UC-XXX` — Onboarding use case
-- `use-cases/_screen-uc-coverage.md §1` — Onboarding primary screen
 
 ---
 

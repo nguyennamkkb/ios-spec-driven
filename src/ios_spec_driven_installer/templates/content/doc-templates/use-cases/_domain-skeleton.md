@@ -1,63 +1,82 @@
 # Domain File Skeleton
 
-> **Reference template** — `project-docs-uc` agent generates one `use-cases/0N-[slug].md` per PRD feature group using this skeleton.
-> Read first, then fill with project-specific content.
+> **Reference template** — `project-docs-uc` generates one `use-cases/0N-[slug].md` per PRD feature group using this skeleton.
+> Read first, then fill with project-specific Product Truth.
 > Slug rule: feature group name → lowercase, hyphenated (e.g., "Authentication & Account" → `auth-account`).
 
 ---
 
 ## File naming convention
 
-```
+```text
 use-cases/
 ├── 01-[slug-from-prd-§2.1].md
 ├── 02-[slug-from-prd-§2.2].md
 ├── ...
-├── _actions-catalog.md          # canonical, never overwritten
-└── _screen-uc-coverage.md       # auto-updated by orchestrator
+├── _actions-catalog.md          # canonical reactions vocabulary
+└── _domain-skeleton.md           # reference only
 ```
 
----
+**Important:** Use Case files do not allocate screens, navigation, layout, archetypes, content zones, visual styles, or `WF-XXX` IDs. Those decisions begin in Step 3 after Product Truth is approved.
 
-## Domain file structure (7 sections A→G)
+## Domain file structure (6 sections A→F)
 
 ```markdown
 # [NN] — [Domain Name]
 
 > Part of: Use Cases (master: ../Use_Cases.md)
 > Reactions vocabulary: ../use-cases/_actions-catalog.md
-> Source PRD: §[X.X] | Screens owned: WF-XXX → WF-YYY | Owner: [PM name]
+> Source PRD: §[X.X] | Owner: [PM name]
+
+## A. Domain Overview
+## B. Use Cases
+## C. Goal Flows
+## D. Sub-Flows & State Transitions
+## E. Scenarios
+## F. Cross-Domain References
+```
+
+---
+
+# [NN] — [Domain Name]
+
+> Part of: Use Cases (master: ../Use_Cases.md)
+> Reactions vocabulary: `../use-cases/_actions-catalog.md`
+> Source PRD: §[X.X] | Owner: [PM name]
 
 ## A. Domain Overview
 
 ### A.1 What this domain covers
-[1 paragraph: what this domain does, who uses it, how it fits the app]
+[One paragraph: what this domain does, who uses it, and how it fits the product. Describe goals and behavior, not interface structure.]
 
 ### A.2 Scope boundary
 
 **IN** (belongs here):
-- ...
+- [Specific product behaviors this domain owns]
+- [Rules, outcomes, and states owned by this domain]
 
 **OUT** (handoff to other domains):
-- ... → handoff to `02-[slug].md`
-- ... → handoff to `05-[slug].md`
+- [Behavior outside this domain] → handoff to `02-[slug].md` UC-YYY
+- [Behavior outside this domain] → handoff to `05-[slug].md` UC-ZZZ
 
 ### A.3 Primary actors
 - [Persona 1 from PRD]
 - [Persona 2 from PRD]
 
-### A.4 Entry / Exit summary
-- Entry: [where users come from when entering this domain]
-- Exit: [where users go when leaving this domain]
+### A.4 Goal entry / exit summary
+- **Entry condition:** [What must be true before a goal in this domain begins]
+- **Success outcome:** [What becomes true when this domain's goal is complete]
+- **Failure / recovery outcome:** [What remains true when the goal is interrupted or fails]
 
 ---
 
 ## B. Use Cases
 
 ### UC-XXX: [Use Case Name]
+
 **As a** [persona from PRD]  
-**I want** [action]  
-**So that** [benefit]
+**I want** [goal or action]  
+**So that** [user benefit / outcome]
 
 **Priority**: High / Medium / Low  
 **Complexity**: High / Medium / Low
@@ -68,221 +87,177 @@ use-cases/
 
 **Main Flow:**
 
-| # | User Action | System Response | Component | Haptic (§3) | Visual (§4) | Sound | Recovery (§5) |
-|---|-------------|------------------|-----------|-------------|--------------|-------|----------------|
-| 1 | Tap "..." | Validate + push next | BtnPrimary | §3.4 Success | §4.1 Spring | — | — |
-| 2 | ... | ... | ... | ... | ... | ... | ... |
-| 3 | ... | ... | ... | ... | ... | ... | ... |
+| # | User Action / Intent | System Response | Observable Reaction (catalog cite) | Recovery |
+|---|----------------------|-----------------|-------------------------------------|----------|
+| 1 | [User action in goal language] | [System validates or changes state] | `[Reaction §X.Y]` or `—` | `[Recovery §5.X]` or `—` |
+| 2 | [Next action] | [Expected response] | `[Reaction §X.Y]` or `—` | `[Recovery §5.X]` or `—` |
+| 3 | [Next action] | [Expected postcondition] | `[Reaction §X.Y]` or `—` | `[Recovery §5.X]` or `—` |
+
+**Business Rules:**
+- **BR-XXX.1**: [Rule the system must enforce]
+- **BR-XXX.2**: [Rule the system must enforce]
 
 **Alternative Flows:**
 
 #### AF-XXX.1: [Scenario name]
-- **Trigger**: [condition that activates this AF]
-- **System response**: [what system does]
-- **UI reaction**: [cite catalog, e.g., `[Alert §1.1]` + `[Haptic §3.3 Heavy]`]
-- **Recovery**: [cite catalog, e.g., `[Retry button §5.2]`]
+- **Trigger**: [Condition that activates this alternative]
+- **System behavior**: [What the system must do]
+- **Observable reaction**: `[Reaction §X.Y]` or `—`
+- **Recovery**: `[Recovery §5.X]` or `—`
+- **Postcondition**: [What remains true after recovery or graceful stop]
 
 #### AF-XXX.2: [Scenario name]
-- ...
+- **Trigger**: [Condition]
+- **System behavior**: [Required behavior]
+- **Observable reaction**: `[Reaction §X.Y]` or `—`
+- **Recovery**: `[Recovery §5.X]` or `—`
+- **Postcondition**: [Result]
 
 **Acceptance Criteria (EARS):**
-- **AC-XXX.1**: WHEN [trigger] THEN [behavior]
-- **AC-XXX.2**: IF [condition] THEN [behavior]
-- **AC-XXX.3**: WHERE [state] THEN [behavior]
+- **AC-XXX.1**: WHEN [trigger] THEN [observable system behavior]
+- **AC-XXX.2**: IF [condition] THEN [observable system behavior]
+- **AC-XXX.3**: WHERE [state] THEN [observable system behavior]
 
 **State Variations:**
-- **First-time user**: [empty state, walkthrough, different CTA]
-- **Returning user**: [cached data, shortcuts, personalized]
-- **Power user / Edge case**: [advanced gestures, error recovery, bulk actions]
-- **Offline**: [cached content, queue for sync, banner]
-- **Error**: [error illustration, recovery CTA]
+- **First-time user:** [Behavior or context difference]
+- **Returning user:** [Behavior or context difference]
+- **Power user / edge case:** [Behavior or context difference]
+- **Offline:** [Behavior, queued work, or explicit limitation]
+- **Error:** [Failure behavior and recovery outcome]
 
-**Wireframe Implications:**
-- [Layout hint 1 for Wireframes agent]
-- [Layout hint 2]
-- [Component reuse hint]
+**Experience Implications** (observations for `project-docs-experience` in Step 3A):
+- [User may / likely / important-to-note observation derived from this UC's behavior]
+- [Optional alternative perceptual or behavioral observation]
 
-**Screens Involved**: WF-XXX, WF-XXX  
-**Primary Screen**: WF-XXX  
-**Entry Point**: [screen name or trigger]  
-**Exit Point**: [next screen]
+> These are non-binding observations. Do not propose screens, layouts, attention anchors, mental models, or visual styles here. Experience Model independently allocates `EI-XXX`.
 
 ---
 
-### UC-XXX: [Next UC]
-[Repeat the structure above]
+### UC-YYY: [Next UC]
+[Repeat the structure above.]
 
 ---
 
-## C. Screen-Context Use Cases
+## C. Goal Flows
 
-> One subsection per screen owned by this domain. Each screen section lists its Archetype, Density, Intent, Actions by layer, Content Zones, Entry/Exit, State Variations.
+> Goal Flows describe goal progression without assuming a screen, layout, navigation model, or interaction metaphor. They reference UC IDs only.
 
-### C.1 [Screen Name] (WF-XXX)
+### GF-XXX: [Goal Flow Name]
 
-**Screen Archetype**: Discovery / Action / Consumption / Management / Social  
-**Interaction Density**: Dense (6+ zones) / Medium (3-5) / Light (1-2)  
-**Source UCs**: UC-XXX, UC-XXX
+**Source UCs**: UC-XXX, UC-YYY  
+**Entry condition**: [Goal-level starting condition]
 
-**User Intent**: "[First-person statement: why am I on this screen?]"
+**Sequence:**
+1. **Entry** — [User reaches the starting condition]
+2. **Understand** — [User understands the relevant situation or choice]
+3. **Decide** — [User makes the goal-relevant decision]
+4. **Act** — [User performs the required action]
+5. **Verify** — [User or system verifies the result]
+6. **Confirm** — [User confirms when confirmation is required]
+7. **Success** — [Expected product outcome is preserved]
 
-**Primary Action**:
-- [The ONE main thing the user does here]
+**Recovery:** [What the user can do after interruption, failure, or cancellation]
 
-**Secondary Actions by Layer:**
-- **Layer 2 — Contextual**: [actions related to current content]
-- **Layer 3 — Discovery**: [actions leading to new content]
-- **Layer 4 — Personal**: [actions related to user identity/preferences]
-
-**Content Zones:**
-- **Zone A (Hero)**: [primary content, visual-first]
-- **Zone B (Engagement)**: [primary CTA + key interaction]
-- **Zone C (Discovery)**: [secondary content, recommendations]
-- **Zone D (Utility)**: [navigation, search, filter, settings]
-
-**Entry Points:**
-- [From which screens / triggers user arrives]
-
-**Exit Points:**
-- [Where user goes from here]
-
-**State Variations with Context:**
-
-| State | Context | Layout / Behavior Difference |
-|-------|---------|------------------------------|
-| First Visit | No data, new user | Onboarding hints, empty state CTA |
-| Returning | Has data, familiar | Full content, optimized for speed |
-| Power User | Heavy usage | Gestures, quick actions, advanced filter |
-| Offline | Network issue | Cached content, recovery path |
-| Error | API failure | Error illustration + retry CTA |
+**References**: UC-XXX only; no screen or layout references.
 
 ---
 
-### C.2 [Next Screen] (WF-XXX)
-[Repeat structure]
+### GF-YYY: [Next Goal Flow]
+[Repeat structure.]
 
 ---
 
-## D. Task Flows
+## D. Sub-Flows & State Transitions
 
-> Domain-local task flows. Cross-domain flows are linked from each domain's Section G.
-
-### TF-XXX: [Task Name]
-**Trigger**: [what starts this flow]  
-**Referenced UCs**: UC-XXX, UC-XXX  
-**Referenced Screens**: WF-XXX, WF-XXX
-
-| Step | Screen | User Action | System Response | Decision Point |
-|------|--------|-------------|------------------|----------------|
-| 1 | WF-XXX | [action] | [response] | [condition? → next / alt] |
-| 2 | WF-XXX | [action] | [response] | [condition? → next / alt] |
-
-**Recovery Paths:**
-- [Error/scenario 1] → [Recovery action §5.X] → [Result screen WF-XXX]
-- [Error/scenario 2] → ...
-
-**Alternative Paths:**
-- [Alternative 1] → [Sequence] → [Outcome]
-- [Alternative 2] → ...
-
----
-
-### TF-XXX: [Next Task Flow]
-[Repeat structure]
-
----
-
-## E. Sub-Flows & Micro-Interactions
-
-> Within-screen micro-interactions. Required for every screen with Density ≥ Medium.
+> Sub-Flows capture reusable state transitions and micro-interactions in behavioral language. They are not owned by a screen and must remain expressible through multiple interface compositions.
 
 ### SF-XXX: [Sub-Flow Name]
-**Parent Screen**: WF-XXX  
+
 **Source UC**: UC-XXX  
-**Trigger**: [what starts this sub-flow]  
-**Purpose**: [what user problem this solves]
+**Trigger**: [What starts this transition]  
+**Purpose**: [What user or system problem this solves]
 
-| Step | Component | User Action | System Response | Micro-State | Haptic (§3) | Visual (§4) |
-|------|-----------|-------------|------------------|-------------|--------------|--------------|
-| 1 | [name] | [action] | [response] | [state] | [cite] | [cite] |
-| 2 | [name] | [action] | [response] | [state] | [cite] | [cite] |
-| 3 | [name] | [action] | [response] | [state] | [cite] | [cite] |
+| Step | User action / event | System response | State transition | Observable reaction (catalog cite) |
+|------|---------------------|-----------------|------------------|-------------------------------------|
+| 1 | [Action or event] | [Response] | `[state A] → [state B]` | `[Reaction §X.Y]` or `—` |
+| 2 | [Action or event] | [Response] | `[state B] → [state C]` | `[Reaction §X.Y]` or `—` |
 
-**Visual Transition**: [describe in 1-2 sentences: spring expand 0.3s damping 0.7 / crossfade / slide]  
-**Recovery**: [what if user cancels / interrupts / errors — cite §5.X]
-
----
-
-### SF-XXX: [Next Sub-Flow]
-[Repeat structure]
+**Interruption / cancellation:** [What remains true if the user stops midway]  
+**Recovery:** `[Recovery §5.X]` or `—`
 
 ---
 
-## F. Scenarios
+### SF-YYY: [Next Sub-Flow]
+[Repeat structure.]
 
-### F.1 Happy Path
+---
 
-#### Scenario N: UC-XXX Happy Path
+## E. Scenarios
+
+### E.1 Happy Path
+
+#### Scenario 1: UC-XXX — [Goal]
 **Actor**: [persona]  
 **Goal**: [what they want to achieve]
 
 **Steps:**
-1. [Step 1]
-2. [Step 2]
-3. ...
+1. [Goal-level step]
+2. [Goal-level step]
+3. [Goal-level step]
 
-**Expected Outcome**: [UC postconditions met]
+**Expected Outcome**: [UC postconditions are met]
 
 ---
 
-### F.2 Edge Cases
+### E.2 Edge Cases
 
-#### Scenario N: AF-XXX.1 — [Error Name]
+#### Scenario 1: AF-XXX.1 — [Error or interruption]
 **Actor**: [persona]  
-**Context**: [error condition from AF]
+**Context**: [condition from the alternative flow]
 
 **Steps:**
-1. [Steps leading to error]
-2. [System error response — cite catalog]
+1. [Steps leading to the condition]
+2. [System behavior and catalog reaction]
 3. [User recovery action]
 4. [Resolution]
 
-**Expected Outcome**: [graceful handling]
+**Expected Outcome**: [Graceful handling and preserved truth]
 
 ---
 
-### F.3 Persona-Based
+### E.3 Persona-Based
 
-#### Scenario N: [Persona Name] — [Goal]
+#### Scenario 1: [Persona Name] — [Goal]
 **Actor**: [persona type]  
 **Goal**: [what this persona wants]
 
 **Steps:**
-1. [Persona-specific steps]
+1. [Persona-specific goal step]
 2. [Using persona context]
 
-**Expected Outcome**: [persona achieves goal]
+**Expected Outcome**: [Persona achieves the goal]
 
 ---
 
-## G. Cross-Domain References
+## F. Cross-Domain References
 
-> This section makes handoffs to other domain files explicit. Cross-domain flows do NOT live here — they live in `_screen-uc-coverage.md`. This section just declares in/out.
+> Cross-domain references describe goal and behavior handoffs only. Interface ownership is decided later by Concept Sprint and Wireframes.
 
-### G.1 Hands off TO (this domain → other)
-- After `UC-XXX` completes → user lands on `use-cases/02-[slug].md` (UC-YYY)
-- After `UC-XXX` error → user retries via `use-cases/05-[slug].md` (UC-YYY)
+### F.1 Hands off TO (this domain → other)
+- After `UC-XXX` succeeds → user continues with `use-cases/02-[slug].md` UC-YYY
+- After `UC-XXX` recovery → user may continue with `use-cases/05-[slug].md` UC-ZZZ
 
-### G.2 Hands off FROM (other → this domain)
-- After `use-cases/01-[slug].md` UC-XXX → user enters this domain's UC-XXX
-- After `use-cases/03-[slug].md` UC-XXX → user enters this domain's UC-XXX
+### F.2 Hands off FROM (other → this domain)
+- After `use-cases/01-[slug].md` UC-XXX succeeds → this domain's UC-YYY can begin
+- After `use-cases/03-[slug].md` UC-XXX succeeds → this domain's UC-YYY can begin
 
-### G.3 Shared screens (this domain owns WF-XXX, other domains reference)
-- WF-XXX [screen name] — also referenced by `use-cases/02-[slug].md`
+### F.3 Shared goals
+- `UC-XXX` contributes to shared goal `[goal name]` with `use-cases/02-[slug].md`
+- `GF-YYY` continues the goal started by `use-cases/01-[slug].md` GF-ZZZ
 
 ---
 
-**Domain Version**: 1.0
+**Domain Version**: 2.3
 **Last Updated**: 2026
 **Owner**: [PM name]
 
@@ -290,80 +265,72 @@ use-cases/
 
 ## Quality Check
 
-> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before the next step.
 
 ### 🔴 MAJOR (must pass — blocks user review)
 
-#### Structural (all 7 sections required)
-- [ ] §A Domain Overview — A.1 What (1 paragraph), A.2 Scope Boundary (IN/OUT with handoff targets), A.3 Primary Actors (from PRD personas), A.4 Entry/Exit summary
-- [ ] §B Use Cases — each UC has ALL of: As-a/I-want/So-that, Priority/Complexity, Preconditions, Main Flow table (7 cols with reaction cites), Alternative Flows (each as subsection with reaction cite), Acceptance Criteria (EARS notation: WHEN/IF/THEN/WHERE), State Variations (≥ 2 contexts), Wireframe Implications, Screens Involved, Primary Screen, Entry Point, Exit Point
-- [ ] §C Screen-Context Use Cases — every owned screen has: Archetype, Density, Source UCs, User Intent (1st person), Primary Action (exactly 1), 4 Action Layers (Primary + Contextual + Discovery + Personal — declared even if empty), Content Zones (A/B/C/D), Entry/Exit, State Variations with Context (≥ 3 states)
-- [ ] §D Task Flows — TF-XXX tables with: Trigger, Referenced UCs, Referenced Screens, decision points, Recovery Paths (with reaction cites)
-- [ ] §E Sub-Flows & Micro-Interactions — SF-XXX for every Medium/Dense screen with: Parent Screen, Source UC, Trigger, Purpose, Component + Haptic (§3) + Visual (§4), Visual Transition, Recovery
-- [ ] §F Scenarios — F.1 Happy Path (per UC), F.2 Edge Cases (per AF), F.3 Persona-Based
-- [ ] §G Cross-Domain References — G.1 Hands off TO, G.2 Hands off FROM, G.3 Shared screens (all 3 subsections present)
+#### Structural (all 6 sections required)
+- [ ] §A Domain Overview — What, Scope Boundary, Primary Actors, goal-level Entry/Exit
+- [ ] §B Use Cases — each UC has As-a/I-want/So-that, Priority/Complexity, Preconditions, Main Flow, Business Rules where applicable, Alternative Flows or explicit `—`, EARS Acceptance Criteria, State Variations, and Experience Implications observations
+- [ ] §C Goal Flows — each flow has Entry → Understand → Decide → Act → Verify → Confirm → Success, UC references only, and recovery
+- [ ] §D Sub-Flows & State Transitions — state transitions are behavior-level and not bound to an interface location
+- [ ] §E Scenarios — Happy Path per UC, Edge Cases per AF, and Persona-Based scenarios
+- [ ] §F Cross-Domain References — Hands off TO, Hands off FROM, and Shared goals
 
-#### Counts (verify by grep)
-- [ ] Total UCs in this domain file: __ (≥ 3 for any PRD feature group)
-- [ ] Total AFs (Alternative Flows): __
-- [ ] Total ACs (EARS notation: WHEN/IF/THEN/WHERE): __
-- [ ] Total TFs (Task Flows): __
-- [ ] Total SFs (Sub-Flows): __ (≥ 1 per Medium/Dense screen)
-- [ ] Total screens owned (WF-XXX): __
+#### Product Truth Coverage
+- [ ] Every UC has a concrete user goal, system behavior, success outcome, and failure/recovery outcome
+- [ ] Every PRD feature group yields ≥ 3 UC candidates before selection
+- [ ] Every UC has ≥ 2 context variations across first-time, returning, power-user, offline, or error states
+- [ ] Every acceptance criterion is concrete, observable, and testable
+- [ ] Every Goal Flow and Sub-Flow can be implemented through more than one interface composition
 
 #### IDs & Sequence
-- [ ] UC-XXX sequential within this file (no gaps)
-- [ ] AF-XXX.Y, AC-XXX.Y use `.Y` notation correctly (sub of parent UC)
-- [ ] TF-XXX, SF-XXX sequential
-- [ ] WF-XXX IDs unique across all domain files (no reuse)
-- [ ] Once assigned, IDs never change (no renumbering when adding new)
+- [ ] UC-XXX, GF-XXX, and SF-XXX are sequential and globally unique
+- [ ] AF-XXX.Y, AC-XXX.Y, and BR-XXX.Y use `.Y` notation correctly under their parent UC
+- [ ] No screen, layout, navigation, visual-style, `WF-XXX`, `VD-XXX`, or `EI-XXX` decision is allocated here
+- [ ] Once assigned, IDs never change (no renumbering when adding new items)
 
 #### Reaction Citations (catalog discipline)
-- [ ] Every Main Flow row has Haptic (§3), Visual (§4), Recovery (§5) citations OR `—` (not applicable)
-- [ ] Every Alternative Flow cites ≥ 1 reaction from `_actions-catalog.md §X.Y`
-- [ ] Every Sub-Flow cites §3 Haptic + §4 Visual + §5 Recovery
+- [ ] Every Main Flow reaction has a catalog §X.Y citation or `—`
+- [ ] Every Alternative Flow cites a catalog §X.Y reaction or `—`
+- [ ] Every Sub-Flow cites relevant reaction entries or `—`
 - [ ] NO invented reaction patterns (only base catalog or Extension Log entries)
-- [ ] NO cross-catalog citations (UC only cites `_actions-catalog.md`)
-
-#### UC ↔ Screen Mapping
-- [ ] Every UC has `Screens Involved` + `Primary Screen` + `Entry Point` + `Exit Point` fields
-- [ ] Every screen has ≥ 1 UC (no orphan screens)
-- [ ] Every UC has ≥ 1 screen (no orphan UCs)
 
 ### 🟡 MINOR (should pass — warn if fail)
 
-- [ ] Every UC has ≥ 2 context variations (first-time, returning, power-user, offline, error)
-- [ ] Every High-priority UC has ≥ 1 TF-XXX
-- [ ] Every Medium/Dense screen has ≥ 1 SF-XXX
-- [ ] Every UC has explicit Priority (High/Medium/Low) and Complexity (H/M/L)
+- [ ] Every High-priority UC has a clear success outcome and recovery path
+- [ ] Every UC has explicit Priority (High/Medium/Low) and Complexity (High/Medium/Low)
+- [ ] Cross-domain handoffs name goals or UC-XXX, never interface artifacts
+- [ ] Scenarios cover the highest-risk state variations
 
 ### Cross-Document (downstream)
-- [ ] Slug 1:1 with PRD feature-group order (matches `Use_Cases.md` §3 Domain Map)
-- [ ] Future `functional-requirements/0N-[slug].md` will use the same slug
-- [ ] Wireframes (Step 3F) will use WF-XXX IDs assigned here in §C (binding contract)
-- [ ] Roadmap (Step 6) will reference UC-XXX in spec `Covers` field
+- [ ] Functional Requirements (Step 4) carries forward ACs verbatim from §B
+- [ ] Experience Model (Step 3A) consumes Experience Implications and independently allocates EI-XXX
+- [ ] Concept Sprint / Wireframes (Step 3B–3F) consumes UC behavior and Goal Flows, then decides composition and allocates screen IDs after its gate
+- [ ] UX Flows (Step 5) references approved Wireframes and UC behavior
+- [ ] Roadmap (Step 6) uses UC-XXX references in spec `Covers`
 
 ---
 
-## Per-UC reaction example (showing catalog citation)
+## Per-UC reaction example
 
-When the agent fills Main Flow / AFs, every reaction MUST cite the catalog:
+When the agent fills Main Flow / Alternative Flows, every observable reaction MUST cite the catalog:
 
 ```markdown
 **Main Flow:**
 
-| # | User Action | System Response | Component | Haptic (§3) | Visual (§4) | Recovery (§5) |
-|---|-------------|------------------|-----------|-------------|--------------|----------------|
-| 1 | Tap "Add to cart" | Validate stock + animate badge | BtnPrimary | §3.4 Success | §4.1 Spring | — |
-| 2 | — | Show confirmation | — | — | — | §5.1 Undo (5s) |
+| # | User Action / Intent | System Response | Observable Reaction | Recovery |
+|---|----------------------|-----------------|---------------------|----------|
+| 1 | User submits the request | System validates the input | [Inline Success §2.4] | — |
+| 2 | — | System preserves the result | [Toast §2.1] | [Undo §5.1] |
 
-**Alternative Flows:**
+**Alternative Flow:**
 
-#### AF-007.1: Out of stock
-- **Trigger**: SKU not in inventory
-- **System response**: Block add, show explanation
-- **UI reaction**: `[Alert §1.1]` + `[Haptic §3.3 Heavy]`
-- **Recovery**: §5.2 Retry / §5.3 Fallback (notify when back)
+#### AF-007.1: Temporary service failure
+- **Trigger**: service is unavailable
+- **System behavior**: preserve entered data and stop the operation safely
+- **Observable reaction**: [Banner §2.5]
+- **Recovery**: [Retry button §5.2]
 ```
 
-This pattern is enforced by the `## Quality Check` section at end of this template: every reaction cell must contain either a §X.Y reference or `—` (not applicable).
+This pattern is enforced by the `## Quality Check` section above: every observable reaction must contain either a catalog §X.Y reference or `—`.

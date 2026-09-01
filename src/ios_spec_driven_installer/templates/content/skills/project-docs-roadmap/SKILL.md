@@ -97,7 +97,6 @@ If any Pencil prerequisite is missing, STOP at the 3H handoff and direct the use
 - The matching `use-cases/0N-[slug].md`, `experience-model/0N-[slug].md` (v2 NEW), `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md`, `ui-design/0N-[slug].md` (v2 NEW) — all 6 upstream files for the same slug.
 
 **Cache once**:
-- `use-cases/_screen-uc-coverage.md` (UC↔Screen matrix — may be reduced in v2)
 - `experience-model/_uc-ei-coverage.md` (UC↔EI matrix, v2 NEW)
 - `functional-requirements/_fr-uc-traceability.md` (FR↔UC matrix)
 - `wireframes/_common-components.md` (component catalog)

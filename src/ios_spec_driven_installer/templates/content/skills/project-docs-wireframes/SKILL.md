@@ -503,7 +503,7 @@ Do NOT copy detailed wireframe content here — it lives in domain files.
 
 ## Archetype Zone Override Table
 
-(From `_app-wide-patterns.md §X` and `experience-model/_screen-uc-coverage.md §3`.)
+(From `_app-wide-patterns.md §X`.)
 
 | Archetype | Zone A | Zone B | Zone C | Zone D |
 |---|---|---|---|---|
