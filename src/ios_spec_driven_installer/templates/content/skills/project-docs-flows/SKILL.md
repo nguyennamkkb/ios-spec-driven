@@ -15,12 +15,11 @@ Before executing this skill, you MUST read these files:
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec)
 8. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split format, REQUIRED; provides UC + Goal Flow)
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides EI + state attention shifts)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format, REQUIRED; provides error/recovery behavior)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format, REQUIRED; provides WF-XXX)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (including §7.2.1 architecture decisions)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split format, REQUIRED; provides UC + Goal Flow)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides EI + state attention shifts)
+12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format, REQUIRED; provides error/recovery behavior)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format, REQUIRED; provides WF-XXX)
 
 ## Non-Negotiable Rules
 

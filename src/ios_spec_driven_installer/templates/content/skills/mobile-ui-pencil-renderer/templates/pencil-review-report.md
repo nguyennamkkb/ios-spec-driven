@@ -150,8 +150,8 @@ If iteration > 3 rounds without BLOCKER clearance → loop-back request.
 
 ## Next Step
 
-- Low-Fi `PASS` → set `lowfi_status = "reviewed"`, `lowfi_review_status = "passed"`; resume Project Docs Step 5.
-- Prototype `PASS` → set `prototype_status = "reviewed"`, `prototype_review_status = "passed"`; resume Project Docs Step 5 for critique and UX Direction Gate.
-- High-Fi `PASS` → set `highfi_status = "reviewed"`, `highfi_review_status = "passed"`; only after explicit user approval set aggregate `review_status = "passed"`, `approved_at = <ISO>`, and `Render-Validated`, then resume Roadmap Step 9.
+- Low-Fi `PASS` → set `lowfi_status = "reviewed"`, `lowfi_review_status = "passed"`; resume Project Docs Step 3D.
+- Prototype `PASS` → set `prototype_status = "reviewed"`, `prototype_review_status = "passed"`; resume Project Docs Step 3E for critique and UX Direction Gate.
+- High-Fi `PASS` → set `highfi_status = "reviewed"`, `highfi_review_status = "passed"`; only after explicit user approval set aggregate `review_status = "passed"`, `approved_at = <ISO>`, and `Render-Validated`, then resume Step 6 (Roadmap).
 - If `FAIL` with BLOCKER → apply revisions, iterate (Step 2 → Step 3 of revision-protocol).
 - If upstream issue detected → loop-back request to appropriate gate (Experience / Wireframe / UC / FR / UX Flow).

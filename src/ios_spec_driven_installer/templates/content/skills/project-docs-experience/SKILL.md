@@ -14,16 +14,15 @@ Before executing this skill, you MUST read these files:
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (EI ownership, No premature screen binding, No premature styling, Counter Hypothesis rule)
 6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=experience`** for Perceptual Reasoning + Creative Divergence
 7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract + divergent value carriers
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — UC (REQUIRED; provides UC-XXX + Experience Implications observations)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; includes Product Overview section + §7.2.1 constraints)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — UC (REQUIRED; provides UC-XXX + Experience Implications observations)
 
 ## Non-Negotiable Rules
 
 - **Experience Model owns EXPERIENCE HYPOTHESIS** — between UC Product Truth and Wireframe structural commitment.
 - **EI-XXX IDs allocated here ONLY.** No upstream (UC) or downstream (Wireframe) skill allocates EI-XXX.
-- **WF-XXX IDs are NOT allocated here.** WF-XXX is allocated by Wireframes skill (Step 5) AFTER Experience Gate passes.
-- **Design token / preset is NOT selected here.** Visual style selection happens at UI Design (Step 8).
+- **WF-XXX IDs are NOT allocated here.** WF-XXX is allocated by Wireframes skill (Step 3F) AFTER Experience Gate passes.
+- **Design token / preset is NOT selected here.** Visual style selection happens at UI Blueprint (Step 3G).
 - **Mandatory: invoke `mobile-ui-master` with `mode=experience`.** This is the Designer Brain phase.
 - **Mandatory: produce `_uc-ei-coverage.md` matrix.** Bidirectional UC ↔ EI mapping with N/A-EXPERIENCE justification for background/system UCs.
 - **Counter Hypothesis mandatory for Core EI.** Supporting EI mandatory but can be shorter. Commodity EI allows `N/A + justification`.
@@ -41,7 +40,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- PRD, Project_Overview, and Use Cases (Step 3) are approved
+- PRD (including its Product Overview section) and Use Cases (Step 2) are approved
 - Need to perform "designer brain" reasoning BEFORE any structural commitment
 - Want to allocate Experience Intents and produce divergent creative concepts
 - Ready to invoke `mobile-ui-master` with `mode=experience`
@@ -74,9 +73,8 @@ experience-model/
 ## Prerequisites
 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists and is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` exist and approved (UC skill §Experience Implications observations are READ but NOT binding)
-- `mobile-ui-master` v1.5+ available for `mode=experience` invocation
+- `mobile-ui-master` v1.7+ available for `mode=experience` invocation
 
 ---
 
@@ -100,8 +98,8 @@ Inputs:
   - PRD
   - UC (per domain file)
   - Experience Implications observations from UC §B
-  - Product constraints (from Project_Overview)
-  - Platform constraints (from Project_Overview)
+  - Product constraints (from PRD Product Overview section)
+  - Platform constraints (from PRD §7.2.1)
 Output expected: EI candidates + First Glance + Scan + Attention + Interaction Gravity + Screen Value Contract + value carriers + Concepts + Experience Gate score
 ```
 

@@ -3,8 +3,8 @@
 **Version**: 1.0  
 **Date**: [Current Date]  
 **Author**: AI Designer Agent  
-**Step**: 4 of 9 (Project Docs Workflow v2)  
-**Upstream**: PRD, Project_Overview, Use Cases  
+**Step**: 3A of 6 (Project Docs Workflow v2.3)  
+**Upstream**: PRD (incl. Product Overview section), Use Cases  
 **Downstream**: Wireframes, Functional Requirements, UX Flows, UI Design
 
 ---
@@ -120,6 +120,6 @@ Run before declaring Experience Model complete.
 
 ## 8. Next Step
 
-When Experience Model is approved, proceed to `/ios-project-docs <name> --continue` to start Wireframe Exploration (Step 5).
+When Experience Model is approved, proceed to `/ios-project-docs <name> --continue` to start the Product Concept Sprint (Step 3B).
 
 `mobile-ui-master` will be invoked with `mode=experience` for EI candidates and `mode=ui` later for visual realization.

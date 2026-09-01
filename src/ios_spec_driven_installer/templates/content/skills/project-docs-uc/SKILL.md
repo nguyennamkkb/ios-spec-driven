@@ -1,6 +1,6 @@
 ---
 name: project-docs-uc
-description: Generate the split Use Cases document set (master index + per-domain files). UC owns Product Truth + behavioral truth ONLY — does NOT prescribe layout, screens, or visual style. Reads PRD feature groups, writes Goal Flows (UC-only references), produces UC-XXX IDs. Hands off to Experience Model (Step 4) for EI-XXX allocation.
+description: Generate the split Use Cases document set (master index + per-domain files). UC owns Product Truth + behavioral truth ONLY — does NOT prescribe layout, screens, or visual style. Reads PRD feature groups, writes Goal Flows (UC-only references), produces UC-XXX IDs. Hands off to Experience Model (Step 3A) for EI-XXX allocation.
 ---
 
 # Required Skills & Files
@@ -12,8 +12,7 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_domain-skeleton.md` — domain file skeleton (6 sections A→F in v2, no §C Screen-Context)
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (v2 EI ownership, No premature screen binding rule)
-6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (REQUIRED; provides personas, scope)
+6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; includes §7.2.1 architecture decisions + Product Overview section)
 
 ## Non-Negotiable Rules
 
@@ -28,12 +27,12 @@ Before executing this skill, you MUST read these files:
 - **Stable IDs.** UC-XXX, AF-XXX.Y, AC-XXX.Y, GF-XXX (Goal Flow, v2) — sequential, never renumbered.
 - **Every MVP feature gets at least one UC.** Check against PRD scope.
 - **EARS notation for ACs.** WHEN/IF/THEN wording, concrete and testable.
-- **NO WF-XXX allocation.** WF-XXX IDs are NOT assigned in UC. They are allocated in Wireframes skill (Step 5) AFTER Experience Model.
+- **NO WF-XXX allocation.** WF-XXX IDs are NOT assigned in UC. They are allocated in Wireframes skill (Step 3F) AFTER Experience Model and the Concept Sprint.
 - **NO design token/preset selection.** UC must not reference visual styles.
 - **NO screen composition.** UC must not contain Content Zones, layouts, or screen archetype as binding decisions.
 - **Goal Flow references UC-XXX only.** Goal Flow uses Goal-Flow syntax (Entry → understand → choose → verify → confirm → success), NOT WF references.
 - **Cross-domain references are explicit.** Every domain file §F declares hands-off TO / hands-off FROM / shared goals.
-- **Optional UC → Experience Implications observations.** UC may record perceptual/behavioral observations as `Experience Implications:` for Experience Model (Step 4). Observations are NOT mental model hints, NOT screen hints, NOT attention anchors. Experience Model independently allocates EI-XXX via `_uc-ei-coverage.md` matrix.
+- **Optional UC → Experience Implications observations.** UC may record perceptual/behavioral observations as `Experience Implications:` for Experience Model (Step 3A). Observations are NOT mental model hints, NOT screen hints, NOT attention anchors. Experience Model independently allocates EI-XXX via `_uc-ei-coverage.md` matrix.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
 ---
@@ -42,7 +41,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- PRD and Project_Overview are approved
+- PRD is approved (including its Product Overview section for medium/large)
 - Need to define user behaviors and acceptance criteria before Experience Model
 - Want to specify WHAT must remain true before any designer reasoning or screen allocation
 
@@ -72,9 +71,8 @@ Source of truth is `PRD.md`. UC owns product behavior, NOT screens or layout.
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists and is approved
-- `mobile-ui-master` NOT loaded at this step (it loads at Experience Model for `mode=experience`)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (including its Product Overview section for medium/large)
+- `mobile-ui-master` NOT loaded at this step (it loads at Experience Foundations for `mode=experience`)
 
 ---
 
@@ -134,7 +132,7 @@ UC-XXX → Experience Implications:
   - EI-candidate: <alternative perceptual angle if relevant>
 ```
 
-**Rule**: This is a HINT for Experience Model (Step 4), NOT an allocation. Experience Model will:
+**Rule**: This is a HINT for Experience Model (Step 3A), NOT an allocation. Experience Model will:
 - Deduplicate overlapping candidates across UCs
 - Merge candidates that share the same attention target
 - Allocate final `EI-XXX` IDs
@@ -143,7 +141,7 @@ Do NOT assign `EI-XXX` here. Do NOT propose screen count, layout topology, or vi
 
 ### Step 1: Read Context
 
-Read `PRD.md` and `Project_Overview.md`. Extract:
+Read `PRD.md` (including its Product Overview section and §7.2.1). Extract:
 
 - **Persona count** — drives persona-based scenarios
 - **Feature groups** (from PRD §5) — drives domain file count

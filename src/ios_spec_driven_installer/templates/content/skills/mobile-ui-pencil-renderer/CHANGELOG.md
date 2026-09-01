@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — Concept Sprint Integration (v2.3 Concept-First)
+
+- Added `--concept` action: renders Concept Sprint product directions as rough concept boards (`PROJECT / Concept-X / board`) from persisted `Prototype_Concept.md`.
+- Added `concept` phase plus `concept_status` / `concept_review_status` fields; auto-review routes to the new Concept Gate (mobile-ui-master §18.6).
+- Added `references/concept-rendering.md`; direction selection stays user-owned via orchestrator (`concept_direction`) — the renderer never picks a winner.
+- Re-pointed all handoff steps to the merged Step 3 (3B concept → 3C low-fi → 3D prototype → 3H high-fi) of the six-step v2.3 pipeline.
+- State schema extended in place: `handoff_step: 3 | null`, phase enum `idle | concept | lowfi | prototype | highfi | complete`.
+
 ## 1.3.0 — Functional Prototype Sprint
 
 - Added resumable `--prototype` rendering between reviewed Low-Fi and the Step 5 UX Direction Gate.

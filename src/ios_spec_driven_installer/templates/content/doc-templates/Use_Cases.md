@@ -178,8 +178,8 @@ For agents (`project-docs-wireframes`, `project-docs-fr`):
 ### Cross-Document (downstream consumers)
 - [ ] Functional_Requirements (Step 4) will mirror `0N-[slug].md` file names (slug 1:1)
 - [ ] Functional_Requirements will carry forward ACs verbatim from this §B
-- [ ] Wireframes (Step 5) will use WF-XXX IDs assigned here in §0.4 (binding contract)
-- [ ] Roadmap (Step 7) will use UC-XXX references in spec Covers
+- [ ] Wireframes (Step 3F) will use WF-XXX IDs assigned here in §0.4 (binding contract)
+- [ ] Roadmap (Step 6) will use UC-XXX references in spec Covers
 
 ---
 
@@ -188,7 +188,7 @@ For agents (`project-docs-wireframes`, `project-docs-fr`):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `Project_Overview.md`
+**Dependencies**: `PRD.md` (incl. Product Overview section + §7.2.1 for medium/large)
 **Sister files**: `./use-cases/_actions-catalog.md`, `./use-cases/_screen-uc-coverage.md`, `./use-cases/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. There is no monolithic intermediate. Every new project that runs `project-docs-uc` produces the master + N domain files in one pass.

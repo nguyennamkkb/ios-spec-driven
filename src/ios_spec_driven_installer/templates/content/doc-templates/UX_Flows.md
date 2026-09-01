@@ -188,7 +188,7 @@ For agents (downstream `project-docs-roadmap`):
 - [ ] Domain-Specific Recovery Paths cite `_app-wide-patterns.md §1.X` + recovery pattern
 
 ### Cross-Document (downstream consumers)
-- [ ] Roadmap (Step 7) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
+- [ ] Roadmap (Step 6) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
 - [ ] Roadmap will use Flow-XXX references in spec `Covers` field
 - [ ] Every WF-XXX owned by exactly 1 feature spec in Roadmap
 
@@ -199,7 +199,7 @@ For agents (downstream `project-docs-roadmap`):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `Project_Overview.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split — must be approved first)
+**Dependencies**: `PRD.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split — must be approved first)
 **Sister files**: `./ux-flows/_ux-flows-skeleton.md`, `./ux-flows/_cross-cutting-flows.md`, `./ux-flows/_app-wide-patterns.md`, `./ux-flows/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Per-domain flows in `ux-flows/0N-*.md` are owned by their domain; multi-domain journeys in `_cross-cutting-flows.md`; app-wide patterns in `_app-wide-patterns.md`.

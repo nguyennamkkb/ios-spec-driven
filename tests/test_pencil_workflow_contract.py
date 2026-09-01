@@ -27,11 +27,71 @@ class PencilWorkflowContractTests(unittest.TestCase):
     def test_project_docs_command_has_both_resumable_handoffs(self):
         command = read("commands/ios-project-docs.md")
 
-        self.assertIn('handoff_step = 5', command)
+        self.assertIn('handoff_step = 3', command)
+        self.assertIn('/pencil-ui <project> --concept', command)
         self.assertIn('/pencil-ui <project> --lowfi', command)
-        self.assertIn('handoff_step = 8', command)
+        self.assertIn('/pencil-ui <project> --prototype', command)
         self.assertIn('/pencil-ui <project> --highfi', command)
         self.assertIn('highfi_review_status = "passed"', command)
+
+    def test_v23_concept_sprint_contract_is_consistent_across_layers(self):
+        command = read("commands/ios-project-docs.md")
+        state = json.loads(read("doc-templates/project-docs-state.json.template"))
+        pencil = state["pencil"]
+        sprint = read("skills/project-docs-wireframes/references/concept-sprint.md")
+        master = read("skills/mobile-ui-master/SKILL.md")
+        renderer = read("skills/mobile-ui-pencil-renderer/SKILL.md")
+        pencil_ui = read("commands/pencil-ui.md")
+        concept_template = read("doc-templates/Prototype_Concept.md")
+        concept_rendering = read(
+            "skills/mobile-ui-pencil-renderer/references/concept-rendering.md"
+        )
+
+        # State schema v3 carries concept fields
+        self.assertEqual(state["$schema_version"], "project-docs-state-v3")
+        self.assertEqual(pencil["concept_status"], "pending")
+        self.assertEqual(pencil["concept_review_status"], "pending")
+        self.assertIsNone(pencil["concept_direction"])
+
+        # Command Step 3B wires the sprint end-to-end
+        self.assertIn("references/concept-sprint.md", command)
+        self.assertIn("concept_direction", command)
+        self.assertIn("18.6", command)
+
+        # Sprint protocol enforces anti-boxing + identity
+        self.assertIn("Anti-Default-Pattern Checklist", sprint)
+        self.assertIn("Identity Statement", sprint)
+        self.assertIn("Divergence Quota", sprint)
+        self.assertIn("≥3", sprint)
+
+        # Master owns the Concept Gate rubric with hard fails
+        self.assertIn("18.6 Concept Gate", master)
+        self.assertIn("Concept-Metaphor Fit", master)
+        self.assertIn("Distinctiveness", master)
+        self.assertIn("reskin", master)
+
+        # Renderer exposes --concept without owning direction selection
+        self.assertIn("--concept", renderer)
+        self.assertIn("concept_status", renderer)
+        self.assertIn("MUST NOT pick the winning direction", concept_rendering)
+        self.assertIn("--concept", pencil_ui)
+        self.assertIn("PROJECT / Concept-A / board", pencil_ui)
+
+        # Template persists directions + rejected archive + identity
+        self.assertIn("Identity Statement", concept_template)
+        self.assertIn("Rejected-Directions Archive", concept_template)
+        self.assertIn("concept_direction", concept_template)
+
+        # Overview is retired everywhere except historical notes
+        for relative in (
+            "commands/ios-project-docs.md",
+            "skills/project-docs-workflow/SKILL.md",
+            "skills/project-docs-contract/SKILL.md",
+            "skills/project-docs-uc/SKILL.md",
+            "skills/project-docs-fr/SKILL.md",
+        ):
+            text = read(relative)
+            self.assertNotIn("doc-templates/Project_Overview.md", text)
 
     def test_lowfi_handoff_persists_concepts_before_pause(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
@@ -71,12 +131,12 @@ class PencilWorkflowContractTests(unittest.TestCase):
         self.assertIn("final High-Fi review + explicit approval", ui_skill)
         self.assertIn("/pencil-ui <project> --highfi", ui_skill)
 
-    def test_manifest_and_master_skill_v15_are_packaged_sources(self):
+    def test_manifest_and_master_skill_v17_are_packaged_sources(self):
         manifest = CONTENT / "skills" / "mobile-ui-pencil-renderer" / "templates" / "pencil-manifest.md"
         master = read("skills/mobile-ui-master/SKILL.md")
 
         self.assertTrue(manifest.is_file())
-        self.assertIn("Invocation Contract (v1.6.0)", master)
+        self.assertIn("Invocation Contract (v1.7.0)", master)
         self.assertIn("three explicit modes", master)
         self.assertIn("Low-Fi Evidence Gate", master)
 

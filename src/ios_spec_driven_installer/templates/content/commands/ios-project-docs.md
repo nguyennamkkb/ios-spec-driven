@@ -1,5 +1,5 @@
 ---
-description: Create project documentation (PRD, Overview, Use Cases, Experience Model, Wireframes, FR, UX Flows, UI Design, Roadmap) — 9-step pipeline v2.2
+description: Create project documentation (PRD, Use Cases, Prototype Concept + Wireframes, FR, UX Flows, Roadmap) — 6-step Concept-First pipeline v2.3
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
@@ -9,7 +9,7 @@ Create full project documentation for $ARGUMENTS.
 
 ## Options (parse from $ARGUMENTS)
 
-- `--size small`: skip Step 2 (Overview) after user confirmation, 14-source research target, 1–2 roadmap phases, relaxed sub-spec rule
+- `--size small`: skip the Product Overview section inside Step 1 after user confirmation, 14-source research target, 1–2 roadmap phases, relaxed sub-spec rule
 - `--size medium` (default): full pipeline, 28-source research target, 2–4 roadmap phases, normal sub-spec rule
 - `--size large`: full pipeline, 35+ source research target, 4+ roadmap phases, strict sub-spec rule
 - `--strict`: fail on Major severity too (default: only Critical/Hard-Fail blocks progression)
@@ -17,36 +17,50 @@ Create full project documentation for $ARGUMENTS.
 
 ### Deprecated / removed
 
-- `--design-system [name]`: **DEPRECATED**. Design-system strategy is decided only at Step 8 UI Design (Adopt / Blend / Derive).
-- `--visual-direction [id]`: **REMOVED**. Visual Direction cannot be pre-declared because that bypasses Step 8 reasoning and violates **No Premature Styling**.
+- `--design-system [name]`: **DEPRECATED**. Design-system strategy is decided only at Step 3G UI Blueprint (Adopt / Blend / Derive).
+- `--visual-direction [id]`: **REMOVED**. Visual Direction cannot be pre-declared because that bypasses Step 3G reasoning and violates **No Premature Styling**.
 
 > Screen count is a planning heuristic only — never a pass/fail quality quota.
+
+---
+
+## Skills Used at Each Step
+
+| Step | Skills invoked (in order) |
+|---|---|
+| 1 | `project-docs-prd` |
+| 2 | `project-docs-uc` |
+| 3 | `project-docs-experience` → `project-docs-wireframes` (+ `references/concept-sprint.md`) → `project-docs-ui` — with `mobile-ui-master` (mode=experience / review / ui) and `mobile-ui-pencil-renderer` (`--concept` / `--lowfi` / `--prototype` / `--highfi`) |
+| 4 | `project-docs-fr` |
+| 5 | `project-docs-flows` |
+| 6 | `project-docs-roadmap` |
+
+Supporting skills (all steps): `project-docs-lifecycle`, `project-docs-contract`.
 
 ---
 
 ## Quality Check Integration
 
 - After each step, run the corresponding template `## Quality Check`.
-- Step 4 runs **Experience Gate** (`mobile-ui-master §18.1`).
-- Step 5 runs **Low-Fi Evidence Gate + Functional Prototype Evidence + UX Direction Gate**.
-- Step 8 runs **UI Gate** (`mobile-ui-master §18.2`).
-- Pencil High-Fi runs **Review Gate** (`mobile-ui-master §18.3`).
+- Step 3 runs, in order: **Experience Gate** (`mobile-ui-master §18.1`, at 3A), **Concept Gate** (`mobile-ui-master §18.6`, at 3B), **Low-Fi Evidence Gate + Functional Prototype Evidence + UX Direction Gate** (at 3C–3F), **UI Gate** (`mobile-ui-master §18.2`, at 3G), **Review Gate** (`mobile-ui-master §18.3`, at 3H).
 - Critical / Hard-Fail blocks progression. Major warns unless `--strict`.
 
 ---
 
 ## State File (`.project-docs-state.json`)
 
-Schema: `project-docs-state-v2`
+Schema: `project-docs-state-v3`
 
 Stores:
 
 - `size`, `size_confirmed_at`
 - `experience.{status, confirmed_at}`
 - `visual_direction.{id, strategy, primary_preset, secondary_preset, secondary_scope, status, confirmed_at}`
-- `pencil.{phase, handoff_step, review_target, lowfi_status, lowfi_review_status, prototype_status, prototype_review_status, highfi_status, highfi_review_status, review_status, manifest, approved_at}`
+- `pencil.{phase, handoff_step, review_target, concept_status, concept_review_status, concept_direction, lowfi_status, lowfi_review_status, prototype_status, prototype_review_status, highfi_status, highfi_review_status, review_status, manifest, approved_at}`
 - `migration.{from_schema, legacy_design_system}`
 - `current_step`, `completed_steps`, `gate_results`
+
+`pencil.phase` enum: `idle | concept | lowfi | prototype | highfi | complete`.
 
 ### State ownership
 
@@ -63,9 +77,12 @@ Stores:
   - `handoff_step`
   - `review_target`
   - `*_status = "requested"`
+  - `concept_direction` after explicit user direction choice
 - `pencil.approved_at` after explicit final High-Fi approval
 
 **mobile-ui-pencil-renderer owns:**
+- `concept_status: requested → rendered → reviewed`
+- `concept_review_status`
 - `lowfi_status: requested → rendered → reviewed`
 - `lowfi_review_status`
 - `prototype_status: requested → rendered → reviewed`
@@ -79,13 +96,18 @@ Stores:
 Renderer never sets user-approved state.
 
 After each render, the renderer auto-invokes `mobile-ui-master mode=review` for the active target:
+- `target=concept` → Concept Gate §18.6 (sets `concept_review_status`)
 - `target=lowfi` → Low-Fi Evidence Gate §18.4 (sets `lowfi_review_status`)
 - `target=prototype` → Functional Prototype Evidence Check §18.5 (sets `prototype_review_status`)
 - `target=highfi` → Review Gate §18.3 (sets `highfi_review_status`)
 
+### v2 → v3 migration
+
+In-flight v2 projects: extend the existing `pencil` block in place with `phase = "idle"`, null `concept_status`/`concept_review_status`/`concept_direction`, and keep all legacy statuses. Never treat legacy aggregate `review_status = "passed"` as High-Fi approval. Set `migration.from_schema = "project-docs-state-v2"`.
+
 ---
 
-# Workflow: 9 Steps in Order
+# Workflow: 6 Steps in Order
 
 For each step:
 
@@ -100,44 +122,31 @@ For each step:
 
 | Step | Document | Per-Doc Skill | Gate |
 |---|---|---|---|
-| 1 | `PRD.md` | `project-docs-prd` | PRD Quality Check |
-| 2 | `Project_Overview.md` | `project-docs-overview` | Overview Quality Check |
-| 3 | `Use_Cases.md` + `use-cases/` | `project-docs-uc` | UC Quality Check |
-| **4** | **`Experience_Model.md` + `experience-model/`** | **`project-docs-experience`** | **Experience Gate §18.1** |
-| **5** | **`Wireframes.md` + `wireframes/`** | **`project-docs-wireframes`** | **Low-Fi + Functional Prototype + UX Direction Gate** |
-| 6 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Gate + Layout Leakage Test |
-| 7 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Gate |
-| **8** | **`UI_Design.md` + `ui-design/`** | **`project-docs-ui`** | **UI Gate §18.2** |
-| 9 | `Project_Implementation_Roadmap.md` + `roadmap/` | `project-docs-roadmap` | Roadmap Gate |
+| 1 | `PRD.md` (incl. Product Overview section for medium/large) | `project-docs-prd` | PRD Quality Check |
+| 2 | `Use_Cases.md` + `use-cases/` | `project-docs-uc` | UC Quality Check |
+| **3** | **`Prototype_Concept.md` + `Experience_Model.md` + `experience-model/` + `Wireframes.md` + `wireframes/` + `UI_Design.md` + `ui-design/`** | **`project-docs-experience` → `project-docs-wireframes` → `project-docs-ui`** | **Experience Gate §18.1 + Concept Gate §18.6 + Low-Fi §18.4 + Prototype §18.5 + UX Direction Gate + UI Gate §18.2 + Review Gate §18.3** |
+| 4 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Gate + Layout Leakage Test |
+| 5 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Gate |
+| 6 | `Project_Implementation_Roadmap.md` + `roadmap/` | `project-docs-roadmap` | Roadmap Gate |
 
 ---
 
-## Step 1: PRD.md
+## Step 1: PRD.md (+ Product Overview section)
 
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/PRD.md`
 2. Invoke `project-docs-prd`
 3. Confirm project size and persist `size + size_confirmed_at`
-4. Run Quality Check
-5. Ask user: **Approve / Modify / Pause**
+4. For `size = medium|large`: produce the **Product Overview & Technical Direction** section inside `PRD.md` (vision summary, architecture direction, tech stack, execution notes — absorbed from the retired Project_Overview). For `size = small`: skip this section after user confirmation.
+5. Run Quality Check
+6. Ask user: **Approve / Modify / Pause**
 
 ---
 
-## Step 2: Project_Overview.md
+## Step 2: Use_Cases.md
 
 After Step 1 approved.
 
-- `size=small`: may skip only after explicit user confirmation
-- Otherwise:
-  1. Read `doc-templates/Project_Overview.md` + approved PRD
-  2. Invoke `project-docs-overview`
-  3. Run Quality Check
-  4. Ask user: **Approve / Modify / Pause**
-
----
-
-## Step 3: Use_Cases.md
-
-1. Read `doc-templates/Use_Cases.md` + approved PRD/Overview
+1. Read `doc-templates/Use_Cases.md` + approved PRD (including its Product Overview section)
 2. Invoke `project-docs-uc`
 3. Produce master + per-domain + `GF-XXX` Goal Flows
 4. UC owns **Product Truth**, not screen design
@@ -154,7 +163,11 @@ UC MUST NOT prescribe:
 
 ---
 
-## Step 4: Experience_Model.md
+# Step 3: Prototype Concept + Wireframes (Creative Core)
+
+Step 3 is the creative center of the pipeline. It runs 3A → 3H in order and ends only when High-Fi is Render-Validated. `mobile-ui-master` drives every creative judgment; `mobile-ui-pencil-renderer` produces every piece of visual evidence.
+
+## 3A — Experience Foundations
 
 1. Read:
    - `doc-templates/Experience_Model.md`
@@ -182,60 +195,76 @@ UC MUST NOT prescribe:
    - `experience.status = "approved"`
    - `experience.confirmed_at = now`
 
----
+## 3B — Product Concept Sprint (NEW)
 
-# Step 5: Wireframes + Functional Prototype Sprint
+Follow `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md`.
 
-## 5A — Divergent Structural Concepts
+1. Invoke `project-docs-wireframes` Phase A:
+   - generate **≥3 product-level concept directions** with distinct interaction metaphors / navigation models / mental models — never reskins
+   - run the anti-default-pattern checklist (no tab-bar/list-detail/template starting point without 2 documented rejected alternatives)
+   - write the **Identity Statement** ("chất riêng"): one paragraph + 3 signature elements vs top-3 competitors from PRD research
+   - persist everything in `Prototype_Concept.md` (from `doc-templates/Prototype_Concept.md`), including the rejected-directions archive with reasons
+2. Seed concept board rows in `pencil/Pencil_Manifest.md`; orchestrator sets:
+   - `phase = "concept"`
+   - `handoff_step = 3`
+   - `review_target = "concept"`
+   - `concept_status = "requested"`
+3. Pause and hand off:
 
-1. Read Wireframes template + approved Experience Model + Use Cases
-2. Invoke `project-docs-wireframes`
-3. Persist per-EI structural concepts:
+```text
+/pencil-ui <project> --concept
+```
+
+4. Renderer creates rough concept boards (one per direction; structure-level, throwaway visual quality is acceptable)
+5. Renderer auto-invokes `mobile-ui-master mode=review target=concept` (Concept Gate §18.6). On pass:
+   - `concept_status = "reviewed"`
+   - `concept_review_status = "passed"`
+6. Resume only when:
+   - `concept_status = "reviewed"`
+   - `concept_review_status = "passed"`
+   - required manifest evidence is complete
+7. Present scored directions; **user selects the direction**. Orchestrator records `concept_direction = "Concept-X"`.
+8. Wireframes skill sets `gate_results.concept = "passed"`; ask user: **Approve / Modify / Pause**
+
+## 3C — Divergent Structural Concepts + Pencil Low-Fi
+
+1. Read Wireframes template + approved Prototype Concept + Experience Model + Use Cases
+2. Invoke `project-docs-wireframes` (Steps 0–5): per-EI structural concepts constrained by the selected product direction:
    - Core EI: 3
    - Supporting EI: 2
    - Commodity EI: skip with justification when native convention leaves no meaningful structural alternative
-4. Include:
-   - First Glance restatement
-   - Scan intent
-   - information budget
-   - container/grouping justification
-5. Use canonical local labels (per contract §Pencil Naming):
+3. Include: First Glance restatement, Scan intent, information budget, container/grouping justification
+4. Use canonical local labels (per contract §Pencil Naming):
    - `EI-007 / Concept-A / lowfi`
    - `EI-007 / Concept-B / lowfi`
    - `EI-007 / Concept-C / lowfi`
-6. **Do not allocate `WF-XXX` yet**
-
-## 5B — Pencil Low-Fi
-
-1. Seed/update `pencil/Pencil_Manifest.md`
-2. Orchestrator sets:
+5. **Do not allocate `WF-XXX` yet**
+6. Seed/update `pencil/Pencil_Manifest.md`; orchestrator sets:
    - `phase = "lowfi"`
-   - `handoff_step = 5`
+   - `handoff_step = 3`
    - `review_target = "lowfi"`
    - `lowfi_status = "requested"`
-3. Pause and hand off:
+7. Pause and hand off:
 
 ```text
 /pencil-ui <project> --lowfi
 ```
 
-4. Renderer creates neutral Low-Fi only:
+8. Renderer creates neutral Low-Fi only:
    - no VD tokens
    - no brand colors
    - no gradient/glass/final imagery
-5. Renderer runs `mode=review target=lowfi`
-6. Resume only when:
+9. Renderer runs `mode=review target=lowfi`
+10. Resume only when:
    - `lowfi_status = "reviewed"`
    - `lowfi_review_status = "passed"`
    - required manifest evidence is complete
 
-## 5C — Functional Prototype Candidate Selection
+## 3D — Functional Prototype Candidate Selection + Specification + Handoff
 
 - Core EI: prototype top 2 directions — mandatory
 - Supporting EI: prototype winner when interaction is non-trivial / contextual / state-heavy / progressive / gesture-based
 - Commodity EI: may skip with justification
-
-## 5D — Functional Prototype Specification
 
 Persist in `wireframes/0N-[slug].md §D`:
 
@@ -264,12 +293,12 @@ EI-007 / Prototype-A / P2
 
 No new ID prefix.
 
-## 5E — Pencil Prototype Handoff
+Then:
 
 1. Seed prototype rows in Pencil Manifest
 2. Orchestrator sets:
    - `phase = "prototype"`
-   - `handoff_step = 5`
+   - `handoff_step = 3`
    - `review_target = "prototype"`
    - `prototype_status = "requested"`
 3. Pause and hand off:
@@ -289,7 +318,7 @@ No new ID prefix.
 
 > Note: Functional Prototype Evidence Check (§18.5) is **non-weighted** (does not allocate WF-XXX, does not select direction), but the renderer still sets `prototype_review_status` to record pass/fail.
 
-## 5F — Prototype Critique
+## 3E — Prototype Critique + Stress Tests
 
 Run:
 
@@ -299,8 +328,6 @@ Run:
 - contextual-action review
 - disclosure review
 - reachability review
-
-## 5G — Stress Tests
 
 ### Remove 30%
 
@@ -319,9 +346,9 @@ Remove 30% → protects against clutter
 Power User → protects against over-simplification
 ```
 
-## 5H — UX Direction Gate
+## 3F — UX Direction Gate + Commit WF
 
-Run existing 9-criterion UX Direction Gate using:
+Run the existing 9-criterion UX Direction Gate using:
 
 - concept rationale
 - Pencil Low-Fi evidence
@@ -349,8 +376,6 @@ Select the concept with the best balance of:
 - distinctiveness
 - complexity
 
-## 5I — Commit WF
-
 Only after UX Direction Gate passes:
 
 1. Allocate canonical `WF-XXX`
@@ -362,64 +387,8 @@ Only after UX Direction Gate passes:
    - `phase = "idle"` (reset between phases)
    - `handoff_step = null`
    - `review_target = null`
-   - (`prototype_status = "reviewed"` and `prototype_review_status = "passed"` were already set by RENDERER in 5E after Functional Prototype Evidence Check §18.5 pass)
-6. Ask user: **Approve / Modify / Pause**
 
----
-
-## Step 6: Functional_Requirements.md
-
-1. Read Functional Requirements template + approved UC + relevant EI + approved WF
-2. Invoke `project-docs-fr`
-3. **Derive FR from:**
-   - UC Product Truth
-   - business/system constraints
-4. Use EI/WF only for:
-   - rationale
-   - traceability
-   - contradiction detection
-   - Layout Leakage review
-5. Run mandatory Layout Leakage Test:
-
-> If the entire layout changes, must this requirement still remain true?
-
-6. New behavior discovered by design must follow:
-
-```text
-WF / Prototype
-→ Design-Discovered Requirement Candidate
-→ UC review/update
-→ FR derive
-```
-
-Never `WF → FR` directly.
-
-7. Run Quality Check
-8. Ask user: **Approve / Modify / Pause**
-
----
-
-## Step 7: UX_Flows.md
-
-1. Read UX Flow template + UC + EI + WF + FR
-2. Invoke `project-docs-flows`
-3. Allocate detailed `TF-XXX` / `SF-XXX`
-4. Cover:
-   - loading
-   - success
-   - error
-   - recovery
-   - interruption
-   - cancel/back
-   - retry
-   - permission
-   - offline
-5. Run Quality Check
-6. Ask user: **Approve / Modify / Pause**
-
----
-
-## Step 8: UI_Design.md
+## 3G — UI Blueprint
 
 `UI_Design.md` is an **Executable UI Design Blueprint**, not final rendered UI.
 
@@ -427,7 +396,7 @@ Never `WF → FR` directly.
    - `doc-templates/UI_Design.md`
    - `_ui-skeleton.md`
    - `_visual-direction-contract.md`
-   - relevant UC/EI/WF/FR/UX Flow
+   - relevant UC/EI/WF + approved `Prototype_Concept.md` (Identity Statement is binding input)
 2. Invoke `project-docs-ui`
    - internally calls `mobile-ui-master mode=ui`
 3. Choose Visual Direction strategy:
@@ -458,15 +427,13 @@ Never `WF → FR` directly.
    - seed High-Fi Pencil rows
    - start High-Fi handoff
 
----
-
-# Step 8 Handoff — Pencil High-Fi
+## 3H — Pencil High-Fi Handoff
 
 Orchestrator sets:
 
 ```text
 phase = "highfi"
-handoff_step = 8
+handoff_step = 3
 review_target = "highfi"
 highfi_status = "requested"
 ```
@@ -484,7 +451,7 @@ Renderer:
 - applies revision loop when needed
 - updates `UI_Design.md` **Visual Status metadata only**
 
-Step 9 may start only when:
+Step 4 may start only when:
 
 ```text
 highfi_status = "reviewed"
@@ -495,9 +462,63 @@ UI_Design.md Visual Status = "Render-Validated"
 manifest evidence complete
 ```
 
+After final resume, orchestrator sets `gate_results.step3_complete = "passed"` and `completed_steps` includes 3.
+
 ---
 
-## Step 9: Project_Implementation_Roadmap.md
+## Step 4: Functional_Requirements.md
+
+1. Read Functional Requirements template + approved UC + relevant EI + approved WF + UI Blueprint
+2. Invoke `project-docs-fr`
+3. **Derive FR from:**
+   - UC Product Truth
+   - business/system constraints
+4. Use EI/WF/UI Blueprint only for:
+   - rationale
+   - traceability
+   - contradiction detection
+   - Layout Leakage review
+5. Run mandatory Layout Leakage Test:
+
+> If the entire layout changes, must this requirement still remain true?
+
+6. New behavior discovered by design must follow:
+
+```text
+WF / Prototype
+→ Design-Discovered Requirement Candidate
+→ UC review/update
+→ FR derive
+```
+
+Never `WF → FR` directly.
+
+7. Run Quality Check
+8. Ask user: **Approve / Modify / Pause**
+
+---
+
+## Step 5: UX_Flows.md
+
+1. Read UX Flow template + UC + EI + WF + FR
+2. Invoke `project-docs-flows`
+3. Allocate detailed `TF-XXX` / `SF-XXX`
+4. Cover:
+   - loading
+   - success
+   - error
+   - recovery
+   - interruption
+   - cancel/back
+   - retry
+   - permission
+   - offline
+5. Run Quality Check
+6. Ask user: **Approve / Modify / Pause**
+
+---
+
+## Step 6: Project_Implementation_Roadmap.md
 
 1. Verify High-Fi visual validation preflight
 2. Read Roadmap template + all approved upstream doc-sets
@@ -516,12 +537,13 @@ manifest evidence complete
 
 ---
 
-## Completion (after Step 9 approved)
+## Completion (after Step 6 approved)
 
 Display:
 
-- all 9 document sets
+- all 6 document sets
 - ID inventory
+- Concept Gate summary (selected direction + Identity Statement)
 - Experience Gate summary
 - Functional Prototype summary
 - UX Direction Gate result
@@ -535,7 +557,7 @@ Offer next step:
 /ios-spec <feature-name>
 ```
 
-Completion is not Step 10 and must not alter `current_step` to 10.
+Completion is not Step 7 and must not alter `current_step` to 7.
 
 ---
 
@@ -551,11 +573,11 @@ Completion is not Step 10 and must not alter `current_step` to 10.
 
 ## Workflow
 
-- Never skip mandatory steps
-- Step 2 may skip for Small only with approval
-- Step 4 Experience Model is mandatory
+- Never skip mandatory segments
+- Product Overview section may skip for Small only with approval
+- 3A Experience Foundations is mandatory
 - Never proceed past failing Quality Check/Gate
-- Never bypass required Pencil Low-Fi / Prototype / High-Fi handoffs
+- Never bypass required Pencil Concept / Low-Fi / Prototype / High-Fi handoffs
 - Screen count is never a quality quota
 
 ## ID ownership
@@ -571,6 +593,7 @@ Completion is not Step 10 and must not alter `current_step` to 10.
 
 - UC → Product Truth
 - EI → Perceptual Hypothesis
+- Concept → Product-Level Creative Direction + Identity
 - WF → Structural Decision
 - FR → System Behavior Contract
 - UX Flow → State + Transition
@@ -588,14 +611,21 @@ Completion is not Step 10 and must not alter `current_step` to 10.
 
 > A function does not automatically deserve its own screen.
 
+## Concept Sprint
+
+- Direction selection is a user decision, recorded by the orchestrator as `concept_direction`
+- Concepts compete on structure (navigation model, mental model, interaction metaphor), never on styling
+- The Identity Statement binds every downstream artifact (WF composition, UI Blueprint, High-Fi)
+
 ## Pencil renderer MUST NOT
 
 - allocate EI/WF/VD IDs
-- silently modify UC/EI/WF/FR/Flow/UI Blueprint
+- select the product concept direction
+- silently modify UC/EI/WF/FR/Flow/UI Blueprint/Prototype Concept
 - call `mobile-ui-master mode=ui`
 - skip manifest evidence
-- reclassify Function Visibility Matrix (function visibility is owned by Step 5 §D specification, not the renderer)
-- set `prototype_review_status` to anything other than what the master-skill §18.5 evidence check returns
+- reclassify Function Visibility Matrix (function visibility is owned by Step 3D specification, not the renderer)
+- set `concept_review_status`/`prototype_review_status` to anything other than what the master-skill §18.6/§18.5 evidence check returns
 - set `approved_at` without explicit user approval
 
 ## Content / evidence
@@ -606,6 +636,7 @@ Completion is not Step 10 and must not alter `current_step` to 10.
 - Layout Leakage Rule is mandatory.
 - Counter Hypothesis mandatory for Core EI.
 - Core EI requires structurally distinct concepts.
+- Concept Sprint requires ≥3 structurally distinct product directions + anti-default-pattern evidence.
 - Blend mode max 2 visual axes.
 
 ---
@@ -619,6 +650,18 @@ On `--continue`:
 3. Verify Gate evidence
 4. Verify Pencil Manifest when paused at handoff
 5. Resume first incomplete phase
+
+### Concept resume
+
+Require:
+
+```text
+concept_status = reviewed
+concept_review_status = passed
+concept manifest evidence complete
+```
+
+If `concept_status = "rendered"` but not yet `"reviewed"`, the Concept Gate §18.6 has not passed yet — re-run `/pencil-ui <project> --concept` or `--review target=concept`.
 
 ### Low-Fi resume
 
@@ -670,6 +713,7 @@ Visual Status = Render-Validated
 Pencil pipeline:
 
 ```text
+/pencil-ui MyProjectName --concept
 /pencil-ui MyProjectName --lowfi
 /pencil-ui MyProjectName --prototype
 /pencil-ui MyProjectName --highfi

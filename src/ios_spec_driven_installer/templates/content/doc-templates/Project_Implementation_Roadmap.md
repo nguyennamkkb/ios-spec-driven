@@ -241,7 +241,7 @@ For agents (downstream feature implementation):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `Project_Overview.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split), `ux-flows/` (split — must be approved first)
+**Dependencies**: `PRD.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split), `ux-flows/` (split — must be approved first), High-Fi `Render-Validated` evidence (v2.3)
 **Sister files**: `./roadmap/_roadmap-skeleton.md`, `./roadmap/_dependency-graph.md`, `./roadmap/_phase-summary.md`, `./roadmap/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Per-domain feature specs in `roadmap/0N-[slug].md`; app-wide dependency graph in `_dependency-graph.md`; consolidated phase view in `_phase-summary.md`.

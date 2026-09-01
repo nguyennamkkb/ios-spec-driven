@@ -179,5 +179,5 @@ functional-requirements/0N-[slug]/
 
 ### Cross-Document (consistency invariants)
 - [ ] Slug 1:1 alignment between UC and FR (critical invariant for traceability chain)
-- [ ] Wireframes (Step 5) will use this for Source FR cite
-- [ ] Roadmap (Step 7) will use this for FR → Spec Covers
+- [ ] Wireframes (Step 3F) will use this for Source FR cite
+- [ ] Roadmap (Step 6) will use this for FR → Spec Covers

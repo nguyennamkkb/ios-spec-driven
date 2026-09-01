@@ -256,5 +256,5 @@ flowchart TD
 
 ### Cross-Document (downstream)
 - [ ] Slug 1:1 with `wireframes/0N-[slug].md` AND `use-cases/0N-[slug].md` AND `functional-requirements/0N-[slug].md` (4-way alignment)
-- [ ] Will be picked up by `roadmap/` (Step 7) with same slug
+- [ ] Will be picked up by `roadmap/` (Step 6) with same slug
 - [ ] Every Flow-XXX will be referenced in Roadmap spec `Covers` field

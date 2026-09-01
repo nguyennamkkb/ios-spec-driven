@@ -1,6 +1,6 @@
 ---
 name: project-docs-lifecycle
-description: Common lifecycle pattern for creating project documentation. Every per-doc skill references this for directory creation, file safety, and user confirmation. Use as the shared step-by-step process for PRD, Overview, Use Cases, Functional Requirements, Wireframes, and UX Flows.
+description: Common lifecycle pattern for creating project documentation. Every per-doc skill references this for directory creation, file safety, and user confirmation. Use as the shared step-by-step process for PRD, Use Cases, Experience Model, Functional Requirements, Wireframes, UX Flows, and Roadmap.
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -21,7 +21,6 @@ Before executing this skill, you MUST read these files:
 - MUST record progress on pause so the next session can resume
 - MUST run the `## Quality Check` section at the end of each template file with the current doc-type:
   - PRD → check `doc-templates/PRD.md` §Quality Check
-  - Overview → check `doc-templates/Project_Overview.md` §Quality Check
   - Use Cases → check `doc-templates/Use_Cases.md` + `use-cases/_domain-skeleton.md` + `use-cases/_screen-uc-coverage.md` §Quality Check
   - Functional Requirements → check `doc-templates/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Quality Check
   - Wireframes → check `doc-templates/Wireframes.md` §Quality Check (covers per-domain Quality Check; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
@@ -32,7 +31,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- Any per-doc skill (`project-docs-prd`, `project-docs-overview`, `project-docs-uc`, `project-docs-fr`, `project-docs-wireframes`, `project-docs-flows`, `project-docs-roadmap`) invokes this for shared lifecycle
+- Any per-doc skill (`project-docs-prd`, `project-docs-uc`, `project-docs-experience`, `project-docs-fr`, `project-docs-wireframes`, `project-docs-flows`, `project-docs-roadmap`) invokes this for shared lifecycle
 - Standalone use is rare — the lifecycle is meant to be a contract per-doc skills follow
 
 ## Objective

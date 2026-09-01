@@ -340,8 +340,8 @@ use-cases/
 ### Cross-Document (downstream)
 - [ ] Slug 1:1 with PRD feature-group order (matches `Use_Cases.md` §3 Domain Map)
 - [ ] Future `functional-requirements/0N-[slug].md` will use the same slug
-- [ ] Wireframes (Step 5) will use WF-XXX IDs assigned here in §C (binding contract)
-- [ ] Roadmap (Step 7) will reference UC-XXX in spec `Covers` field
+- [ ] Wireframes (Step 3F) will use WF-XXX IDs assigned here in §C (binding contract)
+- [ ] Roadmap (Step 6) will reference UC-XXX in spec `Covers` field
 
 ---
 

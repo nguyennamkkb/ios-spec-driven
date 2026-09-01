@@ -3,9 +3,9 @@
 **Version**: 1.0  
 **Date**: [Current Date]  
 **Author**: AI Design Critic Agent  
-**Step**: 8 of 9 (Project Docs Workflow v2)  
-**Upstream**: PRD, UC, EI, WF, FR, UX Flow (all 6 doc-sets)  
-**Downstream**: Project Implementation Roadmap (Step 9); also Pencil MCP renderer (`/pencil-ui`) for visual execution
+**Step**: 3G of 6 (Project Docs Workflow v2.3)  
+**Upstream**: PRD, UC, EI, WF (approved; FR/UX Flow optional inputs — v2.3 runs UI before FR)  
+**Downstream**: Project Implementation Roadmap (Step 6); also Pencil MCP renderer (`/pencil-ui`) for visual execution
 
 ---
 
@@ -173,4 +173,4 @@ This is a **separate pipeline** (`mobile-ui-pencil-renderer` skill + `/pencil-ui
 
 When the High-Fi Pencil Review Gate passes (mode=review ≥80/100, no hard fail) **and the user explicitly approves**, `/pencil-ui` may update only the `Visual Status` metadata in this document to `Render-Validated`. The UI Blueprint body remains owned by `project-docs-ui`; any body change requires a loop-back.
 
-After `Visual Status = Render-Validated`, resume `/ios-project-docs <name> --continue`. Step 9 starts only if the High-Fi state and manifest evidence also pass the Roadmap preflight.
+After `Visual Status = Render-Validated`, resume `/ios-project-docs <name> --continue`. Step 6 (Roadmap) starts only if the High-Fi state and manifest evidence also pass the Roadmap preflight.

@@ -1,6 +1,6 @@
 ---
 name: project-docs-ui
-description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). v2 NEW Step 8: Visual Expression layer. Allocates VD-XXX IDs. Derives Visual Direction from EI + WF + FR + UX Flow. Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
+description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). v2 NEW, now Step 3G of the v2.3 Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs. Derives Visual Direction from EI + WF (+ the approved Prototype Concept Identity Statement). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
 ---
 
 # Required Skills & Files
@@ -42,7 +42,7 @@ Before executing this skill, you MUST read these files:
   - If secondary needs >2 axes → must Derive new VD instead of Blend
 - **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert EI's attention order. If secondary object becomes more prominent than primary task → fail.
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
-- **UI Gate (mobile-ui-master §18.2) must pass** before the Step 8 High-Fi handoff. Roadmap remains blocked until final High-Fi review + explicit approval.
+- **UI Gate (mobile-ui-master §18.2) must pass** before the 3H High-Fi handoff. FR (Step 4) remains blocked until final High-Fi review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per EI Attention Architecture §D state-sensitive rules). Visual treatment cannot override EI's state attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
@@ -64,7 +64,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- Experience Model (Step 4), Wireframes (Step 5), Functional Requirements (Step 6), and UX Flows (Step 7) are all approved
+- Experience Model (3A), Wireframes (3C-3F), and the approved Prototype Concept (3B, Identity Statement binding) are all approved. FR and UX Flows are downstream in v2.3 (optional inputs only).
 - Need to apply visual expression (typography, color, motion, etc.) without altering upstream
 - Ready to allocate VD-XXX IDs and run UI Gate
 
@@ -241,7 +241,7 @@ Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum 
 
 **v2.1 rename**: "UI Realization" → "UI Specification" (this skill produces executable specification, not final rendered UI).
 
-For each WF-XXX (from Wireframes Step 5):
+For each WF-XXX (from Wireframes Step 3F):
 
 - Restate and preserve the Screen Value Contract, information budget, dominant carrier, and grouping/container justifications
 - Apply Visual Direction Contract tokens (use `${token.path}` references)
@@ -372,7 +372,7 @@ Validation by:
 
 - **Missing any upstream doc-set**: stop. Direct user to complete upstream steps first.
 - **UI Gate fail**: revise Visual Direction + per-WF UI spec. Cannot proceed to Roadmap.
-- **Hard fail (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 5) if structural change needed. Loop back to Experience Model (Step 4) if EI hypothesis wrong. Do NOT silently override.
+- **Hard fail (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 3F) if structural change needed. Loop back to Experience Model (Step 3A) if EI hypothesis wrong. Do NOT silently override.
 - **Blend mode scope violation** (secondary_scope >2 items or forbidden axis): STOP. Convert to Derive mode instead of violating scope rules.
 - **Loaded `DESIGN_TOKEN_*` before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST.
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.
@@ -400,6 +400,6 @@ Validation by:
 
 **After UI Design Blueprint is approved, next step:**
 ```text
-Orchestrator records the Step 8 handoff, then run /pencil-ui <project> --highfi
+Orchestrator records the 3H handoff, then run /pencil-ui <project> --highfi
 ```
 (Pencil rendering happens in a separate pipeline. Resume `/ios-project-docs --continue` for Roadmap only after state, manifest, and `Render-Validated` metadata agree.)

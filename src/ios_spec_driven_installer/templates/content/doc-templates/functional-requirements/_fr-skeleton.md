@@ -277,8 +277,8 @@ System shall [action derived from UC's "I want to..." goal].
 ### Cross-Document (downstream)
 - [ ] Slug 1:1 with `use-cases/0N-[slug].md` (mandatory invariant)
 - [ ] Domain file name matches UC domain file name exactly
-- [ ] Wireframes (Step 5) will use this file's FRs as Source FR
-- [ ] Roadmap (Step 7) will use FR-XXX in spec `Covers` field
+- [ ] Wireframes (Step 3F) will use this file's FRs as Source FR
+- [ ] Roadmap (Step 6) will use FR-XXX in spec `Covers` field
 
 ---
 

@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-09-01
+
+### Added — Concept-First 6-Step Pipeline (Project Docs Workflow v2.3)
+
+- **Pipeline 9 bước → 6 bước**: PRD → Use Cases → **Prototype Concept + Wireframes (Creative Core)** → FR → UX Flows → Roadmap
+  - Bước 3 gộp 5 giai đoạn cũ vào một lõi sáng tạo: 3A Experience Foundations → 3B Product Concept Sprint (NEW) → 3C-3F Wireframes + Prototype Sprint + UX Direction Gate → 3G UI Blueprint → 3H High-Fi
+  - UI/hi-fi chạy **trước** FR: FR và UX Flows kế thừa thiết kế đã Render-Validated làm bằng chứng
+  - `Project_Overview` retired — architecture/tech content hấp thụ vào PRD §7.2.1 Key Architectural Decisions (medium/large; small skip với confirm)
+- **3B Product Concept Sprint (chống đóng hộp + chất riêng)**
+  - `skills/project-docs-wireframes/references/concept-sprint.md` (NEW): Divergence Quota ≥3 hướng cấu trúc, Anti-Default-Pattern Checklist, traceability tới research anchor + UC coverage, Identity Statement ("chất riêng": 1 đoạn + 3 signature elements vs top-3 đối thủ), rejected-directions archive
+  - `doc-templates/Prototype_Concept.md` (NEW): template project-level — selected direction + identity + directions + rejected archive + Pencil evidence + downstream bindings
+  - **Concept Gate §18.6** (`mobile-ui-master` 1.6.0 → 1.7.0): weighted 100đ (Concept-Metaphor Fit 20, UC Coverage 20, Distinctiveness 20, Live-Product Potential 20, Feasibility 10, Coherence 10) + hard fails (reskin, thiếu checklist, identity generic, thiếu archive)
+  - **`/pencil-ui --concept`** (`mobile-ui-pencil-renderer` 1.3.0 → 1.4.0 + `references/concept-rendering.md` NEW): render concept board `PROJECT / Concept-X / board` theo hướng; renderer KHÔNG chọn hướng thắng — user quyết, orchestrator ghi `concept_direction`
+- **State schema v3** (`project-docs-state-v3`): `pencil.phase` thêm `concept`; thêm `concept_status`, `concept_review_status`, `concept_direction`; migration in-place v2→v3
+- **Skills map per-step** trong command: mỗi bước liệt kê skill sử dụng (yêu cầu người dùng)
+- **Tests** — `tests/test_pencil_workflow_contract.py` thêm `test_v23_concept_sprint_contract_is_consistent_across_layers` (state v3 + concept fields + §18.6 + concept-sprint.md + Prototype_Concept.md + retirement Overview); 15/15 pass
+
+### Changed
+- `commands/ios-project-docs.md` — rewrite 6 bước, 8 phân đoạn Step 3, `handoff_step = 3` cho cả 4 handoff Pencil, deprecated `--design-system` / removed `--visual-direction`
+- `commands/pencil-ui.md` — 5 actions (`--concept/--lowfi/--prototype/--highfi/--review`), auto-detect route theo phase mới
+- `skills/project-docs-wireframes` — Phase A Concept Sprint trước Step 0; prerequisites thêm `Prototype_Concept.md` approved; `handoff_step` 5→3
+- `skills/project-docs-workflow` + `project-docs-contract` — chain table 6 bước, handoff checkpoints 3B/3C/3H, ID allocation table, loop-back rules, sub-spec triggers theo số bước mới
+- `skills/project-docs-prd` + `doc-templates/PRD.md` — absorb Overview (§7.2.1 + cross-references)
+- Doc-templates (UC/Wireframes/FR/UX_Flows/Roadmap/Experience_Model) — dependencies + step labels theo v2.3
+
+### Removed (cleanup)
+- `skills/project-docs-overview/` + `doc-templates/Project_Overview.md` — retired; toàn bộ tham chiếu trỏ về PRD (historical notes trong CHANGELOG giữ nguyên)
+
 ## [2.1.0] - 2026-XX-XX
 
 ### Added — Functional Prototype Sprint (Project Docs Workflow v2.2)

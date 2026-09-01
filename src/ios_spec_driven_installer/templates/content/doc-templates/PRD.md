@@ -171,6 +171,17 @@ graph TD
 - **Dependency Injection**: [TBD]
 - **Navigation**: [NavigationStack/TabView]
 
+### 7.2.1 Key Architectural Decisions
+*(absorbed from the retired Project_Overview — required for medium/large; small projects may skip with user confirmation)*
+
+| # | Decision | Rationale (Why X? Because Y.) | Trade-off |
+|---|----------|-------------------------------|-----------|
+| 1 | [Architecture choice, e.g., MVVM + Clean] | [Why this fits the product] | [What is sacrificed] |
+| 2 | [State management, e.g., @Observable] | [Why] | [Trade-off] |
+| 3 | [Modularity / offline-first / cloud-first] | [Why] | [Trade-off] |
+
+> **v2.3 note**: `Project_Overview.md` is retired. Its architecture/execution content lives here (this section + §7 Performance Requirements + §13 Timeline); its metrics content lives in §10. Downstream skills read PRD (not a separate Overview) for NFR and architecture context.
+
 ### 7.3 Backend & Services
 - **Backend**: [Firebase/Supabase/Custom API]
 - **Authentication**: [Auth method]
@@ -406,7 +417,7 @@ gantt
 - [ ] §4 Product Vision & Goals — Vision Statement, Goals & KPIs table (User Acquisition, Engagement, Retention, Revenue, Satisfaction)
 - [ ] §5 Features & Scope — MVP (P0) with user stories + ACs, Post-MVP (P1), Future (P2) with rationale
 - [ ] §6 User Flows — Primary flow (Mermaid `graph TD`), Secondary flows list
-- [ ] §7 Technical Specifications — Platform, Architecture, Backend & Services, AI/ML (if applicable), Third-Party Integrations, Performance Requirements
+- [ ] §7 Technical Specifications — Platform, Architecture, Backend & Services, AI/ML (if applicable), Third-Party Integrations, Performance Requirements, §7.2.1 Key Architectural Decisions (≥ 3 with rationale; medium/large only)
 - [ ] §8 Screen Inventory — table with # | Screen Name | Description | Priority | Dependencies (minimum 12 screens)
 - [ ] §9 Business Model — Revenue Strategy, Pricing, Cost Structure, Break-even Analysis
 - [ ] §10 Success Metrics & Analytics — Key Events to Track, Dashboards (Acquisition, Engagement, Retention, Revenue, Quality)
@@ -455,8 +466,8 @@ gantt
 - [ ] Change Log has version 1.0 entry
 
 ### Cross-Document (downstream consumers)
-- [ ] Project_Overview (Step 2) will reference this PRD by path
-- [ ] Use Cases (Step 3) will extract Feature Groups from §5 MVP Scope
+- [ ] Use Cases (Step 2) will extract Feature Groups from §5 MVP Scope
 - [ ] Use Cases will extract Screen Inventory from §8 (becomes WF-XXX seed IDs)
 - [ ] Use Cases will extract Competitor Matrix from §3 for differentiation context
-- [ ] Roadmap (Step 7) will reference PRD §5 for phase grouping
+- [ ] Functional Requirements (Step 4) will use §7.2.1 architecture decisions to derive NFRs
+- [ ] Roadmap (Step 6) will reference PRD §5 for phase grouping

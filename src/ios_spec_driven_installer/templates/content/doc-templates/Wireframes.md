@@ -160,9 +160,9 @@ For agents (`project-docs-flows`, downstream):
 - [ ] Each screen has User Intent matching UC's User Intent field
 
 ### Cross-Document (downstream consumers)
-- [ ] UX_Flows (Step 6) will mirror `0N-[slug].md` file names (slug 1:1)
+- [ ] UX_Flows (Step 5) will mirror `0N-[slug].md` file names (slug 1:1)
 - [ ] UX_Flows will reference every WF-XXX from §3 Screen Inventory Summary
-- [ ] Roadmap (Step 7) will use WF-XXX references in spec §C Covers
+- [ ] Roadmap (Step 6) will use WF-XXX references in spec §C Covers
 
 ---
 
@@ -171,7 +171,7 @@ For agents (`project-docs-flows`, downstream):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `Project_Overview.md`, `use-cases/` (must be approved first), `functional-requirements/` (must be approved first)
+**Dependencies**: `PRD.md`, `use-cases/` (must be approved first), `Prototype_Concept.md` (approved concept direction — v2.3), `Experience_Model.md` (approved first — v2)
 **Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-fr` is approved.

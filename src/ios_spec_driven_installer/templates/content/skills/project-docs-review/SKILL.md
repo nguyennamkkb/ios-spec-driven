@@ -32,18 +32,20 @@ Before executing this skill, you MUST read these files:
 
 ## Objective
 
-Cross-review the full project doc set for consistency, traceability, contradictions, and PRD/Overview duplication. Surface actionable issues grouped by severity.
+Cross-review the full project doc set for consistency, traceability, contradictions, and duplication. Surface actionable issues grouped by severity.
 
 ## Prerequisites
 
-- The 7 project docs in `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+- The project docs in `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
   1. `PRD.md`
-  2. `Project_Overview.md`
-  3. `Use_Cases.md`
-  4. `Functional_Requirements.md`
+  2. `Use_Cases.md`
+  3. `Prototype_Concept.md` (v2.3, when present)
+  4. `Experience_Model.md`
   5. `Wireframes.md`
-  6. `UX_Flows.md`
-  7. `Project_Implementation_Roadmap.md`
+  6. `UI_Design.md`
+  7. `Functional_Requirements.md`
+  8. `UX_Flows.md`
+  9. `Project_Implementation_Roadmap.md`
 
 If any file is missing, report the gap but continue reviewing what exists.
 

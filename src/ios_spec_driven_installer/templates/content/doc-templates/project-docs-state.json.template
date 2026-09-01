@@ -1,5 +1,5 @@
 {
-  "$schema_version": "project-docs-state-v2",
+  "$schema_version": "project-docs-state-v3",
 
   "project": "<project-name>",
   "size": "medium",
@@ -27,6 +27,9 @@
     "phase": "idle",
     "handoff_step": null,
     "review_target": null,
+    "concept_status": "pending",
+    "concept_review_status": "pending",
+    "concept_direction": null,
     "lowfi_status": "pending",
     "lowfi_review_status": "pending",
     "prototype_status": "pending",
@@ -45,13 +48,14 @@
 
   "gate_results": {
     "prd": "pending",
-    "overview": "pending",
     "uc": "pending",
+    "concept": "pending",
     "experience": "pending",
     "wireframes": "pending",
+    "ui": "pending",
+    "step3_complete": "pending",
     "fr": "pending",
     "flows": "pending",
-    "ui": "pending",
     "roadmap": "pending"
   },
 

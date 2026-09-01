@@ -327,4 +327,4 @@ When you discover a journey that spans 2+ domains:
 
 ### Cross-Document
 - [ ] Per-domain files correctly cross-reference Journey IDs
-- [ ] Roadmap (Step 7) will reference Journey-XXX in spec Covers field
+- [ ] Roadmap (Step 6) will reference Journey-XXX in spec Covers field

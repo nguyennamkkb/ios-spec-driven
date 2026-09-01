@@ -33,6 +33,8 @@ Before executing this skill, you MUST read these files:
 
 Create a PRD.md through interactive discovery and market research. Every claim must be backed by verifiable sources. No fabricated data.
 
+**v2.3 note:** the former Step 2 `Project_Overview.md` is retired. For `size = medium|large`, also fill PRD §7.2.1 Key Architectural Decisions (≥ 3 decisions with rationale + trade-off); for `size = small`, skip §7.2.1 after user confirmation. Downstream skills read the PRD for architecture/NFR context.
+
 ## Prerequisites
 
 - User is available to answer discovery questions

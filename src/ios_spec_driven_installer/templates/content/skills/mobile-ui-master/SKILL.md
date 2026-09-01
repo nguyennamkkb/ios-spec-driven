@@ -3,7 +3,7 @@ name: mobile-ui-master
 description: "Senior mobile UI/UX design skill with three explicit modes: mode=experience for Experience Intent and screen value, mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth."
 ---
 
-## 0. Invocation Contract (v1.6.0)
+## 0. Invocation Contract (v1.7.0)
 
 This skill is invoked in **three explicit modes** by the Project Docs Workflow v2.1 pipelines. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
 
@@ -1031,6 +1031,41 @@ Pass only when:
 
 Missing states/evidence, product-truth drift, contradictory function visibility, unusable progression, premature styling, or renderer-owned UX decisions are BLOCKERs. On pass, set only the Prototype target result; Step 5 then runs Remove 30%, Power User, comparison, and the existing weighted UX Direction Gate.
 
+### 18.6 Concept Gate — for `mode=review`, target `concept` (v2.3 NEW)
+
+This gate validates product-level concept directions produced by the Concept Sprint (project-docs-wireframes `references/concept-sprint.md`). It scores each direction and rejects boxed thinking; it does **not** select the winning direction — that is a user decision recorded as `concept_direction`.
+
+Rubric (per direction, total 100):
+
+| Criterion | Weight |
+|---|---:|
+| Concept-Metaphor Fit | 20 |
+| UC Coverage | 20 |
+| Distinctiveness (chất riêng) | 20 |
+| Live-Product Potential | 20 |
+| Feasibility (SwiftUI) | 10 |
+| Coherence with brand/research | 10 |
+
+Pass (per direction):
+- Total ≥ 75/100
+- No criterion < 3/5
+- Distinctiveness ≥ 4/5
+- UC Coverage ≥ 4/5
+
+**Hard fails — reject a direction regardless of score:**
+- The direction is a reskin of a default template pattern (tab bar + list-detail, generic dashboard, onboarding carousel) without documented rejected alternatives
+- Anti-default-pattern checklist is incomplete for the direction
+- Identity Statement is missing or generic (it could describe any app in the category)
+- The rejected-directions archive is absent
+- Research anchors are fabricated or missing
+
+Board-level pass only when:
+- Every required direction (≥3, structurally distinct) has a rendered concept board with a manifest evidence row
+- Boards communicate the structural bet (navigation model, mental model, metaphor), not styling polish
+- No board invents product behavior beyond UC Product Truth
+
+On pass, set only the Concept target result (`concept_review_status`); Project Docs resumes, presents scored directions, and the user selects `concept_direction`.
+
 ---
 
 ## 19. Cross-mode references
@@ -1064,6 +1099,7 @@ When invoked in `mode=review`, this skill MUST load:
 - Matching manifest evidence row
 - For target `lowfi`: source EI/UC and persisted concept rationale; do not load VD/UI/WF/FR/UX Flow
 - For target `prototype`: source EI/UC, reviewed Low-Fi evidence, persisted §D prototype specification, Function Visibility Matrix, state sequence, and matching state renders; do not load allocated WF/FR/UX Flow/UI/VD
+- For target `concept`: approved PRD (research + competitors), UC Goal Flows, Experience Model EI classes, and the persisted `Prototype_Concept.md` directions; do not load allocated WF/FR/UX Flow/UI/VD
 - For target `highfi`: matching VD/WF/UI specification and only the relevant EI/UC/FR/UX Flow sections
 
 If `mode=review` discovers issues that cannot be fixed in Pencil (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.

@@ -1,6 +1,6 @@
 # UC ↔ EI Coverage Matrix (v2 NEW — MANDATORY)
 
-This matrix tracks bidirectional mapping between Use Cases (Step 3) and Experience Intents (Step 4). MUST satisfy 5 coverage rules (A-E). Generated/updated by `project-docs-experience` skill.
+This matrix tracks bidirectional mapping between Use Cases (Step 2) and Experience Intents (Step 3A). MUST satisfy 5 coverage rules (A-E). Generated/updated by `project-docs-experience` skill.
 
 ---
 

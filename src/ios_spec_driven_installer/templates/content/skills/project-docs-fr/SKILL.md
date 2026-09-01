@@ -12,19 +12,18 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Layout Leakage Rule, sub-spec rule, EI/VD ownership)
-6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (architecture context for NFR design)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — Use Cases master + per-domain files (split format, REQUIRED; stop if missing)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/0N-*.md` — Experience Model (v2 NEW; provides EI rationale)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/0N-*.md` — Wireframes (provides design evidence)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_layout-leakage-audit.md` — only for v1→v2 migration (existing v1 FR batch audit)
+6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; §7.2.1 provides architecture context for NFR design)
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/0N-*.md` — Use Cases master + per-domain files (split format, REQUIRED; stop if missing)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/0N-*.md` — Experience Model (v2 NEW; provides EI rationale)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/0N-*.md` — Wireframes (provides design evidence)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_layout-leakage-audit.md` — only for v1→v2 migration (existing v1 FR batch audit)
 
 ## Non-Negotiable Rules
 
 - **Use Cases must be approved first.** FR cannot be written until `project-docs-uc` is complete.
 - **v2: Experience Model + Wireframes also approved first.** FR derives from UC + EI rationale + WF design evidence. Without EI and WF, FR cannot reference experience rationale or design evidence.
 - **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match `use-cases/0N-[slug].md` AND `experience-model/0N-[slug].md` AND `wireframes/0N-[slug].md` slug. Same PRD feature-group order, same index.
-- **Read PRD + Overview + UC + EI + WF first.** No FR creation without all five prerequisites. Overview provides architecture context for NFR design.
+- **Read PRD (incl. §7.2.1) + UC + EI + WF first.** No FR creation without all four prerequisites. PRD §7.2.1 provides architecture context for NFR design.
 - **Every FR traces to a UC.** Orphan FRs fail the Quality Check.
 - **Every FR ideally references relevant EI (experience rationale) and WF (design evidence).** STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
 - **Derive, don't invent.** Every FR field comes from a specific UC field. No FR content without UC source.
@@ -75,8 +74,7 @@ Source of truth is `use-cases/0N-*.md` (already approved). NFR catalog drives qu
 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists and is approved (split format v2.0+)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` all exist
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists (provides NFR design context)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (provides NFR design context via §7.2.1)
 - (For iOS apps) `ios-architecture` skill loaded for platform constraints
 
 ---
@@ -90,9 +88,8 @@ Apply the **selective-read protocol** — for each FR, read only the owning doma
 1. Read `Use_Cases.md` §3 Domain Map → list of `use-cases/0N-[slug].md` files (1:1 with your FR files)
 2. Read `Experience_Model.md` §3 Domain Map → list of `experience-model/0N-[slug].md` files (1:1)
 3. Read `Wireframes.md` §3 Domain Map → list of `wireframes/0N-[slug].md` files (1:1)
-4. Read `Project_Overview.md` once for architecture context (tech stack, design system, platform constraints) — needed for NFR design
-5. Read `PRD.md` once for product goals and scope
-6. For each domain `{NN}-{slug}` (one per PRD feature group):
+4. Read `PRD.md` once for product goals, scope, and architecture context (§7.2.1 Key Architectural Decisions — tech stack, platform constraints) — needed for NFR design
+5. For each domain `{NN}-{slug}` (one per PRD feature group):
    a. Read `use-cases/{NN}-{slug}.md §A, §B, §C (Goal Flows), §F`
    b. Read `experience-model/{NN}-{slug}.md §A, §B (EI + First Glance), §C (Selected Direction), §F`
    c. Read `wireframes/{NN}-{slug}.md §A, §C (Selected Composition + WF Allocation), §D (Per-Screen)`
@@ -118,7 +115,7 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md \
 cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md \
    {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-skeleton.md
 
-# Copy traceability skeleton (will be filled at Step 6)
+# Copy traceability skeleton (will be filled at Step 4)
 cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md \
    {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-uc-traceability.md
 ```
@@ -364,8 +361,8 @@ If FR is being created because of a design discovery, document the source: "Disc
 ## Error Handling
 
 - **Missing or non-split-format Use_Cases.md**: stop. Direct user to complete `project-docs-uc` first. FR requires split UC format (1:1 slug alignment impossible otherwise).
-- **Missing Experience_Model.md (v2 NEW)**: stop. Direct user to complete `project-docs-experience` (Step 4) first.
-- **Missing Wireframes.md**: stop. Direct user to complete `project-docs-wireframes` (Step 5) first.
+- **Missing Experience_Model.md (v2 NEW)**: stop. Direct user to complete `project-docs-experience` (Step 3A) first.
+- **Missing Wireframes.md**: stop. Direct user to complete `project-docs-wireframes` (Step 3C-3F) first.
 - **Slug mismatch between UC and FR**: STOP. Renumber or rename so `functional-requirements/0N-[slug].md` matches `use-cases/0N-[slug].md`.
 - **FR with no UC source**: re-trace or remove. Orphan FRs fail the gate.
 - **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to UC author.

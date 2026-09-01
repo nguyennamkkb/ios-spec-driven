@@ -157,9 +157,9 @@ Three files live alongside the master:
 - [ ] AC carry-forward verbatim (no rewriting, no "fixing")
 
 ### Cross-Document (downstream consumers)
-- [ ] Wireframes (Step 5) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
+- [ ] Wireframes (Step 3C) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
 - [ ] Wireframes will use Source FR cite in §B for each screen
-- [ ] Roadmap (Step 7) will use FR-XXX in spec `Covers` field
+- [ ] Roadmap (Step 6) will use FR-XXX in spec `Covers` field
 - [ ] NFR Summary in §6 will be cited by Roadmap and downstream specs
 
 ---
@@ -214,7 +214,7 @@ This rule mirrors the v1.x contract's `FR_auth.md` pattern but applies per-domai
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `Project_Overview.md`, `use-cases/` (must be approved first)
+**Dependencies**: `PRD.md` (incl. §7.2.1 architecture decisions), `use-cases/` (must be approved first), `Prototype_Concept.md` (approved concept direction), `wireframes/` (design evidence)
 **Sister files**: `./functional-requirements/_nfr-catalog.md`, `./functional-requirements/_fr-skeleton.md`, `./functional-requirements/_fr-uc-traceability.md`, `./functional-requirements/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. There is no monolithic intermediate. Every new project that runs `project-docs-fr` produces the master + N domain files in one pass, after `project-docs-uc` is approved.

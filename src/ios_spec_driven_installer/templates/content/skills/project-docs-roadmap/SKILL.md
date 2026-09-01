@@ -13,16 +13,15 @@ Before executing this skill, you MUST read these files:
 4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` — Overview (tech stack + project structure)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides perceptual thesis for risk detection)
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
-15. `{{IDE_CONFIG_DIR}}specs/[project-name]/.project-docs-state.json` — Pencil High-Fi approval state
-16. `{{IDE_CONFIG_DIR}}specs/[project-name]/pencil/Pencil_Manifest.md` — per-WF render/review evidence
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (including §7.2.1 tech stack + project structure)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
+9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides perceptual thesis for risk detection)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
+12. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/.project-docs-state.json` — Pencil High-Fi approval state
+15. `{{IDE_CONFIG_DIR}}specs/[project-name]/pencil/Pencil_Manifest.md` — per-WF render/review evidence
 
 ## Non-Negotiable Rules
 
@@ -76,8 +75,7 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md` exists (tech stack + project structure)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (tech stack + project structure via §7.2.1)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` (split) exists AND is approved (v2 NEW)
@@ -87,7 +85,7 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 - `.project-docs-state.json` satisfies the Pencil High-Fi hard prerequisite above
 - `pencil/Pencil_Manifest.md` has reviewed evidence for every required WF state/variant
 
-If any Pencil prerequisite is missing, STOP at the Step 8 handoff and direct the user to `/pencil-ui <project> --highfi` or `--review`; do not create any Roadmap file.
+If any Pencil prerequisite is missing, STOP at the 3H handoff and direct the user to `/pencil-ui <project> --highfi` or `--review`; do not create any Roadmap file.
 
 ---
 

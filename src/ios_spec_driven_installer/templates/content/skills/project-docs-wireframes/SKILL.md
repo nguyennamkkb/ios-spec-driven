@@ -1,6 +1,6 @@
 ---
 name: project-docs-wireframes
-description: Generate split Wireframes with divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Experience Model approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
+description: Generate split Wireframes with a product-level Concept Sprint (v2.3 Phase A), divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Experience Model approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
 ---
 
 # Required Skills & Files
@@ -17,31 +17,37 @@ Before executing this skill, you MUST read these files:
 8. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
 9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
 10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
-11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
-12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/prototype-rendering.md` — prototype evidence boundary and canonical state-sequence contract
+11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §18.6` — Concept Gate rubric (Phase A)
+12. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A; anti-boxing + Identity Statement)
+13. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
+14. `{{IDE_CONFIG_DIR}}skills/mobile-ui-pencil-renderer/references/prototype-rendering.md` — prototype evidence boundary and canonical state-sequence contract
 
 **v2 NEW required (Experience Model is upstream of Wireframes):**
 
-13. `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` — Experience master index
-14. `{{IDE_CONFIG_DIR}}doc-templates/experience-model/_experience-skeleton.md` — per-EI reference
-15. `{{IDE_CONFIG_DIR}}doc-templates/experience-model/_uc-ei-coverage.md` — mandatory UC↔EI matrix
-16. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` — Experience Model for this project (REQUIRED)
-17. `{{IDE_CONFIG_DIR}}specs/[project-name]/experience-model/0N-*.md` — per-domain EI files (REQUIRED)
+15. `{{IDE_CONFIG_DIR}}doc-templates/Experience_Model.md` — Experience master index
+16. `{{IDE_CONFIG_DIR}}doc-templates/experience-model/_experience-skeleton.md` — per-EI reference
+17. `{{IDE_CONFIG_DIR}}doc-templates/experience-model/_uc-ei-coverage.md` — mandatory UC↔EI matrix
+18. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` — Experience Model for this project (REQUIRED)
+19. `{{IDE_CONFIG_DIR}}specs/[project-name]/experience-model/0N-*.md` — per-domain EI files (REQUIRED)
+
+**v2.3 NEW required (Concept Sprint output):**
+
+20. `{{IDE_CONFIG_DIR}}doc-templates/Prototype_Concept.md` — product-level Concept Sprint output template
+21. `{{IDE_CONFIG_DIR}}specs/[project-name]/Prototype_Concept.md` — approved concept direction + Identity Statement (REQUIRED from Phase A onward)
 
 **Project docs (one per upstream step):**
 
-18. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
-19. `{{IDE_CONFIG_DIR}}specs/[project-name]/Project_Overview.md`
-20. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` (split format)
+22. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` (including its Product Overview section)
+23. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` (split format)
 
 **Optional (if v1→v2 migration or FR exists from v1 mid-flight):**
 
-21. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
+24. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
 
 ## Non-Negotiable Rules
 
 1. **Step 0 (v2 NEW): Restate Experience Intent.** Read EI from Experience Model. Restate First Glance + Scan Trace before drawing. NO Design System selection here.
-2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at UI Design (Step 8). Design token files are NOT loaded at this step.
+2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at UI Blueprint (Step 3G). Design token files are NOT loaded at this step.
 3. **WF-XXX IDs allocated here ONLY.** No upstream (UC, Experience Model) or downstream (UI Design) skill allocates WF-XXX.
 4. **Wireframes own STRUCTURAL DESIGN decisions.** Composition, interaction model, hierarchy, disclosure, content relationship, navigation, mental model.
 5. **No silent override of EI First Glance.** If wireframe cannot realize the EI hypothesis, reopen Experience Gate — do NOT silently modify EI.
@@ -66,6 +72,7 @@ Before executing this skill, you MUST read these files:
 24. **Function is not control.** Classify every function as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`; do not give every function permanent screen real estate.
 25. **Prototype by EI value.** Core EI prototypes the top two reviewed Low-Fi directions; Supporting EI prototypes the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based; Commodity EI normally skips with justification.
 26. **Prototype remains neutral and pre-FR.** It may reorganize where/when/how functions appear but must not invent required behavior, business rules, permissions, or outcomes.
+27. **Phase A Concept Sprint runs before any composition (v2.3 NEW).** ≥3 structurally distinct product directions + anti-default-pattern checklist + Identity Statement persisted in `Prototype_Concept.md`, rendered as concept boards, gated by Concept Gate §18.6, direction selected by the user. Per-EI composition must not contradict the selected direction.
 
 ---
 
@@ -103,9 +110,10 @@ wireframes/
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (including its Product Overview section for medium/large)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` exists (split-by-domain format v2.0+) — UC provides Source UC refs
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` exists (split-by-domain, v2 NEW) — Experience Model provides EI + First Glance + Scan Trace + selected concept
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Prototype_Concept.md` exists with the user-selected direction recorded in state (`concept_direction`, v2.3)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/use-cases/0N-*.md` files all exist
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/experience-model/0N-*.md` files all exist
 - (Optional) `functional-requirements/0N-*.md` files if FR exists from prior step or migration
@@ -113,6 +121,20 @@ wireframes/
 ---
 
 ## Workflow
+
+### Phase A (v2.3 NEW): Product Concept Sprint — MANDATORY before Step 0
+
+Follow `references/concept-sprint.md`. Summary:
+
+1. Generate ≥3 product-level concept directions (navigation model + mental model + interaction metaphor + motion personality — structurally distinct, never reskins)
+2. Run the anti-default-pattern checklist and trace every direction to PRD research anchors + UC coverage
+3. Write the Identity Statement ("chất riêng") per direction: one paragraph + 3 signature elements vs top-3 competitors
+4. Persist everything in `Prototype_Concept.md` (directions + rejected archive with reasons)
+5. Hand off concept boards via `/pencil-ui <project> --concept` (`phase = "concept"`, `handoff_step = 3`, `review_target = "concept"`)
+6. Concept Gate §18.6 scores directions; the USER selects the winner; orchestrator records `concept_direction`
+7. Skill sets `gate_results.concept = "passed"`
+
+Do NOT proceed to Step 0 until `concept_direction` is recorded and `Prototype_Concept.md` is approved.
 
 ### Step 0 (v2 NEW): Restate Experience Intent — MANDATORY before drawing
 
@@ -291,7 +313,7 @@ Before invoking Pencil, finish and save §B for every domain, create/update `pen
 {
   "pencil": {
     "phase": "lowfi",
-    "handoff_step": 5,
+    "handoff_step": 3,
     "review_target": "lowfi",
     "lowfi_status": "requested",
     "lowfi_review_status": "pending"
@@ -337,7 +359,7 @@ After §D is complete, request:
 {
   "pencil": {
     "phase": "prototype",
-    "handoff_step": 5,
+    "handoff_step": 3,
     "review_target": "prototype",
     "prototype_status": "requested",
     "prototype_review_status": "pending"
@@ -474,7 +496,7 @@ Do NOT copy detailed wireframe content here — it lives in domain files.
 3. **Verify Functional Prototype coverage** — Core has two reviewed candidates; conditional Supporting/Commodity decisions have evidence or justification.
 4. **Verify Prototype stress tests + UX Direction Gate passed** — no required EI advances without evidence; no EI with <80 score advances.
 5. Fix any items that fail the check
-6. Update state file: `gate_results.wireframes = "passed"`, `completed_steps` includes 5
+6. Update state file: `gate_results.wireframes = "passed"`, `completed_steps` includes 3 (with `gate_results.step3_complete = "passed"` after 3H High-Fi validation)
 7. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
@@ -521,7 +543,7 @@ When drawing ASCII layout, use iOS UI patterns (will be customized via design to
 
 ---
 
-## Cross-Screen Component Consistency Audit (run after Step 8)
+## Cross-Screen Component Consistency Audit (run after Step 3G)
 
 After completing all screen wireframes, audit component consistency:
 
@@ -551,12 +573,12 @@ Validation by:
 
 ## Error Handling
 
-- **No EI from Experience Model**: stop. Direct user to complete Step 4 (Experience Model) first.
+- **No EI from Experience Model**: stop. Direct user to complete Step 3A (Experience Foundations) first.
 - **Cannot realize EI structurally**: STOP. Reopen Experience Gate via project-docs-experience skill. Do NOT silently modify EI.
 - **UX Direction Gate fail** (total <80 or any criterion <3): revise concepts, regenerate. Cannot proceed with failing gate.
-- **Prototype evidence missing/fails**: preserve Step 5 state, revise §D or Pencil evidence, and rerun `/pencil-ui --prototype`; do not allocate WF-XXX.
+- **Prototype evidence missing/fails**: preserve Step 3 state, revise §D or Pencil evidence, and rerun `/pencil-ui --prototype`; do not allocate WF-XXX.
 - **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
-- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at UI Design (Step 8). Remove any visual styling from wireframes.
+- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at UI Blueprint (Step 3G). Remove any visual styling from wireframes.
 - **Screen missing archetype**: derive from EI perceptual thesis (not from prior UC §C, which no longer exists).
 - **Slug mismatch**: STOP. Align slugs 1:1 across use-cases/, experience-model/, wireframes/.
 - **Loaded multiple domain files**: re-do with selective-read rule.
