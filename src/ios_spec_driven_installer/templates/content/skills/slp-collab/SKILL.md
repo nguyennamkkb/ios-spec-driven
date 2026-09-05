@@ -1,92 +1,56 @@
 ---
 name: slp-collab
-description: Coordinate peer-to-peer communication and structured consultations in Herdr. Guides when to use a 60-second direct message for low-impact facts versus a durable consultation request (blocking/non-blocking) routed through Lead.
+description: Send SLP assignments, callbacks, consultations, and attention notices through the shared slp-send.sh wrapper. Also open (slp-open.sh) and close (slp-close.sh) peer agents gracefully.
 ---
 
-# SLP COLLAB: SAFE PEER COMMUNICATION & CONSULTATIONS
+# SLP communication
 
-## 1. Authority Boundaries & Strict Invariants
-- **Lead is the SOLE task scheduler:** Only Lead may assign tasks, delegate consultations, or resolve dependency conflicts.
-- **PEERS STRICTLY FORBIDDEN FROM (ĐIỀU CẤM KỴ TUYỆT ĐỐI):**
-  - ❌ Self-delegating child tasks or commanding another peer to perform code changes.
-  - ❌ Mutating files outside their own assigned `Owned scope`.
-  - ❌ Modifying another peer's `status.json` or registry entry.
-  - ❌ Creating circular peer-to-peer wait loops (Deadlock).
-- **Parent Accountability:** The peer holding the original assignment remains accountable for integrating consultation outputs into the final Handback.
+The shared sender lives only in this skill's `scripts/` directory. All Lead, Peer, and Supervisor messages use it. Run these commands from the project root:
 
-Detailed consultation specifications and templates: [Consultation Spec](references/CONSULTATION_SPEC.md).
-
----
-
-## 2. Communication Triage Matrix
-
-| Need | Channel | Durable Artifact? | Timeout / Gate |
-| :--- | :--- | :--- | :--- |
-| **1 factual clarification** (zero/low impact, e.g. "Which enum case is used for dark mode?") | **Direct Message** | No (cite fact in final handback) | **60 seconds hard timeout** |
-| **Evidence, code review, architectural choice, or scope change** | **Consultation** (routed via Lead) | Yes (`NNN-consultation-*.md` + consultant answer) | If `Blocking: true`, parent MUST stay `busy` |
-| **Independent new feature / module** | **Child Task** | Yes (Assignment Envelope + Handback) | Lead creates separate task |
-
-*CRITICAL RULE: Never use a Direct Message for decisions affecting architecture, security, API contracts, database schemas, or code mutations!*
-
----
-
-## 3. Direct Message Protocol (60s Low-Impact)
-
-Direct messages are permitted ONLY between live Tier 1 agents for single factual lookups.
-
-### 3.1 Send Envelope
-```text
-[QUESTION] parent=<owner>/<NNN> impact=<none|low>
-Need: <single answerable fact>
-Reply-to-pane: <sender pane ID>
-Reply: [REPLY] parent=<owner>/<NNN> fact=<answer> evidence=<file:line|none>
+```bash
+bash .agents/skills/slp-collab/scripts/slp-send.sh engineer-codex "Read herdr-context/engineer-codex/001-request-YYYY-MM-DD-topic.md and follow it."
+bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] engineer-codex: herdr-context/engineer-codex/001-answer-YYYY-MM-DD-topic.md — CONFIRM"
 ```
 
-### 3.2 Execution & Response via `herdr pane run`
-1. Sender fires message:
-   ```bash
-   herdr pane run "<TARGET_PANE>" "[QUESTION] parent=<owner>/<NNN> Need: <fact>. Reply by running: herdr pane run \"<SENDER_PANE>\" \"[REPLY] parent=<owner>/<NNN> fact=<answer>\""
-   ```
-2. Recipient answers back immediately via `herdr pane run "<SENDER_PANE>" "[REPLY] ..."`.
-3. **If no reply received within 60s:**
-   - ⛔ DO NOT guess or assume.
-   - ✅ Escalate to a Consultation request for Lead.
+Use `Lead` or an exact key in `peers.json` under `peers`. To contact Supervisor, Lead first registers it as a named entry under `peers`. The script resolves the registered pane, checks that it hosts a recognized agent in the caller's Herdr workspace, rejects blocked/unknown targets, then calls `herdr pane run` once. Do not send SLP messages with raw Herdr commands or guess pane IDs.
 
----
+Lead remains responsible for keeping the registry bound to the intended agent; a live pane check does not prove its occupant has not changed. A target may be working when receiving a callback. Assignment availability and scope checks remain the caller's responsibility.
 
-## 4. Consultation Protocol (Medium / High Impact)
+Pass the message as one quoted argument. Prefer single quotes for literal text containing `$`, backticks, or double quotes. Request/answer files, completion sequence, and role boundaries remain unchanged. Council seats still communicate through Lead.
 
-When a peer requires review, architectural clarification, or specialized judgment:
+On a nonzero exit, report the error; do not silently skip the message, guess another target, or retry automatically. If transport fails after input may have been sent, delivery is uncertain: verify before sending again. Preserve existing artifacts and task state for reconciliation. A successful send is not proof of receipt or task completion.
 
-### 4.1 Parent Creates Consultation Request
-Write `herdr-context/<owner>/<NNN>-consultation-YYYY-MM-DD-<topic>.md`:
+No inbox, ACK, queue, daemon, or polling is added. [Sender](scripts/slp-send.sh).
 
-```markdown
-# Consultation — <topic>
-**Parent Task:** <owner>/<NNN>
-**Requested Role:** <Reviewer | Architect | Security Specialist>
-**Impact:** <medium | high>
-**Blocking:** <true | false>
+## Opening a peer agent
 
-## Question
-<Precise technical decision or evidence needed>
+Use `slp-open.sh` to spin up (or reopen) a peer in Herdr without bypassing the shared transport layer:
 
-## Context & References
-- <Relevant files and line numbers>
-
-## Required Output
-- <Decision / verified finding with file:line evidence>
-- <Residual risks or unverified assumptions>
+```bash
+bash .agents/skills/slp-collab/scripts/slp-open.sh engineer-pi --engine pi --role engineer
+bash .agents/skills/slp-collab/scripts/slp-open.sh scout-omp --restored   # reopen a closed peer
 ```
-*(See full templates: [references/CONSULTATION_SPEC.md](references/CONSULTATION_SPEC.md))*
 
-### 4.2 Lead Delegation & Routing
-1. Parent notifies Lead via `herdr pane run "<LEAD_PANE>" "[CONSULT_REQUEST] <consultation-path>"`.
-2. Lead delegates to an idle consultant via `herdr pane run "<CONSULTANT_PANE>" "Read <path>, answer with no-write, reply to Lead."`.
-3. Consultant hands back answer to Lead.
-4. Lead notifies Parent: `herdr pane run "<PARENT_PANE>" "[CONSULT_RESOLVED] <answer-path>"`.
+- Creates (or reuses) a Herdr tab labelled `<peer-name>`, launches the engine CLI inside the pane, binds the live `pane_id` into `peers.json`, and writes/refreshes `saved_sessions.json`.
+- Initializes `herdr-context/<peer>/_state/{status.json, context-compact.md, MEMORY.md}` if missing.
+- **Idempotent**: a peer already live is a no-op (exit 0); a peer in `closed_session` state is reopened (pass `--restored` to tag it explicitly).
+- Flags `--engine` and `--role` are optional; both are inferred from the existing registry entry, then from the `<role>-<agent>` name pattern.
+- Exit codes: `0` ok, `1` generic, `2` usage, `3` peer, `4` Herdr not responsive, `5` engine binary missing.
 
-### 4.3 Completion Gate Invariant (BẮT BUỘC)
-- For **`Blocking: true`**:
-  - The parent peer **MUST remain in `state: "busy"`**.
-  - The parent peer **MUST NOT publish its Handback file or transition to `state: "idle"`** until it receives the consultant's answer and incorporates its findings.
+[Opener](scripts/slp-open.sh).
+
+## Closing a peer agent
+
+Use `slp-close.sh` to take a peer offline without losing its durable state:
+
+```bash
+bash .agents/skills/slp-collab/scripts/slp-close.sh engineer-codex
+bash .agents/skills/slp-collab/scripts/slp-close.sh engineer-codex --hard --force   # full wipe (irreversible)
+```
+
+- Default mode is `--soft`: closes the Herdr tab hosting the peer's pane, marks the registry entry `closed_session` (pane_id cleared, `closed_at` recorded), and keeps `herdr-context/<peer>/` plus `saved_sessions.json` so `slp-open.sh --restored` (or `bootstrap.sh`) can reattach the peer later.
+- `--hard` additionally removes the peer's directory and drops its entry from `peers.json` / `saved_sessions.json`. Not reversible without backup.
+- `--force` overrides idempotency when the peer is already marked closed (useful after a stale Herdr restart).
+- Exit codes: `0` ok, `1` generic, `2` usage, `3` peer not found, `4` already closed, `5` Herdr failure, `6` preconditions missing (must run inside a Herdr pane with `jq` available).
+
+[Closer](scripts/slp-close.sh).

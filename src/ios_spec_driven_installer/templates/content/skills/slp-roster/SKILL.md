@@ -64,14 +64,16 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh Lead
 bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-a
 ```
 
-### 3.2 Resolution Priority Order
+### 3.2 Shared Sender
+
+All SLP messages use the shared script; callers provide registry keys rather than pane IDs:
+
+```bash
+bash .agents/skills/slp-collab/scripts/slp-send.sh scout-omp "Read the assignment file and follow it."
+bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] scout-omp: <answer-path> — CONFIRM"
 ```
-[Priority 1: Logical Name Lookup] -> herdr agent prompt <logical_name> "..."
-               ↓ (if lookup fails or name empty)
-[Priority 2: Pane ID Fallback]     -> herdr pane run <pane_id> "..."
-               ↓ (if pane run fails or pane empty)
-[Priority 3: File Polling]         -> Write durable file; Lead polling discovers it.
-```
+
+The script reads the registry, checks the live agent in the caller workspace, and sends once. No guessed target, raw-command fallback, or file polling. `resolve_target.sh` remains a read-only diagnostic helper. Lead must verify bindings after pane or agent replacement. See [slp-collab](../slp-collab/SKILL.md).
 
 ---
 

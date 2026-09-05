@@ -61,7 +61,7 @@ Read the full request file at `herdr-context/<WORKER_NAME>/NNN-request-*.md`.
 ### STEP 2 — Plan & Investigate
 - Survey existing code (`grep_search`, `view_file`) within allowed bounds.
 - If external factual clarification is needed:
-  - **1 Fact, Zero/Low Impact:** Send 60s direct message via `slp-collab`.
+  - **1 Fact, Zero/Low Impact:** Send a direct message via `slp-collab` using `bash .agents/skills/slp-collab/scripts/slp-send.sh <peer-name> "<question>"`; the script does not wait for a reply.
   - **Decision / Scope Change:** Write consultation request for Lead.
 
 ### STEP 3 — Execute & Verify
@@ -118,7 +118,7 @@ A task is ONLY complete when all 5 steps are executed in this strict sequence:
                           ↓
 [4. Refresh context-compact.md via slp-state script]
                           ↓
-[5. Callback to Lead Pane: herdr pane run "<LEAD_PANE>" "[DONE/BLOCKED] ..."]
+[5. Callback to Lead Pane: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE/BLOCKED] ..."]
 ```
 
 ### Script Execution:
@@ -146,11 +146,8 @@ jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW
 # 2. Refresh context-compact.md using slp-state compiler script
 bash .agents/skills/slp-state/scripts/compile_compact.sh "$WORKER_NAME"
 
-# 3. Notify Lead via herdr pane run (Callback with Status + Answer Path + Disposition)
-LEAD_PANE=$(jq -r '.Lead.pane_id // empty' herdr-context/_registry/peers.json)
-if [ -n "$LEAD_PANE" ]; then
-  herdr pane run "$LEAD_PANE" "[DONE] $WORKER_NAME: $ANSWER_PATH — $DISPOSITION"
-fi
+# 3. Notify Lead through the shared sender (do not skip callback errors)
+bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] $WORKER_NAME: $ANSWER_PATH — $DISPOSITION"
 ```
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*

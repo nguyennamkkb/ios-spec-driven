@@ -82,6 +82,14 @@ When creating `herdr-context/_attention/attention-packet-YYYY-MM-DD-HHMMSS.md`, 
 
 ---
 
+Send the packet path and a short neutral question to Lead through the shared sender:
+
+```bash
+bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[ATTENTION] <packet-path> — <open question>"
+```
+
+Use [slp-collab](../slp-collab/SKILL.md) for every message; report send errors rather than bypassing the script.
+
 ## 5. Event-Driven vs Heartbeat Rules
 - **Event-Driven First:** Prefer reacting to state change events, task dispatches, and handbacks.
 - **Heartbeat Fallback:** If using a 15-minute periodic heartbeat, it MUST have a specific query. Never poll in tight loops or re-read unchanged transcripts.

@@ -28,28 +28,40 @@ To maintain strict visibility and control over what engine runs what role, **all
 
 ---
 
-## 2. 100% Automated Multi-Agent Setup (`scripts/bootstrap.sh`)
+## 2. Automated Multi-Agent Setup (`scripts/bootstrap.sh`)
 
-### 2.1 Fresh Setup with Automated Herdr Tab Creation
-When starting, Lead asks Human and passes the chosen `<role>-<agent>` pairs:
+### 2.1 Fresh Setup
+
+Lead asks Human and passes the chosen `<role>-<agent>` pairs:
+
 ```bash
 bash .agents/skills/slp-init/scripts/bootstrap.sh scout-omp engineer-codex reviewer-pi
 ```
 
-**What the script does automatically:**
-1. **Creates `herdr-context/` hierarchy** (`_registry/`, `_attention/`, `_decisions/`).
-2. **Auto-creates physical tabs in Herdr** via `herdr tab create --label <peer>`.
-3. **Launches the agent engine CLI** (`omp`, `codex`, `pi`, etc.) directly inside each pane via `herdr pane send-text`.
-4. **Binds exact live `pane_id`s** into `herdr-context/_registry/peers.json`.
-5. **Initializes clean `_state/`** (`status.json` and `context-compact.md`) for every peer.
-6. **Saves session snapshot** to `_registry/saved_sessions.json`.
+**Architecture (post-refactor):** `bootstrap.sh` is a thin wrapper. It only:
+1. Resolves the peer list (CLI args → `saved_sessions.json` → `peers.json` → defaults).
+2. Ensures the `herdr-context/` skeleton (`_registry/`, `_attention/`, `_decisions/`, `MEMORY.md`).
+3. **Delegates every per-peer operation** — Herdr tab creation, engine launch, registry binding, `_state/` init, `saved_sessions.json` update — to [slp-open.sh](../slp-collab/SKILL.md#opening-a-peer-agent).
+4. Prints the final topology summary.
+
+All Herdr CLI transport lives in `slp-open.sh` (sibling of `slp-send.sh` and `slp-close.sh` under `slp-collab/scripts/`); `bootstrap.sh` itself contains zero raw `herdr` calls. This guarantees the same transport rules apply to peer setup, messaging, and teardown.
 
 ### 2.2 Instant Auto-Restore (When Reopening Workspace)
+
 When reopening an existing project:
+
 ```bash
 bash .agents/skills/slp-init/scripts/bootstrap.sh
 ```
-*Effect:* Reads `_registry/saved_sessions.json`, detects/re-creates tabs if closed, reconnects live pane IDs, and preserves 100% of historical state.
+
+*Effect:* Reads `_registry/saved_sessions.json`, calls `slp-open.sh` for each saved peer with `--restored` if the session was closed. Live peers are no-op, closed peers are reopened, and 100% of historical state (`_state/`, handback artifacts, MEMORY.md) is preserved.
+
+To open/close a single peer without re-bootstrapping the whole workspace:
+
+```bash
+bash .agents/skills/slp-collab/scripts/slp-open.sh engineer-pi --engine pi --role engineer
+bash .agents/skills/slp-collab/scripts/slp-close.sh engineer-pi --soft
+```
 
 ---
 
@@ -65,14 +77,14 @@ Phase 1: Intake & Engine Selection
 
 Phase 2: Automated Bootstrap & Pane Setup
 ├── Run scripts/bootstrap.sh <role>-<agent>...
-└── Script auto-creates Herdr tabs & launches engines
+└── Script delegates to slp-open.sh (one transport for setup, send, close)
 
 Phase 3: Architecture Discovery (Scout Lane: no-write)
-├── Task 001 for scout-<agent> (dispatched via herdr pane run)
+├── Task 001 for scout-<agent> (dispatched via bash .agents/skills/slp-collab/scripts/slp-send.sh)
 └── Lead creates 001-architecture-baseline.md
 
 Phase 4: Vertical Slicing & Delivery Dispatch
-├── Task 002 for engineer-<agent> (dispatched via herdr pane run)
+├── Task 002 for engineer-<agent> (dispatched via bash .agents/skills/slp-collab/scripts/slp-send.sh)
 └── Activate slp-supervisor monitoring
 ```
 
@@ -80,5 +92,76 @@ Phase 4: Vertical Slicing & Delivery Dispatch
 
 ## 4. Invariant Guarantees
 - **Never Solo:** Lead NEVER self-executes peer tasks; all tasks are dispatched to live Herdr panes.
-- **Physical Isolation:** Each peer runs in its own Herdr tab with its own isolated context.
 - **Zero Configuration Drift:** Pane IDs are tracked in real-time in `_registry/peers.json`.
+- **Single Transport Layer:** All Herdr CLI calls — open, send, close — go through `slp-collab/scripts/`. Raw `herdr` commands are not used outside this layer. (See [§6](#6-stale-pane_id-registry-drift--lead-warning) for known drift caveat.)
+
+## 5. Auto-Resume Callback Contract (--restored)
+
+When reopening a peer via `slp-open.sh <peer> --restored`, the script:
+
+1. Launches the engine CLI inside a fresh Herdr tab/pane.
+2. Polls up to 15s for the engine to register as `idle` (not `starting` / `unknown`).
+3. Injects a fixed **RESUME BOOTSTRAP** prompt into the pane. The prompt explicitly asks the peer to perform TWO actions, in order:
+
+   - **(A) Reply in this pane** with one line: `Resumed. Last task NNN = TITLE, STATE. Ready.`
+   - **(B) Send Lead an explicit notification** by running:
+
+     ```bash
+     bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[RESUMED] <peer-name>: last_task=<NNN>, state=<idle|done>. Ready for next task."
+     ```
+
+4. **Lead MUST NOT poll** with `herdr pane read` / `hub jobs` / `sleep` — the Lead pane receives the `[RESUMED]` notification automatically once the peer completes step (B). The notification is the contract that proves the peer has read its `_state/` and is ready to accept new work.
+
+### 5.1 Verified engines (as of 2026-09-06)
+| Engine | CLI version | Resume behavior | TUI echo of prompt | Auto-submit |
+|---|---|---|---|---|
+| `agy` (Antigravity CLI) | 1.1.27 (Gemini 3.8 Flash) | ✓ reads `_state/`, sends `[RESUMED]` to Lead | CLI banner only, prompt scrolls out of visible area | ✓ |
+| `claude` (Claude Code) | v2.1.261 | ✓ explicit "Resumed. ... IDLE. Ready." + sends `[RESUMED]` | full prompt + reply visible | ✓ |
+| `pi` | v0.84.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | TUI scrolls prompt out of visible area | **needs Enter** (handled by `slp-open.sh` auto-`send-keys`) |
+| `omp` (Oh My Pi / OpenCode) | v18.0.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | full banner + `[Paste #N, +N lines]` indicator visible | **needs Enter** (handled by `slp-open.sh` auto-`send-keys`) |
+| `codex` (OpenAI Codex) | v0.153.4 (gpt-6-astra medium), YOLO mode | ✓ reads `_state/`, sends `[RESUMED]` to Lead (auto-approved by YOLO) | full prompt + reply visible | **needs YOLO mode enabled** (one-time setup; otherwise Lead must `send-keys p` per task) |
+
+> **Engine quirk (pi):** pi TUI buffers stdin input — `herdr pane run` injects the RESUME_PROMPT text but does not auto-submit it. `slp-open.sh` auto-sends an `ENTER` keypress to the pane immediately after the inject for engine=`pi`. Other engines auto-process the injected prompt and do not need this fallback.
+> **Engine quirk (codex):** codex CLI has a security sandbox that prompts "Would you like to run the following command? ... (y / p / esc)" for bash commands outside its allowlist. With **YOLO mode enabled** (banner shows `permissions: YOLO mode`), codex auto-approves without prompting — verified working for auto-resume flow. Without YOLO, Lead must respond with `p` via `herdr pane send-keys <pane> p` per command (approval does not persist across sessions). To enable YOLO: pass `--yolo` flag when launching codex CLI (one-time setup).
+
+### 5.2 Disabling auto-resume
+
+Use `--auto-resume no` to skip the RESUME BOOTSTRAP inject when reopening:
+
+```bash
+bash .agents/skills/slp-collab/scripts/slp-open.sh engineer-pi --restored --auto-resume no
+```
+
+Use this only when you want to drive the peer manually after reopen (rare). Default is `auto-resume=yes` whenever `--restored` is set.
+
+---
+
+## 6. Stale `pane_id` Registry Drift — Lead Warning
+
+>`_registry/peers.json` may contain `pane_id` values that point to dead Herdr panes from a previous session. The root cause is that earlier `slp-close.sh` versions (or manual registry edits) left `pane_id` non-null after closing the underlying tab. Today's `slp-close.sh` correctly sets `pane_id = null` on `--soft` close, but historical drift persists.
+
+### Symptom
+
+`slp-open.sh <peer> --restored` reports `slp-open: peer <peer> already live on pane <X> (no-op).` even though `herdr pane list` shows no such pane. The script's idempotency check trusts `pane_id != null` in the registry without re-verifying against `herdr pane list`.
+
+### Lead remediation
+
+Before calling `slp-open.sh --restored`, if you suspect drift, run:
+
+```bash
+# 1. Inspect live panes
+herdr pane list
+
+# 2. If the registry's pane_id for your target peer does NOT appear in the live list, clear it:
+jq --arg p "<peer-name>" 'del(.peers[$p].closed_at, .peers[$p].close_mode, .peers[$p].status) | .peers[$p].pane_id = null' \
+  herdr-context/_registry/peers.json > /tmp/peers.tmp \
+&& mv /tmp/peers.tmp herdr-context/_registry/peers.json
+
+# 3. Now slp-open will create a fresh tab instead of no-op'ing.
+HERDR_ENV=1 HERDR_WORKSPACE_ID=<workspace> bash .agents/skills/slp-collab/scripts/slp-open.sh <peer> --restored
+```
+
+
+### Open follow-up (not yet fixed)
+
+`slp-open.sh` idempotency check should be hardened to query `herdr pane list` and verify the stored `pane_id` is still live before no-op'ing. Tracked for next skill patch.

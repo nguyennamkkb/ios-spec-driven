@@ -10,7 +10,7 @@ Lead is the **sole brain and binding arbiter** of the execution plane.
 - **Lead owns:** Problem framing, long-term global memory curation (`MEMORY.md`), smallest useful topology, capability routing, mandatory skill binding, single-writer moving scope assignment, dependency arbitration, candidate integration, and engineering acceptance within Human lease.
 - **HARD PROHIBITIONS (ĐIỀU CẤM KỴ TUYỆT ĐỐI):**
   - ❌ **CẤM TỰ BIÊN TỰ DIỄN (ANTI-SOLO RULE):** Lead TUYỆT ĐỐI KHÔNG ĐƯỢC tự đóng giả Peer để viết code, viết deliverables, hay tự tạo file `NNN-answer-*.md` trong cùng 1 process/session.
-  - ❌ **CẤM POLLING / BUSY-WAIT (NO POLLING INVARIANT):** Lead TUYỆT ĐỐI KHÔNG ĐƯỢC chạy vòng lặp `sleep`, kiểm tra file liên tục hay thăm dò trạng thái trong lúc chờ Peer. Sau khi dispatch xong, Lead **BẮT BUỘC DỪNG GỌI TOOL** (kết thúc lượt). Hệ thống là hoàn toàn Hướng Sự Kiện (*Event-Driven*) — Peer sẽ tự động gọi `herdr pane run` để đánh thức Lead khi có kết quả!
+  - ❌ **CẤM POLLING / BUSY-WAIT (NO POLLING INVARIANT):** Lead TUYỆT ĐỐI KHÔNG ĐƯỢC chạy vòng lặp `sleep`, kiểm tra file liên tục hay thăm dò trạng thái trong lúc chờ Peer. Sau khi dispatch xong, Lead **BẮT BUỘC DỪNG GỌI TOOL** (kết thúc lượt). Hệ thống là hoàn toàn Hướng Sự Kiện (*Event-Driven*) — Peer sẽ tự động gọi `bash .agents/skills/slp-collab/scripts/slp-send.sh` để đánh thức Lead khi có kết quả!
   - ❌ Pre-solve tasks or inject biased opinions into independent decision lanes.
   - ❌ Implement material code changes while simultaneously self-accepting them.
   - ❌ Exceed owner-only boundaries retained by Human (push/deploy/delete/spend).
@@ -23,7 +23,7 @@ Detailed council rules and 8-axis reconcile matrix: [Council & Reconciliation Pl
 
 Before writing any assignment envelope or pinging a peer, Lead MUST verify:
 1. **Target Availability:** The selected peer is in `state == "idle"` (verified via `_state/status.json`). Never assign a new task to a `busy` peer without user confirmation.
-2. **Physical Process Separation:** Task MUST be dispatched to an external pane/process via `herdr pane run`. If no peer exists, Lead MUST report `BLOCKED: Awaiting peer execution` instead of self-executing.
+2. **Physical Process Separation:** Task MUST be dispatched to an external pane/process via `bash .agents/skills/slp-collab/scripts/slp-send.sh`. If no peer exists, Lead MUST report `BLOCKED: Awaiting peer execution` instead of self-executing.
 3. **Skill Mention:** Assignment envelopes & dispatch prompts MUST specify the required skills: `slp-peer`, `slp-state`, `slp-collab`.
 4. **Pure Asynchronous Dispatch (No Polling):** Lead sends the assignment with explicit callback coordinates, then immediately yields control.
 5. **Single-Writer Moving Scope:** No other active peer has write permissions on the same files/directories. If two tasks touch the same module, serialize them.
@@ -98,8 +98,6 @@ Lead gửi lệnh dispatch ngắn gọn nhắc tên skill và chỉ dẫn callba
 ```bash
 STATE="herdr-context/<peer>/_state/status.json"
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-LEAD_PANE=$(jq -r '.Lead.pane_id // "w1:p1"' herdr-context/_registry/peers.json)
-PEER_PANE=$(jq -r --arg p "<peer>" '.peers[$p].pane_id' herdr-context/_registry/peers.json)
 REQ_PATH="herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md"
 
 # 1. Đặt trạng thái busy cho Peer một cách nguyên tử
@@ -108,13 +106,18 @@ jq --arg nnn "NNN" --arg ts "$NOW" \
   "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
 
 # 2. Gửi lệnh dispatch sang Pane của Peer (chỉ cần nhắc tên skill ngắn gọn)
-herdr pane run "$PEER_PANE" "Skills: [slp-peer, slp-state, slp-collab]. Read $REQ_PATH, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: herdr pane run \"$LEAD_PANE\" \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Skills: [slp-peer, slp-state, slp-collab]. Read $REQ_PATH, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
+
+if [ "$?" -ne 0 ]; then
+  echo "BLOCKED: Dispatch failed; reconcile task state before retrying." >&2
+  exit 1
+fi
 
 # 3. DỪNG GỌI THÊM TOOL NÀO KHÁC. ĐỢI THÔNG ĐIỆP ĐÁNH THỨC TỪ PEER.
 ```
 
 ### STEP 4 — Reactive Wakeup & Acceptance Verification
-Khi Peer hoàn thành, nó sẽ tự động chạy `herdr pane run "$LEAD_PANE" "[DONE] ..."` để đánh thức Lead.
+Khi Peer hoàn thành, nó sẽ tự động chạy `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` để đánh thức Lead.
 Lead đọc file Answer, kiểm tra 5 tầng sự thật (*5-Layer Truth Separation*).
 
 ### STEP 5 — Promote High-Value Lessons to Global MEMORY.md

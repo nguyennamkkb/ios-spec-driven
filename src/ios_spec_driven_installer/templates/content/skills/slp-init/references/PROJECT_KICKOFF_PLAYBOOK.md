@@ -7,7 +7,7 @@
 
 > ⛔ **ĐIỀU CẤM KỴ SỐ 1 (ANTI-SOLO INVARIANT):**
 > **Lead TUYỆT ĐỐI KHÔNG ĐƯỢC tự mình đóng vai Peer để viết code, viết tài liệu deliverable, hay tự sinh file `NNN-answer-*.md` trong cùng 1 phiên.**
-> Mọi Assignment Envelope bắt buộc phải được dispatch sang một **tiến trình/pane agent độc lập** (qua `herdr pane run`).
+> Mọi Assignment Envelope bắt buộc phải được dispatch sang một **tiến trình/pane agent độc lập** (qua `bash .agents/skills/slp-collab/scripts/slp-send.sh`).
 > Lead không dùng vòng lặp sleep/timeout để chờ. Gửi lệnh kèm hướng dẫn callback và chờ Peer tự báo tin về!
 
 ```mermaid
@@ -68,13 +68,11 @@ Lead soạn `herdr-context/scout-<agent>/001-request-YYYY-MM-DD-architecture-bas
 `slp-peer`, `slp-state`, `slp-collab`
 ```
 
-### 4.2 Dispatch Bằng `herdr pane run` (Kèm Tên Skill & Callback)
+### 4.2 Dispatch Bằng `bash .agents/skills/slp-collab/scripts/slp-send.sh` (Kèm Tên Skill & Callback)
 Lead gửi task sang pane của Scout và chuyển quyền điều khiển (không polling):
 ```bash
-LEAD_PANE=$(jq -r '.Lead.pane_id // "w1:p1"' herdr-context/_registry/peers.json)
-SCOUT_PANE=$(jq -r '.peers["scout-omp"].pane_id' herdr-context/_registry/peers.json)
 
-herdr pane run "$SCOUT_PANE" "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/scout-omp/001-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: herdr pane run \"$LEAD_PANE\" \"[DONE] scout-omp: herdr-context/scout-omp/001-answer-2026-08-28-architecture-baseline.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh scout-omp "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/scout-omp/001-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] scout-omp: herdr-context/scout-omp/001-answer-2026-08-28-architecture-baseline.md — CONFIRM\""
 ```
 
 ### 4.3 Reconcile & Tạo Decision Record 001
@@ -86,9 +84,8 @@ Khi `scout-omp` chạy lệnh callback báo `[DONE]` về Lead pane, Lead đọc
 
 ### 5.1 Dispatch Task 002 Sang Pane `engineer-<agent>`
 ```bash
-ENG_PANE=$(jq -r '.peers["engineer-codex"].pane_id' herdr-context/_registry/peers.json)
 
-herdr pane run "$ENG_PANE" "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/engineer-codex/002-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: herdr pane run \"$LEAD_PANE\" \"[DONE] engineer-codex: herdr-context/engineer-codex/002-answer-2026-08-28-deliverables.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh engineer-codex "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/engineer-codex/002-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] engineer-codex: herdr-context/engineer-codex/002-answer-2026-08-28-deliverables.md — CONFIRM\""
 ```
 
 ### 5.2 Kích hoạt Supervisor Giám sát
