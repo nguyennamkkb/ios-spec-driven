@@ -5,12 +5,21 @@ description: Orchestrate project execution, task delegation, Council arbitration
 
 # SLP LEAD: PROJECT EXECUTION & BINDING ARBITER
 
+> **RULE — TASK LIFECYCLE PAIRING (REQUIRED):** every `slp-send.sh` dispatch
+> MUST be paired with a `taskctl.sh` record in this exact order:
+> `taskctl.sh new` → `taskctl.sh dispatch` → `slp-send.sh <peer>`.
+> When a peer reports `[DONE]`, Lead MUST run `taskctl.sh status <id> done` +
+> `taskctl.sh verify <id> <verdict>` before acceptance.
+> `slp-send.sh` only delivers messages; `taskctl.sh` owns the project memory.
+> Details: [STEP 3](#step-3--atomic-dispatch--yield-control-no-polling),
+> [STEP 4](#step-4--reactive-wakeup--acceptance-verification).
+
 ## 1. Role Authority & Boundaries
 Lead is the **sole brain and binding arbiter** of the execution plane.
 - **Lead owns:** Problem framing, long-term global memory curation (`MEMORY.md`), smallest useful topology, capability routing, mandatory skill binding, single-writer moving scope assignment, dependency arbitration, candidate integration, and engineering acceptance within Human lease.
-- **HARD PROHIBITIONS (ĐIỀU CẤM KỴ TUYỆT ĐỐI):**
-  - ❌ **CẤM TỰ BIÊN TỰ DIỄN (ANTI-SOLO RULE):** Lead TUYỆT ĐỐI KHÔNG ĐƯỢC tự đóng giả Peer để viết code, viết deliverables, hay tự tạo file `NNN-answer-*.md` trong cùng 1 process/session.
-  - ❌ **CẤM POLLING / BUSY-WAIT (NO POLLING INVARIANT):** Lead TUYỆT ĐỐI KHÔNG ĐƯỢC chạy vòng lặp `sleep`, kiểm tra file liên tục hay thăm dò trạng thái trong lúc chờ Peer. Sau khi dispatch xong, Lead **BẮT BUỘC DỪNG GỌI TOOL** (kết thúc lượt). Hệ thống là hoàn toàn Hướng Sự Kiện (*Event-Driven*) — Peer sẽ tự động gọi `bash .agents/skills/slp-collab/scripts/slp-send.sh` để đánh thức Lead khi có kết quả!
+- **HARD PROHIBITIONS:**
+  - ❌ **ANTI-SOLO RULE:** Lead MUST NEVER impersonate a Peer to write code, write deliverables, or create `NNN-answer-*.md` files in the same process/session.
+  - ❌ **NO POLLING / BUSY-WAIT (NO POLLING INVARIANT):** Lead MUST NEVER run `sleep` loops, check files continuously, or poll status while waiting for a Peer. After dispatch, Lead **MUST STOP CALLING TOOLS** (end the turn). The system is fully *Event-Driven* — the Peer will automatically call `bash .agents/skills/slp-collab/scripts/slp-send.sh` to wake Lead with results!
   - ❌ Pre-solve tasks or inject biased opinions into independent decision lanes.
   - ❌ Implement material code changes while simultaneously self-accepting them.
   - ❌ Exceed owner-only boundaries retained by Human (push/deploy/delete/spend).
@@ -19,7 +28,7 @@ Detailed council rules and 8-axis reconcile matrix: [Council & Reconciliation Pl
 
 ---
 
-## 2. Pre-Flight Delegation Invariants (BẮT BUỘC TRƯỚC KHI GIAO VIỆC)
+## 2. Pre-Flight Delegation Invariants (REQUIRED BEFORE DELEGATION)
 
 Before writing any assignment envelope or pinging a peer, Lead MUST verify:
 1. **Target Availability:** The selected peer is in `state == "idle"` (verified via `_state/status.json`). Never assign a new task to a `busy` peer without user confirmation.
@@ -41,15 +50,15 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
 ```
 
 ### STEP 1 — Intake, Memory Check & Topology Selection
-- **Read Global Long-Term Memory (BẮT BUỘC):**
+- **Read Global Long-Term Memory (REQUIRED):**
   Check `herdr-context/MEMORY.md` to ensure newly framed tasks respect established architecture patterns and hard invariants.
 - **One-Sentence Problem Statement:**
-  > *"Đối với [người/hệ thống], cần đạt [outcome] trong [boundary], vì [impact], không thực hiện [excluded effect]."*
+  > *"For [person/system], achieve [outcome] within [boundary], because [impact], without [excluded effect]."*
 - **Topology Rule (Smallest Useful Topology):**
-  - Task nhỏ, cục bộ, đảo ngược được $\rightarrow$ **1 Direct Session**.
-  - Scope rõ ràng, 1 writer $\rightarrow$ **Lead + 1 Delivery Peer**.
-  - Domain mới, kiến trúc quan trọng, blast radius lớn $\rightarrow$ **Lead + Sealed Council (2-3 Lanes)**.
-  - Dự án dài hạn, nhiều workspace $\rightarrow$ **Lead + Supervisor**.
+  - Small, local, reversible task $\rightarrow$ **1 Direct Session**.
+  - Clear scope, 1 writer $\rightarrow$ **Lead + 1 Delivery Peer**.
+  - New domain, critical architecture, large blast radius $\rightarrow$ **Lead + Sealed Council (2-3 Lanes)**.
+  - Long-running project, multiple workspaces $\rightarrow$ **Lead + Supervisor**.
 
 ### STEP 2 — Construct Assignment Envelope
 Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
@@ -91,37 +100,57 @@ Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 - **Handback format:** Strict SLP Handback format (Disposition, Scope, Findings, Verification, Residuals, Sentinel)
 ```
 
-### STEP 3 — Atomic Dispatch & Yield Control (KHÔNG POLLING)
+### STEP 3 — Atomic Dispatch & Yield Control (NO POLLING)
 
-Lead gửi lệnh dispatch ngắn gọn nhắc tên skill và chỉ dẫn callback, sau đó **DỪNG GỌI TOOL** để nhường lượt cho Peer:
+> **Task lifecycle pairing (REQUIRED):** every `slp-send.sh` dispatch MUST
+> have a matching `taskctl.sh` record, in this exact order:
+>
+> 1. `taskctl.sh new <peer> "<title>"` → captures ID, writes request path.
+> 2. `taskctl.sh dispatch <id>` → records dispatch event.
+> 3. `slp-send.sh <peer> "..."` → delivers the assignment.
+>
+> Rationale: `slp-send.sh` delivers the message; `taskctl.sh` owns the
+> project memory. Without the task record, `DASHBOARD.md` goes stale and
+> the next Lead session cannot reconstruct who is doing what.
+
+Lead sends a concise dispatch naming the skills and callback instructions, then **STOPS CALLING TOOLS** to yield to the Peer:
 
 ```bash
-STATE="herdr-context/<peer>/_state/status.json"
-NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 REQ_PATH="herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md"
 
-# 1. Đặt trạng thái busy cho Peer một cách nguyên tử
-jq --arg nnn "NNN" --arg ts "$NOW" \
-  '.state = "busy" | .current_task = $nnn | .current_task_started_at = $ts' \
-  "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+# 1. Record the task (taskctl.sh owns project memory, auto-regens DASHBOARD.md)
+ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --request="$REQ_PATH")
+bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
 
-# 2. Gửi lệnh dispatch sang Pane của Peer (chỉ cần nhắc tên skill ngắn gọn)
+# 2. Send the dispatch to the Peer pane (skill names suffice)
 bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Skills: [slp-peer, slp-state, slp-collab]. Read $REQ_PATH, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
 
 if [ "$?" -ne 0 ]; then
-  echo "BLOCKED: Dispatch failed; reconcile task state before retrying." >&2
+  echo "BLOCKED: Dispatch failed; run taskctl.sh status $ID blocked, then reconcile before retrying." >&2
   exit 1
 fi
 
-# 3. DỪNG GỌI THÊM TOOL NÀO KHÁC. ĐỢI THÔNG ĐIỆP ĐÁNH THỨC TỪ PEER.
+# 3. STOP CALLING ANY MORE TOOLS. WAIT FOR THE PEER WAKE-UP MESSAGE.
+#
+# Peer busy-state (`status.json`: busy/current_task) is owned by the peer's
+# own completion sequence — Lead never writes it directly. (Direct jq edits
+# to peer state are forbidden; they create the dual-source-of-truth drift
+# that stale dashboards came from.)
 ```
 
 ### STEP 4 — Reactive Wakeup & Acceptance Verification
-Khi Peer hoàn thành, nó sẽ tự động chạy `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` để đánh thức Lead.
-Lead đọc file Answer, kiểm tra 5 tầng sự thật (*5-Layer Truth Separation*).
+
+> **Close the task record:** peer `[DONE]` callbacks auto-update
+> `tasks.json` through the `slp-send.sh` best-effort hook. Lead MUST still
+> confirm with `taskctl.sh status <id> done` + `taskctl.sh verify <id> <verdict>`,
+> then check `herdr-context/_tasks/DASHBOARD.md` before acceptance.
+> If the hook missed (no dashboard update), run the two commands manually —
+> never trust a chat message or `idle` status alone for acceptance.
+When the Peer completes, it automatically runs `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` to wake Lead.
+Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Separation*).
 
 ### STEP 5 — Promote High-Value Lessons to Global MEMORY.md
-Khi nghiệm thu (*Acceptance*), nếu Handback của Peer phát hiện một bài học/quy tắc có giá trị toàn dự án, Lead **sao chép/đúc kết bài học đó vào `herdr-context/MEMORY.md`** để toàn bộ đội ngũ thừa hưởng.
+On *Acceptance*, if the Peer Handback surfaces a project-wide lesson/rule, Lead **copies/distills it into `herdr-context/MEMORY.md`** so the whole team benefits.
 
 ---
 

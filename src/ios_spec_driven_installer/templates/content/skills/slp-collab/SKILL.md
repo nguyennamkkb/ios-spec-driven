@@ -1,6 +1,6 @@
 ---
 name: slp-collab
-description: Send SLP assignments, callbacks, consultations, and attention notices through the shared slp-send.sh wrapper. Also open (slp-open.sh) and close (slp-close.sh) peer agents gracefully.
+description: Send SLP assignments, callbacks, consultations, and attention notices through the shared slp-send.sh wrapper. Also open (slp-open.sh) and close (slp-close.sh) peer agents gracefully. Single-source task lifecycle via taskctl.sh.
 ---
 
 # SLP communication
@@ -35,6 +35,8 @@ bash .agents/skills/slp-collab/scripts/slp-open.sh scout-omp --restored   # reop
 - Initializes `herdr-context/<peer>/_state/{status.json, context-compact.md, MEMORY.md}` if missing.
 - **Idempotent**: a peer already live is a no-op (exit 0); a peer in `closed_session` state is reopened (pass `--restored` to tag it explicitly).
 - Flags `--engine` and `--role` are optional; both are inferred from the existing registry entry, then from the `<role>-<agent>` name pattern.
+- `--restored` is REQUIRED when reopening a `closed_session` peer (marks `restored_at`, triggers the auto-resume prompt). Without it the open is tagged as fresh and the peer gets no state-resume instruction.
+- On `--restored`, after the engine reaches `idle`, the script injects a RESUME BOOTSTRAP prompt: the peer reads its `_state/` then replies in-pane AND sends Lead `"[RESUMED] <peer>: ..."`. Lead waits for that message instead of polling. Engine quirks (`pi`/`omp` need Enter, `codex` needs `--yolo`): see [slp-init §5](../slp-init/SKILL.md).
 - Exit codes: `0` ok, `1` generic, `2` usage, `3` peer, `4` Herdr not responsive, `5` engine binary missing.
 
 [Opener](scripts/slp-open.sh).
@@ -54,3 +56,60 @@ bash .agents/skills/slp-collab/scripts/slp-close.sh engineer-codex --hard --forc
 - Exit codes: `0` ok, `1` generic, `2` usage, `3` peer not found, `4` already closed, `5` Herdr failure, `6` preconditions missing (must run inside a Herdr pane with `jq` available).
 
 [Closer](scripts/slp-close.sh).
+
+## Task Management (taskctl.sh)
+
+Use `taskctl.sh` as the single CLI for Lead task lifecycle. Source of truth: `herdr-context/_tasks/tasks.json` (atomic write via lock + `mv .tmp`). Derived view: `herdr-context/_tasks/DASHBOARD.md` (auto-regenerated after every mutation).
+
+```bash
+# Mutations (auto-regen dashboard)
+bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" [--tags=t1,t2] [--deps=001,002] [--request=path]
+bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
+bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
+bash .agents/skills/slp-collab/scripts/taskctl.sh decision <id> <decision-path>
+bash .agents/skills/slp-collab/scripts/taskctl.sh callback <peer> <answer-path> <verdict>  # auto-called by the slp-send.sh [DONE] hook; run manually only on hook-miss
+
+# Reads
+bash .agents/skills/slp-collab/scripts/taskctl.sh list [--peer=X] [--status=Y] [--tag=Z]
+bash .agents/skills/slp-collab/scripts/taskctl.sh show <id>
+
+# Dashboard render (explicit; always renders both Markdown and HTML)
+bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard
+bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard --html   # HTML only
+
+# HTML overview: open herdr-context/_tasks/DASHBOARD.html in a browser.
+# Single file, zero CDN. Stat cards + Kanban (Upcoming/Working/Blocked/Done)
+# + Peer x Status matrix (click a cell to filter) + sortable table + events.
+# Filters persist in the URL hash (#peer=..&status=..&sort=priority).
+# Lock is released before serving, so concurrent mutations (new task,
+# status change) keep working while it runs. The page polls tasks.json
+# every 2s and reloads on change. See "Opening the task dashboard" below
+# for the one-command launcher (dashboard-open / -status / -stop).
+#
+# bash .agents/skills/slp-collab/scripts/taskctl.sh serve [--port=8000]
+## Opening the task dashboard
+
+`taskctl.sh` also owns the one-command launcher for the live HTML view:
+
+```bash
+bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard-open [--port=8901]
+bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard-status
+bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard-stop
+```
+
+- `dashboard-open` checks for any live dashboard server; if one is already running it just prints its URL and (best-effort) opens it in the user's browser via `xdg-open`/`open`. Otherwise it spawns `python3 -m http.server` rooted at `herdr-context/_tasks/`.
+- `dashboard-stop` ONLY kills a server that THIS command spawned (PID recorded in `herdr-context/_tasks/.dashboard.pid`). Other `http.server` processes (e.g. hub-managed `tasks-real`) are reported as external and left alone — stop them through hub instead.
+- `dashboard-status` reports the live URL and whether it is owned by this taskctl instance.
+- The page polls `tasks.json` every 2s and reloads on change; no manual refresh.
+
+
+# Locks
+bash .agents/skills/slp-collab/scripts/taskctl.sh lock-acquire <name>
+bash .agents/skills/slp-collab/scripts/taskctl.sh lock-release <name>
+
+# Backward-compat import
+bash .agents/skills/slp-collab/scripts/taskctl.sh import-existing
+```
+
+[Task Control](scripts/taskctl.sh).

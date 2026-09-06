@@ -5,6 +5,9 @@ description: Bootstrap, initialize, and kickoff a new project workspace for SLP 
 
 # SLP INIT: WORKSPACE BOOTSTRAP, ENGINE SELECTION & TAB AUTOMATION
 
+> **RULE — TASK DASHBOARD (REQUIRED):** every assignment dispatch MUST be mirrored in the task registry. Order: `taskctl.sh new` → `taskctl.sh dispatch`
+> → `slp-send.sh <peer>`. No task record means `DASHBOARD.md` goes stale and the next session loses track. Details: [§7](#7-task-dashboard-for-lead-taskctlsh).
+
 ## Overview
 Use `slp-init` when:
 - **Starting a brand new project:** Ask Human for backend agent engines (`omp`, `codex`, `pi`, `opencode2`, `claude`, etc.), auto-create Herdr tabs, and launch agents.
@@ -71,7 +74,7 @@ For complete step-by-step guidance, refer to [references/PROJECT_KICKOFF_PLAYBOO
 
 ```
 Phase 1: Intake & Engine Selection
-├── Problem Statement (1 câu)
+├── One-sentence Problem Statement
 ├── Review PDR/Spec in spec/
 └── Ask Human for Agent Engines (omp, codex, pi, etc.)
 
@@ -121,7 +124,7 @@ When reopening a peer via `slp-open.sh <peer> --restored`, the script:
 | `omp` (Oh My Pi / OpenCode) | v18.0.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | full banner + `[Paste #N, +N lines]` indicator visible | **needs Enter** (handled by `slp-open.sh` auto-`send-keys`) |
 | `codex` (OpenAI Codex) | v0.153.4 (gpt-6-astra medium), YOLO mode | ✓ reads `_state/`, sends `[RESUMED]` to Lead (auto-approved by YOLO) | full prompt + reply visible | **needs YOLO mode enabled** (one-time setup; otherwise Lead must `send-keys p` per task) |
 
-> **Engine quirk (pi):** pi TUI buffers stdin input — `herdr pane run` injects the RESUME_PROMPT text but does not auto-submit it. `slp-open.sh` auto-sends an `ENTER` keypress to the pane immediately after the inject for engine=`pi`. Other engines auto-process the injected prompt and do not need this fallback.
+> **Engine quirk (pi, omp):** both TUIs buffer stdin input — `herdr pane run` injects the RESUME_PROMPT text but does not auto-submit it. `slp-open.sh` auto-sends an `ENTER` keypress to the pane immediately after the inject for engine=`pi` or engine=`omp`. The other engines (`agy`, `claude`, `opencode2`) auto-process the injected prompt and do not need this fallback.
 > **Engine quirk (codex):** codex CLI has a security sandbox that prompts "Would you like to run the following command? ... (y / p / esc)" for bash commands outside its allowlist. With **YOLO mode enabled** (banner shows `permissions: YOLO mode`), codex auto-approves without prompting — verified working for auto-resume flow. Without YOLO, Lead must respond with `p` via `herdr pane send-keys <pane> p` per command (approval does not persist across sessions). To enable YOLO: pass `--yolo` flag when launching codex CLI (one-time setup).
 
 ### 5.2 Disabling auto-resume
@@ -153,7 +156,7 @@ Before calling `slp-open.sh --restored`, if you suspect drift, run:
 herdr pane list
 
 # 2. If the registry's pane_id for your target peer does NOT appear in the live list, clear it:
-jq --arg p "<peer-name>" 'del(.peers[$p].closed_at, .peers[$p].close_mode, .peers[$p].status) | .peers[$p].pane_id = null' \
+jq --arg p "<peer-name>" '(.peers[$p] | del(.closed_at, .close_mode, .status) | .pane_id = null) as $r | .peers[$p] = $r' \
   herdr-context/_registry/peers.json > /tmp/peers.tmp \
 && mv /tmp/peers.tmp herdr-context/_registry/peers.json
 
@@ -165,3 +168,25 @@ HERDR_ENV=1 HERDR_WORKSPACE_ID=<workspace> bash .agents/skills/slp-collab/script
 ### Open follow-up (not yet fixed)
 
 `slp-open.sh` idempotency check should be hardened to query `herdr pane list` and verify the stored `pane_id` is still live before no-op'ing. Tracked for next skill patch.
+
+---
+
+## 7. Task Dashboard for Lead (taskctl.sh)
+
+Every assignment dispatch MUST be mirrored in the central task registry so
+the Lead pane always shows who is doing what. Single entry point:
+
+```bash
+bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" [--tags=t1,t2] [--deps=001,002] [--request=path]
+bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
+bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
+bash .agents/skills/slp-collab/scripts/taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
+```
+
+Source of truth: `herdr-context/_tasks/tasks.json` (atomic write via lock + `mv .tmp`).
+Derived view: `herdr-context/_tasks/DASHBOARD.md` — auto-regenerated after
+every mutation; Active Tasks section is hidden when empty. On first run with
+empty tasks and existing peer state, records are auto-imported idempotently.
+Peer `[DONE]` callbacks auto-update the registry through a best-effort hook
+in `slp-send.sh` (see `slp-collab` skill).

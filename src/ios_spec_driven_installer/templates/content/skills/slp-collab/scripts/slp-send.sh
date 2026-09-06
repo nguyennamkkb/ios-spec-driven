@@ -38,4 +38,27 @@ esac
 
 # Keep the existing SLP transport; message is one literal argument, never eval'd.
 # Herdr output/exit status are returned unchanged. Success is not a task ACK.
-exec herdr pane run "$PANE" "$MESSAGE"
+if herdr pane run "$PANE" "$MESSAGE"; then
+  status=$?
+else
+  status=$?
+  exit "$status"
+fi
+
+# Auto-update task dashboard on peer completion callbacks.
+# When a peer sends "[DONE] <peer>: <answer-path> — <verdict>" to Lead, record
+# it via taskctl.sh callback so tasks.json and DASHBOARD.md stay in sync.
+# Best-effort only: transport already succeeded; a logging failure must not
+# break delivery semantics or change the exit code.
+if [ "$TARGET" = Lead ]; then
+  taskctl_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+  if done_line=$(printf '%s' "$MESSAGE" | grep -oE '^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — (CONFIRM|CONFIRM_WITH_FIXES|REJECT)$' 2>/dev/null); then
+    done_peer=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] ([A-Za-z0-9._-]+): .*$/\1/')
+    done_path=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: ([^ ]+) — .*$/\1/')
+    done_verdict=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — ([A-Z_]+)$/\1/')
+    if [ -x "$taskctl_dir/taskctl.sh" ]; then
+      (cd -- "$SLP_ROOT" && HERDR_ENV=1 HERDR_WORKSPACE_ID="${HERDR_WORKSPACE_ID:-}"         bash "$taskctl_dir/taskctl.sh" callback "$done_peer" "$done_path" "$done_verdict" >/dev/null 2>&1)         && printf 'slp-send: dashboard updated for %s\n' "$done_peer" >&2         || printf 'slp-send: WARNING — dashboard update failed for %s\n' "$done_peer" >&2
+    fi
+  fi
+fi
+exit "$status"

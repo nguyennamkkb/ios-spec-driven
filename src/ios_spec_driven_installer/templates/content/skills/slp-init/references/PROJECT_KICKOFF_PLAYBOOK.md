@@ -1,92 +1,88 @@
 # SLP PROJECT KICKOFF PLAYBOOK
-> Cẩm nang thực chiến khởi động dự án mới theo triết lý Supervisor – Lead – Peer (SLP) trong môi trường Herdr
+> Field handbook for starting a new project under the Supervisor – Lead – Peer (SLP) doctrine in Herdr
 
 ---
 
-## 1. TỔNG QUAN & NGUYÊN TẮC BẤT BIẾN
+## 1. OVERVIEW & IMMUTABLE PRINCIPLES
 
-> ⛔ **ĐIỀU CẤM KỴ SỐ 1 (ANTI-SOLO INVARIANT):**
-> **Lead TUYỆT ĐỐI KHÔNG ĐƯỢC tự mình đóng vai Peer để viết code, viết tài liệu deliverable, hay tự sinh file `NNN-answer-*.md` trong cùng 1 phiên.**
-> Mọi Assignment Envelope bắt buộc phải được dispatch sang một **tiến trình/pane agent độc lập** (qua `bash .agents/skills/slp-collab/scripts/slp-send.sh`).
-> Lead không dùng vòng lặp sleep/timeout để chờ. Gửi lệnh kèm hướng dẫn callback và chờ Peer tự báo tin về!
+> ⛔ **FORBIDDEN #1 (ANTI-SOLO INVARIANT):**
+> **Lead MUST NEVER impersonate a Peer to write code, write deliverable docs, or generate `NNN-answer-*.md` files in the same session.**
+> Every Assignment Envelope must be dispatched to an **independent agent process/pane** (via `bash .agents/skills/slp-collab/scripts/slp-send.sh`).
+> Lead must not use sleep/timeout loops to wait. Send the command with callback instructions and wait for the Peer to report back!
 
 ```mermaid
 flowchart TD
-    P1["Giai đoạn 1: Intake & Engine Selection\n(Hỏi Human engine: omp, codex, pi... -> Đặt tên <role>-<agent>)"] --> P2["Giai đoạn 2: Bootstrap & Pane Setup\n(Chạy bootstrap.sh -> Tự mở tab Herdr, gán mandatory skills)"]
-    P2 --> P3["Giai đoạn 3: Dispatch Scout Lane (no-write)\n(Dispatch sang pane scout kèm nhắc tên skill + callback)"]
-    P3 --> P4["Giai đoạn 4: Lập Kế hoạch & Dispatch Delivery\n(Dispatch sang pane engineer kèm nhắc tên skill + callback)"]
+    P1["Phase 1: Intake & Engine Selection\n(Ask Human for engine: omp, codex, pi... -> Name <role>-<agent>)"] --> P2["Phase 2: Bootstrap & Pane Setup\n(Run bootstrap.sh -> Auto-open Herdr tabs, assign mandatory skills)"]
+    P2 --> P3["Phase 3: Dispatch Scout Lane (no-write)\n(Dispatch to scout pane with skill names + callback)"]
+    P3 --> P4["Phase 4: Planning & Delivery Dispatch\n(Dispatch to engineer pane with skill names + callback)"]
 ```
 
 ---
 
-## 2. GIAI ĐOẠN 1: INTAKE & ENGINE SELECTION (LỰA CHỌN AGENT ENGINE)
+## 2. PHASE 1: INTAKE & ENGINE SELECTION
 
-### 2.1 Tiếp nhận Tài liệu Đặc tả (PDR / Spec)
-- Đặt tài liệu yêu cầu sản phẩm vào thư mục `spec/` (ví dụ: `spec/PDR-carplay-ios.md`).
+### 2.1 Receive the Spec (PDR / Spec)
+- Place product requirements in `spec/` (e.g. `spec/PDR-carplay-ios.md`).
 
-### 2.2 Soạn Problem Statement 1 Câu (Bắt buộc)
-Lead và Human thống nhất một câu duy nhất định nghĩa dự án:
+### 2.2 Write a One-Sentence Problem Statement (REQUIRED)
+Lead and Human agree on a single sentence defining the project:
 ```text
-Đối với [Đối tượng người dùng/Hệ thống], 
-cần đạt [Kết quả quan sát được] 
-trong [Ranh giới kỹ thuật/Phạm vi], 
-vì [Tác động/Giá trị cốt lõi], 
-không thực hiện [Các hành vi/Tính năng bị loại trừ].
+"For [user/system], achieve [observable result] within [technical boundary/scope], because [core impact/value], without [excluded behaviors/features].
 ```
 
-### 2.3 Hỏi Human về Lựa chọn Agent Engine & Đặt tên `<role>-<agent>`
-Lead chủ động hỏi Human: *"Dự án này bạn muốn dùng engine nào cho từng vai trò? (ví dụ: omp, codex, pi, opencode2, claude, agy...)"*.
+### 2.3 Ask Human for Agent Engine Selection & `<role>-<agent>` Naming
+Lead asks Human proactively: *"Which engine do you want for each role? (e.g. omp, codex, pi, opencode2, claude, agy...)"*.
 
-Quy tắc đặt tên chuẩn: `<role>-<agent>`:
-- `scout-omp` hoặc `scout-codex`: Chuyên nghiên cứu, khảo sát (`no-write`).
-- `engineer-codex` hoặc `engineer-pi`: Chuyên viết code, unit test (`write-bounded`).
-- `reviewer-pi` hoặc `reviewer-claude`: Chuyên audit bảo mật và hợp đồng (`no-write`).
-- `designer-omp`: Chuyên thiết kế wireframe, flow (`no-write`).
+Standard naming rule: `<role>-<agent>`:
+- `scout-omp` or `scout-codex`: Research and survey specialists (`no-write`).
+- `engineer-codex` or `engineer-pi`: Code and unit-test specialists (`write-bounded`).
+- `reviewer-pi` or `reviewer-claude`: Security and contract audit specialists (`no-write`).
+- `designer-omp`: Wireframe and flow design specialist (`no-write`).
 
 ---
 
-## 3. GIAI ĐOẠN 2: BOOTSTRAP HẠ TẦNG & TỰ ĐỘNG MỞ TAB HERDR
+## 3. PHASE 2: INFRASTRUCTURE BOOTSTRAP & AUTOMATIC HERDR TAB SETUP
 
-### 3.1 Khởi tạo Hạ tầng & Mở Tab
+### 3.1 Initialize Infrastructure & Open Tabs
 ```bash
-# Khởi tạo mới: tự tạo cây thư mục herdr-context/, mở tab Herdr, gán 3 mandatory skills:
+# Fresh start: auto-create the herdr-context/ tree, open Herdr tabs, assign 3 mandatory skills:
 bash .agents/skills/slp-init/scripts/bootstrap.sh scout-omp engineer-codex reviewer-pi
 
-# Hoặc nếu mở lại dự án cũ, chỉ cần chạy không tham số để tự khôi phục:
+# Or, to reopen an existing project, run with no arguments to auto-restore:
 bash .agents/skills/slp-init/scripts/bootstrap.sh
 ```
 
 ---
 
-## 4. GIAI ĐOẠN 3: KHẢO SÁT KIẾN TRÚC (SCOUT LANE: NO-WRITE)
+## 4. PHASE 3: ARCHITECTURE SURVEY (SCOUT LANE: NO-WRITE)
 
-### 4.1 Soạn Assignment Envelope 001
-Lead soạn `herdr-context/scout-<agent>/001-request-YYYY-MM-DD-architecture-baseline.md`.
-**Bắt buộc có mục:**
+### 4.1 Write Assignment Envelope 001
+Lead writes `herdr-context/scout-<agent>/001-request-YYYY-MM-DD-architecture-baseline.md`.
+**Must contain:**
 ```markdown
 ## Mandatory Skills
 `slp-peer`, `slp-state`, `slp-collab`
 ```
 
-### 4.2 Dispatch Bằng `bash .agents/skills/slp-collab/scripts/slp-send.sh` (Kèm Tên Skill & Callback)
-Lead gửi task sang pane của Scout và chuyển quyền điều khiển (không polling):
+### 4.2 Dispatch via `bash .agents/skills/slp-collab/scripts/slp-send.sh` (Skill Names & Callback)
+Lead sends the task to the Scout pane and yields control (no polling):
 ```bash
 
 bash .agents/skills/slp-collab/scripts/slp-send.sh scout-omp "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/scout-omp/001-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] scout-omp: herdr-context/scout-omp/001-answer-2026-08-28-architecture-baseline.md — CONFIRM\""
 ```
 
-### 4.3 Reconcile & Tạo Decision Record 001
-Khi `scout-omp` chạy lệnh callback báo `[DONE]` về Lead pane, Lead đọc file `001-answer-*.md`, thẩm định và lưu quyết định tại `herdr-context/_decisions/001-architecture-baseline.md`.
+### 4.3 Reconcile & Create Decision Record 001
+When `scout-omp` runs the callback reporting `[DONE]` to the Lead pane, Lead reads the `001-answer-*.md` file, reviews it, and saves the decision at `herdr-context/_decisions/001-architecture-baseline.md`.
 
 ---
 
-## 5. GIAI ĐOẠN 4: LẬP KẾ HOẠCH & DISPATCH DELIVERY LANE
+## 5. PHASE 4: PLAN & DISPATCH THE DELIVERY LANE
 
-### 5.1 Dispatch Task 002 Sang Pane `engineer-<agent>`
+### 5.1 Dispatch Task 002 to the `engineer-<agent>` Pane
 ```bash
 
 bash .agents/skills/slp-collab/scripts/slp-send.sh engineer-codex "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/engineer-codex/002-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] engineer-codex: herdr-context/engineer-codex/002-answer-2026-08-28-deliverables.md — CONFIRM\""
 ```
 
-### 5.2 Kích hoạt Supervisor Giám sát
-Supervisor theo dõi `_attention/`, phát hiện nếu có hiện tượng một agent tự biên tự diễn, bỏ qua skill bắt buộc hoặc bị lặp lỗi.
+### 5.2 Activate Supervisor Monitoring
+The Supervisor watches `_attention/` and flags any agent going solo, skipping mandatory skills, or looping on errors.

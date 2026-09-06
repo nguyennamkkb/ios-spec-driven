@@ -70,13 +70,13 @@ herdr-context/<peer>/_state/
 ### 3.1 Initialize Fresh Peer State & Memory
 Sets up a new peer's state directory with `status.json`, `context-compact.md`, and `_state/MEMORY.md`:
 ```bash
-bash .agents/skills/slp-state/scripts/init_peer.sh <peer-name>
+bash .agents/skills/slp-state/scripts/init_peer.sh <peer-name> [workspace-root]
 ```
 
 ### 3.2 Compile Compact Context Cache
 Regenerates `_state/context-compact.md` after a completed task:
 ```bash
-bash .agents/skills/slp-state/scripts/compile_compact.sh <peer-name>
+bash .agents/skills/slp-state/scripts/compile_compact.sh <peer-name> [workspace-root]
 ```
 
 ---

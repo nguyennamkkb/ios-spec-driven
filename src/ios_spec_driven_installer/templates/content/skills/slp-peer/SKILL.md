@@ -19,7 +19,7 @@ For real-world handback samples across dispositions: [Handback Examples](referen
 
 ---
 
-## 2. Invariant Execution Rules (BẮT BUỘC TUÂN THỦ)
+## 2. Invariant Execution Rules (MUST FOLLOW)
 
 1. **Strict Bounded Scope:** Only mutate files explicitly enumerated in `Owned scope`. Incidental bugs found outside scope MUST be reported under `## Incidental discoveries` in the handback, NOT fixed directly.
 2. **Dependency Hard-Stop:** If task execution uncovers a missing prerequisite or architectural dependency $\rightarrow$ **STOP mutation immediately**, do NOT assume the missing contract, and return `Disposition: BLOCKED` with a `DEPENDENCY_REQUEST`.
@@ -31,12 +31,12 @@ For real-world handback samples across dispositions: [Handback Examples](referen
 
 ## 3. Step-by-Step Execution Workflow
 
-### STEP 0 — Self-Detection, Context & Memory Carry-Forward (BẮT BUỘC)
+### STEP 0 — Self-Detection, Context & Memory Carry-Forward (REQUIRED)
 ```bash
 # 0.1 Extract identity from request path
 WORKER_NAME=$(echo "<request-path>" | sed -E 's|herdr-context/([^/]+)/.*|\1|')
 
-# 0.2 Load Long-Term Memories (ĐỌC BỘ NHỚ DÀI HẠN)
+# 0.2 Load Long-Term Memories
 GLOBAL_MEM="herdr-context/MEMORY.md"
 PEER_MEM="herdr-context/$WORKER_NAME/_state/MEMORY.md"
 [ -f "$GLOBAL_MEM" ] && cat "$GLOBAL_MEM"
@@ -70,7 +70,7 @@ Read the full request file at `herdr-context/<WORKER_NAME>/NNN-request-*.md`.
 
 ### STEP 4 — Update Personal Memory & Write Handback Artifact
 
-#### 4.1 Update Personal `_state/MEMORY.md` (GHI BỘ NHỚ DÀI HẠN)
+#### 4.1 Update Personal `_state/MEMORY.md`
 If this task revealed a valuable technical lesson, framework quirk, or recurring pattern, append it to `herdr-context/<WORKER_NAME>/_state/MEMORY.md` under the appropriate heading.
 
 #### 4.2 Create Handback Artifact
@@ -105,7 +105,7 @@ Create `herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md`:
 
 ---
 
-## 4. Completion Sequence & Callback Invariants (BẮT BUỘC THEO THỨ TỰ 1-2-3-4-5)
+## 5. Completion Sequence & Callback Invariants (FOLLOW STEPS 1-2-3-4-5 IN ORDER)
 
 A task is ONLY complete when all 5 steps are executed in this strict sequence:
 

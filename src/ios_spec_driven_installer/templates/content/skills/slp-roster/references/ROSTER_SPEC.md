@@ -1,19 +1,19 @@
 # SLP ROSTER SPECIFICATION & ROLE CALIBRATION
-> Tài liệu tham chiếu chi tiết về quản lý danh bạ năng lực và nâng cấp độ tin cậy role
+> Detailed reference for managing the capability roster and calibrating role confidence
 
 ---
 
-## 1. Thang đo Độ tin cậy Role (Confidence Progression)
+## 1. Role Confidence Scale (Confidence Progression)
 
-| Mức độ tin cậy | Ý nghĩa | Quyền hạn & Phân việc |
+| Confidence level | Meaning | Authority & tasking |
 | :--- | :--- | :--- |
-| **`provisional`** | Mới khởi tạo, chưa có bằng chứng thực chứng trong repo này. | Chỉ giao task nhỏ, khảo sát (`no-write`) hoặc task có review độc lập. |
-| **`calibrated`** | Đã hoàn thành $\ge 1$ task delivery thành công với evidence rõ ràng. | Có thể giao các task bounded scope độc lập trong sở trường đã chứng minh. |
-| **`established`** | Đã hoàn thành $\ge 3$ task phức tạp, pass toàn bộ verification và không gây regression. | Có thể giao các module trọng yếu hoặc chỉ định làm Reviewer/Architect seat trong Council. |
+| **`provisional`** | Freshly registered, no witnessed evidence in this repo yet. | Only small tasks, surveys (`no-write`), or tasks with independent review. |
+| **`calibrated`** | Completed $\ge 1$ successful delivery task with clear evidence. | May take independent bounded-scope tasks inside proven strengths. |
+| **`established`** | Completed $\ge 3$ complex tasks, passed all verification, caused no regression. | May take critical modules or serve as a Reviewer/Architect Council seat. |
 
 ---
 
-## 2. Quy tắc Điều chỉnh Danh bạ (Lead Only)
+## 2. Roster Adjustment Rules (Lead Only)
 
-- Sau mỗi Handback thành công $\rightarrow$ Lead cập nhật trường `evidence` trong `peers.json` với link file answer.
-- Nếu một peer liên tục vi phạm boundary hoặc tạo lỗi $\rightarrow$ Lead hạ confidence về `provisional` hoặc thêm mục vào `avoid_without_review`.
+- After each successful Handback $\rightarrow$ Lead updates the `evidence` field in `peers.json` with the answer file link.
+- If a peer repeatedly violates boundaries or introduces errors $\rightarrow$ Lead demotes confidence to `provisional` or adds an entry to `avoid_without_review`.

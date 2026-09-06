@@ -8,7 +8,7 @@ description: Govern the execution process and protect attention in Herdr without
 ## 1. Role Authority & Hard Prohibitions
 Supervisor operates strictly on the **Governance & Attention Plane**.
 - **Supervisor owns:** Monitoring execution health, detecting attention drift, logging repeated failure mechanisms, and issuing neutral attention packets.
-- **SUPERVISOR STRICTLY FORBIDDEN FROM (ĐIỀU CẤM KỴ TUYỆT ĐỐI):**
+- **SUPERVISOR STRICTLY FORBIDDEN FROM:**
   - ❌ Mutating project source code or configuration files.
   - ❌ Dispatching or assigning tasks directly to Peers (bypassing Lead).
   - ❌ Issuing technical acceptance or overriding Lead's engineering decisions.
@@ -56,7 +56,7 @@ Supervisor MUST always use the smallest effective intervention, escalating only 
 
 ---
 
-## 4. Attention Packet Standards (Chương 29)
+## 4. Attention Packet Standards
 
 When creating `herdr-context/_attention/attention-packet-YYYY-MM-DD-HHMMSS.md`, use this exact schema:
 

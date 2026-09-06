@@ -1,0 +1,609 @@
+#!/usr/bin/env bash
+# taskctl.sh — Single CLI for the Lead task lifecycle: create/plan tasks,
+# record dispatch/status/verify events, auto-regenerate DASHBOARD.md, and
+# absorb peer [DONE] callbacks. Source of truth lives in
+# herdr-context/_tasks/tasks.json (atomic write via kernel lock + mv .tmp).
+#
+# Used by:
+#   - Lead, for every assignment: new/dispatch, status/verify, list/show
+#   - slp-send.sh, via the [DONE] auto-update hook (callback)
+#   - Manual operator calls when inspecting or importing task history
+#
+# Usage:
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> <title> [--tags=a,b] [--deps=001,002] [--id=999] [--request=path]
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh plan <peer> <title> [--priority=critical|high|normal|low] [--due=YYYY-MM-DD] [--tags=a,b] [--deps=001,002] [--id=999]
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh promote <id>
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh show <id> | dashboard [--html] | import-existing
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh serve [--port=8000]
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard-open [--port=8901] | dashboard-stop | dashboard-status  # one-command dashboard launcher
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh decision <id> <existing-decision.md>
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh lock-acquire <name> | lock-release <name>
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh callback <peer> <answer-path> <verdict>
+#
+# Lifecycle (matches the Lead pairing rule in slp-lead):
+#   1. taskctl.sh new/plan  -> capture the ID, write the request path
+#   2. taskctl.sh dispatch  -> record the dispatch event
+#   3. slp-send.sh <peer>   -> deliver the assignment (separate transport)
+#   4. taskctl.sh status/verify -> close the record before acceptance
+#
+# Idempotent:
+#   - Mutations append events and rewrite tasks.json atomically; read-only
+#     commands (list/show/dashboard) emit no events.
+#   - On first run with empty tasks and existing peer state, records are
+#     auto-imported idempotently; concurrent calls fail with exit 75.
+#
+# Examples:
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh new engineer-agy "Research mobile tokens" --tags=research --request=herdr-context/engineer-agy/001-request-x.md
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh plan engineer-codex "Ship auth" --priority=high --due=2026-09-10
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh serve --port=8000   # live HTML at /DASHBOARD.html, auto-reloads on tasks.json change
+#
+# Exit codes:
+#   0  success
+#   1  generic failure
+#   2  usage error
+#   3  committed but dashboard render failed (retry dashboard ONLY)
+#   75 concurrent owner holds the registry lock (retry after it exits)
+set -euo pipefail
+
+fail() { printf 'taskctl: %s\n' "$*" >&2; exit 1; }
+setup() {
+  CONTEXT_DIR=${CONTEXT_DIR:-herdr-context}
+  TASK_DIR="$CONTEXT_DIR/_tasks"
+  TASKCTL_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+  DB="$TASK_DIR/tasks.json"
+  REGISTRY="$CONTEXT_DIR/_registry/peers.json"
+  command -v jq >/dev/null || fail 'jq is required'
+  command -v python3 >/dev/null || fail 'python3 with standard-library fcntl is required'
+  mkdir -p "$TASK_DIR/locks"
+  OWN_LOCK=''; TMP=''
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+}
+acquire_lock() {
+  local file=$1
+  # Bash retains the open file description after Python exits. The kernel lock
+  # lasts until FD 9 (and its inherited copies) closes; never unlink this inode.
+  exec 9>> "$file"
+  if python3 - "$$" <<'PY'
+import fcntl, os, sys
+try:
+    fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit(75)
+os.ftruncate(9, 0)
+os.write(9, (sys.argv[1] + '\n').encode())
+PY
+  then return 0; else exec 9>&-; return 1; fi
+}
+release_lock() {
+  # Closing the owner FD releases the kernel lock; stale file contents are inert.
+  exec 9>&-
+}
+cleanup() {
+  [ -z "${TMP:-}" ] || rm -f -- "$TMP"
+  [ -z "${OWN_LOCK:-}" ] || release_lock "$OWN_LOCK" || true
+}
+lock_registry() {
+  if ! acquire_lock "$TASK_DIR/locks/tasks.lock"; then
+    printf 'taskctl: busy; no changes (retry command after current owner exits)\n' >&2
+    exit 75
+  fi
+  OWN_LOCK="$TASK_DIR/locks/tasks.lock"
+}
+validate() {
+  jq -e '
+    (.version | IN(2,3)) and (.tasks | type == "object") and (.events | type == "array")
+    and all(.tasks | to_entries[]; .key == .value.id and
+      (.value.peer | type == "string") and (.value.title | type == "string") and
+      (.value.status | IN("upcoming","pending","dispatched","working","done","blocked","cancelled")) and
+      (.value.priority // "normal" | IN("critical","high","normal","low")) and
+      (.value.due_at // "" | type == "string") and
+      (.value.deps | type == "array") and (.value.tags | type == "array"))
+  ' >/dev/null
+}
+load_db() {
+  [ ! -e "$DB" ] || [ -f "$DB" ] || fail 'tasks.json must be a regular file'
+  # Existing v2 registries retain their version and records; only fresh DBs use v3.
+  if [ -f "$DB" ]; then DATA=$(cat "$DB"); else DATA='{"version":3,"tasks":{},"events":[]}'; fi
+  validate <<< "$DATA" || fail 'invalid tasks.json; refusing to overwrite'
+  # Auto-import: on first load with empty tasks, scan per-peer state for history.
+  # Idempotent — if any task already exists, skip. If no per-peer state, no-op.
+  if [ -z "$(jq -r '.tasks | length' <<< "$DATA" 2>/dev/null)" ] || [ "$(jq -r '.tasks | length' <<< "$DATA" 2>/dev/null)" = "0" ]; then
+    if [ -f "$REGISTRY" ] && command -v find >/dev/null 2>&1; then
+      peer_count=$(jq -r '.peers | keys | length' "$REGISTRY" 2>/dev/null || echo 0)
+      if [ "$peer_count" -gt 0 ]; then
+        # Check if any peer has historical state to import.
+        has_history=0
+        for state_file in "$CONTEXT_DIR"/*/_state/status.json; do
+          [ -f "$state_file" ] || continue
+          has_history=1
+          break
+        done
+        if [ "$has_history" = 1 ]; then
+          # Re-import using current DATA. import_existing updates DATA in place.
+          import_existing || true
+          # Persist imported DATA to tasks.json + render dashboard.
+          TMP=$(mktemp "$TASK_DIR/tasks.json.tmp.XXXXXX") || true
+          if [ -n "$TMP" ]; then
+            printf '%s\n' "$DATA" > "$TMP" || true
+            if jq -e . "$TMP" >/dev/null 2>&1; then
+              [ -f "$DB" ] && cp -p -- "$DB" "$TASK_DIR/tasks.json.bak" 2>/dev/null || true
+              mv -- "$TMP" "$DB" || true
+            else
+              rm -f -- "$TMP" || true
+            fi
+          fi
+          render_dashboard >/dev/null 2>&1 || true
+        fi
+      fi
+    fi
+  fi
+}
+transform() { DATA=$(jq "$@" <<< "$DATA") || fail 'jq failed; registry unchanged'; }
+now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+# Shared list/dashboard key: undated tasks follow dated tasks of equal priority.
+PRIORITY_SORT='def priority_key: [({critical:0,high:1,normal:2,low:3}[.priority // "normal"] // 2), (if (.due_at // "") == "" then "9999" else .due_at end), (.created_at // "")];'
+event() {
+  local type=$1 id=$2 extra=${3:-'{}'} stamp
+  stamp=$(now)
+  transform --arg type "$type" --arg id "$id" --arg at "$stamp" --arg actor "${TASK_ACTOR:-lead}" --argjson extra "$extra" '
+    .events += [({seq: ((.events | length) + 1), type:$type, task_id:$id, at:$at, actor:$actor} + $extra)]
+    | .updated_at = $at'
+}
+next_id() {
+  local number
+  number=$(jq '[.tasks | keys[] | select(test("^[0-9]+$")) | tonumber] | (max // 0) + 1' <<< "$DATA")
+  printf -v ID '%03d' "$number"
+}
+require_task() { jq -e --arg id "$1" '.tasks | has($id)' <<< "$DATA" >/dev/null || fail "unknown task: $1"; }
+role_for() { jq -er --arg peer "$1" '.peers[$peer].role | select(type == "string")' "$REGISTRY" || fail "unregistered peer: $1"; }
+commit() {
+  validate <<< "$DATA" || fail 'candidate validation failed'
+  [ ! -e "$DB.bak" ] || [ -f "$DB.bak" ] || fail 'tasks.json.bak must be a regular file'
+  TMP=$(mktemp "$TASK_DIR/tasks.json.tmp.XXXXXX")
+  printf '%s\n' "$DATA" > "$TMP"
+  if [ -f "$DB" ]; then cp -p -- "$DB" "$DB.bak"; fi
+  mv -- "$TMP" "$DB"; TMP=''
+  # Registry lock remains held through the dashboard renders.
+  if ! render_dashboard; then
+    printf 'taskctl: registry committed; dashboard failed. Retry dashboard ONLY.\n' >&2
+    exit 3
+  fi
+  # HTML overview is best-effort: a render failure warns but never fails the commit.
+  if ! render_html_best_effort; then
+    printf 'taskctl: WARNING — HTML dashboard render failed\n' >&2
+  fi
+}
+usage() {
+  cat <<'HELP'
+Usage: taskctl.sh new <peer> <title> [--tags=a,b] [--deps=001,002] [--id=999] [--request=path]
+       taskctl.sh plan <peer> <title> [--priority=critical|high|normal|low] [--due=YYYY-MM-DD] [--tags=a,b] [--deps=001,002] [--id=999]
+       taskctl.sh promote <id>
+       taskctl.sh dispatch <id>
+       taskctl.sh status <id> working|done|blocked|cancelled
+       taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
+       taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
+       taskctl.sh show <id> | dashboard [--html] | import-existing
+       taskctl.sh serve [--port=8000]
+       taskctl.sh dashboard-open [--port=8901] | dashboard-stop | dashboard-status
+       taskctl.sh decision <id> <existing-decision.md>
+       taskctl.sh lock-acquire <name> | lock-release <name>
+       taskctl.sh callback <peer> <answer-path> <verdict>
+CONTEXT_DIR isolates a workspace. Mutations return 75 if busy, 3 if committed but
+rendering failed. Reads/regen emit no events. Named locks belong to caller PPID
+(or TASK_LOCK_OWNER_PID); acquire/release them from the same living shell.
+Dispatch records an event only; it does not send assignments.
+HELP
+}
+import_record() {
+  local peer=$1 source=$2 answer=$3 request=$4 title=$5 status=$6 started=$7 completed=$8 verdict=$9 key=${10} role stamp
+  ID=$(jq -r --arg key "$key" '.tasks[] | select(.import_key == $key) | .id' <<< "$DATA")
+  if [ -n "$ID" ]; then
+    # Enrich only previously unknown verdicts; never overwrite a CLI decision.
+    if [ -n "$verdict" ] && jq -e --arg id "$ID" '.tasks[$id].verdict == null' <<< "$DATA" >/dev/null; then
+      transform --arg id "$ID" --arg v "$verdict" --arg status "$status" --arg completed "$completed" '
+        .tasks[$id] |= (.verdict=$v | if .status=="blocked" then .status=$status |
+          .completed_at=(if $completed=="" then null else $completed end) else . end)'
+      event task.import_enriched "$ID"
+    fi
+    return
+  fi
+  role=$(role_for "$peer"); next_id; stamp=$(now)
+  transform --arg id "$ID" --arg peer "$peer" --arg source "$source" --arg answer "$answer" --arg request "$request" \
+    --arg title "$title" --arg status "$status" --arg started "$started" --arg completed "$completed" \
+    --arg verdict "$verdict" --arg role "$role" --arg key "$key" --arg at "$stamp" '
+    .tasks[$id] = {id:$id, source_id:$source, peer:$peer, role:$role, title:$title, status:$status,
+      priority:"normal",due_at:"",created_at:$at, started_at:(if $started == "" then null else $started end),
+      completed_at:(if $completed == "" then null else $completed end),
+      request_path:$request, answer_path:$answer, tags:["imported"], deps:[], import_key:$key,
+      verdict:(if $verdict == "" then null else $verdict end)}'
+  event task.imported "$ID" "$(jq -nc --arg peer "$peer" --arg key "$key" '{peer:$peer,import_key:$key}')"
+}
+import_existing() {
+  local peer file base source request title verdict status started completed state last current found key
+  shopt -s nullglob
+  for peer in $(jq -r '.peers | keys[]' "$REGISTRY"); do
+    state='{}'
+    if [ -f "$CONTEXT_DIR/$peer/_state/status.json" ]; then state=$(jq -e . "$CONTEXT_DIR/$peer/_state/status.json"); fi
+    last=$(jq -r '.last_answer_path // empty' <<< "$state")
+    for file in "$CONTEXT_DIR/$peer/"[0-9][0-9][0-9]-answer-*.md; do
+      base=${file##*/}; source=${base%%-*}
+      request=${file/-answer-/-request-}; [ -f "$request" ] || request=''
+      title=$(sed -n '/^# /{s/^# //;p;q;}' "$file"); title=${title:-$base}
+      if [ -n "$request" ]; then
+        title=$(sed -n '/^# /{s/^# //;p;q;}' "$request"); title=${title:-$base}
+      fi
+      verdict=$(sed -n '/^\*\*Disposition:\*\*/{s/^\*\*Disposition:\*\*[[:space:]]*//;p;q;}' "$file" | awk '{print $1}')
+      if [ -z "$verdict" ]; then
+        verdict=$(awk '/^## Verdict/{v=1;next} v && /^## /{exit} v && /^- \*\*(CONFIRM|CONFIRM_WITH_FIXES|REJECT)\*\*/{gsub(/\*/, "", $2);print $2;exit}' "$file")
+      fi
+      case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES) status=done;; *) status=blocked;; esac
+      started=''; completed=''
+      if [ "$last" = "$file" ]; then
+        completed=$(jq -r '.last_completed_at // empty' <<< "$state")
+      fi
+      [ "$status" = done ] || completed=''
+      import_record "$peer" "$source" "$file" "$request" "$title" "$status" "$started" "$completed" "$verdict" "answer:$file"
+    done
+    # Runtime-only tasks: preserve exact answer identity, never merge by local NNN alone.
+    for key in last current; do
+      if [ "$key" = last ]; then
+        source=$(jq -r '.last_task // empty' <<< "$state"); file=$last
+        status=done; started=''; completed=$(jq -r '.last_completed_at // empty' <<< "$state")
+      else
+        source=$(jq -r '.current_task // empty' <<< "$state"); file=''
+        started=$(jq -r '.current_task_started_at // empty' <<< "$state"); completed=''
+        status=$(jq -r '.state // "pending"' <<< "$state")
+        case "$status" in working|busy) status=working;; blocked) ;; *) status=pending;; esac
+      fi
+      [ -n "$source" ] || continue
+      if [ "$key" = last ] && [ -n "$file" ] && jq -e --arg p "$peer" --arg a "$file" 'any(.tasks[]; .peer == $p and .answer_path == $a)' <<< "$DATA" >/dev/null; then continue; fi
+      request=''
+      for found in "$CONTEXT_DIR/$peer/${source:0:3}-request-"*.md; do
+        if [ -n "$request" ]; then request=''; break; fi
+        request=$found
+      done
+      # A resumed task can have a BLOCKED handback with the same request: runtime wins.
+      found=$(jq -r --arg p "$peer" --arg r "$request" '[.tasks[] | select(.peer == $p and $r != "" and .request_path == $r)] | if length == 1 then .[0].id else empty end' <<< "$DATA")
+      if [ "$key" = current ] && [ -n "$found" ]; then
+        if jq -e --arg id "$found" --arg status "$status" --arg started "$started" '.tasks[$id] | .status==$status and .started_at==$started and .completed_at==null' <<< "$DATA" >/dev/null; then continue; fi
+        transform --arg id "$found" --arg status "$status" --arg started "$started" '.tasks[$id] |= (.status=$status | .started_at=$started | .completed_at=null)'
+        event task.runtime_imported "$found"
+      else
+        import_record "$peer" "$source" "$file" "$request" "Imported $peer task $source" "$status" "$started" "$completed" '' "runtime:$peer:$source:$request"
+      fi
+    done
+  done
+}
+# Caller holds the registry lock; the subshell isolates renderer state and failures.
+render_html_best_effort() {
+  # Best-effort HTML overview: shares the registry lock, never writes partial
+  # output, mirrors the render_dashboard unchanged detection.
+  local html_out="$TASK_DIR/DASHBOARD.html" html_tmp
+  html_tmp=$(mktemp "$TASK_DIR/DASHBOARD.html.tmp.XXXXXX") || return 1
+  DB_PATH="$DB" REGISTRY_PATH="$REGISTRY" DEC_DIR="$CONTEXT_DIR/_decisions" WS_NAME="$(basename "$PWD")" \
+    python3 "$TASKCTL_DIR/render_html.py" > "$html_tmp" || { rm -f -- "$html_tmp"; return 1; }
+  if [ -f "$html_out" ] && cmp -s "$html_tmp" "$html_out"; then
+    rm -f -- "$html_tmp"
+    printf 'DASHBOARD: unchanged %s\n' "$html_out" >&2
+  else
+    mv -- "$html_tmp" "$html_out" || return 1
+    printf 'DASHBOARD: wrote %s\n' "$html_out" >&2
+  fi
+}
+render_dashboard() (
+trap cleanup EXIT
+OUTPUT="$TASK_DIR/DASHBOARD.md"
+[ ! -e "$OUTPUT" ] || [ -f "$OUTPUT" ] || fail 'DASHBOARD.md must be a regular file'
+[ -f "$DB" ] || fail 'tasks.json missing; run taskctl.sh import-existing or new'
+validate < "$DB" || fail 'invalid tasks.json'
+PEERS=$(jq '.peers | length' "$REGISTRY") || exit 1
+DECISIONS='[]'
+shopt -s nullglob
+for file in "$CONTEXT_DIR/_decisions/"*.md; do
+  DECISIONS=$(jq -c --arg file "$file" '. + [$file]' <<< "$DECISIONS") || exit 1
+done
+TMP=$(mktemp "$TASK_DIR/DASHBOARD.md.tmp.XXXXXX") || exit 1
+jq -r --arg workspace "$(basename "$PWD")" --argjson peers "$PEERS" --argjson decisions "$DECISIONS" --arg context "$CONTEXT_DIR" '
+  def cell: tostring | gsub("&";"&amp;") | gsub("<";"&lt;") | gsub(">";"&gt;") |
+    gsub("\\|";"&#124;") | gsub("`";"&#96;") | gsub("\\[";"&#91;") | gsub("\\]";"&#93;") | gsub("[\r\n]";" ");
+  def link:
+    . as $p | if $p == null or $p == "" then "—" else
+      (if ($p|startswith($context + "/")) then "../" + ($p|ltrimstr($context + "/"))
+       elif ($p|startswith("/")) then $p else "../../" + $p end) as $href |
+      "[" + ($p|cell) + "](" + ($href|split("/")|map(@uri)|join("/")) + ")" end;
+  # ISO 8601 UTC → Vietnam time (UTC+7) compact format dd/mm HH:MM.
+  # Returns "unknown" if input is null/empty/non-ISO. TZ-independent: fromdateiso8601
+  # returns UTC seconds regardless of $TZ, so the +7h offset is reliable on any host.
+  def to_vn:
+    if . == null or . == "" then "unknown" else
+      try (fromdateiso8601 + (7*3600) | strftime("%d/%m %H:%M"))
+      catch "unknown" end;
+  def row: "| " + (map(cell) | join(" | ")) + " |";
+  def taskrow: "| " + ([.id,.title,.peer,.status,((.deps // [])|join(", "))]|map(cell)|join(" | ")) + " | " + (.request_path|link) + " |";
+  def priority_key: [({critical:0,high:1,normal:2,low:3}[.priority // "normal"] // 2), (if (.due_at // "") == "" then "9999" else .due_at end), (.created_at // "")];
+  . as $db | [.tasks[]] as $tasks |
+  "**Updated (Vietnam time):** " + (.updated_at // "unknown" | to_vn),
+  "**Workspace:** " + ($workspace|cell),
+  "**Peers tracked:** \($peers)",
+  (if any($tasks[]; .status=="upcoming") then
+    "## Upcoming (priority order)", "", "| Priority | ID | Title | Peer | Due (VN) | Tags |", "|---|---|---|---|---|---|",
+    ($tasks|map(select(.status=="upcoming"))|sort_by(priority_key)[]|
+      [((.priority // "normal")|ascii_upcase|.[0:3]),.id,.title,.peer,(.due_at|to_vn),((.tags // [])|join(", "))]|row), ""
+   else empty end),
+  (if ($tasks|map(select(.status!="upcoming" and .status!="done" and .status!="cancelled"))|length) > 0 then
+    "## Active Tasks", "", "| ID | Title | Peer | Status | Dependencies | Request |", "|---|---|---|---|---|---|",
+    ($tasks|sort_by(.id)[]|select(.status!="upcoming" and .status!="done" and .status!="cancelled")|taskrow), ""
+   else empty end),
+  "## Recently Completed (latest 20)", "", "| ID | Title | Peer | Completed (VN) | Verdict | Answer |", "|---|---|---|---|---|---|",
+  ($tasks|map(select(.status=="done"))|sort_by([(.completed_at // ""),.id])|reverse|.[0:20][]|
+    "| " + ([.id,.title,.peer,(.completed_at // "unknown" | to_vn),(.verdict // "—")]|map(cell)|join(" | ")) + " | " + (.answer_path|link) + " |"), "",
+  (if any($tasks[]; (.deps|length)>0) then
+    "## Dependency Graph", "", "Task → prerequisites (ASCII):", "", "```text",
+    ($tasks[]|select((.deps|length)>0)|(.id|cell) + " -> " + (.deps|map(cell)|join(", "))), "```", ""
+   else empty end),
+  "## Recent Events (latest 20)", "", "| Sequence | VN Time | Event | Task | Actor | Detail |", "|---|---|---|---|---|---|",
+  (.events[-20:]|reverse[]|[.seq,(.at // "unknown" | to_vn),.type,(.task_id // ""),(.actor // ""),(.verdict // .status // .path // .lock // "")]|row), "",
+  "## Decisions", "",
+  (($decisions + [$tasks[]|(.decisions // [])[]])|unique[]|"- " + link), ""
+' "$DB" > "$TMP" || exit 1
+if [ -f "$OUTPUT" ] && cmp -s "$TMP" "$OUTPUT"; then
+  printf 'DASHBOARD: unchanged %s\n' "$OUTPUT" >&2
+else
+  mv -- "$TMP" "$OUTPUT" || exit 1; TMP=''
+  printf 'DASHBOARD: wrote %s\n' "$OUTPUT" >&2
+fi
+)
+taskctl_main() {
+  [ "$#" -gt 0 ] || { usage; exit 2; }
+  local command=$1; shift
+  case "$command" in help|--help|-h) usage; return;; esac
+  setup
+  lock_registry
+  if [ "$command" = dashboard-open ] || [ "$command" = dashboard-stop ] || [ "$command" = dashboard-status ]; then
+    port=8901
+    for option in "$@"; do case "$option" in
+      --port=*) port=${option#*=};;
+      *) fail "unknown option: $option";;
+    esac; done
+    case "$port" in ''|*[!0-9]*) fail "invalid port: $port";; esac
+    find_live_dashboard() {
+      pgrep -f "http\.server" 2>/dev/null | while read -r pid; do
+        args=$(ps -p "$pid" -o args= 2>/dev/null || true)
+        if echo "$args" | grep -qE 'http\.server [0-9]+'; then
+          echo "$args" | sed -nE 's/.*http\.server ([0-9]+).*/\1/p'
+        fi
+      done | head -1
+    }
+    case "$command" in
+      dashboard-stop)
+        # Only kill a server WE spawned (PID recorded in .dashboard.pid).
+        # Other http.server processes (e.g. hub-managed 'tasks-real') are left alone.
+        if [ -f "$TASK_DIR/.dashboard.pid" ]; then
+          pid=$(cat "$TASK_DIR/.dashboard.pid" 2>/dev/null || true)
+          if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            kill "$pid"
+            printf 'taskctl: stopped dashboard server (pid %s)\n' "$pid"
+          else
+            printf 'taskctl: no live dashboard server (stale pid %s)\n' "$pid"
+          fi
+          rm -f -- "$TASK_DIR/.dashboard.pid"
+        else
+          live=$(find_live_dashboard || true)
+          if [ -n "$live" ]; then
+            printf 'taskctl: dashboard running on port %s but not owned by taskctl (use hub to stop)\n' "$live"
+          else
+            printf 'taskctl: no dashboard server running\n'
+          fi
+        fi
+        return
+        ;;
+      dashboard-status)
+        live=$(find_live_dashboard || true)
+        owned=""
+        if [ -f "$TASK_DIR/.dashboard.pid" ]; then
+          pid=$(cat "$TASK_DIR/.dashboard.pid" 2>/dev/null || true)
+          if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            owned=" (owned by taskctl)"
+          fi
+        fi
+        if [ -n "$live" ]; then
+          printf 'taskctl: live on http://127.0.0.1:%s/DASHBOARD.html%s\n' "$live" "$owned"
+        else
+          printf 'taskctl: no dashboard server running\n'
+        fi
+        return
+        ;;
+    esac
+    # command == dashboard-open
+    live=$(find_live_dashboard || true)
+    if [ -n "$live" ]; then
+      if [ "$live" != "$port" ]; then
+        printf 'taskctl: dashboard already live on port %s (ignoring --port=%s)\n' "$live" "$port"
+      else
+        printf 'taskctl: dashboard already live on port %s\n' "$live"
+      fi
+      printf 'taskctl: http://127.0.0.1:%s/DASHBOARD.html\n' "$live"
+      for opener in open xdg-open; do
+        if command -v "$opener" >/dev/null 2>&1; then
+          "$opener" "http://127.0.0.1:$live/DASHBOARD.html" >/dev/null 2>&1 || true
+          break
+        fi
+      done
+      return
+    fi
+    printf 'taskctl: starting server on port %s (Ctrl-C to stop)\n' "$port"
+    # Persist the PID so `dashboard-stop` can kill only this server,
+    # leaving other http.server processes (e.g. hub-managed 'tasks-real') untouched.
+    printf '%s\n' "$$" > "$TASK_DIR/.dashboard.pid"
+    exec python3 -m http.server "$port" --bind 127.0.0.1 --directory "$TASK_DIR"
+  fi
+  if [ "$command" = serve ]; then
+    port=8000
+    for option in "$@"; do case "$option" in
+      --port=*) port=${option#*=};;
+      *) fail "unknown option: $option";;
+    esac; done
+    case "$port" in ''|*[!0-9]*) fail "invalid port: $port";; esac
+    render_dashboard
+    render_html_best_effort
+    # Release the registry lock before serving: the server only reads files,
+    # so holding the write lock would block every concurrent mutation.
+    release_lock "$OWN_LOCK" || true
+    OWN_LOCK=''
+    printf 'taskctl: serving %s at http://127.0.0.1:%s/DASHBOARD.html (Ctrl-C to stop)\n' "$TASK_DIR" "$port" >&2
+    exec python3 -m http.server "$port" --bind 127.0.0.1 --directory "$TASK_DIR"
+  fi
+  if [ "$command" = dashboard ]; then
+    if [ "${1:-}" = --html ]; then
+      shift
+      [ "$#" -eq 0 ] || fail 'dashboard --html takes no arguments'
+      render_html_best_effort; return
+    fi
+    [ "$#" -eq 0 ] || fail 'dashboard takes no arguments'
+    render_dashboard
+    render_html_best_effort; return
+  fi
+  load_db
+  local ID='' peer title role tags='' deps='' request='' option status verdict stamp path extra before source matches owner name priority='normal' due='' sort=''
+  before=$DATA
+  case "$command" in
+    new|plan)
+      [ "$#" -ge 2 ] || fail "$command requires peer and title"
+      peer=$1; title=$2; shift 2; [ -n "$title" ] || fail 'empty title'; role=$(role_for "$peer")
+      for option in "$@"; do case "$option" in
+        --tags=*) tags=${option#*=};; --deps=*) deps=${option#*=};; --id=*) ID=${option#*=};;
+        --request=*) [ "$command" = new ] || fail "unknown option: $option"; request=${option#*=};;
+        --priority=*) [ "$command" = plan ] || fail "unknown option: $option"; priority=${option#*=};;
+        --due=*) [ "$command" = plan ] || fail "unknown option: $option"; due=${option#*=};;
+        *) fail "unknown option: $option";; esac; done
+      case "$priority" in critical|high|normal|low) ;; *) fail "invalid priority: $priority";; esac
+      if [ -n "$due" ]; then
+        [[ "$due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || fail "invalid due date: $due"
+        python3 - "$due" <<'PY' || fail "invalid due date: $due"
+import datetime, sys
+try:
+    datetime.date.fromisoformat(sys.argv[1])
+except ValueError:
+    sys.exit(1)
+PY
+        due="${due}T00:00:00Z"
+      fi
+      [ -n "$ID" ] || next_id
+      [[ "$ID" =~ ^[0-9]{3,}$ ]] || fail 'id must have at least three digits'
+      if jq -e --arg id "$ID" '.tasks | has($id)' <<< "$DATA" >/dev/null; then fail "task exists: $ID"; fi
+      extra=$(jq -nc --arg deps "$deps" --arg tags "$tags" '{deps:($deps|split(",")|map(select(length>0))|unique),tags:($tags|split(",")|map(select(length>0))|unique)}')
+      jq -e --argjson x "$extra" '.tasks as $t | all($x.deps[]; . as $id | $t | has($id))' <<< "$DATA" >/dev/null || fail 'unknown dependency'
+      stamp=$(now)
+      status=pending; [ "$command" != plan ] || status=upcoming
+      transform --arg id "$ID" --arg peer "$peer" --arg role "$role" --arg title "$title" --arg at "$stamp" --arg request "$request" --argjson x "$extra" --arg status "$status" --arg priority "$priority" --arg due "$due" '
+        .tasks[$id] = ({id:$id,peer:$peer,role:$role,title:$title,status:$status,priority:$priority,due_at:$due,created_at:$at,
+          started_at:null,completed_at:null,request_path:$request,answer_path:""} + $x)'
+      if [ "$command" = plan ]; then
+        event task.planned "$ID" "$(jq -nc --arg priority "$priority" --arg due "$due" '{priority:$priority,due_at:$due}')"
+      else event task.new "$ID"; fi
+      printf 'TASK: %s\n' "$ID";;
+    promote)
+      [ "$#" -eq 1 ] || fail 'promote requires task id'
+      ID=$1; require_task "$ID"
+      status=$(jq -r --arg id "$ID" '.tasks[$id].status' <<< "$DATA")
+      [ "$status" = upcoming ] || fail "can only promote from upcoming (current: $status)"
+      transform --arg id "$ID" '.tasks[$id].status="pending"'
+      event task.promoted "$ID";;
+    dispatch|status|verify|decision)
+      [ "$#" -ge 1 ] || fail "$command requires task id"; ID=$1; shift; require_task "$ID"
+      case "$command" in
+        dispatch)
+          [ "$#" -eq 0 ] || fail 'dispatch takes only id'
+          jq -e --arg id "$ID" '.tasks[$id].status | IN("pending","blocked")' <<< "$DATA" >/dev/null || fail 'dispatch requires pending or blocked task'
+          transform --arg id "$ID" '.tasks[$id].status="dispatched"'; event task.dispatched "$ID";;
+        status)
+          [ "$#" -eq 1 ] || fail 'status requires new status'; status=$1
+          case "$status" in working|done|blocked|cancelled) ;; *) fail 'invalid status';; esac
+          if jq -e --arg id "$ID" --arg status "$status" '.tasks[$id].status==$status' <<< "$DATA" >/dev/null; then
+            printf 'TASKS: unchanged\n'; return
+          fi
+          stamp=$(now)
+          transform --arg id "$ID" --arg status "$status" --arg at "$stamp" '
+            .tasks[$id] |= (.status=$status | if $status=="working" then .started_at=(.started_at // $at) | .completed_at=null
+              elif $status=="done" or $status=="cancelled" then .completed_at=$at else .completed_at=null end)'
+          case "$status" in working) option=task.started;; done) option=task.completed;; *) option=task.$status;; esac
+          event "$option" "$ID" "$(jq -nc --arg status "$status" '{status:$status}')";;
+        verify)
+          [ "$#" -eq 1 ] || fail 'verify requires verdict'; verdict=$1
+          case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|REJECT) ;; *) fail 'invalid verdict';; esac
+          transform --arg id "$ID" --arg v "$verdict" '.tasks[$id].verdict=$v'
+          event task.verified "$ID" "$(jq -nc --arg verdict "$verdict" '{verdict:$verdict}')";;
+        decision)
+          [ "$#" -eq 1 ] || fail 'decision requires path'; path=$1
+          [ -f "$path" ] && [[ "$path" = *.md ]] || fail 'decision must be an existing Markdown file'
+          transform --arg id "$ID" --arg p "$path" '.tasks[$id].decisions = ((.tasks[$id].decisions // []) + [$p] | unique)'
+          event task.decision "$ID" "$(jq -nc --arg path "$path" '{path:$path}')";;
+      esac;;
+    list)
+      peer=''; status=''; tags=''
+      for option in "$@"; do case "$option" in --peer=*) peer=${option#*=};; --status=*) status=${option#*=};; --tag=*) tags=${option#*=};; --sort=*) sort=${option#*=}; [ "$sort" = priority ] || fail "invalid sort: $sort";; *) fail "unknown filter: $option";; esac; done
+      jq --arg peer "$peer" --arg status "$status" --arg tag "$tags" --arg sort "$sort" "$PRIORITY_SORT"'
+        [.tasks[] | select(($peer=="" or .peer==$peer) and ($status=="" or .status==$status) and ($tag=="" or (.tags|index($tag))!=null))]
+        | if $sort=="priority" then sort_by(priority_key) else . end' <<< "$DATA"; return;;
+    show)
+      [ "$#" -eq 1 ] || fail 'show requires id'; require_task "$1"; jq --arg id "$1" '.tasks[$id]' <<< "$DATA"; return;;
+    import-existing)
+      [ "$#" -eq 0 ] || fail 'import-existing takes no arguments'; import_existing;;
+    callback)
+      [ "$#" -eq 3 ] || fail 'callback requires peer, answer path, verdict'
+      peer=$1; path=$2; verdict=$3; role=$(role_for "$peer")
+      [ -f "$path" ] || fail 'callback answer does not exist'
+      # Path must belong to callback peer + match NNN-answer-*.md pattern.
+      # bash 3.2 on macOS has quirks with [[ pattern matching, use grep -E for
+      # portable, reliable char-class + glob combinations.
+      prefix="$CONTEXT_DIR/$peer/"
+      [ "${path#$prefix}" != "$path" ] || fail 'answer must belong to callback peer'
+      fname="${path#$prefix}"
+      echo "$fname" | grep -Eq '^[0-9]+-answer-.+\.md$' || fail 'answer must belong to callback peer'
+      source=${path##*/}; source=${source%%-*}
+      # Exact answer > exact request > one active peer/local-ID candidate. Ambiguity fails closed.
+      request=${path/-answer-/-request-}
+      matches=$(jq -c --arg p "$peer" --arg a "$path" --arg r "$request" --arg s "$source" '
+        [.tasks[] | select(.peer==$p)] as $t |
+        [$t[] | select(.answer_path==$a)] as $a |
+        [$t[] | select(.request_path==$r)] as $r |
+        if ($a|length)>0 then $a elif ($r|length)>0 then $r else
+          [$t[] | select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked")))] end | map(.id)' <<< "$DATA")
+      [ "$(jq length <<< "$matches")" -eq 1 ] || fail 'callback task identity missing or ambiguous; bind request path first'
+      ID=$(jq -r '.[0]' <<< "$matches")
+      if jq -e --arg id "$ID" --arg a "$path" --arg v "$verdict" '.tasks[$id] | .answer_path==$a and .status=="done" and .verdict==$v and .callback_recorded==true' <<< "$DATA" >/dev/null; then
+        printf 'CALLBACK: already logged %s\n' "$ID"; return
+      fi
+      stamp=$(now)
+      transform --arg id "$ID" --arg a "$path" --arg v "$verdict" --arg at "$stamp" '.tasks[$id] |= (.answer_path=$a | .status="done" | .completed_at=$at | .verdict=$v | .callback_recorded=true)'
+      extra=$(jq -nc --arg peer "$peer" --arg verdict "$verdict" --arg path "$path" '{peer:$peer,verdict:$verdict,answer_path:$path,status:"done"}')
+      event task.completed "$ID" "$extra"; event task.verified "$ID" "$extra";;
+    lock-acquire|lock-release)
+      [ "$#" -eq 1 ] || fail 'lock command requires name'; name=$1
+      [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] || fail 'invalid lock name'
+      owner=${TASK_LOCK_OWNER_PID:-$PPID}; [[ "$owner" =~ ^[0-9]+$ ]] && [ "$owner" -gt 1 ] || fail 'invalid lock owner'
+      kill -0 "$owner" 2>/dev/null || fail 'lock owner is not alive'
+      # Persistent named leases belong to a living caller, not this short CLI.
+      # Their metadata and audit event commit together under the kernel lock.
+      option=$(jq -r --arg name "$name" '.named_locks[$name].owner // empty' <<< "$DATA")
+      if [ "$command" = lock-acquire ]; then
+        if [ -n "$option" ] && kill -0 "$option" 2>/dev/null; then fail 'named lock held'; fi
+        transform --arg name "$name" --arg owner "$owner" '.named_locks[$name]={owner:$owner}'
+      else
+        [ "$option" = "$owner" ] || fail 'named lock belongs to another process or does not exist'
+        transform --arg name "$name" 'del(.named_locks[$name])'
+      fi
+      event "$command" '' "$(jq -nc --arg name "$name" --arg owner "$owner" '{lock:$name,owner:$owner}')";;
+    *) usage >&2; fail "unknown command: $command";;
+  esac
+  if [ "$DATA" = "$before" ] && [ -f "$DB" ]; then printf 'TASKS: unchanged\n'; return; fi
+  commit
+}
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then taskctl_main "$@"; fi
