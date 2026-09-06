@@ -101,20 +101,26 @@ fi
 # ------------------------------------------------------------------------------
 echo "==> [2/5] Initializing / Synchronizing _registry/peers.json..."
 if [ ! -f "$REGISTRY" ]; then
+  # Auto-detect Lead from bootstrap caller's own Herdr env so the Lead entry
+  # matches the pane that's actually running this script. Falls back to the
+  # legacy w1:p1/lead-cli sentinel if HERDR_PANE_ID is unavailable (cold
+  # scripted bootstrap without Herdr context — operator must edit manually).
+  LEAD_PANE="${HERDR_PANE_ID:-w1:p1}"
+  LEAD_ENGINE="${HERDR_ENGINE:-lead-cli}"
   cat > "$REGISTRY" <<EOF
 {
   "schema_version": 1,
   "updated_at": "$NOW",
   "Lead": {
     "logical_name": "Lead",
-    "engine": "lead-cli",
-    "pane_id": "w1:p1",
+    "engine": "$LEAD_ENGINE",
+    "pane_id": "$LEAD_PANE",
     "updated_at": "$NOW"
   },
   "peers": {}
 }
 EOF
-  echo "    ✔ Initialized _registry/peers.json skeleton"
+  echo "    ✔ Initialized _registry/peers.json skeleton (Lead=$LEAD_PANE engine=$LEAD_ENGINE)"
 fi
 
 # ------------------------------------------------------------------------------
@@ -134,7 +140,11 @@ for PEER in "${TARGET_PEERS[@]}"; do
     [ "$REG_STATUS" = "closed_session" ] && RESTORED_FLAG=(--restored)
   fi
 
-  bash "$OPEN_SCRIPT" "$PEER" "${RESTORED_FLAG[@]}" || true
+  if [ "${#RESTORED_FLAG[@]}" -gt 0 ]; then
+    bash "$OPEN_SCRIPT" "$PEER" "${RESTORED_FLAG[@]}" || true
+  else
+    bash "$OPEN_SCRIPT" "$PEER" || true
+  fi
 done
 
 # ------------------------------------------------------------------------------
