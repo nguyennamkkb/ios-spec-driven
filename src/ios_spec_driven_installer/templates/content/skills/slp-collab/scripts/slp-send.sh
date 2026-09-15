@@ -9,14 +9,29 @@ if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
   exit 2
 fi
 
-[ "${HERDR_ENV:-}" = 1 ] || fail 'Run inside a Herdr-managed pane.'
-[ -n "${HERDR_WORKSPACE_ID:-}" ] || fail 'Missing HERDR_WORKSPACE_ID.'
 command -v jq >/dev/null 2>&1 || fail 'jq is required.'
 command -v herdr >/dev/null 2>&1 || fail 'herdr is required.'
 
 SLP_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)
 REGISTRY="$SLP_ROOT/herdr-context/_registry/peers.json"
 [ -f "$REGISTRY" ] || fail "Registry not found: $REGISTRY"
+
+if [ "${HERDR_ENV:-}" != 1 ]; then
+  if herdr workspace list >/dev/null 2>&1; then
+    HERDR_ENV=1
+  else
+    fail 'Run inside a Herdr-managed pane.'
+  fi
+fi
+
+if [ -z "${HERDR_WORKSPACE_ID:-}" ]; then
+  HERDR_WORKSPACE_ID=$(herdr workspace list 2>/dev/null | jq -r '.result.workspaces[0].workspace_id // empty' 2>/dev/null || echo "")
+  if [ -z "$HERDR_WORKSPACE_ID" ] && [ -f "$REGISTRY" ]; then
+    LEAD_PANE=$(jq -r '.Lead.pane_id // empty' "$REGISTRY" 2>/dev/null || echo "")
+    HERDR_WORKSPACE_ID="${LEAD_PANE%%:*}"
+  fi
+  [ -n "$HERDR_WORKSPACE_ID" ] || fail 'Missing HERDR_WORKSPACE_ID.'
+fi
 TARGET="$1"
 MESSAGE="$2"
 PANE=$(jq -er --arg target "$TARGET" '
@@ -45,6 +60,23 @@ else
   exit "$status"
 fi
 
+# Auto-send ENTER for engines whose TUI buffers stdin (pi, omp, cline)
+TARGET_ENGINE=$(jq -r --arg target "$TARGET" '
+  (if $target == "Lead" then .Lead else .peers[$target] end)
+  | .engine // empty
+' "$REGISTRY" 2>/dev/null || echo "")
+
+[ -n "$TARGET_ENGINE" ] || TARGET_ENGINE=$(jq -r '.agent // empty' <<< "$MATCH" 2>/dev/null || echo "")
+if [ -z "$TARGET_ENGINE" ] && [[ "$TARGET" =~ ^[^-]+-(.*)$ ]]; then
+  TARGET_ENGINE="${BASH_REMATCH[1]}"
+fi
+
+case "$TARGET_ENGINE" in
+  pi|omp|cline)
+    herdr pane send-keys "$PANE" ENTER >/dev/null 2>&1 || true
+    ;;
+esac
+
 # Auto-update task dashboard on peer completion callbacks.
 # When a peer sends "[DONE] <peer>: <answer-path> — <verdict>" to Lead, record
 # it via taskctl.sh callback so tasks.json and DASHBOARD.md stay in sync.
@@ -52,12 +84,16 @@ fi
 # break delivery semantics or change the exit code.
 if [ "$TARGET" = Lead ]; then
   taskctl_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-  if done_line=$(printf '%s' "$MESSAGE" | grep -oE '^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — (CONFIRM|CONFIRM_WITH_FIXES|REJECT)$' 2>/dev/null); then
-    done_peer=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] ([A-Za-z0-9._-]+): .*$/\1/')
-    done_path=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: ([^ ]+) — .*$/\1/')
-    done_verdict=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — ([A-Z_]+)$/\1/')
+  # Resilient regex: accepts any dash (- / – / —), optional backticks/quotes, and all valid verdicts
+  if done_line=$(printf '%s' "$MESSAGE" | grep -E '^\[DONE\][[:space:]]+[A-Za-z0-9._-]+:[[:space:]]+[^[:space:]]+[[:space:]]+[-–—]+[[:space:]]+[A-Za-z_]+' 2>/dev/null); then
+    done_peer=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\][[:space:]]+([A-Za-z0-9._-]+):.*$/\1/')
+    done_path=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\][[:space:]]+[A-Za-z0-9._-]+:[[:space:]]+([^[:space:]]+)[[:space:]]+[-–—]+.*$/\1/' | tr -d '`"'\''')
+    done_verdict=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\][[:space:]]+[A-Za-z0-9._-]+:[[:space:]]+[^[:space:]]+[[:space:]]+[-–—]+[[:space:]]+([A-Za-z_]+).*$/\1/' | tr '[:lower:]' '[:upper:]')
     if [ -x "$taskctl_dir/taskctl.sh" ]; then
-      (cd -- "$SLP_ROOT" && HERDR_ENV=1 HERDR_WORKSPACE_ID="${HERDR_WORKSPACE_ID:-}"         bash "$taskctl_dir/taskctl.sh" callback "$done_peer" "$done_path" "$done_verdict" >/dev/null 2>&1)         && printf 'slp-send: dashboard updated for %s\n' "$done_peer" >&2         || printf 'slp-send: WARNING — dashboard update failed for %s\n' "$done_peer" >&2
+      (cd -- "$SLP_ROOT" && HERDR_ENV=1 HERDR_WORKSPACE_ID="${HERDR_WORKSPACE_ID:-}" \
+        bash "$taskctl_dir/taskctl.sh" callback "$done_peer" "$done_path" "$done_verdict" >/dev/null 2>&1) \
+        && printf 'slp-send: dashboard updated for %s (%s)\n' "$done_peer" "$done_verdict" >&2 \
+        || printf 'slp-send: WARNING — dashboard update failed for %s\n' "$done_peer" >&2
     fi
   fi
 fi

@@ -290,11 +290,12 @@ Do NOT start any new work yet. Wait for Lead to dispatch.
       # - codex: handled earlier with --yolo at launch time.
       # - agy / claude / opencode2: auto-process after inject.
       case "$ENGINE" in
-        pi|omp)
+        pi|omp|cline)
           herdr pane send-keys "$PANE_ID" ENTER >/dev/null 2>&1 || true
           printf 'slp-open: sent Enter to %s pane %s\n' "$ENGINE" "$PANE_ID" >&2
           ;;
       esac
+    else
       printf 'slp-open: WARNING — failed to inject auto-resume prompt into %s\n' "$PANE_ID" >&2
     fi
   else

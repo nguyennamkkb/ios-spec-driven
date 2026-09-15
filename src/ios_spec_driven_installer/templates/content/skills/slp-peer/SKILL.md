@@ -123,31 +123,19 @@ A task is ONLY complete when all 5 steps are executed in this strict sequence:
 
 ### Script Execution:
 ```bash
-STATE="herdr-context/$WORKER_NAME/_state/status.json"
+WORKER_NAME="<peer-name>"
 NNN="<NNN>"
 ANSWER_PATH="herdr-context/$WORKER_NAME/<NNN>-answer-YYYY-MM-DD-<topic>.md"
-NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 DISPOSITION="CONFIRM" # or PARTIAL / CHALLENGE / BLOCKED
 SUMMARY="<One-line concise summary of handback verdict>"
 
-# 1. Update status.json atomically
-jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW" \
-  '.state = "idle"
-   | .current_task = null
-   | .current_task_started_at = null
-   | .last_task = $nnn
-   | .last_completed_at = $ts
-   | .last_answer_path = $ans
-   | .last_answer_summary = $sum
-   | .queue_depth -= 1
-   | .pending |= map(select(.nnn != $nnn))' \
-  "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+# 1. Update status.json and refresh context-compact.md atomically in one command:
+bash .agents/skills/slp-state/scripts/statectl.sh complete "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$SUMMARY"
 
-# 2. Refresh context-compact.md using slp-state compiler script
-bash .agents/skills/slp-state/scripts/compile_compact.sh "$WORKER_NAME"
-
-# 3. Notify Lead through the shared sender (do not skip callback errors)
+# 2. Notify Lead through the shared sender (do not skip callback errors):
 bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] $WORKER_NAME: $ANSWER_PATH — $DISPOSITION"
 ```
+
+*(Note: If statectl.sh is not available, fallback to manual jq update: see [slp-state](../slp-state/SKILL.md#4-atomic-in-line-state-operations-fallback-jq-patterns)).*
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*
