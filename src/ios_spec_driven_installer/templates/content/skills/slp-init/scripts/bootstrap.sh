@@ -109,7 +109,7 @@ if [ ! -f "$REGISTRY" ]; then
   "Lead": {
     "logical_name": "Lead",
     "engine": "lead-cli",
-    "pane_id": "w1:p1",
+      "pane_id": "${HERDR_PANE_ID:-w1:p1}",
     "updated_at": "$NOW"
   },
   "peers": {}
@@ -135,7 +135,8 @@ for PEER in "${TARGET_PEERS[@]}"; do
     [ "$REG_STATUS" = "closed_session" ] && RESTORED_FLAG=(--restored)
   fi
 
-  bash "$OPEN_SCRIPT" "$PEER" "${RESTORED_FLAG[@]}" || true
+  # bash 3.2 (macOS) errors on "$arr[@]" for an empty array under `set -u`.
+  bash "$OPEN_SCRIPT" "$PEER" ${RESTORED_FLAG[@]+"${RESTORED_FLAG[@]}"} || true
 done
 
 # ------------------------------------------------------------------------------
