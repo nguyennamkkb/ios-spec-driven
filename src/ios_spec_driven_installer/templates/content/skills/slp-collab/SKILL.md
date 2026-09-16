@@ -14,6 +14,10 @@ bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] engineer-codex: 
 
 Use `Lead` or an exact key in `peers.json` under `peers`. To contact Supervisor, Lead first registers it as a named entry under `peers`. The script resolves the registered pane, checks that it hosts a recognized agent in the caller's Herdr workspace, rejects blocked/unknown targets, then calls `herdr pane run` once. Do not send SLP messages with raw Herdr commands or guess pane IDs.
 
+**Peer completion calls go through `update_state.sh finish`,** not a hand-written send: the peer runs
+`bash .agents/skills/slp-state/scripts/update_state.sh finish <peer> <NNN> <answer> <verdict> "<summary>"`,
+which does the state transition and then sends the canonical `[DONE]` message through this sender. The `[DONE]` callback hook, its regex, and the taskctl contract below are unchanged — `finish` only guarantees the message is well-formed.
+
 Lead remains responsible for keeping the registry bound to the intended agent; a live pane check does not prove its occupant has not changed. A target may be working when receiving a callback. Assignment availability and scope checks remain the caller's responsibility.
 
 Pass the message as one quoted argument. Prefer single quotes for literal text containing `$`, backticks, or double quotes. Request/answer files, completion sequence, and role boundaries remain unchanged. Council seats still communicate through Lead.
@@ -61,6 +65,10 @@ bash .agents/skills/slp-collab/scripts/slp-close.sh engineer-codex --hard --forc
 
 Use `taskctl.sh` as the single CLI for Lead task lifecycle. Source of truth: `herdr-context/_tasks/tasks.json` (atomic write via lock + `mv .tmp`). Derived view: `herdr-context/_tasks/DASHBOARD.md` (auto-regenerated after every mutation).
 
+**Request-path binding:** `new` binds the task↔artifact link automatically — an explicit `--request=` wins, otherwise the single conventional `herdr-context/<peer>/<ID>-request-*.md` is bound (2+ matches → warning, left empty). Keep passing `--request=`; the auto-bind is the safety net so callbacks can always resolve identity.
+
+**Reconciliation:** `taskctl.sh sync` marks tasks done from their answer files using the same resolution ladder as `callback` — exact answer path → exact request path → basename → this peer's active task whose `source_id`/`id` matches the `NNN` in the filename. It sets `verdict` (from `**Disposition:**`) and `callback_recorded`, is idempotent, and ignores artifacts with no matching task. Run it when a peer's `[DONE]` callback may have been missed (format drift, transport failure, killed session) — this is the repair path for a stale `dispatched` row.
+
 ```bash
 # Mutations (auto-regen dashboard)
 bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" [--tags=t1,t2] [--deps=001,002] [--request=path]
@@ -73,6 +81,7 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh callback <peer> <answer-path> 
 # Reads
 bash .agents/skills/slp-collab/scripts/taskctl.sh list [--peer=X] [--status=Y] [--tag=Z]
 bash .agents/skills/slp-collab/scripts/taskctl.sh show <id>
+bash .agents/skills/slp-collab/scripts/taskctl.sh sync   # reconcile done from answer files (missed-callback repair)
 
 # Dashboard render (explicit; always renders both Markdown and HTML)
 bash .agents/skills/slp-collab/scripts/taskctl.sh dashboard

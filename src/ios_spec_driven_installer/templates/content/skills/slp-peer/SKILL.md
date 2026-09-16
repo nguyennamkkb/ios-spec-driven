@@ -159,36 +159,42 @@ Omit every section that has nothing to report — never write `none`, `Nothing i
 
 ---
 
-## 5. Completion Sequence & Callback Invariants (FOLLOW STEPS 1-2-3-4-5 IN ORDER)
+## 5. Completion Sequence & Callback Invariants (CALL `finish`, DO NOT SKIP)
 
-A task is ONLY complete when all 5 steps are executed in this strict sequence:
+A task is complete only when the handback exists **and** `_state/` **and** Lead's
+task record both reflect it:
 
 ```text
-[1. Update Personal _state/MEMORY.md if new insights found]
+[1. Update Personal _state/MEMORY.md if new insights found]   (conditional)
                           ↓
 [2. Write Handback File (NNN-answer-...)]
                           ↓
-[3. Atomic State Update (state=idle, last_task=NNN)]
-                          ↓
-[4. Refresh context-compact.md via slp-state script]
-                          ↓
-[5. Callback to Lead Pane: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE/BLOCKED] ..."]
+[3. ONE command: update_state.sh finish <peer> <NNN> <answer> <VERDICT> "<summary>"]
+         ↳ does step 3 + 4 + 5 for you: state → idle, compact refreshed,
+           and the canonical [DONE] callback sent to Lead
 ```
 
-### Script Execution:
+### Script Execution (the normal path — one command):
 ```bash
 NNN="<NNN>"
-ANSWER_PATH="herdr-context/$WORKER_NAME/<NNN>-answer-YYYY-MM-DD-<topic>.md"
-DISPOSITION="CONFIRM" # or PARTIAL / CHALLENGE / BLOCKED
+WORKER_NAME="<peer-name>"
+ANSWER_PATH="herdr-context/$WORKER_NAME/$NNN-answer-YYYY-MM-DD-<topic>.md"
+VERDICT="CONFIRM"        # CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT
 SUMMARY="<One-line concise summary of handback verdict>"
 
-# 1. Update status.json atomically and refresh context-compact.md automatically
-bash .agents/skills/slp-state/scripts/update_state.sh done "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$SUMMARY"
-
-# 2. Notify Lead through the shared sender (do not skip callback errors)
-bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] $WORKER_NAME: $ANSWER_PATH — $DISPOSITION"
+bash .agents/skills/slp-state/scripts/update_state.sh finish "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$VERDICT" "$SUMMARY"
 ```
+
+`finish` validates the handback (must contain `**Disposition:**` or `## Terminal sentinel`), rejects an unknown verdict, and **builds the `[DONE]` message itself** — so the callback format cannot drift. If the send fails it says so and the state update still stands; retry only the notification command it prints.
+
+### When NOT to use `finish`
+`BLOCKED` is not a completion verdict (the task must be closed as blocked by Lead):
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh done "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$SUMMARY"
+bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[BLOCKED] $WORKER_NAME: $ANSWER_PATH — BLOCKED: <reason>"
+```
+Use `done` alone whenever you must notify Lead separately (blocked, dependency request, council reply).
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*
 
-*MICRO lane:* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). Step 4 is automatic — `update_state.sh done` invokes `compile_compact.sh`; do not run it manually.
+*MICRO lane:* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). `finish` also does the compact refresh — never run `compile_compact.sh` manually.

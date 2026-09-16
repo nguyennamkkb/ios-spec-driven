@@ -285,26 +285,36 @@ import_existing() {
 # matching task done and record the parsed verdict. Idempotent; only touches
 # tasks that already exist (import-existing owns discovery of new ones).
 sync_tasks() {
-  local peer file request verdict found stamp
+  local peer file request verdict found stamp base source
   shopt -s nullglob
   for peer in $(jq -r '.peers | keys[]' "$REGISTRY"); do
     for file in "$CONTEXT_DIR/$peer/"[0-9][0-9][0-9]-answer-*.md; do
       request=${file/-answer-/-request-}; [ -f "$request" ] || request=''
+      base=${file##*/}; source=${base%%-*}
       verdict=$(sed -n '/^\*\*Disposition:\*\*/{s/^\*\*Disposition:\*\*[[:space:]]*//;p;q;}' "$file" | awk '{print $1}')
       if [ -z "$verdict" ]; then
         verdict=$(awk '/^## Verdict/{v=1;next} v && /^## /{exit} v && /^- \*\*(CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT)\*\*/{gsub(/\*/, "", $2);print $2;exit}' "$file")
       fi
       verdict=$(printf '%s' "$verdict" | tr '[:lower:]' '[:upper:]')
       case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) verdict='' ;; esac
-      found=$(jq -r --arg p "$peer" --arg a "$file" --arg r "$request" '
-        [.tasks[] | select(.peer==$p) | select(.answer_path==$a or ($r != "" and .request_path==$r))]
-        | if length == 1 then .[0].id else empty end' <<< "$DATA")
+      # Same resolution ladder as `callback`: exact answer > exact request >
+      # basename > this peer's active task matching the NNN in the filename.
+      # Without the last two, an artifact with no bound request path (legacy
+      # records) could never be reconciled.
+      found=$(jq -r --arg p "$peer" --arg a "$file" --arg r "$request" --arg s "$source" --arg b "$base" '
+        [.tasks[] | select(.peer==$p)] as $t |
+        ( ($t | map(select(.answer_path==$a)))
+          + ($t | map(select($r != "" and .request_path==$r)))
+          + ($t | map(select((.answer_path|split("/")|last)==$b)))
+          + ($t | map(select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked"))))) )
+        | unique_by(.id) | if length == 1 then .[0].id else empty end' <<< "$DATA")
       [ -n "$found" ] || continue
       if jq -e --arg id "$found" '.tasks[$id].status=="done"' <<< "$DATA" >/dev/null; then continue; fi
       stamp=$(now)
       transform --arg id "$found" --arg a "$file" --arg v "$verdict" --arg at "$stamp" '
         .tasks[$id] |= (.answer_path=$a | .status="done" | .completed_at=$at
-          | .verdict=(if $v=="" then .verdict else $v end))'
+          | .verdict=(if $v=="" then .verdict else $v end)
+          | .callback_recorded=true)'
       event task.synced "$found" "$(jq -nc --arg path "$file" '{answer_path:$path}')"
     done
   done
@@ -526,6 +536,20 @@ PY
       [ -n "$ID" ] || next_id
       [[ "$ID" =~ ^[0-9]{3,}$ ]] || fail 'id must have at least three digits'
       if jq -e --arg id "$ID" '.tasks | has($id)' <<< "$DATA" >/dev/null; then fail "task exists: $ID"; fi
+      # Bind the request path: an explicit --request wins; otherwise auto-bind
+      # the single conventional request file. Keeps the task<->artifact link
+      # populated so callback/sync can resolve task identity without guessing.
+      if [ -z "$request" ]; then
+        local -a _reqs=()
+        shopt -s nullglob
+        _reqs=("$CONTEXT_DIR/$peer/$ID"-request-*.md)
+        shopt -u nullglob
+        if [ "${#_reqs[@]}" -eq 1 ]; then
+          request=${_reqs[0]}
+        elif [ "${#_reqs[@]}" -gt 1 ]; then
+          printf 'taskctl: WARNING — %d request files match %s-request-*; pass --request explicitly\n' "${#_reqs[@]}" "$ID" >&2
+        fi
+      fi
       extra=$(jq -nc --arg deps "$deps" --arg tags "$tags" '{deps:($deps|split(",")|map(select(length>0))|unique),tags:($tags|split(",")|map(select(length>0))|unique)}')
       jq -e --argjson x "$extra" '.tasks as $t | all($x.deps[]; . as $id | $t | has($id))' <<< "$DATA" >/dev/null || fail 'unknown dependency'
       stamp=$(now)

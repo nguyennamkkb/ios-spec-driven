@@ -175,8 +175,13 @@ bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Lane MICRO. Read $R
 > `tasks.json` through the `slp-send.sh` best-effort hook. Lead MUST still
 > confirm with `taskctl.sh status <id> done` + `taskctl.sh verify <id> <verdict>`,
 > then check `herdr-context/_tasks/DASHBOARD.md` before acceptance.
-> If the hook missed (no dashboard update), run the two commands manually —
-> never trust a chat message or `idle` status alone for acceptance.
+> **Hook missed? Reconcile, don't re-send:** the answer file is proof the peer
+> finished even when its callback never arrived (format drift, transport
+> failure, killed session). Run `taskctl.sh sync` — it marks tasks done from
+> their answer files via the callback resolution ladder, is idempotent, and
+> touches nothing else. Only then run the two commands manually. A row still
+> `dispatched` while `NNN-answer-*.md` exists is a missed callback, not an
+> unfinished task — never trust a chat message or `idle` status alone.
 When the Peer completes, it automatically runs `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` to wake Lead.
 Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Separation*).
 

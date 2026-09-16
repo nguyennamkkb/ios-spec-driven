@@ -20,6 +20,15 @@ Actions:
   done <peer> <task_id> <answer_path> <summary>
       Transition to "idle", update last_task, last_answer_path,
       last_answer_summary, and auto-compile context-compact.md.
+      State only — no notification. Use for a non-completion handback
+      (e.g. Disposition BLOCKED) or when you must notify separately.
+
+  finish <peer> <task_id> <answer_path> <verdict> <summary>
+      The one-command completion duty: validates the handback, transitions
+      to "idle" (same as done), then notifies Lead with the canonical
+      "[DONE] <peer>: <answer_path> — <VERDICT>" callback so the task
+      registry/dashboard update without the caller assembling that string.
+      verdict: CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT
 
   idle <peer>
       Transition to "idle", reset current_task = null.
@@ -36,6 +45,7 @@ Actions:
 Examples:
   bash .agents/skills/slp-state/scripts/update_state.sh start engineer-agy 024
   bash .agents/skills/slp-state/scripts/update_state.sh done engineer-agy 024 "herdr-context/engineer-agy/024-answer.md" "Finished convert screen"
+  bash .agents/skills/slp-state/scripts/update_state.sh finish engineer-agy 024 "herdr-context/engineer-agy/024-answer.md" CONFIRM "Finished convert screen"
 
 Fingerprint (cheap staleness check, see slp-state SKILL.md §5):
   bash .agents/skills/slp-state/scripts/state_fingerprint.sh engineer-agy
@@ -77,6 +87,31 @@ atomic_update() {
   fi
 }
 
+# Shared completion transition: idle + last_task/answer/summary + compact
+# refresh. Used by both `done` (state only) and `finish` (state + notify) so
+# the two can never drift.
+do_done() {
+  local task_id="$1" answer_path="$2" summary="$3"
+  atomic_update \
+    '.state = "idle"
+     | .current_task = null
+     | .current_task_started_at = null
+     | .last_task = $task_id
+     | .last_completed_at = $now
+     | .last_answer_path = $ans
+     | .last_answer_summary = $sum' \
+    --arg task_id "$task_id" \
+    --arg ans "$answer_path" \
+    --arg sum "$summary" \
+    --arg now "$NOW"
+  echo "✔ [$PEER] State transitioned to IDLE (last_task: $task_id)"
+
+  # Auto-update context-compact.md
+  if [ -f "$SCRIPT_DIR/compile_compact.sh" ]; then
+    bash "$SCRIPT_DIR/compile_compact.sh" "$PEER" "$WORKSPACE_ROOT"
+  fi
+}
+
 case "$ACTION" in
   start)
     if [ $# -lt 3 ] || [ -z "${3:-}" ]; then
@@ -96,26 +131,84 @@ case "$ACTION" in
       echo "❌ Usage: $0 done <peer> <task_id> <answer_path> <summary>" >&2
       exit 1
     fi
-    TASK_ID="$3"
-    ANSWER_PATH="$4"
-    SUMMARY="$5"
-    atomic_update \
-      '.state = "idle"
-       | .current_task = null
-       | .current_task_started_at = null
-       | .last_task = $task_id
-       | .last_completed_at = $now
-       | .last_answer_path = $ans
-       | .last_answer_summary = $sum' \
-      --arg task_id "$TASK_ID" \
-      --arg ans "$ANSWER_PATH" \
-      --arg sum "$SUMMARY" \
-      --arg now "$NOW"
-    echo "✔ [$PEER] State transitioned to IDLE (last_task: $TASK_ID)"
+    do_done "$3" "$4" "$5"
+    ;;
 
-    # Auto-update context-compact.md
-    if [ -f "$SCRIPT_DIR/compile_compact.sh" ]; then
-      bash "$SCRIPT_DIR/compile_compact.sh" "$PEER" "$WORKSPACE_ROOT"
+  finish)
+    if [ $# -lt 6 ] || [ -z "${3:-}" ] || [ -z "${4:-}" ] || [ -z "${5:-}" ] || [ -z "${6:-}" ]; then
+      echo "❌ Usage: $0 finish <peer> <task_id> <answer_path> <verdict> <summary>" >&2
+      exit 1
+    fi
+    TASK_ID="$3"
+    ANSWER_ARG="$4"
+    VERDICT="$(printf '%s' "$5" | tr '[:lower:]' '[:upper:]')"
+    SUMMARY="$6"
+
+    # 1. Verdict must be a completion verdict the [DONE] callback accepts.
+    #    BLOCKED is deliberately rejected: it is not a completion, so the task
+    #    must be closed as blocked by Lead instead (taskctl.sh status <id> blocked).
+    case "$VERDICT" in
+      CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;;
+      BLOCKED)
+        echo "❌ Error: BLOCKED is not a completion verdict." >&2
+        echo "   Write the handback, run '$0 done $PEER $TASK_ID <answer> <summary>'," >&2
+        echo "   then notify Lead with a [BLOCKED] message; Lead closes the task as blocked." >&2
+        exit 1
+        ;;
+      *)
+        echo "❌ Error: invalid verdict '$5' (expected CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT)" >&2
+        exit 1
+        ;;
+    esac
+
+    # 2. Resolve the handback file (same candidate order as taskctl callback).
+    ANSWER=''
+    for candidate in "$ANSWER_ARG" "$WORKSPACE_ROOT/$ANSWER_ARG" "$WORKSPACE_ROOT/herdr-context/$PEER/$ANSWER_ARG"; do
+      if [ -f "$candidate" ]; then ANSWER="$candidate"; break; fi
+    done
+    if [ -z "$ANSWER" ]; then
+      echo "❌ Error: answer file not found: $ANSWER_ARG" >&2
+      echo "   Looked at: $ANSWER_ARG | $WORKSPACE_ROOT/$ANSWER_ARG | $WORKSPACE_ROOT/herdr-context/$PEER/$ANSWER_ARG" >&2
+      exit 1
+    fi
+
+    # 3. Minimum-duty guard: a handback must declare itself before completion.
+    if ! grep -qE '^\*\*Disposition:\*\*|^## Terminal sentinel' "$ANSWER"; then
+      echo "❌ Error: '$ANSWER' has no '**Disposition:**' line or '## Terminal sentinel' section." >&2
+      echo "   Write the handback file before finishing (see slp-peer §4)." >&2
+      exit 1
+    fi
+
+    # 4. The [DONE] callback regex matches a single non-space token as path.
+    case "$ANSWER" in
+      "$WORKSPACE_ROOT"/*) MSG_PATH="${ANSWER#"$WORKSPACE_ROOT"/}" ;;
+      *) MSG_PATH="$ANSWER" ;;
+    esac
+    case "$MSG_PATH" in
+      *[[:space:]]*)
+        echo "❌ Error: answer path contains whitespace ('$MSG_PATH'); the [DONE] callback cannot match it." >&2
+        exit 1
+        ;;
+    esac
+
+    # 5. State FIRST — a transport failure must never lose the state update.
+    do_done "$TASK_ID" "$MSG_PATH" "$SUMMARY"
+
+    # 6. Then the canonical notification, built here so its format cannot drift.
+    SEND_SCRIPT="$SCRIPT_DIR/../../slp-collab/scripts/slp-send.sh"
+    if [ -f "$SEND_SCRIPT" ]; then
+      if bash "$SEND_SCRIPT" Lead "[DONE] $PEER: $MSG_PATH — $VERDICT"; then
+        echo "✔ [$PEER] Lead notified: [DONE] $MSG_PATH — $VERDICT"
+      else
+        echo "⚠️  [$PEER] State updated, but the Lead notification FAILED — the task record may be stale." >&2
+        echo "    Retry only the notification:" >&2
+        echo "    bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] $PEER: $MSG_PATH — $VERDICT\"" >&2
+        exit 1
+      fi
+    else
+      echo "⚠️  [$PEER] State updated, but slp-send.sh was not found at $SEND_SCRIPT — Lead NOT notified." >&2
+      echo "    Notify manually: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] $PEER: $MSG_PATH — $VERDICT\"" >&2
+      exit 1
     fi
     ;;
 

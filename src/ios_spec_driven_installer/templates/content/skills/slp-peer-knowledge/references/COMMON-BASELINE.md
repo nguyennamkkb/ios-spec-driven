@@ -45,6 +45,11 @@
 ## Terminal sentinel — TASK_COMPLETE | PARTIAL: needs STANDARD lane — <reason>
 ```
 
+Finish with the one-command completion duty (state + Lead notification):
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh finish "$WORKER_NAME" "<NNN>" "<answer-path>" CONFIRM "<summary>"
+```
+
 ## 5. Verification Bar
 
 - Never report `done` via chat/`idle`. Only `TASK_COMPLETE` when artifacts + checks satisfy the request.

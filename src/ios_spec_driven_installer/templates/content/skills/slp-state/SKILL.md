@@ -84,6 +84,12 @@ bash .agents/skills/slp-state/scripts/update_state.sh start <peer> <task_id>
 #    *Auto-compiles context-compact.md*
 bash .agents/skills/slp-state/scripts/update_state.sh done <peer> <task_id> <answer_path> "<summary>"
 
+# 2b. Complete AND notify Lead in one command (the normal completion duty).
+#     Validates the handback, does everything `done` does, then sends the
+#     canonical "[DONE] <peer>: <answer_path> — <VERDICT>" callback so the task
+#     registry/dashboard update — the caller never assembles that string.
+bash .agents/skills/slp-state/scripts/update_state.sh finish <peer> <task_id> <answer_path> <verdict> "<summary>"
+
 # 3. Safely reset to idle (clear current_task)
 bash .agents/skills/slp-state/scripts/update_state.sh idle <peer>
 
@@ -103,6 +109,15 @@ bash .agents/skills/slp-state/scripts/update_state.sh question <peer> <task_id> 
 - **Empty Value Guard:** Empty arguments (`""`) are rejected with non-zero exit code.
 - **Null-Safety Coalescing:** Safely handles missing/null arrays (`known_constraints`, `known_risks`, `open_questions`) without jq errors.
 - **Special Characters Safe:** Arguments are passed via `jq --arg`, safely handling multiline summaries, single/double quotes, `$VAR`, backticks, emojis, and unicode/Vietnamese diacritics.
+
+#### `finish` — the completion duty in one command (fail-closed guards)
+`finish` exists so the end-of-task duty cannot be half-done or mistyped:
+1. **Verdict whitelist** — `CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT`; anything else (including `BLOCKED`, which is not a completion) fails closed with instructions.
+2. **Handback must exist** — resolved against the workspace root and the peer dir, same candidate order as `taskctl callback`.
+3. **Handback must declare itself** — requires `**Disposition:**` or `## Terminal sentinel`; otherwise it refuses to mark the task complete.
+4. **Path must be whitespace-free** — the `[DONE]` callback regex matches one non-space token, so a spaced path would silently leave the dashboard stale; `finish` fails early instead.
+5. **State before transport** — the state transition and compact refresh always happen first, so a send failure never loses the state update; it exits non-zero and prints the exact notification command to retry.
+6. **Message built by the tool** — `finish` composes `[DONE] <peer>: <answer_path> — <VERDICT>` itself, so the callback format cannot drift (this is the class of bug that previously required a manual CALLBACK REPAIR).
 
 ### 3.3 Compile Compact Context Cache
 Regenerates `_state/context-compact.md` after a completed task:
@@ -136,6 +151,11 @@ bash .agents/skills/slp-state/scripts/update_state.sh start "$PEER" "$NNN"
 # Sets idle, updates last_task, last_completed_at, last_answer_path, last_answer_summary,
 # and automatically invokes compile_compact.sh
 bash .agents/skills/slp-state/scripts/update_state.sh done "$PEER" "$NNN" "$ANSWER_PATH" "$SUMMARY"
+```
+
+**Completion duty = `finish`, not two commands.** Use `finish` (state + Lead notification) for every normal completion; use `done` alone only when you must notify Lead separately (BLOCKED / dependency request / council reply):
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh finish "$PEER" "$NNN" "$ANSWER_PATH" "$VERDICT" "$SUMMARY"
 ```
 
 ### 4.3 Safe Null-Coalescing JQ Expressions (Under the Hood)

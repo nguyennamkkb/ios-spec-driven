@@ -184,6 +184,7 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
 bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
 bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
 bash .agents/skills/slp-collab/scripts/taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
+bash .agents/skills/slp-collab/scripts/taskctl.sh sync   # reconcile done from answer files (missed-callback repair)
 ```
 
 Source of truth: `herdr-context/_tasks/tasks.json` (atomic write via lock + `mv .tmp`).
