@@ -120,12 +120,11 @@ When reopening a peer via `slp-open.sh <peer> --restored`, the script:
 |---|---|---|---|---|
 | `agy` (Antigravity CLI) | 1.1.27 (Gemini 3.8 Flash) | ✓ reads `_state/`, sends `[RESUMED]` to Lead | CLI banner only, prompt scrolls out of visible area | ✓ |
 | `claude` (Claude Code) | v2.1.261 | ✓ explicit "Resumed. ... IDLE. Ready." + sends `[RESUMED]` | full prompt + reply visible | ✓ |
-| `pi` | v0.84.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | TUI scrolls prompt out of visible area | **needs Enter** (handled by `slp-open.sh` / `slp-send.sh` auto-`send-keys`) |
-| `omp` (Oh My Pi / OpenCode) | v18.0.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | full banner + `[Paste #N, +N lines]` indicator visible | **needs Enter** (handled by `slp-open.sh` / `slp-send.sh` auto-`send-keys`) |
-| `cline` (Cline CLI) | v3.0.61 (DeepSeek V4 Flash) | ✓ reads `_state/`, sends `[RESUMED]` to Lead | TUI buffers prompt in input box | **needs Enter** (handled by `slp-open.sh` / `slp-send.sh` auto-`send-keys`) |
+| `pi` | v0.84.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | TUI scrolls prompt out of visible area | **needs Enter** (handled by `slp-open.sh` auto-`send-keys`) |
+| `omp` (Oh My Pi / OpenCode) | v18.0.3 | ✓ reads `_state/`, sends `[RESUMED]` to Lead | full banner + `[Paste #N, +N lines]` indicator visible | **needs Enter** (handled by `slp-open.sh` auto-`send-keys`) |
 | `codex` (OpenAI Codex) | v0.153.4 (gpt-6-astra medium), YOLO mode | ✓ reads `_state/`, sends `[RESUMED]` to Lead (auto-approved by YOLO) | full prompt + reply visible | **needs YOLO mode enabled** (one-time setup; otherwise Lead must `send-keys p` per task) |
 
-> **Engine quirk (pi, omp, cline):** these TUIs buffer stdin input — `herdr pane run` injects the text into the input box but does not auto-submit it. `slp-open.sh` and `slp-send.sh` auto-send an `ENTER` keypress to the pane immediately after the inject for engine=`pi`, engine=`omp`, or engine=`cline`. The other engines (`agy`, `claude`, `opencode2`) auto-process the injected prompt and do not need this fallback.
+> **Engine quirk (pi, omp):** both TUIs buffer stdin input — `herdr pane run` injects the RESUME_PROMPT text but does not auto-submit it. `slp-open.sh` auto-sends an `ENTER` keypress to the pane immediately after the inject for engine=`pi` or engine=`omp`. The other engines (`agy`, `claude`, `opencode2`) auto-process the injected prompt and do not need this fallback.
 > **Engine quirk (codex):** codex CLI has a security sandbox that prompts "Would you like to run the following command? ... (y / p / esc)" for bash commands outside its allowlist. With **YOLO mode enabled** (banner shows `permissions: YOLO mode`), codex auto-approves without prompting — verified working for auto-resume flow. Without YOLO, Lead must respond with `p` via `herdr pane send-keys <pane> p` per command (approval does not persist across sessions). To enable YOLO: pass `--yolo` flag when launching codex CLI (one-time setup).
 
 ### 5.2 Disabling auto-resume

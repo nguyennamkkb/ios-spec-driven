@@ -123,7 +123,7 @@ omit (don't fabricate) when nothing was relevant:
 ```
 
 Then follow the normal 5-step completion sequence
-(MEMORY → answer → `statectl.sh complete` → compact → `[DONE]` via `slp-send.sh`).
+(MEMORY → answer → `update_state.sh done` → compact → `[DONE]` via `slp-send.sh`).
 
 `herdr-context/` is gitignored by design (solo). Proposals there are **ephemeral
 runtime hints**, not durable records. Durable promotion (MEMORY.md, peers.json

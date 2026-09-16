@@ -140,7 +140,7 @@ ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short titl
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
 
 # 2. Send the dispatch to the Peer pane (skill names suffice)
-bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]. Read $REQ_PATH, follow it. Load COMMON-BASELINE + your role baseline per slp-peer-knowledge. Once done, update _state/MEMORY.md, run statectl.sh complete, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]. Read $REQ_PATH, follow it. Load COMMON-BASELINE + your role baseline per slp-peer-knowledge. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
 
 if [ "$?" -ne 0 ]; then
   echo "BLOCKED: Dispatch failed; run taskctl.sh status $ID blocked, then reconcile before retrying." >&2

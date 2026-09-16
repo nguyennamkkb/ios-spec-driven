@@ -67,82 +67,83 @@ herdr-context/<peer>/_state/
 
 ## 3. Automation Scripts (`scripts/`)
 
-### 3.1 State & Lifecycle Controller (`statectl.sh` — RECOMMENDED)
-Provides atomic, standardized mutations for peer state without writing raw `jq` commands.
-```bash
-# Transition to busy when starting a task:
-bash .agents/skills/slp-state/scripts/statectl.sh start <peer-name> <task-id>
-
-# Transition to idle on completion (auto-updates status.json and auto-runs compile_compact.sh):
-bash .agents/skills/slp-state/scripts/statectl.sh complete <peer-name> <task-id> "<answer-path>" "<verdict-summary>"
-
-# Report blocked state:
-bash .agents/skills/slp-state/scripts/statectl.sh block <peer-name> <task-id> "<blocking-reason>"
-
-# Metadata additions:
-bash .agents/skills/slp-state/scripts/statectl.sh add-risk <peer-name> "<risk-text>"
-bash .agents/skills/slp-state/scripts/statectl.sh add-constraint <peer-name> <do|do_not> "<constraint-text>"
-bash .agents/skills/slp-state/scripts/statectl.sh add-question <peer-name> "<question-text>" [task-id]
-
-# Inspect state:
-bash .agents/skills/slp-state/scripts/statectl.sh show <peer-name>
-```
-
-### 3.2 Initialize Fresh Peer State & Memory
+### 3.1 Initialize Fresh Peer State & Memory
 Sets up a new peer's state directory with `status.json`, `context-compact.md`, and `_state/MEMORY.md`:
 ```bash
 bash .agents/skills/slp-state/scripts/init_peer.sh <peer-name> [workspace-root]
 ```
 
+### 3.2 Update Lifecycle State (Canonical Tool: `update_state.sh`)
+Standardized, atomic lifecycle transitions and state updates on `herdr-context/<peer>/_state/status.json`:
+
+```bash
+# 1. Start a task (busy, current_task, started_at)
+bash .agents/skills/slp-state/scripts/update_state.sh start <peer> <task_id>
+
+# 2. Complete a task (idle, last_task, last_completed_at, last_answer_path, last_answer_summary)
+#    *Auto-compiles context-compact.md*
+bash .agents/skills/slp-state/scripts/update_state.sh done <peer> <task_id> <answer_path> "<summary>"
+
+# 3. Safely reset to idle (clear current_task)
+bash .agents/skills/slp-state/scripts/update_state.sh idle <peer>
+
+# 4. Add a norm to known_constraints (auto deduplicate)
+bash .agents/skills/slp-state/scripts/update_state.sh constraint <peer> <do|do_not> "<text>"
+
+# 5. Record a risk in known_risks (auto deduplicate)
+bash .agents/skills/slp-state/scripts/update_state.sh risk <peer> "<text>"
+
+# 6. Add an open question to open_questions ({question, raised_in, raised_at})
+bash .agents/skills/slp-state/scripts/update_state.sh question <peer> <task_id> "<text>"
+```
+
+#### Safe Guarantees & Edge Case Resilience:
+- **Atomic File Write:** Writes to `$STATE.tmp.$$` and atomically renames (`mv`).
+- **Trap Cleanup:** If any failure occurs, temporary files are immediately removed (`trap 'rm -f ...' EXIT INT TERM`). Original `status.json` is preserved untouched.
+- **Empty Value Guard:** Empty arguments (`""`) are rejected with non-zero exit code.
+- **Null-Safety Coalescing:** Safely handles missing/null arrays (`known_constraints`, `known_risks`, `open_questions`) without jq errors.
+- **Special Characters Safe:** Arguments are passed via `jq --arg`, safely handling multiline summaries, single/double quotes, `$VAR`, backticks, emojis, and unicode/Vietnamese diacritics.
+
 ### 3.3 Compile Compact Context Cache
-Regenerates `_state/context-compact.md` after a completed task (already called automatically by `statectl.sh complete`):
+Regenerates `_state/context-compact.md` after a completed task:
 ```bash
 bash .agents/skills/slp-state/scripts/compile_compact.sh <peer-name> [workspace-root]
 ```
 
 ---
 
-## 4. Atomic In-Line State Operations (Fallback jq Patterns)
-*Note: Always prefer `statectl.sh`. Use these raw `jq` patterns only when running in environments where scripts cannot be invoked.*
+## 4. State Operation Rules (update_state.sh is Required)
 
-### 4.1 Task Start Transition
+> **Rule:** Never modify `status.json` manually with text editors or raw scripts. Always use `update_state.sh` to ensure schema integrity and automatic cache synchronization.
+
+If writing custom extensions or debugging, follow the exact atomic patterns implemented in `update_state.sh`:
+
+### 4.1 Task Start
 ```bash
-STATE="herdr-context/$PEER/_state/status.json"
-NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-jq --arg nnn "$NNN" --arg ts "$NOW" \
-  '.state = "busy" | .current_task = $nnn | .current_task_started_at = $ts' \
-  "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+bash .agents/skills/slp-state/scripts/update_state.sh start "$PEER" "$NNN"
 ```
 
-### 4.2 Task Completion Transition
+### 4.2 Task Completion
 ```bash
-STATE="herdr-context/$PEER/_state/status.json"
-NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-jq --arg nnn "$NNN" --arg ans "$ANSWER_PATH" --arg sum "$SUMMARY" --arg ts "$NOW" \
-  '.state = "idle" 
-   | .current_task = null 
-   | .current_task_started_at = null 
-   | .last_task = $nnn 
-   | .last_completed_at = $ts 
-   | .last_answer_path = $ans 
-   | .last_answer_summary = ($sum | .[0:120]) 
-   | .queue_depth = ([0, ((.queue_depth // 0) - 1)] | max) 
-   | .pending = (if .pending == null then [] else (.pending | map(select(.nnn != $nnn and .id != $nnn))) end)' \
-  "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+# Sets idle, updates last_task, last_completed_at, last_answer_path, last_answer_summary,
+# and automatically invokes compile_compact.sh
+bash .agents/skills/slp-state/scripts/update_state.sh done "$PEER" "$NNN" "$ANSWER_PATH" "$SUMMARY"
 ```
 
-### 4.3 Append Risk / Constraint / Question
+### 4.3 Safe Null-Coalescing JQ Expressions (Under the Hood)
 ```bash
-# Append a new Risk
-jq --arg r "[HIGH] Security lease missing for push endpoint" \
-  '.known_risks = (((.known_risks // []) + [$r]) | unique)' "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+# Atomic update with process-isolated temp file and signal traps
+local tmp="$STATE.tmp.$$"
+trap 'rm -f "$tmp"' EXIT INT TERM
+jq "$jq_expr" "$@" "$STATE" > "$tmp" && mv "$tmp" "$STATE"
+trap - EXIT INT TERM
 
-# Append a DO Constraint
-jq --arg c "Run git diff before every handback" \
-  '.known_constraints.do = (((.known_constraints.do // []) + [$c]) | unique)' "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+# Constraint (with deduplication and null safe coalescing)
+'(.known_constraints // {}) as $c | .known_constraints = $c | .known_constraints[$type] = (((.known_constraints[$type] // []) + [$text]) | unique)'
 
-# Append an Open Question
-jq --arg q "Confirm migration window with Human?" --arg nnn "$NNN" --arg ts "$NOW" \
-  '.open_questions = ((.open_questions // []) + [{"question":$q,"raised_in":$nnn,"raised_at":$ts}])' \
-  "$STATE" > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
+# Risk (with deduplication)
+'.known_risks = (((.known_risks // []) + [$text]) | unique)'
+
+# Question (object append)
+'.open_questions = ((.open_questions // []) + [{"question": $text, "raised_in": $task_id, "raised_at": $now}])'
 ```

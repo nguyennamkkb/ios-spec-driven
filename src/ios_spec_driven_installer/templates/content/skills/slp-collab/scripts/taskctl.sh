@@ -161,11 +161,7 @@ next_id() {
   number=$(jq '[.tasks | keys[] | select(test("^[0-9]+$")) | tonumber] | (max // 0) + 1' <<< "$DATA")
   printf -v ID '%03d' "$number"
 }
-require_task() {
-  local id="${1#TASK: }"
-  id="${id#TASK:}"
-  jq -e --arg id "$id" '.tasks | has($id)' <<< "$DATA" >/dev/null || fail "unknown task: $1"
-}
+require_task() { jq -e --arg id "$1" '.tasks | has($id)' <<< "$DATA" >/dev/null || fail "unknown task: $1"; }
 role_for() { jq -er --arg peer "$1" '.peers[$peer].role | select(type == "string")' "$REGISTRY" || fail "unregistered peer: $1"; }
 commit() {
   validate <<< "$DATA" || fail 'candidate validation failed'
@@ -193,7 +189,7 @@ Usage: taskctl.sh new <peer> <title> [--tags=a,b] [--deps=001,002] [--id=999] [-
        taskctl.sh status <id> working|done|blocked|cancelled
        taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
        taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
-       taskctl.sh show <id> | dashboard [--html] | import-existing | sync
+       taskctl.sh show <id> | dashboard [--html] | import-existing
        taskctl.sh serve [--port=8000]
        taskctl.sh dashboard-open [--port=8901] | dashboard-stop | dashboard-status
        taskctl.sh decision <id> <existing-decision.md>
@@ -284,38 +280,6 @@ import_existing() {
       fi
     done
   done
-}
-sync_tasks() {
-  local peer file base source request title verdict status started completed state changed=0 task_id stamp
-  shopt -s nullglob
-  for peer in $(jq -r '.peers | keys[] // empty' "$REGISTRY" 2>/dev/null || true); do
-    for file in "$CONTEXT_DIR/$peer/"[0-9][0-9][0-9]-answer-*.md; do
-      [ -f "$file" ] || continue
-      base=${file##*/}
-      source=${base%%-*}
-      request=${file/-answer-/-request-}
-      [ -f "$request" ] || request=''
-      task_id=$(jq -r --arg p "$peer" --arg r "$request" --arg s "$source" --arg f "$file" '
-        [.tasks[] | select(.peer == $p and (.answer_path == $f or .request_path == $r or (.source_id // .id) == $s) and (.status | IN("pending","dispatched","working","blocked")))]
-        | if length > 0 then .[0].id else empty end' <<< "$DATA")
-      if [ -n "$task_id" ]; then
-        verdict=$(sed -n '/^\*\*Disposition:\*\*/{s/^\*\*Disposition:\*\*[[:space:]]*//;p;q;}' "$file" 2>/dev/null | awk '{print $1}')
-        verdict=${verdict:-CONFIRM}
-        case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) verdict=CONFIRM;; esac
-        stamp=$(now)
-        transform --arg id "$task_id" --arg a "$file" --arg v "$verdict" --arg at "$stamp" '
-          .tasks[$id] |= (.answer_path=$a | .status="done" | .completed_at=(.completed_at // $at) | .verdict=$v | .callback_recorded=true)'
-        event task.completed "$task_id" "$(jq -nc --arg peer "$peer" --arg verdict "$verdict" --arg path "$file" '{peer:$peer,verdict:$verdict,answer_path:$path,status:"done"}')"
-        printf 'taskctl: auto-synced task %s -> done (%s)\n' "$task_id" "$verdict" >&2
-        changed=1
-      fi
-    done
-  done
-  if [ "$changed" -eq 1 ]; then
-    commit
-  else
-    printf 'taskctl: all tasks already synchronized\n' >&2
-  fi
 }
 # Caller holds the registry lock; the subshell isolates renderer state and failures.
 render_html_best_effort() {
@@ -544,17 +508,16 @@ PY
       if [ "$command" = plan ]; then
         event task.planned "$ID" "$(jq -nc --arg priority "$priority" --arg due "$due" '{priority:$priority,due_at:$due}')"
       else event task.new "$ID"; fi
-      printf '%s\n' "$ID";;
+      printf 'TASK: %s\n' "$ID";;
     promote)
       [ "$#" -eq 1 ] || fail 'promote requires task id'
-      ID=${1#TASK: }; ID=${ID#TASK:}; require_task "$ID"
+      ID=$1; require_task "$ID"
       status=$(jq -r --arg id "$ID" '.tasks[$id].status' <<< "$DATA")
       [ "$status" = upcoming ] || fail "can only promote from upcoming (current: $status)"
       transform --arg id "$ID" '.tasks[$id].status="pending"'
       event task.promoted "$ID";;
     dispatch|status|verify|decision)
-      [ "$#" -ge 1 ] || fail "$command requires task id"
-      ID=${1#TASK: }; ID=${ID#TASK:}; shift; require_task "$ID"
+      [ "$#" -ge 1 ] || fail "$command requires task id"; ID=$1; shift; require_task "$ID"
       case "$command" in
         dispatch)
           [ "$#" -eq 0 ] || fail 'dispatch takes only id'
@@ -590,58 +553,27 @@ PY
         [.tasks[] | select(($peer=="" or .peer==$peer) and ($status=="" or .status==$status) and ($tag=="" or (.tags|index($tag))!=null))]
         | if $sort=="priority" then sort_by(priority_key) else . end' <<< "$DATA"; return;;
     show)
-      [ "$#" -eq 1 ] || fail 'show requires id'; ID=${1#TASK: }; ID=${ID#TASK:}; require_task "$ID"; jq --arg id "$ID" '.tasks[$id]' <<< "$DATA"; return;;
+      [ "$#" -eq 1 ] || fail 'show requires id'; require_task "$1"; jq --arg id "$1" '.tasks[$id]' <<< "$DATA"; return;;
     import-existing)
       [ "$#" -eq 0 ] || fail 'import-existing takes no arguments'; import_existing;;
-    sync)
-      [ "$#" -eq 0 ] || fail 'sync takes no arguments'; sync_tasks; return;;
     callback)
       [ "$#" -eq 3 ] || fail 'callback requires peer, answer path, verdict'
       peer=$1; path=$2; verdict=$3; role=$(role_for "$peer")
-      # Strip surrounding quotes and backticks
-      path=$(printf '%s' "$path" | sed -E "s/^['\"\`]+|['\"\`]+$//g")
-      # Normalize verdict to uppercase
-      verdict=$(printf '%s' "$verdict" | tr '[:lower:]' '[:upper:]')
-      case "$verdict" in
-        CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;;
-        *) fail "invalid verdict: $verdict" ;;
-      esac
-
-      # Resolve relative vs absolute path
-      if [ -f "$path" ]; then
-        :
-      elif [ -f "$CONTEXT_DIR/$path" ]; then
-        path="$CONTEXT_DIR/$path"
-      elif [ -f "$CONTEXT_DIR/$peer/$path" ]; then
-        path="$CONTEXT_DIR/$peer/$path"
-      else
-        fail "callback answer does not exist: $path"
-      fi
-
-      # Normalize path to canonical CONTEXT_DIR/$peer/<file> format if it is within CONTEXT_DIR
-      abs_context=$(cd "$CONTEXT_DIR" && pwd -P 2>/dev/null || true)
-      if [ -n "$abs_context" ]; then
-        abs_file=$(cd "$(dirname "$path")" && pwd -P)/$(basename "$path")
-        if [[ "$abs_file" == "$abs_context"* ]]; then
-          rel="${abs_file#$abs_context/}"
-          path="$CONTEXT_DIR/$rel"
-        fi
-      fi
-
-      fname=$(basename "$path")
-      echo "$fname" | grep -Eq '^[0-9]+-answer-.+\.md$' || fail "answer must match NNN-answer-*.md: $fname"
-
-      # Verify directory belongs to peer
-      dir_peer=$(basename "$(dirname "$path")")
-      [ "$dir_peer" = "$peer" ] || fail "answer must belong to callback peer $peer (found in $dir_peer)"
-
-      source=${fname%%-*}
+      [ -f "$path" ] || fail 'callback answer does not exist'
+      # Path must belong to callback peer + match NNN-answer-*.md pattern.
+      # bash 3.2 on macOS has quirks with [[ pattern matching, use grep -E for
+      # portable, reliable char-class + glob combinations.
+      prefix="$CONTEXT_DIR/$peer/"
+      [ "${path#$prefix}" != "$path" ] || fail 'answer must belong to callback peer'
+      fname="${path#$prefix}"
+      echo "$fname" | grep -Eq '^[0-9]+-answer-.+\.md$' || fail 'answer must belong to callback peer'
+      source=${path##*/}; source=${source%%-*}
       # Exact answer > exact request > one active peer/local-ID candidate. Ambiguity fails closed.
       request=${path/-answer-/-request-}
       matches=$(jq -c --arg p "$peer" --arg a "$path" --arg r "$request" --arg s "$source" '
         [.tasks[] | select(.peer==$p)] as $t |
-        [$t[] | select(.answer_path==$a or .answer_path==($a|sub(".*/";"")))] as $a |
-        [$t[] | select(.request_path==$r or .request_path==($r|sub(".*/";"")))] as $r |
+        [$t[] | select(.answer_path==$a)] as $a |
+        [$t[] | select(.request_path==$r)] as $r |
         if ($a|length)>0 then $a elif ($r|length)>0 then $r else
           [$t[] | select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked")))] end | map(.id)' <<< "$DATA")
       [ "$(jq length <<< "$matches")" -eq 1 ] || fail 'callback task identity missing or ambiguous; bind request path first'

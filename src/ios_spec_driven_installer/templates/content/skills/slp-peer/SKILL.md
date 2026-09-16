@@ -53,7 +53,7 @@ REGISTRY="herdr-context/_registry/peers.json"
 [ -f "$REGISTRY" ] && jq --arg w "$WORKER_NAME" '.peers[$w] // null' "$REGISTRY"
 
 # 0.5 Mark state as busy
-bash .agents/skills/slp-state/scripts/statectl.sh start "$WORKER_NAME" "<NNN>"
+bash .agents/skills/slp-state/scripts/update_state.sh start "$WORKER_NAME" "<NNN>"
 ```
 
 ### STEP 0b — Load Role Baseline (slp-peer-knowledge, MANDATORY)
@@ -144,19 +144,16 @@ A task is ONLY complete when all 5 steps are executed in this strict sequence:
 
 ### Script Execution:
 ```bash
-WORKER_NAME="<peer-name>"
 NNN="<NNN>"
 ANSWER_PATH="herdr-context/$WORKER_NAME/<NNN>-answer-YYYY-MM-DD-<topic>.md"
 DISPOSITION="CONFIRM" # or PARTIAL / CHALLENGE / BLOCKED
 SUMMARY="<One-line concise summary of handback verdict>"
 
-# 1. Update status.json and refresh context-compact.md atomically in one command:
-bash .agents/skills/slp-state/scripts/statectl.sh complete "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$SUMMARY"
+# 1. Update status.json atomically and refresh context-compact.md automatically
+bash .agents/skills/slp-state/scripts/update_state.sh done "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$SUMMARY"
 
-# 2. Notify Lead through the shared sender (do not skip callback errors):
+# 2. Notify Lead through the shared sender (do not skip callback errors)
 bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] $WORKER_NAME: $ANSWER_PATH — $DISPOSITION"
 ```
-
-*(Note: If statectl.sh is not available, fallback to manual jq update: see [slp-state](../slp-state/SKILL.md#4-atomic-in-line-state-operations-fallback-jq-patterns)).*
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*
