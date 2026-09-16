@@ -295,6 +295,7 @@ Do NOT start any new work yet. Wait for Lead to dispatch.
           printf 'slp-open: sent Enter to %s pane %s\n' "$ENGINE" "$PANE_ID" >&2
           ;;
       esac
+    else
       printf 'slp-open: WARNING — failed to inject auto-resume prompt into %s\n' "$PANE_ID" >&2
     fi
   else

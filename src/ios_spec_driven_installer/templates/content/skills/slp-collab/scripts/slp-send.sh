@@ -9,14 +9,33 @@ if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
   exit 2
 fi
 
-[ "${HERDR_ENV:-}" = 1 ] || fail 'Run inside a Herdr-managed pane.'
-[ -n "${HERDR_WORKSPACE_ID:-}" ] || fail 'Missing HERDR_WORKSPACE_ID.'
 command -v jq >/dev/null 2>&1 || fail 'jq is required.'
 command -v herdr >/dev/null 2>&1 || fail 'herdr is required.'
 
 SLP_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)
 REGISTRY="$SLP_ROOT/herdr-context/_registry/peers.json"
 [ -f "$REGISTRY" ] || fail "Registry not found: $REGISTRY"
+
+[ "${HERDR_ENV:-}" = 1 ] || {
+  # Auto-detect: outside a Herdr pane, try to infer context from the Herdr CLI.
+  if herdr workspace list >/dev/null 2>&1; then
+    export HERDR_ENV=1
+  else
+    fail 'Run inside a Herdr-managed pane.'
+  fi
+}
+if [ -z "${HERDR_WORKSPACE_ID:-}" ]; then
+  # Fall back to the first workspace, else the Lead pane_id prefix in the registry.
+  DETECTED_WS=$(herdr workspace list 2>/dev/null | jq -r '.result.workspaces[0].workspace_id // .result.workspaces[0].id // empty' 2>/dev/null || true)
+  if [ -z "$DETECTED_WS" ]; then
+    DETECTED_WS=$(jq -r '.Lead.pane_id // empty' "$REGISTRY" 2>/dev/null | cut -d: -f1 || true)
+  fi
+  if [ -n "$DETECTED_WS" ]; then
+    export HERDR_WORKSPACE_ID="$DETECTED_WS"
+  else
+    fail 'Missing HERDR_WORKSPACE_ID.'
+  fi
+fi
 TARGET="$1"
 MESSAGE="$2"
 PANE=$(jq -er --arg target "$TARGET" '
@@ -45,13 +64,22 @@ else
   exit "$status"
 fi
 
-# Buffered-TUI quirk (verified 2026-09-07 for cline, 2026-09-09 for claude):
-# engines `cline` / `claude` hold `pane run` text in input buffer without
-# submitting. Nudge with ENTER. Best-effort only: must not change delivery exit code.
+# Buffered-TUI quirk (pi/omp/cline hold `pane run` text in input buffer;
+# claude verified 2026-09-09, cline 2026-09-07): resolve the target engine via
+# registry → live agent → <role>-<engine> name parse, then nudge with ENTER.
+# Best-effort only: must not change delivery exit code.
 if [ "$TARGET" != Lead ]; then
   target_engine=$(jq -r --arg target "$TARGET" '.peers[$target].engine // empty' "$REGISTRY" 2>/dev/null || true)
+  if [ -z "$target_engine" ]; then
+    target_engine=$(jq -r --arg pane "$PANE" '.result.agents[]? | select(.pane_id == $pane) | .engine // .agent // empty' <<< "$LIVE" 2>/dev/null | head -1 || true)
+  fi
+  if [ -z "$target_engine" ]; then
+    case "$TARGET" in
+      *-pi|*-omp|*-cline|*-claude) target_engine="${TARGET##*-}" ;;
+    esac
+  fi
   case "$target_engine" in
-    cline|claude) herdr pane send-keys "$PANE" ENTER >/dev/null 2>&1 || true ;;
+    pi|omp|cline|claude) herdr pane send-keys "$PANE" ENTER >/dev/null 2>&1 || true ;;
   esac
 fi
 
@@ -62,13 +90,17 @@ fi
 # break delivery semantics or change the exit code.
 if [ "$TARGET" = Lead ]; then
   taskctl_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-  if done_line=$(printf '%s' "$MESSAGE" | grep -oE '^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — (CONFIRM|CONFIRM_WITH_FIXES|REJECT)$' 2>/dev/null); then
+  if done_line=$(printf '%s' "$MESSAGE" | grep -oE '^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — (CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT|confirm|confirm_with_fixes|partial|challenge|reject)$' 2>/dev/null); then
     done_peer=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] ([A-Za-z0-9._-]+): .*$/\1/')
-    done_path=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: ([^ ]+) — .*$/\1/')
-    done_verdict=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — ([A-Z_]+)$/\1/')
-    if [ -x "$taskctl_dir/taskctl.sh" ]; then
-      (cd -- "$SLP_ROOT" && HERDR_ENV=1 HERDR_WORKSPACE_ID="${HERDR_WORKSPACE_ID:-}"         bash "$taskctl_dir/taskctl.sh" callback "$done_peer" "$done_path" "$done_verdict" >/dev/null 2>&1)         && printf 'slp-send: dashboard updated for %s\n' "$done_peer" >&2         || printf 'slp-send: WARNING — dashboard update failed for %s\n' "$done_peer" >&2
-    fi
+    done_path=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: ([^ ]+) — .*$/\1/' | tr -d "\"'\`")
+    done_verdict=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — ([A-Za-z_]+)$/\1/' | tr '[:lower:]' '[:upper:]')
+    case "$done_verdict" in
+      CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT)
+        if [ -x "$taskctl_dir/taskctl.sh" ]; then
+          (cd -- "$SLP_ROOT" && HERDR_ENV=1 HERDR_WORKSPACE_ID="${HERDR_WORKSPACE_ID:-}"         bash "$taskctl_dir/taskctl.sh" callback "$done_peer" "$done_path" "$done_verdict" >/dev/null 2>&1)         && printf 'slp-send: dashboard updated for %s\n' "$done_peer" >&2         || printf 'slp-send: WARNING — dashboard update failed for %s\n' "$done_peer" >&2
+        fi
+        ;;
+    esac
   fi
 fi
 exit "$status"
