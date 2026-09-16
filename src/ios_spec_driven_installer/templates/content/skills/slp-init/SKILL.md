@@ -22,6 +22,8 @@ Detailed kickoff playbook: [Project Kickoff Playbook](references/PROJECT_KICKOFF
 
 To maintain strict visibility and control over what engine runs what role, **all peers MUST be named as `<role>-<agent>`**:
 
+> **The role is validated, not guessed.** `slp-open.sh` accepts only `scout`, `engineer`, `reviewer`, `designer`. The name prefix is the convention of record; a registry `role` outside that set is ignored, re-derived from the name, warned about, and repaired. A name with no valid prefix (e.g. `opencode2`, `helper-x`) or `--role` that is not one of the four **fails closed (exit 2)** — there is no `generalist` fallback, because `slp-peer-knowledge` requires exactly one Tier-1 baseline and no `GENERALIST-BASELINE.md` exists. Fix the name, or pass `--role`.
+
 | Role Prefix | Allowed Actions | Engine Suffix Examples | Standard Peer Name |
 | :--- | :--- | :--- | :--- |
 | `scout-` | `no-write` (Research, spec audit, HIG) | `omp`, `codex`, `pi`, `claude` | `scout-omp`, `scout-codex` |

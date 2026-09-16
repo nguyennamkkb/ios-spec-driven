@@ -102,6 +102,120 @@ while [ "$#" -gt 0 ]; do
 done
 
 # ------------------------------------------------------------------------------
+# Role validation helpers.
+# The peer name `<role>-<agent>` is the convention of record (slp-init §1) and
+# slp-peer-knowledge requires exactly ONE Tier-1 baseline per role — there is no
+# "generalist" baseline. An unrecognized role is therefore a hard error, never a
+# silent fallback: a silently-generalist peer is fed the wrong knowledge contract.
+# ------------------------------------------------------------------------------
+VALID_ROLES="scout engineer reviewer designer"
+ROLE_SOURCE=""
+
+role_valid() {
+  case "$1" in
+    scout|engineer|reviewer|designer) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Echo the role encoded in a `<role>-<agent>` peer name, or nothing.
+role_from_name() {
+  local prefix
+  case "$1" in
+    *-*) prefix="${1%%-*}" ;;
+    *) return 0 ;;
+  esac
+  case "$prefix" in
+    scout) echo scout ;;
+    eng|engineer) echo engineer ;;
+    rev|review|reviewer|sec|audit) echo reviewer ;;
+    design|designer|des|ui) echo designer ;;
+  esac
+}
+
+# Sets ROLE + ROLE_SOURCE.
+# Precedence: explicit --role > VALID registry role > <role>-<agent> name prefix.
+# An INVALID registry role is never trusted: it used to suppress the name parse
+# entirely (because a non-empty role short-circuited the fallback), which made a
+# single bad value self-perpetuating across every later open.
+resolve_role() {
+  local reg_role name_role
+  if [ -n "$ROLE" ]; then
+    ROLE_SOURCE="flag"
+    return 0
+  fi
+  if [ -n "$PEER_RECORD" ]; then
+    reg_role=$(jq -r '.role // empty' <<< "$PEER_RECORD" 2>/dev/null || true)
+    if [ -n "$reg_role" ] && role_valid "$reg_role"; then
+      ROLE="$reg_role"; ROLE_SOURCE="registry"
+    elif [ -n "$reg_role" ]; then
+      printf 'slp-open: WARNING — registry role "%s" is not one of: %s\n' "$reg_role" "$VALID_ROLES" >&2
+      printf 'slp-open:           ignoring it and re-deriving from the peer name.\n' >&2
+    fi
+  fi
+  if [ -z "$ROLE" ]; then
+    name_role=$(role_from_name "$PEER")
+    if [ -n "$name_role" ]; then ROLE="$name_role"; ROLE_SOURCE="name"; fi
+  fi
+  if [ "$ROLE_SOURCE" = "registry" ]; then
+    name_role=$(role_from_name "$PEER")
+    if [ -n "$name_role" ] && [ "$name_role" != "$ROLE" ]; then
+      printf 'slp-open: WARNING — registry role "%s" disagrees with the peer name (implies "%s"); keeping the registry value. Rename or pass --role to settle it.\n' "$ROLE" "$name_role" >&2
+    fi
+  fi
+  return 0
+}
+
+require_valid_role() {
+  if [ -z "$ROLE" ]; then
+    printf 'slp-open: ERROR — cannot determine a valid role for peer "%s".\n' "$PEER" >&2
+    printf '  peer naming convention: <role>-<agent> (slp-init §1), e.g. designer-opencode\n' >&2
+    printf '  valid roles: %s\n' "$VALID_ROLES" >&2
+    printf '  There is no "generalist" fallback: slp-peer-knowledge requires exactly\n' >&2
+    printf '  ONE Tier-1 baseline and no GENERALIST-BASELINE.md exists. Fix the name or pass --role.\n' >&2
+    exit 2
+  fi
+  if ! role_valid "$ROLE"; then
+    printf 'slp-open: ERROR — invalid role "%s" (source: %s). Valid roles: %s\n' "$ROLE" "$ROLE_SOURCE" "$VALID_ROLES" >&2
+    exit 2
+  fi
+}
+
+# Refresh the Identity lines of a context-compact.md in place. Only the block
+# slp-open generated is touched: a compact rewritten by compile_compact.sh has no
+# `## Identity` section and is left alone, so compiled runtime state is never
+# clobbered. This is what keeps a corrected role/engine from being permanently
+# stuck behind the old write-once guard.
+refresh_compact_identity() {
+  local file="$1" role="$2" engine="$3" cur_role cur_engine tmp
+  [ -f "$file" ] || return 0
+  grep -q '^## Identity$' "$file" 2>/dev/null || return 0
+  cur_role=$(sed -n 's/^- Role: //p' "$file" | head -1)
+  cur_engine=$(sed -n 's/^- Engine: //p' "$file" | head -1)
+  if [ "$cur_role" = "$role" ] && [ "$cur_engine" = "$engine" ]; then
+    return 0
+  fi
+  tmp="$file.tmp.$$"
+  if sed -e "s|^- Role: .*|- Role: $role|" -e "s|^- Engine: .*|- Engine: $engine|" "$file" > "$tmp"; then
+    mv "$tmp" "$file"
+    printf 'slp-open: refreshed identity in %s (role %s -> %s, engine %s -> %s)\n' \
+      "$file" "$cur_role" "$role" "$cur_engine" "$engine" >&2
+  else
+    rm -f "$tmp"
+    printf 'slp-open: WARNING — could not refresh %s\n' "$file" >&2
+  fi
+  return 0
+}
+
+# Write the resolved role/engine into the registry for an existing record.
+bind_registry_identity() {
+  jq --arg p "$PEER" --arg role "$ROLE" --arg eng "$ENGINE" --arg ts "$NOW" \
+    '.updated_at = $ts
+     | .peers[$p].role = $role
+     | .peers[$p].engine = $eng' "$REGISTRY" > "$REGISTRY.tmp" && mv "$REGISTRY.tmp" "$REGISTRY"
+}
+
+# ------------------------------------------------------------------------------
 # Preconditions
 # ------------------------------------------------------------------------------
 fail() { printf 'slp-open: %s\n' "$*" >&2; exit "${EXIT_CODE:-1}"; }
@@ -128,6 +242,24 @@ if [ -n "$PEER_RECORD" ]; then
   EXISTING_PANE=$(jq -r '.pane_id // empty' <<< "$PEER_RECORD")
   EXISTING_STATUS=$(jq -r '.status // empty' <<< "$PEER_RECORD")
   if [ -n "$EXISTING_PANE" ] && [ "$EXISTING_STATUS" != "closed_session" ]; then
+    # Already live: still reconcile identity before the no-op exit. This early
+    # exit used to skip every check below, so a live peer could keep a stale
+    # role/engine and a permanently wrong `- Role:` compact forever.
+    resolve_role
+    require_valid_role
+    if [ -z "$ENGINE" ]; then
+      ENGINE=$(jq -r '.engine // empty' <<< "$PEER_RECORD" 2>/dev/null || true)
+      case "$PEER" in *-*) [ -n "$ENGINE" ] || ENGINE="${PEER#*-}" ;; esac
+    fi
+    ENGINE="${ENGINE:-cli}"
+    cur_role=$(jq -r '.role // empty' <<< "$PEER_RECORD" 2>/dev/null || true)
+    cur_engine=$(jq -r '.engine // empty' <<< "$PEER_RECORD" 2>/dev/null || true)
+    if [ "$cur_role" != "$ROLE" ] || [ "$cur_engine" != "$ENGINE" ]; then
+      printf 'slp-open: reconciling %s identity (role %s -> %s, engine %s -> %s)\n' \
+        "$PEER" "$cur_role" "$ROLE" "$cur_engine" "$ENGINE" >&2
+      bind_registry_identity
+    fi
+    refresh_compact_identity "$CONTEXT_DIR/$PEER/_state/context-compact.md" "$ROLE" "$ENGINE"
     printf 'slp-open: peer %s already live on pane %s (no-op).\n' "$PEER" "$EXISTING_PANE" >&2
     exit 0
   fi
@@ -136,33 +268,17 @@ fi
 # ------------------------------------------------------------------------------
 # Determine effective engine + role.
 #   Priority: explicit --engine/--role > existing registry > parse from <role>-<agent>
+#   Role is validated (resolve_role/require_valid_role) — never a silent fallback.
 # ------------------------------------------------------------------------------
-if [ -z "$ENGINE" ] || [ -z "$ROLE" ]; then
-  # Try existing registry first
+resolve_role
+require_valid_role
+if [ -z "$ENGINE" ]; then
   if [ -n "$PEER_RECORD" ]; then
-    [ -z "$ENGINE" ] && ENGINE=$(jq -r '.engine // empty' <<< "$PEER_RECORD")
-    [ -z "$ROLE" ]   && ROLE=$(jq -r '.role   // empty' <<< "$PEER_RECORD")
+    ENGINE=$(jq -r '.engine // empty' <<< "$PEER_RECORD" 2>/dev/null || true)
   fi
-  # Fall back to name parsing: <role>-<engine>
-  if [ -z "$ENGINE" ] || [ -z "$ROLE" ]; then
-    if [[ "$PEER" =~ ^([^-]+)-(.*)$ ]]; then
-      PREFIX="${BASH_REMATCH[1]}"
-      TAIL="${BASH_REMATCH[2]}"
-      if [ -z "$ENGINE" ]; then ENGINE="$TAIL"; fi
-      if [ -z "$ROLE" ]; then
-        case "$PREFIX" in
-          scout) ROLE="scout" ;;
-          eng|engineer) ROLE="engineer" ;;
-          rev|review|sec|audit) ROLE="reviewer" ;;
-          design|des|ui) ROLE="designer" ;;
-          *) ROLE="generalist" ;;
-        esac
-      fi
-    fi
-  fi
+  case "$PEER" in *-*) [ -n "$ENGINE" ] || ENGINE="${PEER#*-}" ;; esac
 fi
 ENGINE="${ENGINE:-cli}"
-ROLE="${ROLE:-generalist}"
 
 # Role → mandatory primary knowledge baseline (slp-peer-knowledge §3).
 case "$ROLE" in
@@ -172,6 +288,10 @@ case "$ROLE" in
   designer) ROLE_BASELINE="DESIGNER-BASELINE.md" ;;
   *)        ROLE_BASELINE="" ;;
 esac
+if [ -z "$ROLE_BASELINE" ]; then
+  printf 'slp-open: ERROR — role "%s" has no Tier-1 baseline mapping; refusing to open with a broken knowledge contract.\n' "$ROLE" >&2
+  exit 2
+fi
 KNOWLEDGE_DIR=".agents/skills/slp-peer-knowledge/references"
 
 # ------------------------------------------------------------------------------
@@ -203,10 +323,7 @@ if [ -z "$PEER_RECORD" ]; then
   printf 'slp-open: registered %s (role=%s, engine=%s)\n' "$PEER" "$ROLE" "$ENGINE" >&2
 else
   # Update existing entry's role/engine if explicitly provided
-  jq --arg p "$PEER" --arg role "$ROLE" --arg eng "$ENGINE" --arg ts "$NOW" \
-    '.updated_at = $ts
-     | .peers[$p].role = $role
-     | .peers[$p].engine = $eng' "$REGISTRY" > "$REGISTRY.tmp" && mv "$REGISTRY.tmp" "$REGISTRY"
+  bind_registry_identity
 fi
 
 # ------------------------------------------------------------------------------
@@ -269,11 +386,9 @@ fi
 if [ "$AUTO_RESUME" = "auto" ]; then AUTO_RESUME="yes"; fi
 
 if [ "$AUTO_RESUME" = "yes" ]; then
-  if [ -n "$ROLE_BASELINE" ]; then
-    ROLE_BASELINE_LINE="- $KNOWLEDGE_DIR/$ROLE_BASELINE"
-  else
-    ROLE_BASELINE_LINE="- (role=$ROLE has no primary baseline; load COMMON-BASELINE only)"
-  fi
+  # ROLE_BASELINE is guaranteed non-empty (require_valid_role + the mapping
+  # assertion above), so the prompt always names a real Tier-1 baseline.
+  ROLE_BASELINE_LINE="- $KNOWLEDGE_DIR/$ROLE_BASELINE"
   KNOWLEDGE_PROMPT=$(cat <<KNOW_EOF
 MANDATORY KNOWLEDGE — read these files before responding to Lead (contract: slp-peer-knowledge):
 - .agents/skills/slp-peer/SKILL.md
@@ -467,7 +582,16 @@ if [ ! -f "$PEER_COMPACT" ]; then
 *Initialized by slp-open.sh. Source of truth remains status.json and handback artifacts.*
 EOF
   printf 'slp-open: initialized %s\n' "$PEER_COMPACT" >&2
+else
+  # Not write-once: a corrected role/engine must reach the peer. Only the
+  # slp-open identity block is touched (a compiled compact is left alone).
+  refresh_compact_identity "$PEER_COMPACT" "$ROLE" "$ENGINE"
 fi
+
+# Report the resolved identity + its source on every real open, so a wrong role
+# is visible in the log instead of only inside the injected prompt.
+printf 'slp-open: identity %s → role=%s (source=%s), engine=%s, baseline=%s\n' \
+  "$PEER" "$ROLE" "$ROLE_SOURCE" "$ENGINE" "$ROLE_BASELINE" >&2
 
 # ------------------------------------------------------------------------------
 # Done

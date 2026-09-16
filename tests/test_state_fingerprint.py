@@ -594,5 +594,238 @@ class TaskctlBindingAndSyncTests(unittest.TestCase):
         self.assertEqual(self.task("001")["answer_path"], "")
 
 
+class SlpOpenRoleResolutionTests(unittest.TestCase):
+    """slp-open.sh must resolve a VALID role, never a silent 'generalist'."""
+
+    OPEN_SRC = SKILLS / "slp-collab" / "scripts" / "slp-open.sh"
+
+    def setUp(self):
+        if shutil.which("bash") is None:
+            raise unittest.SkipTest("bash not available")
+        for tool in ("jq",):
+            if shutil.which(tool) is None:
+                raise unittest.SkipTest(f"{tool} not available")
+        import tempfile
+
+        self.tmp = Path(tempfile.mkdtemp(prefix="slp-open-test-"))
+
+        # Mirror the installed layout: slp-open derives SLP_ROOT as
+        # <root>/.agents/skills/slp-collab/scripts/../../../..
+        scripts = self.tmp / ".agents" / "skills" / "slp-collab" / "scripts"
+        scripts.mkdir(parents=True)
+        shutil.copy2(self.OPEN_SRC, scripts / "slp-open.sh")
+        state_scripts = self.tmp / ".agents" / "skills" / "slp-state" / "scripts"
+        state_scripts.mkdir(parents=True)
+        for src in STATE_SCRIPTS.glob("*.sh"):
+            shutil.copy2(src, state_scripts / src.name)
+        self.open_script = scripts / "slp-open.sh"
+
+        # Stub herdr: no live tabs, create returns a pane, agents "starting"
+        # (so no bootstrap injection path is exercised).
+        bindir = self.tmp / "bin"
+        bindir.mkdir()
+        stub = bindir / "herdr"
+        stub.write_text(
+            "#!/usr/bin/env bash\n"
+            'case "$1 $2" in\n'
+            '  "tab list")   echo \'{"result":{"tabs":[]}}\' ;;\n'
+            '  "pane list")  echo \'{"result":{"panes":[]}}\' ;;\n'
+            '  "tab create") echo \'{"result":{"root_pane":{"pane_id":"w9:p1"}}}\' ;;\n'
+            '  "agent list") echo \'{"result":{"agents":[{"pane_id":"w9:p1","workspace_id":"w9","agent_status":"starting"}]}}\' ;;\n'
+            "  *) exit 0 ;;\n"
+            "esac\n",
+            encoding="utf-8",
+        )
+        stub.chmod(0o755)
+        self.path_prefix = str(bindir)
+
+        ctx = self.tmp / "herdr-context"
+        (ctx / "_registry").mkdir(parents=True)
+        self.registry_path = ctx / "_registry" / "peers.json"
+        self.registry_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "updated_at": "2026-01-01T00:00:00Z",
+                    "Lead": {"logical_name": "Lead", "pane_id": "w1:p1"},
+                    "peers": {},
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.ctx = ctx
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def open_peer(self, peer, *extra):
+        return run(
+            "env",
+            f"PATH={self.path_prefix}:{os.environ.get('PATH', '')}",
+            "bash",
+            self.open_script,
+            peer,
+            "--auto-resume",
+            "no",
+            *extra,
+            cwd=self.tmp,
+        )
+
+    def registry_role(self, peer):
+        reg = json.loads(self.registry_path.read_text(encoding="utf-8"))
+        return (reg["peers"].get(peer) or {}).get("role")
+
+    def set_registry(self, peer, **fields):
+        reg = json.loads(self.registry_path.read_text(encoding="utf-8"))
+        reg["peers"].setdefault(peer, {"logical_name": peer}).update(fields)
+        self.registry_path.write_text(json.dumps(reg), encoding="utf-8")
+
+    def compact(self, peer):
+        path = self.ctx / peer / "_state" / "context-compact.md"
+        return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    def compact_role(self, peer):
+        m = re.search(r"^- Role: (\S+)$", self.compact(peer), re.MULTILINE)
+        return m.group(1) if m else None
+
+    # ---------- happy paths ----------
+
+    def test_role_derived_from_name_for_each_valid_prefix(self):
+        for peer, expected in (
+            ("designer-opencode", "designer"),
+            ("engineer-pi", "engineer"),
+            ("scout-omp", "scout"),
+            ("reviewer-pi", "reviewer"),
+        ):
+            out = self.open_peer(peer)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertEqual(self.registry_role(peer), expected)
+            self.assertEqual(self.compact_role(peer), expected)
+
+    def test_prompt_never_claims_missing_baseline(self):
+        # The reported bug's signature: a peer told it has no primary baseline.
+        self.open_peer("designer-opencode")
+        self.assertNotIn("no primary baseline", self.compact("designer-opencode"))
+
+    def test_explicit_role_wins(self):
+        self.open_peer("ui-opencode", "--role", "reviewer")
+        self.assertEqual(self.registry_role("ui-opencode"), "reviewer")
+
+    # ---------- fail-closed ----------
+
+    def test_invalid_flag_role_fails_closed(self):
+        out = self.open_peer("scout-x", "--role", "desginer")
+        self.assertEqual(out.returncode, 2, out.stdout)
+        self.assertIn("invalid role", out.stderr)
+        self.assertIsNone(self.registry_role("scout-x"))
+
+    def test_name_without_role_prefix_fails_closed(self):
+        out = self.open_peer("opencode2")
+        self.assertEqual(out.returncode, 2, out.stdout)
+        self.assertIn("valid roles", out.stderr)
+        self.assertIn("no \"generalist\" fallback", out.stderr)
+        self.assertIsNone(self.registry_role("opencode2"))
+
+    # ---------- registry drift is repaired, never self-perpetuated ----------
+
+    def test_invalid_registry_role_is_ignored_and_repaired(self):
+        self.set_registry("designer-opencode", role="generalist", engine="opencode")
+        out = self.open_peer("designer-opencode")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("not one of", out.stderr)
+        self.assertEqual(self.registry_role("designer-opencode"), "designer")
+        self.assertEqual(self.compact_role("designer-opencode"), "designer")
+
+    def test_valid_but_conflicting_registry_role_warns(self):
+        self.set_registry("engineer-pi", role="reviewer", engine="pi")
+        out = self.open_peer("engineer-pi")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("disagrees with the peer name", out.stderr)
+
+    # ---------- live peer: reconcile on the no-op path ----------
+
+    def test_live_peer_reconciles_stale_compact_without_clobbering(self):
+        self.set_registry(
+            "designer-opencode", role="generalist", engine="opencode",
+            pane_id="w9:p1", status="open",
+        )
+        compact = self.ctx / "designer-opencode" / "_state" / "context-compact.md"
+        compact.parent.mkdir(parents=True)
+        compact.write_text(
+            "## Identity\n- Name: designer-opencode\n- Role: generalist\n- Engine: opencode\n"
+            "\n## Recent Handbacks\n- **009** [CONFIRM] keep me\n",
+            encoding="utf-8",
+        )
+        out = self.open_peer("designer-opencode")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("reconciling", out.stderr)
+        self.assertEqual(self.registry_role("designer-opencode"), "designer")
+        body = compact.read_text(encoding="utf-8")
+        self.assertIn("- Role: designer", body)
+        self.assertIn("keep me", body, "reconcile must not clobber other compact content")
+
+    def test_reopen_closed_session_repairs_role(self):
+        # The next-day flow: a closed peer is reopened through the main path.
+        self.set_registry(
+            "designer-opencode", role="generalist", engine="opencode",
+            pane_id=None, status="closed_session",
+        )
+        out = self.open_peer("designer-opencode", "--restored")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(self.registry_role("designer-opencode"), "designer")
+        self.assertEqual(self.compact_role("designer-opencode"), "designer")
+        record = json.loads(self.registry_path.read_text(encoding="utf-8"))["peers"]["designer-opencode"]
+        self.assertNotIn("closed_session", json.dumps(record))
+
+    def test_compiled_compact_is_left_alone(self):
+        # compile_compact.sh output has no `## Identity` block.
+        self.set_registry(
+            "reviewer-opencode2", role="reviewer", engine="opencode2",
+            pane_id="w9:p2", status="open",
+        )
+        compact = self.ctx / "reviewer-opencode2" / "_state" / "context-compact.md"
+        compact.parent.mkdir(parents=True)
+        original = (
+            "# Peer Compact — reviewer-opencode2\n**Generated:** 2026-01-02T00:00:00Z\n"
+            "\n## Current State\n- last_completed: 043\n"
+        )
+        compact.write_text(original, encoding="utf-8")
+        self.open_peer("reviewer-opencode2")
+        self.assertEqual(compact.read_text(encoding="utf-8"), original)
+
+
+class RoleContractTests(unittest.TestCase):
+    def read(self, relative_path: str) -> str:
+        return (CONTENT / relative_path).read_text(encoding="utf-8")
+
+    def test_role_validation_documented_across_layers(self):
+        init = self.read("skills/slp-init/SKILL.md")
+        collab = self.read("skills/slp-collab/SKILL.md")
+        knowledge = self.read("skills/slp-peer-knowledge/SKILL.md")
+        for doc in (init, collab, knowledge):
+            self.assertIn("scout", doc)
+        self.assertIn("no `generalist` fallback", init)
+        self.assertIn("fails closed", collab)
+        self.assertIn("SPK-22", knowledge)
+        self.assertIn("no `generalist` role", knowledge)
+
+    def test_no_generalist_fallback_survives_in_shipped_code(self):
+        # The regression signature: a silent generalist role assignment.
+        opener = self.read("skills/slp-collab/scripts/slp-open.sh")
+        for pattern in ('ROLE="generalist"', ":-generalist}"):
+            self.assertNotIn(pattern, opener)
+        # ...and it must fail closed instead of falling back.
+        self.assertIn("require_valid_role", opener)
+        self.assertIn('VALID_ROLES="scout engineer reviewer designer"', opener)
+
+    def test_every_valid_role_has_a_baseline_file(self):
+        refs = SKILLS / "slp-peer-knowledge" / "references"
+        for role in ("SCOUT", "ENGINEER", "REVIEWER", "DESIGNER"):
+            self.assertTrue(
+                (refs / f"{role}-BASELINE.md").is_file(),
+                f"missing {role}-BASELINE.md (slp-open maps every valid role to one)",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

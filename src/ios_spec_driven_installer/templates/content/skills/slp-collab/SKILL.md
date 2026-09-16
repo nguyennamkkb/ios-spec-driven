@@ -36,6 +36,8 @@ bash .agents/skills/slp-collab/scripts/slp-open.sh scout-omp --restored   # reop
 ```
 
 - Creates (or reuses) a Herdr tab labelled `<peer-name>`, launches the engine CLI inside the pane, binds the live `pane_id` into `peers.json`, and writes/refreshes `saved_sessions.json`.
+- **Validates the role (no silent fallback).** Only `scout|engineer|reviewer|designer` are accepted; the `<role>-<agent>` name prefix is the convention of record, so an invalid registry `role` is ignored with a warning, re-derived from the name, and repaired. An unusable name or `--role` **fails closed (exit 2)** — a peer whose role cannot be resolved is never opened with a broken knowledge contract.
+- **Reconciles identity even on a no-op open.** A peer that is already live still gets its registry `role`/`engine` repaired and its compact's `## Identity` block refreshed if they drifted, so a corrected role reaches the peer instead of being stuck behind a write-once file. A compact produced by `compile_compact.sh` (no `## Identity` block) is left untouched.
 - Initializes `herdr-context/<peer>/_state/{status.json, context-compact.md, MEMORY.md}` if missing.
 - **Idempotent**: a peer already live is a no-op (exit 0); a peer in `closed_session` state is reopened (pass `--restored` to tag it explicitly).
 - Flags `--engine` and `--role` are optional; both are inferred from the existing registry entry, then from the `<role>-<agent>` name pattern.

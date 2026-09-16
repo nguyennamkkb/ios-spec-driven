@@ -154,6 +154,7 @@ evidence) is Lead's decision at acceptance.
 - **SPK-19** — No engine-specific skill taxonomy (Codex/Pi/OMP read the same skill).
 - **SPK-20** — No artifact is loaded solely because it exists.
 - **SPK-21** — MICRO lane: Tier-0 + 1 primary still load as usual, but the handback omits the whole `Knowledge used / ...` section unless knowledge changed the outcome. Routine spec-execution is not a lesson (see SPK-14).
+- **SPK-22** — The role MUST be one of `scout | engineer | reviewer | designer`. There is no `generalist` role and no `GENERALIST-BASELINE.md`; a role that cannot be resolved is a hard error at open time (`slp-open.sh` exit 2), never a silent downgrade to "load COMMON only" (which would violate SPK-04).
 
 ## 7. Anti-Patterns (forbidden)
 
