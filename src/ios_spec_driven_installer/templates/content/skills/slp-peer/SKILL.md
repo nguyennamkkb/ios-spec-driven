@@ -26,6 +26,7 @@ For real-world handback samples across dispositions: [Handback Examples](referen
 3. **Repeated Failure Hard-Stop:** If an error repeats $\ge 2$ times with the same root mechanism $\rightarrow$ **STOP retrying**, do NOT apply hacky workarounds, and report `BLOCKED` with the exact missing capability/tool.
 4. **No Tool Emulation:** If an assignment requires a specific tool that is unavailable, do NOT attempt to emulate it via shell scripts. Fail closed with `BLOCKED`.
 5. **Fresh Timestamps Only:** Always generate fresh UTC timestamps with `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment of writing artifacts. Never copy-paste timestamps from examples or previous runs.
+6. **Lane Expansion Hard-Stop:** If a `Lane: MICRO` task needs >5 changed lines, more than 1 file, or a design judgment not in the envelope → **STOP immediately**, do NOT silently expand it into a full task, and return `Disposition: PARTIAL` with `needs STANDARD lane` + the exact reason.
 
 ---
 
@@ -124,6 +125,28 @@ Create `herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md`:
 ```
 *(See full templates: [references/HANDBACK_EXAMPLES.md](references/HANDBACK_EXAMPLES.md))*
 
+#### 4.3 MICRO Handback (Lane = MICRO only, ≤15 lines)
+
+Omit every section that has nothing to report — never write `none`, `Nothing in scope`, or `Residual: None`. The `Knowledge` section is omitted unless knowledge actually influenced the task ([slp-peer-knowledge SPK-21](../slp-peer-knowledge/SKILL.md)).
+
+```markdown
+# HANDBACK NNN — <short title>
+
+**Disposition:** CONFIRM | PARTIAL
+
+## Applied
+- `<path>:<line>`: <old> → <new> (final line, verified by grep)
+
+## Deviation (only if any)
+- <what differs from the envelope and why>
+
+## Build
+- `<wrapper command>` → SUCCESS, 0 errors, no tests
+
+## Terminal sentinel
+- `TASK_COMPLETE` or `PARTIAL: needs STANDARD lane — <reason>`
+```
+
 ---
 
 ## 5. Completion Sequence & Callback Invariants (FOLLOW STEPS 1-2-3-4-5 IN ORDER)
@@ -157,3 +180,5 @@ bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] $WORKER_NAME: $A
 ```
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*
+
+*MICRO lane:* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). Step 4 is automatic — `update_state.sh done` invokes `compile_compact.sh`; do not run it manually.

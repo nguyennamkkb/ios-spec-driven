@@ -62,14 +62,20 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
   Check `herdr-context/MEMORY.md` to ensure newly framed tasks respect established architecture patterns and hard invariants.
 - **One-Sentence Problem Statement:**
   > *"For [person/system], achieve [outcome] within [boundary], because [impact], without [excluded effect]."*
+- **Lane Rule (classify first — before topology):**
+  - `MICRO` — ALL of: diff ≤5 lines, exactly 1 file, no new token/schema/API/export format, reversible with one command, edit fully specified as `file:line` old → new (no discovery), and for UI: literal application of an already-approved spec item (source: `NNN-answer §MFk`). → Lead + 1 Peer, minimal envelope ([ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md)).
+  - `STANDARD` — everything else that is clear-scope, 1 writer. → Lead + 1 Peer, full envelope.
+  - `FULL` — new architecture / hard to reverse / large blast radius → Lead + Sealed Council (2–3 Lanes); long-running project, multiple workspaces → + Supervisor.
+  - MICRO is a paper lane, not an authority lane: **every lane dispatches to a Peer pane. ANTI-SOLO (§1) is unchanged.**
 - **Topology Rule (Smallest Useful Topology):**
-  - Small, local, reversible task $\rightarrow$ **1 Direct Session**.
+  - Small, local, reversible MICRO task $\rightarrow$ **1 Delivery Peer** (single round trip).
   - Clear scope, 1 writer $\rightarrow$ **Lead + 1 Delivery Peer**.
   - New domain, critical architecture, large blast radius $\rightarrow$ **Lead + Sealed Council (2-3 Lanes)**.
   - Long-running project, multiple workspaces $\rightarrow$ **Lead + Supervisor**.
 
 ### STEP 2 — Construct Assignment Envelope
-Write `## Knowledge` per [ENVELOPE-AUTHORING](references/ENVELOPE-AUTHORING.md)
+- **Lane = MICRO** → write the minimal envelope per [ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md) (`Lane / Source / Edit / Rules / Escalate / Done`, ≤20 lines). No `## Knowledge` block.
+- **Lane = STANDARD/FULL** → write `## Knowledge` per [ENVELOPE-AUTHORING](references/ENVELOPE-AUTHORING.md)
 (Primary / Supplemental ≤1 / exact project paths / Known Unknowns / Disposition).
 Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 
@@ -155,6 +161,14 @@ fi
 # that stale dashboards came from.)
 ```
 
+**MICRO dispatch (pointer-only, 1 line):**
+
+```bash
+ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --tags=micro --request="$REQ_PATH")
+bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
+bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Lane MICRO. Read $REQ_PATH, apply the exact edit, reply [DONE] with the answer path."
+```
+
 ### STEP 4 — Reactive Wakeup & Acceptance Verification
 
 > **Close the task record:** peer `[DONE]` callbacks auto-update
@@ -165,6 +179,10 @@ fi
 > never trust a chat message or `idle` status alone for acceptance.
 When the Peer completes, it automatically runs `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` to wake Lead.
 Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Separation*).
+
+**MICRO acceptance (no separate verify task):** Lead machine-checks instead of dispatching a verify Peer —
+`git diff --numstat` shows exactly 1 file with ≤5 changed lines, the target line reads the specified code, and the build receipt is SUCCESS. The diff itself is the audit trail.
+Then `taskctl.sh status <id> done` + `taskctl.sh verify <id> <verdict>` as usual.
 Bar: [RECONCILE-ACCEPTANCE](references/RECONCILE-ACCEPTANCE.md) (verification bar;
 methodology stays in [COUNCIL_AND_RECONCILE](references/COUNCIL_AND_RECONCILE.md)).
 Record Decision Confidence (HIGH/MEDIUM/LOW + missing proof) in the decision record.
@@ -219,6 +237,8 @@ LIVE:        NOT TESTED
 RESIDUAL:    Must await Human approval for daemon restart
 ```
 *Rule: Never report a blanket PASS. Any untargeted layer must remain NOT TESTED, UNKNOWN, or BLOCKED.*
+
+*MICRO lane:* the handback claims Layer 1 (SOURCE) only. Layers 2–5 stay `NOT TESTED` unless the same round's evidence covers them. This is scoping, not a weaker bar — the same rule above applies.
 
 ---
 

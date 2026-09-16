@@ -110,7 +110,9 @@ DISCOVER (what knowledge is relevant / explicitly provided / unknown)
 
 Append to the standard `slp-peer` handback (do not replace any section).
 `Applied` + `Impact` are REQUIRED when knowledge actually influenced the task;
-omit (don't fabricate) when nothing was relevant:
+omit (don't fabricate) when nothing was relevant.
+
+**MICRO lane (SPK-21):** omit the whole section unless knowledge actually influenced the task. Never emit `Used: ... / Discovered: none / Proposal: none` boilerplate for a mechanical edit.
 
 ```markdown
 ## Knowledge used / applied / impact / discovered / proposal
@@ -143,7 +145,7 @@ evidence) is Lead's decision at acceptance.
 - **SPK-10** — Authority or scope ambiguity MUST BLOCK.
 - **SPK-11** — Knowledge ambiguity SHOULD CONSULT/RESEARCH before BLOCK.
 - **SPK-12** — Knowledge must be applied, not merely listed.
-- **SPK-13** — Handback MUST distinguish Used / Applied / Impact / Discovered / Proposal.
+- **SPK-13** — Handback MUST distinguish Used / Applied / Impact / Discovered / Proposal — except Lane MICRO, which omits the whole section unless knowledge actually influenced the task (SPK-21).
 - **SPK-14** — Extract is conditional; routine tasks MUST NOT manufacture lessons.
 - **SPK-15** — Peer may PROPOSE expertise changes but MUST NOT PROMOTE them.
 - **SPK-16** — Answer artifacts are evidence sources; expertise is derived state.
@@ -151,6 +153,7 @@ evidence) is Lead's decision at acceptance.
 - **SPK-18** — No K0–K3 classification is required in v1.1.
 - **SPK-19** — No engine-specific skill taxonomy (Codex/Pi/OMP read the same skill).
 - **SPK-20** — No artifact is loaded solely because it exists.
+- **SPK-21** — MICRO lane: Tier-0 + 1 primary still load as usual, but the handback omits the whole `Knowledge used / ...` section unless knowledge changed the outcome. Routine spec-execution is not a lesson (see SPK-14).
 
 ## 7. Anti-Patterns (forbidden)
 

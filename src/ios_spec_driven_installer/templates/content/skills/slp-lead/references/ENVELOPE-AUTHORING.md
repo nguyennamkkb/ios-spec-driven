@@ -28,3 +28,25 @@
 5. **Never paste reference content** into the envelope. Envelopes carry decisions,
    not textbooks.
 6. Read MEMORY.md + registry + old answers BEFORE writing (anti DISPATCH THEATER).
+
+## 3. MICRO Envelope (Lane = MICRO, ≤20 lines)
+
+> Use ONLY when all 5 MICRO gates hold (decided at STEP 1): **M1** diff ≤5 lines in
+> exactly 1 file, no new file · **M2** no new token/schema/API/copy/export format ·
+> **M3** reversible with one command (`git checkout -- <file>`) · **M4** edit fully
+> specified below, no discovery needed · **M5** for UI: literal application of an
+> already-approved spec item (`NNN-answer §MFk`), no new design judgment.
+> A missing field is DISPATCH THEATER. This envelope is NOT for research, audit,
+> design, or any task needing discovery.
+
+```markdown
+# Task NNN — <short title> (<peer>)
+### Lane — MICRO
+### Source — <approved spec item: NNN-answer-...md §MFk> (+ Human approval note if any)
+### Edit — <path>:<line>
+old: <exact code>
+new: <exact code>
+### Rules — 1 file only · no token/schema/copy change · build via wrapper · no tests
+### Escalate — if >5 lines or >1 file needed → STOP, return `PARTIAL: needs STANDARD lane`
+### Done — write <answer-path>; reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] <peer>: <answer-path> — CONFIRM"
+```

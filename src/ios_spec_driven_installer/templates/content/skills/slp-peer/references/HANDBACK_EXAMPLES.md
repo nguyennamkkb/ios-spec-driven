@@ -44,3 +44,41 @@
 ## Terminal sentinel
 - `TASK_COMPLETE`
 ```
+
+---
+
+## 3. MICRO Handback Example (Task 031 — 1-line fix)
+
+*(Lane MICRO: ≤15 lines, omit every empty section. Based on a real 1-line legibility fix.)*
+
+```markdown
+# HANDBACK 031 — MF1: entry pill text legibility
+
+**Disposition:** CONFIRM
+
+## Applied
+- `feelie/Features/Journal/Views/JournalEntryCard.swift:31`: `.foregroundColor(emotionColor)` → `.foregroundColor(LGColor.textPrimary)`. Hue kept in dot (`:26`) + tint (`:12`).
+
+## Build
+- `bash .agents/skills/xcodebuild-runner/scripts/xcodebuild.sh --scheme feelie` → SUCCESS, 0 errors, no tests.
+
+## Terminal sentinel
+- `TASK_COMPLETE`
+```
+
+## 4. MICRO Escalation Example (lane expansion)
+
+```markdown
+# HANDBACK NNN — <short title>
+
+**Disposition:** PARTIAL
+
+## Applied
+- (nothing — stopped before mutating)
+
+## Deviation
+- Envelope names 1 file, but the fix needs a second file (`<path>`) because <reason>. Stopped per lane-expansion hard-stop.
+
+## Terminal sentinel
+- `PARTIAL: needs STANDARD lane — touches 2 files`
+```

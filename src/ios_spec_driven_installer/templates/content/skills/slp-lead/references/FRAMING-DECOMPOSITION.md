@@ -25,10 +25,12 @@
 
 ## 3. Topology (smallest sufficient)
 
-- Small, reversible work → 1 direct session.
-- Clear scope, 1 writer → Lead + 1 Peer.
+- MICRO lane (all 5 gates hold: ≤5 lines, 1 file, no token/schema change, fully specified edit, reversible) → Lead + 1 Peer, single round trip (see [ENVELOPE-AUTHORING §3](ENVELOPE-AUTHORING.md)). The Lane Rule in `slp-lead` STEP 1 owns the classification; this section only picks the topology that matches it.
+- Small, reversible non-MICRO work → Lead + 1 Peer.
 - New architecture / hard to reverse / large blast radius → Lead + Council (2–3 lanes).
 - Long-running, many workspaces → + Supervisor.
+
+> Note: "1 direct session" in older revisions means **1 Peer session** (Lead dispatches to a Peer pane), never Lead self-executing. ANTI-SOLO holds at every lane.
 
 ## 4. Worked Examples
 

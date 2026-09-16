@@ -112,4 +112,18 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh lock-release <name>
 bash .agents/skills/slp-collab/scripts/taskctl.sh import-existing
 ```
 
+### MICRO lane convention
+
+MICRO tasks use the same lifecycle with the `micro` tag (no new script, no new schema):
+
+```bash
+bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" --tags=micro --request=<request-path>
+bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
+# ...peer executes, Lead machine-checks the diff (numstat + target line + build receipt), then:
+bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> done
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM
+```
+
+No separate verify task is dispatched for MICRO. `list --tag=micro` filters the lane in the dashboard.
+
 [Task Control](scripts/taskctl.sh).
