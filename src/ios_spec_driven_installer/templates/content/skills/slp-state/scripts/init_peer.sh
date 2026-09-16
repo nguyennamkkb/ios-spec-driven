@@ -27,18 +27,18 @@ mkdir -p "$DIR"
 if [ ! -f "$MEMORY_FILE" ]; then
   cat > "$MEMORY_FILE" <<EOF
 # Long-Term Memory — $PEER
-> Bộ nhớ dài hạn của $PEER. Tự động tích lũy kinh nghiệm, pattern và bài học sau mỗi task.
+> Long-term memory of $PEER. Automatically accumulates experience, patterns, and lessons after each task.
 
-## 1. Discovered Framework & SDK Quirks (Điểm kỳ dị Nền tảng)
+## 1. Discovered Framework & SDK Quirks
 - (None recorded yet)
 
-## 2. Hard Invariants & Lessons Learned (Bài học Xương máu)
+## 2. Hard Invariants & Lessons Learned
 - (None recorded yet)
 
-## 3. Recurring Patterns & Workarounds (Mẫu thiết kế quen thuộc)
+## 3. Recurring Patterns & Workarounds
 - (None recorded yet)
 
-## 4. Key Personal Achievements (Các mốc hoàn thành then chốt)
+## 4. Key Personal Achievements
 - (Initialized on $NOW)
 EOF
   echo "✔ Successfully initialized long-term memory for $PEER at $MEMORY_FILE"

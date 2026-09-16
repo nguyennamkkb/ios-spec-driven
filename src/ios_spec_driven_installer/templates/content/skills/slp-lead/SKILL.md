@@ -26,6 +26,11 @@ Lead is the **sole brain and binding arbiter** of the execution plane.
 
 Detailed council rules and 8-axis reconcile matrix: [Council & Reconciliation Playbook](references/COUNCIL_AND_RECONCILE.md).
 
+Lead knowledge checklists (load ONE per step, never peer baselines in full):
+[LEAD-COMMON](references/LEAD-COMMON.md) · [FRAMING-DECOMPOSITION](references/FRAMING-DECOMPOSITION.md) ·
+[KNOWLEDGE-RISK](references/KNOWLEDGE-RISK.md) · [ENVELOPE-AUTHORING](references/ENVELOPE-AUTHORING.md) ·
+[RECONCILE-ACCEPTANCE](references/RECONCILE-ACCEPTANCE.md) · [PROMOTION-MEMORY](references/PROMOTION-MEMORY.md).
+
 ---
 
 ## 2. Pre-Flight Delegation Invariants (REQUIRED BEFORE DELEGATION)
@@ -33,7 +38,7 @@ Detailed council rules and 8-axis reconcile matrix: [Council & Reconciliation Pl
 Before writing any assignment envelope or pinging a peer, Lead MUST verify:
 1. **Target Availability:** The selected peer is in `state == "idle"` (verified via `_state/status.json`). Never assign a new task to a `busy` peer without user confirmation.
 2. **Physical Process Separation:** Task MUST be dispatched to an external pane/process via `bash .agents/skills/slp-collab/scripts/slp-send.sh`. If no peer exists, Lead MUST report `BLOCKED: Awaiting peer execution` instead of self-executing.
-3. **Skill Mention:** Assignment envelopes & dispatch prompts MUST specify the required skills: `slp-peer`, `slp-state`, `slp-collab`.
+3. **Skill Mention:** Assignment envelopes & dispatch prompts MUST specify the required skills: `slp-peer`, `slp-peer-knowledge`, `slp-state`, `slp-collab`.
 4. **Pure Asynchronous Dispatch (No Polling):** Lead sends the assignment with explicit callback coordinates, then immediately yields control.
 5. **Single-Writer Moving Scope:** No other active peer has write permissions on the same files/directories. If two tasks touch the same module, serialize them.
 6. **No-Write Enforcement:** If assigning a `Reviewer`, `Scout`, or `Designer` role, verify that the runtime environment strictly enforces `no-write` (read-only lease).
@@ -50,6 +55,9 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
 ```
 
 ### STEP 1 — Intake, Memory Check & Topology Selection
+- **Lead baseline (REQUIRED):** read [LEAD-COMMON](references/LEAD-COMMON.md) +
+  [FRAMING-DECOMPOSITION](references/FRAMING-DECOMPOSITION.md) + [KNOWLEDGE-RISK](references/KNOWLEDGE-RISK.md).
+  Write a Decomposition Record when SPLIT or in doubt.
 - **Read Global Long-Term Memory (REQUIRED):**
   Check `herdr-context/MEMORY.md` to ensure newly framed tasks respect established architecture patterns and hard invariants.
 - **One-Sentence Problem Statement:**
@@ -61,6 +69,8 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
   - Long-running project, multiple workspaces $\rightarrow$ **Lead + Supervisor**.
 
 ### STEP 2 — Construct Assignment Envelope
+Write `## Knowledge` per [ENVELOPE-AUTHORING](references/ENVELOPE-AUTHORING.md)
+(Primary / Supplemental ≤1 / exact project paths / Known Unknowns / Disposition).
 Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 
 ```markdown
@@ -72,7 +82,7 @@ Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 - **Role/Disposition:** <Engineer | Reviewer | Scout | Proof Auditor | Designer>
 - **Parent/Authority source:** Lead
 - **Peer:** <peer-name> (Tier: <1|2|3>)
-- **Skills:** `slp-peer`, `slp-state`, `slp-collab`
+- **Skills:** `slp-peer`, `slp-peer-knowledge`, `slp-state`, `slp-collab`
 
 ## Outcome
 - **Objective:** <One clear sentence of what to achieve>
@@ -89,6 +99,13 @@ Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 - **Stable facts:** <Established facts from MEMORY.md>
 - **Unverified assumptions:** <What needs to be tested / investigated>
 - **Required references:** <Paths to files or previous answers>
+- **Primary baseline:** <SCOUT- | ENGINEER- | REVIEWER- | DESIGNER-BASELINE.md per Role>
+- **Supplemental:** <Lead-named file or "none"; max 1 by default, 2nd needs exception + reason>
+- **Project knowledge:** <Exact artifact paths, never "read everything">
+- **Known unknowns:** <Open facts; Peer may CONSULT/RESEARCH, BLOCK only if unsafe>
+- **Disposition:** <IMPLEMENT | AUDIT | INVESTIGATE | VERIFY | REVIEW | RESEARCH | DESIGN>
+- **Loading rule:** Load only the above. Do not discover unrelated knowledge.
+  (Contract: [slp-peer-knowledge §3](../slp-peer-knowledge/SKILL.md))
 
 ## Evidence & Verification
 - **Required checks:** <e.g., focused tests, diff verification, typecheck>
@@ -123,7 +140,7 @@ ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short titl
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
 
 # 2. Send the dispatch to the Peer pane (skill names suffice)
-bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Skills: [slp-peer, slp-state, slp-collab]. Read $REQ_PATH, follow it. Once done, update _state/MEMORY.md, run statectl.sh complete, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]. Read $REQ_PATH, follow it. Load COMMON-BASELINE + your role baseline per slp-peer-knowledge. Once done, update _state/MEMORY.md, run statectl.sh complete, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] <peer>: herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM\""
 
 if [ "$?" -ne 0 ]; then
   echo "BLOCKED: Dispatch failed; run taskctl.sh status $ID blocked, then reconcile before retrying." >&2
@@ -148,9 +165,25 @@ fi
 > never trust a chat message or `idle` status alone for acceptance.
 When the Peer completes, it automatically runs `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` to wake Lead.
 Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Separation*).
+Bar: [RECONCILE-ACCEPTANCE](references/RECONCILE-ACCEPTANCE.md) (verification bar;
+methodology stays in [COUNCIL_AND_RECONCILE](references/COUNCIL_AND_RECONCILE.md)).
+Record Decision Confidence (HIGH/MEDIUM/LOW + missing proof) in the decision record.
 
 ### STEP 5 — Promote High-Value Lessons to Global MEMORY.md
+Distill per [PROMOTION-MEMORY](references/PROMOTION-MEMORY.md) bar
+(reusable + stable + project-wide + verified). Below bar → stays peer-local.
 On *Acceptance*, if the Peer Handback surfaces a project-wide lesson/rule, Lead **copies/distills it into `herdr-context/MEMORY.md`** so the whole team benefits.
+
+### STEP 5b — Evaluate Knowledge / Expertise Proposals (slp-peer-knowledge)
+If the handback contains a `Knowledge used / applied / impact / discovered / proposal`
+section, Lead resolves each proposal as `PROPOSED → ACCEPTED / REJECTED / DEFERRED`:
+- Verify Applied/Impact is concrete (chose Y instead of Z), not a mere file list.
+- ACCEPTED ≠ ESTABLISHED: promotion follows `provisional → calibrated (≥1 pass) →
+  established (≥3 pass)` per [slp-roster](../slp-roster/SKILL.md); record evidence
+  as the answer-path.
+- Repeated verified failure may reduce confidence or add a restriction
+  (e.g. `ESTABLISHED + restriction: complex async state`) instead of full demote.
+- Evidence rules: [slp-peer-knowledge EVIDENCE-MODEL](../slp-peer-knowledge/references/EVIDENCE-MODEL.md).
 
 ---
 

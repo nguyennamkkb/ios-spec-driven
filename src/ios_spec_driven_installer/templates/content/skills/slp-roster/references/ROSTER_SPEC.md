@@ -15,5 +15,5 @@
 
 ## 2. Roster Adjustment Rules (Lead Only)
 
-- After each successful Handback $\rightarrow$ Lead updates the `evidence` field in `peers.json` with the answer file link.
-- If a peer repeatedly violates boundaries or introduces errors $\rightarrow$ Lead demotes confidence to `provisional` or adds an entry to `avoid_without_review`.
+- After each successful Handback $\rightarrow$ Lead updates the `evidence` field in `peers.json` with the answer file link. ACCEPTED proposal ≠ ESTABLISHED: established needs repeated evidence + matching difficulty + consistent behavior (see [slp-peer-knowledge EVIDENCE-MODEL](../slp-peer-knowledge/references/EVIDENCE-MODEL.md)).
+- If a peer repeatedly violates boundaries or introduces errors $\rightarrow$ Lead demotes confidence to `provisional` or adds an entry to `avoid_without_review`. Repeated verified failure in a sub-area may instead add a `restriction` (e.g. `ESTABLISHED + restriction: complex async state`) without full demote.

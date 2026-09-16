@@ -1,0 +1,44 @@
+# RECONCILE & ACCEPTANCE BAR — Turn output into accept/reject
+
+> Use at STEP 4. This file is the **verification bar**, not a methodology replacement.
+> Sources of truth: [COUNCIL_AND_RECONCILE](COUNCIL_AND_RECONCILE.md) (8 axes + template)
+> and the doctrine's 5-layer acceptance.
+
+## 1. Role split (no duplication)
+
+- **COUNCIL_AND_RECONCILE.md** = decision methodology: neutral brief → sealed
+  first-view → 8 axes → decision record. Answers: *how to think with many options?*
+- **This file** = verification bar: what to check in received output before accepting?
+  Answers: *is it enough to close?*
+
+## 2. Reconcile Bar (strongest proof wins, no voting)
+
+- [ ] Do all lanes start from the same factual base? (Premise)
+- [ ] Does the winning option have falsifiable proof (a refuting test/experiment)?
+- [ ] Do rejected options carry explicit falsifying evidence, not vibes?
+- [ ] Is minority dissent kept for re-evaluation when assumptions change?
+- [ ] Was Lead's preference hidden before first-view?
+
+Any miss → RECONCILE THEATER, redo a narrow reconcile round.
+
+## 3. Acceptance Bar (per-layer, no blanket PASS)
+
+```
+SOURCE:    PASS | BLOCKED | NOT TESTED (+ commit/test evidence)
+ARTIFACT:  PASS | BLOCKED | NOT TESTED (+ digest)
+INSTALLED: PASS | BLOCKED | NOT TESTED (+ version/bytes)
+LIVE:      PASS | BLOCKED | NOT TESTED (+ health/provenance)
+JOURNEY:   PASS | BLOCKED | NOT TESTED (+ E2E outcome)
+```
+
+- Untouched layers stay NOT TESTED/UNKNOWN/BLOCKED.
+- Candidate changed after review → old evidence expires, re-verify.
+
+## 4. Decision Confidence (recorded with the decision)
+
+```markdown
+## Decision Confidence
+- **Confidence:** HIGH | MEDIUM | LOW
+- **Reason:** <evidence held: 2 scout reports + current code...>
+- **Missing Proof:** <what's still missing, e.g. prototype performance benchmark>
+```

@@ -42,20 +42,20 @@ if [ -z "$SESSIONS" ] && [ -f "$SESSIONS_LOCAL" ]; then SESSIONS="$SESSIONS_LOCA
 if [ ! -f "$GLOBAL_MEMORY" ]; then
   cat > "$GLOBAL_MEMORY" <<EOF
 # Global Project Memory
-> Bộ nhớ dài hạn chung của toàn bộ dự án. Mọi Agent (Lead và Peers) đều phải đọc trước khi thực hiện nhiệm vụ.
+> Shared long-term memory of the whole project. Every agent (Lead and Peers) must read it before acting.
 
-## 1. Core Architecture & Stack Invariants (Ràng buộc Kiến trúc Nền tảng)
+## 1. Core Architecture & Stack Invariants
 - (Initialized on $NOW)
 
-## 2. Discovered Framework & SDK Quirks (Điểm kỳ dị của Framework)
+## 2. Discovered Framework & SDK Quirks
 - (No framework quirks recorded yet)
 
-## 3. Lessons Learned & Hard Prohibitions (Bài học Thực chiến & Điều Cấm)
-- \`[Single Writer]\`: Mỗi module chỉ có duy nhất 1 write owner tại 1 thời điểm.
-- \`[No Solo Lead]\`: Lead tuyệt đối không tự viết code hay tự tạo deliverable; bắt buộc dispatch sang Herdr pane riêng của Peer.
-- \`[Mandatory Skills]\`: Mọi Peer bắt buộc bám sát tối thiểu 3 skill: \`slp-peer\`, \`slp-state\`, \`slp-collab\`.
+## 3. Lessons Learned & Hard Prohibitions
+- \`[Single Writer]\`: each module has exactly 1 write owner at a time.
+- \`[No Solo Lead]\`: Lead never writes code or deliverables directly; must dispatch to a Peer's own Herdr pane.
+- \`[Mandatory Skills]\`: every Peer follows 4 skills: \`slp-peer\`, \`slp-peer-knowledge\`, \`slp-state\`, \`slp-collab\`.
 
-## 4. Key Accepted Decisions (Các Quyết định Then chốt Đã Chốt)
+## 4. Key Accepted Decisions
 - (No decisions recorded yet)
 EOF
   echo "    ✔ Initialized Global Project MEMORY.md"
@@ -155,7 +155,7 @@ if [ -f "$REGISTRY" ]; then
   echo "✅ SLP Multi-Agent Topology & Long-Term Memory are READY!"
   echo
   echo "Active Peer Registry, Live Panes & Mandatory Skills:"
-  jq -r '.peers | to_entries[] | "  • \(.key) [role=\(.value.role), engine=\(.value.engine)] -> pane: \(.value.pane_id) | skills: [slp-peer, slp-state, slp-collab]"' "$REGISTRY"
+  jq -r '.peers | to_entries[] | "  • \(.key) [role=\(.value.role), engine=\(.value.engine)] -> pane: \(.value.pane_id) | skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]"' "$REGISTRY"
   echo
   echo "⚠️  ORCHESTRATION INVARIANT: Lead must NEVER self-execute tasks. Dispatch all assignments to the live panes above!"
 fi

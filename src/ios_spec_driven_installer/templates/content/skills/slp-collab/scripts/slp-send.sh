@@ -60,7 +60,10 @@ else
   exit "$status"
 fi
 
-# Auto-send ENTER for engines whose TUI buffers stdin (pi, omp, cline)
+# Buffered-TUI quirk (verified 2026-09-07 for cline, 2026-09-09 for claude):
+# engines `pi` / `omp` / `cline` / `claude` hold `pane run` text in the input
+# buffer without submitting. Nudge with ENTER. Best-effort only: must not change
+# delivery exit code.
 TARGET_ENGINE=$(jq -r --arg target "$TARGET" '
   (if $target == "Lead" then .Lead else .peers[$target] end)
   | .engine // empty
@@ -72,7 +75,7 @@ if [ -z "$TARGET_ENGINE" ] && [[ "$TARGET" =~ ^[^-]+-(.*)$ ]]; then
 fi
 
 case "$TARGET_ENGINE" in
-  pi|omp|cline)
+  pi|omp|cline|claude)
     herdr pane send-keys "$PANE" ENTER >/dev/null 2>&1 || true
     ;;
 esac

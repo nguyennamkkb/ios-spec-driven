@@ -82,4 +82,10 @@ The script reads the registry, checks the live agent in the caller workspace, an
 1. **Bootstrap:** When registering a new peer, set `confidence: "provisional"`.
 2. **Calibration:** After a peer successfully completes an assignment with clean evidence, update `strengths` and upgrade confidence (see [references/ROSTER_SPEC.md](references/ROSTER_SPEC.md)):
    $$\text{provisional} \xrightarrow{\text{1 pass}} \text{calibrated} \xrightarrow{\ge 3 \text{ verified passes}} \text{established}$$
+   Record the answer-path in `evidence`. ACCEPTED proposal ≠ ESTABLISHED —
+   established needs repeated evidence + matching difficulty + consistent behavior.
+   Repeated verified failure may reduce confidence or add a `restriction`
+   (e.g. `ESTABLISHED + restriction: complex async state`); serious boundary
+   violation → demote per [ROSTER_SPEC](references/ROSTER_SPEC.md).
+   Full proposal lifecycle: [slp-peer-knowledge EVIDENCE-MODEL](../slp-peer-knowledge/references/EVIDENCE-MODEL.md).
 3. **Atomic Update:** Always write `peers.json.tmp` then rename to `peers.json`.

@@ -51,7 +51,20 @@ COMPACT="herdr-context/$WORKER_NAME/_state/context-compact.md"
 # 0.4 Read assigned role from registry
 REGISTRY="herdr-context/_registry/peers.json"
 [ -f "$REGISTRY" ] && jq --arg w "$WORKER_NAME" '.peers[$w] // null' "$REGISTRY"
+
+# 0.5 Mark state as busy
+bash .agents/skills/slp-state/scripts/statectl.sh start "$WORKER_NAME" "<NNN>"
 ```
+
+### STEP 0b — Load Role Baseline (slp-peer-knowledge, MANDATORY)
+```bash
+cat .agents/skills/slp-peer-knowledge/references/COMMON-BASELINE.md
+# Then load EXACTLY ONE primary file matching assignment Role:
+# SCOUT-BASELINE.md | ENGINEER-BASELINE.md | REVIEWER-BASELINE.md | DESIGNER-BASELINE.md
+# Supplemental: ONLY the file Lead named in ## Knowledge (max 1 by default).
+# Authority/scope ambiguity → BLOCKED. Knowledge ambiguity → CONSULT/RESEARCH first.
+```
+Contract: [slp-peer-knowledge SKILL §3](../slp-peer-knowledge/SKILL.md).
 
 ### STEP 1 — Read Assignment Envelope
 Read the full request file at `herdr-context/<WORKER_NAME>/NNN-request-*.md`.
@@ -97,6 +110,14 @@ Create `herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md`:
 ## Incidental discoveries & Memory Updates
 - <Issues observed outside assigned scope; left for Lead triage>
 - <Key lessons appended to personal _state/MEMORY.md>
+
+## Knowledge used / applied / impact / discovered / proposal
+- **Used:** <COMMON §n + <ROLE>-BASELINE §n (+ supplemental path if Lead named one); or "none relevant">
+- **Applied:** <Which rule was used, 1 line — omit (don't fabricate) if nothing influenced the task>
+- **Impact:** <Chose Y instead of Z because of it, 1 line — omit if none>
+- **Discovered:** <1 reusable lesson `WHEN → DO/DON'T BECAUSE` or "none">
+- **Proposal:** <knowledge/expertise proposal + evidence `<answer-path> — <verdict>` or "none">
+  (Never write confidence levels; Lead decides promotion. Rules: [slp-peer-knowledge EVIDENCE-MODEL](../slp-peer-knowledge/references/EVIDENCE-MODEL.md))
 
 ## Terminal sentinel
 - `TASK_COMPLETE` or `BLOCKED: <exact reason>`

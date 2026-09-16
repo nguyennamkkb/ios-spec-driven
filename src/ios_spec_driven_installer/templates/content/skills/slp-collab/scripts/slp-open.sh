@@ -182,7 +182,7 @@ if [ -z "$PEER_RECORD" ]; then
          "role": $role,
          "engine": $eng,
          "pane_id": "unknown",
-         "mandatory_skills": ["slp-peer", "slp-state", "slp-collab"],
+         "mandatory_skills": ["slp-peer", "slp-peer-knowledge", "slp-state", "slp-collab"],
          "strengths": $str,
          "avoid_without_review": $avoid,
          "confidence": "provisional",
@@ -286,7 +286,7 @@ Do NOT start any new work yet. Wait for Lead to dispatch.
   if [ "$READY" = "yes" ]; then
     if herdr pane run "$PANE_ID" "$RESUME_PROMPT" >/dev/null 2>&1; then
       # Engine-specific quirks for auto-submit.
-      # - pi / omp: TUI buffers input — need explicit Enter to submit.
+      # - pi / omp / cline: TUI buffers input — need explicit Enter to submit.
       # - codex: handled earlier with --yolo at launch time.
       # - agy / claude / opencode2: auto-process after inject.
       case "$ENGINE" in
@@ -346,23 +346,24 @@ mkdir -p "$PEER_STATE_DIR"
 if [ ! -f "$PEER_MEMORY" ]; then
   cat > "$PEER_MEMORY" <<EOF
 # Long-Term Memory — $PEER
-> Bộ nhớ dài hạn của $PEER. Tự động tích lũy kinh nghiệm, pattern và bài học sau mỗi task.
+> Long-term memory of $PEER. Automatically accumulates experience, patterns, and lessons after each task.
 
 ## Mandatory Skills & Protocols
 - \`.agents/skills/slp-peer/SKILL.md\`
+- \`.agents/skills/slp-peer-knowledge/SKILL.md\`
 - \`.agents/skills/slp-state/SKILL.md\`
 - \`.agents/skills/slp-collab/SKILL.md\`
 
-## 1. Discovered Framework & SDK Quirks (Điểm kỳ dị Nền tảng)
+## 1. Discovered Framework & SDK Quirks
 - (None recorded yet)
 
-## 2. Hard Invariants & Lessons Learned (Bài học Xương máu)
+## 2. Hard Invariants & Lessons Learned
 - (None recorded yet)
 
-## 3. Recurring Patterns & Workarounds (Mẫu thiết kế quen thuộc)
+## 3. Recurring Patterns & Workarounds
 - (None recorded yet)
 
-## 4. Key Personal Achievements (Các mốc hoàn thành then chốt)
+## 4. Key Personal Achievements
 - (Initialized on $NOW)
 EOF
   printf 'slp-open: initialized %s\n' "$PEER_MEMORY" >&2
@@ -402,7 +403,7 @@ if [ ! -f "$PEER_COMPACT" ]; then
 - Name: $PEER
 - Role: $ROLE
 - Engine: $ENGINE
-- Mandatory Skills: [slp-peer, slp-state, slp-collab]
+- Mandatory Skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]
 
 ## Current State
 - state: idle

@@ -36,9 +36,9 @@ NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   echo
   echo "## Recurring Constraints"
   echo "**DO:**"
-  jq -r '.known_constraints.do[] // empty' "$STATE" | sed 's/^/- /'
+  jq -r '(.known_constraints.do // [])[]' "$STATE" | sed 's/^/- /'
   echo "**DO NOT:**"
-  jq -r '.known_constraints.do_not[] // empty' "$STATE" | sed 's/^/- /'
+  jq -r '(.known_constraints.do_not // [])[]' "$STATE" | sed 's/^/- /'
 
   echo
   echo "## Recent Handbacks (Last 5)"
@@ -60,11 +60,11 @@ NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
   echo
   echo "## Active Risks"
-  jq -r '.known_risks[] // empty' "$STATE"
+  jq -r '(.known_risks // [])[]' "$STATE" | sed 's/^/- /'
 
   echo
   echo "## Open Questions"
-  jq -r '.open_questions[] | "- Q: \(.question) (raised in \(.raised_in))"' "$STATE"
+  jq -r '(.open_questions // [])[] | "- Q: \(.question) (raised in \(.raised_in))"' "$STATE"
 
   echo
   echo "---"

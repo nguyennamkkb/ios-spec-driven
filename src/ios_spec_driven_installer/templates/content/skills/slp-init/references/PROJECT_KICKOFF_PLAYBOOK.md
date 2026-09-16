@@ -45,7 +45,7 @@ Standard naming rule: `<role>-<agent>`:
 
 ### 3.1 Initialize Infrastructure & Open Tabs
 ```bash
-# Fresh start: auto-create the herdr-context/ tree, open Herdr tabs, assign 3 mandatory skills:
+# Fresh start: auto-create the herdr-context/ tree, open Herdr tabs, assign 4 mandatory skills:
 bash .agents/skills/slp-init/scripts/bootstrap.sh scout-omp engineer-codex reviewer-pi
 
 # Or, to reopen an existing project, run with no arguments to auto-restore:
@@ -61,14 +61,14 @@ Lead writes `herdr-context/scout-<agent>/001-request-YYYY-MM-DD-architecture-bas
 **Must contain:**
 ```markdown
 ## Mandatory Skills
-`slp-peer`, `slp-state`, `slp-collab`
+`slp-peer`, `slp-peer-knowledge`, `slp-state`, `slp-collab`
 ```
 
 ### 4.2 Dispatch via `bash .agents/skills/slp-collab/scripts/slp-send.sh` (Skill Names & Callback)
 Lead sends the task to the Scout pane and yields control (no polling):
 ```bash
 
-bash .agents/skills/slp-collab/scripts/slp-send.sh scout-omp "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/scout-omp/001-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] scout-omp: herdr-context/scout-omp/001-answer-2026-08-28-architecture-baseline.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh scout-omp "Skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]. Read herdr-context/scout-omp/001-request-*.md, follow it. Load COMMON-BASELINE + your role baseline per slp-peer-knowledge. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] scout-omp: herdr-context/scout-omp/001-answer-2026-08-28-architecture-baseline.md — CONFIRM\""
 ```
 
 ### 4.3 Reconcile & Create Decision Record 001
@@ -81,7 +81,7 @@ When `scout-omp` runs the callback reporting `[DONE]` to the Lead pane, Lead rea
 ### 5.1 Dispatch Task 002 to the `engineer-<agent>` Pane
 ```bash
 
-bash .agents/skills/slp-collab/scripts/slp-send.sh engineer-codex "Skills: [slp-peer, slp-state, slp-collab]. Read herdr-context/engineer-codex/002-request-*.md, follow it. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] engineer-codex: herdr-context/engineer-codex/002-answer-2026-08-28-deliverables.md — CONFIRM\""
+bash .agents/skills/slp-collab/scripts/slp-send.sh engineer-codex "Skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]. Read herdr-context/engineer-codex/002-request-*.md, follow it. Load COMMON-BASELINE + your role baseline per slp-peer-knowledge. Once done, update _state/MEMORY.md, update status.json, refresh context-compact.md, and reply: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] engineer-codex: herdr-context/engineer-codex/002-answer-2026-08-28-deliverables.md — CONFIRM\""
 ```
 
 ### 5.2 Activate Supervisor Monitoring
