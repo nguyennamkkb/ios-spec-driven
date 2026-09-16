@@ -33,7 +33,8 @@ JOURNEY:   PASS | BLOCKED | NOT TESTED (+ E2E outcome)
 
 - Untouched layers stay NOT TESTED/UNKNOWN/BLOCKED.
 - Candidate changed after review → old evidence expires, re-verify.
-- **MICRO lane:** the handback claims Layer `SOURCE` only (SOURCE PASS requires: `git diff --numstat` = 1 file ≤5 lines + target line matches the spec + build wrapper SUCCESS). Layers 2–5 stay `NOT TESTED` — no separate verify round is dispatched for them.
+- **MICRO lane:** the handback claims Layer `SOURCE` only (SOURCE PASS requires: `git diff --numstat` = 1 file, ≤5 risk-bearing lines — deletions free — + target line matches the spec + build wrapper SUCCESS). Layers 2–5 stay `NOT TESTED` — no separate verify round is dispatched for them.
+- **NOTICE lane:** no file was mutated, so there is no layer to claim — the reported command output is the artifact. Verify the claim against the transcript, nothing more.
 
 ## 4. Decision Confidence (recorded with the decision)
 

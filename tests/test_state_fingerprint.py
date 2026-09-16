@@ -593,6 +593,110 @@ class TaskctlBindingAndSyncTests(unittest.TestCase):
         self.assertEqual(self.task("001")["status"], "pending")
         self.assertEqual(self.task("001")["answer_path"], "")
 
+    # ---------- completion semantics: callback / verify (one event, verdict->status) ----------
+
+    def db_path(self):
+        return self.tmp / "herdr-context" / "_tasks" / "tasks.json"
+
+    def events_for(self, task_id):
+        return [e for e in self.tasks()["events"] if e.get("task_id") == task_id]
+
+    def _dispatched(self, task_id):
+        (self.peer_dir / f"{task_id}-request-2026-01-01-r.md").write_text("# req\n", encoding="utf-8")
+        self.tc("new", "engineer-x", "t", f"--id={task_id}")
+        self.tc("dispatch", task_id)
+
+    def _answer(self, task_id, disposition):
+        return self.peer_dir / f"{task_id}-answer-2026-01-02-a.md"
+
+    def _write_answer(self, task_id, disposition):
+        f = self._answer(task_id, disposition)
+        f.write_text(
+            f"# HANDBACK {task_id}\n\n**Disposition:** {disposition}\n\n## Terminal sentinel\n- `TASK_COMPLETE`\n",
+            encoding="utf-8",
+        )
+        return f
+
+    def _rel(self, task_id):
+        return f"herdr-context/engineer-x/{task_id}-answer-2026-01-02-a.md"
+
+    def test_callback_records_exactly_one_event(self):
+        self._dispatched("001")
+        self._write_answer("001", "CONFIRM")
+        self.tc("callback", "engineer-x", self._rel("001"), "CONFIRM")
+        types = [e["type"] for e in self.events_for("001")]
+        self.assertEqual(types.count("task.completed"), 1)
+        self.assertEqual(types.count("task.verified"), 0)
+
+    def test_callback_canonicalizes_absolute_path_to_workspace_relative(self):
+        self._dispatched("001")
+        ans = self._write_answer("001", "CONFIRM")
+        self.tc("callback", "engineer-x", str(ans.resolve()), "CONFIRM")
+        self.assertEqual(self.task("001")["answer_path"], self._rel("001"))
+
+    def test_non_completion_verdicts_close_as_blocked_and_stay_redispatchable(self):
+        for i, verdict in enumerate(("PARTIAL", "CHALLENGE", "REJECT"), start=1):
+            task_id = f"{i:03d}"
+            self._dispatched(task_id)
+            self._write_answer(task_id, verdict)
+            self.tc("callback", "engineer-x", self._rel(task_id), verdict)
+            t = self.task(task_id)
+            self.assertEqual(t["status"], "blocked", verdict)
+            self.assertEqual(t["verdict"], verdict)
+            self.assertIsNone(t["completed_at"], verdict)
+            self.tc("dispatch", task_id)
+            self.assertEqual(self.task(task_id)["status"], "dispatched")
+
+    def test_verify_is_idempotent(self):
+        self._dispatched("001")
+        self._write_answer("001", "CONFIRM")
+        self.tc("callback", "engineer-x", self._rel("001"), "CONFIRM")
+        self.tc("verify", "001", "CONFIRM")
+        before = self.events_for("001")
+        out = self.tc("verify", "001", "CONFIRM")
+        self.assertIn("unchanged", out.stdout)
+        self.assertEqual(self.events_for("001"), before)
+
+    def test_callback_plus_acceptance_is_exactly_four_events(self):
+        self._dispatched("001")
+        self._write_answer("001", "CONFIRM")
+        self.tc("callback", "engineer-x", self._rel("001"), "CONFIRM")
+        self.tc("verify", "001", "CONFIRM")
+        types = [e["type"] for e in self.events_for("001")]
+        self.assertEqual(
+            types, ["task.new", "task.dispatched", "task.completed", "task.verified"]
+        )
+
+    def test_sync_resolves_absolute_answer_with_relative_request(self):
+        """The shape callback used to write: absolute answer_path + relative request_path."""
+        ans = self.peer_dir / "001-answer-2026-01-02-a.md"
+        ans.write_text("**Disposition:** CONFIRM\n", encoding="utf-8")
+        (self.peer_dir / "001-request-2026-01-01-r.md").write_text("# req\n", encoding="utf-8")
+        self.tc("new", "engineer-x", "t", "--id=001",
+                "--request=herdr-context/engineer-x/001-request-2026-01-01-r.md")
+        self.tc("dispatch", "001")
+        data = json.loads(self.db_path().read_text(encoding="utf-8"))
+        data["tasks"]["001"]["answer_path"] = str(ans.resolve())
+        self.db_path().write_text(json.dumps(data), encoding="utf-8")
+        self.tc("sync")
+        t = self.task("001")
+        self.assertEqual(t["status"], "done")
+        self.assertEqual(t["answer_path"], "herdr-context/engineer-x/001-answer-2026-01-02-a.md")
+
+    def test_dashboard_relativizes_absolute_artifact_paths(self):
+        self.tc("new", "engineer-x", "t", "--id=001")
+        data = json.loads(self.db_path().read_text(encoding="utf-8"))
+        data["tasks"]["001"]["status"] = "done"
+        data["tasks"]["001"]["completed_at"] = "2026-01-02T00:00:00Z"
+        data["tasks"]["001"]["answer_path"] = (
+            "/abs/prefix/herdr-context/engineer-x/001-answer-2026-01-02-a.md"
+        )
+        self.db_path().write_text(json.dumps(data), encoding="utf-8")
+        self.tc("dashboard")
+        md = (self.tmp / "herdr-context" / "_tasks" / "DASHBOARD.md").read_text(encoding="utf-8")
+        self.assertIn("../engineer-x/001-answer-2026-01-02-a.md", md)
+        self.assertNotIn("/abs/prefix", md)
+
 
 class SlpOpenRoleResolutionTests(unittest.TestCase):
     """slp-open.sh must resolve a VALID role, never a silent 'generalist'."""
@@ -825,6 +929,62 @@ class RoleContractTests(unittest.TestCase):
                 (refs / f"{role}-BASELINE.md").is_file(),
                 f"missing {role}-BASELINE.md (slp-open maps every valid role to one)",
             )
+
+
+class RequestAnswerContractTests(unittest.TestCase):
+    """The envelope/handback contract: 2-line header, lanes, no hand-written callback."""
+
+    def read(self, relative_path: str) -> str:
+        return (CONTENT / relative_path).read_text(encoding="utf-8")
+
+    def test_envelope_drops_the_identity_block_and_the_hand_written_callback(self):
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        lead = self.read("skills/slp-lead/SKILL.md")
+        for doc in (authoring, lead):
+            self.assertNotIn("## Identity", doc)
+            self.assertNotIn("Assignment ID:", doc)
+            # No template may instruct the peer to hand-write the callback:
+            # `finish` builds it. These are the literal command signatures the
+            # old templates carried.
+            self.assertNotIn("[DONE] <peer>: <answer-path> — CONFIRM", doc)
+            self.assertNotIn("NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM", doc)
+        self.assertIn("it builds the `[DONE]` callback", authoring)
+
+    def test_headers_are_two_lines(self):
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        self.assertIn("Lane: <MICRO|NOTICE|STANDARD|FULL> · lease:", authoring)
+        self.assertIn("**Header rule:**", authoring)
+
+    def test_notice_lane_exists_in_lead_and_authoring(self):
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        lead = self.read("skills/slp-lead/SKILL.md")
+        self.assertIn("## 4. NOTICE Lane", authoring)
+        self.assertIn("Lane: NOTICE", authoring)
+        self.assertIn("NOTICE dispatch", lead)
+        self.assertIn("`NOTICE`", lead)
+
+    def test_micro_counts_risk_bearing_lines_and_frees_pure_deletion(self):
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        peer = self.read("skills/slp-peer/SKILL.md")
+        for doc in (authoring, peer):
+            self.assertIn("risk-bearing", doc)
+        self.assertIn("Pure deletion", authoring)
+        self.assertIn("Pure deletion", peer)
+
+    def test_peer_handback_documents_the_lane_shapes(self):
+        peer = self.read("skills/slp-peer/SKILL.md")
+        common = self.read("skills/slp-peer-knowledge/references/COMMON-BASELINE.md")
+        for doc in (peer, common):
+            self.assertIn("NOTICE", doc)
+        self.assertIn("## Deleted", peer)
+        self.assertIn("## Ran", peer)
+        self.assertIn("## Deleted", common)
+        self.assertIn("## Ran", common)
+
+    def test_verify_acceptance_and_verdict_status_are_documented(self):
+        lead = self.read("skills/slp-lead/SKILL.md")
+        self.assertIn("`verify` is idempotent", lead)
+        self.assertIn("re-dispatchable", lead)
 
 
 if __name__ == "__main__":

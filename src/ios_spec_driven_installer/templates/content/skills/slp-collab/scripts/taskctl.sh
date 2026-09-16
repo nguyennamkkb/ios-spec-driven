@@ -163,6 +163,45 @@ next_id() {
 }
 require_task() { jq -e --arg id "$1" '.tasks | has($id)' <<< "$DATA" >/dev/null || fail "unknown task: $1"; }
 role_for() { jq -er --arg peer "$1" '.peers[$peer].role | select(type == "string")' "$REGISTRY" || fail "unregistered peer: $1"; }
+# Verdict -> task status. Only a completion verdict closes a task; anything else
+# (PARTIAL/CHALLENGE/REJECT) is closed-but-unaccepted = blocked, which stays
+# re-dispatchable. One mapping shared by callback/sync/import, so a rejected
+# handback can never be recorded as a finished task.
+status_for_verdict() {
+  case "$1" in CONFIRM|CONFIRM_WITH_FIXES) printf 'done' ;; *) printf 'blocked' ;; esac
+}
+# Canonical artifact path = the form the per-peer glob produces, so records
+# written by different commands compare equal (and the dashboard can relativize
+# them). Absolute inputs are folded back onto the workspace context dir; anything
+# not under it is returned unchanged.
+canonical_path() {
+  local ctx="$1" peer="$2" file="$3" marker
+  case "$file" in
+    "$ctx/$peer/"*) printf '%s' "$file"; return ;;
+    "")             printf '%s' "$file"; return ;;
+  esac
+  marker=$(basename -- "$ctx")/"$peer"/
+  case "$file" in
+    *"$marker"*) printf '%s/%s/%s' "$ctx" "$peer" "${file#*"$marker"}" ;;
+    *)           printf '%s' "$file" ;;
+  esac
+}
+# Task id for an answer artifact: exact answer > exact request > basename > this
+# peer's single active task carrying the filename NNN. First non-empty tier wins;
+# an ambiguous tier or an ambiguous result resolves to nothing (fail closed).
+# Shared by callback + sync so the ladder cannot drift between them.
+resolve_task_id() {
+  jq -r --arg p "$1" --arg a "$2" --arg r "$3" --arg b "$4" --arg s "$5" '
+    [.tasks[] | select(.peer==$p)] as $t |
+    [$t[] | select(.answer_path==$a)] as $A |
+    [$t[] | select($r != "" and .request_path==$r)] as $R |
+    [$t[] | select((.answer_path|split("/")|last)==$b)] as $B |
+    ( if   ($A|length)>0 then $A
+      elif ($R|length)>0 then $R
+      elif ($B|length)>0 then $B
+      else [$t[] | select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked")))] end )
+    | unique_by(.id) | if length == 1 then .[0].id else empty end' <<< "$DATA"
+}
 commit() {
   validate <<< "$DATA" || fail 'candidate validation failed'
   [ ! -e "$DB.bak" ] || [ -f "$DB.bak" ] || fail 'tasks.json.bak must be a regular file'
@@ -243,7 +282,8 @@ import_existing() {
       if [ -z "$verdict" ]; then
         verdict=$(awk '/^## Verdict/{v=1;next} v && /^## /{exit} v && /^- \*\*(CONFIRM|CONFIRM_WITH_FIXES|REJECT)\*\*/{gsub(/\*/, "", $2);print $2;exit}' "$file")
       fi
-      case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES) status=done;; *) status=blocked;; esac
+      case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) verdict='' ;; esac
+      status=$(status_for_verdict "$verdict")
       started=''; completed=''
       if [ "$last" = "$file" ]; then
         completed=$(jq -r '.last_completed_at // empty' <<< "$state")
@@ -285,34 +325,29 @@ import_existing() {
 # matching task done and record the parsed verdict. Idempotent; only touches
 # tasks that already exist (import-existing owns discovery of new ones).
 sync_tasks() {
-  local peer file request verdict found stamp base source
+  local peer file request verdict found stamp base source status
   shopt -s nullglob
   for peer in $(jq -r '.peers | keys[]' "$REGISTRY"); do
     for file in "$CONTEXT_DIR/$peer/"[0-9][0-9][0-9]-answer-*.md; do
       request=${file/-answer-/-request-}; [ -f "$request" ] || request=''
       base=${file##*/}; source=${base%%-*}
+      file=$(canonical_path "$CONTEXT_DIR" "$peer" "$file")
+      request=$(canonical_path "$CONTEXT_DIR" "$peer" "$request")
       verdict=$(sed -n '/^\*\*Disposition:\*\*/{s/^\*\*Disposition:\*\*[[:space:]]*//;p;q;}' "$file" | awk '{print $1}')
       if [ -z "$verdict" ]; then
         verdict=$(awk '/^## Verdict/{v=1;next} v && /^## /{exit} v && /^- \*\*(CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT)\*\*/{gsub(/\*/, "", $2);print $2;exit}' "$file")
       fi
       verdict=$(printf '%s' "$verdict" | tr '[:lower:]' '[:upper:]')
       case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) verdict='' ;; esac
-      # Same resolution ladder as `callback`: exact answer > exact request >
-      # basename > this peer's active task matching the NNN in the filename.
-      # Without the last two, an artifact with no bound request path (legacy
-      # records) could never be reconciled.
-      found=$(jq -r --arg p "$peer" --arg a "$file" --arg r "$request" --arg s "$source" --arg b "$base" '
-        [.tasks[] | select(.peer==$p)] as $t |
-        ( ($t | map(select(.answer_path==$a)))
-          + ($t | map(select($r != "" and .request_path==$r)))
-          + ($t | map(select((.answer_path|split("/")|last)==$b)))
-          + ($t | map(select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked"))))) )
-        | unique_by(.id) | if length == 1 then .[0].id else empty end' <<< "$DATA")
+      # Ladder is shared with `callback` (resolve_task_id) so the two cannot drift.
+      found=$(resolve_task_id "$peer" "$file" "$request" "$base" "$source")
       [ -n "$found" ] || continue
-      if jq -e --arg id "$found" '.tasks[$id].status=="done"' <<< "$DATA" >/dev/null; then continue; fi
+      status=$(status_for_verdict "$verdict")
+      if jq -e --arg id "$found" --arg status "$status" '.tasks[$id].status==$status' <<< "$DATA" >/dev/null; then continue; fi
       stamp=$(now)
-      transform --arg id "$found" --arg a "$file" --arg v "$verdict" --arg at "$stamp" '
-        .tasks[$id] |= (.answer_path=$a | .status="done" | .completed_at=$at
+      transform --arg id "$found" --arg a "$file" --arg v "$verdict" --arg status "$status" --arg at "$stamp" '
+        .tasks[$id] |= (.answer_path=$a | .status=$status
+          | .completed_at=(if $status=="done" then $at else null end)
           | .verdict=(if $v=="" then .verdict else $v end)
           | .callback_recorded=true)'
       event task.synced "$found" "$(jq -nc --arg path "$file" '{answer_path:$path}')"
@@ -351,11 +386,14 @@ TMP=$(mktemp "$TASK_DIR/DASHBOARD.md.tmp.XXXXXX") || exit 1
 jq -r --arg workspace "$(basename "$PWD")" --argjson peers "$PEERS" --argjson decisions "$DECISIONS" --arg context "$CONTEXT_DIR" '
   def cell: tostring | gsub("&";"&amp;") | gsub("<";"&lt;") | gsub(">";"&gt;") |
     gsub("\\|";"&#124;") | gsub("`";"&#96;") | gsub("\\[";"&#91;") | gsub("\\]";"&#93;") | gsub("[\r\n]";" ");
+  def nominal:  # strip everything up to and including the workspace context dir
+    . as $p | ($p | index($context + "/")) as $i | if $i == null then $p else $p[$i:] end;
   def link:
     . as $p | if $p == null or $p == "" then "—" else
-      (if ($p|startswith($context + "/")) then "../" + ($p|ltrimstr($context + "/"))
-       elif ($p|startswith("/")) then $p else "../../" + $p end) as $href |
-      "[" + ($p|cell) + "](" + ($href|split("/")|map(@uri)|join("/")) + ")" end;
+      ($p|nominal) as $n |
+      (if ($n|startswith($context + "/")) then "../" + ($n|ltrimstr($context + "/"))
+       elif ($n|startswith("/")) then $n else "../../" + $n end) as $href |
+      "[" + ($n|cell) + "](" + ($href|split("/")|map(@uri)|join("/")) + ")" end;
   # ISO 8601 UTC → Vietnam time (UTC+7) compact format dd/mm HH:MM.
   # Returns "unknown" if input is null/empty/non-ISO. TZ-independent: fromdateiso8601
   # returns UTC seconds regardless of $TZ, so the +7h offset is reliable on any host.
@@ -590,7 +628,17 @@ PY
         verify)
           [ "$#" -eq 1 ] || fail 'verify requires verdict'; verdict=$1
           case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|REJECT) ;; *) fail 'invalid verdict';; esac
-          transform --arg id "$ID" --arg v "$verdict" '.tasks[$id].verdict=$v'
+          # Acceptance is a distinct act from the peer's completion: `.verdict` is
+          # the disposition of record, `.verified_at` records that Lead ruled on it.
+          # Re-ruling with the same verdict is a no-op, so re-confirming a landed
+          # callback never appends a second acceptance event.
+          if jq -e --arg id "$ID" --arg v "$verdict" '.tasks[$id].verified_at != null and .tasks[$id].verdict == $v' <<< "$DATA" >/dev/null; then
+            printf 'TASKS: unchanged\n'; return
+          fi
+          stamp=$(now); status=$(status_for_verdict "$verdict")
+          transform --arg id "$ID" --arg v "$verdict" --arg status "$status" --arg at "$stamp" '
+            .tasks[$id] |= (.verdict=$v | .verified_at=$at | .status=$status
+              | .completed_at=(if $status=="done" then (.completed_at // $at) else null end))'
           event task.verified "$ID" "$(jq -nc --arg verdict "$verdict" '{verdict:$verdict}')";;
         decision)
           [ "$#" -eq 1 ] || fail 'decision requires path'; path=$1
@@ -624,35 +672,38 @@ PY
         if [ -f "$candidate" ]; then answer=$candidate; break; fi
       done
       [ -n "$answer" ] || fail "callback answer does not exist: $path"
-      path=$(cd -- "$(dirname -- "$answer")" && pwd -P)/$(basename -- "$answer")
       # Path must belong to callback peer + match NNN-answer-*.md pattern.
       # bash 3.2 on macOS has quirks with [[ pattern matching, use grep -E for
       # portable, reliable char-class + glob combinations.
+      answer_abs=$(cd -- "$(dirname -- "$answer")" && pwd -P)/$(basename -- "$answer")
       prefix="$context_abs/$peer/"
-      [ "${path#$prefix}" != "$path" ] || fail 'answer must belong to callback peer'
-      fname="${path#$prefix}"
+      [ "${answer_abs#$prefix}" != "$answer_abs" ] || fail 'answer must belong to callback peer'
+      fname="${answer_abs#$prefix}"
       echo "$fname" | grep -Eq '^[0-9]+-answer-.+\.md$' || fail 'answer must belong to callback peer'
-      source=${path##*/}; source=${source%%-*}
-      base=${path##*/}
-      # Exact answer > exact request > basename match > one active peer/local-ID candidate.
-      # Ambiguity fails closed.
-      request=${path/-answer-/-request-}
-      matches=$(jq -c --arg p "$peer" --arg a "$path" --arg r "$request" --arg s "$source" --arg b "$base" '
-        [.tasks[] | select(.peer==$p)] as $t |
-        [$t[] | select(.answer_path==$a)] as $a |
-        [$t[] | select($r != "" and .request_path==$r)] as $r |
-        [$t[] | select((.answer_path|split("/")|last)==$b)] as $b |
-        if ($a|length)>0 then $a elif ($r|length)>0 then $r elif ($b|length)>0 then $b else
-          [$t[] | select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked")))] end | map(.id)' <<< "$DATA")
-      [ "$(jq length <<< "$matches")" -eq 1 ] || fail 'callback task identity missing or ambiguous; bind request path first'
-      ID=$(jq -r '.[0]' <<< "$matches")
-      if jq -e --arg id "$ID" --arg a "$path" --arg v "$verdict" '.tasks[$id] | .answer_path==$a and .status=="done" and .verdict==$v and .callback_recorded==true' <<< "$DATA" >/dev/null; then
+      # Store the canonical (CONTEXT_DIR-relative) form, never the absolute one:
+      # the glob-driven ladder and the dashboard both expect this shape.
+      path=$(canonical_path "$CONTEXT_DIR" "$peer" "$answer_abs")
+      source=${fname%%-*}
+      base=$fname
+      # Shared ladder (resolve_task_id): exact answer > exact request > basename >
+      # one active peer/local-ID candidate. Ambiguity fails closed.
+      request=$(canonical_path "$CONTEXT_DIR" "$peer" "${path/-answer-/-request-}")
+      ID=$(resolve_task_id "$peer" "$path" "$request" "$base" "$source")
+      case "$ID" in ''|*[!0-9]*) fail 'callback task identity missing or ambiguous; bind request path first';; esac
+      status=$(status_for_verdict "$verdict")
+      if jq -e --arg id "$ID" --arg a "$path" --arg v "$verdict" --arg status "$status" \
+           '.tasks[$id] | .answer_path==$a and .status==$status and .verdict==$v and .callback_recorded==true' <<< "$DATA" >/dev/null; then
         printf 'CALLBACK: already logged %s\n' "$ID"; return
       fi
       stamp=$(now)
-      transform --arg id "$ID" --arg a "$path" --arg v "$verdict" --arg at "$stamp" '.tasks[$id] |= (.answer_path=$a | .status="done" | .completed_at=$at | .verdict=$v | .callback_recorded=true)'
-      extra=$(jq -nc --arg peer "$peer" --arg verdict "$verdict" --arg path "$path" '{peer:$peer,verdict:$verdict,answer_path:$path,status:"done"}')
-      event task.completed "$ID" "$extra"; event task.verified "$ID" "$extra";;
+      transform --arg id "$ID" --arg a "$path" --arg v "$verdict" --arg status "$status" --arg at "$stamp" '
+        .tasks[$id] |= (.answer_path=$a | .status=$status
+          | .completed_at=(if $status=="done" then $at else null end)
+          | .verdict=$v | .callback_recorded=true)'
+      # ONE event per completion. The verdict travels with it; Lead's `verify`
+      # (acceptance) is what appends the separate verified event.
+      extra=$(jq -nc --arg peer "$peer" --arg verdict "$verdict" --arg path "$path" --arg status "$status" '{peer:$peer,verdict:$verdict,answer_path:$path,status:$status}')
+      event task.completed "$ID" "$extra";;
     lock-acquire|lock-release)
       [ "$#" -eq 1 ] || fail 'lock command requires name'; name=$1
       [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] || fail 'invalid lock name'

@@ -137,7 +137,7 @@ bash .agents/skills/slp-state/scripts/state_fingerprint.sh <peer-name> [workspac
 
 > **Rule:** Never modify `status.json` manually with text editors or raw scripts. Always use `update_state.sh` to ensure schema integrity and automatic cache synchronization.
 
-> **MICRO lane:** `update_state.sh start` + `update_state.sh done` only. Do NOT append to `_state/MEMORY.md` unless a genuinely reusable lesson exists (routine execution is not a lesson). `compile_compact.sh` runs automatically inside `done` — never invoke it manually.
+> **MICRO / NOTICE lane:** `update_state.sh start` + `update_state.sh finish` only. Do NOT append to `_state/MEMORY.md` unless a genuinely reusable lesson exists (routine execution is not a lesson). `compile_compact.sh` runs automatically inside `finish`/`done` — never invoke it manually.
 
 If writing custom extensions or debugging, follow the exact atomic patterns implemented in `update_state.sh`:
 

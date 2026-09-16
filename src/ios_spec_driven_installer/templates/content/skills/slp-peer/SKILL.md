@@ -26,7 +26,12 @@ For real-world handback samples across dispositions: [Handback Examples](referen
 3. **Repeated Failure Hard-Stop:** If an error repeats $\ge 2$ times with the same root mechanism $\rightarrow$ **STOP retrying**, do NOT apply hacky workarounds, and report `BLOCKED` with the exact missing capability/tool.
 4. **No Tool Emulation:** If an assignment requires a specific tool that is unavailable, do NOT attempt to emulate it via shell scripts. Fail closed with `BLOCKED`.
 5. **Fresh Timestamps Only:** Always generate fresh UTC timestamps with `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment of writing artifacts. Never copy-paste timestamps from examples or previous runs.
-6. **Lane Expansion Hard-Stop:** If a `Lane: MICRO` task needs >5 changed lines, more than 1 file, or a design judgment not in the envelope → **STOP immediately**, do NOT silently expand it into a full task, and return `Disposition: PARTIAL` with `needs STANDARD lane` + the exact reason.
+6. **Lane Expansion Hard-Stop:** If a `Lane: MICRO` task needs more than 5 risk-bearing lines
+   (insertions + modified — deleting a block the envelope quotes verbatim is free), a second
+   file, or a design judgment not in the envelope → **STOP immediately**, do NOT silently expand
+   it into a full task, and return `Disposition: PARTIAL` with `needs STANDARD lane` + the exact
+   reason. A `Lane: NOTICE` task that turns out to need a file mutation is the same hard-stop —
+   return `PARTIAL: needs STANDARD lane`.
 
 ---
 
@@ -79,7 +84,8 @@ Contract: [slp-peer-knowledge SKILL §3](../slp-peer-knowledge/SKILL.md).
 
 ### STEP 1 — Read Assignment Envelope
 Read the full request file at `herdr-context/<WORKER_NAME>/NNN-request-*.md`.
-- Inspect `## Objective`, `## Owned scope`, `## Mutation Policy`, and `## Required checks`.
+- Inspect `## Outcome` (objective / done-when / stop-when), `## Scope` (Owned / Excluded / lease),
+  and `## Verify` (the required checks).
 - Cross-reference with `_state/MEMORY.md` to ensure no hard constraints or quirks are violated.
 
 ### STEP 2 — Plan & Investigate
@@ -135,7 +141,7 @@ Create `herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md`:
 ```
 *(See full templates: [references/HANDBACK_EXAMPLES.md](references/HANDBACK_EXAMPLES.md))*
 
-#### 4.3 MICRO Handback (Lane = MICRO only, ≤15 lines)
+#### 4.3 MICRO / NOTICE Handback (Lane = MICRO or NOTICE, ≤15 lines)
 
 Omit every section that has nothing to report — never write `none`, `Nothing in scope`, or `Residual: None`. The `Knowledge` section is omitted unless knowledge actually influenced the task ([slp-peer-knowledge SPK-21](../slp-peer-knowledge/SKILL.md)).
 
@@ -155,6 +161,29 @@ Omit every section that has nothing to report — never write `none`, `Nothing i
 
 ## Terminal sentinel
 - `TASK_COMPLETE` or `PARTIAL: needs STANDARD lane — <reason>`
+```
+
+**Pure deletion** (still MICRO, any number of lines) — replace `## Applied` + `## Build` with:
+
+```markdown
+## Deleted
+- `<path>:<line-range>` — <what was removed> (grep `<symbol>` repo-wide → 0 matches)
+## Baseline
+- <only if the working tree carried unrelated changes: name them, so Lead reads the diff correctly>
+```
+
+**NOTICE lane** — the answer is the reported output, nothing more:
+
+```markdown
+# HANDBACK NNN — <short title>
+
+**Disposition:** CONFIRM
+
+## Ran
+- `<exact command>` → exit <code>, output: <verbatim relevant line(s)>
+
+## Terminal sentinel
+- `TASK_COMPLETE`
 ```
 
 ---
@@ -197,4 +226,4 @@ Use `done` alone whenever you must notify Lead separately (blocked, dependency r
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*
 
-*MICRO lane:* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). `finish` also does the compact refresh — never run `compile_compact.sh` manually.
+*MICRO / NOTICE lane:* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). `finish` also does the compact refresh — never run `compile_compact.sh` manually.

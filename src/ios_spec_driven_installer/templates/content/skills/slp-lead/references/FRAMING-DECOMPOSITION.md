@@ -25,7 +25,8 @@
 
 ## 3. Topology (smallest sufficient)
 
-- MICRO lane (all 5 gates hold: ≤5 lines, 1 file, no token/schema change, fully specified edit, reversible) → Lead + 1 Peer, single round trip (see [ENVELOPE-AUTHORING §3](ENVELOPE-AUTHORING.md)). The Lane Rule in `slp-lead` STEP 1 owns the classification; this section only picks the topology that matches it.
+- NOTICE lane (no file mutation: message / handshake / policy ack / consult answer) → Lead + 1 Peer, one round trip, ≤8-line answer.
+- MICRO lane (all 5 gates hold: ≤5 risk-bearing lines — deletions free — 1 file, no token/schema change, fully specified edit, reversible) → Lead + 1 Peer, single round trip (see [ENVELOPE-AUTHORING §3](ENVELOPE-AUTHORING.md)). The Lane Rule in `slp-lead` STEP 1 owns the classification; this section only picks the topology that matches it.
 - Small, reversible non-MICRO work → Lead + 1 Peer.
 - New architecture / hard to reverse / large blast radius → Lead + Council (2–3 lanes).
 - Long-running, many workspaces → + Supervisor.

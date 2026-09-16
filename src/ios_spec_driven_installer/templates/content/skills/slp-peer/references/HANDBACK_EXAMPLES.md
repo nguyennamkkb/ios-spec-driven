@@ -82,3 +82,42 @@
 ## Terminal sentinel
 - `PARTIAL: needs STANDARD lane — touches 2 files`
 ```
+
+---
+
+## 5. MICRO Pure-Deletion Example (any number of lines, 1 file)
+
+*(Deleting a block the envelope quotes verbatim is a MICRO lane task: reversible, no new state.
+This is the shape that used to be dispatched as STANDARD and answered with a 35-line handback.)*
+
+```markdown
+# HANDBACK 008 — Remove the Lumi daily-prompt section from Journal list
+
+**Disposition:** CONFIRM
+
+## Deleted
+- `feelie/Features/Journal/Views/JournalListView.swift:255-301` — the `dailyPromptCard` property (+ its call site at `:44`, + the MARK comment). Repo-wide grep `dailyPromptCard` → 0 matches; `sparkles`/prompt strings gone from this file.
+
+## Baseline
+- The file already carried unrelated uncommitted changes; my hunk is deletion-only.
+
+## Build
+- `bash .agents/skills/xcodebuild-runner/scripts/xcodebuild.sh --scheme feelie` → SUCCESS, 0 errors, no tests.
+
+## Terminal sentinel
+- `TASK_COMPLETE`
+```
+
+## 6. NOTICE Example (no file mutation)
+
+```markdown
+# HANDBACK 005 — Direct Message to Lead
+
+**Disposition:** CONFIRM
+
+## Ran
+- `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[MSG] designer-opencode: role=designer engine=opencode state=busy — online."` → exit 0, delivered.
+
+## Terminal sentinel
+- `TASK_COMPLETE`
+```

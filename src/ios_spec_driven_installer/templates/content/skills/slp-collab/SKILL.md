@@ -123,18 +123,19 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh lock-release <name>
 bash .agents/skills/slp-collab/scripts/taskctl.sh import-existing
 ```
 
-### MICRO lane convention
+### MICRO / NOTICE lane convention
 
-MICRO tasks use the same lifecycle with the `micro` tag (no new script, no new schema):
+MICRO and NOTICE tasks use the same lifecycle with a `micro` / `notice` tag (no new script, no new schema):
 
 ```bash
 bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" --tags=micro --request=<request-path>
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
-# ...peer executes, Lead machine-checks the diff (numstat + target line + build receipt), then:
-bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> done
-bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM
+# ...peer executes and finishes (update_state.sh finish -> one [DONE] callback), then Lead:
+#   MICRO   -> machine-check the diff (numstat + target line + build receipt)
+#   NOTICE  -> check the reported command output
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM   # idempotent; once
 ```
 
-No separate verify task is dispatched for MICRO. `list --tag=micro` filters the lane in the dashboard.
+No separate verify task is dispatched for MICRO/NOTICE. `list --tag=micro` / `--tag=notice` filters the lane in the dashboard. Do not add `status <id> done` — the peer's callback already recorded completion.
 
 [Task Control](scripts/taskctl.sh).
