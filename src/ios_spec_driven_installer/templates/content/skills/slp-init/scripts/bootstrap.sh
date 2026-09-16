@@ -54,6 +54,7 @@ if [ ! -f "$GLOBAL_MEMORY" ]; then
 - \`[Single Writer]\`: each module has exactly 1 write owner at a time.
 - \`[No Solo Lead]\`: Lead never writes code or deliverables directly; must dispatch to a Peer's own Herdr pane.
 - \`[Mandatory Skills]\`: every Peer follows 4 skills: \`slp-peer\`, \`slp-peer-knowledge\`, \`slp-state\`, \`slp-collab\`.
+- \`[Mandatory Knowledge]\`: before acting, every Peer loads \`slp-peer-knowledge\` Tier-0 COMMON-BASELINE + exactly one Tier-1 role baseline (\`SCOUT\`/\`ENGINEER\`/\`REVIEWER\`/\`DESIGNER\`-BASELINE.md) matching its role.
 
 ## 4. Key Accepted Decisions
 - (No decisions recorded yet)
@@ -146,6 +147,8 @@ if [ -f "$REGISTRY" ]; then
   echo
   echo "Active Peer Registry, Live Panes & Mandatory Skills:"
   jq -r '.peers | to_entries[] | "  • \(.key) [role=\(.value.role), engine=\(.value.engine)] -> pane: \(.value.pane_id) | skills: [slp-peer, slp-peer-knowledge, slp-state, slp-collab]"' "$REGISTRY"
+  echo
+  echo "📚 Each peer was asked to load COMMON-BASELINE + its own <ROLE>-BASELINE (slp-peer-knowledge)."
   echo
   echo "⚠️  ORCHESTRATION INVARIANT: Lead must NEVER self-execute tasks. Dispatch all assignments to the live panes above!"
 fi

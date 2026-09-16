@@ -35,8 +35,8 @@ bash .agents/skills/slp-collab/scripts/slp-open.sh scout-omp --restored   # reop
 - Initializes `herdr-context/<peer>/_state/{status.json, context-compact.md, MEMORY.md}` if missing.
 - **Idempotent**: a peer already live is a no-op (exit 0); a peer in `closed_session` state is reopened (pass `--restored` to tag it explicitly).
 - Flags `--engine` and `--role` are optional; both are inferred from the existing registry entry, then from the `<role>-<agent>` name pattern.
-- `--restored` is REQUIRED when reopening a `closed_session` peer (marks `restored_at`, triggers the auto-resume prompt). Without it the open is tagged as fresh and the peer gets no state-resume instruction.
-- On `--restored`, after the engine reaches `idle`, the script injects a RESUME BOOTSTRAP prompt: the peer reads its `_state/` then replies in-pane AND sends Lead `"[RESUMED] <peer>: ..."`. Lead waits for that message instead of polling. Engine quirks (`pi`/`omp` need Enter, `codex` needs `--yolo`): see [slp-init §5](../slp-init/SKILL.md).
+- `--restored` is REQUIRED when reopening a `closed_session` peer (marks `restored_at`, adds the state-resume prompt). Without it the open is fresh: the peer still gets the mandatory knowledge prompt, but no `_state/` resume instruction.
+- Every open (fresh or `--restored`) injects a MANDATORY KNOWLEDGE prompt after the engine reaches `idle`: the peer reads the four SLP skills plus `slp-peer-knowledge` `COMMON-BASELINE.md` and the one `<ROLE>-BASELINE.md` for its role. On `--restored` it also injects the RESUME BOOTSTRAP: the peer reads its `_state/` then replies in-pane AND sends Lead `"[RESUMED] <peer>: ..."`. Lead waits for that message instead of polling. Engine quirks (`pi`/`omp` need Enter, `codex` needs `--yolo`): see [slp-init §5](../slp-init/SKILL.md).
 - Exit codes: `0` ok, `1` generic, `2` usage, `3` peer, `4` Herdr not responsive, `5` engine binary missing.
 
 [Opener](scripts/slp-open.sh).

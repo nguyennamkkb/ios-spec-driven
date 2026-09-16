@@ -13,8 +13,9 @@
 #       [--role <scout|engineer|reviewer|designer>]
 #       [--cwd <path>]              # default: project root
 #       [--restored]                # explicitly mark as reopen of a closed peer
-#       [--auto-resume <yes|no>]    # inject state-resume prompt on --restored
-#                                   # default: yes (when --restored is set)
+#       [--auto-resume <yes|no>]    # inject mandatory role knowledge
+#                                   # (+ state-resume prompt on --restored)
+#                                   # default: yes
 #       [--help]
 #
 # Idempotent:
@@ -22,12 +23,13 @@
 #   - If peers.json has the peer with status="closed_session", reopen it.
 #   - Otherwise create a fresh tab + pane.
 #
-# Auto-resume (requires --restored):
-#   When enabled, after the engine CLI launches, slp-open waits for the
-#   agent to reach `idle`, then injects a fixed resume prompt instructing
-#   it to read herdr-context/<peer>/_state/MEMORY.md, status.json, and
-#   context-compact.md before acknowledging Lead. Prevents the "fresh
-#   shell, lost context" gap on reopen.
+# Knowledge + auto-resume:
+#   After the engine CLI launches, slp-open waits for the agent to reach
+#   `idle`, then injects a mandatory knowledge prompt: read the four SLP
+#   skills and load COMMON-BASELINE + the one role baseline for this peer's
+#   role (slp-peer-knowledge §3). On --restored it additionally injects the
+#   state-resume prompt (MEMORY.md, status.json, context-compact.md) so the
+#   peer does not act on stale or lost context.
 #
 # Examples:
 #   bash .agents/skills/slp-collab/scripts/slp-open.sh engineer-pi --engine pi --role engineer
@@ -48,7 +50,7 @@ set -euo pipefail
 # Help (must work before any precondition)
 # ------------------------------------------------------------------------------
 usage() {
-  printf 'Usage: bash .agents/skills/slp-collab/scripts/slp-open.sh <peer-name>\n       [--engine <pi|omp|codex|claude|...>]\n       [--role <scout|engineer|reviewer|designer>]\n       [--cwd <path>]\n       [--restored] (mark as reopen of a closed peer)\n       [--auto-resume <yes|no>] (default yes when --restored; injects state-resume prompt)\n       [--help]\n\nOpens (or reopens) a peer agent in Herdr. Idempotent: live peers are no-op;\nclosed peers are reopened; missing peers are created fresh.\n\nExit codes: 0 ok | 1 generic | 2 usage | 3 peer | 4 herdr | 5 engine-missing\n' >&2
+  printf 'Usage: bash .agents/skills/slp-collab/scripts/slp-open.sh <peer-name>\n       [--engine <pi|omp|codex|claude|...>]\n       [--role <scout|engineer|reviewer|designer>]\n       [--cwd <path>]\n       [--restored] (mark as reopen of a closed peer)\n       [--auto-resume <yes|no>] (default yes; injects role knowledge + state-resume prompt)\n       [--help]\n\nOpens (or reopens) a peer agent in Herdr. Idempotent: live peers are no-op;\nclosed peers are reopened; missing peers are created fresh.\n\nExit codes: 0 ok | 1 generic | 2 usage | 3 peer | 4 herdr | 5 engine-missing\n' >&2
   exit 2
 }
 
@@ -162,6 +164,16 @@ fi
 ENGINE="${ENGINE:-cli}"
 ROLE="${ROLE:-generalist}"
 
+# Role → mandatory primary knowledge baseline (slp-peer-knowledge §3).
+case "$ROLE" in
+  scout)    ROLE_BASELINE="SCOUT-BASELINE.md" ;;
+  engineer) ROLE_BASELINE="ENGINEER-BASELINE.md" ;;
+  reviewer) ROLE_BASELINE="REVIEWER-BASELINE.md" ;;
+  designer) ROLE_BASELINE="DESIGNER-BASELINE.md" ;;
+  *)        ROLE_BASELINE="" ;;
+esac
+KNOWLEDGE_DIR=".agents/skills/slp-peer-knowledge/references"
+
 # ------------------------------------------------------------------------------
 # Ensure registry entry exists (or refresh closed_session → live)
 # ------------------------------------------------------------------------------
@@ -247,17 +259,35 @@ else
   printf 'slp-open: engine %s not in PATH; pane left ready for manual launch.\n' "$ENGINE" >&2
 fi
 # ------------------------------------------------------------------------------
-# Auto-resume: on --restored, wait for the freshly-launched engine to reach
-# `idle`, then inject a state-resume prompt so the peer reads its _state/
-# before Lead dispatches the next task.
+# Mandatory knowledge injection (+ state resume on --restored).
+#   Every opened peer MUST load its role knowledge before acting
+#   (slp-peer-knowledge §1/§3): Tier-0 COMMON-BASELINE + exactly ONE Tier-1
+#   role baseline. Restored peers additionally read their _state/ so context
+#   is not lost across reopen.
 # ------------------------------------------------------------------------------
-# Effective AUTO_RESUME: explicit value wins; otherwise yes iff --restored.
-if [ "$AUTO_RESUME" = "auto" ]; then
-  AUTO_RESUME=$([ "${RESTORED:-no}" = "yes" ] && echo yes || echo no)
-fi
+# Effective AUTO_RESUME: explicit value wins; otherwise inject for every peer.
+if [ "$AUTO_RESUME" = "auto" ]; then AUTO_RESUME="yes"; fi
 
 if [ "$AUTO_RESUME" = "yes" ]; then
-  RESUME_PROMPT=$(cat <<RESUME_EOF
+  if [ -n "$ROLE_BASELINE" ]; then
+    ROLE_BASELINE_LINE="- $KNOWLEDGE_DIR/$ROLE_BASELINE"
+  else
+    ROLE_BASELINE_LINE="- (role=$ROLE has no primary baseline; load COMMON-BASELINE only)"
+  fi
+  KNOWLEDGE_PROMPT=$(cat <<KNOW_EOF
+MANDATORY KNOWLEDGE — read these files before responding to Lead (contract: slp-peer-knowledge):
+- .agents/skills/slp-peer/SKILL.md
+- .agents/skills/slp-peer-knowledge/SKILL.md
+- .agents/skills/slp-state/SKILL.md
+- .agents/skills/slp-collab/SKILL.md
+- $KNOWLEDGE_DIR/COMMON-BASELINE.md
+$ROLE_BASELINE_LINE
+Load Tier-0 + exactly ONE Tier-1 role baseline + any Lead-named supplemental. Do NOT expand knowledge loading on your own.
+KNOW_EOF
+)
+
+  if [ "$RESTORED" = "yes" ]; then
+    STATE_PROMPT=$(cat <<RESUME_EOF
 RESUME BOOTSTRAP — your peer state is on disk. Read these in order before responding to Lead:
 1. herdr-context/$PEER/_state/MEMORY.md (long-term memory + skills protocol)
 2. herdr-context/$PEER/_state/status.json (canonical state machine — current_task, last_task, last_answer_path)
@@ -269,7 +299,16 @@ Then perform TWO actions in this exact order:
     bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[RESUMED] $PEER: last_task=NNN, state=STATE. Ready for next task."
 
 Do NOT start any new work yet. Wait for Lead to dispatch.
+RESUME_EOF
 )
+  else
+    STATE_PROMPT="You have no prior task state. Do NOT start any work on your own. Wait for Lead's Assignment Envelope, which names the request file and any supplemental knowledge to load."
+  fi
+
+  BOOTSTRAP_PROMPT="$KNOWLEDGE_PROMPT
+
+$STATE_PROMPT"
+
   # Poll up to 15s for the engine to register as idle (not 'starting' / unknown).
   DEADLINE=$(( $(date +%s) + 15 ))
   READY="no"
@@ -284,7 +323,7 @@ Do NOT start any new work yet. Wait for Lead to dispatch.
   done
 
   if [ "$READY" = "yes" ]; then
-    if herdr pane run "$PANE_ID" "$RESUME_PROMPT" >/dev/null 2>&1; then
+    if herdr pane run "$PANE_ID" "$BOOTSTRAP_PROMPT" >/dev/null 2>&1; then
       # Engine-specific quirks for auto-submit.
       # - pi / omp / cline: TUI buffers input — need explicit Enter to submit.
       # - codex: handled earlier with --yolo at launch time.
@@ -296,10 +335,10 @@ Do NOT start any new work yet. Wait for Lead to dispatch.
           ;;
       esac
     else
-      printf 'slp-open: WARNING — failed to inject auto-resume prompt into %s\n' "$PANE_ID" >&2
+      printf 'slp-open: WARNING — failed to inject knowledge/bootstrap prompt into %s\n' "$PANE_ID" >&2
     fi
   else
-    printf 'slp-open: WARNING — pane %s did not reach idle within 15s; skipped auto-resume inject\n' "$PANE_ID" >&2
+    printf 'slp-open: WARNING — pane %s did not reach idle within 15s; skipped knowledge/bootstrap inject\n' "$PANE_ID" >&2
   fi
 fi
 

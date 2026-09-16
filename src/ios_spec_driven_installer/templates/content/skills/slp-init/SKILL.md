@@ -98,9 +98,11 @@ Phase 4: Vertical Slicing & Delivery Dispatch
 - **Zero Configuration Drift:** Pane IDs are tracked in real-time in `_registry/peers.json`.
 - **Single Transport Layer:** All Herdr CLI calls — open, send, close — go through `slp-collab/scripts/`. Raw `herdr` commands are not used outside this layer. (See [§6](#6-stale-pane_id-registry-drift--lead-warning) for known drift caveat.)
 
-## 5. Auto-Resume Callback Contract (--restored)
+## 5. Knowledge Injection & Auto-Resume Contract
 
-When reopening a peer via `slp-open.sh <peer> --restored`, the script:
+**Every open — fresh or `--restored`** — injects a MANDATORY KNOWLEDGE prompt once the engine reaches `idle`: the peer must read the four SLP skills plus `slp-peer-knowledge/references/COMMON-BASELINE.md` and the single `<ROLE>-BASELINE.md` matching its role (scout/engineer/reviewer/designer). Fresh peers are told to wait for Lead's dispatch; they get no `_state/` resume.
+
+When reopening a peer via `slp-open.sh <peer> --restored`, the script additionally:
 
 1. Launches the engine CLI inside a fresh Herdr tab/pane.
 2. Polls up to 15s for the engine to register as `idle` (not `starting` / `unknown`).
@@ -127,15 +129,15 @@ When reopening a peer via `slp-open.sh <peer> --restored`, the script:
 > **Engine quirk (pi, omp):** both TUIs buffer stdin input — `herdr pane run` injects the RESUME_PROMPT text but does not auto-submit it. `slp-open.sh` auto-sends an `ENTER` keypress to the pane immediately after the inject for engine=`pi` or engine=`omp`. The other engines (`agy`, `claude`, `opencode2`) auto-process the injected prompt and do not need this fallback.
 > **Engine quirk (codex):** codex CLI has a security sandbox that prompts "Would you like to run the following command? ... (y / p / esc)" for bash commands outside its allowlist. With **YOLO mode enabled** (banner shows `permissions: YOLO mode`), codex auto-approves without prompting — verified working for auto-resume flow. Without YOLO, Lead must respond with `p` via `herdr pane send-keys <pane> p` per command (approval does not persist across sessions). To enable YOLO: pass `--yolo` flag when launching codex CLI (one-time setup).
 
-### 5.2 Disabling auto-resume
+### 5.2 Disabling knowledge / auto-resume injection
 
-Use `--auto-resume no` to skip the RESUME BOOTSTRAP inject when reopening:
+Use `--auto-resume no` to skip the mandatory knowledge prompt (and the RESUME BOOTSTRAP when `--restored`) on reopen:
 
 ```bash
 bash .agents/skills/slp-collab/scripts/slp-open.sh engineer-pi --restored --auto-resume no
 ```
 
-Use this only when you want to drive the peer manually after reopen (rare). Default is `auto-resume=yes` whenever `--restored` is set.
+Use this only when you want to drive the peer manually after reopen (rare). Default is `auto-resume=yes` for every open: fresh peers load role knowledge only; `--restored` peers also resume `_state/`.
 
 ---
 
