@@ -413,14 +413,23 @@ class Installer:
 
         required = []
 
-        # Skills: every templates/content/skills/**/*.md
-        # (recurses to include skill references/ subfolders like stop-slop)
+        # Skills: every file under templates/content/skills/ — .md docs AND
+        # non-md assets like scripts/ (recurses into references/ subfolders).
+        # Mirrors _copy_content (which ships them via copy2) and skips
+        # dotfiles in both places, so the two can never drift (Issue C).
         skills_dir = self.content_dir / "skills"
         if skills_dir.exists():
             for skill_dir in sorted(skills_dir.iterdir()):
                 if skill_dir.is_dir():
-                    for skill_md in sorted(skill_dir.rglob("*.md")):
-                        rel = skill_md.relative_to(skill_dir).as_posix()
+                    for skill_file in sorted(skill_dir.rglob("*")):
+                        if not skill_file.is_file():
+                            continue
+                        if any(
+                            part.startswith(".")
+                            for part in skill_file.relative_to(skill_dir).parts
+                        ):
+                            continue
+                        rel = skill_file.relative_to(skill_dir).as_posix()
                         required.append(
                             f"{config_prefix}/skills/{skill_dir.name}/{rel}"
                         )

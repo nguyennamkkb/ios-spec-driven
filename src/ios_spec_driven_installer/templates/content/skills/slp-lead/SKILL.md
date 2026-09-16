@@ -58,8 +58,8 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
 - **Lead baseline (REQUIRED):** read [LEAD-COMMON](references/LEAD-COMMON.md) +
   [FRAMING-DECOMPOSITION](references/FRAMING-DECOMPOSITION.md) + [KNOWLEDGE-RISK](references/KNOWLEDGE-RISK.md).
   Write a Decomposition Record when SPLIT or in doubt.
-- **Read Global Long-Term Memory (REQUIRED):**
-  Check `herdr-context/MEMORY.md` to ensure newly framed tasks respect established architecture patterns and hard invariants.
+- **Read Global Long-Term Memory (REQUIRED, once per session):**
+  Full-read `herdr-context/MEMORY.md` on your first task (or after restart) to ensure newly framed tasks respect established architecture patterns and hard invariants. On later tasks run `bash .agents/skills/slp-state/scripts/state_fingerprint.sh <peer>`-class gating instead — re-read (tailing deltas) ONLY on sha change; your in-conversation copy is current by default (see [slp-state §5](../slp-state/SKILL.md)).
 - **One-Sentence Problem Statement:**
   > *"For [person/system], achieve [outcome] within [boundary], because [impact], without [excluded effect]."*
 - **Lane Rule (classify first — before topology):**
@@ -179,6 +179,8 @@ bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Lane MICRO. Read $R
 > never trust a chat message or `idle` status alone for acceptance.
 When the Peer completes, it automatically runs `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` to wake Lead.
 Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Separation*).
+
+**State re-read rule:** the answer file is always read in full (it is new evidence). Peer `MEMORY.md` / `status.json` / `context-compact.md` / registry are re-read ONLY on fingerprint mismatch — in-session copies are current by default (see [slp-state §5](../slp-state/SKILL.md)).
 
 **MICRO acceptance (no separate verify task):** Lead machine-checks instead of dispatching a verify Peer —
 `git diff --numstat` shows exactly 1 file with ≤5 changed lines, the target line reads the specified code, and the build receipt is SUCCESS. The diff itself is the audit trail.

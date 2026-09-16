@@ -11,7 +11,7 @@
 ## 2. Core Knowledge (checklist)
 
 - [ ] Read the assignment envelope correctly: Objective, Owned scope, Excluded scope, Mutation Policy, Stop condition.
-- [ ] Read `_state/MEMORY.md` + `context-compact.md` to avoid violating old constraints.
+- [ ] Read `_state/MEMORY.md` + `context-compact.md` to avoid violating old constraints — ONCE per session; on later tasks run `state_fingerprint.sh` and re-read (tailing deltas) only on sha change.
 - [ ] All timestamps are fresh UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`. Never copy sample timestamps.
 - [ ] All findings cited as `file:line` (e.g. `AudioEngine.swift:42`).
 - [ ] Complete handback: Disposition (CONFIRM/PARTIAL/CHALLENGE/BLOCKED) + Scope + Changes/Findings + Verification + Residuals + Incidental + Sentinel (`TASK_COMPLETE` or `BLOCKED: <reason>`). Lane MICRO → use the minimal template (§4) and omit empty sections.

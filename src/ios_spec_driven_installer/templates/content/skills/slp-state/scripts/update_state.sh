@@ -36,6 +36,12 @@ Actions:
 Examples:
   bash .agents/skills/slp-state/scripts/update_state.sh start engineer-agy 024
   bash .agents/skills/slp-state/scripts/update_state.sh done engineer-agy 024 "herdr-context/engineer-agy/024-answer.md" "Finished convert screen"
+
+Fingerprint (cheap staleness check, see slp-state SKILL.md §5):
+  bash .agents/skills/slp-state/scripts/state_fingerprint.sh engineer-agy
+
+Note: every mutating action below also prints a fresh fingerprint on
+success — record it and skip re-reading unchanged state later.
 HELP
   exit 1
 }
@@ -169,3 +175,10 @@ case "$ACTION" in
     usage
     ;;
 esac
+
+# Emit a fresh fingerprint so the caller can record it and skip re-reading
+# unchanged state later (see state_fingerprint.sh + slp-state SKILL.md §5).
+# Gated + failure-proof: never fails the state transition itself.
+if [ -f "$SCRIPT_DIR/state_fingerprint.sh" ]; then
+  bash "$SCRIPT_DIR/state_fingerprint.sh" "$PEER" "$WORKSPACE_ROOT" 2>/dev/null || true
+fi

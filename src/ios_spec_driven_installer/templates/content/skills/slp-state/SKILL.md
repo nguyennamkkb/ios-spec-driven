@@ -110,6 +110,12 @@ Regenerates `_state/context-compact.md` after a completed task:
 bash .agents/skills/slp-state/scripts/compile_compact.sh <peer-name> [workspace-root]
 ```
 
+### 3.4 Fingerprint Gate (staleness check)
+Cheap pre-read check so agents skip re-reading unchanged files (full rule: §5). Compare ONLY the `fp:` token between runs:
+```bash
+bash .agents/skills/slp-state/scripts/state_fingerprint.sh <peer-name> [workspace-root]
+```
+
 ---
 
 ## 4. State Operation Rules (update_state.sh is Required)
@@ -149,3 +155,34 @@ trap - EXIT INT TERM
 # Question (object append)
 '.open_questions = ((.open_questions // []) + [{"question": $text, "raised_in": $task_id, "raised_at": $now}])'
 ```
+
+---
+
+## 5. Fingerprint-Gated Reads (read-once rule — token saver)
+
+A full STEP-0 load (global MEMORY + peer MEMORY + status.json + compact + registry ≈ 250 measured lines) costs ~3000 tokens. In a live session the agent already holds all of it in conversation — re-`cat`-ing every task is pure waste.
+
+**Full-load ONCE per session** (first task, or after `--restored`): read everything per `slp-peer` STEP 0, then record the `fp:` token from `state_fingerprint.sh`.
+
+**Every later task: run ONLY the fingerprint gate** (`state_fingerprint.sh <peer>`, ~11 lines out) **and compare ONLY the `fp:` token** — never diff the whole output (the `@ timestamp` line always moves):
+
+| Gate result | Do |
+| :--- | :--- |
+| `fp:` token identical to recorded | Skip ALL re-reads. Your in-conversation copy is current. |
+| Token differs, only `state/last/task` moved (status.json sha moved, everything else same) | Take the new facts from the FP line itself. No file read. |
+| `constraints/risks/questions` counters moved | Re-read `status.json` — standing directives may have changed. Never skip this: constraints carry Human orders. |
+| Only `context-compact.md` sha moved | Expected noise (regenerated on every `done`). NOT a re-read trigger. |
+| A MEMORY sha changed `Lx → Ly` (y > x), nothing else | Read ONLY the delta: `tail -n <y-x> <file>` (MEMORY files are append-only by convention). Update recorded token. If you suspect an in-place rewrite (not pure growth), full-read that file instead — tailing misses edited old lines. |
+| A sha changed but line count shrank or stayed | Full re-read that file (rewrite happened, not append). Rare. |
+| `MISSING` at a valid root | Fresh peer → `init_peer.sh`; deleted state → report `BLOCKED`. |
+| `root:` says NO herdr-context HERE | Wrong root — pass the project root explicitly. NOT a deletion, never report BLOCKED for this. |
+| `fp: WEAK-*` | No SHA-256 tool — gating is off. Full-read. (Nearly unreachable: Linux and macOS both ship one.) |
+| `answers: N latest=MMM` advanced | A new artifact exists — read the new answer file itself, not the whole `_state/`. |
+
+**Mandatory full re-read triggers (never gate):** session start, `--restored` reopen, FP references files you never loaded, or any authority/scope ambiguity — when in doubt, read, don't gate.
+
+**Run from the project root** (or pass it as `$2`): the script resolves `herdr-context/` from its own location, which is correct for project-level installs (`.agents/`, `.claude/`, `.opencode/`, `.trae/`).
+
+**Writer side is free:** every `update_state.sh` mutation prints a fresh FP trailer — record the new `fp:` token, no extra command. Your own MEMORY appends need no re-read (you wrote them; they're in conversation).
+
+**Lead side:** same rule for `herdr-context/MEMORY.md` + `_registry/peers.json` (full read once per session, fingerprint gate afterwards) and for peer state before dispatch/acceptance. The peer's *answer file* is always read in full — it is new evidence, not carried state.

@@ -33,17 +33,27 @@ For real-world handback samples across dispositions: [Handback Examples](referen
 ## 3. Step-by-Step Execution Workflow
 
 ### STEP 0 — Self-Detection, Context & Memory Carry-Forward (REQUIRED)
+
+**Read-once rule:** in one live session you already hold carried state in conversation. Full-load (0.2–0.3) runs ONCE — first task or after `--restored`. On every later task run ONLY the fingerprint gate (0.0) after 0.1; re-read solely what changed (see [slp-state §5](../slp-state/SKILL.md)).
+
 ```bash
-# 0.1 Extract identity from request path
+# 0.1 Extract identity from request path (always — cheap, no file content)
 WORKER_NAME=$(echo "<request-path>" | sed -E 's|herdr-context/([^/]+)/.*|\1|')
 
-# 0.2 Load Long-Term Memories
+# 0.0 Fingerprint gate (~11 lines out; every task after the first in this session)
+bash .agents/skills/slp-state/scripts/state_fingerprint.sh "$WORKER_NAME"
+# `fp:` token identical to recorded → skip 0.2–0.3 entirely, go to STEP 0b.
+# A MEMORY sha moved Lx → Ly (y > x) → tail -n <y-x> that file only, update recorded token.
+# Counters moved → re-read status.json (standing directives may have changed).
+# No recorded token yet → run 0.1–0.5 in full, then record the `fp:` token.
+
+# 0.2 Load Long-Term Memories (FIRST LOAD ONLY — gated by 0.0 afterwards)
 GLOBAL_MEM="herdr-context/MEMORY.md"
 PEER_MEM="herdr-context/$WORKER_NAME/_state/MEMORY.md"
 [ -f "$GLOBAL_MEM" ] && cat "$GLOBAL_MEM"
 [ -f "$PEER_MEM" ] && cat "$PEER_MEM"
 
-# 0.3 Load carried operational state & compact cache
+# 0.3 Load carried operational state & compact cache (FIRST LOAD ONLY — gated by 0.0 afterwards)
 STATE="herdr-context/$WORKER_NAME/_state/status.json"
 COMPACT="herdr-context/$WORKER_NAME/_state/context-compact.md"
 [ -f "$STATE" ] && cat "$STATE"
