@@ -137,7 +137,7 @@ bash .agents/skills/slp-state/scripts/state_fingerprint.sh <peer-name> [workspac
 
 > **Rule:** Never modify `status.json` manually with text editors or raw scripts. Always use `update_state.sh` to ensure schema integrity and automatic cache synchronization.
 
-> **Lane A (`NOTICE`/`MICRO`):** `update_state.sh start` + `update_state.sh note` only — no handback file. `note` appends one evidence line to `_state/tasklog.md` (the reconcile source for `taskctl.sh sync`) and sends the `[DONE]` callback. Do NOT append to `_state/MEMORY.md` unless a genuinely reusable lesson exists (routine execution is not a lesson). Lanes are **A = chat, B = file, C = council**. `compile_compact.sh` runs automatically inside `note`/`finish`/`done` — never invoke it manually.
+> **`NOTICE`/`MICRO` lanes:** `update_state.sh start` + `update_state.sh note` only — no handback file. `note` appends one evidence line to `_state/tasklog.md` (the reconcile source for `taskctl.sh sync`) and sends the `[DONE]` callback. Do NOT append to `_state/MEMORY.md` unless a genuinely reusable lesson exists (routine execution is not a lesson). Lanes are **no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`**. `compile_compact.sh` runs automatically inside `note`/`finish`/`done` — never invoke it manually.
 
 If writing custom extensions or debugging, follow the exact atomic patterns implemented in `update_state.sh`:
 

@@ -65,7 +65,7 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
 - **One-Sentence Problem Statement:**
   > *"For [person/system], achieve [outcome] within [boundary], because [impact], without [excluded effect]."*
 - **Lane Rule (classify first — before topology):** four lanes, three ceremony levels.
-  **A = chat, B = file, C = council.** Pick the lowest lane whose gates hold; **if unsure, go
+  **no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`.** Pick the lowest lane whose gates hold; **if unsure, go
   one level UP.** Record it on the task with `--lane=` so the ledger and dashboard show it.
   - **A — `NOTICE`** (no file mutated): a directed message, handshake/connectivity check,
     policy acknowledgement, or consult answer. Message + task record only.
@@ -84,7 +84,7 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
     envelope and `update_state.sh note` is the handback. This is the token-saving lane — but
     the lane is a **paper** lane, not an authority lane: **every lane dispatches to a Peer pane.
     ANTI-SOLO (§1) is unchanged.**
-  - **Escalate, never expand:** A→B (`PARTIAL: needs B`), B→C (`PARTIAL: needs C`). The peer may
+  - **Escalate, never expand:** `NOTICE`/`MICRO` → `STANDARD` (`PARTIAL: needs STANDARD`), `STANDARD` → `FULL` (`PARTIAL: needs FULL`). The peer may
     escalate upward at any time; Lead is the one who classifies.
 - **Topology Rule (Smallest Useful Topology):**
   - Small, local, reversible MICRO task $\rightarrow$ **1 Delivery Peer** (single round trip).
@@ -93,12 +93,12 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
   - Long-running project, multiple workspaces $\rightarrow$ **Lead + Supervisor**.
 
 ### STEP 2 — Construct Assignment Envelope
-- **Lane A (`MICRO`/`NOTICE`)** → **write NO file.** The dispatch message at STEP 3 carries the
+- **`MICRO`/`NOTICE`** → **write NO file.** The dispatch message at STEP 3 carries the
   envelope ([ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md) / [§4](references/ENVELOPE-AUTHORING.md)):
   the ask, the exact edit or command, and the proof to report. `#NNN` must be in it.
-- **Lane B (`STANDARD`) / C (`FULL`)** → write the envelope per [ENVELOPE-AUTHORING §1](references/ENVELOPE-AUTHORING.md)
+- **`STANDARD` / `FULL`** → write the envelope per [ENVELOPE-AUTHORING §1](references/ENVELOPE-AUTHORING.md)
   (2-line header + Outcome / Scope / Knowledge / Verify / Done); for C, one per council seat.
-**Lane B/C only** — create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
+**`STANDARD`/`FULL` only** — create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 
 ```markdown
 # NNN — <short title>
@@ -153,7 +153,7 @@ ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short titl
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
 
 # 2. Send the dispatch to the Peer pane (skill names + role knowledge are already injected by slp-open)
-#    Lane A: the message IS the envelope — carry #ID, the exact edit, and the proof to report.
+#    NOTICE/MICRO: the message IS the envelope — carry #ID, the exact edit, and the proof to report.
 bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Read $REQ_PATH, follow it. Complete with update_state.sh finish — it writes the [DONE] callback."
 
 if [ "$?" -ne 0 ]; then
@@ -169,12 +169,12 @@ fi
 # that stale dashboards came from.)
 ```
 
-**Lane A dispatch (no files at all — the message is the envelope):**
+**`NOTICE`/`MICRO` dispatch (no files at all — the message is the envelope):**
 
 ```bash
 ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --lane=micro)
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
-bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Task #$ID (A/micro). <ask>
+bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Task #$ID (MICRO). <ask>
 Edit — <path>:<line>
 old: <exact old text>
 new: <exact new text>
@@ -211,7 +211,7 @@ Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Sepa
 
 **State re-read rule:** the answer file is always read in full (it is new evidence). Peer `MEMORY.md` / `status.json` / `context-compact.md` / registry are re-read ONLY on fingerprint mismatch — in-session copies are current by default (see [slp-state §5](../slp-state/SKILL.md)).
 
-**Lane A acceptance (no separate verify task, and no file to read):** the evidence arrives inline
+**`NOTICE`/`MICRO` acceptance (no separate verify task, and no file to read):** the evidence arrives inline
 in the `[DONE]` message and is stored on the task (`.evidence`, mirrored in the peer's
 `_state/tasklog.md`). For `NOTICE` the reported output *is* the artifact — check it against the
 transcript. For `MICRO` Lead machine-checks the diff instead of dispatching a verify Peer:
@@ -272,8 +272,8 @@ RESIDUAL:    Must await Human approval for daemon restart
 ```
 *Rule: Never report a blanket PASS. Any untargeted layer must remain NOT TESTED, UNKNOWN, or BLOCKED.*
 
-*Lane A `MICRO`:* the handback claims Layer 1 (SOURCE) only. Layers 2–5 stay `NOT TESTED` unless the same round's evidence covers them. This is scoping, not a weaker bar — the same rule above applies.
-*Lane A `NOTICE`:* no layer is claimed — no file was mutated. The reported command output is the artifact.
+*`MICRO` lane:* the handback claims Layer 1 (SOURCE) only. Layers 2–5 stay `NOT TESTED` unless the same round's evidence covers them. This is scoping, not a weaker bar — the same rule above applies.
+*`NOTICE` lane:* no layer is claimed — no file was mutated. The reported command output is the artifact.
 
 ---
 

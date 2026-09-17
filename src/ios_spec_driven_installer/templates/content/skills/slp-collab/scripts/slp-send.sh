@@ -85,8 +85,8 @@ fi
 
 # Auto-update task dashboard on peer completion callbacks.
 # Two [DONE] shapes are recognized:
-#   Lane B/C: "[DONE] <peer>: <answer-path> — <verdict>"  -> taskctl.sh callback
-#   Lane A  : "[DONE] <peer>: #<NNN> <verdict> — <note>"  -> taskctl.sh complete
+#   STANDARD/FULL: "[DONE] <peer>: <answer-path> — <verdict>"  -> taskctl.sh callback
+#   NOTICE/MICRO : "[DONE] <peer>: #<NNN> <verdict> — <note>"  -> taskctl.sh complete
 # Best-effort only: transport already succeeded; a logging failure must not
 # break delivery semantics or change the exit code.
 if [ "$TARGET" = Lead ]; then
@@ -94,13 +94,13 @@ if [ "$TARGET" = Lead ]; then
   verdicts='CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT'
   if [ -x "$taskctl_dir/taskctl.sh" ]; then
     if done_line=$(printf '%s' "$MESSAGE" | grep -oE "^\[DONE\] [A-Za-z0-9._-]+: #[0-9]+ ($verdicts|$(printf '%s' "$verdicts" | tr '[:upper:]' '[:lower:]')) — .+$" 2>/dev/null); then
-      # Lane A: no handback file; the task id and the evidence travel inline.
+      # NOTICE/MICRO: no handback file; the task id and the evidence travel inline.
       done_id=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: #([0-9]+) .*$/\1/')
       done_verdict=$(printf '%s' "$done_line" | sed -E "s/^\[DONE\] [A-Za-z0-9._-]+: #[0-9]+ ($verdicts|$(printf '%s' "$verdicts" | tr '[:upper:]' '[:lower:]')) — .*$/\1/" | tr '[:lower:]' '[:upper:]')
       done_note=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] [A-Za-z0-9._-]+: #[0-9]+ [A-Za-z_]+ — //')
       (cd -- "$SLP_ROOT" && HERDR_ENV=1 HERDR_WORKSPACE_ID="${HERDR_WORKSPACE_ID:-}" \
         bash "$taskctl_dir/taskctl.sh" complete "$done_id" "$done_verdict" "$done_note" >/dev/null 2>&1) \
-        && printf 'slp-send: dashboard updated for task %s (lane A)\n' "$done_id" >&2 \
+        && printf 'slp-send: dashboard updated for task %s (NOTICE/MICRO)\n' "$done_id" >&2 \
         || printf 'slp-send: WARNING — dashboard update failed for task %s\n' "$done_id" >&2
     elif done_line=$(printf '%s' "$MESSAGE" | grep -oE "^\[DONE\] [A-Za-z0-9._-]+: [^ ]+ — ($verdicts|$(printf '%s' "$verdicts" | tr '[:upper:]' '[:lower:]'))$" 2>/dev/null); then
       done_peer=$(printf '%s' "$done_line" | sed -E 's/^\[DONE\] ([A-Za-z0-9._-]+): .*$/\1/')

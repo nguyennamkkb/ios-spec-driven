@@ -31,7 +31,7 @@ Lane: <STANDARD|FULL> · lease: <no-write | write: <exact paths> | DENIED> · or
 no request file, no handback file), **B = `STANDARD`** (this template + a handback file),
 **C = `FULL`** (this template per council seat + reconcile). Pick the lowest lane whose gates
 hold; if unsure, go one level UP. Groups make the "how much paperwork" question trivial to
-answer and are the only thing you need to remember: **A = chat, B = file, C = council.**
+answer and are the only thing you need to remember: **no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`.**
 
 **Header rule:** the header carries ONLY what cannot be derived. This file is only written for
 B and C — an A task has no envelope file at all ("## 3" and "## 4" define the message instead). Peer, role, engine and
@@ -63,7 +63,7 @@ command — not a lease violation, and not a reason for the peer to skip it.
    not textbooks.
 6. Read MEMORY.md + registry + old answers BEFORE writing (anti DISPATCH THEATER).
 
-## 3. MICRO — Lane A (write, ≤3 files / ≤15 risk-bearing lines) — MESSAGE ONLY
+## 3. MICRO (write, ≤3 files / ≤15 risk-bearing lines) — MESSAGE ONLY
 
 > Use ONLY when all gates hold (decided at STEP 1): **M1 risk-bearing lines ≤15** (count
 > *insertions + modified*; **deleting** a block quoted verbatim in the message is free) across
@@ -80,7 +80,7 @@ ONE `update_state.sh note` (no handback file). The `#NNN` in the message is what
 to the task record, so it is mandatory.
 
 ```text
-Task #NNN (A/micro). <one-line ask>
+Task #NNN (`MICRO`). <one-line ask>
 Edit — <path>:<line>
 old: <exact old text>
 new: <exact new text>
@@ -88,30 +88,30 @@ Proof — <exact commands whose output closes it: `rg <symbol> .` → 0, `<build
 Done — bash .agents/skills/slp-state/scripts/update_state.sh note <peer> NNN CONFIRM "<one-line evidence>"
 ```
 
-**Pure deletion (still A, any number of lines):** replace `Edit` with the block to remove,
+**Pure deletion (still `MICRO`, any number of lines):** replace `Edit` with the block to remove,
 quoted verbatim, plus `Proof — rg <symbol> repo-wide → 0` so "unused" is not assumed.
 
 **Escalate — if it needs >15 risk-bearing lines, a 4th file, or any discovery → STOP, return
-`PARTIAL: needs B`.** Never silently expand.
+`PARTIAL: needs STANDARD`.** Never silently expand.
 
-## 4. NOTICE — Lane A (no file mutation, ≤8 lines) — MESSAGE ONLY
+## 4. NOTICE (no file mutation, ≤8 lines) — MESSAGE ONLY
 
 > Tasks that change no file at all: directed messages, handshake/connectivity checks, policy
 > acknowledgements, consult answers. A file (envelope or handback) is pure waste here.
 
 ```text
-Task #NNN (A/notice). <the single action: exact command to run / message to send / rule to acknowledge>
+Task #NNN (`NOTICE`). <the single action: exact command to run / message to send / rule to acknowledge>
 Proof — <the output to report verbatim: exit code + the relevant line(s)>
 Done — bash .agents/skills/slp-state/scripts/update_state.sh note <peer> NNN CONFIRM "<that output>"
 ```
 
-**Escalate — a NOTICE task that turns out to need a file mutation is no longer A → STOP, return
-`PARTIAL: needs B`.**
+**Escalate — a NOTICE task that turns out to need a file mutation is no longer file-less → STOP, return
+`PARTIAL: needs STANDARD`.**
 
-## 5. FULL — Lane C (architecture / irreversible / multi-peer) — council
+## 5. FULL (architecture / irreversible / multi-peer) — council
 
 > Gate: **any** of (a) new architecture or contract surface, (b) irreversible or hard to revert,
-> (c) cannot be a single writer, (d) needs ≥2 peers. Otherwise it is B.
+> (c) cannot be a single writer, (d) needs ≥2 peers. Otherwise it is `STANDARD`.
 
 - **Dispatch:** one §1 envelope **per seat**, **zero pre-framing** — the brief is identical for
   every seat, word for word, with Lead's preferred outcome excluded. Pin the candidate (base +
@@ -122,5 +122,5 @@ Done — bash .agents/skills/slp-state/scripts/update_state.sh note <peer> NNN C
   the strongest falsifiable proof wins, dissent is documented.
 - **Supervisor:** add when the program spans workspaces/sessions (C3).
 
-**Escalate — if a B task needs a second seat or its candidate cannot be pinned → STOP, return
-`PARTIAL: needs C`.**
+**Escalate — if a `STANDARD` task needs a second seat or its candidate cannot be pinned → STOP, return
+`PARTIAL: needs FULL`.**

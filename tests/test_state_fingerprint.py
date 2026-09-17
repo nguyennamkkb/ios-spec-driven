@@ -277,7 +277,7 @@ class _FinishFixtureBase(unittest.TestCase):
         )
 
 class FinishActionTests(_FinishFixtureBase):
-    """`finish` — the Lane B/C one-command completion duty."""
+    """`finish` — the one-command completion duty for the STANDARD/FULL lanes."""
 
     # ---------- happy path ----------
 
@@ -458,8 +458,8 @@ class FinishContractTests(unittest.TestCase):
         self.assertEqual(stray, [], f"unexpected new script(s): {stray}")
 
 
-class LaneANoteTests(_FinishFixtureBase):
-    """`update_state.sh note` — Lane A completion: no handback file, one tasklog line."""
+class NoteActionTests(_FinishFixtureBase):
+    """`update_state.sh note` — NOTICE/MICRO completion: no handback file, one tasklog line."""
 
     def note(self, verdict="CONFIRM", evidence="did the thing -> exit 0", task="001"):
         return run(
@@ -1112,19 +1112,38 @@ class RequestAnswerContractTests(unittest.TestCase):
         self.assertIn("Lane: <STANDARD|FULL> · lease:", authoring)
         self.assertIn("**Header rule:**", authoring)
 
-    def test_four_lanes_map_to_three_groups(self):
+    def test_the_four_lanes_and_their_ceremony(self):
+        """Lane identity is the NAME everywhere; A/B/C is not part of the vocabulary."""
         authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
         lead = self.read("skills/slp-lead/SKILL.md")
+        group = "no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`"
         for doc in (authoring, lead):
-            self.assertIn("A = chat, B = file, C = council", doc)
-        # the four lane names survive
+            self.assertIn(group, doc)
+        self.assertIn("four lanes", lead)
         for lane in ("NOTICE", "MICRO", "STANDARD", "FULL"):
             self.assertIn(lane, lead)
-        self.assertIn("## 3. MICRO — Lane A", authoring)
-        self.assertIn("## 4. NOTICE — Lane A", authoring)
-        self.assertIn("## 5. FULL — Lane C", authoring)
+        self.assertIn("## 3. MICRO (write", authoring)
+        self.assertIn("## 4. NOTICE (no file mutation", authoring)
+        self.assertIn("## 5. FULL (architecture", authoring)
 
-    def test_lane_a_is_message_only_with_widened_gates(self):
+    def test_no_group_letters_remain_anywhere(self):
+        """The A/B/C shorthand was removed: `--lane=`, the ledger, the dashboard and the
+        escalation strings all use the four lane names."""
+        for path in ("skills/slp-lead/SKILL.md",
+                     "skills/slp-lead/references/ENVELOPE-AUTHORING.md",
+                     "skills/slp-peer/SKILL.md",
+                     "skills/slp-peer/references/HANDBACK_EXAMPLES.md",
+                     "skills/slp-peer-knowledge/SKILL.md",
+                     "skills/slp-peer-knowledge/references/COMMON-BASELINE.md",
+                     "skills/slp-collab/SKILL.md",
+                     "skills/slp-state/SKILL.md"):
+            doc = self.read(path)
+            for banned in ("Lane A", "Lane B", "Lane C", "A = chat", "A/micro", "A/notice", "needs B", "needs C"):
+                self.assertNotIn(banned, doc, f"{banned!r} still in {path}")
+        taskctl = self.read("skills/slp-collab/scripts/taskctl.sh")
+        self.assertIn('notice|micro|standard|full', taskctl)
+
+    def test_the_no_file_lanes_are_message_only_with_widened_gates(self):
         authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
         peer = self.read("skills/slp-peer/SKILL.md")
         lead = self.read("skills/slp-lead/SKILL.md")
@@ -1132,20 +1151,20 @@ class RequestAnswerContractTests(unittest.TestCase):
         self.assertIn("≤3 files", authoring)
         self.assertIn("risk-bearing lines ≤15", authoring)
         self.assertNotIn("1 file only", authoring)
-        # A lanes write no files
+        # the no-file lanes write no files
         self.assertIn("write NO file", lead)
-        self.assertIn("Lane A completion — NO handback file", peer)
+        self.assertIn("`NOTICE` / `MICRO` completion — NO handback file", peer)
         self.assertIn("update_state.sh note", peer)
 
     def test_escalation_is_defined_for_every_lane(self):
         peer = self.read("skills/slp-peer/SKILL.md")
         authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
         for doc in (peer, authoring):
-            self.assertIn("needs B", doc)
-            self.assertIn("needs C", doc)
+            self.assertIn("needs STANDARD", doc)
+            self.assertIn("needs FULL", doc)
         self.assertIn("never silently expand", peer)
 
-    def test_lane_a_completion_is_documented_across_layers(self):
+    def test_the_no_file_completion_is_documented_across_layers(self):
         peer = self.read("skills/slp-peer/SKILL.md")
         common = self.read("skills/slp-peer-knowledge/references/COMMON-BASELINE.md")
         collab = self.read("skills/slp-collab/SKILL.md")

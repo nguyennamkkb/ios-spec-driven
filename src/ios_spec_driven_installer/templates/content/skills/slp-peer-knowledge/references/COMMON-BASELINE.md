@@ -14,14 +14,14 @@
 - [ ] Read `_state/MEMORY.md` + `context-compact.md` to avoid violating old constraints — ONCE per session; on later tasks run `state_fingerprint.sh` and re-read (tailing deltas) only on sha change.
 - [ ] All timestamps are fresh UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`. Never copy sample timestamps.
 - [ ] All findings cited as `file:line` (e.g. `AudioEngine.swift:42`).
-- [ ] Complete the task in the shape its lane requires: **Lane A** (`NOTICE`/`MICRO`) → no file; ONE evidence line via `update_state.sh note` (§4). **Lane B** (`STANDARD`) → handback file: Disposition + Scope + Changes/Findings + Verification + Residuals + Incidental + Sentinel. **Lane C** (`FULL`) → same as B, one handback per council seat. Lanes are **A = chat, B = file, C = council**.
+- [ ] Complete the task in the shape its lane requires: **`NOTICE`/`MICRO`** → no file; ONE evidence line via `update_state.sh note` (§4). **`STANDARD`** → handback file: Disposition + Scope + Changes/Findings + Verification + Residuals + Incidental + Sentinel. **`FULL`** → same as `STANDARD`, one handback per council seat. Lanes are **no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`**.
 
 ## 3. Method Steps
 
 1. Identify Role/Disposition in the request → open exactly 1 Tier-1 file (scout/engineer/reviewer/designer).
 2. Cross-check Owned scope vs MEMORY constraints before acting.
 3. Work inside bounds; record evidence as you go (don't reconstruct it at the end).
-4. Complete per lane: **A** → one evidence line via `update_state.sh note` (no file); **B/C** → write the handback + `Knowledge used / discovered / proposal` section (per SKILL.md §5). For Lane A, skip the Knowledge section unless knowledge changed the outcome (SPK-21).
+4. Complete per lane: **`NOTICE`/`MICRO`** → one evidence line via `update_state.sh note` (no file); **`STANDARD`/`FULL`** → write the handback + `Knowledge used / discovered / proposal` section (per SKILL.md §5). For `NOTICE`/`MICRO`, skip the Knowledge section unless knowledge changed the outcome (SPK-21).
 
 ## 4. Output Template (minimum)
 
@@ -35,7 +35,7 @@
 ## Terminal sentinel — TASK_COMPLETE | BLOCKED: <reason>
 ```
 
-**Lane A minimum — no file, one line (`NOTICE`/`MICRO`):**
+**`NOTICE`/`MICRO` minimum — no file, one line:**
 
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh note "$WORKER_NAME" "<NNN>" CONFIRM "<evidence>"
@@ -45,10 +45,10 @@ bash .agents/skills/slp-state/scripts/update_state.sh note "$WORKER_NAME" "<NNN>
 ```
 `note` appends that line to `_state/tasklog.md` (the append-only record `taskctl.sh sync` reads
 if the `[DONE]` message is lost) and sends the `[DONE]` callback. If the evidence does not fit
-in one line, the task was not Lane A → `PARTIAL: needs B`.
+in one line, the task was not a `NOTICE`/`MICRO` lane → `PARTIAL: needs STANDARD`.
 
-Finish with the one-command completion duty — `finish` for Lane B/C (writes/validates the handback file),
-`note` for Lane A (no file):
+Finish with the one-command completion duty — `finish` for `STANDARD`/`FULL` (writes/validates the handback file),
+`note` for `NOTICE`/`MICRO` (no file):
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh finish "$WORKER_NAME" "<NNN>" "<answer-path>" CONFIRM "<summary>"
 bash .agents/skills/slp-state/scripts/update_state.sh note   "$WORKER_NAME" "<NNN>" CONFIRM "<evidence>"

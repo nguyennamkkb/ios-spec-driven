@@ -23,7 +23,7 @@
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh decision <id> <existing-decision.md>
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh lock-acquire <name> | lock-release <name>
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh callback <peer> <answer-path> <verdict>
-#   bash .agents/skills/slp-collab/scripts/taskctl.sh complete <id> <verdict> "<evidence>"   # Lane A: no handback file
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh complete <id> <verdict> "<evidence>"   # NOTICE/MICRO: no handback file
 #
 # Lifecycle (matches the Lead pairing rule in slp-lead):
 #   1. taskctl.sh new/plan  -> capture the ID, write the request path
@@ -204,7 +204,7 @@ resolve_task_id() {
       else [$t[] | select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked")))] end )
     | unique_by(.id) | if length == 1 then .[0].id else empty end' <<< "$DATA"
 }
-# Close a Lane A task from an inline evidence note (no handback file). Shared by
+# Close a NOTICE/MICRO task from an inline evidence note (no handback file). Shared by
 # the `complete` command and the tasklog reconcile so the two cannot drift.
 apply_complete() {
   local id="$1" v="$2" e="$3" status stamp
@@ -215,7 +215,7 @@ apply_complete() {
       | .completed_at=(if $status=="done" then (.completed_at // $at) else null end)
       | .callback_recorded=true)'
 }
-# Reconcile Lane A tasks from each peer's append-only _state/tasklog.md. A Lane A
+# Reconcile NOTICE/MICRO tasks from each peer's append-only _state/tasklog.md. Such a
 # task has no handback file, so without this a lost [DONE] message would strand
 # it with nothing for `sync` to scan.
 sync_tasklog() {
@@ -275,8 +275,7 @@ Usage: taskctl.sh new <peer> <title> [--lane=notice|micro|standard|full] [--tags
        taskctl.sh decision <id> <existing-decision.md>
        taskctl.sh lock-acquire <name> | lock-release <name>
        taskctl.sh callback <peer> <answer-path> <verdict>
-       taskctl.sh complete <id> <verdict> "<evidence>"   # Lane A: no handback file
-       taskctl.sh complete <id> <verdict> "<evidence>"   # Lane A: no handback file
+       taskctl.sh complete <id> <verdict> "<evidence>"   # NOTICE/MICRO: no handback file
 CONTEXT_DIR isolates a workspace. Mutations return 75 if busy, 3 if committed but
 rendering failed. Reads/regen emit no events. Named locks belong to caller PPID
 (or TASK_LOCK_OWNER_PID); acquire/release them from the same living shell.
@@ -769,7 +768,7 @@ PY
       extra=$(jq -nc --arg peer "$peer" --arg verdict "$verdict" --arg path "$path" --arg status "$status" '{peer:$peer,verdict:$verdict,answer_path:$path,status:$status}')
       event task.completed "$ID" "$extra";;
     complete)
-      # Lane A (NOTICE/MICRO) completion: no handback file exists, so the evidence
+      # NOTICE/MICRO completion: no handback file exists, so the evidence
       # travels inline and is stored on the task itself. Idempotent on
       # (verdict, evidence) so a replayed [DONE] is harmless.
       [ "$#" -ge 2 ] || fail 'complete requires task id and verdict'

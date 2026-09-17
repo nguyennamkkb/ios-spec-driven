@@ -31,7 +31,7 @@ Actions:
       verdict: CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT
 
   note <peer> <task_id> <verdict> "<evidence>"
-      Completion for a Lane A task (NOTICE/MICRO): no handback file exists, so
+      Completion for a NOTICE/MICRO task: no handback file exists, so
       the evidence travels inline. Transitions to "idle", appends ONE line to
       _state/tasklog.md (so `taskctl.sh sync` can still reconcile the task), then
       sends "[DONE] <peer>: #<task_id> <VERDICT> — <evidence>".
@@ -236,11 +236,11 @@ case "$ACTION" in
       *'|'*) echo "❌ Error: evidence must not contain '|' (it is a tasklog field separator)." >&2; exit 1 ;;
     esac
 
-    # Lane A keeps no answer file. The append-only tasklog is what lets
+    # NOTICE/MICRO keep no answer file. The append-only tasklog is what lets
     # `taskctl.sh sync` reconcile the task if the [DONE] message is lost.
     TASKLOG="$WORKSPACE_ROOT/herdr-context/$PEER/_state/tasklog.md"
     if [ ! -f "$TASKLOG" ]; then
-      printf '# Task log — %s\n> Append-only, one line per Lane A (NOTICE/MICRO) completion: `NNN | VERDICT | ISO-8601 | evidence`\n' "$PEER" > "$TASKLOG"
+      printf '# Task log — %s\n> Append-only, one line per NOTICE/MICRO completion: `NNN | VERDICT | ISO-8601 | evidence`\n' "$PEER" > "$TASKLOG"
     fi
     printf '%s | %s | %s | %s\n' "$TASK_ID" "$VERDICT" "$NOW" "$EVIDENCE" >> "$TASKLOG"
 

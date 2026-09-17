@@ -57,11 +57,11 @@ needed when the work itself changes.
 
 ---
 
-## 3. Lane A Example (Task 031 — 1-line fix) — ONE LINE, NO FILE
+## 3. `NOTICE`/`MICRO` Example (Task 031 — 1-line fix) — ONE LINE, NO FILE
 
-*(Lane A = `MICRO`/`NOTICE`. Lead's request was a message; the completion is a message. Based on
-a real 1-line legibility fix. The old form of this example was a 15-line handback file — Lane A
-deletes that file entirely.)*
+*(`NOTICE`/`MICRO` lanes. Lead's request was a message; the completion is a message. Based on
+a real 1-line legibility fix. The old form of this example was a 15-line handback file — these
+lanes delete that file entirely.)*
 
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh note engineer-x 031 CONFIRM \
@@ -70,21 +70,21 @@ bash .agents/skills/slp-state/scripts/update_state.sh note engineer-x 031 CONFIR
 
 That appends to `_state/tasklog.md` and sends `[DONE] engineer-x: #031 CONFIRM — <that line>`.
 
-## 4. Lane A Escalation (lane expansion)
+## 4. `NOTICE`/`MICRO` Escalation (lane expansion)
 
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh note engineer-x NNN PARTIAL \
-  "needs B: the fix also requires <path>, which is outside the Lane A ask; stopped before mutating"
+  "needs STANDARD: the fix also requires <path>, which is outside the `MICRO` ask; stopped before mutating"
 ```
 
-Lane A never silently expands. Escalate with one line and let Lead re-dispatch — A→B is
-`PARTIAL: needs B`, B→C is `PARTIAL: needs C`.
+These lanes never silently expand. Escalate with one line and let Lead re-dispatch — `NOTICE`/`MICRO` → `STANDARD` is
+`PARTIAL: needs STANDARD`, `STANDARD` → `FULL` is `PARTIAL: needs FULL`.
 
 ---
 
-## 5. Lane A Pure-Deletion Example (any number of lines)
+## 5. `NOTICE`/`MICRO` Pure-Deletion Example (any number of lines)
 
-*(Deleting a block quoted verbatim in the message is Lane A: reversible, no new state. This is the
+*(Deleting a block quoted verbatim in the message is a `NOTICE`/`MICRO` task: reversible, no new state. This is the
 task that used to be dispatched as STANDARD and answered with a 35-line handback file.)*
 
 ```bash
@@ -92,7 +92,7 @@ bash .agents/skills/slp-state/scripts/update_state.sh note engineer-pi 008 CONFI
   "JournalListView.swift:255-301 dailyPromptCard + call site :44 + MARK removed; rg dailyPromptCard -> 0; xcodebuild --scheme feelie -> BUILD SUCCEEDED; file already carried unrelated uncommitted changes"
 ```
 
-## 6. Lane A NOTICE Example (no file mutation)
+## 6. `NOTICE` Example (no file mutation)
 
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh note designer-opencode 005 CONFIRM \

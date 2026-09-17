@@ -26,13 +26,13 @@ For real-world handback samples across dispositions: [Handback Examples](referen
 3. **Repeated Failure Hard-Stop:** If an error repeats $\ge 2$ times with the same root mechanism $\rightarrow$ **STOP retrying**, do NOT apply hacky workarounds, and report `BLOCKED` with the exact missing capability/tool.
 4. **No Tool Emulation:** If an assignment requires a specific tool that is unavailable, do NOT attempt to emulate it via shell scripts. Fail closed with `BLOCKED`.
 5. **Fresh Timestamps Only:** Always generate fresh UTC timestamps with `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment of writing artifacts. Never copy-paste timestamps from examples or previous runs.
-6. **Lane Expansion Hard-Stop.** Lanes are **A = chat, B = file, C = council** (A = `NOTICE`/`MICRO`,
-   B = `STANDARD`, C = `FULL`); Lead records the lane on the task. If the work is bigger than the
+6. **Lane Expansion Hard-Stop.** The four lanes are `NOTICE`, `MICRO`, `STANDARD`, `FULL`
+   (no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`); Lead records the lane on the task. If the work is bigger than the
    assigned lane, **STOP immediately** and escalate — never silently expand:
-   - an **A/micro** task needing >15 risk-bearing lines (insertions + modified; a verbatim-quoted
-     deletion block is free), a 4th file, or any discovery/judgment → `PARTIAL: needs B`
-   - an **A/notice** task that turns out to need a file mutation → `PARTIAL: needs B`
-   - a **B** task needing a second seat or an unpinnable candidate → `PARTIAL: needs C`
+   - a **`MICRO`** task needing >15 risk-bearing lines (insertions + modified; a verbatim-quoted
+     deletion block is free), a 4th file, or any discovery/judgment → `PARTIAL: needs STANDARD`
+   - a **`NOTICE`** task that turns out to need a file mutation → `PARTIAL: needs STANDARD`
+   - a **`STANDARD`** task needing a second seat or an unpinnable candidate → `PARTIAL: needs FULL`
 
 ---
 
@@ -84,10 +84,10 @@ cat .agents/skills/slp-peer-knowledge/references/COMMON-BASELINE.md
 Contract: [slp-peer-knowledge SKILL §3](../slp-peer-knowledge/SKILL.md).
 
 ### STEP 1 — Read the Assignment
-- **Lane B/C** (`STANDARD`/`FULL`): read the full request file at `herdr-context/<WORKER_NAME>/NNN-request-*.md`.
+- **`STANDARD`/`FULL`**: read the full request file at `herdr-context/<WORKER_NAME>/NNN-request-*.md`.
   Inspect `## Outcome` (objective / done-when / stop-when), `## Scope` (Owned / Excluded / lease),
   and `## Verify` (the required checks).
-- **Lane A** (`NOTICE`/`MICRO`): there is no file — the assignment is the `slp-send.sh` message
+- **`NOTICE`/`MICRO`**: there is no file — the assignment is the `slp-send.sh` message
   itself (`Task #NNN (A/…)`). It names the exact edit or command and the proof to report; `#NNN`
   is the task id you must echo in your `note` command (§4.3).
 - Cross-reference with `_state/MEMORY.md` to ensure no hard constraints or quirks are violated.
@@ -107,9 +107,9 @@ Contract: [slp-peer-knowledge SKILL §3](../slp-peer-knowledge/SKILL.md).
 #### 4.1 Update Personal `_state/MEMORY.md`
 If this task revealed a valuable technical lesson, framework quirk, or recurring pattern, append it to `herdr-context/<WORKER_NAME>/_state/MEMORY.md` under the appropriate heading.
 
-#### 4.2 Create the Handback Artifact — Lane B/C only
+#### 4.2 Create the Handback Artifact — `STANDARD`/`FULL` only
 
-Lane A completes with a one-line note instead (§4.3). For Lane B/C, create
+`NOTICE`/`MICRO` complete with a one-line note instead (§4.3). For `STANDARD`/`FULL`, create
 `herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md`:
 
 ```markdown
@@ -147,9 +147,9 @@ Lane A completes with a one-line note instead (§4.3). For Lane B/C, create
 ```
 *(See full templates: [references/HANDBACK_EXAMPLES.md](references/HANDBACK_EXAMPLES.md))*
 
-#### 4.3 Lane A completion — NO handback file (`NOTICE` / `MICRO`)
+#### 4.3 `NOTICE` / `MICRO` completion — NO handback file
 
-A Lane A task has **no answer file**: Lead's request was a message, so your completion is a
+A `NOTICE`/`MICRO` task has **no answer file**: Lead's request was a message, so your completion is a
 message too. Put the evidence in ONE line and run:
 
 ```bash
@@ -168,8 +168,8 @@ What the one line must contain, by kind:
 - **`NOTICE` (no write):** the exact command and its exit/output.
   Example: `slp-send.sh Lead "[MSG] ..." -> exit 0, delivered`
 
-If it does not fit in one line, it is **not** a Lane A task → `PARTIAL: needs B` and let Lead
-re-dispatch with a real envelope. Do not write a handback file for Lane A; do not skip the
+If it does not fit in one line, it is **not** a `NOTICE`/`MICRO` task → `PARTIAL: needs STANDARD` and let Lead
+re-dispatch with a real envelope. Do not write a handback file for these lanes; do not skip the
 `note` command.
 
 ---
@@ -180,7 +180,7 @@ A task is complete only when the evidence exists **and** `_state/` **and** Lead'
 task record all reflect it. The completion command depends on the lane:
 
 ```text
-Lane A (NOTICE/MICRO)                  Lane B/C (STANDARD/FULL)
+NOTICE / MICRO                         STANDARD / FULL
 [1. _state/MEMORY.md if a lesson]      [1. _state/MEMORY.md if a lesson]   (conditional)
               ↓                                      ↓
 [2. (no file)]                         [2. Write Handback File (NNN-answer-...)]
@@ -203,7 +203,7 @@ SUMMARY="<One-line concise summary of handback verdict>"
 bash .agents/skills/slp-state/scripts/update_state.sh finish "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$VERDICT" "$SUMMARY"
 ```
 
-**Lane A (`NOTICE`/`MICRO`) uses `note` instead** — there is no answer file to write or validate
+**`NOTICE`/`MICRO` use `note` instead** — there is no answer file to write or validate
 (slp-peer §4.3):
 
 ```bash
@@ -217,7 +217,7 @@ The verdict is your **assessment of the artifact**, not the task's status: any o
 is recorded `done`. Lead accepts it separately — that never overwrites what you reported.
 
 ### When NOT to use `finish`/`note`
-`BLOCKED` is not a completion verdict (the task must be closed as blocked by Lead). For Lane A use
+`BLOCKED` is not a completion verdict (the task must be closed as blocked by Lead). For `NOTICE`/`MICRO` use
 `update_state.sh done <peer> <NNN> "" "<reason>"`, then the `[BLOCKED]` message:
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh done "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$SUMMARY"
@@ -227,4 +227,4 @@ Use `done` alone whenever you must notify Lead separately (blocked, dependency r
 
 *Rule: Never close a parent task while a blocking consultation is still pending!*
 
-*Lane A (`NOTICE`/`MICRO`):* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). Step 2 is just the one-line evidence from §4.3 — no handback file. Both `finish` and `note` do the compact refresh — never run `compile_compact.sh` manually.
+*`NOTICE`/`MICRO` lanes:* step 1 is skipped unless a genuinely reusable lesson exists (routine execution is not a lesson). Step 2 is just the one-line evidence from §4.3 — no handback file. Both `finish` and `note` do the compact refresh — never run `compile_compact.sh` manually.

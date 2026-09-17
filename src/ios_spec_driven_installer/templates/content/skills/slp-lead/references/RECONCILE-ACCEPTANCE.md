@@ -33,9 +33,9 @@ JOURNEY:   PASS | BLOCKED | NOT TESTED (+ E2E outcome)
 
 - Untouched layers stay NOT TESTED/UNKNOWN/BLOCKED.
 - Candidate changed after review → old evidence expires, re-verify.
-- **Lane A `MICRO`:** the handback claims Layer `SOURCE` only (SOURCE PASS requires: `git diff --numstat` ≤3 files, ≤15 risk-bearing lines — deletions free — + target lines match the spec + build wrapper SUCCESS). Layers 2–5 stay `NOT TESTED` — no separate verify round is dispatched. The evidence arrives inline and is stored on the task (`.evidence`), mirrored in the peer's `_state/tasklog.md`.
-- **Lane A `NOTICE`:** no file was mutated, so there is no layer to claim — the reported command output is the artifact. Verify the claim against the transcript, nothing more.
-- **Lane C `FULL`:** acceptance is the 8-axis reconcile plus a decision record; a single seat's `CONFIRM` is not acceptance.
+- **`MICRO` lane:** the handback claims Layer `SOURCE` only (SOURCE PASS requires: `git diff --numstat` ≤3 files, ≤15 risk-bearing lines — deletions free — + target lines match the spec + build wrapper SUCCESS). Layers 2–5 stay `NOT TESTED` — no separate verify round is dispatched. The evidence arrives inline and is stored on the task (`.evidence`), mirrored in the peer's `_state/tasklog.md`.
+- **`NOTICE` lane:** no file was mutated, so there is no layer to claim — the reported command output is the artifact. Verify the claim against the transcript, nothing more.
+- **`FULL` lane:** acceptance is the 8-axis reconcile plus a decision record; a single seat's `CONFIRM` is not acceptance.
 
 ## 4. Decision Confidence (recorded with the decision)
 

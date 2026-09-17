@@ -124,9 +124,9 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh lock-release <name>
 bash .agents/skills/slp-collab/scripts/taskctl.sh import-existing
 ```
 
-### Lane A convention (`NOTICE` / `MICRO`) — no files
+### `NOTICE` / `MICRO` convention — no files
 
-Lanes: **A = chat, B = file, C = council.** Lane A (`NOTICE`/`MICRO`) writes **no request file and
+Lanes: **no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`.** These two lanes write **no request file and
 no handback file** — the dispatch message is the envelope and `update_state.sh note` is the
 handback. Same lifecycle, recorded with `--lane=`:
 
@@ -143,9 +143,9 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM   # accept
 #   NOTICE -> check the reported command output
 ```
 
-No separate verify task is dispatched for Lane A. `list --lane=micro` / `--lane=notice` filters it.
-If the `[DONE]` message is lost, `taskctl.sh sync` reconciles Lane A from each peer's
-`_state/tasklog.md` — that append-only log is the only artifact a Lane A task leaves behind.
+No separate verify task is dispatched for them. `list --lane=micro` / `--lane=notice` filters it.
+If the `[DONE]` message is lost, `taskctl.sh sync` reconciles these lanes from each peer's
+`_state/tasklog.md` — that append-only log is the only artifact such a task leaves behind.
 Do not add `status <id> done` — the callback already recorded completion.
 
 `verify` records **acceptance** (`.acceptance`/`.accepted_at`) and never rewrites the peer's
