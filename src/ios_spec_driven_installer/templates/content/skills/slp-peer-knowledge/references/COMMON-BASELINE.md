@@ -12,7 +12,7 @@
 
 - [ ] Read the assignment envelope correctly: `## Outcome` (objective / done-when / stop-when), `## Scope` (Owned / Excluded / lease), `## Verify` (required checks).
 - [ ] Read `_state/MEMORY.md` + `context-compact.md` to avoid violating old constraints — ONCE per session; on later tasks run `state_fingerprint.sh` and re-read (tailing deltas) only on sha change.
-- [ ] All timestamps are fresh UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`. Never copy sample timestamps.
+- [ ] All timestamps **inside** an artifact are fresh UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`. Never copy sample timestamps. A **filename** date is different: it is the local date (`date +%F`) and the artifact tool writes it — never build an artifact name yourself, never use `date -u` for one.
 - [ ] All findings cited as `file:line` (e.g. `AudioEngine.swift:42`).
 - [ ] Complete the task in the shape its lane requires: **`NOTICE`/`MICRO`** → no file; ONE evidence line via `update_state.sh note` (§4). **`STANDARD`** → handback file: Disposition + Scope + Changes/Findings + Verification + Residuals + Incidental + Sentinel. **`FULL`** → same as `STANDARD`, one handback per council seat. Lanes are **no files: `NOTICE`/`MICRO` · file: `STANDARD` · council: `FULL`**.
 

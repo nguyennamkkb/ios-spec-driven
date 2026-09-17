@@ -96,9 +96,12 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
 - **`MICRO`/`NOTICE`** → **write NO file.** The dispatch message at STEP 3 carries the
   envelope ([ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md) / [§4](references/ENVELOPE-AUTHORING.md)):
   the ask, the exact edit or command, and the proof to report. `#NNN` must be in it.
-- **`STANDARD` / `FULL`** → write the envelope per [ENVELOPE-AUTHORING §1](references/ENVELOPE-AUTHORING.md)
-  (2-line header + Outcome / Scope / Knowledge / Verify / Done); for C, one per council seat.
-**`STANDARD`/`FULL` only** — create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
+- **`STANDARD` / `FULL`** → create the file with `slp-send.sh request`, which names it canonically
+  and fills the 2-line header; then fill the body per [ENVELOPE-AUTHORING §1](references/ENVELOPE-AUTHORING.md)
+  (Outcome / Scope / Knowledge / Verify / Done). For `FULL`, one envelope per council seat.
+  **Never hand-name an artifact and never run `date -u` for a filename** — the date part is the
+  local date and the tool owns it.
+**`STANDARD`/`FULL` only** — the tool creates and names the request file:
 
 ```markdown
 # NNN — <short title>
@@ -120,9 +123,9 @@ Lane: <STANDARD|FULL> · lease: <no-write | write: <exact paths> | DENIED> · or
 - <e.g. focused tests, diff verification, typecheck — the exact commands and the results to report>
 
 ## Done
-- Write `herdr-context/<peer>/NNN-answer-YYYY-MM-DD-<topic>.md`, then
-  `update_state.sh finish` — it builds the `[DONE]` callback itself; never hand-write it.
-  (Acceptance owner: Lead.)
+- Create the answer with `slp-send.sh answer <peer> <NNN> <VERDICT>` (it names the file and prints
+  the ready `finish` line), then run `update_state.sh finish` — it builds the `[DONE]` callback
+  itself; never hand-name the file and never hand-write the callback. (Acceptance owner: Lead.)
 ```
 
 **Do NOT restate what the path already says.** Peer, role, engine, date and the four
@@ -146,10 +149,17 @@ Identity block: the header is exactly the 2 lines above.
 Lead sends a concise dispatch naming the skills and callback instructions, then **STOPS CALLING TOOLS** to yield to the Peer:
 
 ```bash
-REQ_PATH="herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md"
+# 1. Create the request file (prints the path; names it <NNN>-request-<local date>-<slug>).
+#    Body comes from stdin — omit it to get the section skeleton instead.
+REQ_PATH=$(bash .agents/skills/slp-collab/scripts/slp-send.sh request "<peer>" auto "<short title>" \
+  --lane=standard --lease="write: <paths>" --origin="<Human | review NNN#ID | MEMORY §n>" <<'EOF'
+## Outcome
+- <…>
+EOF
+)
 
-# 1. Record the task (taskctl.sh owns project memory, auto-regens DASHBOARD.md)
-ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --request="$REQ_PATH")
+# 2. Record the task. Auto-bind finds the request file that now exists, so no --request= needed.
+ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --lane=standard)
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
 
 # 2. Send the dispatch to the Peer pane (skill names + role knowledge are already injected by slp-open)

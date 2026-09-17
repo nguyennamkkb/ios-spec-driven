@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 import re
@@ -18,13 +19,14 @@ FP_SCRIPT = STATE_SCRIPTS / "state_fingerprint.sh"
 sys.path.insert(0, str(ROOT / "src"))
 
 
-def run(*args, cwd=None, timeout=30):
+def run(*args, cwd=None, timeout=30, input=None):
     return subprocess.run(
         [str(a) for a in args],
         capture_output=True,
         text=True,
         cwd=cwd,
         timeout=timeout,
+        input=input,
     )
 
 
@@ -521,6 +523,197 @@ class NoteActionTests(_FinishFixtureBase):
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("State updated", out.stderr)
         self.assertEqual(self.status()["state"], "idle")
+
+
+class SlpSendArtifactTests(unittest.TestCase):
+    """`slp-send.sh request|answer` — canonical artifact creation, shared by both sides."""
+
+    SEND_SRC = SKILLS / "slp-collab" / "scripts" / "slp-send.sh"
+    TASKCTL_SRC = SKILLS / "slp-collab" / "scripts" / "taskctl.sh"
+
+    def setUp(self):
+        if shutil.which("bash") is None:
+            raise unittest.SkipTest("bash not available")
+        for tool in ("jq", "python3"):
+            if shutil.which(tool) is None:
+                raise unittest.SkipTest(f"{tool} not available")
+        import tempfile
+
+        self.tmp = Path(tempfile.mkdtemp(prefix="artifact-test-"))
+        scripts = self.tmp / ".agents" / "skills" / "slp-collab" / "scripts"
+        scripts.mkdir(parents=True)
+        for src in (self.SEND_SRC, self.TASKCTL_SRC):
+            shutil.copy2(src, scripts / src.name)
+        self.send = scripts / "slp-send.sh"
+        self.taskctl = scripts / "taskctl.sh"
+
+        ctx = self.tmp / "herdr-context"
+        (ctx / "_registry").mkdir(parents=True)
+        (ctx / "_registry" / "peers.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "Lead": {"logical_name": "Lead", "pane_id": "w1:p1"},
+                    "peers": {
+                        "engineer-pi": {
+                            "logical_name": "engineer-pi",
+                            "role": "engineer",
+                            "pane_id": "w1:p2",
+                        }
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.ctx = ctx
+        self.peer_dir = ctx / "engineer-pi"
+        self.peer_dir.mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def send_run(self, *args, stdin=None, check=True):
+        out = run("bash", self.send, *args, cwd=self.tmp, input=stdin)
+        if check:
+            self.assertEqual(out.returncode, 0, f"{args}: {out.stderr}")
+        return out
+
+    def tc(self, *args):
+        return run("env", "CONTEXT_DIR=herdr-context", "bash", self.taskctl, *args, cwd=self.tmp)
+
+    def task(self, task_id):
+        db = self.ctx / "_tasks" / "tasks.json"
+        return json.loads(db.read_text(encoding="utf-8"))["tasks"][task_id]
+
+    def artifacts(self):
+        return sorted(p.name for p in self.peer_dir.glob("*.md"))
+
+    # ---------- naming ----------
+
+    def test_request_name_is_canonical_with_local_date_and_ascii_slug(self):
+        out = self.send_run(
+            "request", "engineer-pi", "auto", "Mở suy ngẫm cùng Lumi",
+            "--lane=standard", "--lease=write: a.swift", "--origin=Human",
+            stdin="## Outcome\n- x\n",
+        )
+        rel = out.stdout.strip().splitlines()[0]
+        name = Path(rel).name
+        self.assertEqual(
+            name,
+            f"001-request-{datetime.date.today().isoformat()}-mo-suy-ngam-cung-lumi.md",
+        )
+        self.assertNotIn(":", name)   # never a `date -u +%T` timestamp
+        self.assertNotIn("T", name.replace("-", ""))
+
+    def test_request_header_and_stdin_body(self):
+        self.send_run(
+            "request", "engineer-pi", "005", "Ship the thing",
+            "--lane=full", "--lease=no-write", "--origin=Human",
+            stdin="## Outcome\n- do the thing\n",
+        )
+        text = (self.peer_dir / self.artifacts()[0]).read_text(encoding="utf-8")
+        self.assertIn("# 005 — Ship the thing", text)
+        self.assertIn("Lane: FULL · lease: no-write · origin: Human", text)
+        self.assertIn("- do the thing", text)
+
+    def test_request_without_stdin_writes_the_section_skeleton(self):
+        self.send_run("request", "engineer-pi", "006", "Skeleton", "--lane=standard", stdin=None)
+        text = (self.peer_dir / self.artifacts()[0]).read_text(encoding="utf-8")
+        for section in ("## Outcome", "## Scope", "## Knowledge", "## Verify", "## Done"):
+            self.assertIn(section, text)
+
+    # ---------- refusals ----------
+
+    def test_request_refuses_the_no_file_lanes(self):
+        for lane in ("notice", "micro"):
+            out = self.send_run(
+                "request", "engineer-pi", "auto", "X", f"--lane={lane}", stdin="", check=False
+            )
+            self.assertNotEqual(out.returncode, 0)
+            self.assertIn("update_state.sh note", out.stderr)
+            self.assertEqual(self.artifacts(), [])
+
+    def test_request_refuses_to_clobber(self):
+        self.send_run("request", "engineer-pi", "001", "Same", "--lane=standard", stdin="")
+        out = self.send_run(
+            "request", "engineer-pi", "001", "Same", "--lane=standard", stdin="", check=False
+        )
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("already exists", out.stderr)
+        self.send_run("request", "engineer-pi", "001", "Same", "--lane=standard",
+                      "--force", stdin="")   # --force is the escape hatch
+
+    def test_request_needs_an_explicit_lane_when_the_task_does_not_exist(self):
+        out = self.send_run("request", "engineer-pi", "009", "No lane", stdin="", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("--lane", out.stderr)
+
+    # ---------- answer ----------
+
+    def _standard_task(self, task_id="020", title="Review list view", lane="standard"):
+        self.tc("new", "engineer-pi", title, f"--lane={lane}", f"--id={task_id}")
+        return task_id
+
+    def test_answer_uses_the_ledger_title_and_appends_the_sentinel(self):
+        self._standard_task()
+        out = self.send_run("answer", "engineer-pi", "020", "PARTIAL", stdin="## Scope actually handled\n- a\n")
+        rel = out.stdout.strip().splitlines()[0]
+        self.assertEqual(Path(rel).name, f"020-answer-{datetime.date.today().isoformat()}-review-list-view.md")
+        text = (self.peer_dir / Path(rel).name).read_text(encoding="utf-8")
+        self.assertIn("# HANDBACK 020 — Review list view", text)
+        self.assertIn("**Disposition:** PARTIAL", text)
+        self.assertIn("## Terminal sentinel", text)
+        # the printed finish line must carry the very path that was created
+        self.assertIn(rel, out.stderr)
+
+    def test_answer_refuses_a_no_file_lane(self):
+        self._standard_task(task_id="021", title="Ack", lane="notice")
+        out = self.send_run("answer", "engineer-pi", "021", "CONFIRM", stdin="", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("update_state.sh note", out.stderr)
+
+    def test_answer_rejects_an_invalid_verdict(self):
+        self._standard_task(task_id="022")
+        for bad in ("MAYBE", "PENDING", "CONFIRM|REJECT"):
+            out = self.send_run("answer", "engineer-pi", "022", bad, stdin="", check=False)
+            self.assertNotEqual(out.returncode, 0, bad)
+
+    # ---------- shapes / contracts ----------
+
+    def test_request_prints_the_taskctl_binding_line(self):
+        out = self.send_run("request", "engineer-pi", "auto", "Jump", "--lane=standard", stdin="")
+        self.assertIn("taskctl.sh new engineer-pi", out.stderr)
+        self.assertIn("--id=001 --lane=standard", out.stderr)
+
+    def test_auto_id_is_the_next_free_number(self):
+        self.tc("new", "engineer-pi", "first", "--lane=standard", "--id=001")
+        out = self.send_run("request", "engineer-pi", "auto", "Second", "--lane=standard", stdin="")
+        self.assertEqual(Path(out.stdout.strip().splitlines()[0]).name.split("-")[0], "002")
+
+    def test_taskctl_new_autobinds_the_tool_named_file(self):
+        out = self.send_run("request", "engineer-pi", "auto", "Bind me", "--lane=standard", stdin="")
+        rel = out.stdout.strip().splitlines()[0]
+        created = self.tc("new", "engineer-pi", "Bind me", "--lane=standard")
+        task_id = created.stdout.strip().splitlines()[-1].strip()
+        self.assertEqual(self.task(task_id)["request_path"], rel)
+
+    def test_artifact_subcommands_come_before_the_transport_preconditions(self):
+        """They must not need herdr, the registry or the lock (a Peer runs them)."""
+        body = self.SEND_SRC.read_text(encoding="utf-8")
+        branch = body.index("request|answer)")
+        for guard in ('command -v herdr', 'REGISTRY="$SLP_ROOT'):
+            self.assertGreater(body.index(guard), branch, guard)
+
+    def test_docs_point_at_the_tool_instead_of_hand_named_files(self):
+        lead = (SKILLS / "slp-lead" / "SKILL.md").read_text(encoding="utf-8")
+        peer = (SKILLS / "slp-peer" / "SKILL.md").read_text(encoding="utf-8")
+        collab = (SKILLS / "slp-collab" / "SKILL.md").read_text(encoding="utf-8")
+        for doc in (lead, peer, collab):
+            self.assertIn("slp-send.sh", doc)
+            self.assertIn("date -u", doc)  # the warning not to use it for filenames
+        self.assertIn("slp-send.sh request", lead)
+        self.assertIn("slp-send.sh answer", peer)
+        self.assertIn("Never hand-name", collab)
 
 
 class TaskctlBindingAndSyncTests(unittest.TestCase):

@@ -4,6 +4,12 @@
 
 ## 1. Template (2-line header + the fields below; a missing field is DISPATCH THEATER)
 
+> **Create the file with the tool, not by hand:**
+> `slp-send.sh request <peer> auto "<title>" --lane=standard --lease="…" --origin="…"` writes
+> `herdr-context/<peer>/<NNN>-request-<local date>-<slug>.md`, fills the header below, and takes
+> the body on stdin (or writes the section skeleton). Never hand-name an artifact, never use
+> `date -u` for a filename.
+
 ```markdown
 # NNN — <short title>
 Lane: <STANDARD|FULL> · lease: <no-write | write: <exact paths> | DENIED> · origin: <Human <ref> | review <NNN>#<ID> | MEMORY §n>

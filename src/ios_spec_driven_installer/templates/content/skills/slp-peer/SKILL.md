@@ -109,8 +109,21 @@ If this task revealed a valuable technical lesson, framework quirk, or recurring
 
 #### 4.2 Create the Handback Artifact — `STANDARD`/`FULL` only
 
-`NOTICE`/`MICRO` complete with a one-line note instead (§4.3). For `STANDARD`/`FULL`, create
-`herdr-context/<WORKER_NAME>/NNN-answer-YYYY-MM-DD-<topic>.md`:
+`NOTICE`/`MICRO` complete with a one-line note instead (§4.3). For `STANDARD`/`FULL`, create the
+file with the shared tool — it names it canonically (`<NNN>-answer-<local date>-<slug>`, slug from
+the task title) and fills the header. **Never hand-name an artifact and never run `date -u` for a
+filename.** Pipe the body; omit it to get the section skeleton instead.
+
+```bash
+ANSWER=$(bash .agents/skills/slp-collab/scripts/slp-send.sh answer "$WORKER_NAME" "<NNN>" <VERDICT> <<'EOF'
+## Scope actually handled
+- <…>
+EOF
+)
+# prints the path and the ready-to-run `finish` line
+```
+
+The shape it writes (fill the body; the header is already correct):
 
 ```markdown
 # HANDBACK NNN — <short title>
@@ -196,10 +209,18 @@ NOTICE / MICRO                         STANDARD / FULL
 ```bash
 NNN="<NNN>"
 WORKER_NAME="<peer-name>"
-ANSWER_PATH="herdr-context/$WORKER_NAME/$NNN-answer-YYYY-MM-DD-<topic>.md"
 VERDICT="CONFIRM"        # CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT
 SUMMARY="<One-line concise summary of handback verdict>"
 
+# 1. Create the answer file. The tool names it (local date + slug), fills the header,
+#    and prints the exact `finish` line to run. Body from stdin.
+ANSWER_PATH=$(bash .agents/skills/slp-collab/scripts/slp-send.sh answer "$WORKER_NAME" "$NNN" "$VERDICT" <<'EOF'
+## Scope actually handled
+- <…>
+EOF
+)
+
+# 2. Complete (or paste the line the tool printed).
 bash .agents/skills/slp-state/scripts/update_state.sh finish "$WORKER_NAME" "$NNN" "$ANSWER_PATH" "$VERDICT" "$SUMMARY"
 ```
 

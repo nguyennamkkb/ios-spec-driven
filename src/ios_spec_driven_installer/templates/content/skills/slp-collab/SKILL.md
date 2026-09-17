@@ -63,11 +63,38 @@ bash .agents/skills/slp-collab/scripts/slp-close.sh engineer-codex --hard --forc
 
 [Closer](scripts/slp-close.sh).
 
+## Artifact Files (slp-send.sh request / answer)
+
+**Never hand-name a request or answer file, and never run `date -u` to build one.** The shared
+tool owns the name and the header — the same script both sides already run for messaging:
+
+```bash
+bash .agents/skills/slp-collab/scripts/slp-send.sh request <peer> <NNN|auto> "<title>" \
+  [--lane=standard|full] [--lease=<v>] [--origin=<v>] [--topic=slug] [--force] [--body-file=F]
+bash .agents/skills/slp-collab/scripts/slp-send.sh answer  <peer> <NNN> <VERDICT> \
+  [--topic=slug] [--force] [--body-file=F]
+```
+
+- Name: `herdr-context/<peer>/<NNN>-{request|answer}-<YYYY-MM-DD>-<slug>.md`. The date is the
+  **local** date (`date +%F`), not a UTC timestamp; the slug is derived from the title
+  (Unicode transliterated to ASCII, so `Mở suy ngẫm` → `mo-suy-ngam`).
+- Header is filled for you (`# NNN — <title>` + `Lane/lease/origin`, or `# HANDBACK NNN — <title>`
+  + `**Disposition:** <VERDICT>`). Pipe the body on stdin, or pass `--body-file=`, or omit both to
+  get the section skeleton. An answer gets `## Terminal sentinel` appended if the body lacks it.
+- `auto` picks the next free `NNN` by reading `tasks.json` (read-only).
+- It **refuses** to create a file for a `NOTICE`/`MICRO` task — those lanes are message-only
+  (use `update_state.sh note`), it refuses to overwrite an existing artifact without `--force`,
+  and it requires a real verdict.
+- Neither subcommand needs herdr, the registry or the task lock, so a Peer can run them.
+- Each run prints the path plus the next command: `taskctl.sh new … --id=NNN --lane=…` for a
+  request (auto-bind then links it, so no `--request=`), or the ready `update_state.sh finish …`
+  line for an answer.
+
 ## Task Management (taskctl.sh)
 
 Use `taskctl.sh` as the single CLI for Lead task lifecycle. Source of truth: `herdr-context/_tasks/tasks.json` (atomic write via lock + `mv .tmp`). Derived view: `herdr-context/_tasks/DASHBOARD.md` (auto-regenerated after every mutation).
 
-**Request-path binding:** `new` binds the task↔artifact link automatically — an explicit `--request=` wins, otherwise the single conventional `herdr-context/<peer>/<ID>-request-*.md` is bound (2+ matches → warning, left empty). Keep passing `--request=`; the auto-bind is the safety net so callbacks can always resolve identity.
+**Request-path binding:** `new` binds the task↔artifact link automatically — an explicit `--request=` wins, otherwise the single conventional `herdr-context/<peer>/<ID>-request-*.md` is bound (2+ matches → warning, left empty). Prefer creating the request with `slp-send.sh request` **first** and then `taskctl.sh new … --id=NNN`, so the auto-bind does the linking and `--request=` is never hand-typed.
 
 **Reconciliation:** `taskctl.sh sync` marks tasks done from their answer files using the same resolution ladder as `callback` — exact answer path → exact request path → basename → this peer's active task whose `source_id`/`id` matches the `NNN` in the filename. It sets `verdict` (from `**Disposition:**`) and `callback_recorded`, is idempotent, and ignores artifacts with no matching task. Run it when a peer's `[DONE]` callback may have been missed (format drift, transport failure, killed session) — this is the repair path for a stale `dispatched` row.
 

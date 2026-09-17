@@ -1,18 +1,220 @@
 #!/usr/bin/env bash
-# Shared SLP sender. No queue, retry, state mutation, or completion waiting.
+# Shared SLP peer<->Lead I/O:
+#   - transport: send a message into a live pane (no queue/retry/state mutation)
+#   - artifacts:  create the canonical request/answer file, both sides
+#
+# Usage:
+#   bash slp-send.sh <Lead|peer-name> "message"
+#   bash slp-send.sh request <peer> <NNN|auto> "<title>" [--lane=standard|full] [--lease=<v>] [--origin=<v>] [--topic=slug] [--force] [--body-file=F]
+#   bash slp-send.sh answer  <peer> <NNN> <VERDICT>      [--topic=slug] [--force] [--body-file=F]
+#
+# The artifact subcommands are handled BEFORE the transport preconditions: writing
+# a file needs neither herdr, nor the registry, nor the task lock. That is what
+# lets a Peer run them. Branching is unambiguous because a peer name is always
+# <role>-<agent> with a fixed role set, so `request`/`answer` can never be one.
 set -euo pipefail
 
 fail() { printf 'slp-send: %s\n' "$*" >&2; exit 1; }
 
-if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
+if [ "$#" -lt 2 ]; then
   printf 'Usage: bash .agents/skills/slp-collab/scripts/slp-send.sh <Lead|peer-name> "message"\n' >&2
+  printf '       bash .agents/skills/slp-collab/scripts/slp-send.sh request <peer> <NNN|auto> "<title>" [options]\n' >&2
+  printf '       bash .agents/skills/slp-collab/scripts/slp-send.sh answer  <peer> <NNN> <VERDICT> [options]\n' >&2
   exit 2
 fi
 
+SLP_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)
+
+# ------------------------------------------------------------------------------
+# Artifact creation (request / answer). No herdr, no registry, no lock.
+# ------------------------------------------------------------------------------
+ARTIFACT_KIND=''; CONTEXT_DIR="$SLP_ROOT/herdr-context"
+
+# Vietnamese titles are the norm; transliterate to ASCII so a filename never
+# carries diacritics or (worse) a `date -u` timestamp with `T` and `:`.
+slugify() {
+  printf '%s' "$1" | python3 -c '
+import sys, unicodedata, re
+s = unicodedata.normalize("NFKD", sys.stdin.read()).encode("ascii", "ignore").decode()
+s = re.sub(r"[^a-zA-Z0-9]+", "-", s).strip("-").lower()
+print(s[:50].strip("-"))'
+}
+
+artifact_path() {
+  # $1 peer, $2 NNN, $3 slug  -> <ctx>/<peer>/<NNN>-<kind>-<local date>-<slug>.md
+  printf '%s/%s/%s-%s-%s-%s.md' "$CONTEXT_DIR" "$1" "$2" "$ARTIFACT_KIND" "$(date +%F)" "$3"
+}
+
+next_task_id() {
+  # `auto` is for the documented order: create the request FIRST, then `taskctl
+  # new --id=NNN` (auto-bind links it). With no ledger yet, start at 001.
+  local db="$CONTEXT_DIR/_tasks/tasks.json"
+  [ -f "$db" ] || { printf '001'; return 0; }
+  jq -r '[.tasks | keys[] | select(test("^[0-9]+$")) | tonumber] | (max // 0) + 1' "$db" \
+    | awk '{printf "%03d", $1}'
+}
+
+task_field() {  # $1 NNN, $2 jq path (e.g. .lane) -> value or empty
+  local db="$CONTEXT_DIR/_tasks/tasks.json"
+  [ -f "$db" ] || return 0
+  jq -r --arg id "$1" ".tasks[\$id]$2 // empty" "$db" 2>/dev/null || true
+}
+
+artifact_main() {
+  command -v jq >/dev/null 2>&1 || fail 'jq is required (task lookup).'
+  command -v python3 >/dev/null 2>&1 || fail 'python3 is required (filename slug).'
+
+  local peer='' nnn='' title='' verdict='' lane='' lease='' origin='' topic='' force='no' body_file=''
+  local arg body path rel slug existing_lane existing_title sentinel
+  [ "$#" -ge 2 ] || fail "$ARTIFACT_KIND requires <peer> and a task id (or 'auto')"
+  peer="$1"; nnn="$2"; shift 2
+  case "$peer" in ''|*[!A-Za-z0-9._-]*) fail "invalid peer name: $peer";; esac
+  case "$nnn" in auto|'') nnn=$(next_task_id) ;; esac
+  [[ "$nnn" =~ ^[0-9]{3,}$ ]] || fail "task id must have at least three digits: $nnn"
+
+  if [ "$ARTIFACT_KIND" = request ]; then
+    [ "$#" -ge 1 ] || fail 'request requires a title'
+    case "$1" in --*) fail 'request requires a title as the third argument' ;; esac
+    title="$1"; shift
+  else
+    [ "$#" -ge 1 ] || fail 'answer requires a verdict'
+    case "$1" in --*) fail 'answer requires a verdict as the third argument' ;; esac
+    verdict=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]'); shift
+    case "$verdict" in
+      CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;;
+      *) fail "invalid verdict: $verdict (CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT)";;
+    esac
+  fi
+
+  while [ "$#" -gt 0 ]; do case "$1" in
+    --lane=*)   lane=${1#*=} ;;
+    --lease=*)  lease=${1#*=} ;;
+    --origin=*) origin=${1#*=} ;;
+    --topic=*)  topic=${1#*=} ;;
+    --force)    force=yes ;;
+    --body-file=*) body_file=${1#*=} ;;
+    *) fail "unknown option: $1" ;;
+  esac; shift; done
+  case "$lease" in *'|'*) fail 'lease must be one line without "|"' ;; esac
+  case "$origin" in *'|'*) fail 'origin must not contain "|"' ;; esac
+  case "$title" in
+    *'"'*) fail 'title must not contain a double quote (it is quoted in the printed next command)' ;;
+  esac
+  [ -z "$body_file" ] || [ -f "$body_file" ] || fail "body file not found: $body_file"
+
+  # Lane rules: NOTICE/MICRO have no artifact at all — that is their whole point.
+  existing_lane=$(task_field "$nnn" .lane)
+  [ -n "$lane" ] || lane="$existing_lane"
+  if [ "$ARTIFACT_KIND" = request ] && [ -z "$lane" ]; then
+    fail 'request needs --lane=standard|full (the task does not exist yet, so the lane cannot be read from the ledger)'
+  fi
+  case "$lane" in
+    ''|standard|full) ;;
+    notice|micro)
+      fail "lane $lane writes no file — dispatch a message and complete with 'update_state.sh note' (see slp-collab)" ;;
+    *) fail "invalid lane: $lane (standard|full)";;
+  esac
+  existing_title=$(task_field "$nnn" .title)
+
+  if [ "$ARTIFACT_KIND" = answer ]; then
+    # The peer already has the task; the ledger holds the title.
+    [ -n "$title" ] || title="$existing_title"
+    [ -n "$title" ] || title=$(sed -n '/^# /{s/^# [0-9]* — //;p;q;}' "$CONTEXT_DIR/$peer/$nnn"-request-*.md 2>/dev/null || true)
+  fi
+  [ -n "$title" ] || fail 'no title available: pass the title (request) or make sure the task/request exists (answer)'
+
+  [ -n "$topic" ] || topic=$(slugify "$title")
+  [ -n "$topic" ] || fail "title '$title' produced an empty slug; pass --topic="
+
+  path=$(artifact_path "$peer" "$nnn" "$topic")
+  [ -e "$path" ] && [ "$force" != yes ] && fail "artifact already exists: $path (use --force to overwrite)"
+  mkdir -p -- "$(dirname -- "$path")"
+
+  if [ -n "$body_file" ]; then
+    body=$(cat -- "$body_file")
+  elif [ ! -t 0 ]; then
+    body=$(cat)
+  else
+    body=''
+  fi
+
+  if [ "$ARTIFACT_KIND" = request ]; then
+    {
+      printf '# %s — %s\n' "$nnn" "$title"
+      printf 'Lane: %s · lease: %s · origin: %s\n' \
+        "$(printf '%s' "$lane" | tr '[:lower:]' '[:upper:]')" "${lease:-<lease>}" "${origin:-<origin>}"
+      printf '\n'
+      if [ -n "$body" ]; then printf '%s\n' "$body"
+      else
+        cat <<'REQ_SKEL'
+## Outcome
+- <objective, 1 sentence> · Done when: <observable criteria> · Stop when: <what returns BLOCKED>
+
+## Scope
+- Owned: <exact files/dirs, ONE WRITER ONLY> · Excluded: <forbidden paths> · External effects: <DENIED | authorized list>
+
+## Knowledge
+- Primary: <ROLE>-BASELINE.md · Supplemental: none · Disposition: <IMPLEMENT|REVIEW|…>
+- Project: <exact artifact paths> · Known unknowns: <open facts>
+
+## Verify
+- <exact commands + the results to report>
+
+## Done
+- Write the answer, then `update_state.sh finish` — it builds the `[DONE]` callback.
+REQ_SKEL
+      fi
+    } > "$path"
+  else
+    {
+      printf '# HANDBACK %s — %s\n\n' "$nnn" "$title"
+      printf '**Disposition:** %s\n\n' "$verdict"
+      if [ -n "$body" ]; then printf '%s\n' "$body"
+      else
+        cat <<'ANS_SKEL'
+## Scope actually handled
+- <files/dirs touched or read>
+
+## Changes or findings
+- <bullets + file:line>
+
+## Verification and exact results
+- <real command + output>
+
+## Terminal sentinel
+- `TASK_COMPLETE`
+ANS_SKEL
+      fi
+    } > "$path"
+    if ! grep -qE '^## Terminal sentinel' "$path"; then
+      printf '\n## Terminal sentinel\n- `TASK_COMPLETE`\n' >> "$path"
+    fi
+  fi
+
+  rel="herdr-context/$peer/$(basename -- "$path")"
+  printf '%s\n' "$rel"
+  if [ "$ARTIFACT_KIND" = request ]; then
+    printf 'next: bash .agents/skills/slp-collab/scripts/taskctl.sh new %s "%s" --id=%s --lane=%s\n' \
+      "$peer" "$title" "$nnn" "$lane" >&2
+  else
+    printf 'next: bash .agents/skills/slp-state/scripts/update_state.sh finish %s %s %s %s "<summary>"\n' \
+      "$peer" "$nnn" "$rel" "$verdict" >&2
+  fi
+}
+
+case "${1:-}" in
+  request|answer)
+    ARTIFACT_KIND="$1"; shift
+    artifact_main "$@"
+    exit 0
+    ;;
+esac
+
+# Transport path: exactly one target and one message.
+[ "$#" -eq 2 ] || fail 'send takes exactly two arguments: <Lead|peer-name> "message"'
 command -v jq >/dev/null 2>&1 || fail 'jq is required.'
 command -v herdr >/dev/null 2>&1 || fail 'herdr is required.'
 
-SLP_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)
 REGISTRY="$SLP_ROOT/herdr-context/_registry/peers.json"
 [ -f "$REGISTRY" ] || fail "Registry not found: $REGISTRY"
 
