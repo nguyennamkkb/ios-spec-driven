@@ -24,11 +24,31 @@
 ## 4. Output Template
 
 ```markdown
-## Candidate reviewed — <commit / answer-path + scope>
+## Candidate reviewed — <commit + digest / answer-path + scope>
 ## Findings — <[SEV] file:line: mechanism + impact>
-## Required proof to close — <concrete test/check per finding>
-## Verdict — CONFIRM | PARTIAL | CHALLENGE (+ conditions)
+## Required proof to close — <concrete test/check per finding + owner>
+## Verdict — <one of the five below> (+ conditions)
 ```
+
+Severity scale (use it as written so two reviewers agree): **`MAJOR`** = contract/behaviour
+violation or data loss · **`MINOR`** = real defect, bounded impact · **`NIT`** = style/hygiene.
+Tag each finding `Observed` or `Inferred`, and say whether it is **introduced by the candidate**
+or **pre-existing**.
+
+Verdict is your **assessment of the reviewed artifact** — not the task's status (a review that
+returns findings is still a finished task). All five are valid and accepted by `finish`:
+
+| Verdict | Meaning |
+| :--- | :--- |
+| `CONFIRM` | Artifact meets the contract; no change needed. |
+| `CONFIRM_WITH_FIXES` | Direction correct and mergeable, but the listed findings must be closed. |
+| `PARTIAL` | Some scope unverified, or a required contract is missing/undefined. |
+| `CHALLENGE` | The premise is wrong, or shipping this will cause a serious failure. |
+| `REJECT` | Artifact does not meet the contract and cannot with bounded edits. |
+
+`BLOCKED` is **not** a verdict — it is a task outcome: you could not perform the review
+(missing prerequisite / permission / environment). Use the `update_state.sh done` + `[BLOCKED]`
+path for it, not `finish`.
 
 ## 5. Verification Bar
 

@@ -3,14 +3,24 @@
 
 ---
 
-## 1. The Four Dispositions
+## 1. The Dispositions
 
 | Disposition | When to use |
 | :--- | :--- |
 | **`CONFIRM`** | Task fully complete, all checks pass, no blocking risks. |
+| **`CONFIRM_WITH_FIXES`** | Direction correct and usable, but the listed findings must be closed before it is settled. |
 | **`PARTIAL`** | Mostly complete, but some edges remain unverified or need further review. |
 | **`CHALLENGE`** | Found Lead's initial assumption wrong, or the current solution will cause a serious failure. |
-| **`BLOCKED`** | Missing prerequisite, missing permission, new dependency found, or broken environment. |
+| **`REJECT`** | Does not meet the contract and cannot with bounded edits. |
+
+`CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT` are the five completion verdicts
+`update_state.sh finish` accepts. Their one meaning: **the peer finished the task**, so the task
+is recorded `done` — the verdict is the peer's assessment of the *artifact*, which Lead accepts
+separately (`taskctl.sh verify`). `BLOCKED` is not among them: it is the outcome "I could not do
+this" and uses the `update_state.sh done` + `[BLOCKED]` path, which leaves the task `blocked`.
+
+Rework after acceptance is `taskctl.sh reopen <id>` → `pending` → `dispatch`; a new task is only
+needed when the work itself changes.
 
 ---
 
@@ -47,77 +57,44 @@
 
 ---
 
-## 3. MICRO Handback Example (Task 031 — 1-line fix)
+## 3. Lane A Example (Task 031 — 1-line fix) — ONE LINE, NO FILE
 
-*(Lane MICRO: ≤15 lines, omit every empty section. Based on a real 1-line legibility fix.)*
+*(Lane A = `MICRO`/`NOTICE`. Lead's request was a message; the completion is a message. Based on
+a real 1-line legibility fix. The old form of this example was a 15-line handback file — Lane A
+deletes that file entirely.)*
 
-```markdown
-# HANDBACK 031 — MF1: entry pill text legibility
-
-**Disposition:** CONFIRM
-
-## Applied
-- `feelie/Features/Journal/Views/JournalEntryCard.swift:31`: `.foregroundColor(emotionColor)` → `.foregroundColor(LGColor.textPrimary)`. Hue kept in dot (`:26`) + tint (`:12`).
-
-## Build
-- `bash .agents/skills/xcodebuild-runner/scripts/xcodebuild.sh --scheme feelie` → SUCCESS, 0 errors, no tests.
-
-## Terminal sentinel
-- `TASK_COMPLETE`
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh note engineer-x 031 CONFIRM \
+  "JournalEntryCard.swift:31 .foregroundColor(emotionColor) -> LGColor.textPrimary (hue kept at :26/:12); xcodebuild --scheme feelie -> BUILD SUCCEEDED"
 ```
 
-## 4. MICRO Escalation Example (lane expansion)
+That appends to `_state/tasklog.md` and sends `[DONE] engineer-x: #031 CONFIRM — <that line>`.
 
-```markdown
-# HANDBACK NNN — <short title>
+## 4. Lane A Escalation (lane expansion)
 
-**Disposition:** PARTIAL
-
-## Applied
-- (nothing — stopped before mutating)
-
-## Deviation
-- Envelope names 1 file, but the fix needs a second file (`<path>`) because <reason>. Stopped per lane-expansion hard-stop.
-
-## Terminal sentinel
-- `PARTIAL: needs STANDARD lane — touches 2 files`
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh note engineer-x NNN PARTIAL \
+  "needs B: the fix also requires <path>, which is outside the Lane A ask; stopped before mutating"
 ```
+
+Lane A never silently expands. Escalate with one line and let Lead re-dispatch — A→B is
+`PARTIAL: needs B`, B→C is `PARTIAL: needs C`.
 
 ---
 
-## 5. MICRO Pure-Deletion Example (any number of lines, 1 file)
+## 5. Lane A Pure-Deletion Example (any number of lines)
 
-*(Deleting a block the envelope quotes verbatim is a MICRO lane task: reversible, no new state.
-This is the shape that used to be dispatched as STANDARD and answered with a 35-line handback.)*
+*(Deleting a block quoted verbatim in the message is Lane A: reversible, no new state. This is the
+task that used to be dispatched as STANDARD and answered with a 35-line handback file.)*
 
-```markdown
-# HANDBACK 008 — Remove the Lumi daily-prompt section from Journal list
-
-**Disposition:** CONFIRM
-
-## Deleted
-- `feelie/Features/Journal/Views/JournalListView.swift:255-301` — the `dailyPromptCard` property (+ its call site at `:44`, + the MARK comment). Repo-wide grep `dailyPromptCard` → 0 matches; `sparkles`/prompt strings gone from this file.
-
-## Baseline
-- The file already carried unrelated uncommitted changes; my hunk is deletion-only.
-
-## Build
-- `bash .agents/skills/xcodebuild-runner/scripts/xcodebuild.sh --scheme feelie` → SUCCESS, 0 errors, no tests.
-
-## Terminal sentinel
-- `TASK_COMPLETE`
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh note engineer-pi 008 CONFIRM \
+  "JournalListView.swift:255-301 dailyPromptCard + call site :44 + MARK removed; rg dailyPromptCard -> 0; xcodebuild --scheme feelie -> BUILD SUCCEEDED; file already carried unrelated uncommitted changes"
 ```
 
-## 6. NOTICE Example (no file mutation)
+## 6. Lane A NOTICE Example (no file mutation)
 
-```markdown
-# HANDBACK 005 — Direct Message to Lead
-
-**Disposition:** CONFIRM
-
-## Ran
-- `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[MSG] designer-opencode: role=designer engine=opencode state=busy — online."` → exit 0, delivered.
-
-## Terminal sentinel
-- `TASK_COMPLETE`
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh note designer-opencode 005 CONFIRM \
+  "slp-send.sh Lead \"[MSG] designer-opencode: role=designer engine=opencode state=busy — online.\" -> exit 0, delivered"
 ```

@@ -42,7 +42,9 @@ Before writing any assignment envelope or pinging a peer, Lead MUST verify:
 4. **Pure Asynchronous Dispatch (No Polling):** Lead sends the assignment with explicit callback coordinates, then immediately yields control.
 5. **Single-Writer Moving Scope:** No other active peer has write permissions on the same files/directories. If two tasks touch the same module, serialize them.
 6. **No-Write Enforcement:** If assigning a `Reviewer`, `Scout`, or `Designer` role, verify that the runtime environment strictly enforces `no-write` (read-only lease).
-7. **Candidate State Pinned:** Record the exact commit hash, patch digest, or clean working tree snapshot before delegation.
+7. **Candidate State Pinned:** Record the exact commit hash **plus the patch digest**
+   (`git diff <base> -- <paths> | shasum -a 256`) before delegation. A hash alone does not pin a
+   dirty working tree, and a `--numstat` count does not prove the content is unchanged.
 
 ---
 
@@ -62,20 +64,28 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
   Full-read `herdr-context/MEMORY.md` on your first task (or after restart) to ensure newly framed tasks respect established architecture patterns and hard invariants. On later tasks run `bash .agents/skills/slp-state/scripts/state_fingerprint.sh <peer>`-class gating instead — re-read (tailing deltas) ONLY on sha change; your in-conversation copy is current by default (see [slp-state §5](../slp-state/SKILL.md)).
 - **One-Sentence Problem Statement:**
   > *"For [person/system], achieve [outcome] within [boundary], because [impact], without [excluded effect]."*
-- **Lane Rule (classify first — before topology):**
-  - `NOTICE` — the task mutates no file at all: a directed message, handshake/connectivity
-    check, policy acknowledgement, or consult answer. → Lead + 1 Peer, NOTICE envelope
-    ([ENVELOPE-AUTHORING §4](references/ENVELOPE-AUTHORING.md)), ≤8-line answer. Never use the
-    full envelope/handback for these.
-  - `MICRO` — ALL of: risk-bearing lines (insertions + modified) ≤5 in exactly 1 file, no new
-    file (deleting a block quoted verbatim in the envelope is free), no new token/schema/API/
-    export format, reversible with one command, edit fully specified as `file:line` old → new
-    (no discovery), and the change is the literal application of an already-approved decision
-    (source: `NNN-answer §MFk` — or an accepted review finding, `NNN-answer §MAJOR-k|MINOR-k`).
-    → Lead + 1 Peer, minimal envelope ([ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md)).
-  - `STANDARD` — everything else that is clear-scope, 1 writer. → Lead + 1 Peer, full envelope.
-  - `FULL` — new architecture / hard to reverse / large blast radius → Lead + Sealed Council (2–3 Lanes); long-running project, multiple workspaces → + Supervisor.
-  - MICRO/NOTICE are paper lanes, not authority lanes: **every lane dispatches to a Peer pane. ANTI-SOLO (§1) is unchanged.**
+- **Lane Rule (classify first — before topology):** four lanes, three ceremony levels.
+  **A = chat, B = file, C = council.** Pick the lowest lane whose gates hold; **if unsure, go
+  one level UP.** Record it on the task with `--lane=` so the ledger and dashboard show it.
+  - **A — `NOTICE`** (no file mutated): a directed message, handshake/connectivity check,
+    policy acknowledgement, or consult answer. Message + task record only.
+  - **A — `MICRO`** (small write): ALL of — risk-bearing lines (insertions + modified) ≤15
+    across ≤3 files, no new file (deleting a block quoted verbatim is free), no new
+    token/schema/API/export format, reversible with one command, every edit fully specified
+    (no discovery), and the work is the literal application of an already-approved decision
+    (`NNN-answer §MFk`, an accepted finding `§MAJOR-k|MINOR-k`, or a direct Human instruction).
+    Message + task record only ([ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md)).
+  - **B — `STANDARD`**: clear scope, single writer, but it needs investigation, design
+    judgment, or touches a contract surface. → full envelope **file** + handback **file**.
+  - **C — `FULL`**: ANY of new architecture/contract surface, irreversible, cannot be a single
+    writer, or ≥2 peers needed. → envelope per council seat (2–3 lanes) + 8-axis reconcile
+    ([ENVELOPE-AUTHORING §5](references/ENVELOPE-AUTHORING.md)); + Supervisor across workspaces.
+  - **A lanes write no files:** no request file, no answer file. The dispatch *message* is the
+    envelope and `update_state.sh note` is the handback. This is the token-saving lane — but
+    the lane is a **paper** lane, not an authority lane: **every lane dispatches to a Peer pane.
+    ANTI-SOLO (§1) is unchanged.**
+  - **Escalate, never expand:** A→B (`PARTIAL: needs B`), B→C (`PARTIAL: needs C`). The peer may
+    escalate upward at any time; Lead is the one who classifies.
 - **Topology Rule (Smallest Useful Topology):**
   - Small, local, reversible MICRO task $\rightarrow$ **1 Delivery Peer** (single round trip).
   - Clear scope, 1 writer $\rightarrow$ **Lead + 1 Delivery Peer**.
@@ -83,15 +93,16 @@ bash .agents/skills/slp-roster/scripts/resolve_target.sh scout-omp
   - Long-running project, multiple workspaces $\rightarrow$ **Lead + Supervisor**.
 
 ### STEP 2 — Construct Assignment Envelope
-- **Lane = MICRO** → write the minimal envelope per [ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md) (≤20 lines). No `## Knowledge` block.
-- **Lane = NOTICE** → write the 3-field envelope per [ENVELOPE-AUTHORING §4](references/ENVELOPE-AUTHORING.md) (≤8 lines).
-- **Lane = STANDARD/FULL** → write the envelope per [ENVELOPE-AUTHORING §1](references/ENVELOPE-AUTHORING.md)
-  (2-line header + Outcome / Scope / Knowledge / Verify / Done).
-Create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
+- **Lane A (`MICRO`/`NOTICE`)** → **write NO file.** The dispatch message at STEP 3 carries the
+  envelope ([ENVELOPE-AUTHORING §3](references/ENVELOPE-AUTHORING.md) / [§4](references/ENVELOPE-AUTHORING.md)):
+  the ask, the exact edit or command, and the proof to report. `#NNN` must be in it.
+- **Lane B (`STANDARD`) / C (`FULL`)** → write the envelope per [ENVELOPE-AUTHORING §1](references/ENVELOPE-AUTHORING.md)
+  (2-line header + Outcome / Scope / Knowledge / Verify / Done); for C, one per council seat.
+**Lane B/C only** — create `herdr-context/<peer>/NNN-request-YYYY-MM-DD-<topic>.md`:
 
 ```markdown
 # NNN — <short title>
-Lane: <MICRO|NOTICE|STANDARD|FULL> · lease: <no-write | write: <exact paths> | DENIED> · origin: <Human <ref> | review <NNN>#<ID> | MEMORY §n>
+Lane: <STANDARD|FULL> · lease: <no-write | write: <exact paths> | DENIED> · origin: <Human <ref> | review <NNN>#<ID> | MEMORY §n>
 
 ## Outcome
 - <objective, 1 sentence> · Done when: <observable criteria> · Stop when: <what returns BLOCKED>
@@ -142,6 +153,7 @@ ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short titl
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
 
 # 2. Send the dispatch to the Peer pane (skill names + role knowledge are already injected by slp-open)
+#    Lane A: the message IS the envelope — carry #ID, the exact edit, and the proof to report.
 bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Read $REQ_PATH, follow it. Complete with update_state.sh finish — it writes the [DONE] callback."
 
 if [ "$?" -ne 0 ]; then
@@ -157,50 +169,54 @@ fi
 # that stale dashboards came from.)
 ```
 
-**MICRO dispatch (pointer-only, 1 line):**
+**Lane A dispatch (no files at all — the message is the envelope):**
 
 ```bash
-ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --tags=micro --request="$REQ_PATH")
+ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --lane=micro)
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
-bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Lane MICRO. Read $REQ_PATH, apply the exact edit, finish with update_state.sh finish."
+bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Task #$ID (A/micro). <ask>
+Edit — <path>:<line>
+old: <exact old text>
+new: <exact new text>
+Proof — rg <symbol> . -> 0; <build wrapper> -> SUCCESS
+Done — bash .agents/skills/slp-state/scripts/update_state.sh note <peer> $ID CONFIRM \"<one-line evidence>\""
 ```
 
-**NOTICE dispatch (pointer-only, 1 line):**
-
-```bash
-ID=$(bash .agents/skills/slp-collab/scripts/taskctl.sh new "<peer>" "<short title>" --tags=notice --request="$REQ_PATH")
-bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch "$ID"
-bash .agents/skills/slp-collab/scripts/slp-send.sh "<peer>" "Lane NOTICE. Read $REQ_PATH, do the one action, finish with update_state.sh finish."
-```
+`--lane=notice` for a no-write A task (same shape, no `Edit`; `Proof` = the output to report).
 
 ### STEP 4 — Reactive Wakeup & Acceptance Verification
 
 > **Close the task record:** the peer's `[DONE]` callback already records
-> `task.completed` (with its verdict) in `tasks.json` through the `slp-send.sh`
-> best-effort hook, and a non-completion verdict (`PARTIAL`/`CHALLENGE`/`REJECT`)
-> closes the task as `blocked` — re-dispatchable, never a false "done".
-> Lead then records acceptance **once** with `taskctl.sh verify <id> <verdict>`,
-> then checks `herdr-context/_tasks/DASHBOARD.md` before acceptance.
-> `verify` is idempotent: re-ruling with the same verdict is a no-op, so
-> re-confirming a landed callback is free and adds no event. `status <id> done`
-> is only needed when the callback never arrived.
+> `task.completed` + `.verdict` (the peer's assessment of the artifact) in
+> `tasks.json` through the `slp-send.sh` best-effort hook, and a handback that is
+> a completion verdict closes the task `done` — a review that returns findings is
+> a *finished* task, not a blocked one.
+> Lead then records acceptance **once** with `taskctl.sh verify <id> <verdict>`;
+> it writes `.acceptance`/`.accepted_at` and **never overwrites `.verdict`**, so
+> the peer's assessment survives. Re-accepting with the same verdict is a no-op.
+> Then check `herdr-context/_tasks/DASHBOARD.md` (columns `Verdict (peer)` and
+> `Accepted`) before acceptance.
+> **Rework is `reopen`, never `blocked`:** when acceptance is not `CONFIRM` and the
+> artifact must change, `taskctl.sh reopen <id>` returns the task to `pending` for a
+> re-dispatch; `blocked` is reserved for a peer that could not finish.
 > **Hook missed? Reconcile, don't re-send:** the answer file is proof the peer
 > finished even when its callback never arrived (format drift, transport
 > failure, killed session). Run `taskctl.sh sync` — it resolves the task from
-> its answer file through the same ladder `callback` uses, is idempotent, and
-> touches nothing else. A row still `dispatched` while `NNN-answer-*.md` exists
-> is a missed callback, not an unfinished task — never trust a chat message or
-> `idle` status alone.
+> its answer file through the same ladder `callback` uses, restores `.verdict`
+> from the handback, is idempotent, and touches nothing else. A row still
+> `dispatched` while `NNN-answer-*.md` exists is a missed callback, not an
+> unfinished task — never trust a chat message or `idle` status alone.
 When the Peer completes, it automatically runs `bash .agents/skills/slp-collab/scripts/slp-send.sh Lead "[DONE] ..."` to wake Lead.
 Lead reads the Answer file and checks the 5 layers of truth (*5-Layer Truth Separation*).
 
 **State re-read rule:** the answer file is always read in full (it is new evidence). Peer `MEMORY.md` / `status.json` / `context-compact.md` / registry are re-read ONLY on fingerprint mismatch — in-session copies are current by default (see [slp-state §5](../slp-state/SKILL.md)).
 
-**MICRO/NOTICE acceptance (no separate verify task):** NOTICE needs no machine check — the answer's
-reported output is the artifact. For MICRO, Lead machine-checks instead of dispatching a verify Peer —
-`git diff --numstat` shows exactly 1 file (risk-bearing lines ≤5; deletions free), the target line
-reads the specified code, and the build receipt is SUCCESS. The diff itself is the audit trail.
-Then `taskctl.sh verify <id> <verdict>` once.
+**Lane A acceptance (no separate verify task, and no file to read):** the evidence arrives inline
+in the `[DONE]` message and is stored on the task (`.evidence`, mirrored in the peer's
+`_state/tasklog.md`). For `NOTICE` the reported output *is* the artifact — check it against the
+transcript. For `MICRO` Lead machine-checks the diff instead of dispatching a verify Peer:
+`git diff --numstat` shows ≤3 files with ≤15 risk-bearing lines (deletions free), the target lines
+read the specified code, and the build receipt is SUCCESS. Then `taskctl.sh verify <id> <verdict>` once.
 Bar: [RECONCILE-ACCEPTANCE](references/RECONCILE-ACCEPTANCE.md) (verification bar;
 methodology stays in [COUNCIL_AND_RECONCILE](references/COUNCIL_AND_RECONCILE.md)).
 Record Decision Confidence (HIGH/MEDIUM/LOW + missing proof) in the decision record.
@@ -256,8 +272,8 @@ RESIDUAL:    Must await Human approval for daemon restart
 ```
 *Rule: Never report a blanket PASS. Any untargeted layer must remain NOT TESTED, UNKNOWN, or BLOCKED.*
 
-*MICRO lane:* the handback claims Layer 1 (SOURCE) only. Layers 2–5 stay `NOT TESTED` unless the same round's evidence covers them. This is scoping, not a weaker bar — the same rule above applies.
-*NOTICE lane:* no layer is claimed — no file was mutated. The reported command output is the artifact.
+*Lane A `MICRO`:* the handback claims Layer 1 (SOURCE) only. Layers 2–5 stay `NOT TESTED` unless the same round's evidence covers them. This is scoping, not a weaker bar — the same rule above applies.
+*Lane A `NOTICE`:* no layer is claimed — no file was mutated. The reported command output is the artifact.
 
 ---
 

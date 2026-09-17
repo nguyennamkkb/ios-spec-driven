@@ -30,6 +30,13 @@ Actions:
       registry/dashboard update without the caller assembling that string.
       verdict: CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT
 
+  note <peer> <task_id> <verdict> "<evidence>"
+      Completion for a Lane A task (NOTICE/MICRO): no handback file exists, so
+      the evidence travels inline. Transitions to "idle", appends ONE line to
+      _state/tasklog.md (so `taskctl.sh sync` can still reconcile the task), then
+      sends "[DONE] <peer>: #<task_id> <VERDICT> — <evidence>".
+      Same verdict set as finish.
+
   idle <peer>
       Transition to "idle", reset current_task = null.
 
@@ -46,6 +53,7 @@ Examples:
   bash .agents/skills/slp-state/scripts/update_state.sh start engineer-agy 024
   bash .agents/skills/slp-state/scripts/update_state.sh done engineer-agy 024 "herdr-context/engineer-agy/024-answer.md" "Finished convert screen"
   bash .agents/skills/slp-state/scripts/update_state.sh finish engineer-agy 024 "herdr-context/engineer-agy/024-answer.md" CONFIRM "Finished convert screen"
+  bash .agents/skills/slp-state/scripts/update_state.sh note engineer-agy 025 CONFIRM "grepped X -> 0; 2 files, +6/-3; build SUCCESS"
 
 Fingerprint (cheap staleness check, see slp-state SKILL.md §5):
   bash .agents/skills/slp-state/scripts/state_fingerprint.sh engineer-agy
@@ -208,6 +216,51 @@ case "$ACTION" in
     else
       echo "⚠️  [$PEER] State updated, but slp-send.sh was not found at $SEND_SCRIPT — Lead NOT notified." >&2
       echo "    Notify manually: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"[DONE] $PEER: $MSG_PATH — $VERDICT\"" >&2
+      exit 1
+    fi
+    ;;
+
+  note)
+    if [ $# -lt 5 ] || [ -z "${3:-}" ] || [ -z "${4:-}" ] || [ -z "${5:-}" ]; then
+      echo "❌ Usage: $0 note <peer> <task_id> <verdict> \"<evidence>\"" >&2
+      exit 1
+    fi
+    TASK_ID="$3"
+    VERDICT="$(printf '%s' "$4" | tr '[:lower:]' '[:upper:]')"
+    EVIDENCE="$5"
+    case "$VERDICT" in
+      CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;;
+      *) echo "❌ Error: invalid verdict '$4' (expected CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT)" >&2; exit 1 ;;
+    esac
+    case "$EVIDENCE" in
+      *'|'*) echo "❌ Error: evidence must not contain '|' (it is a tasklog field separator)." >&2; exit 1 ;;
+    esac
+
+    # Lane A keeps no answer file. The append-only tasklog is what lets
+    # `taskctl.sh sync` reconcile the task if the [DONE] message is lost.
+    TASKLOG="$WORKSPACE_ROOT/herdr-context/$PEER/_state/tasklog.md"
+    if [ ! -f "$TASKLOG" ]; then
+      printf '# Task log — %s\n> Append-only, one line per Lane A (NOTICE/MICRO) completion: `NNN | VERDICT | ISO-8601 | evidence`\n' "$PEER" > "$TASKLOG"
+    fi
+    printf '%s | %s | %s | %s\n' "$TASK_ID" "$VERDICT" "$NOW" "$EVIDENCE" >> "$TASKLOG"
+
+    # State FIRST — a transport failure must never lose the state update.
+    do_done "$TASK_ID" "" "$EVIDENCE"
+
+    # Then the canonical notification, built here so its format cannot drift.
+    SEND_SCRIPT="$SCRIPT_DIR/../../slp-collab/scripts/slp-send.sh"
+    MSG="[DONE] $PEER: #$TASK_ID $VERDICT — $EVIDENCE"
+    if [ ! -f "$SEND_SCRIPT" ]; then
+      echo "⚠️  [$PEER] State updated, but slp-send.sh was not found at $SEND_SCRIPT — Lead NOT notified." >&2
+      echo "    Notify manually: bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"$MSG\"" >&2
+      exit 1
+    fi
+    if bash "$SEND_SCRIPT" Lead "$MSG"; then
+      echo "✔ [$PEER] Lead notified: $MSG"
+    else
+      echo "⚠️  [$PEER] State updated, but the Lead notification FAILED — the task record may be stale." >&2
+      echo "    Retry only the notification:" >&2
+      echo "    bash .agents/skills/slp-collab/scripts/slp-send.sh Lead \"$MSG\"" >&2
       exit 1
     fi
     ;;

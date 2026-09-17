@@ -14,19 +14,19 @@
 - [ ] Read `_state/MEMORY.md` + `context-compact.md` to avoid violating old constraints — ONCE per session; on later tasks run `state_fingerprint.sh` and re-read (tailing deltas) only on sha change.
 - [ ] All timestamps are fresh UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`. Never copy sample timestamps.
 - [ ] All findings cited as `file:line` (e.g. `AudioEngine.swift:42`).
-- [ ] Complete handback: Disposition (CONFIRM/PARTIAL/CHALLENGE/BLOCKED) + Scope + Changes/Findings + Verification + Residuals + Incidental + Sentinel (`TASK_COMPLETE` or `BLOCKED: <reason>`). Lane MICRO/NOTICE → use the minimal template (§4) and omit empty sections.
+- [ ] Complete the task in the shape its lane requires: **Lane A** (`NOTICE`/`MICRO`) → no file; ONE evidence line via `update_state.sh note` (§4). **Lane B** (`STANDARD`) → handback file: Disposition + Scope + Changes/Findings + Verification + Residuals + Incidental + Sentinel. **Lane C** (`FULL`) → same as B, one handback per council seat. Lanes are **A = chat, B = file, C = council**.
 
 ## 3. Method Steps
 
 1. Identify Role/Disposition in the request → open exactly 1 Tier-1 file (scout/engineer/reviewer/designer).
 2. Cross-check Owned scope vs MEMORY constraints before acting.
 3. Work inside bounds; record evidence as you go (don't reconstruct it at the end).
-4. Write the handback + `Knowledge used / discovered / proposal` section (per SKILL.md §5) — Lane MICRO/NOTICE: skip the Knowledge section unless knowledge changed the outcome (SPK-21).
+4. Complete per lane: **A** → one evidence line via `update_state.sh note` (no file); **B/C** → write the handback + `Knowledge used / discovered / proposal` section (per SKILL.md §5). For Lane A, skip the Knowledge section unless knowledge changed the outcome (SPK-21).
 
 ## 4. Output Template (minimum)
 
 ```markdown
-**Disposition:** CONFIRM | PARTIAL | CHALLENGE | BLOCKED
+**Disposition:** CONFIRM | CONFIRM_WITH_FIXES | PARTIAL | CHALLENGE | REJECT
 ## Scope actually handled — <files/dirs touched or read>
 ## Changes or findings — <bullets + file:line>
 ## Verification and exact results — <real command + output>
@@ -35,18 +35,23 @@
 ## Terminal sentinel — TASK_COMPLETE | BLOCKED: <reason>
 ```
 
-**Lane MICRO / NOTICE minimum (≤15 lines, omit empty sections):**
+**Lane A minimum — no file, one line (`NOTICE`/`MICRO`):**
 
-```markdown
-**Disposition:** CONFIRM | PARTIAL
-## Applied — <path:line: old → new>   (pure deletion: `## Deleted — <path:range>`, grep <symbol> → 0)
-## Build — <wrapper command → result> (NOTICE: `## Ran — <command> → exit <code>, <output>`)
-## Terminal sentinel — TASK_COMPLETE | PARTIAL: needs STANDARD lane — <reason>
+```bash
+bash .agents/skills/slp-state/scripts/update_state.sh note "$WORKER_NAME" "<NNN>" CONFIRM "<evidence>"
+# MICRO      : <path>:<line> what changed · numstat totals · proof receipt (rg/build)
+# pure delete: <path>:<range> removed · rg <symbol> -> 0 · build receipt
+# NOTICE     : <exact command> -> exit <code>, <output>
 ```
+`note` appends that line to `_state/tasklog.md` (the append-only record `taskctl.sh sync` reads
+if the `[DONE]` message is lost) and sends the `[DONE]` callback. If the evidence does not fit
+in one line, the task was not Lane A → `PARTIAL: needs B`.
 
-Finish with the one-command completion duty (state + Lead notification):
+Finish with the one-command completion duty — `finish` for Lane B/C (writes/validates the handback file),
+`note` for Lane A (no file):
 ```bash
 bash .agents/skills/slp-state/scripts/update_state.sh finish "$WORKER_NAME" "<NNN>" "<answer-path>" CONFIRM "<summary>"
+bash .agents/skills/slp-state/scripts/update_state.sh note   "$WORKER_NAME" "<NNN>" CONFIRM "<evidence>"
 ```
 
 ## 5. Verification Bar

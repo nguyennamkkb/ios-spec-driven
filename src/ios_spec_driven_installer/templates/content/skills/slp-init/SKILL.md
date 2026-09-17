@@ -184,7 +184,8 @@ the Lead pane always shows who is doing what. Single entry point:
 bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" [--tags=t1,t2] [--deps=001,002] [--request=path]
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
 bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
-bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT  # acceptance (kept apart from the peer's verdict)
+bash .agents/skills/slp-collab/scripts/taskctl.sh reopen <id>   # closed task -> pending (rework)
 bash .agents/skills/slp-collab/scripts/taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
 bash .agents/skills/slp-collab/scripts/taskctl.sh sync   # reconcile done from answer files (missed-callback repair)
 ```

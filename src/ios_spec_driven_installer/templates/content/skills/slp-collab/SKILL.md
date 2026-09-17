@@ -76,7 +76,8 @@ Use `taskctl.sh` as the single CLI for Lead task lifecycle. Source of truth: `he
 bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" [--tags=t1,t2] [--deps=001,002] [--request=path]
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
 bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
-bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT  # acceptance
+bash .agents/skills/slp-collab/scripts/taskctl.sh reopen <id>   # closed -> pending (rework)
 bash .agents/skills/slp-collab/scripts/taskctl.sh decision <id> <decision-path>
 bash .agents/skills/slp-collab/scripts/taskctl.sh callback <peer> <answer-path> <verdict>  # auto-called by the slp-send.sh [DONE] hook; run manually only on hook-miss
 
@@ -123,19 +124,33 @@ bash .agents/skills/slp-collab/scripts/taskctl.sh lock-release <name>
 bash .agents/skills/slp-collab/scripts/taskctl.sh import-existing
 ```
 
-### MICRO / NOTICE lane convention
+### Lane A convention (`NOTICE` / `MICRO`) — no files
 
-MICRO and NOTICE tasks use the same lifecycle with a `micro` / `notice` tag (no new script, no new schema):
+Lanes: **A = chat, B = file, C = council.** Lane A (`NOTICE`/`MICRO`) writes **no request file and
+no handback file** — the dispatch message is the envelope and `update_state.sh note` is the
+handback. Same lifecycle, recorded with `--lane=`:
 
 ```bash
-bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" --tags=micro --request=<request-path>
+bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> "<title>" --lane=micro   # or --lane=notice
 bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
-# ...peer executes and finishes (update_state.sh finish -> one [DONE] callback), then Lead:
-#   MICRO   -> machine-check the diff (numstat + target line + build receipt)
-#   NOTICE  -> check the reported command output
-bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM   # idempotent; once
+# ...Lead sends ONE slp-send.sh message carrying "Task #<id> ... Proof ... Done — update_state.sh note ..."
+# ...peer runs: update_state.sh note <peer> <id> CONFIRM "<one-line evidence>"
+#    -> 1 line appended to <peer>/_state/tasklog.md + "[DONE] <peer>: #<id> CONFIRM — <evidence>"
+#    -> slp-send.sh hook calls `taskctl complete <id> <verdict> "<evidence>"`
+# ...Lead:
+bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM   # acceptance; idempotent; once
+#   MICRO  -> machine-check the diff (numstat + target lines + build receipt)
+#   NOTICE -> check the reported command output
 ```
 
-No separate verify task is dispatched for MICRO/NOTICE. `list --tag=micro` / `--tag=notice` filters the lane in the dashboard. Do not add `status <id> done` — the peer's callback already recorded completion.
+No separate verify task is dispatched for Lane A. `list --lane=micro` / `--lane=notice` filters it.
+If the `[DONE]` message is lost, `taskctl.sh sync` reconciles Lane A from each peer's
+`_state/tasklog.md` — that append-only log is the only artifact a Lane A task leaves behind.
+Do not add `status <id> done` — the callback already recorded completion.
+
+`verify` records **acceptance** (`.acceptance`/`.accepted_at`) and never rewrites the peer's
+`.verdict`, so the dashboard shows both (`Verdict (peer)` and `Accepted`). To send an accepted
+task back for changes, `taskctl.sh reopen <id>` → `pending` → `dispatch`; do not use `blocked`
+for rework — it means the peer could not finish.
 
 [Task Control](scripts/taskctl.sh).

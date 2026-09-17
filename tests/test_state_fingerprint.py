@@ -201,7 +201,7 @@ class FingerprintContractTests(unittest.TestCase):
             self.assertFalse(installer.validate())
 
 
-class FinishActionTests(unittest.TestCase):
+class _FinishFixtureBase(unittest.TestCase):
     """`update_state.sh finish` — the one-command completion duty."""
 
     def setUp(self):
@@ -275,6 +275,9 @@ class FinishActionTests(unittest.TestCase):
         return json.loads(
             (self.peer_dir / "_state" / "status.json").read_text(encoding="utf-8")
         )
+
+class FinishActionTests(_FinishFixtureBase):
+    """`finish` — the Lane B/C one-command completion duty."""
 
     # ---------- happy path ----------
 
@@ -453,6 +456,71 @@ class FinishContractTests(unittest.TestCase):
         self.assertIn("do_done", script)
         stray = list(STATE_SCRIPTS.glob("finish*.sh"))
         self.assertEqual(stray, [], f"unexpected new script(s): {stray}")
+
+
+class LaneANoteTests(_FinishFixtureBase):
+    """`update_state.sh note` — Lane A completion: no handback file, one tasklog line."""
+
+    def note(self, verdict="CONFIRM", evidence="did the thing -> exit 0", task="001"):
+        return run(
+            "bash",
+            self.state_scripts / "update_state.sh",
+            "note",
+            self.peer,
+            task,
+            verdict,
+            evidence,
+        )
+
+    def tasklog(self):
+        return (self.peer_dir / "_state" / "tasklog.md").read_text(encoding="utf-8")
+
+    def test_note_requires_no_handback_file(self):
+        self.start()
+        self.assertFalse(self.answer.exists())
+        out = self.note()
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertFalse(self.answer.exists())
+        s = self.status()
+        self.assertEqual(s["state"], "idle")
+        self.assertEqual(s["last_task"], "001")
+        self.assertEqual(s["last_answer_summary"], "did the thing -> exit 0")
+
+    def test_note_appends_one_tasklog_line(self):
+        self.start()
+        self.note(evidence="first -> ok")
+        self.note(evidence="second -> ok")
+        lines = [l for l in self.tasklog().splitlines() if l and not l.startswith("#") and not l.startswith(">")]
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[0].split("|")[0].strip(), "001")
+        self.assertEqual(lines[0].split("|")[1].strip(), "CONFIRM")
+        self.assertIn("first -> ok", lines[0])
+
+    def test_note_sends_the_pathless_done_callback(self):
+        self.start()
+        self.note(verdict="PARTIAL", evidence="needs a human call")
+        sent = self.send_log.read_text(encoding="utf-8")
+        self.assertIn("target=Lead", sent)
+        self.assertIn("[DONE] xp-peer: #001 PARTIAL — needs a human call", sent)
+
+    def test_note_rejects_an_invalid_verdict(self):
+        self.start()
+        out = self.note(verdict="MAYBE")
+        self.assertNotEqual(out.returncode, 0)
+        self.assertFalse((self.peer_dir / "_state" / "tasklog.md").exists())
+
+    def test_note_rejects_the_tasklog_separator(self):
+        self.start()
+        out = self.note(evidence="a | b")
+        self.assertNotEqual(out.returncode, 0)
+
+    def test_note_reports_a_transport_failure_without_losing_state(self):
+        self.start()
+        self._write_send_stub(exit_code=1)
+        out = self.note()
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("State updated", out.stderr)
+        self.assertEqual(self.status()["state"], "idle")
 
 
 class TaskctlBindingAndSyncTests(unittest.TestCase):
@@ -634,18 +702,107 @@ class TaskctlBindingAndSyncTests(unittest.TestCase):
         self.tc("callback", "engineer-x", str(ans.resolve()), "CONFIRM")
         self.assertEqual(self.task("001")["answer_path"], self._rel("001"))
 
-    def test_non_completion_verdicts_close_as_blocked_and_stay_redispatchable(self):
+    def test_completion_verdicts_finish_the_task_and_keep_the_peer_verdict(self):
+        # A handback is the peer saying "I am done"; a PARTIAL review is a
+        # finished task, not a blocked one. Rework goes through `reopen`.
         for i, verdict in enumerate(("PARTIAL", "CHALLENGE", "REJECT"), start=1):
             task_id = f"{i:03d}"
             self._dispatched(task_id)
             self._write_answer(task_id, verdict)
             self.tc("callback", "engineer-x", self._rel(task_id), verdict)
             t = self.task(task_id)
-            self.assertEqual(t["status"], "blocked", verdict)
+            self.assertEqual(t["status"], "done", verdict)
             self.assertEqual(t["verdict"], verdict)
-            self.assertIsNone(t["completed_at"], verdict)
-            self.tc("dispatch", task_id)
-            self.assertEqual(self.task(task_id)["status"], "dispatched")
+            self.assertIsNotNone(t["completed_at"], verdict)
+
+    def test_reopen_returns_a_closed_task_to_pending_and_stays_dispatchable(self):
+        self._dispatched("001")
+        self._write_answer("001", "REJECT")
+        self.tc("callback", "engineer-x", self._rel("001"), "REJECT")
+        self.assertEqual(self.task("001")["status"], "done")
+        self.tc("reopen", "001")
+        t = self.task("001")
+        self.assertEqual(t["status"], "pending")
+        self.assertIsNone(t["completed_at"])
+        self.assertEqual(t["verdict"], "REJECT")  # history kept
+        self.tc("dispatch", "001")
+        self.assertEqual(self.task("001")["status"], "dispatched")
+
+    def test_reopen_refuses_an_open_task(self):
+        self._dispatched("001")
+        out = self.tc("reopen", "001", check=False)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertEqual(self.task("001")["status"], "dispatched")
+
+    def test_blocked_handback_closes_as_blocked(self):
+        self._dispatched("001")
+        (self.peer_dir / "001-answer-2026-01-02-a.md").write_text(
+            "**Disposition:** BLOCKED\n", encoding="utf-8"
+        )
+        self.tc("sync")
+        t = self.task("001")
+        self.assertEqual(t["status"], "blocked")
+        self.assertIsNone(t["completed_at"])
+
+    def test_verify_never_overwrites_the_peer_verdict(self):
+        """The live defect: a PARTIAL review showed as CONFIRM after acceptance."""
+        self._dispatched("001")
+        self._write_answer("001", "PARTIAL")
+        self.tc("callback", "engineer-x", self._rel("001"), "PARTIAL")
+        self.tc("verify", "001", "CONFIRM")
+        t = self.task("001")
+        self.assertEqual(t["verdict"], "PARTIAL")   # the peer's assessment
+        self.assertEqual(t["acceptance"], "CONFIRM")  # Lead's ruling
+        self.assertEqual(t["status"], "done")
+        self.assertIsNotNone(t["accepted_at"])
+
+    def test_verify_accepts_every_completion_verdict(self):
+        for i, verdict in enumerate(
+            ("CONFIRM", "CONFIRM_WITH_FIXES", "PARTIAL", "CHALLENGE", "REJECT"), start=1
+        ):
+            task_id = f"{i:03d}"
+            self._dispatched(task_id)
+            self.tc("verify", task_id, verdict)
+            self.assertEqual(self.task(task_id)["acceptance"], verdict)
+
+    def test_sync_restores_a_verdict_overwritten_by_an_earlier_tool(self):
+        """Self-heal: the handback owns `.verdict`; acceptance must not lose it.
+
+        Mirrors the live record: answer_path bound, status done, and a verdict
+        that an earlier tool overwrote.
+        """
+        self._dispatched("001")
+        self._write_answer("001", "PARTIAL")
+        data = json.loads(self.db_path().read_text(encoding="utf-8"))
+        data["tasks"]["001"]["status"] = "done"
+        data["tasks"]["001"]["completed_at"] = "2026-01-02T00:00:00Z"
+        data["tasks"]["001"]["answer_path"] = self._rel("001")
+        data["tasks"]["001"]["callback_recorded"] = True
+        data["tasks"]["001"]["verdict"] = "CONFIRM"  # as clobbered before the fix
+        self.db_path().write_text(json.dumps(data), encoding="utf-8")
+        self.tc("sync")
+        self.assertEqual(self.task("001")["verdict"], "PARTIAL")
+
+    def test_sync_preserves_the_original_completion_time(self):
+        self._dispatched("001")
+        self._write_answer("001", "CONFIRM")
+        self.tc("callback", "engineer-x", self._rel("001"), "CONFIRM")
+        first = self.task("001")["completed_at"]
+        self.assertIsNotNone(first)
+        self.tc("sync")  # a repair pass must not move the completion time
+        self.assertEqual(self.task("001")["completed_at"], first)
+
+    def test_dashboard_separates_peer_verdict_from_acceptance(self):
+        self._dispatched("001")
+        self._write_answer("001", "PARTIAL")
+        self.tc("callback", "engineer-x", self._rel("001"), "PARTIAL")
+        self.tc("verify", "001", "CONFIRM")
+        self.tc("dashboard")
+        md = (self.tmp / "herdr-context" / "_tasks" / "DASHBOARD.md").read_text(encoding="utf-8")
+        self.assertIn("| Verdict (peer) | Accepted |", md)
+        row = [l for l in md.splitlines() if l.startswith("| 001 ")]
+        self.assertTrue(row, md)
+        self.assertIn("| PARTIAL | CONFIRM |", row[0])
 
     def test_verify_is_idempotent(self):
         self._dispatched("001")
@@ -950,41 +1107,89 @@ class RequestAnswerContractTests(unittest.TestCase):
             self.assertNotIn("NNN-answer-YYYY-MM-DD-<topic>.md — CONFIRM", doc)
         self.assertIn("it builds the `[DONE]` callback", authoring)
 
-    def test_headers_are_two_lines(self):
+    def test_headers_are_two_lines_for_b_and_c(self):
         authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
-        self.assertIn("Lane: <MICRO|NOTICE|STANDARD|FULL> · lease:", authoring)
+        self.assertIn("Lane: <STANDARD|FULL> · lease:", authoring)
         self.assertIn("**Header rule:**", authoring)
 
-    def test_notice_lane_exists_in_lead_and_authoring(self):
+    def test_four_lanes_map_to_three_groups(self):
         authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
         lead = self.read("skills/slp-lead/SKILL.md")
-        self.assertIn("## 4. NOTICE Lane", authoring)
-        self.assertIn("Lane: NOTICE", authoring)
-        self.assertIn("NOTICE dispatch", lead)
-        self.assertIn("`NOTICE`", lead)
+        for doc in (authoring, lead):
+            self.assertIn("A = chat, B = file, C = council", doc)
+        # the four lane names survive
+        for lane in ("NOTICE", "MICRO", "STANDARD", "FULL"):
+            self.assertIn(lane, lead)
+        self.assertIn("## 3. MICRO — Lane A", authoring)
+        self.assertIn("## 4. NOTICE — Lane A", authoring)
+        self.assertIn("## 5. FULL — Lane C", authoring)
 
-    def test_micro_counts_risk_bearing_lines_and_frees_pure_deletion(self):
+    def test_lane_a_is_message_only_with_widened_gates(self):
         authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
         peer = self.read("skills/slp-peer/SKILL.md")
-        for doc in (authoring, peer):
-            self.assertIn("risk-bearing", doc)
-        self.assertIn("Pure deletion", authoring)
-        self.assertIn("Pure deletion", peer)
+        lead = self.read("skills/slp-lead/SKILL.md")
+        self.assertIn("MESSAGE ONLY", authoring)
+        self.assertIn("≤3 files", authoring)
+        self.assertIn("risk-bearing lines ≤15", authoring)
+        self.assertNotIn("1 file only", authoring)
+        # A lanes write no files
+        self.assertIn("write NO file", lead)
+        self.assertIn("Lane A completion — NO handback file", peer)
+        self.assertIn("update_state.sh note", peer)
 
-    def test_peer_handback_documents_the_lane_shapes(self):
+    def test_escalation_is_defined_for_every_lane(self):
+        peer = self.read("skills/slp-peer/SKILL.md")
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        for doc in (peer, authoring):
+            self.assertIn("needs B", doc)
+            self.assertIn("needs C", doc)
+        self.assertIn("never silently expand", peer)
+
+    def test_lane_a_completion_is_documented_across_layers(self):
         peer = self.read("skills/slp-peer/SKILL.md")
         common = self.read("skills/slp-peer-knowledge/references/COMMON-BASELINE.md")
-        for doc in (peer, common):
-            self.assertIn("NOTICE", doc)
-        self.assertIn("## Deleted", peer)
-        self.assertIn("## Ran", peer)
-        self.assertIn("## Deleted", common)
-        self.assertIn("## Ran", common)
+        collab = self.read("skills/slp-collab/SKILL.md")
+        state = self.read("skills/slp-state/SKILL.md")
+        for doc in (peer, common, collab, state):
+            self.assertIn("tasklog.md", doc)
+            self.assertIn("note", doc)
+        self.assertIn("`taskctl complete", collab.replace("taskctl.sh complete", "taskctl complete"))
+        self.assertIn("sync", collab)
 
     def test_verify_acceptance_and_verdict_status_are_documented(self):
         lead = self.read("skills/slp-lead/SKILL.md")
-        self.assertIn("`verify` is idempotent", lead)
-        self.assertIn("re-dispatchable", lead)
+        self.assertIn("never overwrites `.verdict`", lead)
+        self.assertIn("Re-accepting with the same verdict is a no-op", lead)
+        self.assertIn("Rework is `reopen`, never `blocked`", lead)
+
+    def test_candidate_pin_requires_a_digest(self):
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        lead = self.read("skills/slp-lead/SKILL.md")
+        for doc in (authoring, lead):
+            self.assertIn("shasum -a 256", doc)
+        self.assertIn("Pin:", authoring)
+
+    def test_no_write_lease_excepts_peer_state(self):
+        authoring = self.read("skills/slp-lead/references/ENVELOPE-AUTHORING.md")
+        self.assertIn("except the peer's OWN `_state/`", authoring)
+
+    def test_verdict_set_is_unified_across_the_layers(self):
+        five = ["CONFIRM", "CONFIRM_WITH_FIXES", "PARTIAL", "CHALLENGE", "REJECT"]
+        reviewer = self.read("skills/slp-peer-knowledge/references/REVIEWER-BASELINE.md")
+        examples = self.read("skills/slp-peer/references/HANDBACK_EXAMPLES.md")
+        peer = self.read("skills/slp-peer/SKILL.md")
+        for doc in (reviewer, examples, peer):
+            for verdict in five:
+                self.assertIn(verdict, doc)
+        # BLOCKED is a task outcome, not a completion verdict.
+        self.assertIn("`BLOCKED` is **not** a verdict", reviewer)
+        self.assertIn("`BLOCKED` is not among them", examples)
+
+    def test_acceptance_and_reopen_are_documented_as_the_rework_path(self):
+        lead = self.read("skills/slp-lead/SKILL.md")
+        for doc in (lead, self.read("skills/slp-collab/SKILL.md")):
+            self.assertIn("reopen", doc)
+        self.assertIn("never overwrites `.verdict`", lead)
 
 
 if __name__ == "__main__":

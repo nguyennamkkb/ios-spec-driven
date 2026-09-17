@@ -10,9 +10,9 @@
 #   - Manual operator calls when inspecting or importing task history
 #
 # Usage:
-#   bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> <title> [--tags=a,b] [--deps=001,002] [--id=999] [--request=path]
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh new <peer> <title> [--lane=notice|micro|standard|full] [--tags=a,b] [--deps=001,002] [--id=999] [--request=path]
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh plan <peer> <title> [--priority=critical|high|normal|low] [--due=YYYY-MM-DD] [--tags=a,b] [--deps=001,002] [--id=999]
-#   bash .agents/skills/slp-collab/scripts/taskctl.sh promote <id>
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh promote <id> | reopen <id>
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh dispatch <id>
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh status <id> working|done|blocked|cancelled
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
@@ -23,6 +23,7 @@
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh decision <id> <existing-decision.md>
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh lock-acquire <name> | lock-release <name>
 #   bash .agents/skills/slp-collab/scripts/taskctl.sh callback <peer> <answer-path> <verdict>
+#   bash .agents/skills/slp-collab/scripts/taskctl.sh complete <id> <verdict> "<evidence>"   # Lane A: no handback file
 #
 # Lifecycle (matches the Lead pairing rule in slp-lead):
 #   1. taskctl.sh new/plan  -> capture the ID, write the request path
@@ -163,12 +164,13 @@ next_id() {
 }
 require_task() { jq -e --arg id "$1" '.tasks | has($id)' <<< "$DATA" >/dev/null || fail "unknown task: $1"; }
 role_for() { jq -er --arg peer "$1" '.peers[$peer].role | select(type == "string")' "$REGISTRY" || fail "unregistered peer: $1"; }
-# Verdict -> task status. Only a completion verdict closes a task; anything else
-# (PARTIAL/CHALLENGE/REJECT) is closed-but-unaccepted = blocked, which stays
-# re-dispatchable. One mapping shared by callback/sync/import, so a rejected
-# handback can never be recorded as a finished task.
-status_for_verdict() {
-  case "$1" in CONFIRM|CONFIRM_WITH_FIXES) printf 'done' ;; *) printf 'blocked' ;; esac
+# Handback verdict -> task status. A completion verdict means the PEER finished
+# the task, so the task is done; anything else (BLOCKED, unparseable) means it
+# did not. This is task completion, NOT Lead's assessment: the peer's `.verdict`
+# and Lead's `.acceptance` are separate fields, so a PARTIAL *review* is a
+# finished task, and acceptance never overwrites what the peer reported.
+status_for_handback() {
+  case "$1" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) printf 'done' ;; *) printf 'blocked' ;; esac
 }
 # Canonical artifact path = the form the per-peer glob produces, so records
 # written by different commands compare equal (and the dashboard can relativize
@@ -202,6 +204,45 @@ resolve_task_id() {
       else [$t[] | select((.source_id // .id)==$s and (.status|IN("pending","dispatched","working","blocked")))] end )
     | unique_by(.id) | if length == 1 then .[0].id else empty end' <<< "$DATA"
 }
+# Close a Lane A task from an inline evidence note (no handback file). Shared by
+# the `complete` command and the tasklog reconcile so the two cannot drift.
+apply_complete() {
+  local id="$1" v="$2" e="$3" status stamp
+  status=$(status_for_handback "$v")
+  stamp=$(now)
+  transform --arg id "$id" --arg v "$v" --arg e "$e" --arg status "$status" --arg at "$stamp" '
+    .tasks[$id] |= (.status=$status | .verdict=$v | .evidence=$e
+      | .completed_at=(if $status=="done" then (.completed_at // $at) else null end)
+      | .callback_recorded=true)'
+}
+# Reconcile Lane A tasks from each peer's append-only _state/tasklog.md. A Lane A
+# task has no handback file, so without this a lost [DONE] message would strand
+# it with nothing for `sync` to scan.
+sync_tasklog() {
+  local peer log nnn verdict _ts evidence found status
+  shopt -s nullglob
+  for peer in $(jq -r '.peers | keys[]' "$REGISTRY"); do
+    log="$CONTEXT_DIR/$peer/_state/tasklog.md"
+    [ -f "$log" ] || continue
+    while IFS='|' read -r nnn verdict _ts evidence; do
+      nnn=$(printf '%s' "$nnn" | tr -d '[:space:]')
+      verdict=$(printf '%s' "$verdict" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')
+      evidence=$(printf '%s' "$evidence" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+      case "$nnn" in ''|*[!0-9]*) continue ;; esac
+      case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) continue ;; esac
+      [ -n "$evidence" ] || evidence='(no note)'
+      found=$(jq -r --arg p "$peer" --arg id "$nnn" '
+        [.tasks | to_entries[] | select(.value.peer==$p and ((.value.source_id // .key)==$id))]
+        | if length == 1 then .[0].key else empty end' <<< "$DATA")
+      [ -n "$found" ] || continue
+      status=$(status_for_handback "$verdict")
+      if jq -e --arg id "$found" --arg v "$verdict" --arg e "$evidence" --arg status "$status" \
+           '.tasks[$id] | .status==$status and .verdict==$v and .evidence==$e' <<< "$DATA" >/dev/null; then continue; fi
+      apply_complete "$found" "$verdict" "$evidence"
+      event task.synced "$found" "$(jq -nc --arg src tasklog --arg v "$verdict" '{source:$src,verdict:$v}')"
+    done < "$log"
+  done
+}
 commit() {
   validate <<< "$DATA" || fail 'candidate validation failed'
   [ ! -e "$DB.bak" ] || [ -f "$DB.bak" ] || fail 'tasks.json.bak must be a regular file'
@@ -221,19 +262,21 @@ commit() {
 }
 usage() {
   cat <<'HELP'
-Usage: taskctl.sh new <peer> <title> [--tags=a,b] [--deps=001,002] [--id=999] [--request=path]
+Usage: taskctl.sh new <peer> <title> [--lane=notice|micro|standard|full] [--tags=a,b] [--deps=001,002] [--id=999] [--request=path]
        taskctl.sh plan <peer> <title> [--priority=critical|high|normal|low] [--due=YYYY-MM-DD] [--tags=a,b] [--deps=001,002] [--id=999]
-       taskctl.sh promote <id>
+       taskctl.sh promote <id> | reopen <id>
        taskctl.sh dispatch <id>
        taskctl.sh status <id> working|done|blocked|cancelled
-       taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|REJECT
-       taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--sort=priority]
+       taskctl.sh verify <id> CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT   # acceptance
+       taskctl.sh list [--peer=X] [--status=Y] [--tag=Z] [--lane=L] [--sort=priority]
        taskctl.sh show <id> | sync | dashboard [--html] | import-existing
        taskctl.sh serve [--port=8000]
        taskctl.sh dashboard-open [--port=8901] | dashboard-stop | dashboard-status
        taskctl.sh decision <id> <existing-decision.md>
        taskctl.sh lock-acquire <name> | lock-release <name>
        taskctl.sh callback <peer> <answer-path> <verdict>
+       taskctl.sh complete <id> <verdict> "<evidence>"   # Lane A: no handback file
+       taskctl.sh complete <id> <verdict> "<evidence>"   # Lane A: no handback file
 CONTEXT_DIR isolates a workspace. Mutations return 75 if busy, 3 if committed but
 rendering failed. Reads/regen emit no events. Named locks belong to caller PPID
 (or TASK_LOCK_OWNER_PID); acquire/release them from the same living shell.
@@ -283,7 +326,7 @@ import_existing() {
         verdict=$(awk '/^## Verdict/{v=1;next} v && /^## /{exit} v && /^- \*\*(CONFIRM|CONFIRM_WITH_FIXES|REJECT)\*\*/{gsub(/\*/, "", $2);print $2;exit}' "$file")
       fi
       case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) verdict='' ;; esac
-      status=$(status_for_verdict "$verdict")
+      status=$(status_for_handback "$verdict")
       started=''; completed=''
       if [ "$last" = "$file" ]; then
         completed=$(jq -r '.last_completed_at // empty' <<< "$state")
@@ -342,12 +385,16 @@ sync_tasks() {
       # Ladder is shared with `callback` (resolve_task_id) so the two cannot drift.
       found=$(resolve_task_id "$peer" "$file" "$request" "$base" "$source")
       [ -n "$found" ] || continue
-      status=$(status_for_verdict "$verdict")
-      if jq -e --arg id "$found" --arg status "$status" '.tasks[$id].status==$status' <<< "$DATA" >/dev/null; then continue; fi
+      status=$(status_for_handback "$verdict")
+      # Unchanged only when BOTH the completion state and the peer verdict already
+      # match — the handback owns `.verdict`, so a stale/wrong value is repaired
+      # here instead of being frozen by a status-only check.
+      if jq -e --arg id "$found" --arg status "$status" --arg v "$verdict" \
+           '.tasks[$id].status==$status and (($v=="") or .tasks[$id].verdict==$v)' <<< "$DATA" >/dev/null; then continue; fi
       stamp=$(now)
       transform --arg id "$found" --arg a "$file" --arg v "$verdict" --arg status "$status" --arg at "$stamp" '
         .tasks[$id] |= (.answer_path=$a | .status=$status
-          | .completed_at=(if $status=="done" then $at else null end)
+          | .completed_at=(if $status=="done" then (.completed_at // $at) else null end)
           | .verdict=(if $v=="" then .verdict else $v end)
           | .callback_recorded=true)'
       event task.synced "$found" "$(jq -nc --arg path "$file" '{answer_path:$path}')"
@@ -402,7 +449,7 @@ jq -r --arg workspace "$(basename "$PWD")" --argjson peers "$PEERS" --argjson de
       try (fromdateiso8601 + (7*3600) | strftime("%d/%m %H:%M"))
       catch "unknown" end;
   def row: "| " + (map(cell) | join(" | ")) + " |";
-  def taskrow: "| " + ([.id,.title,.peer,.status,((.deps // [])|join(", "))]|map(cell)|join(" | ")) + " | " + (.request_path|link) + " |";
+  def taskrow: "| " + ([.id,((.lane // "—")|ascii_upcase),.title,.peer,.status,((.deps // [])|join(", "))]|map(cell)|join(" | ")) + " | " + (.request_path|link) + " |";
   def priority_key: [({critical:0,high:1,normal:2,low:3}[.priority // "normal"] // 2), (if (.due_at // "") == "" then "9999" else .due_at end), (.created_at // "")];
   . as $db | [.tasks[]] as $tasks |
   "**Updated (Vietnam time):** " + (.updated_at // "unknown" | to_vn),
@@ -414,12 +461,12 @@ jq -r --arg workspace "$(basename "$PWD")" --argjson peers "$PEERS" --argjson de
       [((.priority // "normal")|ascii_upcase|.[0:3]),.id,.title,.peer,(.due_at|to_vn),((.tags // [])|join(", "))]|row), ""
    else empty end),
   (if ($tasks|map(select(.status!="upcoming" and .status!="done" and .status!="cancelled"))|length) > 0 then
-    "## Active Tasks", "", "| ID | Title | Peer | Status | Dependencies | Request |", "|---|---|---|---|---|---|",
+    "## Active Tasks", "", "| ID | Lane | Title | Peer | Status | Dependencies | Request |", "|---|---|---|---|---|---|---|",
     ($tasks|sort_by(.id)[]|select(.status!="upcoming" and .status!="done" and .status!="cancelled")|taskrow), ""
    else empty end),
-  "## Recently Completed (latest 20)", "", "| ID | Title | Peer | Completed (VN) | Verdict | Answer |", "|---|---|---|---|---|---|",
+  "## Recently Completed (latest 20)", "", "| ID | Lane | Title | Peer | Completed (VN) | Verdict (peer) | Accepted | Evidence / Answer |", "|---|---|---|---|---|---|---|---|",
   ($tasks|map(select(.status=="done"))|sort_by([(.completed_at // ""),.id])|reverse|.[0:20][]|
-    "| " + ([.id,.title,.peer,(.completed_at // "unknown" | to_vn),(.verdict // "—")]|map(cell)|join(" | ")) + " | " + (.answer_path|link) + " |"), "",
+    "| " + ([.id,((.lane // "—")|ascii_upcase),.title,.peer,(.completed_at // "unknown" | to_vn),(.verdict // "—"),(.acceptance // "—")]|map(cell)|join(" | ")) + " | " + (if (.answer_path // "") != "" then (.answer_path|link) else ((.evidence // "—")|cell) end) + " |"), "",
   (if any($tasks[]; (.deps|length)>0) then
     "## Dependency Graph", "", "Task → prerequisites (ASCII):", "", "```text",
     ($tasks[]|select((.deps|length)>0)|(.id|cell) + " -> " + (.deps|map(cell)|join(", "))), "```", ""
@@ -547,7 +594,7 @@ taskctl_main() {
     render_html_best_effort; return
   fi
   load_db
-  local ID='' peer title role tags='' deps='' request='' option status verdict stamp path extra before source matches owner name priority='normal' due='' sort='' base context_abs answer candidate fname prefix
+  local ID='' peer title role tags='' deps='' request='' option status verdict stamp path extra before source matches owner name priority='normal' due='' sort='' base context_abs answer candidate fname prefix lane=''
   before=$DATA
   case "$command" in
     new|plan)
@@ -556,10 +603,12 @@ taskctl_main() {
       for option in "$@"; do case "$option" in
         --tags=*) tags=${option#*=};; --deps=*) deps=${option#*=};; --id=*) ID=${option#*=};;
         --request=*) [ "$command" = new ] || fail "unknown option: $option"; request=${option#*=};;
+        --lane=*) [ "$command" = new ] || fail "unknown option: $option"; lane=${option#*=};;
         --priority=*) [ "$command" = plan ] || fail "unknown option: $option"; priority=${option#*=};;
         --due=*) [ "$command" = plan ] || fail "unknown option: $option"; due=${option#*=};;
         *) fail "unknown option: $option";; esac; done
       case "$priority" in critical|high|normal|low) ;; *) fail "invalid priority: $priority";; esac
+      case "$lane" in ''|notice|micro|standard|full) ;; *) fail "invalid lane: $lane (notice|micro|standard|full)";; esac
       if [ -n "$due" ]; then
         [[ "$due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || fail "invalid due date: $due"
         python3 - "$due" <<'PY' || fail "invalid due date: $due"
@@ -592,8 +641,8 @@ PY
       jq -e --argjson x "$extra" '.tasks as $t | all($x.deps[]; . as $id | $t | has($id))' <<< "$DATA" >/dev/null || fail 'unknown dependency'
       stamp=$(now)
       status=pending; [ "$command" != plan ] || status=upcoming
-      transform --arg id "$ID" --arg peer "$peer" --arg role "$role" --arg title "$title" --arg at "$stamp" --arg request "$request" --argjson x "$extra" --arg status "$status" --arg priority "$priority" --arg due "$due" '
-        .tasks[$id] = ({id:$id,peer:$peer,role:$role,title:$title,status:$status,priority:$priority,due_at:$due,created_at:$at,
+      transform --arg id "$ID" --arg peer "$peer" --arg role "$role" --arg title "$title" --arg at "$stamp" --arg request "$request" --argjson x "$extra" --arg status "$status" --arg priority "$priority" --arg due "$due" --arg lane "$lane" '
+        .tasks[$id] = ({id:$id,peer:$peer,role:$role,title:$title,lane:$lane,status:$status,priority:$priority,due_at:$due,created_at:$at,
           started_at:null,completed_at:null,request_path:$request,answer_path:""} + $x)'
       if [ "$command" = plan ]; then
         event task.planned "$ID" "$(jq -nc --arg priority "$priority" --arg due "$due" '{priority:$priority,due_at:$due}')"
@@ -606,6 +655,18 @@ PY
       [ "$status" = upcoming ] || fail "can only promote from upcoming (current: $status)"
       transform --arg id "$ID" '.tasks[$id].status="pending"'
       event task.promoted "$ID";;
+    reopen)
+      # Rework path for a closed task (e.g. a review accepted with fixes, or a
+      # rejected handback). Blocked is NOT the way back: it means the peer could
+      # not finish. The prior verdict/acceptance stay on the record as history.
+      [ "$#" -eq 1 ] || fail 'reopen requires task id'
+      ID=$1; require_task "$ID"
+      status=$(jq -r --arg id "$ID" '.tasks[$id].status' <<< "$DATA")
+      case "$status" in done|blocked|cancelled) ;; *) fail "can only reopen a closed task (current: $status)";; esac
+      stamp=$(now)
+      transform --arg id "$ID" --arg at "$stamp" '
+        .tasks[$id] |= (.status="pending" | .completed_at=null | .callback_recorded=false)'
+      event task.reopened "$ID" "$(jq -nc --arg previous "$status" '{previous_status:$previous}')";;
     dispatch|status|verify|decision)
       [ "$#" -ge 1 ] || fail "$command requires task id"; ID=$1; shift; require_task "$ID"
       case "$command" in
@@ -627,19 +688,18 @@ PY
           event "$option" "$ID" "$(jq -nc --arg status "$status" '{status:$status}')";;
         verify)
           [ "$#" -eq 1 ] || fail 'verify requires verdict'; verdict=$1
-          case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|REJECT) ;; *) fail 'invalid verdict';; esac
-          # Acceptance is a distinct act from the peer's completion: `.verdict` is
-          # the disposition of record, `.verified_at` records that Lead ruled on it.
-          # Re-ruling with the same verdict is a no-op, so re-confirming a landed
-          # callback never appends a second acceptance event.
-          if jq -e --arg id "$ID" --arg v "$verdict" '.tasks[$id].verified_at != null and .tasks[$id].verdict == $v' <<< "$DATA" >/dev/null; then
+          case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) fail 'invalid verdict';; esac
+          # Acceptance is Lead's ruling on the handback, kept in its OWN field:
+          # `.verdict` stays whatever the peer reported. Re-ruling with the same
+          # acceptance is a no-op, so re-confirming a landed callback is free.
+          # Status is untouched — it records whether the peer finished the task.
+          if jq -e --arg id "$ID" --arg v "$verdict" '.tasks[$id].acceptance == $v' <<< "$DATA" >/dev/null; then
             printf 'TASKS: unchanged\n'; return
           fi
-          stamp=$(now); status=$(status_for_verdict "$verdict")
-          transform --arg id "$ID" --arg v "$verdict" --arg status "$status" --arg at "$stamp" '
-            .tasks[$id] |= (.verdict=$v | .verified_at=$at | .status=$status
-              | .completed_at=(if $status=="done" then (.completed_at // $at) else null end))'
-          event task.verified "$ID" "$(jq -nc --arg verdict "$verdict" '{verdict:$verdict}')";;
+          stamp=$(now)
+          transform --arg id "$ID" --arg v "$verdict" --arg at "$stamp" '
+            .tasks[$id] |= (.acceptance=$v | .accepted_at=$at)'
+          event task.verified "$ID" "$(jq -nc --arg verdict "$verdict" '{verdict:$verdict, acceptance:$verdict}')";;
         decision)
           [ "$#" -eq 1 ] || fail 'decision requires path'; path=$1
           [ -f "$path" ] && [[ "$path" = *.md ]] || fail 'decision must be an existing Markdown file'
@@ -647,17 +707,17 @@ PY
           event task.decision "$ID" "$(jq -nc --arg path "$path" '{path:$path}')";;
       esac;;
     list)
-      peer=''; status=''; tags=''
-      for option in "$@"; do case "$option" in --peer=*) peer=${option#*=};; --status=*) status=${option#*=};; --tag=*) tags=${option#*=};; --sort=*) sort=${option#*=}; [ "$sort" = priority ] || fail "invalid sort: $sort";; *) fail "unknown filter: $option";; esac; done
-      jq --arg peer "$peer" --arg status "$status" --arg tag "$tags" --arg sort "$sort" "$PRIORITY_SORT"'
-        [.tasks[] | select(($peer=="" or .peer==$peer) and ($status=="" or .status==$status) and ($tag=="" or (.tags|index($tag))!=null))]
+      peer=''; status=''; tags=''; lane=''
+      for option in "$@"; do case "$option" in --peer=*) peer=${option#*=};; --status=*) status=${option#*=};; --tag=*) tags=${option#*=};; --lane=*) lane=${option#*=};; --sort=*) sort=${option#*=}; [ "$sort" = priority ] || fail "invalid sort: $sort";; *) fail "unknown filter: $option";; esac; done
+      jq --arg peer "$peer" --arg status "$status" --arg tag "$tags" --arg lane "$lane" --arg sort "$sort" "$PRIORITY_SORT"'
+        [.tasks[] | select(($peer=="" or .peer==$peer) and ($status=="" or .status==$status) and ($lane=="" or (.lane // "")==$lane) and ($tag=="" or (.tags|index($tag))!=null))]
         | if $sort=="priority" then sort_by(priority_key) else . end' <<< "$DATA"; return;;
     show)
       [ "$#" -eq 1 ] || fail 'show requires id'; require_task "$1"; jq --arg id "$1" '.tasks[$id]' <<< "$DATA"; return;;
     import-existing)
       [ "$#" -eq 0 ] || fail 'import-existing takes no arguments'; import_existing;;
     sync)
-      [ "$#" -eq 0 ] || fail 'sync takes no arguments'; sync_tasks;;
+      [ "$#" -eq 0 ] || fail 'sync takes no arguments'; sync_tasks; sync_tasklog;;
     callback)
       [ "$#" -eq 3 ] || fail 'callback requires peer, answer path, verdict'
       peer=$1; path=$2; verdict=$3; role=$(role_for "$peer")
@@ -690,19 +750,42 @@ PY
       request=$(canonical_path "$CONTEXT_DIR" "$peer" "${path/-answer-/-request-}")
       ID=$(resolve_task_id "$peer" "$path" "$request" "$base" "$source")
       case "$ID" in ''|*[!0-9]*) fail 'callback task identity missing or ambiguous; bind request path first';; esac
-      status=$(status_for_verdict "$verdict")
-      if jq -e --arg id "$ID" --arg a "$path" --arg v "$verdict" --arg status "$status" \
-           '.tasks[$id] | .answer_path==$a and .status==$status and .verdict==$v and .callback_recorded==true' <<< "$DATA" >/dev/null; then
+      status=$(status_for_handback "$verdict")
+      # Idempotent on the handback identity, NOT on the verdict: `.verdict` is the
+      # peer's assessment and this command owns it, so a replayed callback (or a
+      # `sync` after Lead's acceptance) re-records it. Without this, a verdict
+      # overwritten by an earlier tool can never be restored from the handback.
+      if jq -e --arg id "$ID" --arg a "$path" --arg status "$status" \
+           '.tasks[$id] | .answer_path==$a and .status==$status and .callback_recorded==true' <<< "$DATA" >/dev/null; then
         printf 'CALLBACK: already logged %s\n' "$ID"; return
       fi
       stamp=$(now)
       transform --arg id "$ID" --arg a "$path" --arg v "$verdict" --arg status "$status" --arg at "$stamp" '
         .tasks[$id] |= (.answer_path=$a | .status=$status
-          | .completed_at=(if $status=="done" then $at else null end)
+          | .completed_at=(if $status=="done" then (.completed_at // $at) else null end)
           | .verdict=$v | .callback_recorded=true)'
       # ONE event per completion. The verdict travels with it; Lead's `verify`
-      # (acceptance) is what appends the separate verified event.
+      # (acceptance) records a separate event and never rewrites `.verdict`.
       extra=$(jq -nc --arg peer "$peer" --arg verdict "$verdict" --arg path "$path" --arg status "$status" '{peer:$peer,verdict:$verdict,answer_path:$path,status:$status}')
+      event task.completed "$ID" "$extra";;
+    complete)
+      # Lane A (NOTICE/MICRO) completion: no handback file exists, so the evidence
+      # travels inline and is stored on the task itself. Idempotent on
+      # (verdict, evidence) so a replayed [DONE] is harmless.
+      [ "$#" -ge 2 ] || fail 'complete requires task id and verdict'
+      ID=$1; shift
+      verdict=$(printf '%s' "$1" | tr -d "\"'\`" | tr '[:lower:]' '[:upper:]'); shift
+      evidence="${1:-}"; [ -n "$evidence" ] || fail 'complete requires a one-line evidence note'
+      [ "$#" -le 1 ] || fail 'complete takes at most one evidence note'
+      require_task "$ID"
+      case "$verdict" in CONFIRM|CONFIRM_WITH_FIXES|PARTIAL|CHALLENGE|REJECT) ;; *) fail "invalid verdict: $verdict";; esac
+      status=$(status_for_handback "$verdict")
+      if jq -e --arg id "$ID" --arg v "$verdict" --arg e "$evidence" --arg status "$status" \
+           '.tasks[$id] | .status==$status and .verdict==$v and .evidence==$e and .callback_recorded==true' <<< "$DATA" >/dev/null; then
+        printf 'COMPLETE: already logged %s\n' "$ID"; return
+      fi
+      apply_complete "$ID" "$verdict" "$evidence"
+      extra=$(jq -nc --arg verdict "$verdict" --arg status "$status" --arg evidence "$evidence" '{verdict:$verdict,status:$status,evidence:$evidence,lane_a:true}')
       event task.completed "$ID" "$extra";;
     lock-acquire|lock-release)
       [ "$#" -eq 1 ] || fail 'lock command requires name'; name=$1
