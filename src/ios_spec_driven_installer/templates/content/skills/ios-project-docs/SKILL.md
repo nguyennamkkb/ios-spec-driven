@@ -494,7 +494,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 ## Functional Prototype
 
-- Pre-FR
+- Runs at 6B post-FR, pre-WF-allocation
 - May reorganize where/when/how functions appear
 - MUST NOT invent required behavior, business rules, permissions, or outcomes
 
@@ -559,7 +559,7 @@ Require:
 Functional Prototype substance check (§18.5 criteria) recorded
 ```
 
-### Feature Screen resume (Step 5)
+### Feature Screen resume (Step 4)
 
 Require:
 

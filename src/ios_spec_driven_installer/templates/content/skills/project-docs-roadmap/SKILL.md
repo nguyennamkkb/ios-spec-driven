@@ -1,6 +1,6 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). v2: reads ALL 7 upstream doc-sets including Experience Model (EI) + UI Design (VD) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). v2: reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill.
 ---
 
 # Required Skills & Files

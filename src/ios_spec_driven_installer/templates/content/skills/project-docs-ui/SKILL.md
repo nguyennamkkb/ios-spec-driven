@@ -1,6 +1,6 @@
 ---
 name: project-docs-ui
-description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Step 3G of the Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from EI + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
+description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Step 3G of the Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from Design Direction + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
 ---
 
 # Required Skills & Files

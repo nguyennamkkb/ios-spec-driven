@@ -1,6 +1,6 @@
 ---
 name: project-docs-flows
-description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). v2: Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + UC + EI + FR. Reads Wireframes + Experience Model + Use Cases + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md.
+description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). v2: Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + FR + FS. Reads Wireframes + PRD + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md.
 ---
 
 # Required Skills & Files

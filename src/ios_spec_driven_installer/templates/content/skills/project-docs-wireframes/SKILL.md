@@ -1,6 +1,6 @@
 ---
 name: project-docs-wireframes
-description: Generate split Wireframes with a product-level Concept Sprint (v2.3 Phase A), divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Experience Model approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
+description: Generate split Wireframes with a product-level Concept Sprint (v2.3 Phase A), divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Design Direction approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
 ---
 
 # Required Skills & Files
