@@ -61,3 +61,6 @@ htmlcov/
 /project-test/
 src/ios_spec_driven_installer/__pycache__/
 TestAgent/
+
+# SLP multi-agent workspace state (local orchestration only)
+herdr-context/
