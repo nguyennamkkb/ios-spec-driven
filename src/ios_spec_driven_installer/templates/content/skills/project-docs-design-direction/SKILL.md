@@ -39,8 +39,9 @@ With the approved concept:
 
 1. Call `project-docs-ui` with approved `Design_Direction.md` §§1–3 as binding input
 2. Enforce `Design_Direction.md` §6 numbers by pointer (4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured) — this skill checks the pointer is cited, ui measures
-3. Verify VD-annex recording: every allocated `VD-XXX` appears in `Design_Direction.md` §5 with thesis + scope + status
-4. After UI Gate pass + explicit user Approve, set `design_direction.status = "approved"` + `design_direction.confirmed_at = now`
+3. Verify VD-annex recording: every allocated `VD-XXX` appears in `Design_Direction.md` §5 with thesis + scope + status + token tables (hex light/dark, typography scale, 4pt spacing grid, motion spring params, haptics per action class)
+4. Confirm ergonomics inputs ride along by pointer (44pt targets, thumb-zone CTA, 390pt overflow — checked per-screen in FS QC + 6D gate, not duplicated here)
+5. After UI Gate pass + explicit user Approve, set `design_direction.status = "approved"` + `design_direction.confirmed_at = now`
 
 ## 3H Sign-off (design validation)
 
@@ -64,8 +65,8 @@ Step 4 may start only when `gate_results.ui = "passed"`, `design_direction.statu
 
 - [ ] §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
 - [ ] `concept_direction` recorded only after Concept Gate pass + explicit user choice
-- [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation
-- [ ] §6 numbers enforced by pointer at 3G orchestration
+- [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)
+- [ ] §6 numbers enforced by pointer at 3G orchestration; ergonomics inputs referenced (not duplicated)
 - [ ] State keys written by owner only; no `[TBD]` placeholders
 
 ## Approve
