@@ -1,6 +1,6 @@
 ---
 name: project-docs-wireframes
-description: Generate split Wireframes with a product-level Concept Sprint (v2.3 Phase A), divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Design Direction approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
+description: Generate split Wireframes with divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Design Direction approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
 ---
 
 # Required Skills & Files
@@ -17,10 +17,9 @@ Before executing this skill, you MUST read these files:
 8. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
 9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
 10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
-11. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §18.6` — Concept Gate rubric (Phase A)
-12. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A; anti-boxing + Identity Statement)
-13. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
-14. `mobile-ui-master/SKILL.md §18.5` — Functional Prototype substance criteria (applied to doc state sequences, no renders)
+11. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A reference; production owned by `project-docs-design-direction`)
+12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
+13. `mobile-ui-master/SKILL.md §18.5` — Functional Prototype substance criteria (applied to doc state sequences, no renders)
 
 **Stage 3–4 inputs (chain-native; retired Experience/UC reads removed):**
 
@@ -61,7 +60,7 @@ Before executing this skill, you MUST read these files:
 24. **Function is not control.** Classify every function as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`; do not give every function permanent screen real estate.
 25. **Prototype by screen importance.** Core screens prototype the top two checked Low-Fi directions; Supporting screens prototype the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based; Commodity screens normally skip with justification.
 26. **Prototype remains neutral and pre-FR.** It may reorganize where/when/how functions appear but must not invent required behavior, business rules, permissions, or outcomes.
-27. **Phase A Concept Sprint runs before any composition (v2.3 NEW).** ≥3 structurally distinct product directions + anti-default-pattern checklist + Identity Statement persisted in `Design_Direction.md` §§1–3, scored as doc directions, gated by Concept Gate §18.6, direction selected by the user. Per-EI composition must not contradict the selected direction.
+27. **Phase A Concept Sprint is owned by `project-docs-design-direction`.** This skill consumes its approved output (`Design_Direction.md` §§1–3 + `concept_direction`), never produces it. Per-screen composition must not contradict the selected direction.
 
 ---
 
@@ -99,7 +98,6 @@ wireframes/
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (including its Product Overview section for medium/large)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` exists — FS provides screen inventory with UC trace
@@ -108,20 +106,6 @@ wireframes/
 ---
 
 ## Workflow
-
-### Phase A (v2.3 NEW): Product Concept Sprint — MANDATORY before Step 0
-
-Follow `references/concept-sprint.md`. Summary:
-
-1. Generate ≥3 product-level concept directions (navigation model + mental model + interaction metaphor + motion personality — structurally distinct, never reskins)
-2. Run the anti-default-pattern checklist and trace every direction to PRD research anchors + UC coverage
-3. Write the Identity Statement ("chất riêng") per direction: one paragraph + 3 signature elements vs top-3 competitors
-4. Persist everything in `Design_Direction.md` §§1–3 (directions + Identity Statement + rejected archive with reasons)
-5. Apply the Concept Gate rubric (§18.6) to the doc directions; record per-direction scores in `Design_Direction.md` §1 (no boards, no handoff)
-6. Concept Gate §18.6 scores directions; the USER selects the winner; orchestrator records `concept_direction`
-7. Skill sets `gate_results.concept = "passed"`
-
-Do NOT proceed to Step 0 until `concept_direction` is recorded and `Design_Direction.md` §§1–3 are approved.
 
 ### Step 0: Restate Direction Intent — MANDATORY before drawing
 

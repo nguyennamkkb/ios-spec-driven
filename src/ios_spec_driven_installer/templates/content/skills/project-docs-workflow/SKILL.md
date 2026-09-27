@@ -129,14 +129,14 @@ Each step produces a **master index** + **per-domain files** (split format from 
 |------|----------|--------------|-------------|-----------|---------------------|
 | 1 | PRD.md + Overview.md (medium/large) | project-docs-prd | gate-prd | none | PRD.md + Overview.md |
 | 2 | Overview.md (medium/large) | project-docs-prd | overview QC | PRD | Overview.md |
-| 3 | Design_Direction.md §§1–5 | project-docs-wireframes (Phase A) → project-docs-ui | gate-concept, gate-ui | PRD, Overview | Design_Direction.md |
+| 3 | Design_Direction.md §§1–5 | project-docs-design-direction (Phase A → 3B/3G orchestration) → project-docs-ui (VD production) | gate-concept, gate-ui | PRD, Overview | Design_Direction.md |
 | 4 | Feature_Screen.md per screen (`FS-XXX`) | project-docs-wireframes | gate-fs | PRD, Overview, Design Direction | Feature_Screen.md |
 | 5 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | gate-fr | PRD, Overview, Design Direction, FS | Functional_Requirements.md + functional-requirements/ folder |
 | 6 | Wireframes.md + wireframes/ + WF allocation | project-docs-wireframes | gate-wireframes | PRD, Design Direction, FS | Wireframes.md + wireframes/ folder |
 | 7 | UX_Flows.md + ux-flows/ | project-docs-flows | gate-flows | PRD, WF, FR, FS | UX_Flows.md + ux-flows/ folder |
 | 8 | Project_Implementation_Roadmap.md + roadmap/ | project-docs-roadmap | gate-roadmap | all above + 3H sign-off | Project_Implementation_Roadmap.md + roadmap/ folder |
 
-**Stage 3 segments:** 3B Product Concept Sprint (concept-sprint.md, Concept Gate rubric on doc-artifacts) → 3G UI direction (project-docs-ui, UI Gate) → 3H Design Validation sign-off.
+**Stage 3 segments:** 3B Product Concept Sprint (design-direction skill; concept-sprint.md, Concept Gate rubric on doc-artifacts) → 3G UI direction (project-docs-ui, UI Gate) → 3H Design Validation sign-off.
 
 **Slug alignment** (stages 5-8): per-domain files share the same `{NN}-{slug}.md` filename across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/`. Index `{NN}` matches PRD feature-group order.
 

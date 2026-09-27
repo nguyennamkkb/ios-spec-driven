@@ -33,7 +33,7 @@ Create full project documentation for `<project-name> [options]`.
 |---|---|
 | 1 | `project-docs-prd` |
 | 2 | `project-docs-prd` (Overview production) |
-| 3 | `project-docs-wireframes` (+ `references/concept-sprint.md`) → `project-docs-ui` — with `mobile-ui-master` (mode=review / ui) |
+| 3 | `project-docs-design-direction` (owns 3B/3G/3H orchestration; VD production stays in `project-docs-ui`) |
 | 4 | `project-docs-wireframes` (Feature Screens) |
 | 5 | `project-docs-fr` |
 | 6 | `project-docs-wireframes` (Step 6 section owns wireframe bodies since D3; D6 wires WF ownership + FS back-fill) |
@@ -99,7 +99,7 @@ For each step:
 |---|---|---|---|
 | 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Quality Check |
 | 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Quality Check |
-| **3** | **`Design_Direction.md` (3B concept + 3G UI direction + 3H sign-off)** | **`project-docs-wireframes` (Phase A) → `project-docs-ui`** | **Concept Gate §18.6 + UI Gate §18.2** |
+| **3** | **`Design_Direction.md` (3B concept + 3G UI direction + 3H sign-off)** | **`project-docs-design-direction` → `project-docs-ui` (VD production)** | **Concept Gate §18.6 + UI Gate §18.2** |
 | 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-wireframes` | FS Quality Check (trace + states + error cover) |
 | 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Gate + Layout Leakage Test |
 | 6 | `Wireframes.md` + `wireframes/` + WF allocation (moved from Step 3 in D3) | `project-docs-wireframes` | Low-Fi §18.4 + Prototype §18.5 + UX Direction Gate |
@@ -131,77 +131,11 @@ After Step 1 approved. Owner: `project-docs-prd`.
 
 # Step 3: Design Direction (Concept + UI Direction)
 
-Step 3 produces the design-direction stage: 3B concept directions + 3G UI direction, both persisted in `Design_Direction.md`, closed by the 3H validation sign-off. `mobile-ui-master` drives creative judgment (review / ui modes); all evidence is doc-artifacts. (Wireframe concept/prototype content lives at Step 6; EI allocation is retired — perceptual contracts are folded per-direction below.)
+Step 3 produces the design-direction stage via the `project-docs-design-direction` skill (3B concept + 3G UI direction + 3H sign-off), persisted in `Design_Direction.md`. Concept protocol: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` (read by the design-direction skill).
 
-## 3B — Product Concept Sprint (NEW)
-
-Follow `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md`.
-
-1. Invoke `project-docs-wireframes` Phase A:
-   - generate **≥3 product-level concept directions** with distinct interaction metaphors / navigation models / mental models — never reskins
-   - run the anti-default-pattern checklist (no tab-bar/list-detail/template starting point without 2 documented rejected alternatives)
-   - write the **Identity Statement** ("chất riêng"): one paragraph + 3 signature elements vs top-3 competitors from PRD research
-   - capture folded perceptual contracts per direction: **First Glance** (what dominates at first sight + why) + **Counter Hypothesis** (one genuinely different attention anchor, its impact, why the chosen thesis wins) — EI allocation is retired; these live with the direction, not in a separate model
-   - persist everything in `Design_Direction.md` §§1–3 (from `doc-templates/Design_Direction.md`): concept directions + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons (template gains explicit fields for these in a follow-up; record them as labeled subsections meanwhile)
-2. Apply the Concept Gate rubric (`mobile-ui-master §18.6`) to `Design_Direction.md` §§1–3: per-direction scoring (Concept-Metaphor Fit, UC Coverage, Distinctiveness, Live-Product Potential, Feasibility, Coherence) plus hard-fails (reskin without rejected alternatives, incomplete anti-default checklist, missing/generic Identity Statement, absent rejected archive, fabricated research anchors). No rendered boards, no manifest rows — the rubric runs on doc-artifacts.
-3. Present scored directions; **user selects the direction**. Orchestrator records `concept_direction = "Concept-X"`.
-4. Wireframes skill sets `gate_results.concept = "passed"`; ask user: **Approve / Modify / Pause**
-
-## 3G — UI Blueprint
-
-`Design_Direction.md` §§4–5 are the committable UI Blueprint output (no separate UI template exists — do not require one).
-
-1. Read:
-   - `doc-templates/Design_Direction.md`
-   - `Design_Direction.md` §§1–3 (approved concept + Identity Statement — binding input)
-   - relevant PRD (Product Truth §5)
-2. Invoke `project-docs-ui`
-   - internally calls `mobile-ui-master mode=ui`
-3. Choose Visual Direction strategy:
-   - Adopt
-   - Blend
-   - Derive
-4. Blend:
-   - max 2 visual axes
-   - must not alter COMPOSITION / NAVIGATION / IA / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR
-5. Produce candidate Visual Direction + 12-section contract; record the chosen direction in `Design_Direction.md` §4 + token tables (hex light/dark, typography scale, spacing grid, motion spring params, haptics per action class) in §5 VD annex
-6. Generate per-WF:
-   - creative information composition
-   - value density
-   - anti-boxing audit
-   - **component specification**
-   - motion spec
-   - a11y mapping (must satisfy `Design_Direction.md` §6 contrast numbers: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured)
-   - adaptive behavior
-7. Run UI Gate §18.2 + First Glance Preservation
-8. After UI Gate pass:
-   - allocate `VD-XXX` (ID scheme unchanged; records live in `Design_Direction.md` §5 VD annex)
-   - `design_direction.status = "gate_passed"`
-   - `gate_results.ui = "passed"`
-9. Ask user: **Approve / Modify / Pause**
-10. After explicit Approve:
-   - `design_direction.status = "approved"`
-   - `design_direction.confirmed_at = now`
-   - proceed to 3H design validation sign-off
-
-## 3H — Design Validation Sign-off (doc-artifacts, no renders)
-
-There is no render handoff. The orchestrator verifies the design is committable:
-
-1. `Design_Direction.md` §§4–5 complete: chosen UI direction recorded, every `VD-XXX` in the annex allocated by `project-docs-ui` after UI Gate
-2. UI Gate §18.2 passed + First Glance Preservation holds
-3. Explicit user approval of the UI direction + VD annex recorded (`design_direction.status = "approved"`, `design_direction.confirmed_at = now`)
-
-Step 4 may start only when:
-
-```text
-gate_results.ui = "passed"
-design_direction.status = "approved"
-design_direction.confirmed_at != null
-Design_Direction.md §§4–5 approved
-```
-
-Then orchestrator sets `gate_results.step3_complete = "passed"` and `completed_steps` includes 3.
+1. Invoke `project-docs-design-direction`
+2. Run Quality Check (`Design_Direction.md` §§1–7 + gate records: `gate_results.concept/ui = "passed"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at 3G: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator sets `gate_results.step3_complete = "passed"` after 3H)
+3. Ask user: **Approve / Modify / Pause**
 
 ---
 

@@ -64,7 +64,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- Experience Model (3A), Wireframes (3C-3F), and the approved `Design_Direction.md` §§1–3 (concept + Identity Statement binding) are all approved. FR and UX Flows are downstream (optional inputs only).
+- The `project-docs-design-direction` skill has approved `Design_Direction.md` §§1–3 (concept + Identity Statement binding) and calls this skill for 3G direction production. FR and UX Flows are downstream (optional inputs only).
 - Need to apply visual expression (typography, color, motion, etc.) without altering upstream
 - Ready to allocate VD-XXX IDs and run UI Gate
 
