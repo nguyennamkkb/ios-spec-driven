@@ -1,6 +1,6 @@
 # Feature Screen — `FS-XXX` [Screen Name]
 
-> **Per-screen build contract (Step 4.5).** Produced by `project-docs-wireframes` from approved WF + FR, AFTER FR (Step 4) and BEFORE UX Flows (Step 5). One file per screen. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
+> **Per-screen build contract (Step 4).** Produced by `project-docs-wireframes` from approved PRD + Design Direction, BEFORE function (Step 5) and wireframes (Step 6). One file per screen. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
 
 ---
 
@@ -27,6 +27,8 @@
 Ordered sections with per-section components (composition + grouping justification only, no styling):
 
 1. **[Section 1]** — [components, order, why grouped]
+   - touch target: [smallest tappable element + measured pt, ≥44pt or exception + rationale]
+   - safe-area notes: [notch / Dynamic Island / home-indicator overlaps, landscape behavior]
 2. **[Section 2]** — [..]
 
 ---
@@ -92,17 +94,18 @@ Classify every action/element on THIS screen (inherited from `wireframes/0N-[slu
 
 > Self-verify AFTER writing. Unchecked item = incomplete.
 
-- [ ] §1 trace complete (`UC-XXX` ↔ `WF-XXX` ↔ `FR-XXX`); conflicts resolve toward UC
+- [ ] §1 trace complete (UC trace recorded; `WF-XXX`/`FR-XXX` links attach at their stages); conflicts resolve toward UC
 - [ ] Every field typed + optional + validation + error key (no guessing left)
-- [ ] Every action has enabled-condition + FR link + loading/success/failure
+- [ ] Every action has enabled-condition + loading/success/failure (no FR links yet)
 - [ ] All 6 screen states covered or N/A with reason
 - [ ] Every function failure mapped to message + recovery
 - [ ] §8 visibility classified per element (nothing permanently visible by default)
+- [ ] Mobile ergonomics: touch targets ≥44pt each; primary CTA inside thumb zone; no overflow at 390pt width
 - [ ] No VD tokens, colors, fonts, spacing values, or motion curves anywhere
 - [ ] Acceptance: 3–5 hand-checkable Given/When/Then
 - [ ] No `[TBD]` / `[TODO]` placeholders anywhere
 
 ### Cross-Document (downstream consumers)
 
-- [ ] UX Flows (Step 5) will cite §6 states + §7 recovery for `TF-XXX` / `SF-XXX` error cover
-- [ ] Roadmap (Step 6) ships this screen only with its FR set complete (no half-screen phases)
+- [ ] UX Flows (Step 7) will cite §6 states + §7 recovery for `TF-XXX` / `SF-XXX` error cover
+- [ ] Roadmap (Step 8) ships this screen only with its FR set complete (no half-screen phases)

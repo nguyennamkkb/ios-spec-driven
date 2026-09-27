@@ -164,14 +164,14 @@ Follow `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-spri
 4. Blend:
    - max 2 visual axes
    - must not alter COMPOSITION / NAVIGATION / IA / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR
-5. Produce candidate Visual Direction + 12-section contract; record the chosen direction in `Design_Direction.md` §4
+5. Produce candidate Visual Direction + 12-section contract; record the chosen direction in `Design_Direction.md` §4 + token tables (hex light/dark, typography scale, spacing grid, motion spring params, haptics per action class) in §5 VD annex
 6. Generate per-WF:
    - creative information composition
    - value density
    - anti-boxing audit
    - **component specification**
    - motion spec
-   - a11y mapping
+   - a11y mapping (must satisfy `Design_Direction.md` §6 contrast numbers: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured)
    - adaptive behavior
 7. Run UI Gate §18.2 + First Glance Preservation
 8. After UI Gate pass:
@@ -213,7 +213,7 @@ After Step 3 approved, before Step 5. Owner: `project-docs-wireframes`.
 2. Invoke `project-docs-wireframes` — one `Feature_Screen.md` (`FS-XXX`) per screen:
    - id + UC trace (`UC-XXX` from PRD §5 Product Truth)
    - entry / exit + back behavior
-   - sections + components (composition only, no styling)
+   - sections + components (composition only, no styling) + touch-target + safe-area notes per section
    - typed fields (type + required + validation + error key)
    - actions (trigger + enabled-condition + loading/success/failure) WITHOUT `WF-XXX`/`FR-XXX` links
    - 6 screen states (`loading` / `content` / `empty` / `error` / `offline` / `permission-denied`)
@@ -255,8 +255,14 @@ FS / Design_Direction
 
 Never `WF → FR` directly.
 
-7. Run Quality Check
-8. Ask user: **Approve / Modify / Pause**
+7. Dark-pattern screen — flag any FR exhibiting manipulation; every flagged FR requires an explicit exit path or consent record:
+   - nagging (repeated prompts pushing an action the user declined) → flag + add decline-persistence (no re-prompt window or user setting to disable)
+   - streak anxiety (loss-framed streaks punishing breaks) → flag + add pause/repair path with no penalty
+   - toxic-positivity / forced positivity (blocking progress behind upbeat coercion) → flag + neutral path with identical outcome
+   - false-hierarchy (visual prominence implying importance the FR doesn't grant) → flag + prominence must match FR priority
+   - record per flagged FR: pattern name + exit path or consent record + reviewer sign-off
+8. Run Quality Check
+9. Ask user: **Approve / Modify / Pause**
 
 ## Step 6: Wireframe
 
@@ -371,6 +377,12 @@ Select the concept with the best balance of:
 - accessibility
 - distinctiveness
 - complexity
+- ethics (no dark patterns: nagging / streak-anxiety / toxic-positivity / false-hierarchy screened at Step 5)
+
+Mobile ergonomics (must pass all 3 — scored alongside the 9 criteria above):
+- touch targets ≥44pt — every tappable element measures ≥44×44pt (iOS HIG minimum); exceptions documented with rationale
+- primary CTA inside the thumb zone — recorded per screen (bottom two-thirds, one-handed reach, no stretch)
+- no layout overflow at 390pt width — no horizontal scroll, clipped controls, or overlapping touch targets at 390×844 logical px
 
 Only after UX Direction Gate passes:
 

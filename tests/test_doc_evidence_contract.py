@@ -127,6 +127,40 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("3H design validation sign-off", ui_skill)
         self.assertNotIn("/pencil-ui", ui_skill)
 
+    def test_mobile_ergonomics_checklist_present_in_gate_and_fs_qc(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+        feature_screen = read("doc-templates/Feature_Screen.md")
+
+        for needle in ("≥44pt", "thumb zone", "390pt"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, command)
+                self.assertIn(needle, feature_screen)
+
+    def test_dark_pattern_screen_present_in_step5_and_6d(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+
+        for needle in ("nagging", "streak", "toxic-positivity", "false-hierarchy", "consent"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, command)
+
+    def test_build_ready_fields_present_in_fs_and_vd_annex(self):
+        feature_screen = read("doc-templates/Feature_Screen.md")
+        design_direction = read("doc-templates/Design_Direction.md")
+
+        self.assertIn("safe-area", feature_screen)
+        for needle in ("spring", "haptics"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, design_direction)
+
+    def test_accessibility_contrast_numbers_present_in_dd_and_3g(self):
+        design_direction = read("doc-templates/Design_Direction.md")
+        command = read("skills/ios-project-docs/SKILL.md")
+
+        for needle in ("4.5:1", "non-text", "luminosity"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, design_direction)
+                self.assertIn(needle, command)
+
     def test_master_skill_v17_rubrics_intact(self):
         renderer_dir = CONTENT / "skills" / "mobile-ui-pencil-renderer"
         master = read("skills/mobile-ui-master/SKILL.md")

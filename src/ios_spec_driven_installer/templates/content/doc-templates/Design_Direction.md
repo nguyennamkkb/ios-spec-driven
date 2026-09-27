@@ -64,11 +64,46 @@
 |----|-----------------|-------|--------|
 | VD-001 | [..] | [..] | `gate_passed` / `approved` (+ `confirmed_at`) |
 
+### Token tables (scope per table: per-VD row above or product-shared — record which)
+
+| Token | Light hex | Dark hex |
+|-------|-----------|----------|
+| `primary` | [#......] | [#......] |
+| `background` | [#......] | [#......] |
+| `accent` | [#......] | [#......] (luminosity re-measured per §6) |
+
+Typography scale (pt + Dynamic Type behavior):
+
+| Style | Size pt | Weight | Notes |
+|-------|---------|--------|-------|
+| `largeTitle` | [..] | [..] | [..] |
+| `body` | [..] | [..] | [..] |
+
+Spacing grid: base **4pt** — screen margins [N]pt, section gaps [N]pt, top-up padding wherever needed to reach 44pt touch minima.
+
+Motion spring params (per transition class, duration capped):
+
+| Transition | Stiffness | Damping | Duration cap |
+|------------|-----------|---------|--------------|
+| [push/present] | [..] | [..] | [..]ms |
+| [sheet/modal] | [..] | [..] | [..]ms |
+
+haptics per action class:
+
+| Action class (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Haptic |
+|--------------------------------------------------------------------------------|--------|
+| [..] | [light/medium/heavy/selection/notification + trigger] |
+
 ---
 
 ## §6. Shared Conventions
 
 - **Accessibility**: [VoiceOver/Dynamic Type/contrast baseline for this product]
+- **Accessibility contrast (numeric, binding — WCAG 2.1 AA):**
+  - body/primary text vs background ≥ **4.5:1** (record measured ratio per text style)
+  - large text (≥18pt regular / ≥14pt bold) ≥ **3:1**
+  - non-text contrast (icons, controls, focus indicators, input borders) ≥ **3:1** per SC 1.4.11
+  - dark-mode accent luminosity rule: re-measure every ratio on dark surfaces — a light-mode pass never carries over; specify separate dark tokens wherever the light accent drops below threshold (record light/dark pairs)
 - **Adaptive behavior**: [compact/regular, iPad, Dark Mode rules]
 - **Empty / error**: [product-wide empty-state and error copy + recovery conventions]
 
