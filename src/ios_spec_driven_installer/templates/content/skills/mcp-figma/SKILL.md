@@ -1,7 +1,6 @@
 ---
 name: mcp-figma
 description: Framelink MCP integration for Figma design context. Use for extracting tokens, component structure, and screen-level UI specs before SwiftUI implementation.
-allowed-tools: Read, Write, MCP
 ---
 
 # Framelink MCP (Figma)

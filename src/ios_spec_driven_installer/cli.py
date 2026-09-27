@@ -40,8 +40,8 @@ def main():
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode", "trae"]),
-    help="Target IDE (claude, opencode, or trae)",
+    type=click.Choice(["claude", "opencode", "trae", "agents"]),
+    help="Target IDE (claude, opencode, trae, or agents)",
 )
 @click.option("--no-backup", is_flag=True, help="Skip backup of existing files")
 @click.option("--force", is_flag=True, help="Force overwrite without confirmation")
@@ -59,6 +59,7 @@ def install(target_dir, ide, no_backup, force):
         ios-spec-driven install --ide claude
         ios-spec-driven install --ide opencode
         ios-spec-driven install --ide trae
+        ios-spec-driven install --ide agents
         ios-spec-driven install ~/MyiOSApp
         ios-spec-driven install --no-backup
     """
@@ -77,11 +78,12 @@ def install(target_dir, ide, no_backup, force):
         console.print("  [1] Claude Code")
         console.print("  [2] OpenCode")
         console.print("  [3] Trae IDE")
+        console.print("  [4] Agents (.agents/)")
 
         choice = click.prompt(
-            "\nEnter your choice", type=click.IntRange(1, 3), default=1
+            "\nEnter your choice", type=click.IntRange(1, 4), default=1
         )
-        ide_map = {1: "claude", 2: "opencode", 3: "trae"}
+        ide_map = {1: "claude", 2: "opencode", 3: "trae", 4: "agents"}
         ide = ide_map[choice]
         console.print(f"\n[green]✓[/green] Selected: {ide.title()}\n")
 
@@ -173,7 +175,7 @@ def install(target_dir, ide, no_backup, force):
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode", "trae"]),
+    type=click.Choice(["claude", "opencode", "trae", "agents"]),
     default="claude",
     help="Target IDE",
 )
@@ -185,7 +187,8 @@ def uninstall(target_dir, ide, force):
     - .claude/ directory (Claude Code)
     - .opencode/ directory (OpenCode)
     - .trae/ directory (Trae IDE)
-    - Config files (.mcp.json, opencode.json, .trae/trae.json)
+    - .agents/ directory (Agents)
+    - Config files (.mcp.json, opencode.json, agents.json, .trae/trae.json)
 
     Examples:
         ios-spec-driven uninstall
@@ -226,7 +229,7 @@ def uninstall(target_dir, ide, force):
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode", "trae"]),
+    type=click.Choice(["claude", "opencode", "trae", "agents"]),
     default="claude",
     help="Target IDE",
 )
@@ -271,7 +274,7 @@ def status(target_dir, ide):
         console.print(table)
 
         # Version info
-        config_dir_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
+        config_dir_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae", "agents": ".agents"}
         config_dir = config_dir_map.get(ide, ".trae")
         console.print(f"\n[dim]Version: {__version__}[/dim]")
         console.print(f"[dim]IDE: {ide.title()}[/dim]")

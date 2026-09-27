@@ -2,7 +2,6 @@
 name: spec-workflow
 description:
   Orchestrate the creation of complete feature specifications (requirements → design → tasks) with approval gates and state tracking. Primary entry point for feature-level spec workflow.
-allowed-tools: Read, Write, Edit, Grep, Glob, Task
 ---
 
 # PREREQUISITES (read in order before starting)
@@ -36,8 +35,8 @@ Only after reading all 7 files, proceed with the workflow below.
 
 ## When to Use
 
-- User invokes `/ios-spec [feature-name]` to start a new feature spec
-- User invokes `/ios-spec [feature-name] --refine` to update an existing spec
+- User invokes the `ios-spec` skill with `[feature-name]` to start a new feature spec
+- User invokes the `ios-spec` skill with `[feature-name] --refine` to update an existing spec
 - All three spec files (requirements, design, tasks) need to be created with approval gates
 
 ## Objective
@@ -47,9 +46,8 @@ Orchestrate the creation of complete feature specifications (requirements → de
 ## Prerequisites
 
 - Project docs exist at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
-  - `PRD.md` (for evidence citations)
+  - `PRD.md` (for evidence citations + UC-XXX IDs from §5 Product Truth)
   - `Functional_Requirements.md` (for FR-XXX IDs)
-  - `Use_Cases.md` (for UC-XXX IDs)
 - `{{IDE_CONFIG_DIR}}specs/[feature-name]/` does not exist yet OR only contains files for the current stage
 
 ---
@@ -96,9 +94,8 @@ Rules:
 ### Step 1: Requirements
 
 Read project documentation:
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` (for evidence)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` (for evidence + UC-XXX IDs from §5)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (for FR-XXX IDs)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` (for UC-XXX IDs)
 
 Extract FR-XXX and UC-XXX IDs relevant to [feature-name].
 
@@ -191,8 +188,8 @@ After all three specs are approved, present completion summary:
 Ready for implementation!
 
 Options:
-1. Start implementation → `/ios-execute [feature-name]`
-2. Make changes → `/ios-spec [feature-name] --refine`
+1. Start implementation → the `ios-execute` skill with `[feature-name]`
+2. Make changes → the `ios-spec` skill with `[feature-name] --refine`
 3. Switch to autopilot mode for execution
 ```
 

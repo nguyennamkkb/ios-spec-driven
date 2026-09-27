@@ -2,13 +2,14 @@
 Installation logic for iOS Spec-Driven Toolkit
 """
 
+import re
 import shutil
 import sys
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, Literal
 
-IDEType = Literal["claude", "opencode", "trae"]
+IDEType = Literal["claude", "opencode", "trae", "agents"]
 
 
 class Installer:
@@ -19,7 +20,7 @@ class Installer:
 
         Args:
             target_dir: Target directory for installation
-            ide: Target IDE ("claude", "opencode", or "trae")
+            ide: Target IDE ("claude", "opencode", "trae", or "agents")
             backup: Whether to backup existing files
         """
         self.target_dir = Path(target_dir).resolve()
@@ -41,6 +42,10 @@ class Installer:
         elif ide == "opencode":
             self.target_config_dir = self.target_dir / ".opencode"
             self.target_config_file = self.target_dir / "opencode.json"
+            self.target_mcp = None
+        elif ide == "agents":
+            self.target_config_dir = self.target_dir / ".agents"
+            self.target_config_file = self.target_dir / "agents.json"
             self.target_mcp = None
         else:  # trae
             self.target_config_dir = self.target_dir / ".trae"
@@ -171,21 +176,30 @@ class Installer:
         """
         return
 
-    def _transform_content_file(self, source_file: Path, target_file: Path):
+    def _transform_content_file(
+        self, source_file: Path, target_file: Path, kind: str = "generic"
+    ):
         """Transform content file paths for target IDE
 
         Replaces {{IDE_CONFIG_DIR}} placeholder with IDE-specific directory:
         - Claude Code: .claude/
         - OpenCode: .opencode/
         - Trae: .trae/
+        - Agents: .agents/
 
         Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
         Also handles legacy .claude/ references for backward compatibility
+
+        `kind` selects kind-specific frontmatter rewrites:
+        - "agent": Claude Code subagent schema requires `tools:` not
+          `allowed-tools:` (skills use `allowed-tools:` — do NOT rewrite
+          those). Match is anchored to start-of-line so body text containing
+          the literal string is left alone.
         """
         content = source_file.read_text(encoding="utf-8")
 
         # Get IDE-specific directory
-        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/"}
+        ide_dir_map = {"claude": ".claude/", "opencode": ".opencode/", "trae": ".trae/", "agents": ".agents/"}
         ide_dir = ide_dir_map.get(self.ide, ".trae/")
 
         # Replace escaped placeholder (for Python f-strings)
@@ -195,27 +209,68 @@ class Installer:
         content = content.replace("{{IDE_CONFIG_DIR}}", ide_dir)
 
         # Legacy: Also replace hardcoded .claude/ for backward compatibility
-        if self.ide in ("opencode", "trae"):
-            content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".trae/")
+        if self.ide in ("opencode", "trae", "agents"):
+            content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".agents/" if self.ide == "agents" else ".trae/")
 
+        # Kind-specific frontmatter rewrites
+        if kind == "agent":
+            # Claude Code subagent schema: `tools` not `allowed-tools`.
+            # Skills use `allowed-tools` — only agent files get this rewrite.
+            content = re.sub(
+                r"^allowed-tools:\s*$",
+                "tools:",
+                content,
+                count=1,
+                flags=re.MULTILINE,
+            )
+
+        # Ensure parent dir exists (skills/<name>/references/ subfolder case)
+        target_file.parent.mkdir(parents=True, exist_ok=True)
         target_file.write_text(content, encoding="utf-8")
 
     def _copy_content(self):
         """Copy shared content to target directory"""
-        # Copy skills (with path transformation)
+        # Copy skills (with path transformation for .md; copy other files
+        # as-is so executable bits and binary content survive)
         if (self.content_dir / "skills").exists():
             skills_target = self.target_config_dir / "skills"
             skills_target.mkdir(parents=True, exist_ok=True)
 
             for skill_dir in (self.content_dir / "skills").iterdir():
-                if skill_dir.is_dir():
-                    skill_target_dir = skills_target / skill_dir.name
-                    skill_target_dir.mkdir(parents=True, exist_ok=True)
+                if not skill_dir.is_dir():
+                    continue
+                skill_target_dir = skills_target / skill_dir.name
+                skill_target_dir.mkdir(parents=True, exist_ok=True)
 
-                    for skill_file in skill_dir.glob("*.md"):
-                        self._transform_content_file(
-                            skill_file, skill_target_dir / skill_file.name
-                        )
+                # Copy ALL files inside the skill (not just .md). Subdirs
+                # like scripts/, agents/, evals/, references/ all carry
+                # content the skill needs at runtime. .md gets placeholder
+                # transformation; everything else is copied raw via
+                # shutil.copy2 so executable bits (chmod +x on .sh) are
+                # preserved.
+                for skill_file in skill_dir.rglob("*"):
+                    # Skip dotfiles anywhere in the path (.DS_Store,
+                    # .gitkeep, macOS metadata) — they have no value to
+                    # the skill and just bloat the install.
+                    if any(
+                        part.startswith(".")
+                        for part in skill_file.relative_to(skill_dir).parts
+                    ):
+                        continue
+                    if not skill_file.is_file():
+                        continue
+
+                    rel = skill_file.relative_to(skill_dir)
+                    target_file = skill_target_dir / rel
+                    target_file.parent.mkdir(parents=True, exist_ok=True)
+
+                    if skill_file.suffix == ".md":
+                        self._transform_content_file(skill_file, target_file)
+                    else:
+                        # Non-text or shell scripts: copy2 preserves mode,
+                        # mtime, and exec bit. Safe for any file type
+                        # since none of our skill assets are binary.
+                        shutil.copy2(skill_file, target_file)
 
         # Copy agents (agents are now optional — only placeholder.md ships.
         # Use _transform_content_file for plain content transformation, no
@@ -226,7 +281,9 @@ class Installer:
 
             for agent_file in (self.content_dir / "agents").glob("*.md"):
                 self._transform_content_file(
-                    agent_file, agents_target / agent_file.name
+                    agent_file,
+                    agents_target / agent_file.name,
+                    kind="agent",
                 )
 
         # Copy shared guides (with path transformation)
@@ -262,23 +319,26 @@ class Installer:
                         hook_file, hooks_target / hook_file.name
                     )
 
-        # Copy commands (OpenCode custom commands)
-        if (self.content_dir / "commands").exists():
-            commands_target = self.target_config_dir / "commands"
-            commands_target.mkdir(parents=True, exist_ok=True)
+        # Commands directory retired (option B): the former
+        # templates/content/commands/ios-*.md entry points now live as
+        # skills/ios-{execute,spec,project-docs}/SKILL.md and ship via the
+        # skills copy path above. No per-command copy logic remains.
 
-            for cmd_file in (self.content_dir / "commands").glob("*.md"):
-                self._transform_content_file(cmd_file, commands_target / cmd_file.name)
-
-        # Copy doc-templates (document templates for project-docs workflow)
+        # Copy doc-templates (document templates for project-docs workflow).
+        # Recurses into subdirectories so split-format templates like
+        # `doc-templates/use-cases/*.md` install correctly. Relative path
+        # under doc-templates/ is preserved. Includes .md AND .json.template
+        # (state template uses .json.template extension).
         if (self.content_dir / "doc-templates").exists():
             templates_target = self.target_config_dir / "doc-templates"
             templates_target.mkdir(parents=True, exist_ok=True)
 
-            for template_file in (self.content_dir / "doc-templates").glob("*.md"):
-                self._transform_content_file(
-                    template_file, templates_target / template_file.name
-                )
+            for template_file in list((self.content_dir / "doc-templates").rglob("*.md")) + \
+                                  list((self.content_dir / "doc-templates").rglob("*.json.template")):
+                relative = template_file.relative_to(self.content_dir / "doc-templates")
+                target_path = templates_target / relative
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                self._transform_content_file(template_file, target_path)
 
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
@@ -320,6 +380,18 @@ class Installer:
                     self.target_dir / "AGENTS.md",
                 )
 
+        elif self.ide == "agents":
+            # Copy Agents config (mirror opencode: config at root, AGENTS.md at root)
+            if (self.format_dir / "agents.json").exists():
+                shutil.copy2(self.format_dir / "agents.json", self.target_config_file)
+
+            # Copy AGENTS.md to project root (same level as agents.json)
+            if (self.format_dir / "AGENTS.md").exists():
+                shutil.copy2(
+                    self.format_dir / "AGENTS.md",
+                    self.target_dir / "AGENTS.md",
+                )
+
         else:  # trae
             # Copy Trae config
             if (self.format_dir / "trae.json").exists():
@@ -333,23 +405,39 @@ class Installer:
         manual sync needed (closes Issue C: drift between validate() and
         templates).
         """
-        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae"}
+        config_prefix_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae", "agents": ".agents"}
         config_prefix = config_prefix_map.get(self.ide, ".trae")
 
         required = []
 
-        # Skills: every templates/content/skills/*/SKILL.md
+        # Skills: every file under templates/content/skills/ — .md docs AND
+        # non-md assets like scripts/ (recurses into references/ subfolders).
+        # Mirrors _copy_content (which ships them via copy2) and skips
+        # dotfiles in both places, so the two can never drift (Issue C).
         skills_dir = self.content_dir / "skills"
         if skills_dir.exists():
             for skill_dir in sorted(skills_dir.iterdir()):
-                if skill_dir.is_dir() and (skill_dir / "SKILL.md").exists():
-                    required.append(f"{config_prefix}/skills/{skill_dir.name}/SKILL.md")
+                if skill_dir.is_dir():
+                    for skill_file in sorted(skill_dir.rglob("*")):
+                        if not skill_file.is_file():
+                            continue
+                        if any(
+                            part.startswith(".")
+                            for part in skill_file.relative_to(skill_dir).parts
+                        ):
+                            continue
+                        rel = skill_file.relative_to(skill_dir).as_posix()
+                        required.append(
+                            f"{config_prefix}/skills/{skill_dir.name}/{rel}"
+                        )
 
-        # Doc templates: every templates/content/doc-templates/*.md
+        # Doc templates: every templates/content/doc-templates/**/*.md
+        # (recurses into subdirectories like use-cases/ for split formats)
         templates_dir = self.content_dir / "doc-templates"
         if templates_dir.exists():
-            for tmpl in sorted(templates_dir.glob("*.md")):
-                required.append(f"{config_prefix}/doc-templates/{tmpl.name}")
+            for tmpl in sorted(templates_dir.rglob("*.md")):
+                relative = tmpl.relative_to(templates_dir)
+                required.append(f"{config_prefix}/doc-templates/{relative.as_posix()}")
 
         # Scripts: every file in templates/content/scripts/
         scripts_dir = self.content_dir / "scripts"
@@ -366,11 +454,9 @@ class Installer:
                 if f.is_file():
                     required.append(f"{config_prefix}/shared/{f.name}")
 
-        # Commands: every templates/content/commands/*.md
-        commands_dir = self.content_dir / "commands"
-        if commands_dir.exists():
-            for cmd in sorted(commands_dir.glob("*.md")):
-                required.append(f"{config_prefix}/commands/{cmd.name}")
+        # Commands manifest retired (option B): no
+        # templates/content/commands/*.md ships anymore; the ios-*
+        # entry points are skills and are covered by the skills glob above.
 
         # IDE-specific root-level files
         if self.ide == "claude":
@@ -378,6 +464,9 @@ class Installer:
             required.append("CLAUDE.md")
         elif self.ide == "opencode":
             required.append("opencode.json")
+            required.append("AGENTS.md")
+        elif self.ide == "agents":
+            required.append("agents.json")
             required.append("AGENTS.md")
         else:  # trae
             required.append(".trae/trae.json")
@@ -401,6 +490,7 @@ class Installer:
             "claude": ".claude",
             "opencode": ".opencode",
             "trae": ".trae",
+            "agents": ".agents",
         }.get(self.ide, ".trae")
 
         for file_path in required_files:
@@ -431,8 +521,8 @@ class Installer:
         """Remove toolkit files
 
         Removes:
-        - Config directory (.claude/, .opencode/, or .trae/)
-        - Config files (.mcp.json, opencode.json, or .trae/trae.json)
+        - Config directory (.claude/, .opencode/, .agents/, or .trae/)
+        - Config files (.mcp.json, opencode.json, agents.json, or .trae/trae.json)
         - Behavioral guidelines (CLAUDE.md or AGENTS.md)
         """
         # Remove config directory
@@ -444,6 +534,8 @@ class Installer:
             self.target_mcp.unlink()
         elif self.ide == "opencode" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
+        elif self.ide == "agents" and self.target_config_file and self.target_config_file.exists():
+            self.target_config_file.unlink()
         elif self.ide == "trae" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
 
@@ -452,7 +544,7 @@ class Installer:
             claude_md = self.target_dir / "CLAUDE.md"
             if claude_md.exists():
                 claude_md.unlink()
-        elif self.ide == "opencode":
+        elif self.ide in ("opencode", "agents"):
             agents_md = self.target_dir / "AGENTS.md"
             if agents_md.exists():
                 agents_md.unlink()
@@ -469,7 +561,10 @@ class Installer:
             "Doc Templates": (self.target_config_dir / "doc-templates").exists(),
             "Scripts": (self.target_config_dir / "scripts").exists(),
             "Guides": (self.target_config_dir / "shared").exists(),
-            "Commands": (self.target_config_dir / "commands").exists(),
+            "Workflow Skills": all(
+                (self.target_config_dir / "skills" / name / "SKILL.md").exists()
+                for name in ("ios-execute", "ios-spec", "ios-project-docs")
+            ),
             "Config": (
                 self.target_mcp.exists()
                 if self.ide == "claude" and self.target_mcp

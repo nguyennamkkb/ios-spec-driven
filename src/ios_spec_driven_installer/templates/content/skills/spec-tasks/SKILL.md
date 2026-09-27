@@ -1,7 +1,6 @@
 ---
 name: spec-tasks
 description: Create implementation plan from design. Use when creating tasks.md, breaking down work by feature, planning implementation.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files
@@ -124,7 +123,7 @@ Do the tasks look good?
 
 - **Approve (option 1)**: set `stage = approved_tasks`, stop and wait for explicit execution command
 - **Modify**: revise tasks, keep `stage = draft_tasks`, re-run gate
-- **Start execution (option 3)**: set `stage = approved_tasks`, invoke `/ios-execute [feature-name]`
+- **Start execution (option 3)**: set `stage = approved_tasks`, invoke the `ios-execute` skill with `[feature-name]`
 - **Pause**: end session
 
 **Execution trigger safety**: Never auto-start execution from ambiguous user replies. Start execution only on explicit intent.

@@ -1,14 +1,6 @@
 ---
 name: project-docs-prd
 description: Create PRD.md through interactive discovery and market research. Use when creating PRD, conducting market analysis, defining product strategy.
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - WebSearch
-  - WebFetch
 ---
 
 # Required Skills & Files
@@ -18,8 +10,6 @@ Before executing this skill, you MUST read these files:
 1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` — PRD template
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-quality-gates/SKILL.md` — Quality gate skill
-
 ## Non-Negotiable Rules
 
 - **Ask discovery questions first.** No research before the user answers.
@@ -35,13 +25,15 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- User invokes `/ios-project-docs` step 1
+- User invokes the `ios-project-docs` skill, step 1
 - Need to define product strategy before any other project doc
 - All 14 PRD sections (per template) need to be filled
 
 ## Objective
 
 Create a PRD.md through interactive discovery and market research. Every claim must be backed by verifiable sources. No fabricated data.
+
+**Overview split (S1):** the former embedded overview content now lives in the standalone `Overview.md` (`doc-templates/Overview.md`). For `size = medium|large`, also produce `specs/[project-name]/Overview.md` (vision summary, architecture direction, tech stack, execution notes); for `size = small`, skip `Overview.md` after user confirmation. Downstream skills read PRD + `Overview.md` for architecture/NFR context.
 
 ## Prerequisites
 
@@ -108,6 +100,41 @@ Would you like me to proceed with AI-assisted discovery? [Yes/No]
 - **Option A**: Wait for user answers. Do not guess.
 - **Option B**: Research first, propose options, let user choose.
 - Do not skip ahead. The direction (user-defined or AI-proposed) drives everything that follows.
+
+#### Question 6: Project Size (MANDATORY — affects all 7 steps)
+
+After the 5 discovery questions are answered, ask:
+
+> **Q6**: "Based on your answers, which project size fits best?
+> - **Small** (1–2 features, 1 developer, MVP/prototype, ~12–18 UCs, ≥12 screens, 1–2 phases)
+> - **Medium** (3–7 features, small team, production-ready, ~20–35 UCs, ≥25 screens, 2–4 phases)
+> - **Large** (8+ features, multi-team, complex domain, ~35+ UCs, ≥40 screens, 4+ phases)"
+
+**Recommend** based on discovery answers. **Default**: Medium if user is unsure.
+
+**Save size to `.project-docs-state.json`** at project root:
+```json
+{
+  "project": "<project-name>",
+  "size": "small|medium|large",
+  "size_confirmed_at": "<ISO timestamp>",
+  "current_step": 1,
+  "completed_steps": [],
+  "gate_results": { "...": "pending" }
+}
+```
+
+If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
+
+**Size affects downstream steps (1–7)**:
+
+| Size | Thresholds (override per project) |
+|------|------------------------------------|
+| Small | Evidence Table ≥14 sources, ≥12 screens, **1–2 phases**, **skip Overview.md**, **no sub-spec rule**, 1–2 features |
+| Medium | Evidence Table ≥28 sources, ≥25 screens, **2–4 phases**, **full sub-spec rule**, 3–7 features |
+| Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, 8+ features |
+
+The Quality Check section at end of `PRD.md` template reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
 
 ### Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
 
@@ -514,6 +541,8 @@ Document in a Competitor Matrix before writing PRD.
 
 Create the PRD at `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`.
 
+For `size = medium|large`, also create `{{IDE_CONFIG_DIR}}specs/[project-name]/Overview.md` from `doc-templates/Overview.md` (vision summary, architecture direction, tech stack, execution notes). For `size = small`, skip `Overview.md` after user confirmation.
+
 Reference the template structure from `doc-templates/PRD.md` for section layout.
 
 #### PRD Sections
@@ -526,7 +555,7 @@ The PRD includes all 14 sections covering:
 
 Replace `[project-name]` with the actual project directory name.
 
-### Phase 4: Source Count Verification and Quality Gate
+### Phase 4: Source Count Verification and Quality Check
 
 #### Step 1: Verify Evidence Table
 
@@ -543,10 +572,10 @@ Before proceeding, verify source count:
 - **If 35-50 sources**: Excellent coverage
 - **If 50+ sources**: Outstanding thoroughness
 
-#### Step 3: Quality Gate
+#### Step 3: Quality Check
 
-1. Run the PRD quality gate: invoke `project-docs-quality-gates` with gate `gate-prd`
-2. Fix any issues the gate raises
+1. Run the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
+2. Fix any items that fail the check
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
 
 #### Step 4: Present Source Count to User
@@ -569,11 +598,9 @@ Paywall Limitations (if any):
 
 ---
 
-## Quality Gates
+## Validation
 
-| Gate | Skill | Pass Criteria |
-|------|-------|---------------|
-| `gate-prd` | `project-docs-quality-gates` | Evidence Table ≥28 unique sources (target 35-50), 5 competitors with App Store links, all 14 PRD sections present, no placeholders |
+Validation is performed by the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — read and self-verify every item before declaring the document complete.
 
 ---
 
@@ -590,6 +617,7 @@ Paywall Limitations (if any):
 ## Output Contract
 
 - File: `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
+- For `size = medium|large`: also `{{IDE_CONFIG_DIR}}specs/[project-name]/Overview.md`
 - All 14 sections (per template) filled
 - Evidence Table with ≥28 unique sources, summary row, 6 columns
 - Competitor Matrix with 5 competitors (App Store links verified)

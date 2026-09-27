@@ -59,7 +59,7 @@ Load and validate spec readiness:
 1. Read `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json`
 2. Verify `stage = approved_tasks`
 3. Confirm `requirements.md`, `design.md`, `tasks.md` all exist
-4. If any check fails, stop and direct user to `/ios-spec` command
+4. If any check fails, stop and direct user to the `ios-spec` skill
 
 ### Step 2: Load Context
 
@@ -122,15 +122,15 @@ Update `spec-state.json`: `stage = done`
 ### Step 8: Integration with Other Workflows
 
 ```
-/ios-spec command completes spec creation →
+the `ios-spec` skill completes spec creation →
   Handoff to execution-workflow →
     User confirms mode → execution begins
 ```
 
 ```
-/ios-project-docs creates roadmap →
-  /ios-spec creates spec for a feature →
-    /ios-execute implements the feature
+the `ios-project-docs` skill creates roadmap →
+  the `ios-spec` skill creates spec for a feature →
+    the `ios-execute` skill implements the feature
 ```
 
 ---
@@ -194,8 +194,8 @@ After all tasks complete, present summary:
 - Spec updates: [if any refinement occurred]
 
 ### Options:
-1. Start next feature → `/ios-spec`
-2. Review changes → `/ios-execute verify [feature-name]`
+1. Start next feature → the `ios-spec` skill
+2. Review changes → the `ios-execute` skill with `verify [feature-name]`
 ```
 
 Update `spec-state.json`: `stage = done`.

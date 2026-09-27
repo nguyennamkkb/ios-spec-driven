@@ -1,7 +1,6 @@
 ---
 name: spec-refine
 description: Apply changes to existing specs by impact level. Routes minor updates to patch path and medium/major updates to partial or full regeneration. Use when modifying existing requirements, design, or tasks.
-allowed-tools: Read, Write, Edit, Grep, Glob, Task
 ---
 
 # Required Skills & Files
@@ -30,7 +29,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- User invokes `/ios-spec [feature-name] --refine`
+- User invokes the `ios-spec` skill with `[feature-name] --refine`
 - Existing feature spec has approved `requirements.md`, `design.md`, `tasks.md`
 - User requests a change to one or more of those files
 

@@ -1,7 +1,6 @@
 ---
 name: spec-design
 description: Write technical design for features. Use when designing architecture, wireframes, file/folder structure, data flow, state management.
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Required Skills & Files
@@ -53,7 +52,7 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 ### Phase 1: Read Context
 
 1. Read `requirements.md` to extract all AC-XXX.Y IDs
-2. Read project docs for architecture context (Project_Overview.md, Functional_Requirements.md)
+2. Read project docs for architecture context (PRD.md §7.2.1, Functional_Requirements.md)
 3. Determine implementation intent:
    - Ask user: "Do you prefer logic-first, UI-first, or hybrid approach?"
    - Logic-first: start with domain models, services, then wire to UI
