@@ -19,8 +19,7 @@ Before executing this skill, you MUST read these files:
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 (REQUIRED; selected direction + VD annex)
 11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (3H sign-off input)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (3H sign-off input)
 
 ## Non-Negotiable Rules
 
@@ -80,7 +79,6 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` (split) exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (split) exists AND is approved (v2 NEW)
 - `Design_Direction.md` §§4–5 approved (3H sign-off above)
 
 If the 3H sign-off is incomplete, STOP and direct the user to Step 3H; do not create any Roadmap file.
@@ -291,10 +289,7 @@ Do NOT copy detailed spec content here — it lives in per-domain files.
 
 When a domain's feature spec count grows beyond threshold, split into sub-specs.
 
-**Triggers** (apply uniformly):
-- Per-domain file would have >5 High-priority FRs, OR
-- Per-domain file would have >15 total FRs, OR
-- Per-domain file length would exceed ~500 lines
+**Triggers**: see `project-docs-contract` §Sub-Spec Splitting (single source of truth; this skill already prereqs contract — no local copy).
 
 **Structure when triggered** (per-domain sub-folder):
 

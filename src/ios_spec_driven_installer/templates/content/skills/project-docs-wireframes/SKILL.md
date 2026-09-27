@@ -507,13 +507,11 @@ After completing all screen wireframes, audit component consistency:
 
 | Check | Question |
 |-------|----------|
-| Size | Same height/width across all screens? |
 | Position | Same screen zone? |
-| Icon | Same SF Symbol or asset? |
-| Label | Same text? |
-| Color | Same semantic color? |
 | Behavior | Same interaction pattern? |
 | State | Same loading/error/disabled appearance? |
+
+(Size / Icon / Label / Color live in ui Validation — visual-expression concern.)
 
 Any inconsistency must be documented in §G Approved Wireframes.
 

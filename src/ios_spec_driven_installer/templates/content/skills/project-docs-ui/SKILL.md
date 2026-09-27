@@ -146,11 +146,10 @@ Mandatory. The master skill in `mode=ui` performs:
 Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.2
 Invoke with: mode=ui
 Inputs:
-  - UC (product truth reference)
-  - EI (perceptual hypothesis)
+  - PRD §5 (product truth reference)
+  - Design Direction §§1–3 (concept + perceptual contracts)
   - WF (structural design)
   - FR (behavioral contract)
-  - UX Flow (state + transition contract)
   - brand references (optional)
   - platform constraints
 Output expected: Visual Direction Contract + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + UI Gate score
@@ -361,6 +360,7 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 Validation by:
 - **UI Gate rubric** (mobile-ui-master §18.2) — full scoring
 - **First Glance Preservation hard checks** — every Core screen verified
+- **Cross-screen visual consistency** (moved from wireframes audit — ui concern): Size (same height/width?) · Icon (same SF Symbol or asset?) · Label (same text?) · Color (same semantic color?)
 - **Quality Check sections** at end of templates
 
 ---

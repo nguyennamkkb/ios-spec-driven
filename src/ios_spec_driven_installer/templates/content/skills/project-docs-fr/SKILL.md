@@ -329,18 +329,13 @@ NOT per-FR. See contract §Layout Leakage Rule.
 
 ## Design-Discovered Requirement Protocol (v2 NEW)
 
-If Wireframes reveals a behavior not present in UC/FR (e.g., comparison view requires simultaneous display for the user to understand differences), follow the protocol:
+If FS/DD reveals a behavior not present in PRD §5/FR (e.g., comparison view requires simultaneous display for the user to understand differences), follow the protocol (entry Step 5 item 6, verbatim route):
 
 ```text
-WF phát hiện candidate behavior mới
-        ↓
-WF ghi vào file: "Design-discovered requirement candidate"
-        ↓
-User review
-        ↓
-Update UC (với rationale tại sao cần behavior này)
-        ↓
-Derive FR mới từ UC đã update
+FS / Design_Direction
+→ Design-Discovered Requirement Candidate
+→ PRD §5 review/update
+→ FR derive
         ↓
 Update downstream: FR → UX Flow → UI
 ```
@@ -349,12 +344,12 @@ Update downstream: FR → UX Flow → UI
 
 ```text
 WF → tự tạo FR
-WF → silently modify UC
+FS → silently modify PRD §5
 ```
 
-Mọi behavior mới phải đi qua UC trước. Đảm bảo Product Truth không bị silently mở rộng bởi design exploration.
+Mọi behavior mới phải đi qua PRD §5 trước. Đảm bảo Product Truth không bị silently mở rộng bởi design exploration.
 
-If FR is being created because of a design discovery, document the source: "Discovered during Wireframes step. UC updated to add UC-XXX. FR derived from UC-XXX."
+If FR is being created because of a design discovery, document the source: "Discovered during FS/DD work. PRD §5 updated. FR derived from PRD §5."
 
 ---
 

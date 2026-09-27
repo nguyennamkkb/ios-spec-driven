@@ -412,13 +412,11 @@ When a single domain's content grows beyond the threshold, split it into a sub-s
 
 | Doc-set | Trigger 1 | Trigger 2 | Notes |
 |---|---|---|---|
-| Use Cases (Step 2) | >5 High-priority UCs | >15 total UCs OR >~500 dòng | Giữ v1 rule |
-| **Experience Model (Step 3A) [v2 NEW]** | **>8 EI/domain** | **>~500 dòng** (effective: selected concepts + rejected archive + matrices + reasoning) | **Không dùng FR count**. Archive vẫn tính vào 500 dòng (cognitive load). |
-| Wireframes (Step 3C) | >5 High-priority WFs | >15 total WFs OR >~500 dòng | Giữ v1 rule |
-| Functional Requirements (Step 4) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Giữ v1 rule |
-| UX Flows (Step 5) | >5 High flows | >15 total flows OR >~500 dòng | Giữ v1 rule |
-| **UI Design (Step 3G) [v2 NEW]** | **>8 WF designs/domain** | **>~500 dòng** | **Không split theo technical layer**. Nếu nhiều visual sub-feature độc lập thì split theo sub-feature. |
-| Roadmap (Step 6) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Giữ v1 rule |
+| Wireframes (stage 6) | >5 High-priority WFs | >15 total WFs OR >~500 dòng | Giữ v1 rule |
+| Functional Requirements (stage 5) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Giữ v1 rule |
+| UX Flows (stage 7) | >5 High flows | >15 total flows OR >~500 dòng | Giữ v1 rule |
+| **UI Direction (stage 3)** | **>8 WF designs/domain** | **>~500 dòng** | **Không split theo technical layer**. Nếu nhiều visual sub-feature độc lập thì split theo sub-feature. |
+| Roadmap (stage 8) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Giữ v1 rule |
 
 **Structure when triggered:**
 
@@ -471,16 +469,19 @@ Mỗi loại artifact owns một **concern** riêng biệt. Không có rank orde
 
 ```
 PRD
-  owns: WHY / Business Truth
+  owns: WHY / Business Truth + Product Truth §5 (feature groups, GF flows, ACs)
 
-UC
-  owns: User/Product Behavior Truth — WHAT must remain true
+Overview
+  owns: Vision / Architecture / Stack summary (medium/large)
+
+Design Direction
+  owns: Concept + UI direction + perceptual contracts (First Glance / Counter Hypothesis) + VD annex
+
+FS
+  owns: Screen Build Contract — sections, fields, actions, states, error cover per screen
 
 FR
   owns: System Behavior Contract — HOW the system responds to behavior
-
-EI
-  owns: Perceptual / Experience Hypothesis — attention, scan, mental model
 
 WF
   owns: Structural Design Decision — composition, interaction, navigation
@@ -495,19 +496,19 @@ Roadmap
   owns: Implementation Ordering — phase grouping, dependencies
 ```
 
-**Important**: Trong cùng một concern, có ownership rõ ràng (UC owns user behavior, không phải FR). Giữa các concern khác nhau, không có rank order — chỉ có reconciliation qua loop-back rules.
+**Important**: Trong cùng một concern, có ownership rõ ràng (PRD §5 owns user behavior, không phải FR). Giữa các concern khác nhau, không có rank order — chỉ có reconciliation qua loop-back rules.
 
 **Reconciliation rule (precedence khi conflict xảy ra):**
 
 ```
-PRD / UC truth  >  creative hypothesis
+PRD §5 truth  >  creative hypothesis
 ```
 
-Ngh�a là:
-- Nếu EI/UI đề xuất thay đ�i product behavior → UC wins, refuse change.
-- Nếu UI style đòi hỏi structural change → UC + EI + WF wins, UI loop back qua Wireframes Gate.
-- Nếu FR conflict với UC → UC wins, FR phải re-derive (Layout Leakage Rule cũng enforce điều này).
-- Nếu WF conflict với EI rationale → EI rationale wins, WF phải loop back qua Experience Gate.
+Nghĩa là:
+- Nếu DD/UI đề xuất thay đổi product behavior → PRD wins, refuse change.
+- Nếu UI style đòi hỏi structural change → PRD + DD + WF wins, UI loop back qua Wireframes Gate.
+- Nếu FR conflict với PRD §5 → PRD wins, FR phải re-derive (Layout Leakage Rule cũng enforce điều này).
+- Nếu WF conflict với DD rationale → DD rationale wins, WF phải loop back qua UX Direction Gate.
 
 **Important**: Mỗi artifact protects its own concern against override. EI rationale **bảo vệ perceptual thesis** chống lại visual/structural override. UC rationale **bảo vệ Product Truth** chống lại mọi creative override. FR rationale **bảo vệ behavioral contract** chống lại layout leakage.
 
