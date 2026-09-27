@@ -1,10 +1,13 @@
 ---
+name: ios-execute
 description: Execute feature implementation (implement, verify, refine)
 ---
 
-# COMMAND: Execute Feature Implementation
+# Execute Feature Implementation
 
-Implement the `$ARGUMENTS` feature using structured execution workflow.
+> Entry-point skill. Delegates to `execution-workflow`; entry point only — no logic lives here.
+
+Implement the `<feature-name>` feature using structured execution workflow.
 
 ## Prerequisites Check
 
@@ -13,7 +16,7 @@ Before executing, verify ALL:
 - `stage = approved_tasks` in spec-state.json
 - `requirements.md`, `design.md`, `tasks.md` all exist
 
-If prerequisites fail → tell user to run `/ios-spec <feature-name>` first.
+If prerequisites fail → tell user to run the `ios-spec` skill on `<feature-name>` first.
 
 ## Workflow: 4 Phases
 
@@ -81,8 +84,11 @@ After each phase, run gate checks:
 - Track all changes in spec-state.json
 
 ## Usage
+
+Invoke this skill with the feature name:
+
 ```
-/ios-execute login
-/ios-execute "login feature"
-/ios-execute login --mode autopilot
+<feature-name> (e.g. `login`)
+"<feature-name>" (e.g. `"login feature"`)
+<feature-name> --mode autopilot
 ```

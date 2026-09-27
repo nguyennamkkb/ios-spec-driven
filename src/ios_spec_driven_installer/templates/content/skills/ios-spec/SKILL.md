@@ -1,11 +1,14 @@
 ---
+name: ios-spec
 description: Create feature specification (requirements, design, tasks)
 allowed-tools: Read, Write, Edit, Grep, Glob, Task
 ---
 
-# COMMAND: Create Feature Specification
+# Create Feature Specification
 
-Create feature specification for $ARGUMENTS.
+> Entry-point skill. Delegates to `spec-workflow`; entry point only — no logic lives here.
+
+Create feature specification for `<feature-name>`.
 
 ## Workflow: 3 Steps in Order
 
@@ -60,7 +63,7 @@ Also update `spec-state.json` after each approval.
 
 After all 3 specs approved:
 - Display completion summary
-- Offer next step: `/ios-execute <feature-name>`
+- Offer next step: the `ios-execute` skill on `<feature-name>`
 
 ## Rules
 - Write files only under `{{IDE_CONFIG_DIR}}specs/<feature-name>/`
@@ -74,8 +77,11 @@ After all 3 specs approved:
 - `--mode fast` - Streamlined gates, reduced section depth
 
 ## Usage
+
+Invoke this skill with the feature name:
+
 ```
-/ios-spec login
-/ios-spec "login feature"
-/ios-spec "login" --mode strict
+<feature-name> (e.g. `login`)
+"<feature-name>" (e.g. `"login feature"`)
+"<feature-name>" --mode strict
 ```

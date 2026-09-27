@@ -24,8 +24,8 @@ class PencilWorkflowContractTests(unittest.TestCase):
         self.assertEqual(pencil["review_status"], "pending")
         self.assertEqual(pencil["manifest"], "pencil/Pencil_Manifest.md")
 
-    def test_project_docs_command_has_both_resumable_handoffs(self):
-        command = read("commands/ios-project-docs.md")
+    def test_project_docs_skill_has_both_resumable_handoffs(self):
+        command = read("skills/ios-project-docs/SKILL.md")
 
         self.assertIn('handoff_step = 3', command)
         self.assertIn('/pencil-ui <project> --concept', command)
@@ -35,13 +35,12 @@ class PencilWorkflowContractTests(unittest.TestCase):
         self.assertIn('highfi_review_status = "passed"', command)
 
     def test_v23_concept_sprint_contract_is_consistent_across_layers(self):
-        command = read("commands/ios-project-docs.md")
+        command = read("skills/ios-project-docs/SKILL.md")
         state = json.loads(read("doc-templates/project-docs-state.json.template"))
         pencil = state["pencil"]
         sprint = read("skills/project-docs-wireframes/references/concept-sprint.md")
         master = read("skills/mobile-ui-master/SKILL.md")
         renderer = read("skills/mobile-ui-pencil-renderer/SKILL.md")
-        pencil_ui = read("commands/pencil-ui.md")
         concept_template = read("doc-templates/Prototype_Concept.md")
         concept_rendering = read(
             "skills/mobile-ui-pencil-renderer/references/concept-rendering.md"
@@ -53,7 +52,7 @@ class PencilWorkflowContractTests(unittest.TestCase):
         self.assertEqual(pencil["concept_review_status"], "pending")
         self.assertIsNone(pencil["concept_direction"])
 
-        # Command Step 3B wires the sprint end-to-end
+        # Entry-point skill Step 3B wires the sprint end-to-end
         self.assertIn("references/concept-sprint.md", command)
         self.assertIn("concept_direction", command)
         self.assertIn("18.6", command)
@@ -74,8 +73,6 @@ class PencilWorkflowContractTests(unittest.TestCase):
         self.assertIn("--concept", renderer)
         self.assertIn("concept_status", renderer)
         self.assertIn("MUST NOT pick the winning direction", concept_rendering)
-        self.assertIn("--concept", pencil_ui)
-        self.assertIn("PROJECT / Concept-A / board", pencil_ui)
 
         # Template persists directions + rejected archive + identity
         self.assertIn("Identity Statement", concept_template)
@@ -84,7 +81,7 @@ class PencilWorkflowContractTests(unittest.TestCase):
 
         # Overview is retired everywhere except historical notes
         for relative in (
-            "commands/ios-project-docs.md",
+            "skills/ios-project-docs/SKILL.md",
             "skills/project-docs-workflow/SKILL.md",
             "skills/project-docs-contract/SKILL.md",
             "skills/project-docs-uc/SKILL.md",
@@ -168,6 +165,29 @@ class PencilWorkflowContractTests(unittest.TestCase):
         self.assertIn("No design tokens, no visual styling in this output", wireframes)  # explicit no-tokens rule
         self.assertIn("Containers require justification", wireframes)   # anti-boxing rule
         self.assertIn("card-in-card composition fail the gate", wireframes)  # anti-card-stack rule
+
+
+class EntryPointSkillsManifestTests(unittest.TestCase):
+    """Option B (task 006): ios-* entry points ship as skills, no commands/."""
+
+    def test_manifest_lists_ios_entry_skills_and_no_commands(self):
+        import sys
+        import tempfile
+        from pathlib import Path as _Path
+
+        sys.path.insert(0, str(ROOT / "src"))
+        from ios_spec_driven_installer.installer import Installer
+
+        with tempfile.TemporaryDirectory(prefix="manifest-") as tmp:
+            installer = Installer(_Path(tmp), ide="agents", backup=False)
+            required = installer._expected_installed_files()
+
+        for name in ("ios-execute", "ios-spec", "ios-project-docs"):
+            self.assertIn(f".agents/skills/{name}/SKILL.md", required)
+        self.assertFalse(
+            [r for r in required if "/commands/" in r],
+            "commands/ must not ship under option B",
+        )
 
 
 if __name__ == "__main__":

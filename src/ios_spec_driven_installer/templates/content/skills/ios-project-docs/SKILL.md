@@ -1,13 +1,16 @@
 ---
+name: ios-project-docs
 description: Create project documentation (PRD, Use Cases, Prototype Concept + Wireframes, FR, UX Flows, Roadmap) — 6-step Concept-First pipeline v2.3
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
-# COMMAND: Create Project Documentation
+# Create Project Documentation
 
-Create full project documentation for $ARGUMENTS.
+> Entry-point skill. Delegates to `project-docs-workflow`; entry point only — no logic lives here.
 
-## Options (parse from $ARGUMENTS)
+Create full project documentation for `<project-name> [options]`.
+
+## Options (parse from the skill input)
 
 - `--size small`: skip the Product Overview section inside Step 1 after user confirmation, 14-source research target, 1–2 roadmap phases, relaxed sub-spec rule
 - `--size medium` (default): full pipeline, 28-source research target, 2–4 roadmap phases, normal sub-spec rule
@@ -551,11 +554,7 @@ Display:
 - Pencil High-Fi Review result
 - `Render-Validated` status
 
-Offer next step:
-
-```text
-/ios-spec <feature-name>
-```
+Offer next step: the `ios-spec` skill on `<feature-name>`.
 
 Completion is not Step 7 and must not alter `current_step` to 7.
 
@@ -701,13 +700,15 @@ Visual Status = Render-Validated
 
 ## Usage
 
+Invoke the `ios-project-docs` skill with `<project-name> [options]`:
+
 ```text
-/ios-project-docs MyProjectName
-/ios-project-docs MyProjectName --size small
-/ios-project-docs MyProjectName --size medium
-/ios-project-docs MyProjectName --size large
-/ios-project-docs MyProjectName --strict
-/ios-project-docs MyProjectName --continue
+MyProjectName
+MyProjectName --size small
+MyProjectName --size medium
+MyProjectName --size large
+MyProjectName --strict
+MyProjectName --continue
 ```
 
 Pencil pipeline:

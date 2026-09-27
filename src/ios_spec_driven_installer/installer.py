@@ -319,13 +319,10 @@ class Installer:
                         hook_file, hooks_target / hook_file.name
                     )
 
-        # Copy commands (OpenCode custom commands)
-        if (self.content_dir / "commands").exists():
-            commands_target = self.target_config_dir / "commands"
-            commands_target.mkdir(parents=True, exist_ok=True)
-
-            for cmd_file in (self.content_dir / "commands").glob("*.md"):
-                self._transform_content_file(cmd_file, commands_target / cmd_file.name)
+        # Commands directory retired (option B): the former
+        # templates/content/commands/ios-*.md entry points now live as
+        # skills/ios-{execute,spec,project-docs}/SKILL.md and ship via the
+        # skills copy path above. No per-command copy logic remains.
 
         # Copy doc-templates (document templates for project-docs workflow).
         # Recurses into subdirectories so split-format templates like
@@ -457,11 +454,9 @@ class Installer:
                 if f.is_file():
                     required.append(f"{config_prefix}/shared/{f.name}")
 
-        # Commands: every templates/content/commands/*.md
-        commands_dir = self.content_dir / "commands"
-        if commands_dir.exists():
-            for cmd in sorted(commands_dir.glob("*.md")):
-                required.append(f"{config_prefix}/commands/{cmd.name}")
+        # Commands manifest retired (option B): no
+        # templates/content/commands/*.md ships anymore; the ios-*
+        # entry points are skills and are covered by the skills glob above.
 
         # IDE-specific root-level files
         if self.ide == "claude":
@@ -566,7 +561,10 @@ class Installer:
             "Doc Templates": (self.target_config_dir / "doc-templates").exists(),
             "Scripts": (self.target_config_dir / "scripts").exists(),
             "Guides": (self.target_config_dir / "shared").exists(),
-            "Commands": (self.target_config_dir / "commands").exists(),
+            "Workflow Skills": all(
+                (self.target_config_dir / "skills" / name / "SKILL.md").exists()
+                for name in ("ios-execute", "ios-spec", "ios-project-docs")
+            ),
             "Config": (
                 self.target_mcp.exists()
                 if self.ide == "claude" and self.target_mcp
