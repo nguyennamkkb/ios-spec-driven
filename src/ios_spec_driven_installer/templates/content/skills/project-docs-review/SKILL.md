@@ -38,14 +38,13 @@ Cross-review the full project doc set for consistency, traceability, contradicti
 
 - The project docs in `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
   1. `PRD.md`
-  2. `Use_Cases.md`
-  3. `Prototype_Concept.md` (v2.3, when present)
-  4. `Experience_Model.md`
+  2. `Overview.md`
+  3. `Design_Direction.md`
+  4. `Feature_Screen.md`
   5. `Wireframes.md`
-  6. `UI_Design.md`
-  7. `Functional_Requirements.md`
-  8. `UX_Flows.md`
-  9. `Project_Implementation_Roadmap.md`
+  6. `Functional_Requirements.md`
+  7. `UX_Flows.md`
+  8. `Project_Implementation_Roadmap.md`
 
 If any file is missing, report the gap but continue reviewing what exists.
 
@@ -53,24 +52,24 @@ If any file is missing, report the gap but continue reviewing what exists.
 
 ## Workflow
 
-### Step 1: Read all 7 docs
+### Step 1: Read all 8 stage docs
 
 Read each doc end-to-end. Build a mental model of:
-- ID schemes used (UC, FR, WF, AC, AF, TF, SF, NFR, BR, ERR, VR)
+- ID schemes used (UC, FR, WF, FS, VD, AC, AF, TF, SF, NFR, BR, ERR, VR)
 - Cross-references between docs
 - Boundary ownership (what each doc owns vs. references)
 
 ### Step 2: Apply 4 review categories
 
-For each category, look for issues across all 7 docs:
+For each category, look for issues across all 8 stage docs:
 
 #### 2.1 Consistency
 - Same entity described differently in different docs (e.g., "User" vs "Customer")
-- Conflicting numbers (e.g., UC count mismatch between Use_Cases.md and Roadmap)
+- Conflicting numbers (e.g., FS count mismatch between the Feature_Screen set and Roadmap)
 - Conflicting decisions (e.g., design system chosen in WF differs from Overview)
 
 #### 2.2 Traceability
-- Orphan IDs (UC, FR, WF, AC with no incoming or outgoing reference)
+- Orphan IDs (UC, FR, WF, FS, AC with no incoming or outgoing reference)
 - Broken cross-references (e.g., `FR-012` referenced but doesn't exist)
 - Missing forward links (e.g., FR exists but not in any UC, or AC exists but not in design)
 
@@ -106,7 +105,7 @@ When the issue cap is reached, prioritize: Critical > Major > Minor.
 This skill has no upstream validation. It is a standalone cross-document review tool. Invoke directly when a manual review is needed.
 
 Self-check criteria:
-- All 7 docs read end-to-end (or gaps reported)
+- All 8 stage docs read end-to-end (or gaps reported)
 - Issues grouped by severity
 - PRD/Overview duplication flagged as Major+
 - Cap respected (with scale-up applied)

@@ -69,9 +69,9 @@ This is the **master index** for the Functional Requirements document set. It co
 
 For a new reader (Tech Lead, developer, QA, agent):
 
-1. `../Use_Cases.md` §3 Domain Map → find which UC domain owns your feature
-2. `../use-cases/0N-[slug].md` §B Use Cases → read the UCs (source of truth)
-3. `./functional-requirements/0N-[slug].md` §B Functional Requirements → read the FRs that satisfy those UCs
+1. `../PRD.md` §5 Product Truth → find which feature group owns your feature
+2. `../Feature_Screen.md` (`FS-XXX`) → read the screens + functions (source of truth)
+3. `./functional-requirements/0N-[slug].md` §B Functional Requirements → read the FRs that satisfy those functions
 4. `./functional-requirements/_nfr-catalog.md` → look up NFR measurement templates
 5. `./functional-requirements/_fr-uc-traceability.md` §6 AC Carry-Forward Verification → confirm every UC AC appears verbatim in FR
 
@@ -217,6 +217,6 @@ This rule mirrors the v1.x contract's `FR_auth.md` pattern but applies per-domai
 **Dependencies**: `PRD.md` (incl. §7.2.1 architecture decisions), `use-cases/` (must be approved first), `Prototype_Concept.md` (approved concept direction), `wireframes/` (design evidence)
 **Sister files**: `./functional-requirements/_nfr-catalog.md`, `./functional-requirements/_fr-skeleton.md`, `./functional-requirements/_fr-uc-traceability.md`, `./functional-requirements/0N-*.md`
 
-**Design rule**: this document set is created **directly in split format from the start** of any new project. There is no monolithic intermediate. Every new project that runs `project-docs-fr` produces the master + N domain files in one pass, after `project-docs-uc` is approved.
+**Design rule**: this document set is created **directly in split format from the start** of any new project. There is no monolithic intermediate. Every new project that runs `project-docs-fr` produces the master + N domain files in one pass, after PRD §5 + Design Direction + Feature Screens are approved.
 
-**Slug alignment rule**: `functional-requirements/0N-[slug].md` slug must match `use-cases/0N-[slug].md` slug 1:1, so downstream agents can look up FR by UC's domain.
+**Slug alignment rule**: `functional-requirements/0N-[slug].md` slug must match `wireframes/0N-[slug].md` slug 1:1, so downstream agents can look up FR by screen domain.

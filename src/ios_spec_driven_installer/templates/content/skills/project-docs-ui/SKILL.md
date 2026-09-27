@@ -1,6 +1,6 @@
 ---
 name: project-docs-ui
-description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). v2 NEW, now Step 3G of the v2.3 Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs. Derives Visual Direction from EI + WF (+ the approved Prototype Concept Identity Statement). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
+description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Step 3G of the Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from EI + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
 ---
 
 # Required Skills & Files
@@ -19,8 +19,8 @@ Before executing this skill, you MUST read these files:
 **v2 upstream (all REQUIRED):**
 
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` (product truth)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` (perceptual thesis)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
+11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 (REQUIRED; selected direction + First Glance/Counter Hypothesis + Identity)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` (structural design)
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (behavioral contract)
 14. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` (state + transition contract)
@@ -28,22 +28,22 @@ Before executing this skill, you MUST read these files:
 ## Non-Negotiable Rules
 
 - **UI Design owns VISUAL EXPRESSION** — typography, color, spacing, radius, imagery, surface, depth, iconography, motion, component styling, design tokens.
-- **VD-XXX IDs allocated here ONLY.** Stable across minor refinements. New VD only on fundamental visual thesis change.
-- **EI / WF / FR / UX Flow IDs NOT allocated here.** Read-only.
+- **VD-XXX IDs allocated here ONLY** (records live in `Design_Direction.md` §5 VD annex). Stable across minor refinements. New VD only on fundamental visual thesis change.
+- **WF / FR / UX Flow / FS IDs NOT allocated here.** Read-only.
 - **No silent modification of:**
-  - Product Truth (UC behavior, business rules, recovery paths)
+  - Product Truth (PRD §5 behavior, business rules, recovery paths)
   - WF structure (composition, navigation, interaction model)
-  - EI hypothesis (First Glance / Scan / Attention / Counter Hypothesis)
+  - Direction hypothesis (First Glance / Scan / Attention / Counter Hypothesis from Design_Direction)
 - **Visual style does NOT change structural decision.** If UI style needs layout change → loop back to Wireframes (NOT silently modify).
 - **Visual style does NOT introduce new business behavior.** E.g., adding a paywall teaser where FR doesn't require it = fail.
 - **Blend mode restrictions:**
   - Max 2 visual axes for secondary preset (out of 9 allowed: COLOR, TYPOGRAPHY, SPACING, SHAPE, SURFACE_DEPTH, IMAGERY, ICONOGRAPHY, MOTION, COMPONENT_STYLING)
   - Forbidden as secondary scope: COMPOSITION, NAVIGATION, INFORMATION_ARCHITECTURE, USER_FLOW, INTERACTION_MODEL, PRODUCT_BEHAVIOR (these belong to EI/WF/FR/UX Flow)
   - If secondary needs >2 axes → must Derive new VD instead of Blend
-- **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert EI's attention order. If secondary object becomes more prominent than primary task → fail.
+- **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert the direction's attention order. If secondary object becomes more prominent than primary task → fail.
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
-- **UI Gate (mobile-ui-master §18.2) must pass** before the 3H High-Fi handoff. FR (Step 4) remains blocked until final High-Fi review + explicit approval.
-- **State-sensitive attention:** error state must dominate to make recovery clear (per EI Attention Architecture §D state-sensitive rules). Visual treatment cannot override EI's state attention shifts.
+- **UI Gate (mobile-ui-master §18.2) must pass** before the 3H design validation sign-off. FR (Step 4) remains blocked until final High-Fi review + explicit approval.
+- **State-sensitive attention:** error state must dominate to make recovery clear (per Design_Direction First Glance/Counter Hypothesis state rules). Visual treatment cannot override the approved attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
 - **Every visible container needs semantic/interaction justification.** Decorative card-in-card and identical boxed treatment for unrelated groups fail UI Gate.
@@ -54,9 +54,9 @@ Before executing this skill, you MUST read these files:
 
 **v2.1 additions:**
 
-- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim visual fidelity until Pencil rendering and Review Gate (`mobile-ui-master` `mode=review`) pass. `UI_Design.md` is the executable input for Pencil MCP, not the final rendered UI.
-- **Pencil naming follows contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Pencil Naming Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
-- **No new ID prefixes.** Pencil concepts use local labels (`Concept-A/B/C`) within EI scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
+- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is the 3H design validation sign-off. `UI_Design.md` is the executable design specification, not the final rendered UI.
+- **Local labels follow contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Local Labels Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
+- **No new ID prefixes.** Concept labels use local labels (`Concept-A/B/C`) within EI scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
 
 ---
 
@@ -64,7 +64,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- Experience Model (3A), Wireframes (3C-3F), and the approved Prototype Concept (3B, Identity Statement binding) are all approved. FR and UX Flows are downstream in v2.3 (optional inputs only).
+- Experience Model (3A), Wireframes (3C-3F), and the approved `Design_Direction.md` §§1–3 (concept + Identity Statement binding) are all approved. FR and UX Flows are downstream (optional inputs only).
 - Need to apply visual expression (typography, color, motion, etc.) without altering upstream
 - Ready to allocate VD-XXX IDs and run UI Gate
 
@@ -83,12 +83,10 @@ ui-design/
 
 **v2.1 — This skill produces an executable UI design specification.**
 
-It does NOT produce the final rendered interface.
-
-The visual implementation is performed later by Pencil MCP (separate pipeline `/pencil-ui`).
+It does NOT produce the final rendered interface. There is no render pipeline — validation is the 3H design validation sign-off against the approved direction + VD annex.
 
 **v2 outputs (delivered to next step):**
-- `VD-XXX` IDs (product-level visual language, consumed by Roadmap for risk detection AND by Pencil renderer)
+- `VD-XXX` IDs (product-level visual language, recorded in `Design_Direction.md` §5 VD annex; consumed by Roadmap for risk detection)
 - Visual Direction Contract (12 sections per addendum §7)
 - Design tokens (Adopt/Blend/Derive strategy)
 - Component specification (states, variants, properties, token references)
@@ -100,8 +98,7 @@ The visual implementation is performed later by Pencil MCP (separate pipeline `/
 - UI Gate score
 
 **Status metadata** (set in `UI_Design.md` master template):
-- After this skill: `Visual Status: Not Render-Validated`
-- After High-Fi renderer + Review Gate pass + explicit user approval: `Visual Status: Render-Validated`
+- After this skill: `Visual Status: Not Render-Validated` (stays — no render pipeline; validation is the 3H design validation sign-off)
 
 ## Prerequisites
 
@@ -140,7 +137,7 @@ Mandatory. The master skill in `mode=ui` performs:
 - Platform critique (iOS/Android conventions)
 - Accessibility (target size, contrast, VoiceOver, Dynamic Type, reduced motion)
 - Motion (continuity between states, reduced-motion variants)
-- Adversarial review (vs EI First Glance, vs FR behavior, vs WF structure)
+- Adversarial review (vs direction First Glance, vs FR behavior, vs WF structure)
 - Value-density and anti-boxing audit using `references/12-creative-information-composition.md`
 
 **Invocation:**
@@ -235,7 +232,7 @@ Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum 
 9. **Component States** — default, pressed, selected, loading, disabled, success, error
 10. **Accessibility** — contrast, target size, Dynamic Type, VoiceOver semantics
 11. **Adaptive Behavior** — compact phone, reference phone, large phone, tablet, landscape
-12. **First Glance Preservation** — verification that typography/color/imagery/surface/motion do NOT invert EI attention order
+12. **First Glance Preservation** — verification that typography/color/imagery/surface/motion do NOT invert the direction attention order
 
 ### Step 4: Per-Screen UI Specification
 
@@ -250,17 +247,17 @@ For each WF-XXX (from Wireframes Step 3F):
 - Specify accessibility (target size ≥44pt, contrast ≥4.5:1, VoiceOver order, Dynamic Type behavior)
 - Specify adaptive behavior (compact / reference / large / tablet / landscape)
 - Reference Source UC + Source EI + Source WF + Source FR (when FR exists)
-- Use Pencil canonical naming: frame `WF-XXX / Screen Name`, state `WF-XXX / state-name`, variant `WF-XXX / variant-name`, component `COMP / Name`
+- Use canonical local labels: frame `WF-XXX / Screen Name`, state `WF-XXX / state-name`, variant `WF-XXX / variant-name`, component `COMP / Name`
 - Define how normal, empty, long-content, returning, and power-user states avoid meaningless emptiness or overload
 
-**Important**: Do NOT prescribe exact pixel coordinates (`x=24, y=162, ...`) unless technical constraint. Pencil handles exact placement, visual balancing, optical alignment.
+**Important**: Do NOT prescribe exact pixel coordinates (`x=24, y=162, ...`) unless technical constraint. Exact placement, visual balancing, and optical alignment are implementation concerns, not spec content.
 
 ### Step 5: Verify First Glance Preservation
 
 For each EI in Experience Model:
 
 ```text
-EI-007 First Glance: <perceptual anchor from EI>
+Direction First Glance: <perceptual anchor from Design_Direction>
 UI realization: <how typography/color/imagery/surface realize this>
 Verification: secondary object is NOT more prominent than primary task
 ```
@@ -349,7 +346,7 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 ### Step 10: Quality Check + Confirmation
 
 1. Run UI Gate (mobile-ui-master §18.2) on full UI Design
-2. Verify First Glance Preservation for every Core EI
+2. Verify First Glance Preservation for every Core screen
 3. Run Quality Check sections at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` (master index)
    - `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_ui-skeleton.md` (per-domain)
@@ -363,7 +360,7 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 
 Validation by:
 - **UI Gate rubric** (mobile-ui-master §18.2) — full scoring
-- **First Glance Preservation hard checks** — every Core EI verified
+- **First Glance Preservation hard checks** — every Core screen verified
 - **Quality Check sections** at end of templates
 
 ---
@@ -384,22 +381,21 @@ Validation by:
 
 ## Output Contract
 
-**v2.1 — This output is Pencil-ready UI Design Blueprint (executable specification), NOT final UI.**
+**v2.1 — This output is an executable UI Design Blueprint (specification), NOT final UI.**
 
 - File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (master index, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/ui-design/0N-*.md` (per-domain, slug-aligned) + 2 reference files
 - **Always split format** — never monolithic
-- **1:1 slug alignment** with `wireframes/`, `use-cases/`, `experience-model/`, `functional-requirements/`, `ux-flows/`
+- **1:1 slug alignment** with `wireframes/`, `functional-requirements/`, `ux-flows/`
 - IDs: `VD-XXX` (sequential, globally unique, never renumbered)
 - Visual Direction Contract: 12 sections, all populated
 - Design tokens: Adopt / Blend (max 2 axes) / Derive (all primitive+semantic+component+motion tokens)
 - UI Gate passed (rubric §18.2)
-- First Glance Preservation verified for every Core EI
+- First Glance Preservation verified for every Core screen
 - State file updated: `visual_direction.status = "gate_passed"`, `gate_results.ui = "passed"` (orchestrator will set `status = "approved"` + `confirmed_at` after user Approve)
 - No silent modification of upstream (UC/WF/EI/FR/UX Flow)
-- **Visual Status** in `UI_Design.md` master: `Not Render-Validated` (becomes `Render-Validated` only after approved High-Fi Review Gate; renderer may change this metadata line but not the Blueprint body)
+- **Visual Status** in `UI_Design.md` master stays `Not Render-Validated` (no render pipeline exists; validation is the 3H design validation sign-off — the metadata line remains as historical record until the template is retired)
 
 **After UI Design Blueprint is approved, next step:**
 ```text
-Orchestrator records the 3H handoff, then run /pencil-ui <project> --highfi
+Orchestrator records VD-XXX in Design_Direction.md §5 VD annex, then proceeds to the 3H design validation sign-off.
 ```
-(Pencil rendering happens in a separate pipeline. Resume `/ios-project-docs --continue` for Roadmap only after state, manifest, and `Render-Validated` metadata agree.)

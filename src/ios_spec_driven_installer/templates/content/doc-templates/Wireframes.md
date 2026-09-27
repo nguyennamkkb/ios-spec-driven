@@ -171,7 +171,7 @@ For agents (`project-docs-flows`, downstream):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `use-cases/` (must be approved first), `Prototype_Concept.md` (approved concept direction — v2.3), `Experience_Model.md` (approved first — v2)
+**Dependencies**: `PRD.md` (§5 Product Truth), `Design_Direction.md` §§1–3 (approved concept direction), `Feature_Screen.md` (`FS-XXX` screens)
 **Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-fr` is approved.

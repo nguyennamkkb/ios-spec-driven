@@ -1,5 +1,5 @@
 {
-  "$schema_version": "project-docs-state-v3",
+  "$schema_version": "project-docs-state-v4",
 
   "project": "<project-name>",
   "size": "medium",
@@ -8,37 +8,17 @@
   "current_step": 1,
   "completed_steps": [],
 
-  "experience": {
-    "status": "pending",
-    "confirmed_at": null
-  },
-
-  "visual_direction": {
-    "id": null,
-    "strategy": null,
-    "primary_preset": null,
-    "secondary_preset": null,
-    "secondary_scope": [],
-    "status": "pending",
-    "confirmed_at": null
-  },
-
-  "pencil": {
-    "phase": "idle",
-    "handoff_step": null,
-    "review_target": null,
-    "concept_status": "pending",
-    "concept_review_status": "pending",
+  "design_direction": {
     "concept_direction": null,
-    "lowfi_status": "pending",
-    "lowfi_review_status": "pending",
-    "prototype_status": "pending",
-    "prototype_review_status": "pending",
-    "highfi_status": "pending",
-    "highfi_review_status": "pending",
-    "review_status": "pending",
-    "manifest": "pencil/Pencil_Manifest.md",
-    "approved_at": null
+    "ui_strategy": null,
+    "status": "pending",
+    "confirmed_at": null
+  },
+
+  "featurescreen": {
+    "status": "pending",
+    "confirmed_at": null,
+    "screens": []
   },
 
   "migration": {
@@ -48,9 +28,7 @@
 
   "gate_results": {
     "prd": "pending",
-    "uc": "pending",
     "concept": "pending",
-    "experience": "pending",
     "wireframes": "pending",
     "ui": "pending",
     "step3_complete": "pending",

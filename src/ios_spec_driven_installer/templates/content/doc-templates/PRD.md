@@ -118,6 +118,16 @@ graph LR
 | 4 | [Feature] | As a [user], I want [action] so that [benefit] | - [ ] Criteria 1 | P1 |
 | 5 | [Feature] | As a [user], I want [action] so that [benefit] | - [ ] Criteria 1 | P1 |
 
+### Product Truth (merged from Use Cases — Step 2 dropped)
+
+Per-feature-group truth downstream stages consume directly (rule: stages consume earlier stages only). The retired UC master is not a pointer target — this table is the binding Product Truth.
+
+| Feature Group | UCs | Goal Flows (GF-XXX) | ACs trace to |
+|---------------|-----|---------------------|--------------|
+| [group name] | [UC-XXX range] | [GF-XXX: goal progression Entry → understand → choose → verify → confirm → success, UC-refs only, no WF refs] | [FR-XXX, filled at Step 5] |
+
+- **AC traceability**: every UC acceptance criterion (EARS WHEN/IF/THEN) carries forward verbatim to FR; orphan ACs fail review.
+
 ### Post-MVP (Phase 2) - [Estimated: 6-8 weeks]
 
 | # | Feature | Description | Priority | Rationale |
@@ -171,16 +181,9 @@ graph TD
 - **Dependency Injection**: [TBD]
 - **Navigation**: [NavigationStack/TabView]
 
-### 7.2.1 Key Architectural Decisions
-*(absorbed from the retired Project_Overview — required for medium/large; small projects may skip with user confirmation)*
+### 7.2.1 Architecture Direction (lives in Overview.md)
 
-| # | Decision | Rationale (Why X? Because Y.) | Trade-off |
-|---|----------|-------------------------------|-----------|
-| 1 | [Architecture choice, e.g., MVVM + Clean] | [Why this fits the product] | [What is sacrificed] |
-| 2 | [State management, e.g., @Observable] | [Why] | [Trade-off] |
-| 3 | [Modularity / offline-first / cloud-first] | [Why] | [Trade-off] |
-
-> **v2.3 note**: `Project_Overview.md` is retired. Its architecture/execution content lives here (this section + §7 Performance Requirements + §13 Timeline); its metrics content lives in §10. Downstream skills read PRD (not a separate Overview) for NFR and architecture context.
+Key architectural decisions (≥ 3, each with rationale + trade-off) live in the standalone `Overview.md` (§2 Architecture Direction) for `size = medium|large`; small projects skip `Overview.md` with user confirmation. This PRD keeps platform/backend/performance requirements (§7.1, §7.3–§7.6) here. If `Overview.md` contradicts §7, §7 wins.
 
 ### 7.3 Backend & Services
 - **Backend**: [Firebase/Supabase/Custom API]
@@ -417,7 +420,7 @@ gantt
 - [ ] §4 Product Vision & Goals — Vision Statement, Goals & KPIs table (User Acquisition, Engagement, Retention, Revenue, Satisfaction)
 - [ ] §5 Features & Scope — MVP (P0) with user stories + ACs, Post-MVP (P1), Future (P2) with rationale
 - [ ] §6 User Flows — Primary flow (Mermaid `graph TD`), Secondary flows list
-- [ ] §7 Technical Specifications — Platform, Architecture, Backend & Services, AI/ML (if applicable), Third-Party Integrations, Performance Requirements, §7.2.1 Key Architectural Decisions (≥ 3 with rationale; medium/large only)
+- [ ] §7 Technical Specifications — Platform, Architecture, Backend & Services, AI/ML (if applicable), Third-Party Integrations, Performance Requirements, §7.2.1 pointer to `Overview.md` (medium/large only)
 - [ ] §8 Screen Inventory — table with # | Screen Name | Description | Priority | Dependencies (minimum 12 screens)
 - [ ] §9 Business Model — Revenue Strategy, Pricing, Cost Structure, Break-even Analysis
 - [ ] §10 Success Metrics & Analytics — Key Events to Track, Dashboards (Acquisition, Engagement, Retention, Revenue, Quality)
@@ -466,8 +469,9 @@ gantt
 - [ ] Change Log has version 1.0 entry
 
 ### Cross-Document (downstream consumers)
-- [ ] Use Cases (Step 2) will extract Feature Groups from §5 MVP Scope
+- [ ] Product Truth (§5, incl. feature groups + GF flows + AC traceability) is consumed directly — Step 2 dropped, no intermediate
+- [ ] Use Cases files (until retired) still carry full per-domain detail for reference only
 - [ ] Use Cases will extract Screen Inventory from §8 (becomes WF-XXX seed IDs)
 - [ ] Use Cases will extract Competitor Matrix from §3 for differentiation context
-- [ ] Functional Requirements (Step 4) will use §7.2.1 architecture decisions to derive NFRs
+- [ ] Functional Requirements (Step 4) will use `Overview.md` §2 architecture decisions to derive NFRs
 - [ ] Roadmap (Step 6) will reference PRD §5 for phase grouping

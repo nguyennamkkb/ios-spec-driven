@@ -24,36 +24,34 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         self.assertIn("Function Visibility Matrix", wireframes)
         self.assertIn("Remove 30% Stress Test", wireframes)
         self.assertIn("Power User Stress Test", wireframes)
-        self.assertIn('prototype_review_status = "passed"', wireframes)
+        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
         self.assertIn("Do NOT allocate WF-XXX", wireframes)
 
     def test_state_tracks_resumable_prototype_target(self):
         state = json.loads(read("doc-templates/project-docs-state.json.template"))
-        pencil = state["pencil"]
+        design = state["design_direction"]
+        featurescreen = state["featurescreen"]
 
-        self.assertEqual(pencil["prototype_status"], "pending")
-        self.assertEqual(pencil["prototype_review_status"], "pending")
+        self.assertEqual(state["$schema_version"], "project-docs-state-v4")
+        self.assertIsNone(design["concept_direction"])
+        self.assertEqual(featurescreen["status"], "pending")
+        self.assertNotIn("pencil", state)
 
-    def test_renderer_has_dedicated_neutral_prototype_protocol(self):
-        renderer = read("skills/mobile-ui-pencil-renderer/SKILL.md")
-        protocol = read(
-            "skills/mobile-ui-pencil-renderer/references/prototype-rendering.md"
-        )
-        naming = read("skills/mobile-ui-pencil-renderer/references/pencil-naming.md")
+    def test_doc_artifact_prototype_protocol_replaces_renderer(self):
+        wireframes = read("skills/project-docs-wireframes/SKILL.md")
 
-        self.assertIn("--prototype", renderer)
-        self.assertIn("Functional Prototype Evidence Check", renderer)
-        self.assertIn("sequential frames", protocol)
-        self.assertIn("EI-XXX / Prototype-A / P0", naming)
-        self.assertIn("Do not create `PT-XXX`, `PROTO-XXX`, or `FP-XXX`", naming)
+        self.assertIn("Functional Prototype substance review", wireframes)
+        self.assertIn("EI-XXX / Prototype-A / P0", wireframes)
+        self.assertIn("Function Visibility Matrix", wireframes)
+        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
 
     def test_wireframe_artifact_persists_full_prototype_reasoning(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
 
         # §A-G structure is defined inline in wireframes skill §5.2 (skeleton merged into skill)
-        self.assertIn("**A. Domain + Source EI**", wireframes)
+        self.assertIn("**A. Domain + Sources**", wireframes)
         self.assertIn("**B. Divergent Composition Concepts**", wireframes)
-        self.assertIn("**C. Pencil Low-Fi Evidence**", wireframes)
+        self.assertIn("**C. Low-Fi Structural Evidence**", wireframes)
         self.assertIn("**D. Functional Prototype Sprint**", wireframes)
         self.assertIn("**E. Prototype Comparison**", wireframes)
         self.assertIn("**F. UX Direction Gate**", wireframes)
@@ -62,14 +60,12 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         self.assertIn("Remove 30% Stress Test", wireframes)
         self.assertIn("Power User Stress Test", wireframes)
 
-    def test_manifest_and_review_keep_prototype_evidence_distinct(self):
-        manifest = read(
-            "skills/mobile-ui-pencil-renderer/templates/pencil-manifest.md"
-        )
+    def test_review_keeps_prototype_evidence_distinct(self):
+        wireframes = read("skills/project-docs-wireframes/SKILL.md")
         master = read("skills/mobile-ui-master/SKILL.md")
 
-        self.assertIn("## Functional Prototype Evidence", manifest)
-        self.assertIn("prototype | Functional Prototype Evidence Check", manifest)
+        self.assertIn("Functional Prototype substance review", wireframes)
+        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
         self.assertIn("review_target = lowfi | prototype | highfi", master)
         self.assertIn("Functional Prototype Evidence Check", master)
         self.assertIn("does not add a new weighted gate", master)

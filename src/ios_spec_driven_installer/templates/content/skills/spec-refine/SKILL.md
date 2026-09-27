@@ -29,7 +29,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- User invokes `/ios-spec [feature-name] --refine`
+- User invokes the `ios-spec` skill with `[feature-name] --refine`
 - Existing feature spec has approved `requirements.md`, `design.md`, `tasks.md`
 - User requests a change to one or more of those files
 

@@ -19,14 +19,14 @@ Before executing this skill, you MUST read these files:
 - ACs MUST use EARS notation: WHEN/IF/THEN/SHALL, testable, no ambiguity.
 - IDs stay stable through revisions; never renumber.
 - Include negative/error handling behavior in ACs.
-- MUST NOT proceed without project docs (PRD, FR, UC). If missing, stop and direct user to `/ios-project-docs`.
+- MUST NOT proceed without project docs (PRD, FR, UC). If missing, stop and direct user to the `ios-project-docs` skill.
 - Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`.
 
 # Create Requirements
 
 ## When to Use
 
-- User invokes `/ios-spec [feature-name]` (step 1: requirements)
+- User invokes the `ios-spec` skill with `[feature-name]` (step 1: requirements)
 - Project docs (PRD, FR, UC) are approved
 - No existing `requirements.md` for this feature, OR refinement is minor and uses `spec-refine`
 
@@ -38,10 +38,9 @@ Create `requirements.md` for one feature using strict EARS acceptance criteria w
 
 Project docs must exist at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
 - `Functional_Requirements.md` (for FR-XXX IDs)
-- `Use_Cases.md` (for UC-XXX IDs)
-- `PRD.md` (for evidence)
+- `PRD.md` (for evidence + UC-XXX IDs from §5 Product Truth)
 
-If prerequisites are missing, stop and ask user to create project docs first using `/ios-project-docs`.
+If prerequisites are missing, stop and ask user to create project docs first using the `ios-project-docs` skill.
 
 ---
 
@@ -51,7 +50,7 @@ If prerequisites are missing, stop and ask user to create project docs first usi
 
 1. Read project documentation to extract relevant IDs:
    - `Functional_Requirements.md` → extract FR-XXX IDs relevant to [feature-name]
-   - `Use_Cases.md` → extract UC-XXX IDs relevant to [feature-name]
+   - `PRD.md` §5 → extract UC-XXX IDs relevant to [feature-name]
    - `PRD.md` → extract key Evidence (market data, KPIs) from Evidence Table
 2. Record all extracted FR/UC IDs for traceability
 
@@ -136,7 +135,7 @@ Do the requirements look good?
 
 ## Error Handling
 
-- **Missing project docs**: stop. Direct user to `/ios-project-docs` first.
+- **Missing project docs**: stop. Direct user to the `ios-project-docs` skill first.
 - **Gate failure (e.g., orphan AC, missing Source)**: revise, re-run gate. Do NOT proceed to design.
 - **User pauses at confirm**: keep `stage = draft_requirements`, end session cleanly. Do NOT mark approved.
 

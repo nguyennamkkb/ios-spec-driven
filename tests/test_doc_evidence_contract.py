@@ -1,0 +1,220 @@
+import json
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENT = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content"
+
+
+def read(relative_path: str) -> str:
+    return (CONTENT / relative_path).read_text(encoding="utf-8")
+
+
+class DocEvidenceContractTests(unittest.TestCase):
+    def test_state_template_v4_carries_design_direction_and_featurescreen(self):
+        state = json.loads(read("doc-templates/project-docs-state.json.template"))
+        design = state["design_direction"]
+        featurescreen = state["featurescreen"]
+
+        self.assertEqual(state["$schema_version"], "project-docs-state-v4")
+        self.assertIsNone(design["concept_direction"])
+        self.assertEqual(design["status"], "pending")
+        self.assertIsNone(design["confirmed_at"])
+        self.assertEqual(featurescreen["status"], "pending")
+        self.assertEqual(featurescreen["screens"], [])
+        self.assertNotIn("pencil", state)
+        self.assertNotIn("experience", state)
+        self.assertNotIn("visual_direction", state)
+
+    def test_project_docs_skill_step3_uses_doc_artifacts_only(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+
+        self.assertIn("Design_Direction.md", command)
+        self.assertIn("concept_direction", command)
+        self.assertIn('gate_results.step3_complete = "passed"', command)
+        self.assertIn("VD-XXX", command)
+        self.assertNotIn("/pencil-ui", command)
+        self.assertNotIn("Pencil_Manifest", command)
+        self.assertNotIn("Render-Validated", command)
+        self.assertNotIn("mobile-ui-pencil-renderer", command)
+
+    def test_v23_concept_sprint_contract_is_consistent_across_layers(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+        state = json.loads(read("doc-templates/project-docs-state.json.template"))
+        design = state["design_direction"]
+        featurescreen = state["featurescreen"]
+        sprint = read("skills/project-docs-wireframes/references/concept-sprint.md")
+        master = read("skills/mobile-ui-master/SKILL.md")
+        design_template = read("doc-templates/Design_Direction.md")
+
+        # State schema v4 carries direction + featurescreen blocks (no pencil)
+        self.assertEqual(state["$schema_version"], "project-docs-state-v4")
+        self.assertIsNone(design["concept_direction"])
+        self.assertEqual(design["status"], "pending")
+        self.assertEqual(featurescreen["screens"], [])
+
+        # Entry-point skill Step 3B persists to Design_Direction (no boards)
+        self.assertIn("references/concept-sprint.md", command)
+        self.assertIn("concept_direction", command)
+        self.assertIn("Design_Direction.md", command)
+        self.assertIn("18.6", command)
+
+        # Sprint protocol enforces anti-boxing + identity
+        self.assertIn("Anti-Default-Pattern Checklist", sprint)
+        self.assertIn("Identity Statement", sprint)
+        self.assertIn("Divergence Quota", sprint)
+        self.assertIn("≥3", sprint)
+
+        # Master owns the Concept Gate rubric with hard fails
+        self.assertIn("18.6 Concept Gate", master)
+        self.assertIn("Concept-Metaphor Fit", master)
+        self.assertIn("Distinctiveness", master)
+        self.assertIn("reskin", master)
+
+        # Design_Direction template persists directions + rejected archive + identity
+        self.assertIn("Identity Statement", design_template)
+        self.assertIn("Rejected-Directions Archive", design_template)
+        self.assertIn("concept_direction", design_template)
+
+        # Overview is retired everywhere except historical notes
+        # (project-docs-uc retired in S7 — dropped from this loop)
+        for relative in (
+            "skills/ios-project-docs/SKILL.md",
+            "skills/project-docs-workflow/SKILL.md",
+            "skills/project-docs-contract/SKILL.md",
+            "skills/project-docs-fr/SKILL.md",
+        ):
+            text = read(relative)
+            self.assertNotIn("doc-templates/Project_Overview.md", text)
+
+    def test_lowfi_substance_check_persists_concepts_before_review(self):
+        wireframes = read("skills/project-docs-wireframes/SKILL.md")
+
+        self.assertIn("canonical evidence", wireframes)
+        self.assertIn("before the Low-Fi substance check", wireframes)
+        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
+        self.assertIn("Design_Direction.md", wireframes)
+        self.assertNotIn("/pencil-ui", wireframes)
+        self.assertNotIn("Pencil_Manifest", wireframes)
+
+    def test_render_pipeline_stays_retired(self):
+        renderer_dir = CONTENT / "skills" / "mobile-ui-pencil-renderer"
+
+        self.assertFalse(
+            renderer_dir.exists(),
+            "mobile-ui-pencil-renderer/ must be deleted under task 011",
+        )
+
+    def test_roadmap_requires_3h_signoff(self):
+        roadmap = read("skills/project-docs-roadmap/SKILL.md")
+
+        self.assertIn("3H design validation is a hard prerequisite", roadmap)
+        self.assertIn('gate_results.ui = "passed"', roadmap)
+        self.assertIn('`design_direction.status = "approved"`', roadmap)
+        self.assertIn("Design_Direction.md", roadmap)
+        self.assertNotIn("/pencil-ui", roadmap)
+        self.assertNotIn("Render-Validated", roadmap)
+
+    def test_design_direction_vd_annex_has_single_owner(self):
+        design_template = read("doc-templates/Design_Direction.md")
+        ui_skill = read("skills/project-docs-ui/SKILL.md")
+
+        self.assertIn("VD annex", design_template)
+        self.assertIn("VD-XXX", design_template)
+        self.assertIn("VD-XXX IDs allocated here ONLY", ui_skill)
+        self.assertIn("final High-Fi review + explicit approval", ui_skill)
+        self.assertIn("3H design validation sign-off", ui_skill)
+        self.assertNotIn("/pencil-ui", ui_skill)
+
+    def test_master_skill_v17_rubrics_intact(self):
+        renderer_dir = CONTENT / "skills" / "mobile-ui-pencil-renderer"
+        master = read("skills/mobile-ui-master/SKILL.md")
+
+        self.assertFalse(renderer_dir.exists())
+        self.assertIn("Invocation Contract (v1.7.0)", master)
+        self.assertIn("three explicit modes", master)
+        self.assertIn("Low-Fi Evidence Gate", master)
+
+    def test_creative_information_protocol_is_persisted_across_layers(self):
+        reference = read(
+            "skills/mobile-ui-master/references/12-creative-information-composition.md"
+        )
+        wireframes = read("skills/project-docs-wireframes/SKILL.md")
+        contract = read("skills/project-docs-contract/SKILL.md")
+
+        self.assertIn("Screen Value Contract", reference)
+        self.assertIn("Container Justification Test", reference)
+        # Container Justification + Grouping map persist in the wireframes skill
+        self.assertIn("Containers require justification", wireframes)
+        self.assertIn("Grouping map", wireframes)
+        # Local Labels Convention in the contract carries the naming discipline
+        self.assertIn("Local Labels Convention", contract)
+        self.assertIn("No new ID prefix", contract)
+
+    def test_wireframe_step_does_not_force_visual_tokens_or_card_stack(self):
+        wireframes = read("skills/project-docs-wireframes/SKILL.md")
+
+        # Negative assertions (specific patterns that should NOT be in wireframes after merge)
+        self.assertNotIn("**Design System**:", wireframes)        # no Design System declaration
+        self.assertNotIn("DESIGN_TOKEN_[", wireframes)            # no placeholder token file reference
+        self.assertNotIn("${component.card", wireframes)          # no token component path
+        # Positive assertions (anti-boxing / no-design-token rules)
+        self.assertIn("Do NOT load", wireframes)                  # warns against token loading
+        self.assertIn("No design tokens, no visual styling in this output", wireframes)  # explicit no-tokens rule
+        self.assertIn("Containers require justification", wireframes)   # anti-boxing rule
+        self.assertIn("card-in-card composition fail the gate", wireframes)  # anti-card-stack rule
+
+
+class EntryPointSkillsManifestTests(unittest.TestCase):
+    """Option B (task 006): ios-* entry points ship as skills, no commands/."""
+
+    def test_manifest_lists_ios_entry_skills_and_no_commands(self):
+        import sys
+        import tempfile
+        from pathlib import Path as _Path
+
+        sys.path.insert(0, str(ROOT / "src"))
+        from ios_spec_driven_installer.installer import Installer
+
+        with tempfile.TemporaryDirectory(prefix="manifest-") as tmp:
+            installer = Installer(_Path(tmp), ide="agents", backup=False)
+            required = installer._expected_installed_files()
+
+        for name in ("ios-execute", "ios-spec", "ios-project-docs"):
+            self.assertIn(f".agents/skills/{name}/SKILL.md", required)
+        self.assertFalse(
+            [r for r in required if "/commands/" in r],
+            "commands/ must not ship under option B",
+        )
+
+
+class CoverMatrixContractTests(unittest.TestCase):
+    """S7 cover matrix (static wiring): FS carries trace fields, FR reads FS,
+    flows cite FS error cover, wireframe back-fills WF links into FS."""
+
+    def test_fs_carries_trace_fields(self):
+        feature_screen = read("doc-templates/Feature_Screen.md")
+
+        self.assertIn("UC-XXX", feature_screen)
+        self.assertIn("FR-XXX", feature_screen)
+
+    def test_function_reads_fs_screens(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+
+        self.assertIn("approved FS-XXX screens relevant to the FR set", command)
+
+    def test_flows_cite_fs_error_cover(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+
+        self.assertIn("TF/SF error cover must cite", command)
+
+    def test_wireframe_backfills_wf_links_into_fs(self):
+        command = read("skills/ios-project-docs/SKILL.md")
+
+        self.assertIn("back-fills FS", command)
+        self.assertIn("corresponding", command)
+
+
+if __name__ == "__main__":
+    unittest.main()

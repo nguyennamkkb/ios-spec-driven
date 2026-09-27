@@ -25,7 +25,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- User invokes `/ios-project-docs` step 1
+- User invokes the `ios-project-docs` skill, step 1
 - Need to define product strategy before any other project doc
 - All 14 PRD sections (per template) need to be filled
 
@@ -33,7 +33,7 @@ Before executing this skill, you MUST read these files:
 
 Create a PRD.md through interactive discovery and market research. Every claim must be backed by verifiable sources. No fabricated data.
 
-**v2.3 note:** the former Step 2 `Project_Overview.md` is retired. For `size = medium|large`, also fill PRD §7.2.1 Key Architectural Decisions (≥ 3 decisions with rationale + trade-off); for `size = small`, skip §7.2.1 after user confirmation. Downstream skills read the PRD for architecture/NFR context.
+**Overview split (S1):** the former embedded overview content now lives in the standalone `Overview.md` (`doc-templates/Overview.md`). For `size = medium|large`, also produce `specs/[project-name]/Overview.md` (vision summary, architecture direction, tech stack, execution notes); for `size = small`, skip `Overview.md` after user confirmation. Downstream skills read PRD + `Overview.md` for architecture/NFR context.
 
 ## Prerequisites
 
@@ -130,7 +130,7 @@ If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templat
 
 | Size | Thresholds (override per project) |
 |------|------------------------------------|
-| Small | Evidence Table ≥14 sources, ≥12 screens, **1–2 phases**, **skip Step 2 Overview**, **no sub-spec rule**, 1–2 features |
+| Small | Evidence Table ≥14 sources, ≥12 screens, **1–2 phases**, **skip Overview.md**, **no sub-spec rule**, 1–2 features |
 | Medium | Evidence Table ≥28 sources, ≥25 screens, **2–4 phases**, **full sub-spec rule**, 3–7 features |
 | Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, 8+ features |
 
@@ -541,6 +541,8 @@ Document in a Competitor Matrix before writing PRD.
 
 Create the PRD at `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`.
 
+For `size = medium|large`, also create `{{IDE_CONFIG_DIR}}specs/[project-name]/Overview.md` from `doc-templates/Overview.md` (vision summary, architecture direction, tech stack, execution notes). For `size = small`, skip `Overview.md` after user confirmation.
+
 Reference the template structure from `doc-templates/PRD.md` for section layout.
 
 #### PRD Sections
@@ -615,6 +617,7 @@ Validation is performed by the `## Quality Check` section at end of `{{IDE_CONFI
 ## Output Contract
 
 - File: `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
+- For `size = medium|large`: also `{{IDE_CONFIG_DIR}}specs/[project-name]/Overview.md`
 - All 14 sections (per template) filled
 - Evidence Table with ≥28 unique sources, summary row, 6 columns
 - Competitor Matrix with 5 competitors (App Store links verified)

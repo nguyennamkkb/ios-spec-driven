@@ -1,6 +1,6 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). v2: reads ALL 7 upstream doc-sets including Experience Model (EI) + UI Design (VD) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before /ios-spec.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). v2: reads ALL 7 upstream doc-sets including Experience Model (EI) + UI Design (VD) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill.
 ---
 
 # Required Skills & Files
@@ -13,21 +13,20 @@ Before executing this skill, you MUST read these files:
 4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (including §7.2.1 tech stack + project structure)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` + `use-cases/` — UC (split)
+7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (tech stack via `Overview.md`, project structure via §7)
+8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` + `experience-model/` — Experience Model (v2 NEW; provides perceptual thesis for risk detection)
+10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 (REQUIRED; selected direction + VD annex)
 11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
 13. `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` + `ui-design/` — UI Design (v2 NEW; provides Visual Direction + complexity signals)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/.project-docs-state.json` — Pencil High-Fi approval state
-15. `{{IDE_CONFIG_DIR}}specs/[project-name]/pencil/Pencil_Manifest.md` — per-WF render/review evidence
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (3H sign-off input)
 
 ## Non-Negotiable Rules
 
 - **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
-- **Pencil High-Fi is a hard prerequisite.** Require `highfi_status = "reviewed"`, `highfi_review_status = "passed"`, aggregate `review_status = "passed"`, non-null `approved_at`, complete manifest evidence, and `UI_Design.md` Visual Status = `Render-Validated` before reading roadmap inputs.
-- **Slug 1:1 alignment** across **7** doc-sets: `roadmap/0N-[slug].md` slug MUST match `use-cases/`, `experience-model/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `ui-design/` slug.
+- **3H design validation is a hard prerequisite.** Require `gate_results.ui = "passed"`, `design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, and approved `Design_Direction.md` §§4–5 before reading roadmap inputs.
+- **Slug 1:1 alignment** across **4** doc-sets: `roadmap/0N-[slug].md` slug MUST match `wireframes/`, `functional-requirements/`, `ux-flows/` slug.
 - **project-structure = directories and files only.** Never include code in roadmap deliverables.
 - **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer. Same rule applies per-domain at the roadmap level.
 - **Phase constraints**: phase count follows `project-docs-contract` scaling — Small (1-2), Medium (2-4), Large (4+). **Maximum 3 specs per phase.**
@@ -75,17 +74,16 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (tech stack + project structure via §7.2.1)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Use_Cases.md` (split) exists AND is approved
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (tech stack via `Overview.md`, project structure via §7)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split) exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Experience_Model.md` (split) exists AND is approved (v2 NEW)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (split) exists AND is approved (v2 NEW)
-- `.project-docs-state.json` satisfies the Pencil High-Fi hard prerequisite above
-- `pencil/Pencil_Manifest.md` has reviewed evidence for every required WF state/variant
+- `Design_Direction.md` §§4–5 approved (3H sign-off above)
 
-If any Pencil prerequisite is missing, STOP at the 3H handoff and direct the user to `/pencil-ui <project> --highfi` or `--review`; do not create any Roadmap file.
+If the 3H sign-off is incomplete, STOP and direct the user to Step 3H; do not create any Roadmap file.
 
 ---
 
@@ -94,12 +92,10 @@ If any Pencil prerequisite is missing, STOP at the 3H handoff and direct the use
 ### Step 1: Read Context (Selective per Domain)
 
 **Selective-read rule**: for each per-domain roadmap file you generate, read only:
-- The matching `use-cases/0N-[slug].md`, `experience-model/0N-[slug].md` (v2 NEW), `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md`, `ui-design/0N-[slug].md` (v2 NEW) — all 6 upstream files for the same slug.
+- The matching `PRD.md` §5 feature group, `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md`, `Feature_Screen.md` (`FS-XXX`), `Design_Direction.md` §§4–5 — upstream files for the same slug.
 
 **Cache once**:
-- `use-cases/_screen-uc-coverage.md` (UC↔Screen matrix — may be reduced in v2)
-- `experience-model/_uc-ei-coverage.md` (UC↔EI matrix, v2 NEW)
-- `functional-requirements/_fr-uc-traceability.md` (FR↔UC matrix)
+- `functional-requirements/_fr-uc-traceability.md` (FR traceability matrix)
 - `wireframes/_common-components.md` (component catalog)
 - `ui-design/_visual-direction-contract.md` (VD reference, v2 NEW)
 
@@ -156,7 +152,7 @@ For each PRD feature group (in PRD order, mirroring upstream doc sets):
 ```
 slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
 file_path = roadmap/{counter:02d}-{slug}.md
-# MUST match upstream: use-cases/{counter:02d}-{slug}.md + functional-requirements/ + wireframes/ + ux-flows/
+# MUST match upstream: PRD §5 feature groups + functional-requirements/ + wireframes/ + ux-flows/
 ```
 
 #### 5.2 Generate the file using the 7-section skeleton
@@ -176,7 +172,7 @@ Read `roadmap/_roadmap-skeleton.md` for canonical structure. Every per-domain ro
 #### 5.3 Slug alignment check
 
 Before writing each per-domain file, verify:
-- `use-cases/{NN}-{slug}.md` exists
+- `PRD.md` §5 feature group exists for this `{NN}-{slug}`
 - `functional-requirements/{NN}-{slug}.md` exists
 - `wireframes/{NN}-{slug}.md` exists
 - `ux-flows/{NN}-{slug}.md` exists
