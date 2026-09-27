@@ -56,7 +56,7 @@ Before executing this skill, you MUST read these files:
 
 - **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is the 3H design validation sign-off. `UI_Design.md` is the executable design specification, not the final rendered UI.
 - **Local labels follow contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Local Labels Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
-- **No new ID prefixes.** Concept labels use local labels (`Concept-A/B/C`) within EI scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
+- **No new ID prefixes.** Concept labels use local labels (`Concept-A/B/C`) within direction scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
 
 ---
 

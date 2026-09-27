@@ -636,7 +636,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 
 | Phát hiện trong Review | Loop về |
 |---|---|
-| First Glance thesis sai (doc concept không match EI perceptual hypothesis) | Experience Model — reopen EI allocation |
+| First Glance thesis sai (doc concept không match EI perceptual hypothesis) | Design_Direction — reopen direction (EI allocation retired) |
 | Composition không realize EI (structural issue trong doc-artifact) | Wireframe — reopen UX Direction Gate |
 | Behavior thiếu (user không thể complete core task theo doc spec) | UC + FR — update UC, derive FR |
 | State transition thiếu (required state undistinguishable) | UX Flow — add state coverage |

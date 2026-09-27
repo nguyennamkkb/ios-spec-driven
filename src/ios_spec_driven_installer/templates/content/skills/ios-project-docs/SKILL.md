@@ -474,7 +474,8 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 - `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate
 - `VD-XXX`: only `project-docs-ui`, after UI Gate
-- `FS-XXX`: only `project-docs-wireframes`, after FR + WF approval (Step 5)
+- `FS-XXX`: only `project-docs-wireframes`, at Step 4, before FR/WF (WF links back-filled at Step 6)
+- `FR-XXX`: only `project-docs-fr`, at Step 5
 - `TF-/SF-XXX`: only `project-docs-flows`
 - PRD Product Truth never references canonical WF
 - EI allocation is retired — no new EI-XXX; perceptual contracts live per-direction in Design_Direction
