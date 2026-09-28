@@ -470,8 +470,8 @@ gantt
 
 ### Cross-Document (downstream consumers)
 - [ ] Product Truth (§5, incl. feature groups + GF flows + AC traceability) is consumed directly — Step 2 dropped, no intermediate
-- [ ] Use Cases files (until retired) still carry full per-domain detail for reference only
-- [ ] Use Cases will extract Screen Inventory from §8 (becomes WF-XXX seed IDs)
-- [ ] Use Cases will extract Competitor Matrix from §3 for differentiation context
-- [ ] Functional Requirements (Step 4) will use `Overview.md` §2 architecture decisions to derive NFRs
-- [ ] Roadmap (Step 6) will reference PRD §5 for phase grouping
+- [ ] Per-domain detail lives in §5 Product Truth (Use Cases retired — no separate per-domain files to maintain)
+- [ ] Screen Inventory from §8 seeds WF-XXX IDs (consumed at wireframe stage)
+- [ ] Competitor Matrix from §3 feeds differentiation context (consumed by Design Direction)
+- [ ] Functional Requirements (Step 5) will use `Overview.md` §2 architecture decisions to derive NFRs
+- [ ] Roadmap (Step 8) will reference PRD §5 for phase grouping

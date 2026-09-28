@@ -7,14 +7,13 @@ description: Generate the split UI Design document set (master index + per-domai
 
 Before executing this skill, you MUST read these files:
 
-1. `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` — UI Design master index template (read first)
-2. `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_ui-skeleton.md` — per-domain 6-section skeleton
-3. `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_visual-direction-contract.md` — Visual Direction Contract template
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
-5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
-6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
-7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
-8. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
+1. `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_visual-direction-contract.md` — Visual Direction Contract template (read first)
+2. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §5 VD annex — visual direction record of record
+3. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
+5. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
+6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
+7. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
 **v2 upstream (all REQUIRED):**
 
@@ -42,7 +41,7 @@ Before executing this skill, you MUST read these files:
   - If secondary needs >2 axes → must Derive new VD instead of Blend
 - **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert the direction's attention order. If secondary object becomes more prominent than primary task → fail.
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
-- **UI Gate (mobile-ui-master §18.2) must pass** before the 3H design validation sign-off. FR (Step 4) remains blocked until final High-Fi review + explicit approval.
+- **UI Gate (mobile-ui-master §18.2) must pass** before the 3H design validation sign-off. FR (Step 5) remains blocked until final High-Fi review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per Design_Direction First Glance/Counter Hypothesis state rules). Visual treatment cannot override the approved attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
@@ -54,7 +53,7 @@ Before executing this skill, you MUST read these files:
 
 **v2.1 additions:**
 
-- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is the 3H design validation sign-off. `UI_Design.md` is the executable design specification, not the final rendered UI.
+- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is the 3H design validation sign-off. `Design_Direction.md` §5 VD annex is the executable design record, not the final rendered UI.
 - **Local labels follow contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Local Labels Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
 - **No new ID prefixes.** Concept labels use local labels (`Concept-A/B/C`) within direction scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
 
@@ -70,14 +69,12 @@ Before executing this skill, you MUST read these files:
 
 ## Objective
 
-Generate the **split UI Design document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Record the UI design specification at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
 
 ```
-UI_Design.md                                # Master index (≤200 dòng)
+Design_Direction.md §5 VD annex            # Visual direction master record (per-domain UI specs)
 ui-design/
-├── _ui-skeleton.md                         # Reference skeleton (copied for traceability)
 ├── _visual-direction-contract.md           # Visual Direction Contract template (copied)
-├── 0N-[slug].md                            # Per-feature-group UI files (slug 1:1 with wireframes/)
 └── ...
 ```
 
@@ -97,7 +94,7 @@ It does NOT produce the final rendered interface. There is no render pipeline �
 - Creative information composition: per-screen value contract, information budget, container inventory, purposeful whitespace, empty/overload strategy
 - UI Gate score
 
-**Status metadata** (set in `UI_Design.md` master template):
+**Status metadata** (recorded in `Design_Direction.md` §5 VD annex):
 - After this skill: `Visual Status: Not Render-Validated` (stays — no render pipeline; validation is the 3H design validation sign-off)
 
 ## Prerequisites
@@ -293,9 +290,9 @@ Apply UI Gate rubric (mobile-ui-master §18.2):
 - **E. Container-driven hierarchy obscures value** — repeated/nested decorative boxes flatten unrelated information into equal visual weight
 - **F. Value-density failure** — blank/empty state lacks meaningful value/next action, or overload hides evidence, recovery, or the primary decision
 
-### Step 7: Create UI Domain Files
+### Step 7: Record UI Domain Specs (VD Annex)
 
-For each PRD feature group (1:1 with WF/UC/EI/FR/UX Flow), create `ui-design/0N-[slug].md` using 6-section skeleton:
+For each PRD feature group (1:1 with WF/FR/UX Flow), record the per-domain UI spec in `Design_Direction.md` §5 VD annex using 6-section structure:
 
 | Section | Required content |
 |---------|------------------|
@@ -306,17 +303,17 @@ For each PRD feature group (1:1 with WF/UC/EI/FR/UX Flow), create `ui-design/0N-
 | **E. Adaptive Behavior** | Per-screen: compact / reference / large / tablet / landscape variants |
 | **F. Cross-Domain References** | Hands off TO / FROM / shared components (cite Visual Direction Contract §9) |
 
-### Step 8: Create UI_Design.md (Master Index)
+### Step 8: Finalize VD Annex (Master Record)
 
 - §1 Project Meta (project name, size, VD ID + strategy + presets)
 - §2 Visual Direction Summary (Visual Direction Contract link + key decisions)
-- §3 Domain Map (auto-fill from `ui-design/0N-*.md` filenames, paired with WF + EI + UC + FR)
+- §3 Domain Map (auto-fill from `wireframes/0N-*.md` + `functional-requirements/0N-*.md` filenames, paired with WF + FR)
 - §4 Component Realization Summary
 - §5 Motion + Accessibility Highlights
 - §6 UI Gate Result (total score + per-dimension breakdown)
 - §7 Quality Check status
 
-Do NOT copy detailed UI content here — it lives in domain files.
+Do NOT copy detailed UI content here — it lives in VD annex per-domain records.
 
 ### Step 9: Update State File
 
@@ -347,8 +344,7 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 1. Run UI Gate (mobile-ui-master §18.2) on full UI Design
 2. Verify First Glance Preservation for every Core screen
 3. Run Quality Check sections at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/UI_Design.md` (master index)
-   - `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_ui-skeleton.md` (per-domain)
+   - `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §5 VD annex (master record)
    - `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_visual-direction-contract.md` (contract)
 4. Self-verify every item
 5. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
@@ -369,13 +365,13 @@ Validation by:
 
 - **Missing any upstream doc-set**: stop. Direct user to complete upstream steps first.
 - **UI Gate fail**: revise Visual Direction + per-WF UI spec. Cannot proceed to Roadmap.
-- **Hard fail (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 3F) if structural change needed. Loop back to Experience Model (Step 3A) if EI hypothesis wrong. Do NOT silently override.
+- **Hard fail (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 6) if structural change needed. Do NOT silently override.
 - **Blend mode scope violation** (secondary_scope >2 items or forbidden axis): STOP. Convert to Derive mode instead of violating scope rules.
 - **Loaded `DESIGN_TOKEN_*` before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST.
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.
 - **Visual style introduces new business behavior**: STOP. Reverse the change. If the behavior is needed, follow Design-Discovered Requirement Protocol (WF → UC → FR).
 - **Tempted to modify UC/WF/EI/FR for visual reasons**: STOP. UI is read-only on upstream. Use loop-back.
-- **Tempted to write monolithic UI_Design.md**: STOP. Always split format — master index + N domain files.
+- **Tempted to write monolithic UI record**: STOP. Always split format — VD annex per-domain records + Visual Direction Contract.
 
 ---
 
@@ -383,7 +379,7 @@ Validation by:
 
 **v2.1 — This output is an executable UI Design Blueprint (specification), NOT final UI.**
 
-- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/UI_Design.md` (master index, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/ui-design/0N-*.md` (per-domain, slug-aligned) + 2 reference files
+- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §5 VD annex (master record) + `ui-design/_visual-direction-contract.md` (contract) + design tokens
 - **Always split format** — never monolithic
 - **1:1 slug alignment** with `wireframes/`, `functional-requirements/`, `ux-flows/`
 - IDs: `VD-XXX` (sequential, globally unique, never renumbered)
@@ -393,7 +389,7 @@ Validation by:
 - First Glance Preservation verified for every Core screen
 - State file updated: `visual_direction.status = "gate_passed"`, `gate_results.ui = "passed"` (orchestrator will set `status = "approved"` + `confirmed_at` after user Approve)
 - No silent modification of upstream (UC/WF/EI/FR/UX Flow)
-- **Visual Status** in `UI_Design.md` master stays `Not Render-Validated` (no render pipeline exists; validation is the 3H design validation sign-off — the metadata line remains as historical record until the template is retired)
+- **Visual Status** in the VD annex stays `Not Render-Validated` (no render pipeline exists; validation is the 3H design validation sign-off)
 
 **After UI Design Blueprint is approved, next step:**
 ```text

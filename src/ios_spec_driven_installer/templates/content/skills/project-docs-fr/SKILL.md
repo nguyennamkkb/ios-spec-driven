@@ -121,7 +121,7 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md \
 cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md \
    {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-skeleton.md
 
-# Copy traceability skeleton (will be filled at Step 4)
+# Copy traceability skeleton (will be filled at P4)
 cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md \
    {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-uc-traceability.md
 ```
@@ -134,7 +134,7 @@ From `_nfr-catalog.md` "Selection by App Type" table, pick the NFRs applicable t
 
 Output: list of `§X.Y` citations to use throughout FRs.
 
-### Step 4: Generate Domain Files (one per PRD feature group)
+### P4: Generate Domain Files (one per PRD feature group)
 
 For each PRD feature group (in PRD order, mirroring `functional-requirements` order):
 
@@ -207,7 +207,7 @@ functional-requirements/0N-[slug]/
 
 The flat `0N-[slug].md` becomes an index linking to sub-specs. Update `_fr-uc-traceability.md §3` accordingly.
 
-### Step 5: Repeat for All Domains
+### P5: Repeat for All Domains
 
 For each PRD §5 feature group, produce a matching `functional-requirements/0N-*.md`. Same order. Same slugs.
 
@@ -335,7 +335,7 @@ NOT per-FR. See contract §Layout Leakage Rule.
 
 ## Design-Discovered Requirement Protocol (v2 NEW)
 
-If FS/DD reveals a behavior not present in PRD §5/FR (e.g., comparison view requires simultaneous display for the user to understand differences), follow the protocol (entry Step 5 item 6, verbatim route):
+If FS/DD reveals a behavior not present in PRD §5/FR (e.g., comparison view requires simultaneous display for the user to understand differences), follow the protocol (entry P5 item 6, verbatim route):
 
 ```text
 FS / Design_Direction
@@ -435,7 +435,7 @@ For a project with only 1 PRD feature group:
 If `Feature_Screen.md` (`FS-XXX`) screens are missing for a feature group that should exist:
 
 1. STOP. Do not write `functional-requirements/0N-*.md` without its FS screens.
-2. Direct user to complete Step 4 first.
+2. Direct user to complete P4 first.
 3. Re-run `project-docs-fr` after FS is complete.
 
 ### Exception 6: Untestable AC in PRD §5 source

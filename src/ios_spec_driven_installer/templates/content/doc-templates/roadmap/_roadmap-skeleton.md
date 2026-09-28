@@ -2,7 +2,7 @@
 
 > **Reference template** — `project-docs-roadmap` agent generates one `roadmap/0N-[slug].md` per PRD feature group using this skeleton.
 > Read first, then fill with project-specific content.
-> Slug rule: feature group name → lowercase, hyphenated. **Must match `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/` slug 1:1**.
+> Slug rule: feature group name → lowercase, hyphenated. **Must match `functional-requirements/`, `wireframes/`, `ux-flows/` slug 1:1**.
 
 ---
 
@@ -10,7 +10,7 @@
 
 ```
 roadmap/
-├── 0N-[slug-from-prd-§2.N].md    # MUST match use-cases/0N-[slug].md + functional-requirements/ + wireframes/ + ux-flows/
+├── 0N-[slug-from-prd-§2.N].md    # MUST match PRD §5 feature-group order (same index 0N, same slug) + functional-requirements/ + wireframes/ + ux-flows/
 ├── ...
 ├── _roadmap-skeleton.md            # this file (reference)
 ├── _dependency-graph.md            # app-wide dependency graph
@@ -27,7 +27,7 @@ roadmap/
 > Part of: Implementation Roadmap (master: ../Project_Implementation_Roadmap.md)
 > Dependency graph: ../roadmap/_dependency-graph.md
 > Phase summary: ../roadmap/_phase-summary.md
-> Source UC file: ../../use-cases/0N-[slug].md             ← 1:1 match
+> Source UC: PRD.md §5 (UC-XXX + GF flows)             ← 1:1 match
 > Source FR file: ../../functional-requirements/0N-[slug].md ← 1:1 match
 > Source WF file: ../../wireframes/0N-[slug].md             ← 1:1 match
 > Source Flow file: ../../ux-flows/0N-[slug].md             ← 1:1 match
@@ -78,7 +78,7 @@ roadmap/
 - FR-XXX → FR-XXX (Name)
 - FR-YYY → FR-YYY (Name)
 
-**UCs covered** (cite `use-cases/0N-[slug].md §B`):
+**UCs covered** (cite `PRD.md §5`):
 - UC-XXX (Name)
 - UC-YYY (Name)
 
@@ -253,7 +253,7 @@ WF-YYY → ViewModels/[Y].swift, Views/[Z2].swift
 
 #### Spec Coverage (most critical)
 - [ ] Every FR from `functional-requirements/0N-[slug].md §B` appears in ≥ 1 spec's `Covers`
-- [ ] Every UC from `use-cases/0N-[slug].md §B` appears in ≥ 1 spec's `Covers`
+- [ ] Every UC from `PRD.md §5` appears in ≥ 1 spec's `Covers`
 - [ ] Every WF-XXX from `wireframes/0N-[slug].md §B` appears in EXACTLY 1 spec's `Covers` (NO orphans, NO duplicates)
 - [ ] Every multi-screen spec has ≥ 1 View file per screen
 - [ ] Zero files assigned → flag as GAP in §G
@@ -278,7 +278,7 @@ WF-YYY → ViewModels/[Y].swift, Views/[Z2].swift
 - [ ] Phase entry/exit criteria are testable (not vague)
 
 ### Cross-Document (consistency with cross-cutting files)
-- [ ] Slug 1:1 with `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/` (5-way alignment)
+- [ ] Slug 1:1 with `functional-requirements/`, `wireframes/`, `ux-flows/` (4-way alignment)
 - [ ] `_dependency-graph.md` includes all this domain's specs in Spec Catalog
 - [ ] `_phase-summary.md` entry/exit criteria match this file's §E
 - [ ] Every WF-XXX mapped in `_dependency-graph.md` exactly once

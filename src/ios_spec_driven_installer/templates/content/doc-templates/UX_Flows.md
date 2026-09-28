@@ -16,7 +16,7 @@ This is the **master index** for the UX Flows document set. It contains project 
 | Flow reference | `Flow-XXX` (sequential per project) |
 | Per-domain file | `ux-flows/0N-[slug].md` |
 | Screen reference | `WF-XXX` (from `wireframes/0N-[slug].md` §B) |
-| UC reference | `UC-XXX` (from `use-cases/0N-[slug].md` §B) |
+| UC reference | `UC-XXX` (from `PRD.md §5`) |
 | Diagram syntax | Mermaid `flowchart TD` |
 
 ### Mermaid Color Codes
@@ -74,7 +74,7 @@ Full multi-domain journey diagrams in `./ux-flows/_cross-cutting-flows.md`.
 
 ## §3. Domain Map
 
-> One flows domain per PRD feature group. **Slug 1:1 with `wireframes/`, `use-cases/`, `functional-requirements/`** so all 4 doc sets align.
+> One flows domain per PRD feature group. **Slug 1:1 with `wireframes/`, `functional-requirements/`** so all 3 doc sets align.
 
 | # | File | Domain | Screens (WF-XXX) | Touches Cross-Domain | Owner |
 |---|------|--------|-------------------|------------------------|-------|
@@ -108,7 +108,7 @@ For a new reader (Designer, PM, Agent):
 1. `./ux-flows/_app-wide-patterns.md` — error/loading/offline/a11y patterns (read once)
 2. `./ux-flows/_cross-cutting-flows.md` — multi-domain journeys (high-level)
 3. `./ux-flows/0N-[slug].md` — per-domain flows (read the one matching your feature)
-4. Cross-ref inputs from `wireframes/0N-[slug].md §B` (screens) and `use-cases/0N-[slug].md §C, §D, §E` (flows + sub-flows)
+4. Cross-ref inputs from `wireframes/0N-[slug].md §B` (screens) and `PRD.md §5` (UC flows + sub-flows)
 
 For agents (downstream `project-docs-roadmap`):
 
@@ -144,7 +144,7 @@ For agents (downstream `project-docs-roadmap`):
 #### Coverage Rules (the most critical)
 - [ ] Every WF-XXX from `wireframes/` appears in ≥ 1 flow in some `ux-flows/0N-*.md §B` (NO orphan screens)
 - [ ] Every critical user goal has success path AND recovery path (no dead ends)
-- [ ] Slug 1:1 alignment with `wireframes/`, `use-cases/`, `functional-requirements/`
+- [ ] Slug 1:1 alignment with `wireframes/`, `functional-requirements/`
 
 #### Per-Domain File Structural (each `ux-flows/0N-*.md`)
 - [ ] All 7 sections A→G populated (no empty sections)
@@ -188,7 +188,7 @@ For agents (downstream `project-docs-roadmap`):
 - [ ] Domain-Specific Recovery Paths cite `_app-wide-patterns.md §1.X` + recovery pattern
 
 ### Cross-Document (downstream consumers)
-- [ ] Roadmap (Step 6) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
+- [ ] Roadmap (Step 8) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
 - [ ] Roadmap will use Flow-XXX references in spec `Covers` field
 - [ ] Every WF-XXX owned by exactly 1 feature spec in Roadmap
 
@@ -199,9 +199,9 @@ For agents (downstream `project-docs-roadmap`):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split — must be approved first)
+**Dependencies**: `PRD.md`, `PRD.md §5` (must be approved first), `functional-requirements/` (split), `wireframes/` (split — must be approved first)
 **Sister files**: `./ux-flows/_ux-flows-skeleton.md`, `./ux-flows/_cross-cutting-flows.md`, `./ux-flows/_app-wide-patterns.md`, `./ux-flows/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Per-domain flows in `ux-flows/0N-*.md` are owned by their domain; multi-domain journeys in `_cross-cutting-flows.md`; app-wide patterns in `_app-wide-patterns.md`.
 
-**Slug alignment rule**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug 1:1.
+**Slug alignment rule**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug 1:1.

@@ -54,16 +54,15 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 - **Step 3 is design-direction only** — 3B concept + 3G UI direction + 3H sign-off; wireframe content lives at stage 6.
 - **3B Concept Sprint** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), Concept Gate §18.6, user chọn hướng (`concept_direction`).
 - **UI direction chạy TRƯỚC function** — 3G đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã validated (3H sign-off) làm bằng chứng.
-- **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `use-cases/`, `experience-model/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `ui-design/`, `roadmap/` share the same `{NN}-{slug}.md` filename. **In v2: `experience-model/` and `ui-design/` ALSO follow 1:1 slug alignment** with their owning domain.
+- **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
 
 Rules:
 
 - PRD-first always. Skip PRD only with explicit user confirmation.
 - Skip Overview.md only when `size=small` AND user confirms.
-- Never skip Step 3A Experience Foundations — it is the mandatory "designer brain" bridge. Skipping breaks §No Premature Screen Binding rule.
 - Never skip 3B Concept Sprint — it is the anti-boxing + identity mechanism (§18.6 hard fails reskins).
 - Never skip 3G UI Blueprint when visual expression matters — it allocates VD-XXX and Visual Direction Contract.
-- Roadmap (Step 6) depends on all prior docs being complete and reviewed, including the 3H design validation sign-off.
+- Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the 3H design validation sign-off.
 
 ---
 
@@ -71,21 +70,22 @@ Rules:
 
 Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs using `.Y` notation.
 
+**EI- (Experience Intent) is vocabulary for perceptual rationale, not an artifact or stage:** no skill produces EI files and no gate allocates EI IDs — EI labels qualify UC rationale and are scored inside existing gates.
+
 | Prefix | Artifact | Example | Allocated at |
 |--------|----------|---------|--------------|
-| UC- | Use Case | UC-003 | Step 2 Use Cases |
-| EI- | Experience Intent | EI-007 | **Step 3A Experience Foundations (NEW v2)** |
-| **GF-** | **Goal Flow** | **GF-003** | **Step 2 Use Cases (layout-agnostic, UC-only references)** |
-| WF- | Wireframe Screen | WF-013 | Step 3F Wireframes (post UX Direction Gate) |
-| FR- | Functional Requirement | FR-031 | Step 4 Functional Requirements |
-| NFR- | Non-Functional Requirement | NFR-002 | Step 4 Functional Requirements |
-| AC- | Acceptance Criterion | AC-003.1 | Step 2 Use Cases (carried forward) |
-| AF- | Alternative Flow | AF-001.1 | Step 2 Use Cases |
-| **TF-** | **Detailed Interaction Flow** | **TF-009** | **Step 5 UX Flows ONLY (screen-aware, state-aware, event-aware)** |
-| **SF-** | **Interaction Sub-Flow** | **SF-002.1** | **Step 5 UX Flows ONLY** |
-| BR- | Business Rule | BR-004.1 | Step 2 Use Cases |
-| ERR- | Error Scenario | ERR-005.2 | Step 4 / 5 |
-| VR- | Validation Rule | VR-003.1 | Step 4 |
+| UC- | Use Case | UC-003 | PRD §5 Product Truth |
+| **GF-** | **Goal Flow** | **GF-003** | **PRD §5 Product Truth (layout-agnostic, UC-only references)** |
+| WF- | Wireframe Screen | WF-013 | Step 6 Wireframes (post UX Direction Gate) |
+| FR- | Functional Requirement | FR-031 | Step 5 Functional Requirements |
+| NFR- | Non-Functional Requirement | NFR-002 | Step 5 Functional Requirements |
+| AC- | Acceptance Criterion | AC-003.1 | PRD §5 Product Truth (carried forward) |
+| AF- | Alternative Flow | AF-001.1 | PRD §5 Product Truth |
+| **TF-** | **Detailed Interaction Flow** | **TF-009** | **Step 7 UX Flows ONLY (screen-aware, state-aware, event-aware)** |
+| **SF-** | **Interaction Sub-Flow** | **SF-002.1** | **Step 7 UX Flows ONLY** |
+| BR- | Business Rule | BR-004.1 | PRD §5 Product Truth |
+| ERR- | Error Scenario | ERR-005.2 | Step 5 / 7 |
+| VR- | Validation Rule | VR-003.1 | Step 5 |
 | VD- | Visual Direction | VD-001 | **Step 3G UI Blueprint (NEW v2)** |
 
 **v2 additions:** `EI-` (Experience Intent) and `VD-` (Visual Direction).
@@ -97,7 +97,7 @@ UC-012
   ↓
 EI-007           ← Experience Intent (1 hoặc nhiều, hoặc không)
   ↓
-WF-013 / WF-014  ← Wireframe Screen (được cấp ở Step 3F, SAU Experience + Concept Sprint)
+WF-013 / WF-014  ← Wireframe Screen (được cấp ở Step 6, SAU Concept Sprint)
   ↓
 UI realization under VD-001  ← Visual Direction (product-level, không phải 1 VD/screen)
 ```
@@ -131,7 +131,7 @@ Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX 
 - Each step should be expressible in many different UI compositions
 - References only UC-XXX
 
-**TF-XXX (Detailed Interaction Flow)** — allocated at **Step 5 UX Flows ONLY**:
+**TF-XXX (Detailed Interaction Flow)** — allocated at **Step 7 UX Flows ONLY**:
 - Screen-aware (references WF-XXX)
 - State-aware (loading, error, recovery, interruption, cancel, back, retry, permission, offline)
 - Event-aware (user actions, system reactions, transitions)
@@ -140,7 +140,7 @@ Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX 
 **v1 backward compatibility:**
 - v1 may have `TF-XXX` / `SF-XXX` IDs in UC files (used as Task Flow / Sub-Flow within UC).
 - Do NOT renumber, do NOT recycle.
-- v1 migration: read these as legacy IDs in UC, **do not** treat as new TF-XXX (which is now reserved for Step 5).
+- v1 migration: read these as legacy IDs in UC, **do not** treat as new TF-XXX (which is now reserved for Step 7).
 - Fresh v2: UC allocates `GF-` only. UX Flow allocates `TF-` and `SF-` only.
 
 ---
@@ -156,7 +156,6 @@ Documents must link forward and backward to maintain traceability.
 | UC- entries | EI- intents | `UC-012` involves `EI-007` |
 | UC- entries | Primary EI | `UC-012` primary intent `EI-007` |
 | EI- entries | Source UC- list | `EI-007` from `UC-003, UC-004` |
-| EI- entries | WF- screen candidates | `EI-007` realized as `WF-013, WF-014` |
 | EI- entries | VD- direction | `EI-007` realized under `VD-001` |
 | WF- screens | EI- intent | `WF-013` serves `EI-007` |
 | WF- screens | UC- requirements | `WF-013` covers `UC-003, UC-004` |
@@ -176,8 +175,8 @@ Documents must link forward and backward to maintain traceability.
 
 Rules:
 
-- **Every UC maps to ≥1 EI** (nếu UX-relevant) HOẶC mark `N/A-EXPERIENCE` với justification (vd background sync, internal telemetry).
-- **Every EI maps to ≥1 UC** (no orphan EI).
+- **Every UC maps to ≥1 EI** (EI = perceptual-rationale label, nếu UX-relevant) HOẶC mark `N/A-EXPERIENCE` với justification (vd background sync, internal telemetry).
+- **Every EI maps to ≥1 UC** (no orphan EI-label).
 - **Bidirectional mapping:** nếu `FS-XXX` trace `UC-XXX` (PRD §5) thì wireframe stage back-fill `WF-XXX` vào FS §1 — two-phase trace, links work both ways after phase 2.
 - Every FR must trace to at least one FS (FR is **behavioral**, derives from FS functions + PRD truth + business constraints, NOT from layout).
 - Every FR ideally references relevant FS rationale and WF (post-back-fill) — STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
@@ -213,12 +212,11 @@ Cross-cutting files are read-only references shared by all per-domain files. The
 When a document needs content from another domain, reference the owning document's file path + ID rather than restating the content.
 
 **Example v2 reference (cross-doc):**
-- `use-cases/01-auth-account.md §B UC-007` (UC source — product truth)
-- `experience-model/01-auth-account.md §B EI-003` (Experience Intent for that UC)
-- `wireframes/01-auth-account.md §B WF-005` (screen for that EI)
+- `PRD.md §5 UC-007` (UC source — product truth)
+- `wireframes/01-auth-account.md §B WF-005` (screen for that UC)
 - `functional-requirements/01-auth-account.md §B FR-012` (FR satisfying that UC)
 - `ux-flows/01-auth-account.md §B Flow-Login` (Interaction Flow using that screen)
-- `ui-design/01-auth-account.md §B VD-001` (Visual Direction applied to that surface)
+- `Design_Direction.md §5` VD annex (Visual Direction applied to that surface)
 - `roadmap/01-auth-account.md §B Spec-Auth-Login` (spec implementing that flow)
 
 ---
@@ -322,11 +320,9 @@ Low-Fi concepts and Functional Prototype states use **local labels** (`Concept-A
 ### Traceability chain (end-to-end)
 
 ```
-UC-012 (Use Case, Step 2)
+UC-012 (Use Case, PRD §5 Product Truth)
   ↓
-EI-007 (Experience Intent, Step 3A)
-  ↓
-WF-013 (Wireframe, Step 3F — allocated AFTER UX Direction Gate)
+WF-013 (Wireframe, Step 6 — allocated AFTER UX Direction Gate)
   ↓
 VD-001 (Visual Direction, Step 3G — recorded in Design_Direction §5 VD annex)
   ↓
@@ -344,7 +340,7 @@ There is no render pipeline. Step 3 checkpoints are satisfied by doc-artifacts p
 - 3B persists product-level concept directions in `Design_Direction.md` §§1–3. Concept Gate rubric §18.6 scores directions; the user selects the winner (`concept_direction`).
 - 3C persists divergent concept rationale in `wireframes/0N-[slug].md §B`. Low-Fi substance check (§18.4 criteria) runs on the doc concepts.
 - After the Low-Fi check, 3D selects prototype candidates and persists Function Visibility Matrix + state sequences in §D. Functional Prototype substance check (§18.5 criteria) runs on the doc sequences. Only after the prototype check, stress tests, comparison, and the existing UX Direction Gate may the winner receive `WF-XXX`.
-- 3G UI Design Blueprint records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after UI Gate + explicit user approval. FR (Step 4) stays blocked until the 3H design validation sign-off is recorded.
+- 3G UI Design Blueprint records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after UI Gate + explicit user approval. FR (Step 5) stays blocked until the 3H design validation sign-off is recorded.
 - Review findings flow back via loop-back rules (see §Loop-back Rules).
 
 ### Responsibilities
@@ -368,7 +364,6 @@ Each document uses a template from the `doc-templates/` directory.
   PRD.md                                          # incl. Product Truth §5 + Overview.md
   use-cases/                                      # RETAINED for `_actions-catalog.md` citations only (master + skeleton + coverage retired)
     _actions-catalog.md
-    0N-[slug].md
   Wireframes.md                                   # master index
   wireframes/                                     # per-domain wireframe files (skeleton merged into project-docs-wireframes/SKILL.md §5.2)
     _common-components.md
@@ -387,11 +382,8 @@ Each document uses a template from the `doc-templates/` directory.
     _cross-cutting-flows.md
     _app-wide-patterns.md
     0N-[slug].md
-  UI_Design.md                                    # master index [v2 NEW]
   ui-design/                                      # per-domain UI files [v2 NEW]
-    _ui-skeleton.md
     _visual-direction-contract.md
-    0N-[slug].md
   Project_Implementation_Roadmap.md               # master index
   roadmap/                                        # per-domain roadmap files
     _roadmap-skeleton.md
@@ -609,13 +601,12 @@ Khi downstream doc phát hiện vấn đề ở upstream, dùng controlled loop-
 
 | Phát hiện ở | Loop về | Lý do |
 |---|---|---|
-| Step 3A Experience Model | không phát hiện gì | Designer Brain trước structural commitment |
-| Step 3B Concept Sprint | Step 3A Experience Gate | Nếu concept mâu thuẫn EI hypothesis → EI sai, không sửa concept |
-| Step 3C Wireframes | Step 3A Experience Gate + 3B Concept Gate | Nếu wireframe không thể realize EI hypothesis → EI sai; nếu mâu thuẫn selected direction → loop 3B |
-| Step 4 FR | Step 2 UC | Nếu FR cần behavior mới → update UC trước (Design-Discovered Protocol) |
-| Step 5 UX Flow | Step 4 FR hoặc Step 3F WF | Nếu state behavior thiếu → FR; nếu screen topology sai → WF |
-| Step 3G UI Design | Step 3F Wireframes HOẶC Step 3A Experience | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Experience Gate. |
-| Step 3G UI Design | Step 2 UC | Nếu visual style phát hiện product behavior mới → update UC trước |
+| Step 3B Concept Sprint | 3B Concept Gate | Nếu concept mâu thuẫn EI hypothesis → EI sai, không sửa concept |
+| Step 3C Wireframes | 3B Concept Gate | Nếu wireframe không thể realize EI hypothesis → EI sai; nếu mâu thuẫn selected direction → loop 3B |
+| Step 5 FR | PRD §5 Product Truth | Nếu FR cần behavior mới → update PRD §5 trước (Design-Discovered Protocol) |
+| Step 7 UX Flow | Step 5 FR hoặc Step 6 WF | Nếu state behavior thiếu → FR; nếu screen topology sai → WF |
+| Step 3G UI Design | Step 6 Wireframes | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Concept Gate. |
+| Step 3G UI Design | PRD §5 Product Truth | Nếu visual style phát hiện product behavior mới → update PRD §5 trước |
 
 **Visual style KHÔNG được silently đổi structural decision.** Ví dụ:
 
@@ -725,12 +716,12 @@ Sau migration, không dùng field `design_system` (đã deprecate). Nếu user c
 7. **Resume awareness**: Check existing files first. Never overwrite without confirmation.
 8. **Completion summary**: After pipeline, list every file, ID count, and Quality Check result.
 9. **Split format always**: From stage 5 onward, every doc set is master index + per-domain folder. Never produce a monolithic intermediate.
-10. **Slug 1:1 alignment**: Per-domain files across `use-cases/`, `experience-model/`, `functional-requirements/`, `wireframes/`, `ux-flows/`, `ui-design/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the gate.
+10. **Slug 1:1 alignment**: Per-domain files across `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the gate.
 
 **v2 additions:**
 
 11. **Use Case defines WHAT must remain true. It does NOT prescribe HOW the interface looks.** (Core principle từ §1 và §2 philosophy.) UC không được phép chứa screen composition, content zones, layout topology, WF-ID, hoặc visual style selection.
-12. **No premature screen binding** — UC không cấp `WF-XXX`. Experience Model không cấp `WF-XXX`. Chỉ Wireframe skill (Step 3F) mới được cấp `WF-XXX`.
+12. **No premature screen binding** — UC không cấp `WF-XXX`. Chỉ Wireframe skill (Step 6) mới được cấp `WF-XXX`.
 13. **No premature styling** — Use Case, Experience Model, Concept Sprint và Wireframe KHÔNG được chọn design token / preset (Glassmorphism/Bento/Aurora/...). Design System selection chỉ xảy ra ở Step 3G UI Blueprint, dưới dạng `adopt` / `blend` (max 2 visual axes) / `derive`.
 14. **Layout Leakage Rule** — Functional Requirements phải **survive layout swap**. Nếu thay layout hoàn toàn mà FR không còn đúng → đó là presentation decision, không phải FR hợp lệ. Apply **Layout Leakage Test** trước khi accept mọi FR (đặc biệt quan trọng trong v1→v2 migration).
 15. **Design-Discovered Requirement Protocol** — Nếu Wireframe phát hiện behavior mới không có trong UC/FR, **KHÔNG tự tạo FR**. Phải: WF → candidate → user review → update UC → derive FR. Đảm bảo Product Truth không bị silently mở rộng.
@@ -740,6 +731,5 @@ Sau migration, không dùng field `design_system` (đã deprecate). Nếu user c
 
 **v2.1 additions:**
 
-19. **UI Design Blueprint is a specification, not visual proof** — `UI_Design.md` is executable design specification, không phải final rendered interface. Không claim `Render-Validated`; validation là 3H design validation sign-off.
-20. **Local labels obey contract** — Mọi concept / prototype state / component / variant phải dùng canonical naming pattern theo §Local Labels Convention. KHÔNG allocate EI/WF/VD IDs ngoài owning skill (đó là workflow responsibility).
-21. **Review loop-back is mandatory** — Khi review phát hiện issue upstream, MUST raise loop-back request theo §Loop-back Rules. Không silently modify.
+19. **Local labels obey contract** — Mọi concept / prototype state / component / variant phải dùng canonical naming pattern theo §Local Labels Convention. KHÔNG allocate EI/WF/VD IDs ngoài owning skill (đó là workflow responsibility).
+20. **Review loop-back is mandatory** — Khi review phát hiện issue upstream, MUST raise loop-back request theo §Loop-back Rules. Không silently modify.

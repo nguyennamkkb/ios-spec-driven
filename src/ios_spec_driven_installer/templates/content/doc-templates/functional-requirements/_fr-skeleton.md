@@ -2,7 +2,7 @@
 
 > **Reference template** — `project-docs-fr` agent generates one `functional-requirements/0N-[slug].md` per PRD feature group using this skeleton.
 > Read first, then fill with project-specific content.
-> Slug rule: feature group name → lowercase, hyphenated (e.g., "Authentication & Account" → `auth-account`). **Must match the corresponding `use-cases/0N-[slug].md` slug 1:1** so domain files line up.
+> Slug rule: feature group name → lowercase, hyphenated (e.g., "Authentication & Account" → `auth-account`). **Must match the corresponding `wireframes/0N-[slug].md` slug 1:1** so domain files line up.
 
 ---
 
@@ -10,14 +10,14 @@
 
 ```
 functional-requirements/
-├── 0N-[slug-from-prd-§2.N].md   # MUST match use-cases/0N-[slug].md
+├── 0N-[slug-from-prd-§2.N].md   # index 0N + slug follow PRD §5 feature-group order
 ├── ...
 ├── _fr-skeleton.md               # this file (reference)
 ├── _nfr-catalog.md               # canonical NFR vocabulary
 └── _fr-uc-traceability.md        # FR ↔ UC cross-cutting matrix
 ```
 
-**1:1 slug match with `use-cases/`** is mandatory — the `project-docs-fr` agent uses the same PRD feature-group order, and downstream skills look up FR by the UC's slug.
+**1:1 slug match with `wireframes/`** is mandatory — the `project-docs-fr` agent uses the same PRD feature-group order, and downstream skills look up FR by screen domain slug.
 
 ---
 
@@ -28,7 +28,7 @@ functional-requirements/
 
 > Part of: Functional Requirements (master: ../Functional_Requirements.md)
 > NFR vocabulary: ../functional-requirements/_nfr-catalog.md
-> Source UC file: ../../use-cases/0N-[slug].md   ← 1:1 match
+> Source UC: PRD.md §5 Product Truth (UC-XXX + GF flows)   ← 1:1 match
 > Source PRD: §[X.X] | FRs owned: FR-XXX → FR-YYY | Owner: [Tech Lead]
 
 ## A. Domain Overview
@@ -57,12 +57,12 @@ functional-requirements/
 
 ## B. Functional Requirements
 
-> One FR-XXX per UC in the matching `use-cases/0N-[slug].md` file (minimum 1 FR per UC; complex UCs may produce 2-3 FRs).
+> One FR-XXX per UC in `PRD.md §5` for this feature group (minimum 1 FR per UC; complex UCs may produce 2-3 FRs).
 > IDs: FR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
 > ACs are carried forward verbatim from UC — do not rewrite.
 
 ### FR-XXX: [Requirement Name]
-**Source UC**: UC-XXX (from `use-cases/0N-[slug].md` §B)
+**Source UC**: UC-XXX (from `PRD.md §5`)
 **Priority**: High / Medium / Low  ← matches UC priority
 **Status**: Planned / In Progress / Completed / Deferred
 
@@ -113,7 +113,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 ## B bis. Component Behavior Matrix
 
-> Same FR, different behavior per screen. Derived from `use-cases/0N-[slug].md §B Alternative Flows` + `§C Screen-Context secondary actions by Layer`.
+> Same FR, different behavior per screen. Derived from `PRD.md §5` UC Alternative Flows + Screen-Context secondary actions by Layer.
 
 | FR ID | Component | Screen (WF) | Context | Behavior Difference |
 |-------|-----------|-------------|---------|---------------------|
@@ -130,7 +130,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 ## B ter. Context-Dependent Behaviors
 
-> How FR behavior changes per user state, data state, device context. Derived from `use-cases/0N-[slug].md §B per-UC State Variations`.
+> How FR behavior changes per user state, data state, device context. Derived from `PRD.md §5` per-UC State Variations.
 
 | FR ID | Context | Trigger | Behavior Change |
 |-------|---------|---------|------------------|
@@ -142,7 +142,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 **Rules:**
 - Every High-priority FR must have ≥2 context-dependent behavior rows
-- Contexts come from UC §B per-UC State Variations
+- Contexts come from PRD §5 per-UC State Variations
 - Behavior changes must be concrete (component / data / flow change, not vague "better UX")
 - "Show error" is not a behavior change — specify WHICH reaction + WHICH recovery
 
@@ -199,7 +199,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 ## G. Cross-Domain References
 
-> Mirror the `use-cases/0N-[slug].md §G Cross-Domain References` — FR system behaviors follow UC handoffs.
+> Mirror `PRD.md §5` UC handoffs in §G Cross-Domain References — FR system behaviors follow UC handoffs.
 
 ### G.1 Hands off TO (this domain → other)
 - After FR-XXX → system triggers FR-YYY in `functional-requirements/0M-[other-slug].md`
@@ -236,7 +236,7 @@ System shall [action derived from UC's "I want to..." goal].
 - [ ] §G Cross-Domain References — Hands off TO + Hands off FROM + Shared NFRs
 
 #### Counts (verify by grep)
-- [ ] Total FRs: __ (≥ 1 per UC in matching `use-cases/0N-[slug].md`)
+- [ ] Total FRs: __ (≥ 1 per UC in `PRD.md §5` for this feature group)
 - [ ] Total BRs: __
 - [ ] Total VRs: __
 - [ ] Total ERRs: __
@@ -254,8 +254,8 @@ System shall [action derived from UC's "I want to..." goal].
 - [ ] AC-XXX.Y matches source UC's AC-XXX.Y verbatim
 
 #### Source UC Trace
-- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `use-cases/0N-[slug].md §B`
-- [ ] Every UC in `use-cases/0N-[slug].md §B` has ≥ 1 FR in this file (no orphan UCs)
+- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `PRD.md §5`
+- [ ] Every UC in `PRD.md §5` for this feature group has ≥ 1 FR in this file (no orphan UCs)
 - [ ] Every FR's Priority matches source UC's Priority (High→P0, Medium→P1, Low→P2) — NO override
 - [ ] No invented FRs (all FRs derive from UC fields)
 
@@ -275,10 +275,10 @@ System shall [action derived from UC's "I want to..." goal].
 - [ ] BR/VR/ERR tables in §C/§D are complete (no missing rows)
 
 ### Cross-Document (downstream)
-- [ ] Slug 1:1 with `use-cases/0N-[slug].md` (mandatory invariant)
-- [ ] Domain file name matches UC domain file name exactly
-- [ ] Wireframes (Step 3F) will use this file's FRs as Source FR
-- [ ] Roadmap (Step 6) will use FR-XXX in spec `Covers` field
+- [ ] Slug 1:1 with `wireframes/0N-[slug].md` (mandatory invariant)
+- [ ] Domain file name matches the PRD §5 feature-group slug exactly
+- [ ] Wireframes (Step 6) will use this file's FRs as Source FR
+- [ ] Roadmap (Step 8) will use FR-XXX in spec `Covers` field
 
 ---
 

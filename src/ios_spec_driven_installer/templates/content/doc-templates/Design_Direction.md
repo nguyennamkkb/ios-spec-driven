@@ -122,6 +122,6 @@ haptics per action class:
 
 ### Cross-Document (downstream consumers)
 
-- [ ] Wireframes (3C–3F) will not contradict the selected direction + Identity Statement
+- [ ] Wireframes (Step 6) will not contradict the selected direction + Identity Statement
 - [ ] 3H design validation sign-off checks VD-XXX from §5 against the approved UI Blueprint
-- [ ] Roadmap (Step 6) will use §§4–6 for design-implementation risks
+- [ ] Roadmap (Step 8) will use §§4–6 for design-implementation risks

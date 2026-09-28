@@ -20,7 +20,7 @@ This is the **master index** for the Implementation Roadmap document set. It con
 | `FeatureGroup-[SubFeature]` | Sub-spec name when FR split applies | Sub-spec inside domain folder | auth-login |
 | `WF-XXX` | Screen implemented | Cite from `wireframes/` | WF-004 |
 | `FR-XXX` | Functional Requirement covered | Cite from `functional-requirements/` | FR-007 |
-| `UC-XXX` | Use Case covered | Cite from `use-cases/` | UC-007 |
+| `UC-XXX` | Use Case covered | Cite from `PRD.md §5` | UC-007 |
 
 **Stable IDs**: once assigned, never change.
 
@@ -68,7 +68,7 @@ This is the **master index** for the Implementation Roadmap document set. It con
 
 ## §3. Domain Map
 
-> One roadmap domain per PRD feature group. **Slug 1:1 with `use-cases/`, `functional-requirements/`, `wireframes/`, `ux-flows/`** so all 5 doc sets align.
+> One roadmap domain per PRD feature group. **Slug 1:1 with `functional-requirements/`, `wireframes/`, `ux-flows/`** so all 4 doc sets align.
 
 | # | File | Domain | Source PRD § | # Specs | # Files | # Screens | # FRs | # UCs | Owner |
 |---|------|--------|---------------|---------|---------|------------|--------|--------|-------|
@@ -176,11 +176,11 @@ For agents (downstream feature implementation):
 
 #### Coverage Rules (the most critical)
 - [ ] Every FR across all `functional-requirements/0N-*.md §B` appears in ≥ 1 spec's `Covers` field
-- [ ] Every UC across all `use-cases/0N-*.md §B` appears in ≥ 1 spec's `Covers` field
+- [ ] Every UC in `PRD.md §5` appears in ≥ 1 spec's `Covers` field
 - [ ] Every WF-XXX from `wireframes/` appears in ≥ 1 View file in some spec
 - [ ] Every WF-XXX maps to exactly ONE feature spec (NO orphans, NO duplicates)
 - [ ] Every multi-screen spec has ≥ 1 View file per screen
-- [ ] Slug 1:1 alignment with all 4 upstream doc sets (UC/FR/WF/Flows)
+- [ ] Slug 1:1 alignment with all 3 upstream doc sets (FR/WF/Flows)
 
 #### Per-Domain File Structural (each `roadmap/0N-*.md`)
 - [ ] All 7 sections A→G populated (no empty sections)
@@ -241,9 +241,9 @@ For agents (downstream feature implementation):
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md`, `use-cases/` (split), `functional-requirements/` (split), `wireframes/` (split), `ux-flows/` (split — must be approved first), High-Fi `Render-Validated` evidence (v2.3)
+**Dependencies**: `PRD.md`, `PRD.md §5` (must be approved first), `functional-requirements/` (split), `wireframes/` (split), `ux-flows/` (split — must be approved first), `3H design validation sign-off`
 **Sister files**: `./roadmap/_roadmap-skeleton.md`, `./roadmap/_dependency-graph.md`, `./roadmap/_phase-summary.md`, `./roadmap/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Per-domain feature specs in `roadmap/0N-[slug].md`; app-wide dependency graph in `_dependency-graph.md`; consolidated phase view in `_phase-summary.md`.
 
-**Slug alignment rule**: `roadmap/0N-[slug].md` slug MUST match `use-cases/0N-[slug].md`, `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md` slug 1:1.
+**Slug alignment rule**: `roadmap/0N-[slug].md` slug MUST match `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md` slug 1:1.

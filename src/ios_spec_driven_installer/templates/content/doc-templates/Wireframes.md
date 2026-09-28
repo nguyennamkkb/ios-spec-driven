@@ -43,7 +43,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 ## §2. Domain Map
 
-> One wireframe domain per PRD feature group. **Slug 1:1 with `use-cases/`, `functional-requirements/`, `ux-flows/`, `roadmap/`** so all 5 doc sets align.
+> One wireframe domain per PRD feature group. **Slug 1:1 with `functional-requirements/`, `ux-flows/`, `roadmap/`** so all 4 doc sets align.
 
 | # | File | Domain | Source PRD § | Screens Owned | Primary Archetype | Owner |
 |---|------|--------|---------------|---------------|--------------------|-------|
@@ -51,7 +51,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 | 02 | `wireframes/02-[slug].md` | [name from PRD §2.2] | §2.2 | N | [archetype] | [Designer] |
 | ... | ... | ... | ... | ... | ... | ... |
 
-**Reading order** = PRD feature-group order = same as `use-cases/`, `functional-requirements/`.
+**Reading order** = PRD feature-group order (PRD §5).
 
 ---
 
@@ -68,7 +68,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 | WF-XXX | ... | ... | ... | ... | ... | ... |
 
 **Owner UC / Owner FR** columns cite split-format files:
-- `use-cases/0N-[slug].md §B UC-XXX`
+- `PRD.md §5 UC-XXX`
 - `functional-requirements/0N-[slug].md §B FR-XXX`
 
 ---
@@ -80,7 +80,7 @@ For a new reader (Designer, Developer, Agent):
 1. `./wireframes/_common-components.md` — component catalog (read once, used everywhere)
 2. `./wireframes/_app-wide-patterns.md` — accessibility / responsive / dark mode (read once, applied app-wide)
 3. `./wireframes/0N-[slug].md` — per-domain wireframes (read the one matching your screen)
-4. Cross-ref inputs from `use-cases/0N-[slug].md §C` and `functional-requirements/0N-[slug].md §B bis` per screen
+4. Cross-ref inputs from `PRD.md §5` (UC flows) and `functional-requirements/0N-[slug].md §B bis` per screen
 
 For agents (`project-docs-flows`, downstream):
 
@@ -116,9 +116,9 @@ For agents (`project-docs-flows`, downstream):
 #### Coverage Rules
 - [ ] Every screen from PRD §8 Screen Inventory has corresponding WF-XXX entry
 - [ ] **Mandatory system screens present**: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall
-- [ ] Every screen has "Owner UC" cite to `use-cases/0N-[slug].md §B UC-XXX`
+- [ ] Every screen has "Owner UC" cite to `PRD.md §5 UC-XXX`
 - [ ] Every screen has "Owner FR" cite to `functional-requirements/0N-[slug].md §B FR-XXX`
-- [ ] Slug 1:1 alignment with `use-cases/`, `functional-requirements/`, `ux-flows/`, `roadmap/`
+- [ ] Slug 1:1 alignment with `functional-requirements/`, `ux-flows/`, `roadmap/`
 
 #### Per-Domain File Structural (each `wireframes/0N-*.md`)
 - [ ] All 7 sections A→G populated (no empty sections)
@@ -160,9 +160,9 @@ For agents (`project-docs-flows`, downstream):
 - [ ] Each screen has User Intent matching UC's User Intent field
 
 ### Cross-Document (downstream consumers)
-- [ ] UX_Flows (Step 5) will mirror `0N-[slug].md` file names (slug 1:1)
+- [ ] UX_Flows (Step 7) will mirror `0N-[slug].md` file names (slug 1:1)
 - [ ] UX_Flows will reference every WF-XXX from §3 Screen Inventory Summary
-- [ ] Roadmap (Step 6) will use WF-XXX references in spec §C Covers
+- [ ] Roadmap (Step 8) will use WF-XXX references in spec §C Covers
 
 ---
 
@@ -176,4 +176,4 @@ For agents (`project-docs-flows`, downstream):
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-fr` is approved.
 
-**Slug alignment rule**: `wireframes/0N-[slug].md` slug MUST match `use-cases/0N-[slug].md` and `functional-requirements/0N-[slug].md` slug 1:1, so the cross-doc traceability chain `UC → FR → WF → Flow → Spec` works.
+**Slug alignment rule**: `wireframes/0N-[slug].md` slug MUST match `functional-requirements/0N-[slug].md` slug 1:1, so the cross-doc traceability chain `UC → FR → WF → Flow → Spec` works.

@@ -1,7 +1,7 @@
 # Actions & Reactions Catalog
 
 > **Canonical vocabulary** for all UC step decomposition.
-> Every UC in `use-cases/0N-*.md` MUST cite a §X.Y reference from this catalog.
+> Every UC in `PRD.md §5` MUST cite a §X.Y reference from this catalog.
 > Never invent a new reaction pattern — pick one from here or extend this catalog explicitly.
 
 This catalog is the single source of truth for HOW the app reacts to user actions. Five reaction categories:

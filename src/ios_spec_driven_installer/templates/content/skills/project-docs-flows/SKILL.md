@@ -70,7 +70,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (split format) exists
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split format) exists
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split format) exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists AND is approved (Step 4.5; §6 states + §7 error mapping drive TF/SF error cover)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists AND is approved (P4.5; §6 states + §7 error mapping drive TF/SF error cover)
 - `{{IDE_CONFIG_DIR}}skills/ios-ui-ux` loaded for 12 enhancement pattern specs
 
 ---
@@ -110,7 +110,7 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md \
 
 The `_cross-cutting-flows.md` is **generated** based on multi-domain journeys discovered across the 5 split doc sets. Don't copy the template — generate it.
 
-### Step 4: Generate Per-Domain Flow Files
+### P4: Generate Per-Domain Flow Files
 
 For each PRD feature group (in PRD order, mirroring `wireframes/0N-*.md` order):
 
@@ -167,7 +167,7 @@ ux-flows/0N-[slug]/
 └── ...
 ```
 
-### Step 5: Repeat for All Domains
+### P5: Repeat for All Domains
 
 For each `wireframes/0N-*.md`, produce a matching `ux-flows/0N-*.md`. Same order. Same slugs.
 

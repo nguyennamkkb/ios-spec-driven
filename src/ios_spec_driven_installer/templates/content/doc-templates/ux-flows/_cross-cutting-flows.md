@@ -54,8 +54,8 @@ flowchart TD
 - `ux-flows/01-auth.md` §E.1 (hands off to WF-004)
 - `ux-flows/02-browse.md` §D.1 (receives from WF-002)
 - `wireframes/0N-auth.md §B.2 Onboarding (WF-002)` — source of entry point
-- `use-cases/01-auth.md §B UC-XXX` — Onboarding use case
-- `use-cases/_screen-uc-coverage.md §1` — Onboarding primary screen
+- `PRD.md §5` (Onboarding UC-XXX) — Onboarding use case
+- `PRD.md §5` (Onboarding UC-XXX) — Onboarding primary screen
 
 ---
 
@@ -215,7 +215,7 @@ flowchart TD
 
 **Domain references**:
 - `ux-flows/02-browse.md` §B.1 (Home first-time variant) + §F (empty state error path)
-- `use-cases/02-browse.md §C.1` Home first-visit state variation
+- `PRD.md §5` Home first-visit state variation
 
 ---
 

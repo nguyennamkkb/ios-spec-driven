@@ -10,7 +10,7 @@
 
 ```
 ux-flows/
-├── 0N-[slug-from-prd-§2.N].md    # MUST match wireframes/0N-[slug].md + use-cases/0N-[slug].md
+├── 0N-[slug-from-prd-§2.N].md    # MUST match wireframes/0N-[slug].md (same index 0N, same slug)
 ├── ...
 ├── _ux-flows-skeleton.md         # this file (reference)
 ├── _cross-cutting-flows.md       # multi-domain journeys (login→home→checkout)
@@ -28,7 +28,7 @@ ux-flows/
 > Multi-domain journeys: ../ux-flows/_cross-cutting-flows.md
 > App-wide patterns: ../ux-flows/_app-wide-patterns.md
 > Source Wireframes file: ../../wireframes/0N-[slug].md   ← 1:1 match (mandatory)
-> Source UC file: ../../use-cases/0N-[slug].md             ← 1:1 match (mandatory)
+> Source UC: PRD.md §5 (UC-XXX + GF flows)             ← 1:1 match (mandatory)
 > Source FR file: ../../functional-requirements/0N-[slug].md ← 1:1 match (mandatory)
 > Screens in scope: WF-XXX → WF-YYY | Owner: [Designer]
 
@@ -255,6 +255,6 @@ flowchart TD
 - [ ] Domain-Specific Error Paths cite `_app-wide-patterns.md §1.X`
 
 ### Cross-Document (downstream)
-- [ ] Slug 1:1 with `wireframes/0N-[slug].md` AND `use-cases/0N-[slug].md` AND `functional-requirements/0N-[slug].md` (4-way alignment)
-- [ ] Will be picked up by `roadmap/` (Step 6) with same slug
+- [ ] Slug 1:1 with `wireframes/0N-[slug].md` AND `functional-requirements/0N-[slug].md` (3-way alignment)
+- [ ] Will be picked up by `roadmap/` (Step 8) with same slug
 - [ ] Every Flow-XXX will be referenced in Roadmap spec `Covers` field

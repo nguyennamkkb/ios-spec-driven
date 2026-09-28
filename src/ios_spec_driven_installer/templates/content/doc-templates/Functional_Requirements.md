@@ -4,7 +4,7 @@
 > Per-domain FRs live in `./functional-requirements/`.
 > NFR vocabulary: `./functional-requirements/_nfr-catalog.md`.
 > FR ↔ UC traceability: `./functional-requirements/_fr-uc-traceability.md`.
-> Source Use Cases: `./use-cases/` (must be approved first).
+> Source Product Truth: `PRD.md §5` (must be approved first).
 
 This is the **master index** for the Functional Requirements document set. It contains project meta, conventions, total counts, the domain map, and links to the cross-cutting files. All detailed FR content (per-FR description, input, processing, business rules, validation rules, error handling, acceptance criteria, NFR mapping) lives in per-domain files under `./functional-requirements/`.
 
@@ -20,7 +20,7 @@ This is the **master index** for the Functional Requirements document set. It co
 | `VR-XXX.Y` | Validation Rule | `.Y` = rule index for that FR | VR-007.1 |
 | `ERR-XXX.Y` | Error Scenario | `.Y` = error index for that FR | ERR-007.1 |
 | `AC-XXX.Y` | Acceptance Criterion (EARS) | Carried forward verbatim from UC | AC-007.1 |
-| `UC-XXX` | Source Use Case | Reference to `use-cases/0N-[slug].md` | UC-007 |
+| `UC-XXX` | Source Use Case | Reference to `PRD.md §5 Product Truth` | UC-007 |
 
 **Stable IDs**: once assigned, never change. New items get new IDs, no renumbering.
 
@@ -36,7 +36,7 @@ This is the **master index** for the Functional Requirements document set. It co
 |-------|-------|
 | Project Name | [from PRD] |
 | Project Size | Small (<5 features) / Medium (5-10) / Large (10+) |
-| Total UCs (source) | [auto-count from `use-cases/0N-*.md`] |
+| Total UCs (source) | [auto-count from `PRD.md §5`] |
 | Total FRs | [auto-count from `functional-requirements/0N-*.md`] |
 | Total BRs | [auto-count across all domains] |
 | Total VRs | [auto-count across all domains] |
@@ -45,7 +45,7 @@ This is the **master index** for the Functional Requirements document set. It co
 | Total NFRs (cited) | [auto-count distinct §X.Y citations] |
 | Total Domains | [count of `0N-*.md` files] |
 | Source PRD | [path] |
-| Source Use Cases | `use-cases/` (must be approved before this) |
+| Source Product Truth | `PRD.md §5` (must be approved before this) |
 | Last Updated | [date] |
 | Status | Draft / In Review / Approved |
 
@@ -53,15 +53,15 @@ This is the **master index** for the Functional Requirements document set. It co
 
 ## §2. Domain Map
 
-> One FR domain per PRD feature group. **Slug MUST match the corresponding `use-cases/0N-[slug].md` slug 1:1** so domain files line up between UC and FR.
+> One FR domain per PRD feature group. **Slug MUST match the corresponding `wireframes/0N-[slug].md` slug 1:1** so domain files line up.
 
 | # | FR File | Source UC File | Source PRD § | # FRs | # BRs | # VRs | # ERRs | # ACs | Owner |
 |---|---------|----------------|---------------|-------|-------|-------|--------|-------|-------|
-| 01 | `functional-requirements/01-[slug].md` | `use-cases/01-[slug].md` | §2.1 | N | N | N | N | N | [Tech Lead] |
-| 02 | `functional-requirements/02-[slug].md` | `use-cases/02-[slug].md` | §2.2 | N | N | N | N | N | [Tech Lead] |
+| 01 | `functional-requirements/01-[slug].md` | `PRD.md §5` | §2.1 | N | N | N | N | N | [Tech Lead] |
+| 02 | `functional-requirements/02-[slug].md` | `PRD.md §5` | §2.2 | N | N | N | N | N | [Tech Lead] |
 | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 
-**Reading order** = PRD feature-group order = same as `use-cases/`.
+**Reading order** = PRD feature-group order (PRD §5).
 
 ---
 
@@ -81,7 +81,7 @@ For agents (`project-docs-wireframes`, downstream):
 2. Read `./functional-requirements/_nfr-catalog.md` once (cache)
 3. Read `./functional-requirements/_fr-uc-traceability.md` §1 UC → FR Coverage to find which FRs cover your target screen
 4. Read **only** the matching `functional-requirements/0N-[slug].md` (the one owning the UCs for the target screen)
-5. For the source UCs, also read the matching `use-cases/0N-[slug].md` §B (selective — just for the FRs you are processing)
+5. For the source UCs, also read `PRD.md §5` (selective — just for the FRs you are processing)
 
 **DO NOT** load every domain file. **DO NOT** read the monolithic v1.x structure.
 
@@ -108,15 +108,15 @@ Three files live alongside the master:
 #### Master Index Structural
 - [ ] Master file ≤ 200 lines (this file)
 - [ ] §0 Document Conventions includes ALL ID schemes: FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y
-- [ ] §1 Project Meta filled: counts (UCs/FRs/BRs/VRs/ERRs/ACs/NFRs/Domains), source PRD, source Use Cases path
-- [ ] §2 Domain Map: one row per FR file, paired with matching UC file (slug 1:1 visible)
+- [ ] §1 Project Meta filled: counts (UCs/FRs/BRs/VRs/ERRs/ACs/NFRs/Domains), source PRD, source Product Truth (PRD §5)
+- [ ] §2 Domain Map: one row per FR file, paired with PRD §5 UC group (slug 1:1 visible)
 - [ ] §6 NFR Summary: per-app selection table from `_nfr-catalog.md`
 
 #### Coverage Rules (the most critical checks)
-- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `use-cases/0N-*.md §B`
-- [ ] Every UC across all `use-cases/0N-*.md §B` has ≥ 1 FR in matching `functional-requirements/0N-[slug].md §B` (NO orphan UCs or orphan FRs)
+- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `PRD.md §5`
+- [ ] Every UC in `PRD.md §5` has ≥ 1 FR in matching `functional-requirements/0N-[slug].md §B` (NO orphan UCs or orphan FRs)
 - [ ] Total FR count ≥ Total UC count (every UC has ≥ 1 FR; complex UCs may produce 2-3 FRs)
-- [ ] Slug 1:1 match between `functional-requirements/0N-[slug].md` and `use-cases/0N-[slug].md` (same index `0N`, same slug)
+- [ ] Slug 1:1 match between `functional-requirements/0N-[slug].md` and the PRD §5 feature-group slug (same index `0N`, same slug)
 
 #### AC Carry-Forward (critical invariant)
 - [ ] Every FR's `Acceptance Criteria` matches source UC's `AC-XXX.Y` **character-identical** (including WHEN/IF/THEN/WHERE keywords, whitespace, punctuation)
@@ -157,9 +157,9 @@ Three files live alongside the master:
 - [ ] AC carry-forward verbatim (no rewriting, no "fixing")
 
 ### Cross-Document (downstream consumers)
-- [ ] Wireframes (Step 3C) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
+- [ ] Wireframes (Step 6) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
 - [ ] Wireframes will use Source FR cite in §B for each screen
-- [ ] Roadmap (Step 6) will use FR-XXX in spec `Covers` field
+- [ ] Roadmap (Step 8) will use FR-XXX in spec `Covers` field
 - [ ] NFR Summary in §6 will be cited by Roadmap and downstream specs
 
 ---
@@ -214,7 +214,7 @@ This rule mirrors the v1.x contract's `FR_auth.md` pattern but applies per-domai
 **Version**: 2.0 (split-by-domain from the start)
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
-**Dependencies**: `PRD.md` (incl. §7.2.1 architecture decisions), `use-cases/` (must be approved first), `Prototype_Concept.md` (approved concept direction), `wireframes/` (design evidence)
+**Dependencies**: `PRD.md` (incl. §7.2.1 architecture decisions), `PRD.md §5` (must be approved first), `Design_Direction.md §§1–3` + rejected archive (approved concept direction), `wireframes/` (design evidence)
 **Sister files**: `./functional-requirements/_nfr-catalog.md`, `./functional-requirements/_fr-skeleton.md`, `./functional-requirements/_fr-uc-traceability.md`, `./functional-requirements/0N-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. There is no monolithic intermediate. Every new project that runs `project-docs-fr` produces the master + N domain files in one pass, after PRD §5 + Design Direction + Feature Screens are approved.

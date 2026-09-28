@@ -12,13 +12,13 @@
 
 | UC ID | UC Name | Domain (UC) | FRs Produced | Domain (FR) | Coverage |
 |-------|---------|-------------|---------------|--------------|----------|
-| UC-001 | [name] | use-cases/0N-[slug].md | FR-XXX, FR-XXX | functional-requirements/0N-[slug].md | ✓ / partial (with note) |
+| UC-001 | [name] | PRD.md §5 | FR-XXX, FR-XXX | functional-requirements/0N-[slug].md | ✓ / partial (with note) |
 | UC-XXX | ... | ... | ... | ... | ... |
 
 **Rules:**
 - Every UC must produce ≥1 FR.
 - "partial" is allowed only if at least 1 FR exists; the note explains what's deferred.
-- Rows where UC and FR domains share the same `0N-[slug]` are the common case.
+- Rows where the PRD §5 group and FR domain share the same `0N-[slug]` are the common case.
 
 ---
 
@@ -40,11 +40,11 @@
 
 | Domain slug | UC file | FR file | UCs | FRs | ACs (carried forward) |
 |-------------|---------|---------|-----|-----|------------------------|
-| auth-account | use-cases/01-auth-account.md | functional-requirements/01-auth-account.md | N | N | N |
+| auth-account | PRD.md §5 | functional-requirements/01-auth-account.md | N | N | N |
 | ... | ... | ... | ... | ... | ... |
 
 **Rules:**
-- Slug MUST match 1:1 between UC and FR domain files.
+- Slug MUST match 1:1 between the PRD §5 group and FR domain file.
 - Mismatched slug fails the gate.
 - If a domain has many UCs but few FRs (or vice versa), investigate.
 
@@ -131,7 +131,7 @@ functional-requirements/0N-[slug]/
 ### 🔴 MAJOR (must pass — blocks user review)
 
 #### §1 UC → FR Coverage
-- [ ] Every UC across `use-cases/0N-*.md §B` has a row here (NO missing UCs)
+- [ ] Every UC in `PRD.md §5` has a row here (NO missing UCs)
 - [ ] Every UC produces ≥ 1 FR (no orphan UCs)
 - [ ] "partial" coverage rows have explicit note explaining what's deferred
 - [ ] Domain (FR) column references the file where the FRs live
@@ -143,9 +143,9 @@ functional-requirements/0N-[slug]/
 - [ ] Priority column matches FR's Priority declaration
 
 #### §3 Domain Map (1:1 Alignment — critical invariant)
-- [ ] Every row has matching `0N-[slug]` between UC file and FR file
+- [ ] Every row has matching `0N-[slug]` between the PRD §5 group and FR file
 - [ ] Slugs identical (lowercase, hyphenated, same index number)
-- [ ] UCs count per domain matches `use-cases/0N-[slug].md`
+- [ ] UCs count per domain matches `PRD.md §5`
 - [ ] FRs count per domain matches `functional-requirements/0N-[slug].md`
 - [ ] ACs count per domain matches both (carry forward invariant)
 
@@ -179,5 +179,5 @@ functional-requirements/0N-[slug]/
 
 ### Cross-Document (consistency invariants)
 - [ ] Slug 1:1 alignment between UC and FR (critical invariant for traceability chain)
-- [ ] Wireframes (Step 3F) will use this for Source FR cite
-- [ ] Roadmap (Step 6) will use this for FR → Spec Covers
+- [ ] Wireframes (Step 6) will use this for Source FR cite
+- [ ] Roadmap (Step 8) will use this for FR → Spec Covers

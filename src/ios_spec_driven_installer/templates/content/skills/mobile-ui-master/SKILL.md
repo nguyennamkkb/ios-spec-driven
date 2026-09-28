@@ -1005,7 +1005,7 @@ Revision: Reduce chip contrast and vertical footprint.
 
 ### 18.4 Low-Fi Evidence Gate — for `mode=review`, target `lowfi`
 
-This gate validates that Low-Fi evidence is usable by the Step 5 UX Direction Gate; it does not select a direction or allocate WF-XXX.
+This gate validates that Low-Fi evidence is usable by the Step 6 UX Direction Gate; it does not select a direction or allocate WF-XXX.
 
 Pass only when:
 - Every Core EI has three structurally distinct renders; every Supporting EI has two; every skipped Commodity EI has a justification.
@@ -1018,10 +1018,10 @@ Any missing concept/evidence, premature styling, product-behavior drift, or unus
 
 ### 18.5 Functional Prototype Evidence Check — for `mode=review`, target `prototype`
 
-This target validates that Step 5 can use the rendered state progression as evidence. It does not add a new weighted gate, select a direction, allocate `WF-XXX`, or replace the UX Direction Gate.
+This target validates that Step 6 can use the rendered state progression as evidence. It does not add a new weighted gate, select a direction, allocate `WF-XXX`, or replace the UX Direction Gate.
 
 Pass only when:
-- Every required Core candidate has every specified state frame; conditional Supporting coverage and Commodity skips match the Step 5 rules.
+- Every required Core candidate has every specified state frame; conditional Supporting coverage and Commodity skips match the Step 6 rules.
 - Canonical names follow `EI-XXX / Prototype-X / P<n>` and every rendered state has a manifest evidence row.
 - State progression reaches the documented primary outcome or recovery without a dead end, unexplained mode change, or lost progress.
 - Function visibility matches the persisted matrix: `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`.
@@ -1029,7 +1029,7 @@ Pass only when:
 - Neutral rendering with realistic content makes task cost, reachability, density, disclosure, and accessibility feasibility reviewable.
 - No prototype frame uses a premature `WF-XXX` or creates a new prototype ID prefix.
 
-Missing states/evidence, product-truth drift, contradictory function visibility, unusable progression, premature styling, or renderer-owned UX decisions are BLOCKERs. On pass, set only the Prototype target result; Step 5 then runs Remove 30%, Power User, comparison, and the existing weighted UX Direction Gate.
+Missing states/evidence, product-truth drift, contradictory function visibility, unusable progression, premature styling, or renderer-owned UX decisions are BLOCKERs. On pass, set only the Prototype target result; Step 6 then runs Remove 30%, Power User, comparison, and the existing weighted UX Direction Gate.
 
 ### 18.6 Concept Gate — for `mode=review`, target `concept` (v2.3 NEW)
 
@@ -1099,7 +1099,7 @@ When invoked in `mode=review`, this skill MUST load:
 - Matching manifest evidence row
 - For target `lowfi`: source EI/UC and persisted concept rationale; do not load VD/UI/WF/FR/UX Flow
 - For target `prototype`: source EI/UC, reviewed Low-Fi evidence, persisted §D prototype specification, Function Visibility Matrix, state sequence, and matching state renders; do not load allocated WF/FR/UX Flow/UI/VD
-- For target `concept`: approved PRD (research + competitors), UC Goal Flows, Experience Model EI classes, and the persisted `Prototype_Concept.md` directions; do not load allocated WF/FR/UX Flow/UI/VD
+- For target `concept`: approved PRD (research + competitors), UC Goal Flows, Experience Model EI classes, and the persisted `Design_Direction.md §§1–3` + rejected archive directions; do not load allocated WF/FR/UX Flow/UI/VD
 - For target `highfi`: matching VD/WF/UI specification and only the relevant EI/UC/FR/UX Flow sections
 
 If `mode=review` discovers issues that cannot be fixed in Pencil (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.

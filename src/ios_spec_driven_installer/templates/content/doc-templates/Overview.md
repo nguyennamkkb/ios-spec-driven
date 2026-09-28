@@ -1,7 +1,7 @@
 # [Project Name] — Product Overview
 
 > **Standalone companion to `PRD.md`.** Produced in Step 1 for `size = medium|large` (skipped when `small` after user confirmation). Holds vision, architecture direction, tech stack, and execution notes — split out of PRD so PRD stays requirements-focused.
-> Downstream readers: Use Cases (Step 2, product context), FR (Step 4, NFR derivation), Roadmap (Step 6, phase grouping).
+> Downstream readers: FR (Step 5, NFR derivation), Roadmap (Step 8, phase grouping).
 
 ---
 
@@ -72,6 +72,5 @@
 
 ### Cross-Document (downstream consumers)
 
-- [ ] Use Cases (Step 2) will read this file for architecture context (medium/large)
-- [ ] Functional Requirements (Step 4) will use §2 decisions to derive NFRs
-- [ ] Roadmap (Step 6) will use §3 phasing assumptions for phase grouping
+- [ ] Functional Requirements (Step 5) will use §2 decisions to derive NFRs
+- [ ] Roadmap (Step 8) will use §3 phasing assumptions for phase grouping
