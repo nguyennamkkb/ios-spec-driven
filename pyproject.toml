@@ -1,11 +1,10 @@
 [project]
 name = "ios-spec-driven-installer"
-version = "2.0.2"
+version = "2.3.0"
 description = "iOS Spec-Driven Development toolkit installer"
 authors = [
     {name = "Nguyen Nam", email = "nguyennamkkb@gmail.com"}
 ]
-readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
 keywords = ["ios", "claude-code", "spec-driven", "development", "toolkit"]
@@ -49,12 +48,5 @@ packages = ["src/ios_spec_driven_installer"]
 [tool.hatch.build.targets.sdist]
 include = [
     "src/",
-    "README.md",
     "MANIFEST.in",
 ]
-
-# Ensure all files in templates are included
-[tool.hatch.build.force-include]
-"src/ios_spec_driven_installer/templates/content" = "ios_spec_driven_installer/templates/content"
-"src/ios_spec_driven_installer/templates/formats" = "ios_spec_driven_installer/templates/formats"
-"src/ios_spec_driven_installer/templates/.mcp.json" = "ios_spec_driven_installer/templates/.mcp.json"

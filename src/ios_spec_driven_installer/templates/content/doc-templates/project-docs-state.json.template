@@ -1,0 +1,41 @@
+{
+  "$schema_version": "project-docs-state-v4",
+
+  "project": "<project-name>",
+  "size": "medium",
+  "size_confirmed_at": null,
+
+  "current_step": 1,
+  "completed_steps": [],
+
+  "design_direction": {
+    "concept_direction": null,
+    "ui_strategy": null,
+    "status": "pending",
+    "confirmed_at": null
+  },
+
+  "featurescreen": {
+    "status": "pending",
+    "confirmed_at": null,
+    "screens": []
+  },
+
+  "migration": {
+    "from_schema": null,
+    "legacy_design_system": null
+  },
+
+  "gate_results": {
+    "prd": "pending",
+    "concept": "pending",
+    "wireframes": "pending",
+    "ui": "pending",
+    "step3_complete": "pending",
+    "fr": "pending",
+    "flows": "pending",
+    "roadmap": "pending"
+  },
+
+  "validator_runs": []
+}

@@ -1,7 +1,6 @@
 ---
 name: ios-debug
 description: Debug and fix iOS/Swift errors. Use when encountering compile errors, runtime errors, crashes, memory leaks, performance issues, SwiftUI preview not working, build failures.
-allowed-tools: Read, Edit, Grep, Glob
 ---
 
 # iOS Debug Guide

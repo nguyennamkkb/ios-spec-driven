@@ -1,102 +1,541 @@
 ---
 name: project-docs-wireframes
-description: Create Wireframes.md with UI mockups and screen layouts. Use when designing screens, creating wireframes, defining UI components.
-allowed-tools: Read, Write, Edit, Grep, Glob
-skills: [project-docs-lifecycle, project-docs-contract, project-docs-quality-gates, ios-components, ios-ui-ux]
+description: Generate split Wireframes with divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Design Direction approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
 ---
 
-# Project Docs: Wireframes
+# Required Skills & Files
+
+Before executing this skill, you MUST read these files:
+
+1. `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` — Wireframes master index template (read first)
+2. `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md` — cross-screen component catalog
+3. `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
+4. Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill).
+5. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
+6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
+7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule + ID ownership)
+8. `{{IDE_CONFIG_DIR}}skills/ios-components/SKILL.md` — SwiftUI component implementation patterns
+9. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — UI/UX design principles
+10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
+11. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A reference; production owned by `project-docs-design-direction`)
+12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
+13. `mobile-ui-master/SKILL.md §18.5` — Functional Prototype substance criteria (applied to doc state sequences, no renders)
+
+**Stage 3–4 inputs (chain-native; retired Experience/UC reads removed):**
+
+15. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — Design Direction template (§§1–3: concept directions + Identity Statement + First Glance/Counter Hypothesis + rejected archive)
+16. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement (REQUIRED from Phase A onward; persist target)
+17. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
+18. `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
+
+**Optional (if v1→v2 migration or FR exists from v1 mid-flight):**
+
+19. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
+
+---
+
+1. **Restate direction intent.** Read the selected direction + First Glance + Counter Hypothesis from `Design_Direction.md` §§1–3. Restate First Glance + Scan Trace before drawing. NO Design System selection here.
+2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at UI Blueprint (Step 3G). Design token files are NOT loaded at this step.
+3. **WF-XXX IDs allocated here ONLY.** No upstream (UC, Experience Model) or downstream (UI Design) skill allocates WF-XXX.
+4. **Wireframes own STRUCTURAL DESIGN decisions.** Composition, interaction model, hierarchy, disclosure, content relationship, navigation, mental model.
+5. **No silent override of the selected direction's First Glance.** If wireframe cannot realize the perceptual thesis, reopen the Concept Gate — do NOT silently modify the direction.
+6. **Divergent concepts required:** Each screen gets ≥3 composition concepts (or inherit directions from Design_Direction). Concepts differ in composition/interaction/hierarchy/disclosure/navigation/mental model — NOT just visual styling.
+7. **Functional Prototype evidence + UX Direction Gate must pass** before WF-XXX allocation (see Step 6).
+8. **Every screen references Source EI + Source UC.** Optional Source FR (when FR exists).
+9. **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
+10. **Visual Hierarchy #1-#4 required** before layout.
+11. **Layout Variants** — ≥1 for Medium/Dense screens.
+12. **7 States per screen** — 3 user-context (First Visit / Returning / Error) + 4 data (Loading / Empty / Success / Disabled-or-Pressured).
+13. **Components reference `_common-components.md`** — don't redefine inline.
+14. **a11y / responsive / dark mode cite `_app-wide-patterns.md`** — don't redefine inline.
+15. **Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.**
+16. **Slug 1:1 alignment**: `wireframes/0N-[slug].md` slug MUST match `functional-requirements/0N-[slug].md` slug.
+17. **Always create split format** — master + N domain files in one pass. Never produce monolithic intermediate.
+18. **Sub-spec rule**: >5 High-priority FRs OR >15 total FRs OR >500 lines → split into sub-spec folder.
+19. **Persist before review**: every divergent concept MUST be written to the matching `wireframes/0N-[slug].md §B` before the Low-Fi substance check. That section is the canonical evidence; do not create a duplicate concept document.
+20. **No WF allocation before complete evidence**: Low-Fi and every required Functional Prototype state must be checked before Prototype Comparison, UX Direction Gate, and §G Approved Wireframes.
+21. **Screen Value Contract must survive structural realization.** Every WF records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
+22. **Containers require justification.** Cards/surfaces are allowed only for semantic or interaction boundaries; repeated decorative wrappers and card-in-card composition fail the gate.
+23. **Density is state-aware.** Specify normal, empty, long-content, returning, and power-user distribution so the screen is neither meaninglessly empty nor overloaded.
+24. **Function is not control.** Classify every function as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`; do not give every function permanent screen real estate.
+25. **Prototype by screen importance.** Core screens prototype the top two checked Low-Fi directions; Supporting screens prototype the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based; Commodity screens normally skip with justification.
+26. **Prototype remains neutral and pre-FR.** It may reorganize where/when/how functions appear but must not invent required behavior, business rules, permissions, or outcomes.
+27. **Phase A Concept Sprint is owned by `project-docs-design-direction`.** This skill consumes its approved output (`Design_Direction.md` §§1–3 + `concept_direction`), never produces it. Per-screen composition must not contradict the selected direction.
+
+---
+
+# Create Wireframes Document Set
+
+## When to Use
+
+- PRD Product Truth (§5) is approved
+- Need to define structural design: composition, interaction, navigation
+- Need to allocate WF-XXX IDs (after Design Direction is approved)
+- (Optional) Functional Requirements exist (v1 mid-flight or pre-existing)
 
 ## Objective
 
-Create `Wireframes.md` that maps every functional requirement to a screen with layouts, component references, and state definitions. This document is the visual blueprint connecting FRs to UI.
+Generate the **split Wireframes document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
 
-## Step 1: Read Context
+```
+Wireframes.md                              # Master index (≤200 dòng)
+wireframes/
+├── _common-components.md                  # Cross-screen component catalog (copied from template)
+├── _app-wide-patterns.md                  # App-wide patterns (copied from template)
+├── 0N-[slug].md                           # Per-feature-group wireframes (slug 1:1 with functional-requirements/, follows inline §A-G from this skill §5.2)
+└── ...
+```
 
-Gather all source documents before writing:
+**v2 outputs:**
+- `WF-XXX` IDs (allocated here, consumed by UX Flow and UI Design)
+- Divergent composition concepts (per screen)
+- Functional Prototype candidates, Function Visibility Matrix, ordered state sequences, and evidence
+- Remove 30% + Power User stress-test results and Prototype Comparison
+- Selected composition per screen (UX Direction Gate winner)
+- Per-screen structural spec (composition + interaction + navigation + states)
+- Per-screen information budget, grouping map, container inventory/justification, open-space role, and empty/overload strategy
+- Cross-screen component consistency
 
-- **PRD** for product goals and scope
-- **Use Cases (UC)** for user interactions and actors
-- **Functional Requirements (FR)** for specific features each screen must satisfy
-- Note every FR ID, every screen mentioned, every requirement
+## Prerequisites
 
-List all FRs and map each one to at least one screen. No FR left without a screen.
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
+- `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` exists — FS provides screen inventory with UC trace
+- (Optional) `functional-requirements/0N-*.md` files if FR exists from prior step or migration
 
-## Step 2: Create Directory
+---
 
-Follow `project-docs-lifecycle` to create the project docs directory structure if it doesn't exist. Ensure the directory is ready before writing.
+## Workflow
 
-## Step 3: Write Wireframes.md
+### Step 0: Restate Direction Intent — MANDATORY before drawing
 
-Use the template at `doc-templates/Wireframes.md` as the structural foundation. Fill it with project-specific content.
+**Do NOT load `DESIGN_TOKEN_*` files. Do NOT select design system.**
 
-### Mandatory Screens
+For each FS screen in Feature_Screen.md:
 
-Regardless of app type, always include these screens:
+1. **Read direction intent from `Design_Direction.md` §§1–3** — get selected direction, First Glance, Counter Hypothesis, Identity Statement, rejected archive.
 
-- **Splash** (WF-001): App launch, branding, initialization check
-- **Onboarding** (WF-002): First-run experience, permissions, feature introduction
-- **IAP / Paywall** (WF-003): In-app purchase flow, subscription options, restore purchases
+2. **Restate First Glance** in structural terms:
 
-These three screens exist in every app. Add them even if the PRD doesn't explicitly mention them.
+```markdown
+**Selected direction First Glance (from Design_Direction)**: <verbatim §2 First Glance>
+**Wireframe structural interpretation**: <how composition will realize this perceptual thesis — zones, focal point, suppression>
+```
 
-### Screen ID Format
+3. **Restate Scan Trace** in compositional terms:
 
-Every screen gets an ID: `WF-XXX` (e.g., WF-001, WF-002, WF-010). Sequential numbering.
+```markdown
+**EI-007 Scan Trace**: 1. Focal → 2. Supporting → 3. Decision → 4. Primary action → 5. Peripheral
+**Wireframe compositional mapping**: <which zones/regions realize each scan step>
+```
 
-### Each Screen Section Must Have
+4. **Restate Screen Value Contract**: primary value/action, minimum evidence, supporting/deferred information, and memorable carrier. Treat it as a structural invariant alongside First Glance.
 
-1. **UX Enhancements**: Bulleted list of enhancements for this screen (e.g., skeleton loading, pull-to-refresh, haptic feedback). These feed into the UX_Flows document.
-2. **Layout**: ASCII art mockup showing the visual arrangement of components
-3. **Components**: Reference components from the `ios-components` skill. Name the component type and variant, don't reinvent. Examples: `Navigation → NavStandard`, `Buttons → BtnPrimary`, `Lists → ListStandard`.
-4. **States**: Define four states for every screen:
-   - **Loading**: Skeleton or spinner state
-   - **Empty**: What the user sees with no data
-   - **Error**: Error message with recovery action
-   - **Success**: Happy path, data populated
-5. **User Flow**: Reference to the flow ID this screen belongs to (links to UX_Flows.md)
+5. **Verify the direction can be realized structurally.** If NO (e.g., direction requires gesture-driven but no touch surface exists in current platform):
+   - STOP
+   - Reopen the Concept Gate via the Design Direction record
+   - Do NOT silently modify the approved direction
 
-### Common Components Section
+### Step 1: Generate Divergent Composition Concepts
 
-Add a section listing common components used across screens. **Do NOT reproduce the full component catalog.** Reference the `ios-components` skill for detailed specs on:
+For each screen, generate divergent composition concepts. Concepts differ in **structure**, not just style:
 
-- Navigation (NavStandard, NavSearch, NavLargeTitle, etc.)
-- Buttons (BtnPrimary, BtnSecondary, BtnDestructive, etc.)
-- Text Fields (TFField, TFSearch, TFSecure, etc.)
-- Cards (CardStandard, CardFeatured, CardCompact, etc.)
-- Lists (ListStandard, ListToggle, ListSwipe, etc.)
-- Alerts (AlertSingle, AlertMulti, AlertDestructive, etc.)
-- Dialogs (DialogStandard, DialogForm, DialogAction, etc.)
-- Bottom Sheets (SheetStandard, SheetAction, SheetForm, etc.)
-- Snackbars (SnackbarInfo, SnackbarSuccess, SnackbarError, etc.)
+**Allowed divergent axes (structural):**
+- composition (vertical stack vs horizontal split vs spatial canvas)
+- interaction model (tap vs swipe vs gesture vs voice)
+- hierarchy (single focal vs comparison vs progressive)
+- disclosure (immediate vs progressive vs contextual)
+- content relationship (linear vs parallel vs branching)
+- information carrier (object/preview/comparison/timeline/visualization/editorial flow)
+- value pacing (context-first vs outcome-first; simultaneous vs progressive evidence)
+- navigation (tab vs drill vs modal vs spatial)
+- mental model (object-centric vs outcome-centric vs guided)
 
-### Design System Section
+**Forbidden divergent axes (style-only, NOT for v2 wireframe divergent):**
+- "blue vs glass vs gradient"
+- "card vs list vs grid" as the only difference
+- "rounded vs sharp corners"
 
-Reference the `ios-ui-ux` skill for:
+**Concept count by screen importance** (per addendum §2):
 
-- Color palette and theming rules
-- Typography scale (headers, body, captions)
-- Spacing and padding standards
-- Icon guidelines
+| Importance | Min concepts |
+|---|---|
+| Core | 3 |
+| Supporting | 2 |
+| Commodity | 1 (with justification for lack of divergence) |
 
-**Do NOT hardcode iOS colors or font sizes here.** Point to the skill.
+**Reuse from Design Direction:** If concept work already captured divergent directions, reuse them as starting point but **focus them on composition** (vs direction-level metaphor focus).
 
-### Scaling Guidelines
+### Step 2: Read Context (Selective per Domain)
 
-- **Small apps (<10 screens)**: 5-8 essential screens, cover all MVP FRs
-- **Medium apps (10-20 screens)**: 10-20 screens, include secondary flows
-- **Large apps (20+ screens)**: Exhaustive coverage of every screen, every state, every edge case
+**Selective-read rule**: for each per-domain wireframe file you generate, read **only** the matching files:
 
-## Step 4: Quality Gate
+1. `Feature_Screen.md` (`FS-XXX` screens in this domain: sections, fields, actions, states)
+2. `Design_Direction.md` §§1–3 (selected direction, First Glance, Counter Hypothesis, Identity)
+3. `PRD.md` §5 Product Truth (feature groups, GF flows, ACs)
 
-Run the `project-docs-quality-gates` skill with gate `gate-wireframes`. Fix any failures.
+**Cache once** (do not re-read for every domain):
 
-Then follow `project-docs-lifecycle` for user confirmation before marking complete.
+- `wireframes/_common-components.md`
+- `wireframes/_app-wide-patterns.md`
+- `use-cases/_actions-catalog.md`
 
-## Non-Negotiable Rules
+**Do NOT load `DESIGN_TOKEN_*` files.** Visual style is Step 8 concern.
 
-1. **Every MVP FR maps to at least one screen.** If an FR exists, a screen must represent it.
-2. **Every screen has an FR reference.** No screens without purpose.
-3. **No placeholder screens.** Every screen has real layout, real components, real states.
-4. **Mandatory screens** (Splash, Onboarding, IAP) always included.
-5. **Components reference ios-components skill.** Never define component specs inline.
+### Step 3: Create Directory Structure
+
+```bash
+mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes
+```
+
+### Step 4: Seed Cross-Cutting Files
+
+```bash
+# Copy cross-cutting catalogs (do not overwrite if exist)
+cp -n {{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md \
+      {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/_common-components.md
+
+cp -n {{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md \
+      {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/_app-wide-patterns.md
+```
+
+If any file already exists (extended by Designer), do NOT overwrite.
+
+### Step 5: Generate Per-Domain Wireframe Files
+
+For each PRD feature group (in PRD order, mirroring `functional-requirements/0N-*.md` order):
+
+#### 5.1 Determine file path
+
+```
+slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
+file_path = wireframes/{counter:02d}-{slug}.md
+# MUST match functional-requirements/{counter:02d}-{slug}.md
+```
+
+#### 5.2 Generate the file using the 7-section skeleton
+
+Every per-domain wireframe file MUST follow the canonical §A-G structure defined inline below:
+
+| Section | Required content |
+|---------|------------------|
+| **A. Domain + Sources** | Domain scope, Source UC (PRD §5) + Source FS, First Glance, Scan Trace, Screen Value Contract, entry/exit |
+| **B. Divergent Composition Concepts** | Per screen: Concept A/B/C with structural axes (composition, interaction, hierarchy, disclosure, navigation, mental model) — NOT visual styling |
+| **C. Low-Fi Structural Evidence** | Per-concept substance check results (distinctness, neutrality, EI/UC fidelity) + candidate selection input; no WF allocation |
+| **D. Functional Prototype Sprint** | Candidates, Function Visibility Matrix, state sequences, function placement/disclosure/task path/risks, and prototype evidence |
+| **E. Prototype Comparison** | Per-candidate critique, Remove 30%, Power User, comparison table, recommendation |
+| **F. UX Direction Gate** | Existing weighted gate using rationale + Low-Fi + Functional Prototype evidence; user override if applicable |
+| **G. Approved Wireframes** | Post-gate WF allocation, full per-screen specs, enhancements, component bindings, variants, cross-domain/source constraints |
+
+#### 5.3 Slug alignment check (mandatory)
+
+Before writing:
+- `functional-requirements/{NN}-{slug}.md` exists
+- `wireframes/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
+
+Mismatched slug fails the gate.
+
+#### 5.4 Per-screen minimum content
+
+For each WF-XXX in §G, must include:
+- Screen Value Contract: value sentence, primary meaning/action, minimum evidence, supporting/deferred information, dominant carrier
+- Grouping map + visible container inventory; every container has a semantic/interaction reason
+- Open-space role and overload/long-content strategy
+- Archetype + Density
+- Visual Hierarchy #1-#4
+- Content Zones Map (A/B/C/D per archetype semantics — see `_app-wide-patterns.md`)
+- ASCII layout with component references (e.g. `[Component:btnPrimary §X.Y]`)
+- Component list citing `_common-components.md §X.Y`
+- Layout Variants (≥1 for Medium/Dense)
+- 7 States (3 user-context + 4 data)
+- a11y notes citing `_app-wide-patterns.md §1.X`
+- Entry / Exit points (from UC §A.5)
+- Cross-references: Source UC + Source EI + (optional Source FR)
+
+**No design token paths** — wireframe does not specify `${token.color.primary}`. That comes at UI Design.
+
+#### 5.5 Sub-spec rule check
+
+After generating the file, count:
+- High-priority FRs covered (when FR exists)
+- Total FRs covered
+- Total lines
+
+If High > 5 OR Total > 15 OR >500 lines → split into sub-spec folder:
+
+```
+wireframes/0N-[slug]/
+├── 00-index.md
+├── 01-[sub-feature-1].md    # WF-XXX to WF-YYY
+├── 02-[sub-feature-2].md
+└── ...
+```
+
+### Step 6: Low-Fi → Functional Prototype Sprint → UX Direction Gate
+
+Do **not** score the final direction immediately after static Low-Fi. Step 5 first gathers visual composition evidence, then interaction evidence, then runs the existing weighted gate.
+
+#### 6.1 Low-Fi substance review (doc-artifacts, no renders)
+
+Finish and save §B for every domain, then apply the Low-Fi substance check (§18.4 criteria) to the doc concepts:
+
+| Importance | Low-Fi coverage |
+|---|---|
+| **Core** | all 3 concepts (A/B/C) |
+| **Supporting** | 2 structurally distinct concepts |
+| **Commodity** | skip with justification when native convention leaves no meaningful structural alternative |
+
+Canonical Low-Fi names remain `FS-XXX / Concept-A / lowfi`, `Concept-B`, and `Concept-C`. Record check results in §C; failures loop back to §B revision, never forward.
+
+#### 6.2 Functional Prototype candidate selection
+
+Use checked Low-Fi concepts to select candidates, without allocating `WF-XXX`:
+
+| Importance | Prototype coverage |
+|---|---|
+| **Core** | top 2 Low-Fi directions — mandatory |
+| **Supporting** | winner only when interaction is non-trivial, contextual, state-heavy, progressive, or gesture-based |
+| **Commodity** | usually skip; write the native-convention/simple-interaction justification |
+
+For every prototype candidate, persist in §D:
+
+1. **Function Visibility Matrix** — every function classified as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`, with frequency, importance, context, and reason.
+2. **State Sequence** — `P0/P1/...` from entry through primary outcome or recovery; every transition names the trigger, function visibility change, progress preservation, and next state.
+3. **Task Path** — decisions, taps/gestures, navigation, mode switches, repeated decisions, dead ends, and recovery.
+4. **Function Placement + Disclosure Model** — what remains visible, appears contextually, defers, moves inline/sheet, or no longer needs a separate screen.
+5. **Risks** — discoverability, density, power-user cost, accessibility, platform fit, and implementation complexity.
+
+These decisions are final once the prototype substance check passes; no actor may classify or move functions outside §D.
+
+#### 6.3 Functional Prototype substance review (doc-artifacts, no renders)
+
+After §D is complete, apply the Functional Prototype substance check (§18.5 criteria) to the doc state sequences named `EI-XXX / Prototype-A / P0`, `P1`, and so on.
+
+Missing substance blocks comparison and WF allocation.
+
+#### 6.4 Prototype Critique + stress tests
+
+For each candidate, persist in §E:
+
+- strengths and weaknesses;
+- function-placement and discoverability issues;
+- density, accessibility, platform, power-user, and implementation risks;
+- task decisions/taps and recovery cost.
+
+Run **Remove 30% Stress Test**: attempt to remove or defer roughly 30% of visible controls, then record what improves and what task/power-user cost regresses. The final design need not remove exactly 30%.
+
+Run **Power User Stress Test**: verify repeated/high-frequency actions are not buried behind excessive disclosure, repeated sheets, or unnecessary mode switches.
+
+#### 6.5 Prototype Comparison + existing UX Direction Gate
+
+UX Direction Gate evaluates all required evidence:
+
+- Concept rationale.
+- Low-Fi structural evidence (3C doc concepts).
+- Functional Prototype state evidence.
+- Function Visibility Matrix.
+- Remove 30% result.
+- Power User result.
+
+Rename `Task clarity` to `Task & Function Clarity` without changing its weight. It includes function visibility, disclosure, contextual relevance, screen economy, and task completion. `Interaction efficiency` includes first-time and repeat-user path cost.
+
+**UX Direction Gate rubric:**
+
+| Criterion | Weight |
+|---|---:|
+| Use-case fidelity | 20 |
+| First-glance clarity | 15 |
+| Scan coherence | 10 |
+| Task & Function Clarity | 15 |
+| Interaction efficiency | 10 |
+| Accessibility feasibility | 10 |
+| Platform feasibility | 5 |
+| Distinctiveness | 10 |
+| Complexity cost | 5 |
+
+Total: 100 points.
+
+**Pass:**
+- Total ≥ 80/100
+- No criterion < 3/5
+- Use-case fidelity ≥ 4/5
+- Task & Function Clarity ≥ 4/5
+- Accessibility feasibility ≥ 4/5
+
+The highest-scoring direction is the default recommendation, but score never replaces rationale, product truth, or prototype evidence.
+
+**User override allowed** — phải ghi rõ:
+
+```markdown
+USER OVERRIDE
+Selected: <Concept X>
+Recommended: <Concept Y (highest score)>
+Reason: <why user picked different>
+Known trade-offs: <what's sacrificed>
+```
+
+Cannot silently override.
+
+An attractive concept with weak fidelity or function composition must be rejected. Use-case fidelity is the floor.
+
+**Creative information hard fails:** reject a concept regardless of score when its value cannot be stated, several primary decisions compete without sequence, required evidence is deferred past the decision, repeated/nested decorative containers replace hierarchy, the normal/empty state has no meaningful value or next action, or density hides the focal task/recovery.
+
+**Functional Prototype hard fails:** reject when required prototype evidence is missing, Core screens have fewer than two candidates, a function appears outside its required context without justification, a required task becomes unreachable, progress/recovery breaks, product behavior is invented, Remove 30% or Power User test is absent, or function-placement decisions were made outside §D.
+
+**Do NOT allocate WF-XXX** until every required Prototype target passes and the UX Direction Gate passes.
+
+### Step 7: Allocate WF-XXX IDs
+
+After UX Direction Gate, allocate WF-XXX IDs:
+
+```text
+EI-007 (selected direction) → WF-013, WF-014
+```
+
+Rules:
+- Sequential
+- Globally unique
+- Never renumbered
+- One EI can map to one or more WF (1:1 not required)
+- Optional: WF can be omitted if EI realization needs no dedicated screen (e.g., gesture-only, inline-only)
+
+**Cross-reference format:**
+- `WF-013` lists `Source EI: EI-007`, `Source UC: UC-012`
+- UC `UC-012` does NOT list `WF-013` (UC has no WF refs in v2)
+- EI `EI-007` does NOT list `WF-013` (EI has no WF refs in v2 — EI is screen-agnostic)
+
+### Step 8: Run Cross-Screen Component Consistency Audit
+
+After all screens are drafted:
+
+```
+Component → Screen: Expression
+  btnPrimary → WF-004 (default), WF-005 (default), WF-008 (default) — consistent
+  navBar → WF-004 / WF-005 / WF-006 / WF-008 — all standard variant
+  card → WF-004 / WF-006 / WF-007 — all standard card
+```
+
+Any deviation requires explicit documentation in §G Approved Wireframes.
+
+### Step 9: Rewrite Wireframes.md as Master Index
+
+Overwrite with template content, filling:
+
+- §1 Project Meta (project name, size, WF total count, EI coverage)
+- §2 Domain Map (auto-fill from `wireframes/0N-*.md` filenames, paired with UC + EI)
+- §3 WF Inventory Summary (compact table grouped by domain, citing Source EI + Source UC)
+- §4 UX Direction Gate Results (per screen: prototype coverage, evidence status, winning concept + score)
+- §5 Quality Check status (initial state: all unchecked)
+
+Do NOT copy detailed wireframe content here — it lives in domain files.
+
+### Step 10: Quality Check and Confirmation
+
+1. **Run Quality Check sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Quality Check)
+   Self-verify every item before declaring complete.
+2. **Verify all WF-XXX have Source EI + Source UC** — no orphan WF.
+3. **Verify Functional Prototype coverage** — Core has two checked candidates; conditional Supporting/Commodity decisions have evidence or justification.
+4. **Verify Prototype stress tests + UX Direction Gate passed** — no required screen advances without evidence; no screen with <80 score advances.
+5. Fix any items that fail the check
+6. Update state file: `gate_results.wireframes = "passed"`, `completed_steps` includes 3 (with `gate_results.step3_complete = "passed"` after 3H design validation sign-off)
+7. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+
+---
+
+## Archetype Zone Override Table
+
+(From `_app-wide-patterns.md §X`.)
+
+| Archetype | Zone A | Zone B | Zone C | Zone D |
+|---|---|---|---|---|
+| **Discovery** (default) | Hero | Engagement | Discovery | Utility |
+| **Discovery** (feed variant) | Hero / Featured | Main Feed / Grid | Discovery Sections | Navigation + Tab Bar |
+| **Action** | Context / Summary | Input Area + Primary CTA | — | Navigation |
+| **Consumption** | Hero Media (full-bleed) | Key Info + CTA (sticky) | Detailed Content | — |
+| **Management** | — | Actionable List | — | Navigation + Filter Bar + Edit Bar |
+| **Social** | — | Content / Activity + Compose | — | Profile Header |
+
+**Rules:**
+- Zone assignment MUST match archetype.
+- "—" means that archetype does not require that zone.
+- Archetype derives from the approved direction's perceptual thesis (First Glance / Counter Hypothesis in Design_Direction).
+
+---
+
+## iOS Pattern Reference for Layout
+
+(Reference — also in `_app-wide-patterns.md §6` for canonical SwiftUI patterns.)
+
+When drawing ASCII layout, use iOS UI patterns (will be customized via design tokens at UI Design step):
+
+| Pattern | Use When |
+|---------|----------|
+| `NavigationStack` | Push/pop |
+| `TabView` | 3-5 top-level sections |
+| `.sheet` | Modal for focused tasks |
+| `.fullScreenCover` | Immersive full-screen |
+| `.toolbar` | Top/bottom bar actions |
+| `.contextMenu` | Long-press secondary actions |
+| `.refreshable` | Pull-to-refresh |
+| `.searchable` | Search bar |
+| `.confirmationDialog` | Destructive confirmation |
+| `.swipeActions` | Leading/trailing swipe |
+| `ZStack` overlay | Floating button, badge, toast |
+
+---
+
+## Cross-Screen Component Consistency Audit (run after UI direction)
+
+After completing all screen wireframes, audit component consistency:
+
+| Check | Question |
+|-------|----------|
+| Position | Same screen zone? |
+| Behavior | Same interaction pattern? |
+| State | Same loading/error/disabled appearance? |
+
+(Size / Icon / Label / Color live in ui Validation — visual-expression concern.)
+
+Any inconsistency must be documented in §G Approved Wireframes.
+
+---
+
+## Validation
+
+Validation by:
+- **Low-Fi Evidence Gate + Functional Prototype Evidence Check** — target-specific evidence complete and reviewed
+- **UX Direction Gate** (Step 6) — all EI scored and passed
+- **Quality Check sections** at end of:
+  - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Quality Check)
+
+---
+
+## Error Handling
+
+- **No direction intent from Design_Direction**: stop. Direct user to complete concept + Identity + First Glance/Counter Hypothesis first.
+- **Cannot realize direction structurally**: STOP. Reopen the Concept Gate via the Design Direction record. Do NOT silently modify the approved direction.
+- **UX Direction Gate fail** (total <80 or any criterion <3): revise concepts, regenerate. Cannot proceed with failing gate.
+- **Prototype substance missing/fails**: preserve Step 3 state, revise §D, re-run the substance check; do not allocate WF-XXX.
+- **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
+- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at UI Blueprint (Step 3G). Remove any visual styling from wireframes.
+- **Screen missing archetype**: derive from EI perceptual thesis (not from prior UC §C, which no longer exists).
+- **Slug mismatch**: STOP. Align slugs 1:1 across wireframes/, functional-requirements/.
+- **Loaded multiple domain files**: re-do with selective-read rule.
+- **WF-XXX ID reused**: STOP. WF IDs are globally unique. Renumber.
+- **Quality gate failure**: revise, re-run gate.
+
+---
+
+## Output Contract
+
+- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/0N-*.md` (per-domain, slug-aligned) + 3 cross-cutting files
+- **Always split format** — never monolithic
+- **1:1 slug alignment** with `functional-requirements/`
+- IDs: `WF-XXX` (sequential, globally unique, never renumbered)
+- Every WF references Source EI + Source UC
+- Required Functional Prototype candidates, state evidence, Function Visibility Matrix, Remove 30%, and Power User results are persisted before allocation
+- UX Direction Gate passed for all EI
+- No design tokens, no visual styling in this output (UI Design step concern)
+- Every reaction cites `use-cases/_actions-catalog.md §X.Y`
+- Every a11y / responsive / dark mode cites `_app-wide-patterns.md §X.Y`

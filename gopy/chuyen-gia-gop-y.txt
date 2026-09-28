@@ -1,0 +1,85 @@
+Khi tài liệu đặc tả yêu cầu sản phẩm (PRD) chỉ liệt kê **chức năng/tính năng** (ví dụ: "cho phép check-in cảm xúc", "xem lịch sử tuần", "nhận gợi ý AI") mà chưa có thiết kế giao diện chi tiết, việc phân tích UI và đánh giá **Heuristic Evaluation** được thực hiện theo **5 bước hệ thống** để chuyển hóa yêu cầu chức năng thành đặc tả UI hoàn chỉnh, chuẩn di động:
+
+---
+
+### 1. Phân rã Chức năng PRD thành Luồng Tương tác (User Flows & Core Interactions)
+* **Chuyển từ "Tính năng" sang "Thao tác di động":** Tách từng yêu cầu chức năng thành cử chỉ thực tế của người dùng (chạm tap, giữ long-press, vuốt swipe) và phản hồi của ứng dụng.
+* **Ví dụ:** Chức năng PRD ghi "Cho phép chọn và lưu cảm xúc hàng ngày", khi chuyển dịch sang UI sẽ được phân rã thành: khu vực trải nghiệm chính (Drop Stage), cử chỉ chạm giữ giọt màu, bộ chọn điểm chạm (Radial Arc) và nút lưu hành động.
+
+---
+
+### 2. Đối soát với 10 Nguyên tắc Nielsen & Bộ tiêu chí Mobile-Specific (Bertini et al., Inostroza et al.)
+Áp dụng bộ nguyên tắc kiểm định giao diện để phát hiện rủi ro UX ngay từ bước phác thảo UI:
+
+* **Công thái học & Vùng ngón cái (Mobile Ergonomics & Touch Targets):**
+  * Đảm bảo mọi phần tử tương tác từ chức năng PRD đều đạt kích thước điểm chạm tối thiểu **\\(\ge 44 \times 44\text{pt}\\)** theo chuẩn Apple HIG hoặc **\\(48 \times 48\text{dp}\\)** theo Google Material Design.
+  * Đặt các thao tác chính (nút CTA, điều hướng) vào **vùng hoạt động tự nhiên của ngón tay cái** (Natural Thumb Zone) ở nửa dưới màn hình.
+  * Kiểm tra hạn chế không gian di động: Nếu xếp 5 nút chọn cảm xúc nằm ngang trên màn hình 390px, các ô cuối sẽ bị tràn/cắt mép (clipped). Giải pháp UI là đổi sang dạng **bán nguyệt (Radial Arc)** hoặc **lưới 2 hàng**.
+* **Quyền kiểm soát & Ngăn ngừa lỗi (User Control - H3, Error Prevention - H5):**
+  * Tích hợp lối thoát khẩn cấp (Undo, Hủy) và phương án thay thế (Fallback Slider) nếu chức năng PRD sử dụng cử chỉ phức tạp như ấn giữ lâu.
+  * Yêu cầu xác nhận (Confirmation) trước các thao tác nguy hiểm hoặc không thể hoàn tác.
+* **Nhận diện thay vì nhớ lại (Recognition over Recall - H6):**
+  * Tránh che giấu thông tin làm người dùng phải ghi nhớ trong đầu các tùy chọn không nhìn thấy.
+* **Phản hồi trạng thái hệ thống (Visibility of System Status - H1):**
+  * Mọi tính năng phải có phản hồi thời gian thực qua chuyển động (motion), đồ họa hoặc độ rung (Haptic feedback).
+* **Khả năng đọc lướt (Glanceability):**
+  * Dữ liệu thống kê (như biểu đồ tuần) phải tổ chức phân cấp để người dùng nắm bắt thông tin ngay lập tức mà không gây quá tải nhận thức.
+
+---
+
+### 3. Đánh giá Trợ năng (WCAG 2.1) & Quy chuẩn Hệ màu / Dark Mode
+* **Không phụ thuộc duy nhất vào màu sắc (Non-text Contrast):** Các biểu đồ hoặc trạng thái không được chỉ phân biệt bằng màu (vi phạm trợ năng); bắt buộc bổ sung biểu tượng (**micro-glyph badge**) hoặc nhãn chữ.
+* **Độ tương phản văn bản (Text Contrast):** Cặp màu chữ phụ (secondary text) và nền card phải đạt tỷ lệ tương phản tối thiểu **\\(4.5:1\\)** (WCAG AA).
+* **Nguyên tắc Dark Mode:** Khi chuyển sang giao diện tối, màu nhấn (accent) cần được **tăng độ phát quang (luminosity/lightness)** hoặc giảm độ bão hòa (desaturate) thay vì dìm tối màu.
+
+---
+
+### 4. Sàng lọc & Phòng ngừa Dark Patterns (Bẫy Thiết kế Đạo đức)
+Rà soát tính năng trong PRD để loại bỏ các thiết kế thao túng người dùng:
+* **False Hierarchy / Hidden Information:** Tránh che giấu các lựa chọn cảm xúc tiêu cực vô tình tạo ra tâm lý "ép buộc tích cực" (Toxic Positivity).
+* **Nagging (Làm phiền):** Các thẻ gợi ý hoặc thông báo AI phải có nút đóng **[X]** với kích thước chạm \\(\ge 44 \times 44\text{pt}\\) để người dùng chủ động tắt.
+* **Anti-Streak Anxiety (Gây áp lực đứt chuỗi):** Không dùng cơ chế trừng phạt/trừ điểm khi người dùng quên check-in. Thay bằng cơ chế nhân văn như chế độ **"Vườn ngủ đông" (Dormant Flora)** – giữ nguyên trạng thái tĩnh lặng và chào đón khi người dùng quay lại.
+
+---
+
+### 5. Chuyển hóa PRD thành Bản Đặc tả UI Build-Ready (Technical UI Spec)
+Sau khi phân tích, tổng hợp toàn bộ thông số thành bản đặc tả kỹ thuật sẵn sàng lập trình:
+
+| Hạng mục đặc tả | Chi tiết thông số UI triển khai |
+| ------ | ------ |
+| **Design Tokens** | Bảng mã Hex màu Semantic (Light & Dark), Typography Scale (Dynamic Type SF Pro / Inter / Quicksand), Spacing Grid (4/8/12/16/20/24px). |
+| **Bố cục Màn hình (390px)** | Khai báo độ cao Navigation Bar, Safe Area Top/Bottom (Home Indicator 34pt), Floating Capsule Tab Bar lơ lửng cách đáy 21pt. |
+| **Thành phần Kính / Surface** | Sử dụng lớp phủ chất liệu mờ xuyên thấu (Liquid Glass / Material) kèm đường viền phản xạ ánh sáng (Specular Highlight \\(0.75\text{pt}\\)). |
+| **Đặc tả Motion & Haptics** | Định nghĩa tham số Spring Physics (Stiffness, Damping, Mass), hiệu ứng nảy (Bouncy/Snappy) và phản hồi rung Core Haptics cho từng nút bấm. |
+
+---
+
+Bạn có muốn đi sâu phân tích Heuristic hoặc xây dựng bản đặc tả UI chi tiết cho một chức năng cụ thể nào trong ứng dụng di động của bạn không?
+
+**Không nên**, luồng tài liệu `prd-overview-featurescreen` thuộc về **Bước 1** trong quy trình, chứ chưa phải Bước 3.
+
+### Lý do vì sao `prd-overview-featurescreen` thuộc Bước 1:
+
+1. **Bản chất của `prd-overview-featurescreen`:**
+   Đây là bước chuyển hóa từ tài liệu PRD tổng quan (Overview) sang danh sách/sơ đồ các màn hình chức năng (Feature Screens) và luồng người dùng (User Flows). Việc định hình ứng dụng gồm những màn hình nào và luồng đi ra sao chính là nội dung cốt lõi của **Bước 1: Phân rã Chức năng PRD thành Luồng Tương tác & Sơ đồ Màn hình**.
+2. **Vai trò thực sự của Bước 3:**
+   **Bước 3** được thiết kế riêng cho việc **Đánh giá Trợ năng (WCAG 2.1), Tỷ lệ tương phản màu sắc (Text/Non-text Contrast) & Quy chuẩn Dark Mode Tokens**. Bạn chỉ có thể kiểm tra độ tương phản hay quy chuẩn màu sắc khi đã xác định được cấu trúc thành phần UI trên các màn hình chức năng (Feature Screens) ở Bước 1 và Bước 2.
+
+---
+
+### Thứ tự phối hợp luồng chuẩn:
+
+* **Bước 1 (Vị trí đúng của `prd-overview-featurescreen`):**
+  Lấy PRD Overview phân rã thành **Feature Screen Map** (Sơ đồ các màn hình: màn Check-in, màn Nhật ký, màn Biểu đồ,...) và **User Flows** (cử chỉ chạm, chuyển cảnh giữa các màn).
+* **Bước 2:**
+  Áp dụng **10 Nguyên tắc Nielsen & Bộ tiêu chí Mobile-Specific** (Vùng ngón cái, Touch target \\(\ge 44\text{pt}\\), chống tràn layout) lên từng Feature Screen đã phân rã.
+* **Bước 3:**
+  Kiểm tra **WCAG 2.1 & Dark Mode Tokens** (đảm bảo độ tương phản chữ \\(\ge 4.5:1\\), đĩa lót cho icon \\(\ge 3.0:1\\), nâng sáng accent color trong Dark Mode) cho các màn hình đó.
+* **Bước 4:**
+  Sàng lọc và triệt tiêu **Dark Patterns** (nagging, gây áp lực đứt chuỗi, toxic positivity).
+* **Bước 5:**
+  Chuyển hóa toàn bộ thành **Bản Đặc tả UI Build-Ready** (Technical UI Spec) sẵn sàng cho lập trình.
+
+---
+
+💡 Bạn có muốn thử lấy một tính năng cụ thể trong PRD của bạn để cùng phân rã thành **Feature Screen & User Flow (Bước 1)** làm mẫu không?

@@ -154,7 +154,7 @@ DSS verification on UI task completion:
 
 ## Error Handling
 - Build failure: up to 3 direct fix attempts; then mark task `blocked`
-- Requirements/design change request: stop execution, use spec-refine skill for minor changes or /spec for major redesign
+- Requirements/design change request: stop execution, use spec-refine skill for minor changes or the `ios-spec` skill for major redesign
 - Missing references in traceability: block task until refs corrected
 - Declaration collision: resolve by reuse/rename; if unresolved, block task and stop
 

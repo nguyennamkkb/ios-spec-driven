@@ -3,7 +3,7 @@ name: execution-workflow
 description: Orchestrate implementation of approved feature specs. Primary entry point for execution workflow including implementation, verification, and refinement.
 ---
 
-# PREREADIS (read in order before starting)
+# PREREQUISITES (read in order before starting)
 
 Before executing this workflow, you MUST read these files:
 
@@ -17,38 +17,59 @@ Before executing this workflow, you MUST read these files:
 
 Only after reading all 7 files, proceed with the workflow below.
 
+## Non-Negotiable Rules
+
+- MUST validate `spec-state.json` (`stage = approved_tasks`) before starting
+- MUST run phase gates at every checkpoint
+- MUST invoke `execution-verify` after all tasks complete — never skip verification
+- MUST update task status in `tasks.md` after every task
+- MUST handle spec refinement via `spec-refine` skill — never inline fixes
+- MUST NOT auto-start execution from ambiguous user replies
+- MUST NOT bypass build, test, or traceability gates at checkpoints
+- MUST NOT skip a task in `tasks.md` or reorder based on architectural preference
+- MUST stop autopilot on first blocker, phase gate failure, or declaration collision
+- MUST track every refinement cycle in `spec-state.json` for audit trail
+
 # Execution Workflow
 
-## Purpose
+## When to Use
+
+- `requirements.md`, `design.md`, and `tasks.md` are all approved (`stage = approved_tasks`)
+- Ready to implement the feature
+- User wants structured execution with checkpoints (autopilot or manual)
+
+## Objective
+
 Orchestrate the implementation of approved feature specifications with support for autopilot/manual modes, phase gates, and refinement loops.
 
-## When to Use
-- Spec is complete (requirements + design + tasks approved)
-- Ready to implement feature
-- Need structured execution with checkpoints
-
 ## Prerequisites
-- `spec-state.json` shows `stage = approved_tasks`
-- `tasks.md` exists with complete task registry
-- `design.md` exists with technical approach
-- Project structure exists per roadmap
+
+- `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json` shows `stage = approved_tasks`
+- `requirements.md`, `design.md`, `tasks.md` all exist and pass quality gates
+- Project structure exists per `Project_Implementation_Roadmap.md`
+- XcodeBuildMCP preflight passes (`discover_projs`, `list_schemes`)
+
+---
 
 ## Workflow
 
 ### Step 1: Validation
+
 Load and validate spec readiness:
 1. Read `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json`
 2. Verify `stage = approved_tasks`
 3. Confirm `requirements.md`, `design.md`, `tasks.md` all exist
-4. If any check fails, stop and direct user to `/spec` command
+4. If any check fails, stop and direct user to the `ios-spec` skill
 
 ### Step 2: Load Context
+
 Read all spec artifacts:
 - `requirements.md` — source of truth for ACs
 - `design.md` — technical approach and architecture
 - `tasks.md` — task registry, dependency matrix, phase gates
 
 ### Step 3: Determine Execution Mode
+
 Ask user (if not already set in spec-state):
 ```
 Execution mode:
@@ -58,16 +79,16 @@ Execution mode:
 Update spec-state with selected mode.
 
 ### Step 4: Execute Tasks
+
 For each task in dependency order:
 
-1. Invoke execution-implement skill for the task
+1. Invoke `execution-implement` skill for the task
 2. Update task status to `done` or `blocked`
 3. Check for phase gate after each completed phase
 4. In manual mode: pause after each task for user confirmation
 5. In autopilot mode: continue until phase gate or blocker
 
-**Phase Gate Protocol:**
-After completing all tasks in a phase:
+**Phase Gate Protocol** (after completing all tasks in a phase):
 1. Build gate: Xcode build passes with no errors
 2. Test gate: Unit tests pass
 3. Traceability gate: All ACs have implementation
@@ -77,25 +98,87 @@ After completing all tasks in a phase:
 If any gate fails: stop autopilot, report issues, offer fix options.
 
 ### Step 5: Handle Refinement (if needed)
+
 If implementation reveals spec issues:
 1. Pause execution
 2. Offer options:
-   - Refine spec now (use spec-refine skill)
+   - Refine spec now (use `spec-refine` skill)
    - Continue with workaround
    - Pause and review
-3. If refining: invoke spec-refine skill, reload updated artifacts
+3. If refining: invoke `spec-refine` skill, reload updated artifacts
 4. Resume from first impacted checkpoint
 
 ### Step 6: Verification
-After all tasks complete, invoke execution-verify skill:
+
+After all tasks complete, invoke `execution-verify` skill:
 - Completeness: All requirements/tasks implemented
 - Correctness: Build passes, tests pass, ACs satisfied
 - Coherence: Architecture matches design, naming consistent
 
 ### Step 7: Finalize
+
 Update `spec-state.json`: `stage = done`
 
-Present completion summary:
+### Step 8: Integration with Other Workflows
+
+```
+the `ios-spec` skill completes spec creation →
+  Handoff to execution-workflow →
+    User confirms mode → execution begins
+```
+
+```
+the `ios-project-docs` skill creates roadmap →
+  the `ios-spec` skill creates spec for a feature →
+    the `ios-execute` skill implements the feature
+```
+
+---
+
+## Quality Gates
+
+| Phase | Gate | Skill | Pass Criteria |
+|-------|------|-------|---------------|
+| Per-task | task-scoped checks | `execution-quality-gates` | build pass, declaration check pass, DSS tokens referenced (UI tasks) |
+| Per-phase | phase gate | `execution-quality-gates` | build, test, traceability, AC coverage, integration |
+| Final | verification | `execution-verify` | completeness, correctness, coherence |
+
+A failing gate stops autopilot and offers fix options. Manual mode requires explicit continue.
+
+---
+
+## Error Handling
+
+### Build failures
+- Up to 3 direct fix attempts
+- After attempt 3 fails: mark task `blocked`, request user decision
+
+### Spec mismatches
+- Stop execution
+- Offer refinement workflow via `spec-refine` skill
+- Never inline spec changes
+
+### Blocked tasks
+- Escalate to user with full context (build log, declaration check, references)
+- Pause autopilot; wait for user decision
+
+### Mid-run spec changes
+1. Pause autopilot immediately
+2. Update `spec-state.json` to appropriate draft stage
+3. Regenerate affected docs/tasks
+4. Resume from first impacted checkpoint
+
+### State Management
+- Maintain accurate `spec-state.json` throughout
+- Track which tasks are `done`/`in-progress`/`blocked`
+- Record refinement cycles for audit trail
+
+---
+
+## Output Contract
+
+After all tasks complete, present summary:
+
 ```
 ✅ Feature implementation complete: [feature-name]
 
@@ -111,45 +194,8 @@ Present completion summary:
 - Spec updates: [if any refinement occurred]
 
 ### Options:
-1. Start next feature → /spec
-2. Review changes → /execute verify [feature-name]
+1. Start next feature → the `ios-spec` skill
+2. Review changes → the `ios-execute` skill with `verify [feature-name]`
 ```
 
-## Integration with Other Workflows
-
-### From /spec workflow
-```
-/spec command completes spec creation →
-  Handoff to execution-workflow →
-    User confirms mode → execution begins
-```
-
-### From /project-docs workflow
-```
-/project-docs creates roadmap →
-  /spec creates spec for a feature →
-    /execute implements the feature
-```
-
-## Rules
-
-### Execution
-- ALWAYS validate spec-state before starting
-- ALWAYS run phase gates at checkpoints
-- NEVER skip verification step
-- ALWAYS update task status in tasks.md
-- ALWAYS handle spec refinement gracefully
-
-### Mode Behavior
-- **Autopilot**: Execute continuously, stop only on blockers/checkpoints
-- **Manual**: Pause after each task, wait for explicit continue
-
-### Error Handling
-- Build failures: Stop, report, offer fix options
-- Spec mismatches: Offer refinement workflow
-- Blocked tasks: Escalate to user with context
-
-### State Management
-- Maintain accurate spec-state.json throughout
-- Track which tasks are done/in-progress/blocked
-- Record refinement cycles for audit trail
+Update `spec-state.json`: `stage = done`.

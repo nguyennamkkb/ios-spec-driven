@@ -118,6 +118,16 @@ graph LR
 | 4 | [Feature] | As a [user], I want [action] so that [benefit] | - [ ] Criteria 1 | P1 |
 | 5 | [Feature] | As a [user], I want [action] so that [benefit] | - [ ] Criteria 1 | P1 |
 
+### Product Truth (merged from Use Cases — Step 2 dropped)
+
+Per-feature-group truth downstream stages consume directly (rule: stages consume earlier stages only). The retired UC master is not a pointer target — this table is the binding Product Truth.
+
+| Feature Group | UCs | Goal Flows (GF-XXX) | ACs trace to |
+|---------------|-----|---------------------|--------------|
+| [group name] | [UC-XXX range] | [GF-XXX: goal progression Entry → understand → choose → verify → confirm → success, UC-refs only, no WF refs] | [FR-XXX, filled at Step 5] |
+
+- **AC traceability**: every UC acceptance criterion (EARS WHEN/IF/THEN) carries forward verbatim to FR; orphan ACs fail review.
+
 ### Post-MVP (Phase 2) - [Estimated: 6-8 weeks]
 
 | # | Feature | Description | Priority | Rationale |
@@ -159,19 +169,23 @@ graph TD
 
 ## 7. Technical Specifications
 
-### Platform
+### 7.1 Platform
 - **Target**: iOS
 - **Minimum Version**: iOS 16.0
 - **Devices**: iPhone (primary), iPad (optimized)
 - **Orientation**: Portrait (primary)
 
-### Architecture
+### 7.2 Architecture
 - **UI Framework**: SwiftUI
 - **Architecture Pattern**: MVVM
 - **Dependency Injection**: [TBD]
 - **Navigation**: [NavigationStack/TabView]
 
-### Backend & Services
+### 7.2.1 Architecture Direction (lives in Overview.md)
+
+Key architectural decisions (≥ 3, each with rationale + trade-off) live in the standalone `Overview.md` (§2 Architecture Direction) for `size = medium|large`; small projects skip `Overview.md` with user confirmation. This PRD keeps platform/backend/performance requirements (§7.1, §7.3–§7.6) here. If `Overview.md` contradicts §7, §7 wins.
+
+### 7.3 Backend & Services
 - **Backend**: [Firebase/Supabase/Custom API]
 - **Authentication**: [Auth method]
 - **Database**: [Database choice]
@@ -179,13 +193,44 @@ graph TD
 - **Analytics**: [Analytics tool]
 - **Crash Reporting**: [Crash tool]
 
-### Third-Party Integrations
+### 7.4 AI & ML Architecture (if applicable)
+
+**Model Selection**:
+- **Primary Model**: [GPT-4 / Claude / Gemini / Local model]
+- **Fallback Model**: [Backup option if primary fails]
+- **Model Routing**: [How to choose between models]
+
+**Integration Strategy**:
+- **API Gateway**: [OpenAI / Anthropic / Custom proxy]
+- **Context Management**: 
+  - Max context window: [tokens]
+  - Context compression strategy: [How to handle long conversations]
+- **Prompt Engineering**:
+  - System prompts: [Where stored, how versioned]
+  - User prompt templates: [Standardized formats]
+  - Few-shot examples: [If used]
+
+**Performance & Cost**:
+- **Latency Requirements**: 
+  - Target response time: [< X seconds]
+  - Streaming: [Yes/No]
+- **Cost Estimates**:
+  - Cost per request: [$X]
+  - Monthly budget: [$X for Y requests]
+  - Cost optimization: [Caching, prompt compression, etc.]
+
+**Privacy & Security**:
+- **Data Handling**: [On-device / Cloud / Hybrid]
+- **User Data**: [What's sent to AI, what's kept local]
+- **Compliance**: [GDPR / CCPA / COPPA considerations]
+
+### 7.5 Third-Party Integrations
 | Service | Purpose | Cost |
 |---------|---------|------|
 | [Service 1] | [Purpose] | [Free/Paid] |
 | [Service 2] | [Purpose] | [Free/Paid] |
 
-### Performance Requirements
+### 7.6 Performance Requirements
 - **Launch Time**: < 2 seconds
 - **API Response**: < 1 second
 - **Offline Support**: [Yes/No/Partial]
@@ -276,13 +321,15 @@ gantt
     title Development Timeline
     dateFormat  YYYY-MM-DD
     section MVP
-    Requirements & Design    :2026-01-01, 2w
-    Core Features Dev        :2026-01-15, 4w
-    Testing & Polish         :2026-02-12, 1w
-    App Store Submission     :2026-02-19, 1w
+    Requirements & Design    :active, req, START_DATE, 2w
+    Core Features Dev        :crit, dev, after req, 4w
+    Testing & Polish         :test, after dev, 1w
+    App Store Submission     :submit, after test, 1w
     section Post-MVP
-    Phase 2 Features         :2026-03-01, 6w
+    Phase 2 Features         :phase2, after submit, 6w
 ```
+
+**Note**: Replace `START_DATE` with actual project start date (format: YYYY-MM-DD). Mermaid will calculate subsequent dates automatically.
 
 ### Milestones
 | Milestone | Date | Deliverables |
@@ -318,14 +365,113 @@ gantt
 
 ## Evidence Table
 
-| Claim | Source URL | Date | Confidence (High/Med/Low) |
-|-------|------------|------|----------------------------|
-| ... | ... | ... | ... |
+**Format**: All claims must be backed by sources from January 2025 to current month 2026.
+
+| Claim | Source Type | Source | URL | Date | Data Range |
+|-------|-------------|--------|-----|------|------------|
+| [Specific factual claim from PRD] | [Academic/News/App Store/Community/Company/Intelligence Platform] | [Publication/Platform name] | [Full URL] | [YYYY-MM-DD] | [2025-01 to 2026-XX] |
+| ... | ... | ... | ... | ... | ... |
+| **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[CURRENT MONTH]** |
+
+**Source Type Categories**:
+- **Academic**: Research papers, industry reports, whitepapers
+- **News**: Tech journalism, press releases, announcements
+- **App Store**: Direct app store data (reviews, ratings, rankings)
+- **Intelligence Platform**: Sensor Tower, AppMagic, Apptopia, AppTweak, data.ai (or articles citing them)
+- **Community**: Reddit, Hacker News, Product Hunt, Discord, forums
+- **Company**: Company blogs, investor reports, LinkedIn, Crunchbase
+
+**Data Freshness Rules**:
+- ✅ Valid: January 1, 2025 to current month 2026
+- ❌ Exclude: Data from 2024 or earlier (unless marked "Historical Context")
+- 📅 Format: Use YYYY-MM-DD for precision
+
+**Example Rows**:
+```markdown
+| Digital Legacy market $25.6B in 2026 | Academic | Mordor Intelligence | https://www.mordorintelligence.com/... | 2026-03-15 | 2026 |
+| Eternem has 50K+ downloads | App Store | Apple App Store | https://apps.apple.com/app/eternem/id6464096377 | 2026-05-14 | Current |
+| Users complain about FutureMe paywall | Community | Reddit r/futureme | https://www.reddit.com/r/futureme/... | 2025-01-20 | 2025-01 |
+| Sensor Tower estimates 1M+ downloads for TimeCapsules | Intelligence Platform | TechCrunch citing Sensor Tower | https://techcrunch.com/... | 2025-11-10 | 2025-Q4 |
+```
+
+---
 
 ## Delivery Summary
-- Created file: {{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md
+- Created file: .opencode/specs/[project-name]/PRD.md
 - Mode: Full
-- Competitors analyzed: N
-- Sources reviewed: N
-- Open assumptions: N
-- Recommended next action: project-docs-orchestrator
+- Competitors analyzed: 5
+- Sources reviewed: [X] (must be ≥28)
+- Intelligence platforms accessed: [List with paywall status]
+- Open assumptions: [X]
+- Recommended next action: project-docs-workflow
+
+---
+
+## Quality Check
+
+> Self-verify AFTER writing. Unchecked item = incomplete. The user reviews and approves before next step.
+
+### 🔴 MAJOR (must pass — blocks user review)
+
+#### Structural (all 14 sections required)
+- [ ] §1 Executive Summary — Problem Statement, Solution, Target Market (Primary Users, Market Size, Market Trend), Success Criteria
+- [ ] §2 User Research — Target Users (Primary + Secondary personas with demographics/goals/pain points/tech savviness/motivation), Current State journey, Target State journey (both as Mermaid)
+- [ ] §3 Competitive Analysis — Market Overview, Competitor Matrix (5 rows), Key Insights from Reviews (praises/complaints/missing), Our Differentiation
+- [ ] §4 Product Vision & Goals — Vision Statement, Goals & KPIs table (User Acquisition, Engagement, Retention, Revenue, Satisfaction)
+- [ ] §5 Features & Scope — MVP (P0) with user stories + ACs, Post-MVP (P1), Future (P2) with rationale
+- [ ] §6 User Flows — Primary flow (Mermaid `graph TD`), Secondary flows list
+- [ ] §7 Technical Specifications — Platform, Architecture, Backend & Services, AI/ML (if applicable), Third-Party Integrations, Performance Requirements, §7.2.1 pointer to `Overview.md` (medium/large only)
+- [ ] §8 Screen Inventory — table with # | Screen Name | Description | Priority | Dependencies (minimum 12 screens)
+- [ ] §9 Business Model — Revenue Strategy, Pricing, Cost Structure, Break-even Analysis
+- [ ] §10 Success Metrics & Analytics — Key Events to Track, Dashboards (Acquisition, Engagement, Retention, Revenue, Quality)
+- [ ] §11 Risks & Mitigation — table with Risk | Probability | Impact | Mitigation (≥ 3 risks)
+- [ ] §12 Out of Scope — explicit exclusion list with rationale
+- [ ] §13 Timeline & Milestones — Gantt chart + Milestones table
+- [ ] §14 Appendix — Research Sources, Glossary, Change Log
+
+#### Evidence Table (verify counts by grep)
+- [ ] Total unique sources: __ (must be ≥ 28 for Medium; ≥ 35 for Large; ≥ 14 for Small)
+- [ ] Summary row present with exact format: `| **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[CURRENT MONTH]** |`
+- [ ] All 6 columns in exact order: Claim | Source Type | Source | URL | Date | Data Range
+- [ ] Every source URL is a valid WebSearch/WebFetch result (no fabricated URLs)
+- [ ] Every source date is between 2025-01-01 and current month 2026
+- [ ] No duplicate URLs (same source cited multiple times = counted once)
+- [ ] Source Type column uses ONLY: Academic, News, App Store, Intelligence Platform, Community, Company
+
+#### Competitor Matrix
+- [ ] Exactly 5 competitors (rows)
+- [ ] All 9 columns present: App | Link | Downloads | Rating | Price | Revenue | Strengths | Weaknesses | Our Advantage
+- [ ] Every competitor has verified iOS App Store URL (format: `https://apps.apple.com/app/[name]/id[number]`)
+- [ ] Every competitor row has all cells filled (no `—` except where genuinely unknown)
+
+#### Mobile-Specific Coverage (7 items in §7)
+- [ ] Platform matrix (iOS minimum version, devices, orientation)
+- [ ] Performance targets numeric (launch time, API response)
+- [ ] Offline/sync strategy stated (Yes/No/Partial + approach)
+- [ ] Push notifications approach stated
+- [ ] Accessibility (VoiceOver, Dynamic Type, color contrast)
+- [ ] Privacy baseline (data handling, compliance)
+- [ ] App release readiness (test plan, App Store submission checklist)
+
+#### Content Integrity
+- [ ] No `[TBD]`, `[TODO]`, `[Description]`, `[App Name]`, `[Project Name]` placeholders anywhere
+- [ ] No vague wording: "fast", "user-friendly", "secure", "reliable" — must have measurable target (e.g., "< 2 seconds")
+- [ ] Every KPI cell has numeric target (not "improve X")
+- [ ] Every factual claim in PRD sections has a matching row in Evidence Table
+
+### 🟡 MINOR (should pass — warn if fail)
+
+- [ ] 3 personas total (1 primary + 1 secondary + optional edge case)
+- [ ] Each User Story uses correct format: `As a [user], I want [action] so that [benefit]`
+- [ ] Risk table has likelihood + impact + mitigation in each row
+- [ ] Timeline Gantt uses valid syntax (dateFormat, section, task)
+- [ ] Glossary defines: DAU, MAU, MRR, ARPU, LTV at minimum
+- [ ] Change Log has version 1.0 entry
+
+### Cross-Document (downstream consumers)
+- [ ] Product Truth (§5, incl. feature groups + GF flows + AC traceability) is consumed directly — Step 2 dropped, no intermediate
+- [ ] Use Cases files (until retired) still carry full per-domain detail for reference only
+- [ ] Use Cases will extract Screen Inventory from §8 (becomes WF-XXX seed IDs)
+- [ ] Use Cases will extract Competitor Matrix from §3 for differentiation context
+- [ ] Functional Requirements (Step 4) will use `Overview.md` §2 architecture decisions to derive NFRs
+- [ ] Roadmap (Step 6) will reference PRD §5 for phase grouping
