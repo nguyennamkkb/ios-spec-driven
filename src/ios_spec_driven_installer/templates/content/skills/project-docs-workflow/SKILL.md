@@ -24,11 +24,10 @@ Before executing this workflow, you MUST read these files:
 10. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md` (Feature Screens at stage 4, wireframes at stage 6)
 11. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/SKILL.md`
 12. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
-13. `{{IDE_CONFIG_DIR}}skills/project-docs-ui/SKILL.md`
-14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
-15. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment + ID ownership)
-16. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` (4-phase process chung)
-17. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` (creative composition principles + `mode=review` substance criteria for concept/lowfi/prototype, and `mode=ui` at stage 3 UI direction)
+13. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
+14. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment + ID ownership)
+15. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` (4-phase process chung)
+16. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` (creative composition principles + `mode=review` substance criteria for concept/lowfi/prototype, and `mode=ui` at stage 3 UI direction)
 
 Only after reading all prerequisites, proceed with the workflow below.
 
@@ -62,7 +61,7 @@ Every project MUST have `.project-docs-state.json` at root, mirroring the templa
 - `project-docs-prd` creates it on first run (after Q6 Size confirmation in Phase 1.5). Schema = `project-docs-state-v5`.
 - `project-docs-prd` writes `size` (small/medium/large) + `size_confirmed_at` (ISO timestamp) immediately after user picks.
 - `project-docs-wireframes` writes `checklists.wireframes = "complete"` after UX Direction Gate evidence is recorded.
-- `project-docs-ui` writes `checklists.design_direction = "complete"` after the VD-annex checklist completes (NOT `status`/`confirmed_at` — User Approval).
+- `project-docs-design-direction` writes `checklists.design_direction = "complete"` after the VD-annex checklist completes (NOT `status`/`confirmed_at` — User Approval).
 - **Orchestrator** writes `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
 - Each subsequent skill updates `current_step`, `completed_steps`, and `checklists.<doc>` for its document.
 - Validator runs append a record to `validator_runs`.
@@ -119,13 +118,13 @@ Each step produces a **master index** + **per-domain files** (split format from 
 |------|----------|--------------|-------------|-----------|---------------------|
 | 1 | PRD.md + Overview.md (medium/large) | project-docs-prd | checklist-prd | none | PRD.md + Overview.md |
 | 2 | Overview.md (medium/large) | project-docs-prd | overview Checklist | PRD | Overview.md |
-| 3 | Design_Direction.md §§1–5 | project-docs-design-direction (concept collection → UI-direction orchestration) → project-docs-ui (VD production) | checklist-concept, checklist-ui | PRD, Overview | Design_Direction.md |
+| 3 | Design_Direction.md §§1–5 | project-docs-design-direction (concept collection + VD production) | checklist-concept, checklist-ui | PRD, Overview | Design_Direction.md |
 | 4 | Feature_Screen.md per screen (`FS-XXX`) | project-docs-wireframes | checklist-fs | PRD, Overview, Design Direction | Feature_Screen.md |
 | 5 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | checklist-fr | PRD, Overview, Design Direction, FS | Functional_Requirements.md + functional-requirements/ folder |
 | 6 | Wireframes.md + wireframes/ + WF allocation | project-docs-wireframes | checklist-wireframes | PRD, Design Direction, FS | Wireframes.md + wireframes/ folder |
 | 7 | UX_Flows.md + ux-flows/ | project-docs-flows | checklist-flows | PRD, WF, FR, FS | UX_Flows.md + ux-flows/ folder |
 | 8 | Project_Implementation_Roadmap.md + roadmap/ | project-docs-roadmap | checklist-roadmap | all above + UI-direction approval | Project_Implementation_Roadmap.md + roadmap/ folder |
-**Stage 3 segments:** concept collection (design-direction skill; concept-sprint.md completeness checklist on doc-artifacts) → stage 3 UI direction (project-docs-ui, VD-annex checklist) → UI-direction approval (user Approve).
+**Stage 3 segments:** concept collection (design-direction skill; concept-sprint.md completeness checklist on doc-artifacts) → stage 3 UI direction (project-docs-design-direction, VD-annex checklist) → UI-direction approval (user Approve).
 
 **Slug alignment** (stages 5-8): per-domain files share the same `{NN}-{slug}.md` filename across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/`. Index `{NN}` matches PRD feature-group order.
 
@@ -200,7 +199,7 @@ Validation is performed per-step by reading the `## Checklist` section at end of
 | 5 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). |
 | 6 Wireframes | `Checklist` in `Wireframes.md` master (covers per-domain Checklist; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md §5.2`). **Plus UX Direction Gate** (judgment gate, no weighted rubric — see `project-docs-wireframes/SKILL.md:227` for the evidence rule) for divergent concepts + Functional Prototype evidence. |
 | 7 UX Flows | `Checklist` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
-| **Stage 3 UI direction** | `Checklist` in `Design_Direction.md` §§4–5 + VD annex. **Plus VD-annex checklist** called by `project-docs-ui`. First Glance Preservation checks. |
+| **Stage 3 UI direction** | `Checklist` in `Design_Direction.md` §§4–5 + VD annex. **Plus VD-annex checklist** called by `project-docs-design-direction`. First Glance Preservation checks. |
 | 8 Roadmap | `Checklist` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` |
 
 ---

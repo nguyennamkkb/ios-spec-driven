@@ -33,7 +33,7 @@ Create full project documentation for `<project-name> [options]`.
 |---|---|
 | 1 | `project-docs-prd` |
 | 2 | `project-docs-prd` (Overview production) |
-| 3 | `project-docs-design-direction` (owns concept-collection + UI-direction orchestration; VD production stays in `project-docs-ui`) |
+| 3 | `project-docs-design-direction` (owns concept collection + VD production) |
 | 4 | `project-docs-wireframes` (Feature Screens) |
 | 5 | `project-docs-fr` |
 | 6 | `project-docs-wireframes` (stage 6 owns wireframe bodies; wires WF ownership + FS back-fill) |
@@ -94,7 +94,7 @@ For each step:
 |---|---|---|---|
 | 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Checklist |
 | 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Checklist |
-| **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` → `project-docs-ui` (VD production)** | **Collection checklist + VD-annex checklist** |
+| **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` (concept collection + VD production)** | **Collection checklist + VD-annex checklist** |
 | 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-wireframes` | FS Checklist (trace + states + error cover) |
 | 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
 | 6 | `Wireframes.md` + `wireframes/` + WF allocation | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision |
@@ -373,11 +373,11 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 - `Overview.md` may skip for Small only with approval
 - Never bypass required Concept / Low-Fi / Prototype evidence or UI validation
 - `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate decision is recorded
-- `VD-XXX`: only `project-docs-ui`, after VD-annex checklist
+- `VD-XXX`: only `project-docs-design-direction`, after VD-annex checklist
 ## ID ownership
 
 - `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate
-- `VD-XXX`: only `project-docs-ui`, after VD-annex checklist
+- `VD-XXX`: only `project-docs-design-direction`, after VD-annex checklist
 - `FS-XXX`: only `project-docs-wireframes`, at Step 4, before FR/WF (WF links back-filled at Step 6)
 - `FR-XXX`: only `project-docs-fr`, at Step 5
 - `TF-/SF-XXX`: only `project-docs-flows`

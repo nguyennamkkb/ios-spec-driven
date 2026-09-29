@@ -58,7 +58,7 @@
 
 ## §5. VD Annex
 
-`VD-XXX` IDs are allocated ONLY by `project-docs-ui` after UI Gate (ID scheme unchanged: sequential, globally unique, never renumbered). The annex — not `UI_Design.md` — is their container of record.
+`VD-XXX` IDs are allocated ONLY by `project-docs-design-direction` after UI Gate (ID scheme unchanged: sequential, globally unique, never renumbered). The annex — not `UI_Design.md` — is their container of record.
 
 | VD | Thesis (1 line) | Scope | Status |
 |----|-----------------|-------|--------|
@@ -120,7 +120,7 @@ haptics per action class:
 - [ ] **[REQUIRED]** §§1–3 complete before any per-screen composition (≥3 directions, Identity Statement, archive with reasons) (§7)
 - [ ] **[REQUIRED]** Selected direction recorded as `concept_direction` only after explicit user choice (collect directions, archive rejects, ask user to pick — no scoring gate) (§7)
 - [ ] **[REQUIRED]** §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope (§7)
-- [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-ui` after UI Gate (no other writer) (§7)
+- [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-design-direction` after UI Gate (no other writer) (§7)
 - [ ] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§7)
 

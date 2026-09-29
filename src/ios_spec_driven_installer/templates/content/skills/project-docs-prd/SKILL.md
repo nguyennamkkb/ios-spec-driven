@@ -271,7 +271,7 @@ Execute searches across ALL these channels. Do NOT stop at first results.
 | **AppMagic** | Public top charts, live store rankings, market research reports | `WebSearch`: `site:appmagic.com top charts "[category]" 2025` | Live rankings + 2025-2026 reports | Medium (top charts free, analytics paid) |
 | **Apptopia** | Public top charts, trending pages, blog with data model explanations | `WebSearch`: `site:apptopia.com "[app name]" market data 2025` | Current data + 2025 analysis | Medium (blog free, data paid) |
 | **AppTweak** | ASO insights, keyword rankings, market intelligence | `WebSearch`: `site:apptweak.com "[category]" insights 2025 OR 2026` | Current rankings + trends | High (most data behind paywall) |
-| **data.ai** (formerly App Annie) | Market estimates via Sensor Tower acquisition | `WebSearch`: `site:data.ai OR site:appannie.com "[category]" report 2025` | 2025-2026 reports | High (enterprise-focused) |
+| **data.ai** (App Annie) | Market estimates via Sensor Tower acquisition | `WebSearch`: `site:data.ai OR site:appannie.com "[category]" report 2025` | 2025-2026 reports | High (enterprise-focused) |
 
 **Paywall Handling Strategy**:
 1. **First attempt**: Use `WebSearch` to find public blog posts, reports, and press releases from these platforms

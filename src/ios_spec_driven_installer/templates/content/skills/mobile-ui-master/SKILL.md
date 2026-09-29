@@ -39,7 +39,7 @@ This skill is invoked in **two explicit modes** by the project-docs workflow. Ea
 - Use Blend mode secondary preset to affect COMPOSITION / NAVIGATION / INFORMATION_ARCHITECTURE / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR (forbidden as visual scope; belongs to EI/WF/FR/UX Flow)
 - Allocate `EI-XXX` or `WF-XXX` IDs
 
-**Output** (consumed by `project-docs-ui` skill → UI Design document):
+**Output** (consumed by `project-docs-design-direction` → UI Design document):
 - Visual Direction Contract (12 sections per `ui-design/_visual-direction-contract.md`)
 - Design tokens (strategy = `adopt` / `blend` / `derive`)
 - Component realization (states, variants, properties)

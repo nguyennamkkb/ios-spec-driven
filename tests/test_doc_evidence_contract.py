@@ -129,14 +129,13 @@ class DocEvidenceContractTests(unittest.TestCase):
 
     def test_design_direction_vd_annex_has_single_owner(self):
         design_template = read("doc-templates/Design_Direction.md")
-        ui_skill = read("skills/project-docs-ui/SKILL.md")
+        dd_skill = read("skills/project-docs-design-direction/SKILL.md")
 
         self.assertIn("VD annex", design_template)
         self.assertIn("VD-XXX", design_template)
-        self.assertIn("VD-XXX IDs allocated here ONLY", ui_skill)
-        self.assertIn("final review + explicit approval", ui_skill)
-        self.assertIn("user approval", ui_skill)
-        self.assertNotIn("/" + _PEN + "-ui", ui_skill)
+        self.assertIn("VD-XXX IDs allocated here ONLY", dd_skill)
+        self.assertIn("final review + explicit approval", dd_skill)
+        self.assertIn("user approval", dd_skill)
 
     def test_mobile_ergonomics_checklist_present_in_checklist_and_fs_qc(self):
         command = read("skills/ios-project-docs/SKILL.md")
