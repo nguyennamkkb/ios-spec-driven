@@ -1,6 +1,6 @@
 ---
 name: project-docs-ui
-description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Step 3G of the Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from Design Direction + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs VD-annex checklist review (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
+description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Stage 3 UI direction: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from Design Direction + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs VD-annex checklist review (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
 ---
 
 # Required Skills & Files
@@ -15,7 +15,7 @@ Before executing this skill, you MUST read these files:
 6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 7. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
-**v2 upstream (all REQUIRED):**
+**Upstream (all REQUIRED):**
 
 9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
@@ -51,9 +51,9 @@ Before executing this skill, you MUST read these files:
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
-**v2.1 additions:**
+**Specification notes:**
 
-- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is user approval. `Design_Direction.md` §5 VD annex is the executable design record, not the final rendered UI.
+- **UI design specification is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is user approval. `Design_Direction.md` §5 VD annex is the executable design record, not the final rendered UI.
 - **Local labels follow contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Local Labels Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
 - **No new ID prefixes.** Concept labels use local labels (`Concept-A/B/C`) within direction scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
 
@@ -63,7 +63,7 @@ Before executing this skill, you MUST read these files:
 
 ## When to Use
 
-- The `project-docs-design-direction` skill has approved `Design_Direction.md` §§1–3 (concept + Identity Statement binding) and calls this skill for 3G direction production. FR and UX Flows are downstream (optional inputs only).
+- The `project-docs-design-direction` skill has approved `Design_Direction.md` §§1–3 (concept + Identity Statement binding) and calls this skill for UI-direction production. FR and UX Flows are downstream (optional inputs only).
 - Need to apply visual expression (typography, color, motion, etc.) without altering upstream
 - Ready to allocate VD-XXX IDs and run VD-annex checklist review
 
@@ -78,11 +78,11 @@ ui-design/
 └── ...
 ```
 
-**v2.1 — This skill produces an executable UI design specification.**
+**This skill produces an executable UI design specification.**
 
 It does NOT produce the final rendered interface. There is no render pipeline — validation is user approval against the approved direction + VD annex.
 
-**v2 outputs (delivered to next step):**
+**Outputs (delivered to next step):**
 - `VD-XXX` IDs (product-level visual language, recorded in `Design_Direction.md` §5 VD annex; consumed by Roadmap for risk detection)
 - Visual Direction Contract (12 sections per addendum §7)
 - Design tokens (Adopt/Blend/Derive strategy)
@@ -100,30 +100,12 @@ It does NOT produce the final rendered interface. There is no render pipeline �
 ## Prerequisites
 
 - All 6 upstream doc-sets approved (PRD + UC + EI + WF + FR + UX Flow)
-- `mobile-ui-master` v1.5+ available for `mode=ui` invocation
+- `mobile-ui-master` available for `mode=ui` invocation
 - `shared/DESIGN_TOKEN_*.json` available (10 files)
-- v1 mid-flight: `state.migration.legacy_design_system` reviewed (user must choose Adopt / Inspiration / Ignore)
 
 ---
 
 ## Workflow
-
-### Step 0: Detect v1 Legacy Visual Direction (if applicable)
-
-**v1 mid-flight case:**
-
-If `state.migration.legacy_design_system` is not null, present user with:
-
-```markdown
-Legacy visual preset detected: <preset-name>
-
-Options:
-A. Adopt  — use as primary preset
-B. Inspiration only — load for vocabulary but don't enforce
-C. Ignore and derive new direction
-```
-
-Do NOT auto-confirm. Wait for user decision.
 
 ### Step 1: Invoke `mobile-ui-master` with `mode=ui`
 
@@ -140,7 +122,7 @@ Mandatory. The master skill in `mode=ui` performs:
 **Invocation:**
 
 ```text
-Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.2
+Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.1
 Invoke with: mode=ui
 Inputs:
   - PRD §5 (product truth reference)
@@ -232,9 +214,7 @@ Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum 
 
 ### Step 4: Per-Screen UI Specification
 
-**v2.1 rename**: "UI Realization" → "UI Specification" (this skill produces executable specification, not final rendered UI).
-
-For each WF-XXX (from Wireframes Step 3F):
+For each WF-XXX (from stage 6 wireframes):
 
 - Restate and preserve the Screen Value Contract, information budget, dominant carrier, and grouping/container justifications
 - Apply Visual Direction Contract tokens (use `${token.path}` references)
@@ -250,7 +230,7 @@ For each WF-XXX (from Wireframes Step 3F):
 
 ### Step 5: Verify First Glance Preservation
 
-For each EI in Experience Model:
+For each EI perceptual thesis:
 
 ```text
 Direction First Glance: <perceptual anchor from Design_Direction>
@@ -258,7 +238,7 @@ UI realization: <how typography/color/imagery/surface realize this>
 Verification: secondary object is NOT more prominent than primary task
 ```
 
-If verification fails → adjust Visual Direction OR loop back to EI.
+If verification fails → adjust Visual Direction OR loop back to Design_Direction.
 
 ### Step 6: Run VD-Annex Checklist Review
 
@@ -311,7 +291,7 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 Update `.project-docs-state.json` (skill only sets `checklists.design_direction = "complete"`; orchestrator sets `approved`/`confirmed_at` after user Approve):
 
 - `checklists.design_direction = "complete"` after VD-annex checklist self-verify
-- `completed_steps` includes 3 (3G UI direction done)
+- `completed_steps` includes 3 (stage 3 UI direction done)
 
 **DO NOT set `status = "approved"` or `confirmed_at`** — those are set by the orchestrator only after the user explicitly says "Approve".
 
@@ -353,7 +333,7 @@ Validation by:
 
 ## Output Contract
 
-**v2.1 — This output is an executable UI Design Blueprint (specification), NOT final UI.**
+**This output is an executable UI Design Blueprint (specification), NOT final UI.**
 
 - File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §5 VD annex (master record) + `ui-design/_visual-direction-contract.md` (contract) + design tokens
 - **Always split format** — never monolithic

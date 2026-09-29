@@ -1,6 +1,6 @@
 ---
 name: project-docs-flows
-description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). v2: Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + FR + FS. Reads Wireframes + PRD + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md.
+description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + FR + FS. Reads Wireframes + PRD + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md.
 ---
 
 # Required Skills & Files
@@ -24,11 +24,11 @@ Before executing this skill, you MUST read these files:
 ---
 
 - **Wireframes (split) must be approved first.** Flows read Wireframes §D per-screen.
-- **v2 NEW: Experience Model + Functional Requirements also approved first.** Flows reference EI (state attention shifts) + FR (error/recovery behavior) per step.
+- **Functional Requirements also approved first.** Flows reference EI (state attention shifts) + FR (error/recovery behavior) per step.
 - **Every WF-XXX from `wireframes/` MUST appear in ≥1 flow.** No orphaned screens.
 - **Every critical user goal MUST have success path AND recovery path.** No dead ends.
-- **v2 NEW: Detailed Interaction Flow covers:** loading, success, error, recovery, interruption, cancel, back, retry, permission, offline. Each is a state transition path with explicit WF-XXX + UC-XXX + FS-XXX + FR-XXX references.
-- **v2 NEW: State attention shifts respected.** If EI marks error state as focal, flow must NOT skip over error handling. If EI marks peripheral as suppressed, flow does not promote peripheral to focal.
+- **Detailed Interaction Flow covers:** loading, success, error, recovery, interruption, cancel, back, retry, permission, offline. Each is a state transition path with explicit WF-XXX + UC-XXX + FS-XXX + FR-XXX references.
+- **State attention shifts respected.** If EI marks error state as focal, flow must NOT skip over error handling. If EI marks peripheral as suppressed, flow does not promote peripheral to focal.
 - **All Mermaid diagrams MUST use the same syntax and color coding** (green/red/blue/yellow, see master §0).
 - **Multi-domain journeys live in `_cross-cutting-flows.md`** — NOT duplicated in per-domain files. Per-domain `§D/§E` cross-reference by Journey ID.
 - **App-wide patterns cited from `_app-wide-patterns.md`** — NOT reproduced in per-domain files.
@@ -79,10 +79,10 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 
 ### Step 1: Read Context (Selective per Domain)
 
-**Selective-read rule** (v2): for each per-domain flow file you generate, read only:
+**Selective-read rule**: for each per-domain flow file you generate, read only:
 - The matching `wireframes/0N-[slug].md §A, §C (Selected Composition + WF Allocation), §D (Per-Screen)` (screens in this domain)
 - The matching `PRD.md` §5 feature group (GF flows + ACs → these drive flow paths)
-- **v2 NEW**: The matching `Design_Direction.md` §§1–3 (direction + First Glance/Counter Hypothesis) (state attention shifts)
+- **The matching `Design_Direction.md` §§1–3 (direction + First Glance/Counter Hypothesis)** (state attention shifts)
 - The matching `functional-requirements/0N-[slug].md §B, §B ter, §D (Error Scenarios Index)` (FR error/recovery behavior)
 - The matching `Feature_Screen.md` (`FS-XXX` screens in this domain) §6 states + §7 error mapping (TF/SF error cover MUST cite the FS mapping)
 

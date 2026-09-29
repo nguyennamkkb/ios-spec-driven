@@ -318,7 +318,7 @@ For SwiftUI implementation details, see `ios-components` skill. Common patterns:
 
 ---
 
-## Catalog Extension Log (NEW — v2.0)
+## Catalog Extension Log
 
 > Track every entry added beyond the template base. Required for audit + validator acceptance.
 

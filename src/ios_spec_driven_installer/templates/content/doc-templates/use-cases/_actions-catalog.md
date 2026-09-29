@@ -118,7 +118,7 @@ What happens when a flow fails, is interrupted, or needs to be undone.
 
 ---
 
-## Catalog Extension Log (NEW — v2.0)
+## Catalog Extension Log
 
 > Track every entry added beyond the template base. Required for audit + validator acceptance.
 

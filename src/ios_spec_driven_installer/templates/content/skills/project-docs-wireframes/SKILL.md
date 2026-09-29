@@ -21,22 +21,22 @@ Before executing this skill, you MUST read these files:
 12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
 13. `mobile-ui-master/SKILL.md` — creative composition principles (applied to doc state sequences, no renders, no rubric)
 
-**Stage 3–4 inputs (chain-native; retired Experience/UC reads removed):**
+**Stage 3–4 inputs (chain-native):**
 
 15. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — Design Direction template (§§1–3: concept directions + Identity Statement + First Glance/Counter Hypothesis + rejected archive)
 16. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement (REQUIRED from Phase A onward; persist target)
 17. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
 18. `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
 
-**Optional (if v1→v2 migration or FR exists from v1 mid-flight):**
+**Optional (if FR exists from a prior step):**
 
 19. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
 
 ---
 
 1. **Restate direction intent.** Read the selected direction + First Glance + Counter Hypothesis from `Design_Direction.md` §§1–3. Restate First Glance + Scan Trace before drawing. NO Design System selection here.
-2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at UI Blueprint (Step 3G). Design token files are NOT loaded at this step.
-3. **WF-XXX IDs allocated here ONLY.** No upstream (UC, Experience Model) or downstream (UI Design) skill allocates WF-XXX.
+2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at stage 3 UI direction. Design token files are NOT loaded at this step.
+3. **WF-XXX IDs allocated here ONLY.** No other skill allocates WF-XXX — not upstream (PRD, Design Direction), not downstream (UI Design).
 4. **Wireframes own STRUCTURAL DESIGN decisions.** Composition, interaction model, hierarchy, disclosure, content relationship, navigation, mental model.
 5. **No silent override of the selected direction's First Glance.** If wireframe cannot realize the perceptual thesis, record the conflict in the Design Direction record and ask the user — do NOT silently modify the direction.
 6. **Divergent concepts required:** Each screen gets ≥3 composition concepts (or inherit directions from Design_Direction). Concepts differ in composition/interaction/hierarchy/disclosure/navigation/mental model — NOT just visual styling.
@@ -71,7 +71,7 @@ Before executing this skill, you MUST read these files:
 - PRD Product Truth (§5) is approved
 - Need to define structural design: composition, interaction, navigation
 - Need to allocate WF-XXX IDs (after Design Direction is approved)
-- (Optional) Functional Requirements exist (v1 mid-flight or pre-existing)
+- (Optional) Functional Requirements exist from a prior step
 
 ## Objective
 
@@ -86,7 +86,7 @@ wireframes/
 └── ...
 ```
 
-**v2 outputs:**
+**Outputs:**
 - `WF-XXX` IDs (allocated here, consumed by UX Flow and UI Design)
 - Divergent composition concepts (per screen)
 - Functional Prototype candidates, Function Visibility Matrix, ordered state sequences, and evidence
@@ -101,7 +101,7 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` exists — FS provides screen inventory with UC trace
-- (Optional) `functional-requirements/0N-*.md` files if FR exists from prior step or migration
+- (Optional) `functional-requirements/0N-*.md` files if FR exists from a prior step
 
 ---
 
@@ -494,8 +494,8 @@ Validation by:
 - **UX Direction Gate decision is revise**: rework concepts, regenerate. Cannot proceed without a recorded approve decision.
 - **Prototype substance missing/fails**: preserve Step 3 state, revise §D, re-run the substance check; do not allocate WF-XXX.
 - **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
-- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at UI Blueprint (Step 3G). Remove any visual styling from wireframes.
-- **Screen missing archetype**: derive from EI perceptual thesis (not from prior UC §C, which no longer exists).
+- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at stage 3 UI direction. Remove any visual styling from wireframes.
+- **Screen missing archetype**: derive from EI perceptual thesis.
 - **Slug mismatch**: STOP. Align slugs 1:1 across wireframes/, functional-requirements/.
 - **Loaded multiple domain files**: re-do with selective-read rule.
 - **WF-XXX ID reused**: STOP. WF IDs are globally unique. Renumber.

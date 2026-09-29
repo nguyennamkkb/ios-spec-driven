@@ -59,7 +59,7 @@ Invoke `mobile-ui-master` for:
 - use case -> original mobile UI design;
 - requirement -> perceptually intentional screen specification;
 - redesign while preserving product/business truth;
-- Pencil/Figma design briefs;
+- Figma design briefs;
 - mobile UI critique;
 - design-system-aware composition;
 - iOS/Android adaptation;

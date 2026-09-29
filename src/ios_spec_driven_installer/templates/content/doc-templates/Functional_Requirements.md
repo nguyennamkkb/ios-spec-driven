@@ -83,7 +83,7 @@ For agents (`project-docs-wireframes`, downstream):
 4. Read **only** the matching `functional-requirements/0N-[slug].md` (the one owning the UCs for the target screen)
 5. For the source UCs, also read `PRD.md §5` (selective — just for the FRs you are processing)
 
-**DO NOT** load every domain file. **DO NOT** read the monolithic v1.x structure.
+**DO NOT** load every domain file — read only the matching per-domain file (selective-read).
 
 ---
 
@@ -207,7 +207,7 @@ functional-requirements/0N-[slug]/
 - IDs stay globally unique across all sub-specs.
 - `_fr-uc-traceability.md §3` updated to reflect the new structure.
 
-This rule mirrors the v1.x contract's `FR_auth.md` pattern but applies per-domain instead of per-section.
+This rule applies per-domain instead of per-section.
 
 ---
 

@@ -410,7 +410,7 @@ Any deviation requires explicit documentation in the per-domain file §F.3 "Shar
 
 ---
 
-## Catalog Extension Log (NEW — v2.0)
+## Catalog Extension Log
 
 > Track every component added beyond the template base. Required for audit + validator acceptance.
 

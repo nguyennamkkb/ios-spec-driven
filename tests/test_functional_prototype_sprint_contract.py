@@ -34,11 +34,12 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
 
         self.assertEqual(state["$schema_version"], "project-docs-state-v5")
         self.assertIsNone(design["concept_direction"])
+        self.assertNotIn("ui_strategy", design)
         self.assertEqual(featurescreen["status"], "pending")
-        self.assertEqual(state["checklists"]["wireframes"], "pending")
-        self.assertNotIn("pencil", state)
+        self.assertNotIn("screens", featurescreen)
+        self.assertNotIn("migration", state)
 
-    def test_doc_artifact_prototype_protocol_replaces_renderer(self):
+    def test_doc_artifact_prototype_protocol(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
 
         self.assertIn("Functional Prototype substance review", wireframes)
@@ -68,6 +69,8 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         self.assertIn("Functional Prototype substance review", wireframes)
         self.assertIn("holds comparison and WF allocation", wireframes)
         self.assertIn("review_target = lowfi | prototype | highfi", master)
+        self.assertIn("Doc-Artifact Reviewer", master)
+        self.assertIn("Persisted doc-artifacts under review", master)
         self.assertNotIn("Functional Prototype Evidence Check", master)
 
 

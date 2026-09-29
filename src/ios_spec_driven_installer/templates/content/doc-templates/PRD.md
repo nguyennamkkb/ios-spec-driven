@@ -118,9 +118,9 @@ graph LR
 | 4 | [Feature] | As a [user], I want [action] so that [benefit] | - [ ] Criteria 1 | P1 |
 | 5 | [Feature] | As a [user], I want [action] so that [benefit] | - [ ] Criteria 1 | P1 |
 
-### Product Truth (merged from Use Cases — Step 2 dropped)
+### Product Truth
 
-Per-feature-group truth downstream stages consume directly (rule: stages consume earlier stages only). The retired UC master is not a pointer target — this table is the binding Product Truth.
+This table is the binding Product Truth.
 
 | Feature Group | UCs | Goal Flows (GF-XXX) | ACs trace to |
 |---------------|-----|---------------------|--------------|
@@ -471,8 +471,8 @@ gantt
 - [ ] **[OPTIONAL]** Change Log has version 1.0 entry
 
 ### Cross-Document (downstream consumers)
-- [ ] **[REQUIRED]** Product Truth (§5, incl. feature groups + GF flows + AC traceability) is consumed directly — Step 2 dropped, no intermediate (§Cross-Document)
-- [ ] **[REQUIRED]** Per-domain detail lives in §5 Product Truth (Use Cases retired — no separate per-domain files to maintain) (§Cross-Document)
+- [ ] **[REQUIRED]** Product Truth (§5, incl. feature groups + GF flows + AC traceability) is consumed directly — no intermediate (§Cross-Document)
+- [ ] **[REQUIRED]** Per-domain detail lives in §5 Product Truth (no separate per-domain files to maintain) (§Cross-Document)
 - [ ] **[REQUIRED]** Screen Inventory from §8 seeds WF-XXX IDs (consumed at wireframe stage) (§Cross-Document)
 - [ ] **[REQUIRED]** Competitor Matrix from §3 feeds differentiation context (consumed by Design Direction) (§Cross-Document)
 - [ ] **[REQUIRED]** Functional Requirements (Step 5) will use `Overview.md` §2 architecture decisions to derive NFRs (§Cross-Document)

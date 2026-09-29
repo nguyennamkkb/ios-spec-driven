@@ -1,12 +1,12 @@
 ---
 name: project-docs-design-direction
-description: Orchestrate Step-3 design direction (concept collection + 3G UI direction sequencing) into Design_Direction.md. Owns orchestration and state sequencing; VD production stays in project-docs-ui (boundary: this skill decides WHAT/WHEN, ui executes HOW).
+description: Orchestrate stage 3 design direction (concept collection + UI-direction sequencing) into Design_Direction.md. Owns orchestration and state sequencing; VD production stays in project-docs-ui (boundary: this skill decides WHAT/WHEN, ui executes HOW).
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Design Direction Orchestration (Step 3)
 
-> Entry-point owner for the design-direction stage. Orchestrates concept collection and 3G UI-direction sequencing. VD production (Adopt/Blend/Derive, tokens, components, motion, UI validation) stays in `project-docs-ui` — this skill never produces tokens or scores rubrics itself.
+> Entry-point owner for the design-direction stage. Orchestrates concept collection and UI-direction sequencing. VD production (Adopt/Blend/Derive, tokens, components, motion, UI validation) stays in `project-docs-ui` — this skill never produces tokens or scores rubrics itself.
 
 ## Objective
 
@@ -33,7 +33,7 @@ Invoke `project-docs-wireframes` Phase A:
 - present the directions; **user selects the direction**. Record `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
 - set `checklists.design_direction = "complete"`; ask user: **Approve / Modify / Pause** (orchestrator records `"approved"` only on explicit Approve)
 
-## 3G Orchestration (UI direction — production delegated)
+## UI-Direction Orchestration (production delegated)
 
 With the approved concept:
 
@@ -57,7 +57,7 @@ With the approved concept:
 - [ ] **[REQUIRED]** §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
 - [ ] **[REQUIRED]** `concept_direction` recorded only after explicit user choice
 - [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)
-- [ ] §6 numbers enforced by pointer at 3G orchestration; ergonomics inputs referenced (not duplicated)
+- [ ] §6 numbers enforced by pointer at UI-direction orchestration; ergonomics inputs referenced (not duplicated)
 - [ ] State keys written by owner only; no `[TBD]` placeholders
 
 ## Approve

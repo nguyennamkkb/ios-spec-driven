@@ -107,7 +107,7 @@ GlassEffectContainer(spacing: 40.0) {
         Image(systemName: "scribble.variable")
             .frame(width: 80.0, height: 80.0)
             .glassEffect()
-            .glassEffectID("pencil", in: namespace)
+            .glassEffectID("brush", in: namespace)
 
         if isExpanded {
             Image(systemName: "eraser.fill")

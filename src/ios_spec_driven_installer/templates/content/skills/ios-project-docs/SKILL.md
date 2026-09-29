@@ -1,6 +1,6 @@
 ---
 name: ios-project-docs
-description: Create project documentation (PRD, Overview, Design Direction, screenFeature, function, wireframe, UX Flow, Roadmap) — 8-stage Concept-First pipeline v2.3
+description: Create project documentation (PRD, Overview, Design Direction, screenFeature, function, wireframe, UX Flow, Roadmap) — 8-stage Concept-First pipeline
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
@@ -18,10 +18,10 @@ Create full project documentation for `<project-name> [options]`.
 - `--strict`: verify Suggested (OPTIONAL) checks too (default: REQUIRED only; unchecked REQUIRED holds progression)
 - `--continue`: resume from `.project-docs-state.json`
 
-### Deprecated / removed
+### Unsupported options
 
-- `--design-system [name]`: **DEPRECATED**. Design-system strategy is decided only at Step 3G UI Blueprint (Adopt / Blend / Derive).
-- `--visual-direction [id]`: **REMOVED**. Visual Direction cannot be pre-declared because that bypasses Step 3G reasoning and violates **No Premature Styling**.
+- `--design-system [name]`: not accepted — design-system strategy is decided only at stage 3 UI direction (Adopt / Blend / Derive).
+- `--visual-direction [id]`: not accepted — Visual Direction cannot be pre-declared because that bypasses stage 3 UI-direction reasoning and violates **No Premature Styling**.
 
 > Screen count is a planning heuristic only — never a pass/fail quality quota.
 
@@ -33,10 +33,10 @@ Create full project documentation for `<project-name> [options]`.
 |---|---|
 | 1 | `project-docs-prd` |
 | 2 | `project-docs-prd` (Overview production) |
-| 3 | `project-docs-design-direction` (owns concept-collection + 3G orchestration; VD production stays in `project-docs-ui`) |
+| 3 | `project-docs-design-direction` (owns concept-collection + UI-direction orchestration; VD production stays in `project-docs-ui`) |
 | 4 | `project-docs-wireframes` (Feature Screens) |
 | 5 | `project-docs-fr` |
-| 6 | `project-docs-wireframes` (Step 6 section owns wireframe bodies since D3; D6 wires WF ownership + FS back-fill) |
+| 6 | `project-docs-wireframes` (stage 6 owns wireframe bodies; wires WF ownership + FS back-fill) |
 | 7 | `project-docs-flows` |
 | 8 | `project-docs-roadmap` |
 
@@ -47,7 +47,7 @@ Supporting skills (all steps): `project-docs-lifecycle`, `project-docs-contract`
 ## Checklist Integration
 
 - After each step, run the corresponding template `## Checklist`.
-- Step 3 runs: **concept collection checklist** (concept-sprint.md, at stage 3, applied to `Design_Direction.md` §§1–3) + **VD-annex checklist** (at 3G). Wireframe checklists (Low-Fi, Prototype, UX Direction decision) run at Step 6.
+- Step 3 runs: **concept collection checklist** (concept-sprint.md, at stage 3, applied to `Design_Direction.md` §§1–3) + **VD-annex checklist** (at stage 3 UI direction). Wireframe checklists (Low-Fi, Prototype, UX Direction decision) run at Step 6.
 - Unchecked **[REQUIRED]** holds progression; **[OPTIONAL]** items verify unless `--strict` (with `--strict`, unchecked OPTIONAL also holds).
 
 ---
@@ -59,9 +59,8 @@ Schema: `project-docs-state-v5`
 Stores:
 
 - `size`, `size_confirmed_at`
-- `design_direction.{concept_direction, ui_strategy, status, confirmed_at}`
-- `featurescreen.{status, confirmed_at, screens}`
-- `migration.{from_schema, legacy_design_system}`
+- `design_direction.{concept_direction, status, confirmed_at}`
+- `featurescreen.{status, confirmed_at}`
 - `current_step`, `completed_steps`, `checklists`
 
 ### State ownership
@@ -75,14 +74,6 @@ Stores:
 - `confirmed_at`
 - `completed_steps`
 - `design_direction.concept_direction` after explicit user direction choice
-
-### v3 → v4 migration
-
-In-flight v3 projects: replace retired state blocks per the v4 Stores list above (carry `concept_direction` into `design_direction` when present, else null); set `migration.from_schema = "project-docs-state-v3"` and `$schema_version = "project-docs-state-v4"`.
-
-### v4 → v5 migration
-
-In-flight v4 projects: replace the `gate_results` block with `checklists` (8 docs, all `"pending"`); set `migration.from_schema = "project-docs-state-v4"` and `$schema_version = "project-docs-state-v5"`.
 
 ---
 
@@ -103,10 +94,10 @@ For each step:
 |---|---|---|---|
 | 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Checklist |
 | 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Checklist |
-| **3** | **`Design_Direction.md` (concept collection + 3G UI direction + approval)** | **`project-docs-design-direction` → `project-docs-ui` (VD production)** | **Collection checklist + VD-annex checklist** |
+| **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` → `project-docs-ui` (VD production)** | **Collection checklist + VD-annex checklist** |
 | 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-wireframes` | FS Checklist (trace + states + error cover) |
 | 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
-| 6 | `Wireframes.md` + `wireframes/` + WF allocation (moved from Step 3 in D3) | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision |
+| 6 | `Wireframes.md` + `wireframes/` + WF allocation | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision |
 | 7 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Checklist |
 | 8 | `Project_Implementation_Roadmap.md` + `roadmap/` | `project-docs-roadmap` | Roadmap Checklist |
 
@@ -135,10 +126,10 @@ After Step 1 approved. Owner: `project-docs-prd`.
 
 # Step 3: Design Direction (Concept + UI Direction)
 
-Step 3 produces the design-direction stage via the `project-docs-design-direction` skill (concept collection + 3G UI direction + approval), persisted in `Design_Direction.md`. Concept protocol: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` (read by the design-direction skill).
+Step 3 produces the design-direction stage via the `project-docs-design-direction` skill (concept collection + stage 3 UI direction + approval), persisted in `Design_Direction.md`. Concept protocol: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` (read by the design-direction skill).
 
 1. Invoke `project-docs-design-direction`
-2. Run Checklist (`Design_Direction.md` §§1–7 + approval records: `checklists.design_direction = "complete"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at 3G: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator records `"approved"` after user Approve)
+2. Run Checklist (`Design_Direction.md` §§1–7 + approval records: `checklists.design_direction = "complete"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at stage 3 UI direction: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator records `"approved"` after user Approve)
 3. Ask user: **Approve / Modify / Pause**
 
 ---
@@ -391,7 +382,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 - `FR-XXX`: only `project-docs-fr`, at Step 5
 - `TF-/SF-XXX`: only `project-docs-flows`
 - PRD Product Truth never references canonical WF
-- EI allocation is retired — no new EI-XXX; perceptual contracts live per-direction in Design_Direction
+- EI is vocabulary-only — no new EI-XXX; perceptual contracts live per-direction in Design_Direction
 
 ## Concern ownership
 
@@ -419,7 +410,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 - Direction selection is a user decision, recorded by the orchestrator as `concept_direction`
 - Concepts compete on structure (navigation model, mental model, interaction metaphor), never on styling
-- The Identity Statement binds every downstream artifact (WF composition, UI Blueprint, design validation)
+- The Identity Statement binds every downstream artifact (WF composition, UI direction, design validation)
 
 ## Content / evidence
 
@@ -499,7 +490,7 @@ MyProjectName --strict
 MyProjectName --continue
 ```
 
-Removed/deprecated (kept as removal record — S7 decision: these flags document their own removal, do not resurrect):
+Unsupported options (never supported here):
 
 ```text
 /ios-project-docs MyProjectName --visual-direction VD-001

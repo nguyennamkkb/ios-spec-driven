@@ -1,55 +1,15 @@
 ---
 name: mobile-ui-master
-description: "Senior mobile UI/UX design skill with three explicit modes: mode=experience for Experience Intent and screen value, mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth."
+description: "Senior mobile UI/UX design skill with two explicit modes: mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth."
 ---
 
 ## 0. Invocation Contract (v1.7.0)
 
-This skill is invoked in **three explicit modes** by the Project Docs Workflow v2.1 pipelines. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
+This skill is invoked in **two explicit modes** by the project-docs workflow. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
 
-### 0.1 `mode=experience` — Designer Brain
+### 0.1 `mode=ui` — Design Critic + UI Realization
 
-**Purpose**: Transform PRD + Use Cases into Experience Intents (EI) and divergent creative concepts **before** any structural commitment (WF IDs, layout, visual style).
-
-**Input**:
-- `PRD` — Product Requirements Document
-- `Use Cases` (UC-XXX) — behavioral contract + acceptance criteria
-- Product constraints
-- Platform constraints
-
-**Runs** (mapping to §10 phases):
-- Phase A — Product Truth lock
-- Phase B — Perceptual hypothesis (First Glance + Scan Trace)
-- Phase C — Divergent creative thinking
-- Phase D — Converge on design hypothesis
-
-**Must NOT**:
-- Choose visual style or color palette
-- Choose design token / preset (e.g. `DESIGN_TOKEN_GLASSMORPHISM.json`)
-- Commit component styling, radius, shadow, typography scale
-- Use pattern lookup as substitute for reasoning (e.g. "this is a detail screen → hero-detail" without perceptual justification)
-- Silently invent product behavior not present in UC/PRD
-- Allocate `WF-XXX` IDs (this is `mode=ui` / Wireframe Exploration responsibility)
-- Produce pixel-level mockups or component trees
-
-**Output** (consumed by `project-docs-experience` skill → Experience Model document):
-- `EI-XXX` Experience Intent IDs
-- First Glance statement (5 fields: Statement, Immediate Understanding, Primary First Fixation, Emotional Impression, What Must NOT Win Attention)
-- Scan Trace (≥3 attention moments)
-- Attention Architecture (Focal / Supporting / Peripheral / Suppressed)
-- Interaction Gravity
-- Screen Value Contract (value, primary meaning/action, minimum evidence, supporting/deferred information, memorable carrier)
-- Divergent concepts (Core EI ≥3, Supporting EI ≥2, Commodity EI ≥1 with justification)
-- Selected direction with rationale
-- Rejected concept archive (lightweight: Core idea, Decision, Reason rejected, Valuable insight, Revisit condition)
-- Counter Hypothesis (required evidence for Core EI)
-- Experience review outcome (no rubric)
-
----
-
-### 0.2 `mode=ui` — Design Critic + UI Realization
-
-**Purpose**: Transform EI + WF + FR + UX Flow into implementation-ready UI **without overwriting** the perceptual thesis established in Experience Model.
+**Purpose**: Transform EI + WF + FR + UX Flow into implementation-ready UI **without overwriting** the perceptual thesis established in Design_Direction.
 
 **Input**:
 - `UC-XXX` — Use Cases (product truth reference)
@@ -93,7 +53,7 @@ This skill is invoked in **three explicit modes** by the Project Docs Workflow v
 
 ---
 
-### 0.3 Shared philosophy
+### 0.2 Shared philosophy
 
 Both modes operate under the core philosophy of §2:
 
@@ -101,43 +61,27 @@ Both modes operate under the core philosophy of §2:
 - **Use Case does NOT define layout** (expression must be invented)
 - **Perceptual Reasoning is mandatory** between truth and expression
 
-Modes differ in **what they are allowed to commit**:
+### 0.3 `mode=review` — Doc-Artifact Reviewer
 
-| Aspect | `mode=experience` | `mode=ui` |
-|---|---|---|
-| Allocate `EI-XXX` | ✅ Yes | ❌ No |
-| Allocate `WF-XXX` | ❌ No | ❌ No (Wireframe skill) |
-| Allocate `VD-XXX` | ❌ No | ✅ Yes |
-| Choose component library | ❌ No | ✅ Yes |
-| Choose design token preset | � No | ✅ Yes (Adopt/Blend/Derive) |
-| Define interaction gravity | ✅ Yes | ✅ Yes (refine) |
-| Define state attention shifts | ⚠️ Hypothesize only | ✅ Finalize |
-| Produce screen mockup | ❌ No | ✅ Yes (in UI Blueprint, NOT final rendered) |
-| Run Perceptual Fidelity check | ✅ Yes (Experience Gate) | ✅ Yes (UI Gate) |
-| Review rendered visual reality | ❌ No | ❌ No (call `mode=review`) |
-| Allocate new EI / WF / FR | ❌ No | ❌ No |
-
-### 0.4 `mode=review` — Visual Reality Reviewer (v2.1 NEW)
-
-**Purpose**: Review a **rendered Pencil artifact** (screenshot/render) against the approved design specification (EI + WF + UI Blueprint + VD). Does NOT redesign from scratch.
+**Purpose**: Review the persisted doc-artifacts (`Design_Direction.md` §§1–3 + §5 VD annex, wireframe §B/§D evidence, allocated WF) against the approved design specification (EI + WF + UI direction + VD). Does NOT redesign from scratch.
 
 **Input**:
 - `review_target = lowfi | prototype | highfi`
 - Low-Fi target: current EI + source UC/UX Goal + persisted wireframe §B concept rationale
-- Prototype target: current EI/UC + reviewed Low-Fi evidence + persisted wireframe §D prototype specification, Function Visibility Matrix, state sequence, and matching state renders
+- Prototype target: current EI/UC + reviewed Low-Fi evidence + persisted wireframe §D prototype specification, Function Visibility Matrix, state sequence, and per-state evidence
 - High-Fi target: current WF + matching EI/UC + relevant FR/UX Flow + matching UI spec + applicable VD subset
-- **Pencil screenshot/render** (visual artifact to review)
-- Matching `pencil/Pencil_Manifest.md` evidence row
+- Persisted doc-artifacts under review (`Design_Direction.md` + wireframe evidence + allocated WF/FR/UX Flow sections)
+- Matching checklist evidence rows (VD-annex checklist, Low-Fi/Prototype substance checks)
 
 **Runs**:
 - Low-Fi: verify evidence completeness, neutral styling, structural distinction, and fidelity to EI/UC so Project Docs can run UX Direction Gate
 - Prototype: verify state-sequence completeness, function visibility/disclosure fidelity, task completion/recovery, neutrality, and evidence usability; do not choose the winner
-- High-Fi: compare visual reality against approved design intent
+- High-Fi: compare the UI specification against approved design intent
 - Detect First Glance inversion, hierarchy disruption, state undistinguishability
 - Detect boxed/card-stack hierarchy, meaningless emptiness, overloaded focal paths, and loss of screen value
 - Validate Perceptual Fidelity, Structural Fidelity to WF, Accessibility Reality Check
 - Generate BLOCKER / HIGH / MEDIUM / LOW severity findings
-- Produce Pencil revision instructions (specific, actionable)
+- Produce revision instructions (specific, actionable)
 
 **Must NOT**:
 - Silently redesign user flow (no new EI / WF / FR allocation)
@@ -147,7 +91,7 @@ Modes differ in **what they are allowed to commit**:
 
 **Output**:
 - **Review report** (BLOCKER / HIGH / MEDIUM / LOW)
-- **Pencil revision instructions** (per finding: Observation → Impact → Expected → Revision)
+- **Revision instructions** (per finding: Observation → Impact → Expected → Revision)
 - **Loop-back requests** (when upstream issue detected — see contract §Loop-back Rules)
 - **Target result**: Low-Fi evidence pass/fail, Functional Prototype evidence pass/fail, or High-Fi Review Gate pass/fail; never reuse one target's result for another
 
@@ -162,7 +106,7 @@ Modes differ in **what they are allowed to commit**:
 8. Are selected/loading/error states obvious?
 9. Is accessibility visually feasible?
 10. Is the UI platform-appropriate?
-11. Did Pencil introduce structural drift from WF?
+11. Did the UI specification introduce structural drift from WF?
 12. Did visual polish introduce product behavior drift?
 13. Is the screen's value understandable without reading every block?
 14. Does each visible container have a semantic or interaction justification?
@@ -175,16 +119,16 @@ Modes differ in **what they are allowed to commit**:
 
 ---
 
-**Loop-back từ Pencil Review** (khi phát hiện issue):
+**Loop-back từ Doc-Artifact Review** (khi phát hiện issue):
 
 | Phát hiện | Loop về |
 |---|---|
-| First Glance thesis sai | Experience Model — reopen EI allocation |
+| First Glance thesis sai | Design_Direction — reopen direction |
 | Composition không realize EI | Wireframe — reopen UX Direction Gate |
 | Behavior thiếu (user không thể complete core task) | UC + FR — update UC, derive FR |
 | State transition thiếu | UX Flow — add state coverage |
 | Visual language yếu | UI Design — revise VD-XXX |
-| Chỉ visual polish | Pencil edit trực tiếp (không loop) |
+| Chỉ polish văn bản spec | Edit trực tiếp, không loop |
 
 ---
 
@@ -432,110 +376,6 @@ Exceptions: explicit business constraints, accessibility-critical requirements, 
 ## 10. Workflow
 
 Do not jump directly from requirements to polished pixels.
-
-### Phase A — Understand and lock product truth
-
-Create:
-
-```text
-USE CASE LOCK
-User:
-Trigger / entry point:
-Goal:
-Success outcome:
-Required information:
-Required actions:
-Business rules:
-Preconditions:
-Postconditions:
-Required state/recovery behavior:
-Non-goals:
-Unknowns / assumptions:
-```
-
-Classify:
-
-- `LOCKED`: product truth; cannot change through visual creativity.
-- `FLEXIBLE`: expression may vary.
-- `UNKNOWN`: source does not define it.
-
-Do not derive layout yet.
-
-### Phase B — Perceptual hypothesis
-
-Before architecture/components, define:
-
-```text
-First Glance:
-Immediate understanding:
-Desired mental/emotional impression:
-Must-not-win-attention:
-Scan trace:
-Focal:
-Supporting:
-Peripheral:
-Interaction gravity:
-```
-
-Ask whether the CTA should be immediately dominant or become dominant only after the user understands something first.
-
-For complex screens, consider how this hierarchy changes by state.
-
-Load `references/00-perceptual-reasoning.md` when this phase matters.
-
-### Phase C — Divergent creative thinking
-
-Internally generate at least three meaningfully different hypotheses when the design space allows it.
-
-Directions must differ in attention path, mental model, composition, or interaction — not merely surface style.
-
-Potential brainstorming axes:
-
-```text
-object-centric <-> task-centric
-inspection <-> direct manipulation
-immersive <-> dense/scannable
-progressive <-> simultaneous
-context-first <-> action-first
-single focal object <-> comparison
-```
-
-Do not treat these as mandatory archetypes. Invent better directions when the use case suggests them.
-
-For each candidate summarize:
-
-```text
-First Glance:
-Scan trace:
-Mental model:
-Core composition idea:
-Primary interaction:
-Why it fits:
-Trade-off:
-```
-
-### Phase D — Converge on a design hypothesis
-
-Compare directions using:
-
-- use-case fidelity;
-- perceptual clarity / attention fit;
-- task clarity;
-- accessibility/resilience;
-- platform fit;
-- distinctiveness;
-- system scalability;
-- engineering cost vs user value.
-
-Reject a direction if:
-
-- use-case fidelity is below `4/5`;
-- required information is hidden at decision time;
-- the wrong element wins attention;
-- novelty is required for basic discoverability;
-- the concept collapses with long copy, compact width, state changes, or missing imagery.
-
-Choose one coherent thesis.
 
 ### Phase E — State and interaction integrity
 
@@ -812,7 +652,7 @@ Unless the user requests another format, produce:
 12. **Assumptions / unresolved decisions**.
 13. **Fidelity/self-review**.
 
-If the user explicitly wants only a Pencil/Figma prompt, implementation brief, component spec, or critique, output only that artifact while applying the workflow internally.
+If the user explicitly wants only a Figma prompt, implementation brief, component spec, or critique, output only that artifact while applying the workflow internally.
 
 Do not expose private chain-of-thought. Provide concise design rationale and the resulting decisions.
 
@@ -862,23 +702,15 @@ References provide discipline.
 
 ## 19. Cross-mode references
 
-When invoked in `mode=experience`, this skill does NOT load:
-- `references/03-mobile-color-system.md` (color is `mode=ui` concern)
-- `references/06-scalable-design-system.md` (token mapping is `mode=ui` concern)
-- `references/07-mobile-motion-microinteractions.md` (motion finalization is `mode=ui` concern)
-
-When invoked in `mode=experience`, this skill MUST load:
-- `references/12-creative-information-composition.md` to define Screen Value Contract and divergent value carriers before structural commitment
-
 When invoked in `mode=ui`, this skill MUST load:
 - `references/00-perceptual-reasoning.md` (to verify EI thesis preserved)
 - `references/04-mobile-accessibility-review.md`
 - `references/05-mobile-first-platform-guidelines.md`
 - `references/12-creative-information-composition.md` for information budget, container justification, and empty/overload strategy
 
-If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Experience Gate / Wireframe Gate instead.
+If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Concept Gate / Wireframe Gate instead.
 
-**v2.1 — `mode=review` references:**
+**`mode=review` references:**
 
 When invoked in `mode=review`, this skill MUST load:
 - `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against EI)
@@ -887,11 +719,11 @@ When invoked in `mode=review`, this skill MUST load:
 - `references/12-creative-information-composition.md` (screen value, anti-boxing, and density audit)
 
 `mode=review` MUST also receive:
-- Pencil screenshot/render (visual artifact to review)
-- Matching manifest evidence row
+- Persisted doc-artifacts under review (no renders; validation is checklist + user approval)
+- Matching checklist evidence row
 - For target `lowfi`: source EI/UC and persisted concept rationale; do not load VD/UI/WF/FR/UX Flow
-- For target `prototype`: source EI/UC, reviewed Low-Fi evidence, persisted §D prototype specification, Function Visibility Matrix, state sequence, and matching state renders; do not load allocated WF/FR/UX Flow/UI/VD
+- For target `prototype`: source EI/UC, reviewed Low-Fi evidence, persisted §D prototype specification, Function Visibility Matrix, state sequence, and matching state evidence; do not load allocated WF/FR/UX Flow/UI/VD
 - For target `concept`: approved PRD (research + competitors), UC Goal Flows, Experience Model EI classes, and the persisted `Design_Direction.md §§1–3` + rejected archive directions; do not load allocated WF/FR/UX Flow/UI/VD
 - For target `highfi`: matching VD/WF/UI specification and only the relevant EI/UC/FR/UX Flow sections
 
-If `mode=review` discovers issues that cannot be fixed in Pencil (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.
+If `mode=review` discovers issues that cannot be fixed in the spec (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.

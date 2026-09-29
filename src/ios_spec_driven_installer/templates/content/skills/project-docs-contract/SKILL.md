@@ -23,9 +23,9 @@ Step 1:  PRD.md                                  (market, problem, competitors, 
                                                  Overview.md + Product Truth §5 for medium/large)
          [Overview.md skip nếu size=small, với user confirm]
 Step 2:  Overview.md                             (standalone; produced by project-docs-prd)
-Step 3:  Design Direction (concept collection + 3G UI direction + approval)
+Step 3:  Design Direction (concept collection + stage 3 UI direction + approval)
         Concept collection: Design_Direction.md §§1–3 (directions + Identity + rejected archive, user choice, no scoring)
-        3G: Design_Direction.md §§4–5           (UI direction + VD annex)
+        UI direction: Design_Direction.md §§4–5  (UI direction + VD annex)
         Approval: user Approve amounts to design validation (approved UI direction + VD annex, no renders)
 Step 4:  Feature_Screen.md                     (one per screen; `FS-XXX`)
 Step 5:  Functional_Requirements.md              (master index ≤200 dòng)
@@ -50,10 +50,9 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 ```
 
 **Key chain notes (8 stages):**
-- **Use Cases + Experience Model retired** — truth lives in PRD §5; perceptual contracts live per-direction in Design_Direction.
-- **Step 3 is design-direction only** — concept collection + 3G UI direction + approval; wireframe content lives at stage 6.
+- **Step 3 is design-direction only** — concept collection + stage 3 UI direction + approval; wireframe content lives at stage 6.
 - **Concept collection** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), completeness checklist (no scoring), user chọn hướng (`concept_direction`).
-- **UI direction chạy TRƯỚC function** — 3G đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
+- **UI direction chạy TRƯỚC function** — UI direction đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
 - **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
 
 Rules:
@@ -61,7 +60,7 @@ Rules:
 - PRD-first always. Skip PRD only with explicit user confirmation.
 - Skip Overview.md only when `size=small` AND user confirms.
 - Never skip concept collection — it is the anti-boxing + identity mechanism (incomplete collection rejects reskins).
-- Never skip 3G UI Blueprint when visual expression matters — it allocates VD-XXX and Visual Direction Contract.
+- Never skip stage 3 UI direction when visual expression matters — it allocates VD-XXX and Visual Direction Contract.
 - Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the UI-direction approval.
 
 ---
@@ -86,11 +85,11 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 | BR- | Business Rule | BR-004.1 | PRD §5 Product Truth |
 | ERR- | Error Scenario | ERR-005.2 | Step 5 / 7 |
 | VR- | Validation Rule | VR-003.1 | Step 5 |
-| VD- | Visual Direction | VD-001 | **Step 3G UI Blueprint (NEW v2)** |
+| VD- | Visual Direction | VD-001 | **Stage 3 UI direction** |
 
-**v2 additions:** `EI-` (Experience Intent) and `VD-` (Visual Direction).
+**ID prefixes:** `EI-` (Experience Intent) and `VD-` (Visual Direction).
 
-**ID relationship chain (v2):**
+**ID relationship chain:**
 
 ```
 UC-012
@@ -119,11 +118,11 @@ Rules:
 - Cross-references always use the full ID, never plain text descriptions.
 - **No premature ID allocation:** PRD không cấp WF-XXX. Chỉ Wireframe skill mới cấp WF-XXX (stage 6).
 
-### GF- vs TF- ownership (v2 NEW)
+### GF- vs TF- ownership
 
 Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX Flow-level):
 
-**GF-XXX (Goal Flow)** — recorded in **PRD §5 Product Truth** (formerly Step 2 Use Cases):
+**GF-XXX (Goal Flow)** — recorded in **PRD §5 Product Truth**:
 - User goal sequence (Entry → understand → inspect → choose → verify → confirm → success)
 - **Layout-agnostic** (no UI composition implied)
 - **Screen-agnostic** (no WF-XXX reference)
@@ -137,19 +136,13 @@ Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX 
 - Event-aware (user actions, system reactions, transitions)
 - References WF + UC + EI + FR
 
-**v1 backward compatibility:**
-- v1 may have `TF-XXX` / `SF-XXX` IDs in UC files (used as Task Flow / Sub-Flow within UC).
-- Do NOT renumber, do NOT recycle.
-- v1 migration: read these as legacy IDs in UC, **do not** treat as new TF-XXX (which is now reserved for Step 7).
-- Fresh v2: UC allocates `GF-` only. UX Flow allocates `TF-` and `SF-` only.
-
 ---
 
 ## Cross-Reference Rules
 
 Documents must link forward and backward to maintain traceability.
 
-**v2 chain:** UC ↔ EI → WF ↔ UX Flow ↔ UI; FR runs parallel to design evidence (FR � UC ↔ EI ↔ WF).
+**Chain:** UC ↔ EI → WF ↔ UX Flow ↔ UI; FR runs parallel to design evidence (FR ↔ UC ↔ EI ↔ WF).
 
 | Source | Must Reference | Example |
 |--------|---------------|---------|
@@ -199,19 +192,17 @@ In split format, each row below applies per-domain file where applicable.
 | Document | Owns | Does Not Own |
 |----------|------|--------------|
 | PRD | Market analysis, competitor depth, business goals, success metrics, **Overview.md (medium/large) + Product Truth §5 (feature groups, GF flows, AC traceability)** | Implementation details, UX layout |
-| Use Cases (RETIRED) | — (truth merged into PRD §5) | — |
-| **Experience Model (RETIRED)** | — (EI allocation retired; perceptual contracts folded per-direction into Design_Direction) | — |
 | Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại stage 6, sau Concept Sprint + UI direction) |
-| FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping, **Layout Leakage Audit** classification (KEEP/SPLIT/RECLASSIFY/ESCALATE) cho v1→v2 migration | **Screen layouts**, **navigation flows**, **layout-derived requirements** (Layout Leakage Rule), **design system mapping** (UI territory) |
+| FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping, **Layout Leakage Audit** classification (KEEP/SPLIT/RECLASSIFY/ESCALATE) | **Screen layouts**, **navigation flows**, **layout-derived requirements** (Layout Leakage Rule), **design system mapping** (UI territory) |
 | UX Flows (master + per-domain) | **Detailed Interaction Flow** (loading/error/recovery/interruption/cancel/back/retry/permission/offline), navigation paths, state transitions, **multi-domain journeys** (cross-cutting), **app-wide patterns** (error/loading/offline — cross-cutting) | Screen content details (reference WF), behavioral spec (FR territory) |
-| **UI Design (master + per-domain) [v2 NEW]** | **VD-ID allocation**, **Visual Direction Contract** (12 sections: typography, color, spacing, shape, surface, imagery, iconography, motion, states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component realization**, **UI mockup**, **UI validation** (VD-annex checklist: Perceptual Fidelity, Product/Behavior, A11y, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
+| **UI Design (master + per-domain)** | **VD-ID allocation**, **Visual Direction Contract** (12 sections: typography, color, spacing, shape, surface, imagery, iconography, motion, states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component realization**, **UI mockup**, **UI validation** (VD-annex checklist: Perceptual Fidelity, Product/Behavior, A11y, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
 | Roadmap (master + per-domain) | Phase grouping, milestone deadlines, priority ordering, **animation risk**, **custom interaction risk**, **design-system implementation risk**, **accessibility complexity**, **dependency graph** (cross-cutting), **phase summary** (cross-cutting) | New requirements, new analysis, visual/UX design |
 
 Cross-cutting files are read-only references shared by all per-domain files. They document app-wide concerns that don't fit a single domain (typography, common components, error patterns, dependency graph, EI coverage matrix).
 
 When a document needs content from another domain, reference the owning document's file path + ID rather than restating the content.
 
-**Example v2 reference (cross-doc):**
+**Example reference (cross-doc):**
 - `PRD.md §5 UC-007` (UC source — product truth)
 - `wireframes/01-auth-account.md §B WF-005` (screen for that UC)
 - `functional-requirements/01-auth-account.md §B FR-012` (FR satisfying that UC)
@@ -227,15 +218,15 @@ Scale document depth to project size. Over-documenting small projects wastes tim
 
 ### Small (fewer than 5 features)
 
-- Use Cases: 10-18 | FRs: 12-25 | Screens: ≥12 (incl. modals/overlays) | Per-Screen Nav Flows: 3-5 | Phases: 1-2
+- Feature groups (PRD §5): 10-18 | FRs: 12-25 | Screens: ≥12 (incl. modals/overlays) | Per-Screen Nav Flows: 3-5 | Phases: 1-2
 
 ### Medium (5-10 features)
 
-- Use Cases: 20-35 | FRs: 50-100 | Screens: ≥25 (incl. modals/overlays) | Per-Screen Nav Flows: 6-10 | Phases: 2-4
+- Feature groups (PRD §5): 20-35 | FRs: 50-100 | Screens: ≥25 (incl. modals/overlays) | Per-Screen Nav Flows: 6-10 | Phases: 2-4
 
 ### Large (10+ features)
 
-- Use Cases: 35+ | FRs: 100+ | Screens: ≥40 (incl. modals/overlays) | Per-Screen Nav Flows: 10+ | Phases: 4+
+- Feature groups (PRD §5): 35+ | FRs: 100+ | Screens: ≥40 (incl. modals/overlays) | Per-Screen Nav Flows: 10+ | Phases: 4+
 
 Adjust by domain complexity, not just feature count. A 3-feature fintech app needs more rigor than a 10-feature TODO list.
 
@@ -324,7 +315,7 @@ UC-012 (Use Case, PRD §5 Product Truth)
   ↓
 WF-013 (Wireframe, Step 6 — allocated AFTER UX Direction Gate)
   ↓
-VD-001 (Visual Direction, Step 3G — recorded in Design_Direction §5 VD annex)
+VD-001 (Visual Direction, stage 3 UI direction — recorded in Design_Direction §5 VD annex)
   ↓
 SwiftUI implementation: StyleSelectionView.swift
 ```
@@ -340,7 +331,7 @@ There is no render pipeline. Step 3 collection is satisfied by doc-artifacts plu
 - Concept collection persists product-level concept directions in `Design_Direction.md` §§1–3. Collection checklist verifies directions; the user selects (`concept_direction`).
 - Low-Fi substance checklist (wireframes skill) runs on the doc concepts in `wireframes/0N-[slug].md §B`.
 - After the Low-Fi check, prototype candidates are selected, persisting Function Visibility Matrix + state sequences in §D. Functional Prototype substance checklist (wireframes skill) runs on the doc sequences. Only after the prototype check, stress tests, comparison, and the existing UX Direction Gate may the winner receive `WF-XXX`.
-- 3G UI Design Blueprint records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after VD-annex checklist + explicit user approval. FR (Step 5) records only after UI-direction approval.
+- Stage 3 UI direction records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after VD-annex checklist + explicit user approval. FR (Step 5) records only after UI-direction approval.
 - Review findings flow back via loop-back rules (see §Loop-back Rules).
 
 ### Responsibilities
@@ -362,7 +353,7 @@ Each document uses a template from the `doc-templates/` directory.
 ```
 {{IDE_CONFIG_DIR}}doc-templates/
   PRD.md                                          # incl. Product Truth §5 + Overview.md
-  use-cases/                                      # RETAINED for `_actions-catalog.md` citations only (master + skeleton + coverage retired)
+  use-cases/                                      # holds `_actions-catalog.md` only (reaction citations)
     _actions-catalog.md
   Wireframes.md                                   # master index
   wireframes/                                     # per-domain wireframe files (skeleton merged into project-docs-wireframes/SKILL.md §5.2)
@@ -374,7 +365,7 @@ Each document uses a template from the `doc-templates/` directory.
     _nfr-catalog.md
     _fr-skeleton.md
     _fr-uc-traceability.md
-    _layout-leakage-audit.md                      # v1→v2 migration report [v2 NEW]
+    _layout-leakage-audit.md                      # live batch-audit tool
     0N-[slug].md
   UX_Flows.md                                     # master index
   ux-flows/                                       # per-domain flow files
@@ -382,7 +373,7 @@ Each document uses a template from the `doc-templates/` directory.
     _cross-cutting-flows.md
     _app-wide-patterns.md
     0N-[slug].md
-  ui-design/                                      # per-domain UI files [v2 NEW]
+  ui-design/                                      # per-domain UI files
     _visual-direction-contract.md
   Project_Implementation_Roadmap.md               # master index
   roadmap/                                        # per-domain roadmap files
@@ -400,15 +391,15 @@ Templates define section structure and ID placeholders. Per-doc creation instruc
 
 When a single domain's content grows beyond the threshold, split it into a sub-spec folder.
 
-**v2 triggers by doc-set** (không uniform nữa — mỗi doc-set có metric riêng):
+**Triggers by doc-set** (không uniform nữa — mỗi doc-set có metric riêng):
 
 | Doc-set | Trigger 1 | Trigger 2 | Notes |
 |---|---|---|---|
-| Wireframes (stage 6) | >5 High-priority WFs | >15 total WFs OR >~500 dòng | Giữ v1 rule |
-| Functional Requirements (stage 5) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Giữ v1 rule |
-| UX Flows (stage 7) | >5 High flows | >15 total flows OR >~500 dòng | Giữ v1 rule |
+| Wireframes (stage 6) | >5 High-priority WFs | >15 total WFs OR >~500 dòng | Không đổi |
+| Functional Requirements (stage 5) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Không đổi |
+| UX Flows (stage 7) | >5 High flows | >15 total flows OR >~500 dòng | Không đổi |
 | **UI Direction (stage 3)** | **>8 WF designs/domain** | **>~500 dòng** | **Không split theo technical layer**. Nếu nhiều visual sub-feature độc lập thì split theo sub-feature. |
-| Roadmap (stage 8) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Giữ v1 rule |
+| Roadmap (stage 8) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Không đổi |
 
 **Structure when triggered:**
 
@@ -426,7 +417,7 @@ Rules:
 - IDs stay globally unique across all sub-specs.
 - Cross-cutting matrices (`_fr-uc-traceability.md`, `_phase-summary.md`, `_dependency-graph.md`) are updated to reflect the new structure.
 - Sub-spec IDs must NOT renumber. `FR-012` stays `FR-012` regardless of file.
-- **Experience Model archive format** (lightweight, ~5-8 dòng/concept rejected, ~8-12 dòng/concept selected): chỉ giữ `Core idea | Score | Reason rejected | Valuable insight | Revisit condition`. KHÔNG lưu visual/mockup chi tiết trong Experience (đó là UI territory).
+- **Rejected-directions archive format** (lightweight, ~5-8 dòng/concept rejected, ~8-12 dòng/concept selected): chỉ giữ `Core idea | Reason rejected | Valuable insight | Revisit condition`. KHÔNG lưu visual/mockup chi tiết trong archive (đó là UI territory).
 - Sub-spec naming: `[FeatureGroup]-[SubFeature]` (e.g., `auth-login`, `auth-signup`).
 - Always keep the parent domain's slug as the prefix to preserve 1:1 alignment across doc sets.
 - Sub-spec IDs must NOT renumber. `FR-012` stays `FR-012` regardless of file.
@@ -455,7 +446,7 @@ The Checklist section at end of each per-domain skeleton template enforces the s
 
 ---
 
-## Authority by Concern (v2 NEW — replaces "Source-of-Truth Hierarchy")
+## Authority by Concern
 
 Mỗi loại artifact owns một **concern** riêng biệt. Không có rank order giữa các concern — chúng là các dimension khác nhau của product truth. Conflict được resolve bằng **concern ownership**, không phải bằng position.
 
@@ -508,11 +499,11 @@ Nghĩa là:
 
 ---
 
-## Layout Leakage Rule (v2 NEW)
+## Layout Leakage Rule
 
 **Rule**: Functional Requirements phải **survive layout swap**. Nếu thay layout hoàn toàn mà FR không còn đúng → đó là presentation decision, không phải FR hợp lệ.
 
-**Layout Leakage Test** (apply trước khi accept mọi FR, đặc biệt quan trọng trong v1→v2 migration):
+**Layout Leakage Test** (apply trước khi accept mọi FR):
 
 > Nếu thay layout hoàn toàn, requirement này vẫn phải đúng không?
 
@@ -537,16 +528,16 @@ FR-023: The selected state shall remain identifiable before confirmation.
 
 → Layout-independent. Mọi layout đều phải thỏa 3 FR này.
 
-**4-class classification** (dùng cho v1→v2 Layout Leakage Audit, batch per-domain):
+**4-class classification** (batch per-domain):
 
 | Class | Meaning | Action |
 |---|---|---|
 | **KEEP** | FR hợp lệ, layout-independent | Giữ nguyên trong FR |
 | **SPLIT** | FR trộn behavior + presentation | Tách: phần behavior giữ ở FR, phần presentation move về WF/UI |
-| **RECLASSIFY** | FR hoàn toàn là presentation decision | Move toàn bộ về WF/UI. Mark `MIGRATED_TO_PRESENTATION`. Không recycle ID. |
+| **RECLASSIFY** | FR hoàn toàn là presentation decision | Move toàn bộ về WF/UI. Mark `RECLASSIFIED_TO_PRESENTATION`. Không recycle ID. |
 | **ESCALATE** | Có vẻ presentation nhưng có thể là product invariant | Cần UC/BR source. Không có source → escalate user/product decision. |
 
-**Migration Pass criteria:**
+**Audit pass criteria:**
 
 ```text
 100% FR đã được classify
@@ -554,17 +545,17 @@ FR-023: The selected state shall remain identifiable before confirmation.
 0 unresolved High
 ```
 
-**Migration Instability Warning** (không auto-fail):
+**Instability Warning** (không auto-fail):
 
 ```text
 >20% FR của domain cần SPLIT / RECLASSIFY / ESCALATE
 ```
 
-→ Cảnh báo FR cũ bị solution-biased mạnh. Nếu phần lớn cần ESCALATE → reopen UC gate.
+→ Cảnh báo FR bị solution-biased mạnh. Nếu phần lớn cần ESCALATE → reopen UC gate.
 
 ---
 
-## Design-Discovered Requirement Protocol (v2 NEW)
+## Design-Discovered Requirement Protocol
 
 Wireframe (stage 6) có thể phát hiện behavior mới không có trong UC/FR (vd so sánh đồng thời cần thiết để user hiểu difference).
 
@@ -595,7 +586,7 @@ Mọi behavior mới phải đi qua UC trước. Đảm bảo Product Truth khô
 
 ---
 
-## Loop-back Rules (v2 NEW)
+## Loop-back Rules
 
 Khi downstream doc phát hiện vấn đề ở upstream, dùng controlled loop-back thay vì silently sửa.
 
@@ -605,8 +596,8 @@ Khi downstream doc phát hiện vấn đề ở upstream, dùng controlled loop-
 | Wireframes (stage 6) | Concept collection | Nếu wireframe không thể realize EI hypothesis → EI sai: sửa EI rationale; nếu mâu thuẫn selected direction → quay lại concept collection |
 | Step 5 FR | PRD §5 Product Truth | Nếu FR cần behavior mới → update PRD §5 trước (Design-Discovered Protocol) |
 | Step 7 UX Flow | Step 5 FR hoặc Step 6 WF | Nếu state behavior thiếu → FR; nếu screen topology sai → WF |
-| Step 3G UI Design | Step 6 Wireframes | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Concept Gate. |
-| Step 3G UI Design | PRD §5 Product Truth | Nếu visual style phát hiện product behavior mới → update PRD §5 trước |
+| Stage 3 UI direction | Step 6 Wireframes | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Concept Gate. |
+| Stage 3 UI direction | PRD §5 Product Truth | Nếu visual style phát hiện product behavior mới → update PRD §5 trước |
 
 **Visual style KHÔNG được silently đổi structural decision.** Ví dụ:
 
@@ -628,7 +619,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 
 | Phát hiện trong Review | Loop về |
 |---|---|
-| First Glance thesis sai (doc concept không match EI perceptual hypothesis) | Design_Direction — reopen direction (EI allocation retired) |
+| First Glance thesis sai (doc concept không match EI perceptual hypothesis) | Design_Direction — reopen direction |
 | Composition không realize EI (structural issue trong doc-artifact) | Wireframe — reopen UX Direction Gate |
 | Behavior thiếu (user không thể complete core task theo doc spec) | UC + FR — update UC, derive FR |
 | State transition thiếu (required state undistinguishable) | UX Flow — add state coverage |
@@ -636,72 +627,6 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 | Chỉ polish văn bản (wording, spacing văn bản, decoration) | Edit trực tiếp, không loop |
 
 **Important**: review findings on upstream issues MUST raise loop-back request — không được silently modify.
-
----
-
-## v1 → v2 Migration Rules (v2 NEW)
-
-3 case cho project đang chạy dở trên v1 pipeline:
-
-**Case A — v1 stopped after UC** (có PRD/Overview/UC, chưa có FR):
-
-```text
-preserve UC IDs
-migrate state v1 → v2
-continue → Experience Foundations (Step 3A)
-```
-
-**Case B — v1 stopped after FR** (có FR, chưa có WF):
-
-```text
-preserve FR IDs
-migrate state v1 → v2
-retrofit Experience Foundations (Step 3A)
-run batch Layout Leakage Audit cho FR cũ:
-  - classify KEEP/SPLIT/RECLASSIFY/ESCALATE per FR
-  - generate `_layout-leakage-audit.md` report
-  - user reviews batch (Approve / Modify / Pause) — không per-FR
-  - nếu >20% cần SPLIT/RECLASSIFY → Migration Instability Warning
-  - nếu phần lớn cần ESCALATE → reopen UC gate
-continue → Wireframe Exploration (Step 3C)
-```
-
-**Case C — v1 có WF/Flow/Roadmap đã approve**:
-
-```text
-preserve all IDs (UC, FR, WF, Flow, Roadmap)
-migrate state v1 → v2 (giữ legacy_design_system as audit evidence)
-retrofit Experience Foundations (Step 3A):
-  - existing WF = Legacy Direction (một trong các Direction có thể)
-  - generate alternatives cho Core EI (≥3 directions bao gồm Legacy)
-  - user chọn:
-    - Keep Legacy (giữ WF cũ làm Direction đã chốt)
-    - Revise (chọn Direction mới → rerun downstream chỉ khi impacted)
-không renumber IDs
-không recycle IDs
-```
-
-**State migration** (xem §state file):
-
-```json
-{
-  "$schema_version": "project-docs-state-v2",
-  "migration": {
-    "from_schema": "project-docs-state-v1",
-    "legacy_design_system": "<preset-name-or-null>"
-  },
-  "visual_direction": {
-    "id": null,
-    "strategy": null,
-    "primary_preset": null,
-    "secondary_preset": null,
-    "secondary_scope": [],
-    "confirmed_at": null
-  }
-}
-```
-
-Sau migration, không dùng field `design_system` (đã deprecate). Nếu user có v1 project với preset đã approve, Step 3G UI Blueprint hỏi user: "A. Adopt / B. Inspiration / C. Ignore and derive new direction". Không auto-confirm.
 
 ---
 
@@ -718,18 +643,14 @@ Sau migration, không dùng field `design_system` (đã deprecate). Nếu user c
 9. **Split format always**: From stage 5 onward, every doc set is master index + per-domain folder. Never produce a monolithic intermediate.
 10. **Slug 1:1 alignment**: Per-domain files across `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the Checklist.
 
-**v2 additions:**
-
 11. **Use Case defines WHAT must remain true. It does NOT prescribe HOW the interface looks.** (Core principle từ §1 và §2 philosophy.) UC không được phép chứa screen composition, content zones, layout topology, WF-ID, hoặc visual style selection.
 12. **No premature screen binding** — UC không cấp `WF-XXX`. Chỉ Wireframe skill (Step 6) mới được cấp `WF-XXX`.
-13. **No premature styling** — Use Case, Experience Model, Concept Sprint và Wireframe KHÔNG được chọn design token / preset (Glassmorphism/Bento/Aurora/...). Design System selection chỉ xảy ra ở Step 3G UI Blueprint, dưới dạng `adopt` / `blend` (max 2 visual axes) / `derive`.
-14. **Layout Leakage Rule** — Functional Requirements phải **survive layout swap**. Nếu thay layout hoàn toàn mà FR không còn đúng → đó là presentation decision, không phải FR hợp lệ. Apply **Layout Leakage Test** trước khi accept mọi FR (đặc biệt quan trọng trong v1→v2 migration).
+  13. **No premature styling** — Use Case, Experience Model, Concept Sprint và Wireframe KHÔNG được chọn design token / preset (Glassmorphism/Bento/Aurora/...). Design System selection chỉ xảy ra ở stage 3 UI direction, dưới dạng `adopt` / `blend` (max 2 visual axes) / `derive`.
+  14. **Layout Leakage Rule** — Functional Requirements phải **survive layout swap**. Nếu thay layout hoàn toàn mà FR không còn đúng → đó là presentation decision, không phải FR hợp lệ. Apply **Layout Leakage Test** trước khi accept mọi FR.
 15. **Design-Discovered Requirement Protocol** — Nếu Wireframe phát hiện behavior mới không có trong UC/FR, **KHÔNG tự tạo FR**. Phải: WF → candidate → user review → update UC → derive FR. Đảm bảo Product Truth không bị silently mở rộng.
 16. **Counter Hypothesis required per screen** — Mọi FS đều phải có Counter Hypothesis (Core screens mandatory; Supporting mandatory nhưng có thể ngắn; Commodity cho phép `N/A + justification`). Counter Hypothesis phải đề xuất một alternative attention anchor thực sự khác, giải thích perceptual/task impact, và giải thích vì sao chosen hypothesis tốt hơn.
 17. **Visual style does NOT change structural decision** — Nếu UI Design phát hiện visual style cần layout khác (vd Glassmorphism cần negative space nhiều hơn), KHÔNG tự động thay layout. Phải loop về Wireframe Gate.
 18. **PR/UC truth wins over creative hypothesis** — Authority by Concern (xem §Authority by Concern): Mỗi artifact owns concern riêng, không có rank order giữa các concern. Reconciliation: PRD/UC truth > creative hypothesis. Mọi conflict resolve qua ownership (UC owns user behavior, EI owns perceptual, etc.).
-
-**v2.1 additions:**
 
 19. **Local labels obey contract** — Mọi concept / prototype state / component / variant phải dùng canonical naming pattern theo §Local Labels Convention. KHÔNG allocate EI/WF/VD IDs ngoài owning skill (đó là workflow responsibility).
 20. **Review loop-back is mandatory** — Khi review phát hiện issue upstream, MUST raise loop-back request theo §Loop-back Rules. Không silently modify.

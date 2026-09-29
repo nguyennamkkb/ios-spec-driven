@@ -113,12 +113,6 @@ These are prompts for reasoning, not layout presets. Supporting UI should remain
 
 ## 5. Mode Responsibilities
 
-### `mode=experience`
-
-- Define the Screen Value Contract and at least two meaningfully different value carriers for Core EI.
-- Explore different information pacing and disclosure, not different card styling.
-- Record what is visible now versus deferred and why.
-
 ### Wireframe / structural realization
 
 - Commit the information budget, grouping map, container justifications, open-space role, and overload strategy.

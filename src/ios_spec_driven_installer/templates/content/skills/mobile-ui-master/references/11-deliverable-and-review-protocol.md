@@ -284,7 +284,7 @@ Use-case + perceptual fidelity gate:
 Remaining risks:
 ```
 
-When the user asks for only one artifact — e.g. Pencil brief, Figma spec, critique, component contract, prompt — output only that artifact while still applying the relevant gates internally.
+When the user asks for only one artifact — e.g. Figma brief, critique, component contract, prompt — output only that artifact while still applying the relevant gates internally.
 
 ## Related references
 

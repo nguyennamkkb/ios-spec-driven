@@ -1,6 +1,6 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). v2: reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill.
 ---
 
 # Required Skills & Files
@@ -33,7 +33,7 @@ Before executing this skill, you MUST read these files:
 - Dependencies must be explicit edges (Spec A depends on Spec B), in `_dependency-graph.md`. **No circular deps.**
 - **Every feature spec must list its screens (WF-XXX).** No spec without screen mapping.
 - **Every WF-XXX must map to exactly one feature spec.** No orphan screens.
-- **v2 NEW: Read EI + UI for risk detection.** Flag specs with:
+- **Read EI + UI for risk detection.** Flag specs with:
   - High animation risk (EI motion language, UI motion spec)
   - Custom interaction risk (EI interaction gravity, WF composition)
   - Image processing risk (UI imagery + NFR)
@@ -95,7 +95,7 @@ If the UI-direction approval is incomplete, STOP and direct the user to record a
 **Cache once**:
 - `functional-requirements/_fr-uc-traceability.md` (FR traceability matrix)
 - `wireframes/_common-components.md` (component catalog)
-- `ui-design/_visual-direction-contract.md` (VD reference, v2 NEW)
+- `ui-design/_visual-direction-contract.md` (VD reference)
 
 ### Step 2: Create Directory Structure
 
@@ -113,7 +113,7 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md \
 
 The `_dependency-graph.md` and `_phase-summary.md` are **generated** based on the actual specs you produce. Don't copy the template — generate them per Step 6-7.
 
-### Step 3.5: Risk Detection from EI + UI (v2 NEW)
+### Step 3.5: Risk Detection from EI + UI
 
 After reading upstream files, identify risk signals for each domain:
 
@@ -227,7 +227,7 @@ roadmap/0N-[slug]/
 └── ...
 ```
 
-This is the per-domain equivalent of the v1.x "FR section >5 split" pattern, applied per-domain instead of per-section.
+Applied per-domain instead of per-section.
 
 ### Step 6: Generate _dependency-graph.md
 
@@ -305,7 +305,7 @@ roadmap/0N-[slug]/
 - Always keep the parent domain's slug as the prefix for 1:1 alignment across doc sets.
 - Sub-spec IDs (Spec-XXX) must NOT renumber. `Spec-012` stays `Spec-012` regardless of file.
 
-This rule replaces the v1.x "FR section >5 split into FR_auth.md" rule. Applied per-domain, NOT per-section.
+Applied per-domain, NOT per-section.
 
 ---
 

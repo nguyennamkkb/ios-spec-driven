@@ -128,7 +128,7 @@ Every NFR must be **measurable** — no "fast", "secure", "reliable". Numbers, p
 
 ---
 
-## Catalog Extension Log (NEW — v2.0)
+## Catalog Extension Log
 
 > Track every entry added beyond the template base. Required for audit + validator acceptance.
 

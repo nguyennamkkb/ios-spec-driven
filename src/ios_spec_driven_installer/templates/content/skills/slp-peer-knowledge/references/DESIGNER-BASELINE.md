@@ -140,12 +140,12 @@
 - **WHEN** frequently used feature → **DO** consider keyboard shortcuts; with pointer → hover states;
   review CTAs via touch + pointer + keyboard; **DON'T** think touch-only → **BECAUSE** iPad is
   multi-input (Magic Keyboard, first-class pointer).
-- **WHEN** freeform input / canvas / annotation → **DO** consider Pencil workflows, direct manipulation;
-  **DON'T** keyboard-only or forced intermediate panels → **BECAUSE** Pencil is the primary input for creativity/notes.
+- **WHEN** freeform input / canvas / annotation → **DO** consider stylus workflows, direct manipulation;
+  **DON'T** keyboard-only or forced intermediate panels → **BECAUSE** stylus is a primary input for creativity/notes.
 - **WHEN** reviewing the flow → **DO** test portrait + landscape + narrow/wide windows; **DON'T** test
   one orientation only → **BECAUSE** rotation + resize are common iPad cases.
 - **iPad failure modes:** 200%-scaled iPhone (+whitespace); fullscreen modals losing context;
-  resize breaking layout/losing state; single-instance assumption; forgotten pointer/keyboard/Pencil; vanishing sidebar.
+  resize breaking layout/losing state; single-instance assumption; forgotten pointer/keyboard/stylus; vanishing sidebar.
 - **iPad DoD:** not a blown-up iPhone; nav exploits the large screen; resize + Stage Manager +
   multi-window + portrait/landscape all work; touch/pointer/keyboard all reviewed;
   modals don't break context; no state depends on a fullscreen assumption.

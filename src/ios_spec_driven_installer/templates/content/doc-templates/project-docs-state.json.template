@@ -10,20 +10,13 @@
 
   "design_direction": {
     "concept_direction": null,
-    "ui_strategy": null,
     "status": "pending",
     "confirmed_at": null
   },
 
   "featurescreen": {
     "status": "pending",
-    "confirmed_at": null,
-    "screens": []
-  },
-
-  "migration": {
-    "from_schema": null,
-    "legacy_design_system": null
+    "confirmed_at": null
   },
 
   "checklists": {

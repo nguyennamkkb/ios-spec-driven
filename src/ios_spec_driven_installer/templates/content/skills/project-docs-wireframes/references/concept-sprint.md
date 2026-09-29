@@ -1,6 +1,6 @@
 # Concept Sprint Protocol (project-docs-wireframes Phase A)
 
-Product-level creative direction sprint. Runs in Step 3 (concept collection) of the Concept-First pipeline, **before** any per-screen composition. Purpose: force genuine divergent exploration so the AI never boxes features into default patterns, and so the product gets a distinctive, live-product-grade design identity.
+Product-level creative direction sprint. Runs in stage 3 (concept collection) of the Concept-First pipeline, **before** any per-screen composition. Purpose: force genuine divergent exploration so the AI never boxes features into default patterns, and so the product gets a distinctive, live-product-grade design identity.
 
 Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Design_Direction.md` §§1–3 (no renders, no boards). No scoring gate: completeness checklist below; the user selects.
 
@@ -8,13 +8,13 @@ Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Desi
 
 1. Approved `PRD.md` — especially: research insights, competitor landscape, differentiators, target users
 2. Approved `PRD.md` §5 Product Truth — GF-XXX Goal Flows, priorities, ACs
-3. Approved perceptual context — First Glance, Counter Hypothesis, mental models (folded per-direction; EI allocation retired)
+3. Approved perceptual context — First Glance, Counter Hypothesis, mental models (folded per-direction)
 4. `doc-templates/Design_Direction.md` — output template (§§1–3)
 5. `mobile-ui-master/SKILL.md` — creative composition principles (no rubric)
 
 ## Output
 
-`{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — concept directions, Identity Statement, rejected archive. It binds every downstream artifact (per-screen composition, UI Blueprint, design validation).
+`{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — concept directions, Identity Statement, rejected archive. It binds every downstream artifact (per-screen composition, UI direction, design validation).
 
 ## 1. Divergence Quota (hard requirement)
 
@@ -91,5 +91,5 @@ A direction is complete when ALL of these hold; otherwise regenerate it:
 ## Integration With Downstream
 
 - **6A per-screen composition**: constrained by the selected direction — compositions may vary per screen but must not contradict the direction's navigation model / mental model
-- **3G UI Blueprint**: the Identity Statement is a binding input; signature elements must be realized, not diluted
+- **Stage 3 UI direction**: the Identity Statement is a binding input; signature elements must be realized, not diluted
 - **FR (Step 5)**: design-discovered behaviors from the sprint follow the Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR), never direct

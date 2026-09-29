@@ -1,11 +1,11 @@
 # [Project Name] — Design Direction
 
-> **Single persist target for product-level creative direction + visual direction (Step 3B + 3G).** Concept directions, Identity Statement, rejected archive (§§1–3) and UI direction choice + VD annex (§§4–5) live here. There is no render pipeline — all evidence is doc-artifacts.
+> **Single persist target for product-level creative direction + visual direction (stage 3 concept collection + UI direction).** Concept directions, Identity Statement, rejected archive (§§1–3) and UI direction choice + VD annex (§§4–5) live here. There is no render pipeline — all evidence is doc-artifacts.
 > Downstream: Wireframes (direction constraint), FR (contradiction detection), Roadmap (design risks).
 
 ---
 
-## §1. Concept Directions (Step 3B)
+## §1. Concept Directions (stage 3 concept collection)
 
 ≥3 structurally distinct product directions (interaction metaphor / navigation model / mental model — never reskins) + anti-default-pattern evidence (no tab-bar/list-detail/template start without 2 documented rejected alternatives).
 
@@ -21,13 +21,13 @@
 ### Concept-C: [name]
 [Same structure]
 
-**Selected direction**: [Concept-X — recorded by orchestrator as `concept_direction` after user choice + Concept Gate §18.6 pass]
+**Selected direction**: [Concept-X — recorded by orchestrator as `concept_direction` after explicit user choice]
 
 ---
 
 ## §2. Identity Statement
 
-[One paragraph: the product's "chất riêng" vs top-3 competitors from PRD research. Binding input for WF composition, UI Blueprint, design validation.]
+[One paragraph: the product's "chất riêng" vs top-3 competitors from PRD research. Binding input for WF composition, UI direction, design validation.]
 
 **3 signature elements:**
 1. [..]
@@ -38,15 +38,15 @@
 
 ## §3. Rejected-Directions Archive
 
-| Direction | Reason rejected | Score vs winner |
+| Direction | Reason rejected | Why winner wins |
 |-----------|----------------|-----------------|
 | [..] | [..] | [..] |
 
 ---
 
-## §4. UI Direction (Step 3G)
+## §4. UI Direction (stage 3 UI direction)
 
-**Strategy**: Adopt / Blend / Derive (recorded after UI Gate §18.2 + explicit user approval).
+**Strategy**: Adopt / Blend / Derive (recorded after UI-direction approval + explicit user approval).
 
 - **Adopt**: [preset + scope]
 - **Blend**: max 2 visual axes out of COLOR, TYPOGRAPHY, SPACING, SHAPE, SURFACE_DEPTH, IMAGERY, ICONOGRAPHY, MOTION, COMPONENT_STYLING. Must NOT alter COMPOSITION / NAVIGATION / IA / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR.
