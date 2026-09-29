@@ -120,7 +120,7 @@ After the 5 discovery questions are answered, ask:
   "size_confirmed_at": "<ISO timestamp>",
   "current_step": 1,
   "completed_steps": [],
-  "gate_results": { "...": "pending" }
+  "checklists": { "...": "pending" }
 }
 ```
 
@@ -134,7 +134,7 @@ If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templat
 | Medium | Evidence Table ≥28 sources, ≥25 screens, **2–4 phases**, **full sub-spec rule**, 3–7 features |
 | Large | Evidence Table ≥35 sources, ≥40 screens, **4+ phases**, **mandatory sub-spec rule**, 8+ features |
 
-The Quality Check section at end of `PRD.md` template reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
+The Checklist section at end of `PRD.md` template reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
 
 ### Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
 
@@ -555,7 +555,7 @@ The PRD includes all 14 sections covering:
 
 Replace `[project-name]` with the actual project directory name.
 
-### Phase 4: Source Count Verification and Quality Check
+### Phase 4: Source Count Verification and Checklist
 
 #### Step 1: Verify Evidence Table
 
@@ -572,10 +572,10 @@ Before proceeding, verify source count:
 - **If 35-50 sources**: Excellent coverage
 - **If 50+ sources**: Outstanding thoroughness
 
-#### Step 3: Quality Check
+#### Step 3: Checklist
 
-1. Run the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
-2. Fix any items that fail the check
+1. Run the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
+2. Resolve any unchecked **[REQUIRED]** items (ask user; missing info → `DEFERRED`, never invent)
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
 
 #### Step 4: Present Source Count to User
@@ -600,7 +600,7 @@ Paywall Limitations (if any):
 
 ## Validation
 
-Validation is performed by the `## Quality Check` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — read and self-verify every item before declaring the document complete.
+Validation is performed by the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — read and self-verify every item before declaring the document complete.
 
 ---
 
@@ -610,7 +610,7 @@ Validation is performed by the `## Quality Check` section at end of `{{IDE_CONFI
 - **Source count < 28 after Phase 2C**: loop back to Phase 2A and find more sources. Do not stop.
 - **App Store link unverified for any of 5 competitors**: do not proceed until all 5 verified.
 - **Evidence Table missing summary row or 6 columns**: fix and re-verify.
-- **Quality gate failure**: revise, re-run gate. Do NOT proceed to Overview step with failing gate.
+- **Checklist incomplete**: revise, re-run checklist. Do NOT proceed to Overview step with unchecked REQUIRED items.
 
 ---
 

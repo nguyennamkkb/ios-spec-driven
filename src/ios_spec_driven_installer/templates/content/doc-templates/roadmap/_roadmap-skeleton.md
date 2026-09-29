@@ -217,68 +217,70 @@ WF-YYY → ViewModels/[Y].swift, Views/[Z2].swift
 
 ---
 
-## Quality Check
+## Checklist
 
-> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER writing this domain file. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Structural (all 7 sections required)
-- [ ] §A Domain Overview — A.1 What (1 paragraph), A.2 Spec list table (Spec ID, Name, Sub-spec?, Phase, FRs, UCs, Screens), A.3 Dependencies (depends on + blocks), A.4 Total files in domain
-- [ ] §B Feature Spec Registry — per-spec: Sub-spec?, Phase, Depends on, Status, Screens covered (WF-XXX), FRs covered (with cite), UCs covered (with cite), Flows covered, Sub-spec decomposition (if triggered), Risks
-- [ ] §C File Breakdown per Spec — per-spec file path (Models/Services/ViewModels/Views) + classes/functions + Covers (FR/UC/WF)
-- [ ] §D Screen → File Cross-Reference — per-spec WF-XXX → files implementing it
-- [ ] §E Phase Assignment — per-spec entry criteria + exit criteria
-- [ ] §F Cross-Domain Dependencies — this domain depends on + blocks
-- [ ] §G Domain-Specific Risks + Mitigation — Risk + Likelihood + Impact + Mitigation + Owner + Affected specs
+- [ ] **[REQUIRED]** §A Domain Overview — A.1 What (1 paragraph), A.2 Spec list table (Spec ID, Name, Sub-spec?, Phase, FRs, UCs, Screens), A.3 Dependencies (depends on + blocks), A.4 Total files in domain (§Structural)
+- [ ] **[REQUIRED]** §B Feature Spec Registry — per-spec: Sub-spec?, Phase, Depends on, Status, Screens covered (WF-XXX), FRs covered (with cite), UCs covered (with cite), Flows covered, Sub-spec decomposition (if triggered), Risks (§Structural)
+- [ ] **[REQUIRED]** §C File Breakdown per Spec — per-spec file path (Models/Services/ViewModels/Views) + classes/functions + Covers (FR/UC/WF) (§Structural)
+- [ ] **[REQUIRED]** §D Screen → File Cross-Reference — per-spec WF-XXX → files implementing it (§Structural)
+- [ ] **[REQUIRED]** §E Phase Assignment — per-spec entry criteria + exit criteria (§Structural)
+- [ ] **[REQUIRED]** §F Cross-Domain Dependencies — this domain depends on + blocks (§Structural)
+- [ ] **[REQUIRED]** §G Domain-Specific Risks + Mitigation — Risk + Likelihood + Impact + Mitigation + Owner + Affected specs (§Structural)
 
-#### Counts (verify by grep)
-- [ ] Total Specs in this domain: __
-- [ ] Total Files (estimated): __
-- [ ] Total Screens covered: __ (distinct WF-XXX)
-- [ ] Total FRs covered: __
-- [ ] Total UCs covered: __
-- [ ] High-priority FRs: __ (≤ 5 OR sub-spec rule triggered)
+#### Counts (verify with grep)
+- [ ] **[REQUIRED]** Total Specs in this domain: __ (§Counts)
+- [ ] **[REQUIRED]** Total Files (estimated): __ (§Counts)
+- [ ] **[REQUIRED]** Total Screens covered: __ (distinct WF-XXX) (§Counts)
+- [ ] **[REQUIRED]** Total FRs covered: __ (§Counts)
+- [ ] **[REQUIRED]** Total UCs covered: __ (§Counts)
+- [ ] **[REQUIRED]** High-priority FRs: __ (≤ 5 OR sub-spec rule triggered) (§Counts)
 
 #### IDs & Sequence
-- [ ] Spec-XXX sequential within this file (no gaps, no duplicates globally)
-- [ ] Phase-N values consistent with `_phase-summary.md`
-- [ ] Once assigned, Spec IDs never change (no renumbering when adding new)
+- [ ] **[REQUIRED]** Spec-XXX sequential within this file (no gaps, no duplicates globally) (§IDs)
+- [ ] **[REQUIRED]** Phase-N values consistent with `_phase-summary.md` (§IDs)
+- [ ] **[REQUIRED]** Once assigned, Spec IDs never change (no renumbering when adding new) (§IDs)
 
 #### Phase Constraints (strict)
-- [ ] Phase count follows contract scaling: Small 1-2 / Medium 2-4 / Large 4+
-- [ ] Max 3 specs per phase (move to next phase if exceeded)
-- [ ] Infra specs (`Spec-001: project-structure`, `Spec-002: shared-foundations`) in Phase-1
-- [ ] Auth specs in early phase (typically Phase-2) before gated features
+- [ ] **[REQUIRED]** Phase count follows contract scaling: Small 1-2 / Medium 2-4 / Large 4+ (§Phase Constraints)
+- [ ] **[REQUIRED]** Max 3 specs per phase (move to next phase if exceeded) (§Phase Constraints)
+- [ ] **[REQUIRED]** Infra specs (`Spec-001: project-structure`, `Spec-002: shared-foundations`) in Phase-1 (§Phase Constraints)
+- [ ] **[REQUIRED]** Auth specs in early phase (typically Phase-2) before gated features (§Phase Constraints)
 
 #### Spec Coverage (most critical)
-- [ ] Every FR from `functional-requirements/0N-[slug].md §B` appears in ≥ 1 spec's `Covers`
-- [ ] Every UC from `PRD.md §5` appears in ≥ 1 spec's `Covers`
-- [ ] Every WF-XXX from `wireframes/0N-[slug].md §B` appears in EXACTLY 1 spec's `Covers` (NO orphans, NO duplicates)
-- [ ] Every multi-screen spec has ≥ 1 View file per screen
-- [ ] Zero files assigned → flag as GAP in §G
+- [ ] **[REQUIRED]** Every FR from `functional-requirements/0N-[slug].md §B` appears in ≥ 1 spec's `Covers` (§Coverage)
+- [ ] **[REQUIRED]** Every UC from `PRD.md §5` appears in ≥ 1 spec's `Covers` (§Coverage)
+- [ ] **[REQUIRED]** Every WF-XXX from `wireframes/0N-[slug].md §B` appears in EXACTLY 1 spec's `Covers` (NO orphans, NO duplicates) (§Coverage)
+- [ ] **[REQUIRED]** Every multi-screen spec has ≥ 1 View file per screen (§Coverage)
+- [ ] **[REQUIRED]** Zero files assigned → flag as GAP in §G (§Coverage)
 
 #### Dependency Rules
-- [ ] NO circular dependencies (verify with topological sort mentally)
-- [ ] All edges point from later phase to earlier phase (Spec-N → Spec-M where N > M)
-- [ ] Infra specs listed as dependency for features that need design system
-- [ ] Auth specs listed as dependency for gated features
+- [ ] **[REQUIRED]** NO circular dependencies (verify with topological sort mentally) (§Dependency Rules)
+- [ ] **[REQUIRED]** All edges point from later phase to earlier phase (Spec-N → Spec-M where N > M) (§Dependency Rules)
+- [ ] **[REQUIRED]** Infra specs listed as dependency for features that need design system (§Dependency Rules)
+- [ ] **[REQUIRED]** Auth specs listed as dependency for gated features (§Dependency Rules)
 
 #### No Code Rule (project-structure exception only)
-- [ ] NO Swift/Kotlin/Python/Go code blocks anywhere in roadmap files
-- [ ] NO SwiftUI syntax (no `@State`, `@StateObject`, `@MainActor`, `.sheet`, `NavigationStack`)
-- [ ] `project-structure` spec is directories + files only (template scaffolding allowed; no logic)
-- [ ] File paths use `Spec-XXX/Models/[Name].swift` format
+- [ ] **[REQUIRED]** NO Swift/Kotlin/Python/Go code blocks anywhere in roadmap files (§No Code Rule)
+- [ ] **[REQUIRED]** NO SwiftUI syntax (no `@State`, `@StateObject`, `@MainActor`, `.sheet`, `NavigationStack`) (§No Code Rule)
+- [ ] **[REQUIRED]** `project-structure` spec is directories + files only (template scaffolding allowed; no logic) (§No Code Rule)
+- [ ] **[REQUIRED]** File paths use `Spec-XXX/Models/[Name].swift` format (§No Code Rule)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
-- [ ] Sub-spec IDs (Spec-XXX) globally unique across all sub-specs
-- [ ] Every risk has Owner assigned
-- [ ] Phase entry/exit criteria are testable (not vague)
+- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
+- [ ] **[OPTIONAL]** Sub-spec IDs (Spec-XXX) globally unique across all sub-specs
+- [ ] **[OPTIONAL]** Every risk has Owner assigned
+- [ ] **[OPTIONAL]** Phase entry/exit criteria are testable (not vague)
 
 ### Cross-Document (consistency with cross-cutting files)
-- [ ] Slug 1:1 with `functional-requirements/`, `wireframes/`, `ux-flows/` (4-way alignment)
-- [ ] `_dependency-graph.md` includes all this domain's specs in Spec Catalog
-- [ ] `_phase-summary.md` entry/exit criteria match this file's §E
-- [ ] Every WF-XXX mapped in `_dependency-graph.md` exactly once
+- [ ] **[REQUIRED]** Slug 1:1 with `functional-requirements/`, `wireframes/`, `ux-flows/` (4-way alignment) (§Cross-Document)
+- [ ] **[REQUIRED]** `_dependency-graph.md` includes all this domain's specs in Spec Catalog (§Cross-Document)
+- [ ] **[REQUIRED]** `_phase-summary.md` entry/exit criteria match this file's §E (§Cross-Document)
+- [ ] **[REQUIRED]** Every WF-XXX mapped in `_dependency-graph.md` exactly once (§Cross-Document)

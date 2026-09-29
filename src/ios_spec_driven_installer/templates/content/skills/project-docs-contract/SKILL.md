@@ -1,6 +1,6 @@
 ---
 name: project-docs-contract
-description: Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, Quality Check cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
+description: Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, Checklist cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -23,10 +23,10 @@ Step 1:  PRD.md                                  (market, problem, competitors, 
                                                  Overview.md + Product Truth §5 for medium/large)
          [Overview.md skip nếu size=small, với user confirm]
 Step 2:  Overview.md                             (standalone; produced by project-docs-prd)
-Step 3:  Design Direction (3B concept + 3G UI direction + 3H sign-off)
-        3B: Design_Direction.md §§1–3           (product-level Concept Sprint: directions + Identity + rejected archive)
+Step 3:  Design Direction (concept collection + 3G UI direction + approval)
+        Concept collection: Design_Direction.md §§1–3 (directions + Identity + rejected archive, user choice, no scoring)
         3G: Design_Direction.md §§4–5           (UI direction + VD annex)
-        3H: Design Validation Sign-off       (approved UI direction + VD annex, no renders)
+        Approval: user Approve amounts to design validation (approved UI direction + VD annex, no renders)
 Step 4:  Feature_Screen.md                     (one per screen; `FS-XXX`)
 Step 5:  Functional_Requirements.md              (master index ≤200 dòng)
         + functional-requirements/0N-[slug].md  (slug 1:1 với wireframes/)
@@ -51,18 +51,18 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 
 **Key chain notes (8 stages):**
 - **Use Cases + Experience Model retired** — truth lives in PRD §5; perceptual contracts live per-direction in Design_Direction.
-- **Step 3 is design-direction only** — 3B concept + 3G UI direction + 3H sign-off; wireframe content lives at stage 6.
-- **3B Concept Sprint** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), Concept Gate §18.6, user chọn hướng (`concept_direction`).
-- **UI direction chạy TRƯỚC function** — 3G đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã validated (3H sign-off) làm bằng chứng.
+- **Step 3 is design-direction only** — concept collection + 3G UI direction + approval; wireframe content lives at stage 6.
+- **Concept collection** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), completeness checklist (no scoring), user chọn hướng (`concept_direction`).
+- **UI direction chạy TRƯỚC function** — 3G đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
 - **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
 
 Rules:
 
 - PRD-first always. Skip PRD only with explicit user confirmation.
 - Skip Overview.md only when `size=small` AND user confirms.
-- Never skip 3B Concept Sprint — it is the anti-boxing + identity mechanism (§18.6 hard fails reskins).
+- Never skip concept collection — it is the anti-boxing + identity mechanism (incomplete collection rejects reskins).
 - Never skip 3G UI Blueprint when visual expression matters — it allocates VD-XXX and Visual Direction Contract.
-- Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the 3H design validation sign-off.
+- Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the UI-direction approval.
 
 ---
 
@@ -70,7 +70,7 @@ Rules:
 
 Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs using `.Y` notation.
 
-**EI- (Experience Intent) is vocabulary for perceptual rationale, not an artifact or stage:** no skill produces EI files and no gate allocates EI IDs — EI labels qualify UC rationale and are scored inside existing gates.
+**EI- (Experience Intent) is vocabulary for perceptual rationale, not an artifact or stage:** no skill produces EI files and no gate allocates EI IDs — EI labels qualify UC rationale and are recorded in existing checklists.
 
 | Prefix | Artifact | Example | Allocated at |
 |--------|----------|---------|--------------|
@@ -184,7 +184,7 @@ Rules:
 - Every UX Flow must reference the WF screens it traverses + FS states + relevant FRs (for state behavior).
 - Every Task Flow in UX Flow §D references WF + FS + FR + PRD truth (Goal Flow, layout-agnostic).
 - Every FS records a Counter Hypothesis for Core screens (Supporting mandatory nhưng có thể ngắn; Commodity cho phép `N/A + justification`).
-- Orphan IDs (no incoming or outgoing references) fail the Quality Check.
+- Orphan IDs (no incoming or outgoing references) fail the Checklist.
 
 ---
 
@@ -204,7 +204,7 @@ In split format, each row below applies per-domain file where applicable.
 | Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại stage 6, sau Concept Sprint + UI direction) |
 | FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping, **Layout Leakage Audit** classification (KEEP/SPLIT/RECLASSIFY/ESCALATE) cho v1→v2 migration | **Screen layouts**, **navigation flows**, **layout-derived requirements** (Layout Leakage Rule), **design system mapping** (UI territory) |
 | UX Flows (master + per-domain) | **Detailed Interaction Flow** (loading/error/recovery/interruption/cancel/back/retry/permission/offline), navigation paths, state transitions, **multi-domain journeys** (cross-cutting), **app-wide patterns** (error/loading/offline — cross-cutting) | Screen content details (reference WF), behavioral spec (FR territory) |
-| **UI Design (master + per-domain) [v2 NEW]** | **VD-ID allocation**, **Visual Direction Contract** (12 sections: typography, color, spacing, shape, surface, imagery, iconography, motion, states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component realization**, **UI mockup**, **UI Gate** scoring (Perceptual Fidelity 20, Product/Behavior 20, A11y 15, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
+| **UI Design (master + per-domain) [v2 NEW]** | **VD-ID allocation**, **Visual Direction Contract** (12 sections: typography, color, spacing, shape, surface, imagery, iconography, motion, states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component realization**, **UI mockup**, **UI validation** (VD-annex checklist: Perceptual Fidelity, Product/Behavior, A11y, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
 | Roadmap (master + per-domain) | Phase grouping, milestone deadlines, priority ordering, **animation risk**, **custom interaction risk**, **design-system implementation risk**, **accessibility complexity**, **dependency graph** (cross-cutting), **phase summary** (cross-cutting) | New requirements, new analysis, visual/UX design |
 
 Cross-cutting files are read-only references shared by all per-domain files. They document app-wide concerns that don't fit a single domain (typography, common components, error patterns, dependency graph, EI coverage matrix).
@@ -245,15 +245,15 @@ Adjust by domain complexity, not just feature count. A 3-feature fintech app nee
 
 ---
 
-## Quality Check Cascading
+## Checklist Cascading
 
-Each document must pass its Quality Check (the `## Quality Check` section at end of its template) before the next document starts. Checks cascade: a failure at step N blocks all steps after N.
+Each document must complete its Checklist (the `## Checklist` section at end of its template) before the next document starts. Checks cascade: unchecked **[REQUIRED]** items hold all steps after N until the user resolves them.
 
-Gate format for each document:
+Status format for each document:
 
 ```
-GATE: [DocumentName]
-STATUS: Pass | Fail
+CHECKLIST: [DocumentName]
+STATUS: Complete | Incomplete
 CHECKS:
   - [x] IDs present and sequential
   - [x] Cross-references valid
@@ -262,16 +262,16 @@ CHECKS:
   - [x] No unresolved placeholders
   - [ ] [document-specific checks]
 
-REQUIRED_FIXES (if Fail):
-  - Fix 1: description
+DEFERRED (if Incomplete):
+  - Question 1: description
 ```
 
 Rules:
 
-- A failed Quality Check means revisions, not progression.
-- User must explicitly approve each Quality Check before proceeding.
+- An incomplete Checklist means revisions, not progression.
+- User must explicitly approve each Checklist before proceeding.
 - If a downstream doc reveals an upstream gap, fix the upstream doc first, then regenerate downstream.
-- Checks are defined in the `## Quality Check` section at end of each template file. Do not duplicate them here.
+- Checks are defined in the `## Checklist` section at end of each template file. Do not duplicate them here.
 
 ---
 
@@ -280,7 +280,7 @@ Rules:
 When resuming a partially completed pipeline:
 
 1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
-2. For each existing file, re-run the `## Quality Check` section at end of its template.
+2. For each existing file, re-run the `## Checklist` section at end of its template.
 3. If a file passes validation, skip its creation step.
 4. If a file fails validation, flag it for revision and re-enter that step.
 5. Never overwrite a passing file without user confirmation.
@@ -335,12 +335,12 @@ This chain is preserved end-to-end through doc-artifact labels.
 
 ## Step 3 Evidence Rules (doc-artifacts — no render handoffs)
 
-There is no render pipeline. Step 3 checkpoints are satisfied by doc-artifacts plus gate rubrics, with no pause/resume:
+There is no render pipeline. Step 3 collection is satisfied by doc-artifacts plus checklists, with no pause/resume:
 
-- 3B persists product-level concept directions in `Design_Direction.md` §§1–3. Concept Gate rubric §18.6 scores directions; the user selects the winner (`concept_direction`).
-- 3C persists divergent concept rationale in `wireframes/0N-[slug].md §B`. Low-Fi substance check (§18.4 criteria) runs on the doc concepts.
-- After the Low-Fi check, 3D selects prototype candidates and persists Function Visibility Matrix + state sequences in §D. Functional Prototype substance check (§18.5 criteria) runs on the doc sequences. Only after the prototype check, stress tests, comparison, and the existing UX Direction Gate may the winner receive `WF-XXX`.
-- 3G UI Design Blueprint records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after UI Gate + explicit user approval. FR (Step 5) stays blocked until the 3H design validation sign-off is recorded.
+- Concept collection persists product-level concept directions in `Design_Direction.md` §§1–3. Collection checklist verifies directions; the user selects (`concept_direction`).
+- Low-Fi substance checklist (wireframes skill) runs on the doc concepts in `wireframes/0N-[slug].md §B`.
+- After the Low-Fi check, prototype candidates are selected, persisting Function Visibility Matrix + state sequences in §D. Functional Prototype substance checklist (wireframes skill) runs on the doc sequences. Only after the prototype check, stress tests, comparison, and the existing UX Direction Gate may the winner receive `WF-XXX`.
+- 3G UI Design Blueprint records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after VD-annex checklist + explicit user approval. FR (Step 5) records only after UI-direction approval.
 - Review findings flow back via loop-back rules (see §Loop-back Rules).
 
 ### Responsibilities
@@ -449,7 +449,7 @@ To prevent excessive folder fragmentation, depth is bounded:
 [doc-set]/0N-[slug]/0M-[sub]/0P-[leaf]/         ← depth 3 (forbidden)
 ```
 
-The Quality Check section at end of each per-domain skeleton template enforces the sub-spec-depth limit --project <dir>`) enforces this limit across all 5 doc sets. Exceeding depth 2 fails the gate with a fix suggestion: "Refactor domain boundaries or merge sub-spec back into parent."
+The Checklist section at end of each per-domain skeleton template enforces the sub-spec-depth limit --project <dir>`) enforces this limit across all 5 doc sets. Exceeding depth 2 fails the Checklist with a fix suggestion: "Refactor domain boundaries or merge sub-spec back into parent."
 
 **Justification for Level 2**: in `0N-[slug]/00-index.md`, document why Level 2 is needed (e.g., "Sub-feature has its own FR domain boundaries"). The validator warns (Major, not Critical) for Level 2 without justification.
 
@@ -566,7 +566,7 @@ FR-023: The selected state shall remain identifiable before confirmation.
 
 ## Design-Discovered Requirement Protocol (v2 NEW)
 
-Wireframe (Step 3C-3F) có thể phát hiện behavior mới không có trong UC/FR (vd so sánh đồng thời cần thiết để user hiểu difference).
+Wireframe (stage 6) có thể phát hiện behavior mới không có trong UC/FR (vd so sánh đồng thời cần thiết để user hiểu difference).
 
 **Protocol** — KHÔNG cho phép tự tạo FR:
 
@@ -601,8 +601,8 @@ Khi downstream doc phát hiện vấn đề ở upstream, dùng controlled loop-
 
 | Phát hiện ở | Loop về | Lý do |
 |---|---|---|
-| Step 3B Concept Sprint | 3B Concept Gate | Nếu concept mâu thuẫn EI hypothesis → EI sai, không sửa concept |
-| Step 3C Wireframes | 3B Concept Gate | Nếu wireframe không thể realize EI hypothesis → EI sai; nếu mâu thuẫn selected direction → loop 3B |
+| Concept collection | — (fix EI rationale in place) | Nếu concept mâu thuẫn EI hypothesis → EI sai: sửa EI rationale, không sửa concept |
+| Wireframes (stage 6) | Concept collection | Nếu wireframe không thể realize EI hypothesis → EI sai: sửa EI rationale; nếu mâu thuẫn selected direction → quay lại concept collection |
 | Step 5 FR | PRD §5 Product Truth | Nếu FR cần behavior mới → update PRD §5 trước (Design-Discovered Protocol) |
 | Step 7 UX Flow | Step 5 FR hoặc Step 6 WF | Nếu state behavior thiếu → FR; nếu screen topology sai → WF |
 | Step 3G UI Design | Step 6 Wireframes | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Concept Gate. |
@@ -709,14 +709,14 @@ Sau migration, không dùng field `design_system` (đã deprecate). Nếu user c
 
 1. **File safety**: Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Never outside.
 2. **ID stability**: Once assigned, IDs stay. No renumbering, no recycling. VD-XXX cũng tuân thủ rule này.
-3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the Quality Check.
+3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the Checklist.
 4. **Traceability**: Every FR→FS, every WF→FS (+UC truth via PRD §5), every UX Flow→WF+FS+FR, every UI→VD. No orphans. Every WF↔FS link is bidirectional after the wireframe back-fill.
 5. **Boundary respect**: Own your domain. Reference across docs, do not duplicate.
-6. **Approval gates**: User must approve each gate. No auto-advancing.
+6. **User approval**: User must approve each document. No auto-advancing.
 7. **Resume awareness**: Check existing files first. Never overwrite without confirmation.
-8. **Completion summary**: After pipeline, list every file, ID count, and Quality Check result.
+8. **Completion summary**: After pipeline, list every file, ID count, and Checklist result.
 9. **Split format always**: From stage 5 onward, every doc set is master index + per-domain folder. Never produce a monolithic intermediate.
-10. **Slug 1:1 alignment**: Per-domain files across `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the gate.
+10. **Slug 1:1 alignment**: Per-domain files across `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the Checklist.
 
 **v2 additions:**
 

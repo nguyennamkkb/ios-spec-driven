@@ -93,77 +93,78 @@ For agents (`project-docs-flows`, downstream):
 
 ---
 
-## §5. Quality Check
+## §5. Checklist
 
-> Self-verify AFTER writing each per-domain file. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER writing each per-domain file. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Master Index Structural
-- [ ] Master file ≤ 200 lines (this file)
-- [ ] §0 Document Conventions includes: WF-XXX, Archetype (5 options), Density (3 options), Visual Hierarchy #1-#4, Content Zones A/B/C/D
-- [ ] §1 Project Meta filled: Design System Selected (token file name), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution
-- [ ] §2 Domain Map: one row per `wireframes/0N-*.md` file with Screens Owned + Primary Archetype + Owner
-- [ ] §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner FR
-- [ ] §6 Document Version set: Version 2.0
+- [ ] **[REQUIRED]** Master file ≤ 200 lines (this file) (§5)
+- [ ] **[REQUIRED]** §0 Document Conventions includes: WF-XXX, Archetype (5 options), Density (3 options), Visual Hierarchy #1-#4, Content Zones A/B/C/D (§5)
+- [ ] **[REQUIRED]** §1 Project Meta filled: Design System Selected (token file name), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution (§5)
+- [ ] **[REQUIRED]** §2 Domain Map: one row per `wireframes/0N-*.md` file with Screens Owned + Primary Archetype + Owner (§5)
+- [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner FR (§5)
+- [ ] **[REQUIRED]** §6 Document Version set: Version 2.0 (§5)
 
-#### Design System (mandatory before any drawing)
-- [ ] Design system file chosen from 10 token files in `shared/DESIGN_TOKEN_*.json`
-- [ ] Design system persisted in `.project-docs-state.json` (`design_system` + `design_system_confirmed_at`)
-- [ ] Every per-domain file declares `**Design System**: [token-name]` at the top
-- [ ] Every screen has Design System declaration (matches state file)
+#### Design System (declared before any drawing)
+- [ ] **[REQUIRED]** Design system file chosen from 10 token files in `shared/DESIGN_TOKEN_*.json` (§5)
+- [ ] **[REQUIRED]** Design system persisted in `.project-docs-state.json` (`design_system` + `design_system_confirmed_at`) (§5)
+- [ ] **[REQUIRED]** Every per-domain file declares `**Design System**: [token-name]` at the top (§5)
+- [ ] **[REQUIRED]** Every screen has Design System declaration (matches state file) (§5)
 
 #### Coverage Rules
-- [ ] Every screen from PRD §8 Screen Inventory has corresponding WF-XXX entry
-- [ ] **Mandatory system screens present**: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall
-- [ ] Every screen has "Owner UC" cite to `PRD.md §5 UC-XXX`
-- [ ] Every screen has "Owner FR" cite to `functional-requirements/0N-[slug].md §B FR-XXX`
-- [ ] Slug 1:1 alignment with `functional-requirements/`, `ux-flows/`, `roadmap/`
+- [ ] **[REQUIRED]** Every screen from PRD §8 Screen Inventory has corresponding WF-XXX entry (§5)
+- [ ] **[REQUIRED]** **Mandatory system screens present**: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall (§5)
+- [ ] **[REQUIRED]** Every screen has "Owner UC" cite to `PRD.md §5 UC-XXX` (§5)
+- [ ] **[REQUIRED]** Every screen has "Owner FR" cite to `functional-requirements/0N-[slug].md §B FR-XXX` (§5)
+- [ ] **[REQUIRED]** Slug 1:1 alignment with `functional-requirements/`, `ux-flows/`, `roadmap/` (§5)
 
 #### Per-Domain File Structural (each `wireframes/0N-*.md`)
-- [ ] All 7 sections A→G populated (no empty sections)
-- [ ] §A Domain Overview: A.1 What, A.2 Screen list (archetype + density table), A.3 Design tokens used, A.4 Entry/Exit
-- [ ] §B Per-Screen Wireframes: each screen has archetype + density + visual hierarchy #1-#4 + content zones + ASCII layout + ≥ 1 layout variant (Medium/Dense) + 7 states + component list + a11y + entry/exit + cross-references
-- [ ] §C Screen-Specific UX Enhancements: per-screen enhancements cite `_app-wide-patterns.md §X.Y`
-- [ ] §D Component Bindings: table of components with token references
-- [ ] §E Layout Variants Summary: compact summary table
-- [ ] §F Cross-Domain References: Hands off TO + FROM + Shared screens
-- [ ] §G Wireframe Implications from UC + FR: constraints + verification checklist
+- [ ] **[REQUIRED]** All 7 sections A→G populated (no empty sections) (§5)
+- [ ] **[REQUIRED]** §A Domain Overview: A.1 What, A.2 Screen list (archetype + density table), A.3 Design tokens used, A.4 Entry/Exit (§5)
+- [ ] **[REQUIRED]** §B Per-Screen Wireframes: each screen has archetype + density + visual hierarchy #1-#4 + content zones + ASCII layout + ≥ 1 layout variant (Medium/Dense) + 7 states + component list + a11y + entry/exit + cross-references (§5)
+- [ ] **[REQUIRED]** §C Screen-Specific UX Enhancements: per-screen enhancements cite `_app-wide-patterns.md §X.Y` (§5)
+- [ ] **[REQUIRED]** §D Component Bindings: table of components with token references (§5)
+- [ ] **[REQUIRED]** §E Layout Variants Summary: compact summary table (§5)
+- [ ] **[REQUIRED]** §F Cross-Domain References: Hands off TO + FROM + Shared screens (§5)
+- [ ] **[REQUIRED]** §G Wireframe Implications from UC + FR: constraints + verification checklist (§5)
 
 #### Per-Screen Minimum Content
-- [ ] Archetype declared (one of: Discovery, Action, Consumption, Management, Social)
-- [ ] Density declared (one of: Dense 6+ / Medium 3-5 / Light 1-2)
-- [ ] Visual Hierarchy: 4 items ordered #1 → #4
-- [ ] Content Zones Map: Zone A/B/C/D mapped to archetype semantics
-- [ ] ASCII Layout with `${token.path}` references (no hardcoded hex/rgb)
-- [ ] Layout Variants: ≥ 1 variant for Medium/Dense screens
-- [ ] 7 States per screen: 3 user-context (First Visit + Returning + Error) + 4 data (Default + Loading + Empty + Error)
-- [ ] Component list cites `_common-components.md §X.Y`
-- [ ] a11y notes cite `_app-wide-patterns.md §X.Y`
-- [ ] Entry / Exit points match UC §C entry/exit
+- [ ] **[REQUIRED]** Archetype declared (one of: Discovery, Action, Consumption, Management, Social) (§5)
+- [ ] **[REQUIRED]** Density declared (one of: Dense 6+ / Medium 3-5 / Light 1-2) (§5)
+- [ ] **[REQUIRED]** Visual Hierarchy: 4 items ordered #1 → #4 (§5)
+- [ ] **[REQUIRED]** Content Zones Map: Zone A/B/C/D mapped to archetype semantics (§5)
+- [ ] **[REQUIRED]** ASCII Layout with `${token.path}` references (no hardcoded hex/rgb) (§5)
+- [ ] **[REQUIRED]** Layout Variants: ≥ 1 variant for Medium/Dense screens (§5)
+- [ ] **[REQUIRED]** 7 States per screen: 3 user-context (First Visit + Returning + Error) + 4 data (Default + Loading + Empty + Error) (§5)
+- [ ] **[REQUIRED]** Component list cites `_common-components.md §X.Y` (§5)
+- [ ] **[REQUIRED]** a11y notes cite `_app-wide-patterns.md §X.Y` (§5)
+- [ ] **[REQUIRED]** Entry / Exit points match UC §C entry/exit (§5)
 
 #### IDs & Sequence
-- [ ] WF-XXX sequential within each domain file
-- [ ] WF-XXX globally unique across ALL per-domain files (no reuse, no overlap)
+- [ ] **[REQUIRED]** WF-XXX sequential within each domain file (§5)
+- [ ] **[REQUIRED]** WF-XXX globally unique across ALL per-domain files (no reuse, no overlap) (§5)
 
 #### Tokens & Components (catalog discipline)
-- [ ] Every component reference uses `${token.path}` from chosen design system (NO hardcoded hex like `#87CEEB`)
-- [ ] Every component cites `_common-components.md §X.Y` (no inline redefinition)
-- [ ] Every a11y note cites `_app-wide-patterns.md §X.Y`
-- [ ] NO invented patterns (only base catalog or Extension Log entries)
+- [ ] **[REQUIRED]** Every component reference uses `${token.path}` from chosen design system (NO hardcoded hex like `#87CEEB`) (§5)
+- [ ] **[REQUIRED]** Every component cites `_common-components.md §X.Y` (no inline redefinition) (§5)
+- [ ] **[REQUIRED]** Every a11y note cites `_app-wide-patterns.md §X.Y` (§5)
+- [ ] **[REQUIRED]** NO invented patterns (only base catalog or Extension Log entries) (§5)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] Cross-Screen Component Consistency Audit run (same component → same size/position/icon/color across screens)
-- [ ] Deviations documented in §F.3 or §G with rationale
-- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
-- [ ] Each screen has User Intent matching UC's User Intent field
+- [ ] **[OPTIONAL]** Cross-Screen Component Consistency Audit run (same component → same size/position/icon/color across screens)
+- [ ] **[OPTIONAL]** Deviations documented in §F.3 or §G with rationale
+- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
+- [ ] **[OPTIONAL]** Each screen has User Intent matching UC's User Intent field
 
 ### Cross-Document (downstream consumers)
-- [ ] UX_Flows (Step 7) will mirror `0N-[slug].md` file names (slug 1:1)
-- [ ] UX_Flows will reference every WF-XXX from §3 Screen Inventory Summary
-- [ ] Roadmap (Step 8) will use WF-XXX references in spec §C Covers
-
+- [ ] **[REQUIRED]** UX_Flows (Step 7) will mirror `0N-[slug].md` file names (slug 1:1) (§5)
+- [ ] **[REQUIRED]** UX_Flows will reference every WF-XXX from §3 Screen Inventory Summary (§5)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will use WF-XXX references in spec §C Covers (§5)
 ---
 
 ## §6. Document Version

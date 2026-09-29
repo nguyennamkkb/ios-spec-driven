@@ -24,7 +24,7 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         self.assertIn("Function Visibility Matrix", wireframes)
         self.assertIn("Remove 30% Stress Test", wireframes)
         self.assertIn("Power User Stress Test", wireframes)
-        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
+        self.assertIn("holds comparison and WF allocation", wireframes)
         self.assertIn("Do NOT allocate WF-XXX", wireframes)
 
     def test_state_tracks_resumable_prototype_target(self):
@@ -32,9 +32,10 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         design = state["design_direction"]
         featurescreen = state["featurescreen"]
 
-        self.assertEqual(state["$schema_version"], "project-docs-state-v4")
+        self.assertEqual(state["$schema_version"], "project-docs-state-v5")
         self.assertIsNone(design["concept_direction"])
         self.assertEqual(featurescreen["status"], "pending")
+        self.assertEqual(state["checklists"]["wireframes"], "pending")
         self.assertNotIn("pencil", state)
 
     def test_doc_artifact_prototype_protocol_replaces_renderer(self):
@@ -43,7 +44,7 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         self.assertIn("Functional Prototype substance review", wireframes)
         self.assertIn("EI-XXX / Prototype-A / P0", wireframes)
         self.assertIn("Function Visibility Matrix", wireframes)
-        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
+        self.assertIn("holds comparison and WF allocation", wireframes)
 
     def test_wireframe_artifact_persists_full_prototype_reasoning(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
@@ -65,10 +66,9 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         master = read("skills/mobile-ui-master/SKILL.md")
 
         self.assertIn("Functional Prototype substance review", wireframes)
-        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
+        self.assertIn("holds comparison and WF allocation", wireframes)
         self.assertIn("review_target = lowfi | prototype | highfi", master)
-        self.assertIn("Functional Prototype Evidence Check", master)
-        self.assertIn("does not add a new weighted gate", master)
+        self.assertNotIn("Functional Prototype Evidence Check", master)
 
 
 if __name__ == "__main__":

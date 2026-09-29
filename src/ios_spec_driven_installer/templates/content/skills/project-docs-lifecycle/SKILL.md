@@ -14,20 +14,20 @@ Before executing this skill, you MUST read these files:
 
 - MUST write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
 - MUST NOT overwrite an existing file without explicit user confirmation
-- MUST NOT skip the Quality Check
+- MUST NOT skip the Checklist
 - MUST NOT fabricate prerequisite content
 - MUST keep section IDs and naming stable across documents
 - MUST display a delivery summary before asking for approval
 - MUST record progress on pause so the next session can resume
-- MUST run the `## Quality Check` section at the end of each template file with the current doc-type:
-  - PRD → check `doc-templates/PRD.md` §Quality Check
-  - Overview → check `doc-templates/Overview.md` §Quality Check
-  - Design Direction → check `doc-templates/Design_Direction.md` §Quality Check
-  - Feature Screens → check `doc-templates/Feature_Screen.md` §Quality Check
-  - Functional Requirements → check `doc-templates/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Quality Check
-  - Wireframes → check `doc-templates/Wireframes.md` §Quality Check (covers per-domain Quality Check; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
-  - UX Flows → check `doc-templates/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Quality Check
-  - Roadmap → check `doc-templates/Project_Implementation_Roadmap.md` + `roadmap/_roadmap-skeleton.md` + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` §Quality Check
+- MUST run the `## Checklist` section at the end of each template file with the current doc-type:
+  - PRD → check `doc-templates/PRD.md` §Checklist
+  - Overview → check `doc-templates/Overview.md` §Checklist
+  - Design Direction → check `doc-templates/Design_Direction.md` §Checklist
+  - Feature Screens → check `doc-templates/Feature_Screen.md` §Checklist
+  - Functional Requirements → check `doc-templates/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Checklist
+  - Wireframes → check `doc-templates/Wireframes.md` §Checklist (covers per-domain Checklist; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
+  - UX Flows → check `doc-templates/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Checklist
+  - Roadmap → check `doc-templates/Project_Implementation_Roadmap.md` + `roadmap/_roadmap-skeleton.md` + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` §Checklist
 
 # Project Docs Lifecycle
 
@@ -70,12 +70,12 @@ Common lifecycle pattern: every per-doc skill follows the same 4-phase process (
 - Use the template and structure defined by the per-doc skill
 - Insert content generated from context gathered in Phase 1
 - Preserve section IDs and heading anchors for cross-document links
-- Run the `## Quality Check` section at the end of the corresponding template file (see Non-Negotiable Rules for the mapping)
-- If the Quality Check reports failing items, fix them before proceeding
+- Run the `## Checklist` section at the end of the corresponding template file (see Non-Negotiable Rules for the mapping)
+- If the Checklist reports unchecked **[REQUIRED]** items, resolve them with the user before proceeding
 
 ### Phase 4: Validate and Confirm
 
-1. Run the `## Quality Check` section at the end of the template file one final time — every item must be self-verified
+1. Run the `## Checklist` section at the end of the template file one final time — every item must be self-verified (unchecked = ask user, never invent)
 2. Display a delivery summary to the user:
    - **File created**: `{{IDE_CONFIG_DIR}}specs/[project-name]/[DocType].md`
    - **Sections**: count and list of top-level sections
@@ -92,10 +92,10 @@ Common lifecycle pattern: every per-doc skill follows the same 4-phase process (
 
 | Trigger | Validation Source |
 |---------|-------------------|
-| After Phase 3 Write Document | `## Quality Check` section at end of corresponding template (see Non-Negotiable Rules) |
-| After Phase 4 re-validate | Same `## Quality Check` section |
+| After Phase 3 Write Document | `## Checklist` section at end of corresponding template (see Non-Negotiable Rules) |
+| After Phase 4 re-validate | Same `## Checklist` section |
 
-A failing Quality Check blocks progression. Fix failing items and re-run before declaring the document ready.
+An incomplete Checklist holds progression. Resolve unchecked items and re-run before declaring the document ready.
 
 ---
 
@@ -103,9 +103,9 @@ A failing Quality Check blocks progression. Fix failing items and re-run before 
 
 - **Prerequisite file missing**: report the gap, pause. Do NOT fabricate content.
 - **Target file already exists**: ask user (overwrite / merge / skip). Default to skip.
-- **Quality Check failure**: list concrete fix requests, loop back to Phase 3. Do NOT mark ready.
+- **Checklist incomplete**: list concrete resolve requests, loop back to Phase 3. Do NOT mark ready.
 - **User pauses mid-flow**: record progress (current phase, partial output) so the next session can resume.
-- **Invalid doc-type identifier for gate**: stop and check the mapping in Non-Negotiable Rules.
+- **Invalid doc-type identifier**: stop and check the mapping in Non-Negotiable Rules.
 
 ---
 

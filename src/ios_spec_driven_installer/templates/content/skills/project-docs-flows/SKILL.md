@@ -144,7 +144,7 @@ Before writing:
 - `functional-requirements/{NN}-{slug}.md` exists
 - `ux-flows/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
 
-Mismatched slug fails the gate.
+Mismatched slug fails the Checklist.
 
 #### 4.4 Per-screen flow minimum content
 
@@ -205,9 +205,9 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed flow content here — it lives in domain files + cross-cutting file.
 
-### Step 8: Quality Check and Confirmation
+### Step 8: Checklist and Confirmation
 
-1. **Run Quality Check sections** at end of:
+1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` (master index)
    - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` (per-domain file)
    - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
@@ -265,7 +265,7 @@ Each enhancement flow: trigger → action → feedback → resolution.
 
 ## Validation
 
-Validation is performed by the `## Quality Check` section at end of these templates:
+Validation is performed by the `## Checklist` section at end of these templates:
 - `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` (master index)
 - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` (per-domain file)
 - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
@@ -281,7 +281,7 @@ Read and self-verify every item in all three before declaring the document set c
 - **Critical goal with no recovery path**: add explicit recovery flow before approval.
 - **Slug mismatch between wireframes/ and ux-flows/**: STOP. Align slugs 1:1.
 - **Multi-domain journey duplicated in per-domain**: remove from per-domain, keep only in `_cross-cutting-flows.md`.
-- **Quality gate failure**: revise, re-run gate.
+- **Checklist incomplete**: revise, re-run checklist.
 
 ---
 

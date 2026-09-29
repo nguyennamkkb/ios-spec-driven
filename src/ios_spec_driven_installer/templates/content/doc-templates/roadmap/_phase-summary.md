@@ -176,54 +176,56 @@ When project is Small, phase boundaries blur and sub-spec rule applies aggressiv
 
 ---
 
-## Quality Check
+## Checklist
 
-> Self-verify AFTER building phase view from `_dependency-graph.md`. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER building phase view from `_dependency-graph.md`. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Per-Phase Structure (every Phase-N)
-- [ ] Phase has Theme (one-line description)
-- [ ] Phase has Entry criteria (bulleted list, specific testable conditions)
-- [ ] Phase has Deliverables table (max 3 specs with Spec ID + Name + Domain + Owner + Files + Status)
-- [ ] Phase has Exit criteria (checkboxes, specific testable conditions)
+- [ ] **[REQUIRED]** Phase has Theme (one-line description) (§Per-Phase Structure)
+- [ ] **[REQUIRED]** Phase has Entry criteria (bulleted list, specific testable conditions) (§Per-Phase Structure)
+- [ ] **[REQUIRED]** Phase has Deliverables table (max 3 specs with Spec ID + Name + Domain + Owner + Files + Status) (§Per-Phase Structure)
+- [ ] **[REQUIRED]** Phase has Exit criteria (checkboxes, specific testable conditions) (§Per-Phase Structure)
 
 #### Phase Count by Size
-- [ ] Small project: 1-2 phases
-- [ ] Medium project: 2-4 phases
-- [ ] Large project: 4+ phases
+- [ ] **[REQUIRED]** Small project: 1-2 phases (§Phase Count)
+- [ ] **[REQUIRED]** Medium project: 2-4 phases (§Phase Count)
+- [ ] **[REQUIRED]** Large project: 4+ phases (§Phase Count)
 
 #### Max Specs per Phase
-- [ ] Every phase has ≤ 3 specs in Deliverables table
-- [ ] If exceeded → move specs to next phase
+- [ ] **[REQUIRED]** Every phase has ≤ 3 specs in Deliverables table (§Max Specs)
+- [ ] **[REQUIRED]** If exceeded → move specs to next phase (§Max Specs)
 
 #### Infra Specs
-- [ ] Spec-001 (project-structure) in Phase-1
-- [ ] Spec-002 (shared-foundations) in Phase-1
+- [ ] **[REQUIRED]** Spec-001 (project-structure) in Phase-1 (§Infra Specs)
+- [ ] **[REQUIRED]** Spec-002 (shared-foundations) in Phase-1 (§Infra Specs)
 
 #### Dependency References
-- [ ] Every spec's `Depends on` column references valid Spec-XXX from `_dependency-graph.md`
-- [ ] All Phase-2+ specs depend only on Phase-1 (or earlier) specs
-- [ ] NO forward dependencies (spec depends on later-phase spec)
+- [ ] **[REQUIRED]** Every spec's `Depends on` column references valid Spec-XXX from `_dependency-graph.md` (§Dependency References)
+- [ ] **[REQUIRED]** All Phase-2+ specs depend only on Phase-1 (or earlier) specs (§Dependency References)
+- [ ] **[REQUIRED]** NO forward dependencies (spec depends on later-phase spec) (§Dependency References)
 
 #### Cross-Reference to `_dependency-graph.md`
-- [ ] Phase ordering matches `_dependency-graph.md`
-- [ ] Spec catalog entries match `_dependency-graph.md` exactly (same Spec IDs)
-- [ ] Scaling Adjustments table at bottom reflects actual phase count
+- [ ] **[REQUIRED]** Phase ordering matches `_dependency-graph.md` (§Cross-Reference)
+- [ ] **[REQUIRED]** Spec catalog entries match `_dependency-graph.md` exactly (same Spec IDs) (§Cross-Reference)
+- [ ] **[REQUIRED]** Scaling Adjustments table at bottom reflects actual phase count (§Cross-Reference)
 
 #### Phase Ordering Rationale
-- [ ] Each phase has explicit "Why this order" rationale
-- [ ] Order reflects dependencies (infra → auth → features → polish)
+- [ ] **[REQUIRED]** Each phase has explicit "Why this order" rationale (§Rationale)
+- [ ] **[REQUIRED]** Order reflects dependencies (infra → auth → features → polish) (§Rationale)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] Every Deliverables row has Status (Planned / In Progress / Completed / Deferred)
-- [ ] Cumulative Coverage Tracker percentages reasonable for project size:
+- [ ] **[OPTIONAL]** Every Deliverables row has Status (Planned / In Progress / Completed / Deferred)
+- [ ] **[OPTIONAL]** Cumulative Coverage Tracker percentages reasonable for project size:
   - Small peaks at 70-100% by Phase-2
   - Medium peaks at 70-100% by Phase-4
   - Large peaks at 70-100% by Phase-5+
 
 ### Cross-Document (consistency)
-- [ ] Every Spec-XXX in Deliverables table also in `_dependency-graph.md` Spec Catalog
-- [ ] Entry/Exit criteria match per-domain `roadmap/0N-*.md §E`
-- [ ] Phase count matches actual project size
+- [ ] **[REQUIRED]** Every Spec-XXX in Deliverables table also in `_dependency-graph.md` Spec Catalog (§Cross-Document)
+- [ ] **[REQUIRED]** Entry/Exit criteria match per-domain `roadmap/0N-*.md §E` (§Cross-Document)
+- [ ] **[REQUIRED]** Phase count matches actual project size (§Cross-Document)

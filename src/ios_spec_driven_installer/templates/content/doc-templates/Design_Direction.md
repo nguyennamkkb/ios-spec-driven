@@ -109,19 +109,23 @@ haptics per action class:
 
 ---
 
-## §7. Quality Check
+## §7. Checklist
 
-> Self-verify AFTER writing. Unchecked item = incomplete.
+> Self-verify AFTER writing. Unchecked item = ask user, never invent.
 
-- [ ] §§1–3 complete before any per-screen composition (≥3 directions, Identity Statement, archive with reasons)
-- [ ] Selected direction recorded as `concept_direction` only after Concept Gate pass + explicit user choice
-- [ ] §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope
-- [ ] Every `VD-XXX` in §5 allocated by `project-docs-ui` after UI Gate (no other writer)
-- [ ] §6 conventions concrete (no "follow platform guidelines" hand-waving)
-- [ ] No `[TBD]` / `[TODO]` placeholders anywhere
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
+
+- [ ] **[REQUIRED]** §§1–3 complete before any per-screen composition (≥3 directions, Identity Statement, archive with reasons) (§7)
+- [ ] **[REQUIRED]** Selected direction recorded as `concept_direction` only after explicit user choice (collect directions, archive rejects, ask user to pick — no scoring gate) (§7)
+- [ ] **[REQUIRED]** §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope (§7)
+- [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-ui` after UI Gate (no other writer) (§7)
+- [ ] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)
+- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§7)
 
 ### Cross-Document (downstream consumers)
 
-- [ ] Wireframes (Step 6) will not contradict the selected direction + Identity Statement
-- [ ] 3H design validation sign-off checks VD-XXX from §5 against the approved UI Blueprint
-- [ ] Roadmap (Step 8) will use §§4–6 for design-implementation risks
+- [ ] **[REQUIRED]** Wireframes will not contradict the selected direction + Identity Statement (§7)
+- [ ] **[REQUIRED]** User approval recorded for VD-XXX in §5 against the approved UI direction (§7)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will use §§4–6 for design-implementation risks (§7)

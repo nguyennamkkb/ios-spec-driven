@@ -218,67 +218,69 @@ System shall [action derived from UC's "I want to..." goal].
 
 ---
 
-## Quality Check
+## Checklist
 
-> Self-verify AFTER writing this domain file. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER writing this domain file. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Structural (all 9 sections required — A→G with B bis + B ter)
-- [ ] §A Domain Overview — A.1 What system does, A.2 Scope Boundary (IN/OUT), A.3 I/O Contract (Inputs/Outputs/Side effects), A.4 NFRs this domain satisfies (cite catalog)
-- [ ] §B Functional Requirements — each FR has ALL fields: Source UC, Priority (matches UC), Description, Input, Processing (from UC main flow 1:1), Output, BR (Business Rules), VR (Validation Rules), ERR (Error Handling with cite), AC (verbatim from UC), NFRs Satisfied (cite catalog), Screens Touched
-- [ ] §B bis Component Behavior Matrix — rows for every multi-screen FR expression (component, screen, context, behavior difference)
-- [ ] §B ter Context-Dependent Behaviors — ≥ 2 rows per High-priority FR (context, trigger, behavior change)
-- [ ] §C Validation & Business Rules Reference — BR index table + VR index table
-- [ ] §D Error Scenarios Index — ERR table with trigger + user-facing message + recovery
-- [ ] §E Acceptance Criteria Index — AC table with Owner FR + Source UC AC + testable flag + status
-- [ ] §F NFR Mapping — NFR → how this domain satisfies + test approach
-- [ ] §G Cross-Domain References — Hands off TO + Hands off FROM + Shared NFRs
+- [ ] **[REQUIRED]** §A Domain Overview — A.1 What system does, A.2 Scope Boundary (IN/OUT), A.3 I/O Contract (Inputs/Outputs/Side effects), A.4 NFRs this domain satisfies (cite catalog) (§Structural)
+- [ ] **[REQUIRED]** §B Functional Requirements — each FR has ALL fields: Source UC, Priority (matches UC), Description, Input, Processing (from UC main flow 1:1), Output, BR (Business Rules), VR (Validation Rules), ERR (Error Handling with cite), AC (verbatim from UC), NFRs Satisfied (cite catalog), Screens Touched (§Structural)
+- [ ] **[REQUIRED]** §B bis Component Behavior Matrix — rows for every multi-screen FR expression (component, screen, context, behavior difference) (§Structural)
+- [ ] **[REQUIRED]** §B ter Context-Dependent Behaviors — ≥ 2 rows per High-priority FR (context, trigger, behavior change) (§Structural)
+- [ ] **[REQUIRED]** §C Validation & Business Rules Reference — BR index table + VR index table (§Structural)
+- [ ] **[REQUIRED]** §D Error Scenarios Index — ERR table with trigger + user-facing message + recovery (§Structural)
+- [ ] **[REQUIRED]** §E Acceptance Criteria Index — AC table with Owner FR + Source UC AC + testable flag + status (§Structural)
+- [ ] **[REQUIRED]** §F NFR Mapping — NFR → how this domain satisfies + test approach (§Structural)
+- [ ] **[REQUIRED]** §G Cross-Domain References — Hands off TO + Hands off FROM + Shared NFRs (§Structural)
 
-#### Counts (verify by grep)
-- [ ] Total FRs: __ (≥ 1 per UC in `PRD.md §5` for this feature group)
-- [ ] Total BRs: __
-- [ ] Total VRs: __
-- [ ] Total ERRs: __
-- [ ] Total ACs: __ (MUST equal source UC's AC count — carry forward verbatim)
-- [ ] High-priority FRs: __ (≤ 5 OR sub-spec rule triggered)
+#### Counts (verify with grep)
+- [ ] **[REQUIRED]** Total FRs: __ (≥ 1 per UC in `PRD.md §5` for this feature group) (§Counts)
+- [ ] **[REQUIRED]** Total BRs: __ (§Counts)
+- [ ] **[REQUIRED]** Total VRs: __ (§Counts)
+- [ ] **[REQUIRED]** Total ERRs: __ (§Counts)
+- [ ] **[REQUIRED]** Total ACs: __ (MUST equal source UC's AC count — carry forward verbatim) (§Counts)
+- [ ] **[REQUIRED]** High-priority FRs: __ (≤ 5 OR sub-spec rule triggered) (§Counts)
 
 #### AC Carry-Forward (critical invariant)
-- [ ] Every AC-XXX.Y in this file matches source UC's AC-XXX.Y **character-identical** (including WHEN/IF/THEN/WHERE keywords, whitespace, punctuation)
-- [ ] Total AC count in FR file = Total AC count in source UC file (NO additions, NO omissions)
-- [ ] NO rewriting of ACs (verbatim carry-forward only)
+- [ ] **[REQUIRED]** Every AC-XXX.Y in this file matches source UC's AC-XXX.Y **character-identical** (including WHEN/IF/THEN/WHERE keywords, whitespace, punctuation) (§AC)
+- [ ] **[REQUIRED]** Total AC count in FR file = Total AC count in source UC file (NO additions, NO omissions) (§AC)
+- [ ] **[REQUIRED]** NO rewriting of ACs (verbatim carry-forward only) (§AC)
 
 #### IDs & Sequence
-- [ ] FR-XXX sequential within this file (no gaps, no duplicates globally)
-- [ ] BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y use `.Y` correctly (sub of parent FR)
-- [ ] AC-XXX.Y matches source UC's AC-XXX.Y verbatim
+- [ ] **[REQUIRED]** FR-XXX sequential within this file (no gaps, no duplicates globally) (§IDs)
+- [ ] **[REQUIRED]** BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y use `.Y` correctly (sub of parent FR) (§IDs)
+- [ ] **[REQUIRED]** AC-XXX.Y matches source UC's AC-XXX.Y verbatim (§IDs)
 
 #### Source UC Trace
-- [ ] Every FR has `Source UC:` field pointing to valid UC-XXX in `PRD.md §5`
-- [ ] Every UC in `PRD.md §5` for this feature group has ≥ 1 FR in this file (no orphan UCs)
-- [ ] Every FR's Priority matches source UC's Priority (High→P0, Medium→P1, Low→P2) — NO override
-- [ ] No invented FRs (all FRs derive from UC fields)
+- [ ] **[REQUIRED]** Every FR has `Source UC:` field pointing to valid UC-XXX in `PRD.md §5` (§Trace)
+- [ ] **[REQUIRED]** Every UC in `PRD.md §5` for this feature group has ≥ 1 FR in this file (no orphan UCs) (§Trace)
+- [ ] **[REQUIRED]** Every FR's Priority matches source UC's Priority (High→P0, Medium→P1, Low→P2) — NO override (§Trace)
+- [ ] **[REQUIRED]** No invented FRs (all FRs derive from UC fields) (§Trace)
 
 #### Catalog Citations (discipline)
-- [ ] Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target)
-- [ ] Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md §X.Y`
-- [ ] Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy)
-- [ ] NO invented NFR patterns (only base catalog or Extension Log entries)
-- [ ] NO invented reaction patterns
+- [ ] **[REQUIRED]** Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target) (§Citations)
+- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md §X.Y` (§Citations)
+- [ ] **[REQUIRED]** Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy) (§Citations)
+- [ ] **[REQUIRED]** NO invented NFR patterns (only base catalog or Extension Log entries) (§Citations)
+- [ ] **[REQUIRED]** NO invented reaction patterns (§Citations)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] Every FR has explicit Status (Planned/In Progress/Completed/Deferred)
-- [ ] Every High-priority FR has ≥ 2 context-dependent behavior rows in §B ter
-- [ ] Every multi-screen FR appears in §B bis Component Behavior Matrix
-- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs
-- [ ] BR/VR/ERR tables in §C/§D are complete (no missing rows)
+- [ ] **[OPTIONAL]** Every FR has explicit Status (Planned/In Progress/Completed/Deferred)
+- [ ] **[OPTIONAL]** Every High-priority FR has ≥ 2 context-dependent behavior rows in §B ter
+- [ ] **[OPTIONAL]** Every multi-screen FR appears in §B bis Component Behavior Matrix
+- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs
+- [ ] **[OPTIONAL]** BR/VR/ERR tables in §C/§D are complete (no missing rows)
 
 ### Cross-Document (downstream)
-- [ ] Slug 1:1 with `wireframes/0N-[slug].md` (mandatory invariant)
-- [ ] Domain file name matches the PRD §5 feature-group slug exactly
-- [ ] Wireframes (Step 6) will use this file's FRs as Source FR
-- [ ] Roadmap (Step 8) will use FR-XXX in spec `Covers` field
+- [ ] **[REQUIRED]** Slug 1:1 with `wireframes/0N-[slug].md` (mandatory invariant) (§Cross-Document)
+- [ ] **[REQUIRED]** Domain file name matches the PRD §5 feature-group slug exactly (§Cross-Document)
+- [ ] **[REQUIRED]** Wireframes (Step 6) will use this file's FRs as Source FR (§Cross-Document)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will use FR-XXX in spec `Covers` field (§Cross-Document)
 
 ---
 

@@ -1,8 +1,8 @@
 # Concept Sprint Protocol (project-docs-wireframes Phase A)
 
-Product-level creative direction sprint. Runs at Step 3B of the Concept-First pipeline, **before** any per-screen composition. Purpose: force genuine divergent exploration so the AI never boxes features into default patterns, and so the product gets a distinctive, live-product-grade design identity.
+Product-level creative direction sprint. Runs in Step 3 (concept collection) of the Concept-First pipeline, **before** any per-screen composition. Purpose: force genuine divergent exploration so the AI never boxes features into default patterns, and so the product gets a distinctive, live-product-grade design identity.
 
-Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Design_Direction.md` §§1–3 (no renders, no boards). Gate: **Concept Gate rubric §18.6**.
+Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Design_Direction.md` §§1–3 (no renders, no boards). No scoring gate: completeness checklist below; the user selects.
 
 ## Inputs
 
@@ -10,7 +10,7 @@ Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Desi
 2. Approved `PRD.md` §5 Product Truth — GF-XXX Goal Flows, priorities, ACs
 3. Approved perceptual context — First Glance, Counter Hypothesis, mental models (folded per-direction; EI allocation retired)
 4. `doc-templates/Design_Direction.md` — output template (§§1–3)
-5. `mobile-ui-master/SKILL.md` — creative composition principles + §18.6 rubric
+5. `mobile-ui-master/SKILL.md` — creative composition principles (no rubric)
 
 ## Output
 
@@ -26,7 +26,7 @@ Generate **≥3 concept directions**. Directions must differ in **structure**, n
 - motion personality (snappy vs fluid vs theatrical vs utilitarian)
 - information pacing (context-first vs outcome-first vs progressive)
 
-**Forbidden as differentiation:** colors, gradients, glass, corner radius, card-vs-list styling. A reskin of a default pattern is not a direction — it is a hard fail.
+**Forbidden as differentiation:** colors, gradients, glass, corner radius, card-vs-list styling. A reskin of a default pattern is not a direction — reject it and regenerate.
 
 ## 2. Anti-Default-Pattern Checklist (anti "đóng hộp")
 
@@ -62,48 +62,32 @@ Then 3 **signature elements** (choose across axes, not all visual):
 
 Each signature must be feasible in SwiftUI and must NOT violate platform HIG basics (signature ≠ nonstandard navigation).
 
-## 5. Concept Gate Review (doc-artifacts, no boards)
+## 5. Collection Review (doc-artifacts, no boards)
 
-After `Design_Direction.md` §§1–3 is persisted:
-
-1. Apply the Concept Gate rubric (§18.6 summary below) to each doc direction — scoring + hard-fails, no renders
-2. Record per-direction scores in `Design_Direction.md` §1
-3. Directions failing a hard fail loop back to revision; only passing directions reach user selection (§6)
+After `Design_Direction.md` §§1–3 is persisted, completeness-check each direction against the Collection Checklist below (no scoring, no weights). Incomplete directions loop back to revision; only complete directions reach user selection.
 
 ## 6. Direction Selection (user decision)
 
-Present all scored directions with the §18.6 rubric results. The user selects the direction.
+Present all complete directions (no scores). The user selects the direction.
 
 ```markdown
 USER DECISION
 Selected: <Concept X>
-Recommended: <Concept Y (highest score)> (if different)
 Reason: <user's why>
 Recorded: concept_direction = "Concept-X"
 ```
 
 Cannot silently override. The orchestrator records `concept_direction` in state.
 
-## Concept Gate §18.6 (rubric summary — canonical text lives in mobile-ui-master §18.6)
+## Concept Collection Checklist (canonical — completeness only, no scoring)
 
-| Criterion | Weight |
-|---|---:|
-| Concept-Metaphor Fit | 20 |
-| UC Coverage | 20 |
-| Distinctiveness (chất riêng) | 20 |
-| Live-Product Potential | 20 |
-| Feasibility (SwiftUI) | 10 |
-| Coherence with brand/research | 10 |
+A direction is complete when ALL of these hold; otherwise regenerate it:
 
-Pass: total ≥ 75/100, no criterion < 3/5, Distinctiveness ≥ 4/5, UC Coverage ≥ 4/5.
-
-**Hard fails (reject regardless of score):**
-- A direction is a reskin of a default template pattern
-- Anti-default-pattern checklist incomplete for any direction
-- Identity Statement missing or generic (could describe any app)
-- No rejected-alternatives archive
-- Research anchors fabricated or missing
-
+- [ ] **[REQUIRED]** Divergence Quota: part of ≥3 structurally distinct directions (navigation model, mental model, metaphor differ — not styling)
+- [ ] **[REQUIRED]** Anti-Default-Pattern Checklist done (§2 above, every box checked)
+- [ ] **[REQUIRED]** Identity Statement: one paragraph + 3 signature elements (visual, interaction, structural) (§4 above)
+- [ ] **[REQUIRED]** Rejected archive: rejected alternatives recorded with reasons
+- [ ] **[REQUIRED]** Research anchors: ≥1 sourced PRD research insight per direction (no fabricated anchors)
 ## Integration With Downstream
 
 - **6A per-screen composition**: constrained by the selected direction — compositions may vary per screen but must not contradict the direction's navigation model / mental model

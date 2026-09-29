@@ -124,60 +124,62 @@ functional-requirements/0N-[slug]/
 
 ---
 
-## Quality Check
+## Checklist
 
-> Self-verify AFTER aggregating all FR domain files. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER aggregating all FR domain files. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### §1 UC → FR Coverage
-- [ ] Every UC in `PRD.md §5` has a row here (NO missing UCs)
-- [ ] Every UC produces ≥ 1 FR (no orphan UCs)
-- [ ] "partial" coverage rows have explicit note explaining what's deferred
-- [ ] Domain (FR) column references the file where the FRs live
+- [ ] **[REQUIRED]** Every UC in `PRD.md §5` has a row here (NO missing UCs) (§1)
+- [ ] **[REQUIRED]** Every UC produces ≥ 1 FR (no orphan UCs) (§1)
+- [ ] **[REQUIRED]** "partial" coverage rows have explicit note explaining what's deferred (§1)
+- [ ] **[REQUIRED]** Domain (FR) column references the file where the FRs live (§1)
 
 #### §2 FR → UC Trace
-- [ ] Every FR across `functional-requirements/0N-*.md §B` has a row here (NO missing FRs)
-- [ ] Every FR has exactly ONE Source UC (no orphan FRs)
-- [ ] Source UC matches the `Source UC:` field in the FR file (verbatim)
-- [ ] Priority column matches FR's Priority declaration
+- [ ] **[REQUIRED]** Every FR across `functional-requirements/0N-*.md §B` has a row here (NO missing FRs) (§2)
+- [ ] **[REQUIRED]** Every FR has exactly ONE Source UC (no orphan FRs) (§2)
+- [ ] **[REQUIRED]** Source UC matches the `Source UC:` field in the FR file (verbatim) (§2)
+- [ ] **[REQUIRED]** Priority column matches FR's Priority declaration (§2)
 
 #### §3 Domain Map (1:1 Alignment — critical invariant)
-- [ ] Every row has matching `0N-[slug]` between the PRD §5 group and FR file
-- [ ] Slugs identical (lowercase, hyphenated, same index number)
-- [ ] UCs count per domain matches `PRD.md §5`
-- [ ] FRs count per domain matches `functional-requirements/0N-[slug].md`
-- [ ] ACs count per domain matches both (carry forward invariant)
+- [ ] **[REQUIRED]** Every row has matching `0N-[slug]` between the PRD §5 group and FR file (§3)
+- [ ] **[REQUIRED]** Slugs identical (lowercase, hyphenated, same index number) (§3)
+- [ ] **[REQUIRED]** UCs count per domain matches `PRD.md §5` (§3)
+- [ ] **[REQUIRED]** FRs count per domain matches `functional-requirements/0N-[slug].md` (§3)
+- [ ] **[REQUIRED]** ACs count per domain matches both (carry forward invariant) (§3)
 
 #### §4 NFR Coverage Map
-- [ ] Every selected NFR (from `Functional_Requirements.md §6`) has a row
-- [ ] Each NFR lists which domains contribute to it
-- [ ] Each NFR has a test approach
-- [ ] Cross-cutting NFRs (Performance, Security, etc.) appear in multiple domains
+- [ ] **[REQUIRED]** Every selected NFR (from `Functional_Requirements.md §6`) has a row (§4)
+- [ ] **[REQUIRED]** Each NFR lists which domains contribute to it (§4)
+- [ ] **[REQUIRED]** Each NFR has a test approach (§4)
+- [ ] **[REQUIRED]** Cross-cutting NFRs (Performance, Security, etc.) appear in multiple domains (§4)
 
 #### §5 FR Priorities (consolidated)
-- [ ] Every FR appears in §5.1 / §5.2 / §5.3 (Must / Should / Nice-to-Have)
-- [ ] Source UC + Domain File columns populated
+- [ ] **[REQUIRED]** Every FR appears in §5.1 / §5.2 / §5.3 (Must / Should / Nice-to-Have) (§5)
+- [ ] **[REQUIRED]** Source UC + Domain File columns populated (§5)
 
 #### §6 AC Carry-Forward Verification (critical — most important)
-- [ ] Every UC AC-XXX.Y has a row here
-- [ ] Every row's "FR text (mirror)" is **character-identical** to "UC text (source)"
-- [ ] WHEN / IF / THEN / WHERE keywords preserved verbatim
-- [ ] Match column shows ✓ for all rows (✗ = fix FR, do NOT edit UC)
-- [ ] AC counts match: total UC ACs == total FR ACs (NO additions, NO omissions)
+- [ ] **[REQUIRED]** Every UC AC-XXX.Y has a row here (§6)
+- [ ] **[REQUIRED]** Every row's "FR text (mirror)" is **character-identical** to "UC text (source)" (§6)
+- [ ] **[REQUIRED]** WHEN / IF / THEN / WHERE keywords preserved verbatim (§6)
+- [ ] **[REQUIRED]** Match column shows ✓ for all rows (✗ = fix FR, do NOT edit UC) (§6)
+- [ ] **[REQUIRED]** AC counts match: total UC ACs == total FR ACs (NO additions, NO omissions) (§6)
 
 #### §7 Sub-Spec Splitting
-- [ ] If any FR domain has >5 High FRs OR >15 total FRs, sub-spec rule applied
-- [ ] The new sub-spec folder structure recorded here
-- [ ] `_fr-uc-traceability.md §3` updated to reflect sub-spec structure
-- [ ] Sub-spec IDs (FR-XXX) globally unique across all sub-specs
+- [ ] **[REQUIRED]** If any FR domain has >5 High FRs OR >15 total FRs, sub-spec rule applied (§7)
+- [ ] **[REQUIRED]** The new sub-spec folder structure recorded here (§7)
+- [ ] **[REQUIRED]** `_fr-uc-traceability.md §3` updated to reflect sub-spec structure (§7)
+- [ ] **[REQUIRED]** Sub-spec IDs (FR-XXX) globally unique across all sub-specs (§7)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] No FR appears in multiple priority buckets
-- [ ] Status column populated for each FR (Planned / In Progress / Completed / Deferred)
+- [ ] **[OPTIONAL]** No FR appears in multiple priority buckets
+- [ ] **[OPTIONAL]** Status column populated for each FR (Planned / In Progress / Completed / Deferred)
 
 ### Cross-Document (consistency invariants)
-- [ ] Slug 1:1 alignment between UC and FR (critical invariant for traceability chain)
-- [ ] Wireframes (Step 6) will use this for Source FR cite
-- [ ] Roadmap (Step 8) will use this for FR → Spec Covers
+- [ ] **[REQUIRED]** Slug 1:1 alignment between UC and FR (critical invariant for traceability chain) (§Cross-Document)
+- [ ] **[REQUIRED]** Wireframes (Step 6) will use this for Source FR cite (§Cross-Document)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will use this for FR → Spec Covers (§Cross-Document)

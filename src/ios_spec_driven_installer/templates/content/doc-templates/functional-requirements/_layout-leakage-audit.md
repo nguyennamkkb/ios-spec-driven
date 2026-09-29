@@ -122,14 +122,15 @@ If "Modify batch": user provides additional classifications or overrides.
 
 ---
 
-## Quality Check
+## Checklist
 
 Before declaring migration complete:
 
-- [ ] Every FR classified (KEEP/SPLIT/RECLASSIFY/ESCALATE)
-- [ ] 0 unresolved Critical or High
-- [ ] SPLIT actions documented (behavior goes to FR, presentation goes to WF/UI)
-- [ ] RECLASSIFY actions preserve original FR ID (mark `MIGRATED_TO_PRESENTATION`)
-- [ ] ESCALATE actions resolved (UC/BR source added OR user decision documented)
-- [ ] Migration Pass criteria met
-- [ ] No placeholders
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+- [ ] **[REQUIRED]** Every FR classified (KEEP/SPLIT/RECLASSIFY/ESCALATE)
+- [ ] **[REQUIRED]** 0 unresolved Critical or High
+- [ ] **[REQUIRED]** SPLIT actions documented (behavior goes to FR, presentation goes to WF/UI)
+- [ ] **[REQUIRED]** RECLASSIFY actions preserve original FR ID (mark `MIGRATED_TO_PRESENTATION`)
+- [ ] **[REQUIRED]** ESCALATE actions resolved (UC/BR source added OR user decision documented)
+- [ ] **[REQUIRED]** No placeholders

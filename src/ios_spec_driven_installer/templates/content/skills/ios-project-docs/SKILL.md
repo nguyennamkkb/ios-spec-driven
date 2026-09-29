@@ -15,7 +15,7 @@ Create full project documentation for `<project-name> [options]`.
 - `--size small`: skip `overview.md` inside Step 2 after user confirmation, 14-source research target, 1–2 roadmap phases, relaxed sub-spec rule
 - `--size medium` (default): full pipeline, 28-source research target, 2–4 roadmap phases, normal sub-spec rule
 - `--size large`: full pipeline, 35+ source research target, 4+ roadmap phases, strict sub-spec rule
-- `--strict`: fail on Major severity too (default: only Critical/Hard-Fail blocks progression)
+- `--strict`: verify Suggested (OPTIONAL) checks too (default: REQUIRED only; unchecked REQUIRED holds progression)
 - `--continue`: resume from `.project-docs-state.json`
 
 ### Deprecated / removed
@@ -33,7 +33,7 @@ Create full project documentation for `<project-name> [options]`.
 |---|---|
 | 1 | `project-docs-prd` |
 | 2 | `project-docs-prd` (Overview production) |
-| 3 | `project-docs-design-direction` (owns 3B/3G/3H orchestration; VD production stays in `project-docs-ui`) |
+| 3 | `project-docs-design-direction` (owns concept-collection + 3G orchestration; VD production stays in `project-docs-ui`) |
 | 4 | `project-docs-wireframes` (Feature Screens) |
 | 5 | `project-docs-fr` |
 | 6 | `project-docs-wireframes` (Step 6 section owns wireframe bodies since D3; D6 wires WF ownership + FS back-fill) |
@@ -44,17 +44,17 @@ Supporting skills (all steps): `project-docs-lifecycle`, `project-docs-contract`
 
 ---
 
-## Quality Check Integration
+## Checklist Integration
 
-- After each step, run the corresponding template `## Quality Check`.
-- Step 3 runs: **Concept Gate rubric** (`mobile-ui-master §18.6`, at 3B, applied to `Design_Direction.md` §§1–3) + **UI Gate** (`mobile-ui-master §18.2`, at 3G). Wireframe gates (Low-Fi §18.4, Prototype §18.5, UX Direction) run at Step 6.
-- Critical / Hard-Fail blocks progression. Major warns unless `--strict`.
+- After each step, run the corresponding template `## Checklist`.
+- Step 3 runs: **concept collection checklist** (concept-sprint.md, at stage 3, applied to `Design_Direction.md` §§1–3) + **VD-annex checklist** (at 3G). Wireframe checklists (Low-Fi, Prototype, UX Direction decision) run at Step 6.
+- Unchecked **[REQUIRED]** holds progression; **[OPTIONAL]** items verify unless `--strict` (with `--strict`, unchecked OPTIONAL also holds).
 
 ---
 
 ## State File (`.project-docs-state.json`)
 
-Schema: `project-docs-state-v4`
+Schema: `project-docs-state-v5`
 
 Stores:
 
@@ -62,13 +62,13 @@ Stores:
 - `design_direction.{concept_direction, ui_strategy, status, confirmed_at}`
 - `featurescreen.{status, confirmed_at, screens}`
 - `migration.{from_schema, legacy_design_system}`
-- `current_step`, `completed_steps`, `gate_results`
+- `current_step`, `completed_steps`, `checklists`
 
 ### State ownership
 
 **Per-doc skills own:**
-- `status = "gate_passed"`
-- `gate_results.<step> = "passed"`
+- `status = "complete"` via `checklists.<doc>`
+- `checklists.<step> = "complete"`
 
 **Orchestrator owns:**
 - `status = "approved"`
@@ -80,6 +80,10 @@ Stores:
 
 In-flight v3 projects: replace retired state blocks per the v4 Stores list above (carry `concept_direction` into `design_direction` when present, else null); set `migration.from_schema = "project-docs-state-v3"` and `$schema_version = "project-docs-state-v4"`.
 
+### v4 → v5 migration
+
+In-flight v4 projects: replace the `gate_results` block with `checklists` (8 docs, all `"pending"`); set `migration.from_schema = "project-docs-state-v4"` and `$schema_version = "project-docs-state-v5"`.
+
 ---
 
 # Workflow: 8 Stages in Order
@@ -90,21 +94,21 @@ For each step:
    - required template(s), and
    - explicitly required upstream artifacts.
 2. Invoke the listed per-doc skill.
-3. Run template Quality Check + relevant Gate.
+3. Run template Checklist.
 4. Persist state.
 5. Ask user: **Approve / Modify / Pause**.
 6. Never bypass required Concept / Low-Fi / Prototype evidence or UI validation.
 
-| Step | Document | Per-Doc Skill | Gate |
+| Step | Document | Per-Doc Skill | Checklist |
 |---|---|---|---|
-| 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Quality Check |
-| 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Quality Check |
-| **3** | **`Design_Direction.md` (3B concept + 3G UI direction + 3H sign-off)** | **`project-docs-design-direction` → `project-docs-ui` (VD production)** | **Concept Gate §18.6 + UI Gate §18.2** |
-| 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-wireframes` | FS Quality Check (trace + states + error cover) |
-| 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Gate + Layout Leakage Test |
-| 6 | `Wireframes.md` + `wireframes/` + WF allocation (moved from Step 3 in D3) | `project-docs-wireframes` | Low-Fi §18.4 + Prototype §18.5 + UX Direction Gate |
-| 7 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Gate |
-| 8 | `Project_Implementation_Roadmap.md` + `roadmap/` | `project-docs-roadmap` | Roadmap Gate |
+| 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Checklist |
+| 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Checklist |
+| **3** | **`Design_Direction.md` (concept collection + 3G UI direction + approval)** | **`project-docs-design-direction` → `project-docs-ui` (VD production)** | **Collection checklist + VD-annex checklist** |
+| 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-wireframes` | FS Checklist (trace + states + error cover) |
+| 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
+| 6 | `Wireframes.md` + `wireframes/` + WF allocation (moved from Step 3 in D3) | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision |
+| 7 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Checklist |
+| 8 | `Project_Implementation_Roadmap.md` + `roadmap/` | `project-docs-roadmap` | Roadmap Checklist |
 
 ---
 
@@ -113,7 +117,7 @@ For each step:
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/PRD.md`
 2. Invoke `project-docs-prd`
 3. Confirm project size and persist `size + size_confirmed_at`
-4. Run Quality Check
+4. Run Checklist
 5. Ask user: **Approve / Modify / Pause**
 
 ---
@@ -124,17 +128,17 @@ After Step 1 approved. Owner: `project-docs-prd`.
 
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Overview.md`
 2. For `size = medium|large`: produce the standalone `Overview.md` (vision summary, architecture direction, tech stack, execution notes — split out of PRD). For `size = small`: skip `overview.md` after user confirmation.
-3. Run Quality Check
+3. Run Checklist
 4. Ask user: **Approve / Modify / Pause**
 
 ---
 
 # Step 3: Design Direction (Concept + UI Direction)
 
-Step 3 produces the design-direction stage via the `project-docs-design-direction` skill (3B concept + 3G UI direction + 3H sign-off), persisted in `Design_Direction.md`. Concept protocol: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` (read by the design-direction skill).
+Step 3 produces the design-direction stage via the `project-docs-design-direction` skill (concept collection + 3G UI direction + approval), persisted in `Design_Direction.md`. Concept protocol: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` (read by the design-direction skill).
 
 1. Invoke `project-docs-design-direction`
-2. Run Quality Check (`Design_Direction.md` §§1–7 + gate records: `gate_results.concept/ui = "passed"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at 3G: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator sets `gate_results.step3_complete = "passed"` after 3H)
+2. Run Checklist (`Design_Direction.md` §§1–7 + approval records: `checklists.design_direction = "complete"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at 3G: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator records `"approved"` after user Approve)
 3. Ask user: **Approve / Modify / Pause**
 
 ---
@@ -151,11 +155,10 @@ After Step 3 approved, before Step 5. Owner: `project-docs-wireframes`.
    - typed fields (type + required + validation + error key)
    - actions (trigger + enabled-condition + loading/success/failure) WITHOUT `WF-XXX`/`FR-XXX` links
    - 6 screen states (`loading` / `content` / `empty` / `error` / `offline` / `permission-denied`)
-   - error mapping (every function failure → message + recovery)
    - per-screen Function Visibility Matrix (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`)
    - 3–5 Given/When/Then acceptance
 3. Rules: NO VD tokens (colors/fonts/spacing/motion stay in `Design_Direction.md` §§4–5); two-phase trace — phase 1 (here): screens + functions recorded with UC trace only, NO `WF-XXX`/`FR-XXX` links (no forward reads); phase 2: function stage derives FR from FS (FS→FR forward), wireframe stage allocates `WF-XXX` and back-fills FS↔WF links; the `WF → FR` direct path stays banned (Step 5 rule)
-4. Run Quality Check
+4. Run Checklist
 5. Ask user: **Approve / Modify / Pause**
 
 ---
@@ -191,16 +194,14 @@ Never `WF → FR` directly.
 
 7. Dark-pattern screen — flag any FR exhibiting manipulation; every flagged FR requires an explicit exit path or consent record:
    - nagging (repeated prompts pushing an action the user declined) → flag + add decline-persistence (no re-prompt window or user setting to disable)
-   - streak anxiety (loss-framed streaks punishing breaks) → flag + add pause/repair path with no penalty
    - toxic-positivity / forced positivity (blocking progress behind upbeat coercion) → flag + neutral path with identical outcome
    - false-hierarchy (visual prominence implying importance the FR doesn't grant) → flag + prominence must match FR priority
    - record per flagged FR: pattern name + exit path or consent record + reviewer sign-off
-8. Run Quality Check
-9. Ask user: **Approve / Modify / Pause**
+8. Run Checklist
 
 ## Step 6: Wireframe
 
-Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the 6D UX Direction Gate passes — never in FS, FR, or flows. Back-fill rule (two-phase trace, phase 2): after allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace; FS screens recorded at Step 4 carry UC trace only until this back-fill lands.
+Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the 6D UX Direction Gate decision is recorded — never in FS, FR, or flows. Back-fill rule (two-phase trace, phase 2): after allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace; FS screens recorded at Step 4 carry UC trace only until this back-fill lands.
 
 ## 6A — Divergent Structural Concepts (doc-artifacts, no renders)
 
@@ -211,11 +212,10 @@ Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the
    - Commodity screens: skip with justification when native convention leaves no meaningful structural alternative
 3. Include: First Glance restatement, Scan intent, information budget, container/grouping justification
 4. Use canonical local labels:
-   - `FS-001 / Concept-A / lowfi`
    - `FS-001 / Concept-B / lowfi`
    - `FS-001 / Concept-C / lowfi`
 5. **Do not allocate `WF-XXX` yet**
-6. Apply the Low-Fi substance check (§18.4 criteria) to the doc concepts: required distinctness per importance tier (Core 3 / Supporting 2 / Commodity skip with justification), neutral foundation (no VD tokens, no brand colors, no gradient/glass/final imagery), faithful PRD/DD realization without invented behavior, legible scan/density/hierarchy/reachability. Record pass/fail per concept; failures loop back to revision, never forward.
+6. Apply the Low-Fi substance checklist (wireframes-local, doc concepts only) to the doc concepts: required distinctness per importance tier (Core 3 / Supporting 2 / Commodity skip with justification), neutral foundation (no VD tokens, no brand colors, no gradient/glass/final imagery), faithful PRD/DD realization without invented behavior, legible scan/density/hierarchy/reachability. Record complete/revise per concept; incomplete loops back to revision, never forward.
 
 ## 6B — Functional Prototype Candidate Selection + Specification (doc-artifacts, no renders)
 
@@ -246,13 +246,11 @@ Prototype naming:
 FS-001 / Prototype-A / P0
 FS-001 / Prototype-A / P1
 FS-001 / Prototype-A / P2
-```
 
-No new ID prefix.
+> Note: Functional Prototype evidence review is **non-weighted** (does not allocate WF-XXX, does not select direction).
 
-Apply the Functional Prototype substance check (§18.5 criteria) to the doc state sequences: every required state present, progression reaches the primary outcome or recovery without dead ends, function visibility matches the persisted matrix (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`), no invented behavior. Record pass/fail; failures loop back to revision, never forward.
+Apply the Functional Prototype substance checklist (wireframes-local, doc state sequences only) to the doc state sequences: every required state present, progression reaches the primary outcome or recovery without dead ends, function visibility matches the persisted matrix (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`), no invented behavior. Record complete/revise; incomplete loops back to revision, never forward.
 
-> Note: Functional Prototype Evidence Check (§18.5) is **non-weighted** (does not allocate WF-XXX, does not select direction).
 
 ## 6C — Prototype Critique + Stress Tests
 
@@ -278,13 +276,9 @@ Check whether a repeat user can still complete the task efficiently.
 Together:
 
 ```text
-Remove 30% → protects against clutter
-Power User → protects against over-simplification
-```
+## 6D — UX Direction Gate Decision + Commit WF
 
-## 6D — UX Direction Gate + Commit WF
-
-Run the existing 9-criterion UX Direction Gate using:
+Record the UX Direction Gate decision (judgment, no weighted rubric) using:
 
 - concept rationale
 - Low-Fi structural evidence (6A doc concepts)
@@ -293,15 +287,8 @@ Run the existing 9-criterion UX Direction Gate using:
 - Remove 30% result
 - Power User result
 
-Use criterion name:
+Review dimensions (no weights, no scores):
 
-```text
-Task & Function Clarity
-```
-
-Do not select the prettiest concept.
-
-Select the concept with the best balance of:
 - use-case fidelity
 - First Glance
 - Scan
@@ -313,19 +300,19 @@ Select the concept with the best balance of:
 - complexity
 - ethics (no dark patterns: nagging / streak-anxiety / toxic-positivity / false-hierarchy screened at Step 5)
 
-Mobile ergonomics (must pass all 3 — scored alongside the 9 criteria above):
+Mobile ergonomics (all 3 recorded alongside the dimensions above):
 - touch targets ≥44pt — every tappable element measures ≥44×44pt (iOS HIG minimum); exceptions documented with rationale
 - primary CTA inside the thumb zone — recorded per screen (bottom two-thirds, one-handed reach, no stretch)
 - no layout overflow at 390pt width — no horizontal scroll, clipped controls, or overlapping touch targets at 390×844 logical px
 
-Only after UX Direction Gate passes:
+Only after the UX Direction Gate approve decision is recorded:
 
 1. Allocate canonical `WF-XXX` (ONLY here — ownership, never in FS/FR/flows)
 2. Complete Approved Wireframes
 3. Archive rejected directions lightly
 4. Back-fill: write each allocated `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2)
 5. Skill sets:
-   - `gate_results.wireframes = "passed"`
+   - `checklists.wireframes = "complete"`
 
 ---
 
@@ -340,18 +327,16 @@ Only after UX Direction Gate passes:
    - error
    - recovery
    - interruption
-   - cancel/back
    - retry
    - permission
    - offline
-5. Run Quality Check
+5. Run Checklist
 6. Ask user: **Approve / Modify / Pause**
 
----
 
 ## Step 8: Project_Implementation_Roadmap.md
 
-1. Verify 3H design validation sign-off (approved `Design_Direction.md` §§4–5 + VD annex)
+1. Verify UI-direction approval (approved `Design_Direction.md` §§4–5 + VD annex)
 2. Read Roadmap template + all approved upstream doc-sets
 3. Invoke `project-docs-roadmap`
 4. Include implementation risks from FS/VD/WF/Design-Direction:
@@ -359,26 +344,21 @@ Only after UX Direction Gate passes:
    - custom interaction
    - image processing
    - complex state
-   - custom components
    - design-system implementation
    - accessibility
    - adaptive complexity
-5. Run Quality Check
+5. Run Checklist
 6. Ask user: **Approve / Modify / Pause**
 
 ---
 
 ## Completion (after Step 8 approved)
 
-Display:
-
-- all approved document sets
-- ID inventory
-- Concept Gate summary (selected direction + Identity Statement)
+- Concept summary (selected direction + Identity Statement)
 - Functional Prototype summary
-- UX Direction Gate result
-- VD + UI Gate
-- 3H design validation sign-off (approved direction + VD annex)
+- UX Direction Gate decision
+- VD + UI checklist
+- UI-direction approval (approved direction + VD annex)
 
 Offer next step: the `ios-spec` skill on `<feature-name>`.
 
@@ -396,18 +376,17 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 - Sub-spec depth ≤2
 - Slug 1:1 alignment across domain folders
 
-## Workflow
+- Never proceed past unchecked **[REQUIRED]** items
 
 - Never skip mandatory segments
 - `Overview.md` may skip for Small only with approval
-- Never proceed past failing Quality Check/Gate
 - Never bypass required Concept / Low-Fi / Prototype evidence or UI validation
-- Screen count is never a quality quota
-
+- `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate decision is recorded
+- `VD-XXX`: only `project-docs-ui`, after VD-annex checklist
 ## ID ownership
 
 - `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate
-- `VD-XXX`: only `project-docs-ui`, after UI Gate
+- `VD-XXX`: only `project-docs-ui`, after VD-annex checklist
 - `FS-XXX`: only `project-docs-wireframes`, at Step 4, before FR/WF (WF links back-filled at Step 6)
 - `FR-XXX`: only `project-docs-fr`, at Step 5
 - `TF-/SF-XXX`: only `project-docs-flows`
@@ -457,58 +436,49 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 ## Resume Protocol
 
-On `--continue`:
 
 1. Read state
 2. Verify actual artifacts
-3. Verify Gate evidence
+3. Verify checklist evidence
 4. Resume first incomplete phase
-
-### Concept resume
-
-Require:
 
 ```text
 Design_Direction.md §§1–3 approved
-Concept Gate rubric (§18.6) recorded per direction
+Collection checklist recorded per direction
 concept_direction = "Concept-X" (user-selected)
-gate_results.concept = "passed"
+checklists.design_direction = "complete"
 ```
 
 ### Low-Fi resume
 
-Require:
 
 ```text
 6A doc concepts complete per importance tier
-Low-Fi substance check (§18.4 criteria) recorded
+Low-Fi substance checklist (wireframes-local) recorded
 ```
 
 ### Prototype resume
 
-Require:
 
 ```text
 §D state sequences complete per importance tier
-Functional Prototype substance check (§18.5 criteria) recorded
+Functional Prototype substance checklist (wireframes-local) recorded
 ```
 
 ### Feature Screen resume (Step 4)
-
 Require:
 
 ```text
-FS-XXX per screen complete (§§1–9 + QC)
+FS-XXX per screen complete (§§1–9 + Checklist)
 UC ↔ WF ↔ FR trace holds both directions
 TF/SF error cover cites FS §7 mapping
 ```
-
-### Design validation resume (3H)
+### UI-direction approval resume
 
 Require:
 
 ```text
-gate_results.ui = "passed"
+checklists.design_direction = "complete"
 design_direction.status = "approved"
 design_direction.confirmed_at != null
 Design_Direction.md §§4–5 approved

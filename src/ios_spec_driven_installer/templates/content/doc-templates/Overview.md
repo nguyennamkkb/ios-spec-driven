@@ -59,18 +59,22 @@
 
 ---
 
-## §4. Quality Check
+## §4. Checklist
 
-> Self-verify AFTER writing. Unchecked item = incomplete.
+> Self-verify AFTER writing. Unchecked item = ask user, never invent.
 
-- [ ] §1 Vision Statement matches PRD §4 verbatim in meaning (no drift)
-- [ ] §2 has ≥ 3 architectural decisions, each with rationale + trade-off
-- [ ] §2 Tech Stack rows all point to PRD §7 detail (no orphan claims)
-- [ ] No contradiction with PRD §7 (PRD wins on conflict)
-- [ ] §3 lists phasing assumptions + open assumptions with owners
-- [ ] No `[TBD]` / `[TODO]` placeholders anywhere
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
+
+- [ ] **[REQUIRED]** §1 Vision Statement matches PRD §4 verbatim in meaning (no drift) (§4)
+- [ ] **[REQUIRED]** §2 has ≥ 3 architectural decisions, each with rationale + trade-off (§4)
+- [ ] **[REQUIRED]** §2 Tech Stack rows all point to PRD §7 detail (no orphan claims) (§4)
+- [ ] **[REQUIRED]** No contradiction with PRD §7 (PRD wins on conflict) (§4)
+- [ ] **[REQUIRED]** §3 lists phasing assumptions + open assumptions with owners (§4)
+- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§4)
 
 ### Cross-Document (downstream consumers)
 
-- [ ] Functional Requirements (Step 5) will use §2 decisions to derive NFRs
-- [ ] Roadmap (Step 8) will use §3 phasing assumptions for phase grouping
+- [ ] **[REQUIRED]** Functional Requirements (Step 5) will use §2 decisions to derive NFRs (§4)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will use §3 phasing assumptions for phase grouping (§4)

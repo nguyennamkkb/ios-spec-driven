@@ -145,56 +145,58 @@ Per-domain files maintain their local `§F Cross-Domain Dependencies`; this file
 
 ---
 
-## Quality Check
+## Checklist
 
-> Self-verify AFTER aggregating all per-domain `roadmap/0N-*.md` files. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER aggregating all per-domain `roadmap/0N-*.md` files. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Phase Structure
-- [ ] Every phase has Theme + Entry Criteria + Exit Criteria
-- [ ] Phase count matches project size: Small 1-2 / Medium 2-4 / Large 4+
-- [ ] Phases numbered Phase-1 → Phase-N (no gaps)
-- [ ] Exit criteria are testable (checkboxes with specific conditions)
+- [ ] **[REQUIRED]** Every phase has Theme + Entry Criteria + Exit Criteria (§Phase Constraints)
+- [ ] **[REQUIRED]** Phase count matches project size: Small 1-2 / Medium 2-4 / Large 4+ (§Phase Constraints)
+- [ ] **[REQUIRED]** Phases numbered Phase-1 → Phase-N (no gaps) (§Phase Constraints)
+- [ ] **[REQUIRED]** Exit criteria are testable (checkboxes with specific conditions) (§Phase Constraints)
 
 #### Spec Catalog
-- [ ] Every Spec-XXX from per-domain §B has a row in Spec Catalog (NO missing specs)
-- [ ] Sub-spec column reflects actual sub-spec structure (Yes / No / path)
-- [ ] Depends on column lists valid Spec-XXX only (NO phantom refs)
-- [ ] Blocks column lists specs that depend on this one
-- [ ] Status column populated (Planned / In Progress / Completed / Deferred)
+- [ ] **[REQUIRED]** Every Spec-XXX from per-domain §B has a row in Spec Catalog (NO missing specs) (§Spec Catalog)
+- [ ] **[REQUIRED]** Sub-spec column reflects actual sub-spec structure (Yes / No / path) (§Spec Catalog)
+- [ ] **[REQUIRED]** Depends on column lists valid Spec-XXX only (NO phantom refs) (§Spec Catalog)
+- [ ] **[REQUIRED]** Blocks column lists specs that depend on this one (§Spec Catalog)
+- [ ] **[REQUIRED]** Status column populated (Planned / In Progress / Completed / Deferred) (§Spec Catalog)
 
 #### Dependency Graph (Visual)
-- [ ] Visual graph rendered (ASCII art or Mermaid)
-- [ ] ALL edges point from later phase to earlier phase (Spec-N → Spec-M where N > M)
-- [ ] Infra specs (Spec-001, Spec-002) at the top with no deps
-- [ ] NO edge points to a later-phase spec (FORBIDDEN)
-- [ ] NO circular dependencies (verify with mental topological sort)
+- [ ] **[REQUIRED]** Visual graph rendered (ASCII art or Mermaid) (§Dependency Graph)
+- [ ] **[REQUIRED]** ALL edges point from later phase to earlier phase (Spec-N → Spec-M where N > M) (§Dependency Graph)
+- [ ] **[REQUIRED]** Infra specs (Spec-001, Spec-002) at the top with no deps (§Dependency Graph)
+- [ ] **[REQUIRED]** NO edge points to a later-phase spec (§Dependency Graph)
+- [ ] **[REQUIRED]** NO circular dependencies (verify with mental topological sort) (§Dependency Graph)
 
 #### Edge Details
-- [ ] Every edge in Spec Catalog "Depends on" has a row in Edge Details with Reason
-- [ ] Validation column shows ✓ for all edges
-- [ ] Reasons are concrete (not "related to")
+- [ ] **[REQUIRED]** Every edge in Spec Catalog "Depends on" has a row in Edge Details with Reason (§Edge Details)
+- [ ] **[REQUIRED]** Validation column shows ✓ for all edges (§Edge Details)
+- [ ] **[REQUIRED]** Reasons are concrete (not "related to") (§Edge Details)
 
 #### Cross-Domain Edges
-- [ ] Every cross-domain dependency declared in `roadmap/0N-*.md §F` has a row here
-- [ ] No duplicate edges (same from→to listed once)
-- [ ] Reasons explain why domain A depends on / blocks domain B
+- [ ] **[REQUIRED]** Every cross-domain dependency declared in `roadmap/0N-*.md §F` has a row here (§Cross-Domain Edges)
+- [ ] **[REQUIRED]** No duplicate edges (same from→to listed once) (§Cross-Domain Edges)
+- [ ] **[REQUIRED]** Reasons explain why domain A depends on / blocks domain B (§Cross-Domain Edges)
 
 #### Phase Constraints Verification (table at bottom)
-- [ ] Max 3 specs per phase (count per phase, move to next if exceeded)
-- [ ] Infra specs in Phase-1 only
-- [ ] Phase count by size matches scaling
-- [ ] No orphan specs (every spec appears in some phase)
-- [ ] No circular deps (verify with topological sort)
-- [ ] Auth gate: if any feature requires auth, it depends on Spec-003 (or auth spec)
+- [ ] **[REQUIRED]** Max 3 specs per phase (count per phase, move to next if exceeded) (§Phase Constraints)
+- [ ] **[REQUIRED]** Infra specs in Phase-1 only (§Phase Constraints)
+- [ ] **[REQUIRED]** Phase count by size matches scaling (§Phase Constraints)
+- [ ] **[REQUIRED]** No orphan specs (every spec appears in some phase) (§Phase Constraints)
+- [ ] **[REQUIRED]** No circular deps (verify with topological sort) (§Phase Constraints)
+- [ ] **[REQUIRED]** Auth gate: if any feature requires auth, it depends on Spec-003 (or auth spec) (§Phase Constraints)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] Edge reasons are concrete (not vague "uses" or "needs")
-- [ ] Cross-domain edges have ≥ 1 spec edge cited
+- [ ] **[OPTIONAL]** Edge reasons are concrete (not vague "uses" or "needs")
+- [ ] **[OPTIONAL]** Cross-domain edges have ≥ 1 spec edge cited
 
 ### Cross-Document (consistency)
-- [ ] Spec catalog entries match `roadmap/0N-*.md §B` exactly
-- [ ] `_phase-summary.md` Deliverables table matches this file's Spec Catalog
-- [ ] Every Spec-XXX in per-domain §B appears in this file
+- [ ] **[REQUIRED]** Spec catalog entries match `roadmap/0N-*.md §B` exactly (§Cross-Document)
+- [ ] **[REQUIRED]** `_phase-summary.md` Deliverables table matches this file's Spec Catalog (§Cross-Document)
+- [ ] **[REQUIRED]** Every Spec-XXX in per-domain §B appears in this file (§Cross-Document)

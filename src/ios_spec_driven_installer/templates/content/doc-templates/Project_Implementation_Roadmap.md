@@ -159,81 +159,82 @@ For agents (downstream feature implementation):
 
 ---
 
-## §9. Quality Check
+## §9. Checklist
 
-> Self-verify AFTER writing each per-domain file. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER writing each per-domain file. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Master Index Structural
-- [ ] Master file ≤ 200 lines (this file)
-- [ ] §0 Document Conventions includes: Phase-N, Spec-XXX, FeatureGroup-[SubFeature], WF-XXX, FR-XXX, UC-XXX
-- [ ] §1 Project Meta filled: Total Phases, Total Feature Specs, Total Sub-Specs, Total Files (estimated), Total Screens, Total FRs, Total UCs, Infra Specs
-- [ ] §2 Phase Timeline Overview: per-phase Theme + Specs + Deliverables + Duration
-- [ ] §3 Domain Map: one row per `roadmap/0N-*.md` file paired with upstream 4 doc sets
-- [ ] §5 Traceability Matrix Summary: per-screen → spec → file chain complete
-- [ ] §10 Document Version set
+- [ ] **[REQUIRED]** Master file ≤ 200 lines (this file) (§9)
+- [ ] **[REQUIRED]** §0 Document Conventions includes: Phase-N, Spec-XXX, FeatureGroup-[SubFeature], WF-XXX, FR-XXX, UC-XXX (§9)
+- [ ] **[REQUIRED]** §1 Project Meta filled: Total Phases, Total Feature Specs, Total Sub-Specs, Total Files (estimated), Total Screens, Total FRs, Total UCs, Infra Specs (§9)
+- [ ] **[REQUIRED]** §2 Phase Timeline Overview: per-phase Theme + Specs + Deliverables + Duration (§9)
+- [ ] **[REQUIRED]** §3 Domain Map: one row per `roadmap/0N-*.md` file paired with upstream 4 doc sets (§9)
+- [ ] **[REQUIRED]** §5 Traceability Matrix Summary: per-screen → spec → file chain complete (§9)
+- [ ] **[REQUIRED]** §10 Document Version set (§9)
 
 #### Coverage Rules (the most critical)
-- [ ] Every FR across all `functional-requirements/0N-*.md §B` appears in ≥ 1 spec's `Covers` field
-- [ ] Every UC in `PRD.md §5` appears in ≥ 1 spec's `Covers` field
-- [ ] Every WF-XXX from `wireframes/` appears in ≥ 1 View file in some spec
-- [ ] Every WF-XXX maps to exactly ONE feature spec (NO orphans, NO duplicates)
-- [ ] Every multi-screen spec has ≥ 1 View file per screen
-- [ ] Slug 1:1 alignment with all 3 upstream doc sets (FR/WF/Flows)
+- [ ] **[REQUIRED]** Every FR across all `functional-requirements/0N-*.md §B` appears in ≥ 1 spec's `Covers` field (§9)
+- [ ] **[REQUIRED]** Every UC in `PRD.md §5` appears in ≥ 1 spec's `Covers` field (§9)
+- [ ] **[REQUIRED]** Every WF-XXX from `wireframes/` appears in ≥ 1 View file in some spec (§9)
+- [ ] **[REQUIRED]** Every WF-XXX maps to exactly ONE feature spec (NO orphans, NO duplicates) (§9)
+- [ ] **[REQUIRED]** Every multi-screen spec has ≥ 1 View file per screen (§9)
+- [ ] **[REQUIRED]** Slug 1:1 alignment with all 3 upstream doc sets (FR/WF/Flows) (§9)
 
 #### Per-Domain File Structural (each `roadmap/0N-*.md`)
-- [ ] All 7 sections A→G populated (no empty sections)
-- [ ] §A Domain Overview: A.1 What, A.2 Spec list table, A.3 Dependencies, A.4 Total files
-- [ ] §B Feature Spec Registry: per-spec phase + depends on + screens + FRs + UCs + flows
-- [ ] §C File Breakdown per Spec: per-spec file path + classes/functions + Covers (FR/UC/WF)
-- [ ] §D Screen → File Cross-Reference: per-spec WF-XXX → files implementing it
-- [ ] §E Phase Assignment: per-spec phase + entry/exit criteria
-- [ ] §F Cross-Domain Dependencies: depends on + blocks
-- [ ] §G Domain-Specific Risks + Mitigation: likelihood + impact + mitigation + owner + affected specs
+- [ ] **[REQUIRED]** All 7 sections A→G populated (no empty sections) (§9)
+- [ ] **[REQUIRED]** §A Domain Overview: A.1 What, A.2 Spec list table, A.3 Dependencies, A.4 Total files (§9)
+- [ ] **[REQUIRED]** §B Feature Spec Registry: per-spec phase + depends on + screens + FRs + UCs + flows (§9)
+- [ ] **[REQUIRED]** §C File Breakdown per Spec: per-spec file path + classes/functions + Covers (FR/UC/WF) (§9)
+- [ ] **[REQUIRED]** §D Screen → File Cross-Reference: per-spec WF-XXX → files implementing it (§9)
+- [ ] **[REQUIRED]** §E Phase Assignment: per-spec phase + entry/exit criteria (§9)
+- [ ] **[REQUIRED]** §F Cross-Domain Dependencies: depends on + blocks (§9)
+- [ ] **[REQUIRED]** §G Domain-Specific Risks + Mitigation: likelihood + impact + mitigation + owner + affected specs (§9)
 
 #### Per-Spec File Breakdown
-- [ ] Every spec has Models/, Services/, ViewModels/, Views/ directories
-- [ ] Models/ contains data classes (init, computed properties)
-- [ ] Services/ contains API calls (functions listed)
-- [ ] ViewModels/ are @MainActor ObservableObject with load/submit functions
-- [ ] Views/ contains SwiftUI views per screen with Covers (FR/UC/WF)
-- [ ] Every FR/UC/WF appears in ≥ 1 file's `Covers` field
+- [ ] **[REQUIRED]** Every spec has Models/, Services/, ViewModels/, Views/ directories (§9)
+- [ ] **[REQUIRED]** Models/ contains data classes (init, computed properties) (§9)
+- [ ] **[REQUIRED]** Services/ contains API calls (functions listed) (§9)
+- [ ] **[REQUIRED]** ViewModels/ are @MainActor ObservableObject with load/submit functions (§9)
+- [ ] **[REQUIRED]** Views/ contains SwiftUI views per screen with Covers (FR/UC/WF) (§9)
+- [ ] **[REQUIRED]** Every FR/UC/WF appears in ≥ 1 file's `Covers` field (§9)
 
 #### Phase Constraints
-- [ ] Phase count follows contract scaling: Small 1-2 / Medium 2-4 / Large 4+
-- [ ] Max 3 specs per phase (move to next phase if exceeded)
-- [ ] Infra specs (`Spec-001: project-structure`, `Spec-002: shared-foundations`) in Phase-1
-- [ ] Auth specs in early phase (Phase-2 typically) before gated features
+- [ ] **[REQUIRED]** Phase count follows contract scaling: Small 1-2 / Medium 2-4 / Large 4+ (§9)
+- [ ] **[REQUIRED]** Max 3 specs per phase (move to next phase if exceeded) (§9)
+- [ ] **[REQUIRED]** Infra specs (`Spec-001: project-structure`, `Spec-002: shared-foundations`) in Phase-1 (§9)
+- [ ] **[REQUIRED]** Auth specs in early phase (Phase-2 typically) before gated features (§9)
 
 #### IDs & Sequence
-- [ ] Spec-XXX sequential within each domain file (no gaps, no duplicates globally)
-- [ ] Phase-N values consistent with `_phase-summary.md`
+- [ ] **[REQUIRED]** Spec-XXX sequential within each domain file (no gaps, no duplicates globally) (§9)
+- [ ] **[REQUIRED]** Phase-N values consistent with `_phase-summary.md` (§9)
 
 #### Dependency Rules
-- [ ] NO circular dependencies (verify with topological sort mentally)
-- [ ] All edges point from later phase to earlier phase (Spec-N → Spec-M where N > M)
-- [ ] Infra specs listed as dependency for features that need design system
-- [ ] Auth specs listed as dependency for gated features
+- [ ] **[REQUIRED]** NO circular dependencies (verify with topological sort mentally) (§9)
+- [ ] **[REQUIRED]** All edges point from later phase to earlier phase (Spec-N → Spec-M where N > M) (§9)
+- [ ] **[REQUIRED]** Infra specs listed as dependency for features that need design system (§9)
+- [ ] **[REQUIRED]** Auth specs listed as dependency for gated features (§9)
 
 #### No Code Rule (project-structure exception only)
-- [ ] No Swift/Kotlin/Python/Go code blocks anywhere in roadmap files
-- [ ] `project-structure` spec is directories + files only (template scaffolding allowed; no logic)
-- [ ] No SwiftUI @State, @StateObject, @MainActor, etc. in roadmap
+- [ ] **[REQUIRED]** No Swift/Kotlin/Python/Go code blocks anywhere in roadmap files (§9)
+- [ ] **[REQUIRED]** `project-structure` spec is directories + files only (template scaffolding allowed; no logic) (§9)
+- [ ] **[REQUIRED]** No SwiftUI @State, @StateObject, @MainActor, etc. in roadmap (§9)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines (split into folder)
-- [ ] Sub-spec IDs (Spec-XXX) globally unique across all sub-specs
-- [ ] GAP Analysis covers all orphaned FR/UC/WF
-- [ ] Cumulative coverage tracker reflects actual phase count
-- [ ] Phase ordering rationale documented
+- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines (split into folder)
+- [ ] **[OPTIONAL]** Sub-spec IDs (Spec-XXX) globally unique across all sub-specs
+- [ ] **[OPTIONAL]** GAP Analysis covers all orphaned FR/UC/WF
+- [ ] **[OPTIONAL]** Cumulative coverage tracker reflects actual phase count
+- [ ] **[OPTIONAL]** Phase ordering rationale documented
 
 ### Cross-Document (downstream consumers)
-- [ ] Each Spec-XXX will be implemented in execution flow (separate from project-docs)
-- [ ] Spec Covers fields will be source of truth for execution traceability
-- [ ] `_dependency-graph.md` and `_phase-summary.md` MUST exist and be consistent with per-domain §B/§E/§F
-
+- [ ] **[REQUIRED]** Each Spec-XXX will be implemented in execution flow (separate from project-docs) (§9)
+- [ ] **[REQUIRED]** Spec Covers fields will be source of truth for execution traceability (§9)
+- [ ] **[REQUIRED]** `_dependency-graph.md` and `_phase-summary.md` MUST exist and be consistent with per-domain §B/§E/§F (§9)
 ---
 
 ## §10. Document Version

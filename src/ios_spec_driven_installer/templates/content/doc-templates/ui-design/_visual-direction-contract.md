@@ -298,26 +298,28 @@ For each Core EI in Experience Model, verify visual realization preserves First 
 [Verification]: secondary object is NOT more prominent than primary task ✓
 ```
 
-**If verification fails:** adjust Visual Direction OR loop back to EI Gate.
+**If verification fails:** adjust Visual Direction OR raise a loop-back request per contract §Loop-back Rules.
 
 ---
 
-## Quality Check
+## Checklist
 
 Before declaring Visual Direction Contract complete:
 
-- [ ] All 12 sections present
-- [ ] Typography: Dynamic Type verified
-- [ ] Color: semantic roles + light/dark mapping complete
-- [ ] Spacing: scale + screen gutter + component rhythm defined
-- [ ] Shape: radius + border + geometry character defined
-- [ ] Surface: elevation + depth hierarchy defined
-- [ ] Imagery: type + crop + treatment + hierarchy defined
-- [ ] Iconography: style + weight + filled/outlined rules defined
-- [ ] Motion: duration + easing + reduced-motion fallback defined
-- [ ] Component States: full matrix for major components
-- [ ] Accessibility: contrast + target + Dynamic Type + VoiceOver + keyboard verified
-- [ ] Adaptive Behavior: breakpoints + per-component rules defined
-- [ ] First Glance Preservation: every Core EI verified
-- [ ] Blend mode scope respected (if blend): max 2 visual axes, no forbidden axes
-- [ ] No silent override of EI / WF / FR behavior
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+- [ ] **[REQUIRED]** All 12 sections present (§1–§12)
+- [ ] **[REQUIRED]** Typography (§2): Dynamic Type verified
+- [ ] **[REQUIRED]** Color (§3): semantic roles + light/dark mapping complete
+- [ ] **[REQUIRED]** Spacing (§4): scale + screen gutter + component rhythm defined
+- [ ] **[REQUIRED]** Shape (§5): radius + border + geometry character defined
+- [ ] **[REQUIRED]** Surface (§6): elevation + depth hierarchy defined
+- [ ] **[REQUIRED]** Imagery (§7): type + crop + treatment + hierarchy defined
+- [ ] **[REQUIRED]** Iconography (§8): style + weight + filled/outlined rules defined
+- [ ] **[REQUIRED]** Motion (§9): duration + easing + reduced-motion fallback defined
+- [ ] **[REQUIRED]** Component States (§10): full matrix for major components
+- [ ] **[REQUIRED]** Accessibility (§11): contrast + target + Dynamic Type + VoiceOver + keyboard verified
+- [ ] **[REQUIRED]** Adaptive Behavior (§12): breakpoints + per-component rules defined
+- [ ] **[REQUIRED]** First Glance Preservation (§12): every Core EI verified
+- [ ] **[REQUIRED]** Blend mode scope respected (if blend): max 2 visual axes, no forbidden axes
+- [ ] **[REQUIRED]** No silent override of EI / WF / FR behavior

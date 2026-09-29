@@ -1,6 +1,6 @@
 ---
 name: project-docs-ui
-description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Step 3G of the Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from Design Direction + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs UI Gate (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
+description: Generate the split UI Design document set (master index + per-domain files + Visual Direction Contract). Step 3G of the Concept-First pipeline: Visual Expression layer. Allocates VD-XXX IDs (records live in the Design_Direction §5 VD annex; ID scheme unchanged). Derives Visual Direction from Design Direction + WF (+ the approved Design_Direction Identity Statement §§1–3). Design tokens via Adopt / Blend (max 2 axes) / Derive strategy. Calls `mobile-ui-master` with `mode=ui`. Runs VD-annex checklist review (Perceptual Fidelity + Product/Behavior Fidelity). NO silent modification of Product Truth / WF / EI.
 ---
 
 # Required Skills & Files
@@ -39,21 +39,21 @@ Before executing this skill, you MUST read these files:
   - Max 2 visual axes for secondary preset (out of 9 allowed: COLOR, TYPOGRAPHY, SPACING, SHAPE, SURFACE_DEPTH, IMAGERY, ICONOGRAPHY, MOTION, COMPONENT_STYLING)
   - Forbidden as secondary scope: COMPOSITION, NAVIGATION, INFORMATION_ARCHITECTURE, USER_FLOW, INTERACTION_MODEL, PRODUCT_BEHAVIOR (these belong to EI/WF/FR/UX Flow)
   - If secondary needs >2 axes → must Derive new VD instead of Blend
-- **First Glance Preservation hard check:** typography/color/imagery/surface/motion must NOT invert the direction's attention order. If secondary object becomes more prominent than primary task → fail.
+- **First Glance Preservation check:** typography/color/imagery/surface/motion must NOT invert the direction's attention order. If secondary object becomes more prominent than primary task → revise.
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
-- **UI Gate (mobile-ui-master §18.2) must pass** before the 3H design validation sign-off. FR (Step 5) remains blocked until final High-Fi review + explicit approval.
+- **VD-annex checklist must be complete** before the UI-direction approval. FR (Step 5) records only after final review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per Design_Direction First Glance/Counter Hypothesis state rules). Visual treatment cannot override the approved attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
-- **Every visible container needs semantic/interaction justification.** Decorative card-in-card and identical boxed treatment for unrelated groups fail UI Gate.
+- **Every visible container needs semantic/interaction justification.** Decorative card-in-card and identical boxed treatment for unrelated groups fail the VD-annex checklist.
 - **Normal, empty, and high-density states must express value intentionally.** Do not fill blank space with decorative information or hide required evidence to make a crowded screen look clean.
 - **Stable IDs.** VD-XXX sequential, never renumbered.
-- **No placeholders.** TBD, TODO, blank sections fail Quality Check.
+- **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
 **v2.1 additions:**
 
-- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is the 3H design validation sign-off. `Design_Direction.md` §5 VD annex is the executable design record, not the final rendered UI.
+- **UI Design Blueprint is a specification, not visual proof.** Do NOT claim rendered visual fidelity — validation is user approval. `Design_Direction.md` §5 VD annex is the executable design record, not the final rendered UI.
 - **Local labels follow contract.** Component / frame / state / variant names in this skill use canonical patterns from contract §Local Labels Convention (e.g., `WF-013 / selected`, `COMP / PrimaryButton`).
 - **No new ID prefixes.** Concept labels use local labels (`Concept-A/B/C`) within direction scope — do NOT allocate new ID types like `LF-XXX` or `WC-XXX`.
 
@@ -65,7 +65,7 @@ Before executing this skill, you MUST read these files:
 
 - The `project-docs-design-direction` skill has approved `Design_Direction.md` §§1–3 (concept + Identity Statement binding) and calls this skill for 3G direction production. FR and UX Flows are downstream (optional inputs only).
 - Need to apply visual expression (typography, color, motion, etc.) without altering upstream
-- Ready to allocate VD-XXX IDs and run UI Gate
+- Ready to allocate VD-XXX IDs and run VD-annex checklist review
 
 ## Objective
 
@@ -80,7 +80,7 @@ ui-design/
 
 **v2.1 — This skill produces an executable UI design specification.**
 
-It does NOT produce the final rendered interface. There is no render pipeline — validation is the 3H design validation sign-off against the approved direction + VD annex.
+It does NOT produce the final rendered interface. There is no render pipeline — validation is user approval against the approved direction + VD annex.
 
 **v2 outputs (delivered to next step):**
 - `VD-XXX` IDs (product-level visual language, recorded in `Design_Direction.md` §5 VD annex; consumed by Roadmap for risk detection)
@@ -92,10 +92,10 @@ It does NOT produce the final rendered interface. There is no render pipeline �
 - Accessibility mapping
 - Adaptive behavior
 - Creative information composition: per-screen value contract, information budget, container inventory, purposeful whitespace, empty/overload strategy
-- UI Gate score
+- VD-annex checklist result
 
 **Status metadata** (recorded in `Design_Direction.md` §5 VD annex):
-- After this skill: `Visual Status: Not Render-Validated` (stays — no render pipeline; validation is the 3H design validation sign-off)
+- After this skill: `Visual Status: Not Render-Validated` (stays — no render pipeline; validation is user approval)
 
 ## Prerequisites
 
@@ -149,7 +149,7 @@ Inputs:
   - FR (behavioral contract)
   - brand references (optional)
   - platform constraints
-Output expected: Visual Direction Contract + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + UI Gate score
+Output expected: Visual Direction Contract + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + VD-annex checklist result
 ```
 
 ### Step 2: Choose Design Token Strategy
@@ -260,29 +260,20 @@ Verification: secondary object is NOT more prominent than primary task
 
 If verification fails → adjust Visual Direction OR loop back to EI.
 
-### Step 6: Run UI Gate
+### Step 6: Run VD-Annex Checklist Review
 
-Apply UI Gate rubric (mobile-ui-master §18.2):
+Review each dimension (no weights, no scores — record complete/revise per dimension):
 
-| Dimension | Weight |
-|---|---:|
-| Product / Behavior Fidelity | 20 |
-| Perceptual Fidelity | 20 |
-| Visual Hierarchy & Readability | 15 |
-| Accessibility | 15 |
-| Platform Fit | 10 |
-| Design-System Coherence | 10 |
-| Adaptive + State Completeness | 5 |
-| Motion Appropriateness | 5 |
+- Product / Behavior Fidelity
+- Perceptual Fidelity
+- Visual Hierarchy & Readability
+- Accessibility
+- Platform Fit
+- Design-System Coherence
+- Adaptive + State Completeness
+- Motion Appropriateness
 
-**Pass:**
-- Total ≥ 80/100
-- No dim < 3/5
-- Product/Behavior ≥ 4/5
-- Perceptual ≥ 4/5
-- Accessibility ≥ 4/5
-
-**Hard Fail:**
+**Revise and re-review when:**
 - **A. Attention inversion** — EI says X wins first glance, but UI has Y dominating
 - **B. Required decision becomes undiscoverable** — selection/comparison/confirmation/recovery not perceived
 - **C. Suppressed element becomes focal** — peripheral (e.g. upgrade prompt) becomes focal
@@ -310,40 +301,25 @@ For each PRD feature group (1:1 with WF/FR/UX Flow), record the per-domain UI sp
 - §3 Domain Map (auto-fill from `wireframes/0N-*.md` + `functional-requirements/0N-*.md` filenames, paired with WF + FR)
 - §4 Component Realization Summary
 - §5 Motion + Accessibility Highlights
-- §6 UI Gate Result (total score + per-dimension breakdown)
-- §7 Quality Check status
+- §6 UI Review Result (checklist outcomes per dimension)
+- §7 Checklist status
 
 Do NOT copy detailed UI content here — it lives in VD annex per-domain records.
 
 ### Step 9: Update State File
 
-Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator sets `approved` after user Approve):
+Update `.project-docs-state.json` (skill only sets `checklists.design_direction = "complete"`; orchestrator sets `approved`/`confirmed_at` after user Approve):
 
-```json
-{
-  "visual_direction": {
-    "id": "VD-001",
-    "strategy": "adopt",
-    "primary_preset": "TYPOGRAPHIC_DRIVEN",
-    "secondary_preset": null,
-    "secondary_scope": [],
-    "status": "gate_passed",
-    "confirmed_at": null
-  },
-  "gate_results": {
-    "ui": "passed"
-  },
-  "completed_steps": [1, 2, 3, 4, 5, 6, 7, 8]
-}
-```
+- `checklists.design_direction = "complete"` after VD-annex checklist self-verify
+- `completed_steps` includes 3 (3G UI direction done)
 
 **DO NOT set `status = "approved"` or `confirmed_at`** — those are set by the orchestrator only after the user explicitly says "Approve".
 
-### Step 10: Quality Check + Confirmation
+### Step 10: Checklist and Confirmation
 
-1. Run UI Gate (mobile-ui-master §18.2) on full UI Design
+1. Run VD-annex checklist review on full UI Design
 2. Verify First Glance Preservation for every Core screen
-3. Run Quality Check sections at end of:
+3. Run Checklist sections at end of:
    - `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §5 VD annex (master record)
    - `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_visual-direction-contract.md` (contract)
 4. Self-verify every item
@@ -354,18 +330,18 @@ Update `.project-docs-state.json` (skill only sets `gate_passed`; orchestrator s
 ## Validation
 
 Validation by:
-- **UI Gate rubric** (mobile-ui-master §18.2) — full scoring
-- **First Glance Preservation hard checks** — every Core screen verified
-- **Cross-screen visual consistency** (moved from wireframes audit — ui concern): Size (same height/width?) · Icon (same SF Symbol or asset?) · Label (same text?) · Color (same semantic color?)
-- **Quality Check sections** at end of templates
+- **VD-annex checklist** — full review, no scoring
+- **First Glance Preservation checks** — every Core screen verified
+- Cross-screen visual consistency (moved from wireframes audit — ui concern): Size (same height/width?) · Icon (same SF Symbol or asset?) · Label (same text?) · Color (same semantic color?)
+- **Checklist sections** at end of templates
 
 ---
 
 ## Error Handling
 
 - **Missing any upstream doc-set**: stop. Direct user to complete upstream steps first.
-- **UI Gate fail**: revise Visual Direction + per-WF UI spec. Cannot proceed to Roadmap.
-- **Hard fail (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 6) if structural change needed. Do NOT silently override.
+- **VD-annex checklist incomplete**: revise Visual Direction + per-WF UI spec. Cannot proceed to Roadmap.
+- **Attention-check failure (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 6) if structural change needed. Do NOT silently override.
 - **Blend mode scope violation** (secondary_scope >2 items or forbidden axis): STOP. Convert to Derive mode instead of violating scope rules.
 - **Loaded `DESIGN_TOKEN_*` before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST.
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.
@@ -385,13 +361,13 @@ Validation by:
 - IDs: `VD-XXX` (sequential, globally unique, never renumbered)
 - Visual Direction Contract: 12 sections, all populated
 - Design tokens: Adopt / Blend (max 2 axes) / Derive (all primitive+semantic+component+motion tokens)
-- UI Gate passed (rubric §18.2)
+- VD-annex checklist complete
 - First Glance Preservation verified for every Core screen
-- State file updated: `visual_direction.status = "gate_passed"`, `gate_results.ui = "passed"` (orchestrator will set `status = "approved"` + `confirmed_at` after user Approve)
+- State file updated: `checklists.design_direction = "complete"` (orchestrator will set `design_direction.status = "approved"` + `confirmed_at` after user Approve)
 - No silent modification of upstream (UC/WF/EI/FR/UX Flow)
-- **Visual Status** in the VD annex stays `Not Render-Validated` (no render pipeline exists; validation is the 3H design validation sign-off)
+- **Visual Status** in the VD annex stays `Not Render-Validated` (no render pipeline exists; validation is user approval)
 
 **After UI Design Blueprint is approved, next step:**
 ```text
-Orchestrator records VD-XXX in Design_Direction.md §5 VD annex, then proceeds to the 3H design validation sign-off.
+Orchestrator records VD-XXX in Design_Direction.md §5 VD annex, then proceeds to user approval.
 ```

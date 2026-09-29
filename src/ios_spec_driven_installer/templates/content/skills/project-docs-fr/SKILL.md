@@ -24,14 +24,14 @@ Before executing this skill, you MUST read these files:
 - **FS + DD + PRD approved first.** FR derives from FS functions + PRD truth + DD rationale. Without FS, FR has no screen-anchored source.
 - **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md` slug. Same PRD feature-group order, same index.
 - **Read PRD (§5 truth) + Design Direction + FS first.** No FR creation without all three prerequisites. `Overview.md` §2 provides architecture context for NFR design.
-- **Every FR traces to a UC.** Orphan FRs fail the Quality Check.
+- **Every FR traces to a UC.** Orphan FRs fail the Checklist.
 - **Every FR ideally references relevant EI (experience rationale) and WF (design evidence).** STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
 - **Derive, don't invent.** Every FR field comes from a specific FS function or PRD §5 field. No FR content without PRD/FS source.
 - **Carry forward ACs verbatim.** Do not rewrite PRD §5 acceptance criteria. If untestable, flag — don't fix silently.
 - **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
 - **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
 - **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
-- **No placeholders.** TBD, TODO, blank sections fail the Quality Check.
+- **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 - **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
@@ -84,7 +84,7 @@ Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality a
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (provides NFR design context via `Overview.md` §2)
 - (For iOS apps) `ios-architecture` skill loaded for platform constraints
 
-Every FR must trace to a UC. Every UC must be covered by at least one FR. This is the central traceability contract — broken traces fail the quality gate.
+Every FR must trace to a UC. Every UC must be covered by at least one FR. This is the central traceability contract — broken traces fail the checklist.
 
 ## Workflow
 
@@ -187,7 +187,7 @@ Before writing, verify:
 - `functional-requirements/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
 - Same index `{NN}` (i.e., both files are `01-...`, `02-...`, etc.)
 
-Mismatched slug fails the gate.
+Mismatched slug fails the Checklist.
 
 #### 4.5 Sub-spec rule check
 
@@ -231,7 +231,7 @@ Which NFRs apply to which domain.
 Must-Have / Should-Have / Nice-to-Have tables, preserving FR ID + Domain File.
 
 #### §6 AC Carry-Forward Verification
-For every UC AC-XXX.Y, confirm character-identical text in the matching FR. Mismatches fail the gate.
+For every UC AC-XXX.Y, confirm character-identical text in the matching FR. Mismatches fail the Checklist.
 
 #### §7 Sub-Spec Splitting record
 If any domain was split, note the new structure here.
@@ -245,9 +245,9 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed FR content here — it lives in domain files.
 
-### Step 8: Quality Check and Confirmation
+### Step 8: Checklist and Confirmation
 
-1. **Run Quality Check sections** at end of:
+1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
    - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` (per-domain file)
    - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
@@ -259,7 +259,7 @@ Do NOT copy detailed FR content here — it lives in domain files.
 
 ## Validation
 
-Validation is performed by the `## Quality Check` section at end of these templates:
+Validation is performed by the `## Checklist` section at end of these templates:
 - `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
 - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` (per-domain file)
 - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
@@ -364,7 +364,7 @@ If FR is being created because of a design discovery, document the source: "Disc
 - **Missing PRD §5 Product Truth**: stop. Direct user to complete Step 1 first. FR requires feature groups + GF flows + ACs (impossible without Product Truth).
 - **Missing Design_Direction §§1–3**: stop. Direct user to complete concept + Identity first.
 - **Slug mismatch between FS screens and FR**: STOP. Renumber or rename so `functional-requirements/0N-[slug].md` follows PRD §5 group order.
-- **FR with no FS/PRD source**: re-trace or remove. Orphan FRs fail the gate.
+- **FR with no FS/PRD source**: re-trace or remove. Orphan FRs fail the Checklist.
 - **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to PRD §5 author.
 - **NFR without measurable target**: ask user. Reject "fast", "secure", "reliable".
 - **NFR not in catalog**: extend `_nfr-catalog.md` first, then cite. Do not invent patterns.

@@ -12,17 +12,22 @@ def read(relative_path: str) -> str:
 
 
 class DocEvidenceContractTests(unittest.TestCase):
-    def test_state_template_v4_carries_design_direction_and_featurescreen(self):
+    def test_state_template_v5_carries_design_direction_and_featurescreen(self):
         state = json.loads(read("doc-templates/project-docs-state.json.template"))
         design = state["design_direction"]
         featurescreen = state["featurescreen"]
 
-        self.assertEqual(state["$schema_version"], "project-docs-state-v4")
+        self.assertEqual(state["$schema_version"], "project-docs-state-v5")
         self.assertIsNone(design["concept_direction"])
         self.assertEqual(design["status"], "pending")
         self.assertIsNone(design["confirmed_at"])
         self.assertEqual(featurescreen["status"], "pending")
         self.assertEqual(featurescreen["screens"], [])
+        self.assertNotIn("gate_results", state)
+        checklists = state["checklists"]
+        for key in ("prd", "overview", "design_direction", "featurescreen",
+                    "fr", "wireframes", "flows", "roadmap"):
+            self.assertEqual(checklists[key], "pending")
         self.assertNotIn("pencil", state)
         self.assertNotIn("experience", state)
         self.assertNotIn("visual_direction", state)
@@ -32,7 +37,7 @@ class DocEvidenceContractTests(unittest.TestCase):
 
         self.assertIn("Design_Direction.md", command)
         self.assertIn("concept_direction", command)
-        self.assertIn('gate_results.step3_complete = "passed"', command)
+        self.assertIn('checklists.design_direction = "complete"', command)
         self.assertIn("VD-XXX", command)
         self.assertNotIn("/pencil-ui", command)
         self.assertNotIn("Pencil_Manifest", command)
@@ -48,8 +53,8 @@ class DocEvidenceContractTests(unittest.TestCase):
         master = read("skills/mobile-ui-master/SKILL.md")
         design_template = read("doc-templates/Design_Direction.md")
 
-        # State schema v4 carries direction + featurescreen blocks (no pencil)
-        self.assertEqual(state["$schema_version"], "project-docs-state-v4")
+        # State schema v5 carries direction + featurescreen + checklists blocks (no pencil)
+        self.assertEqual(state["$schema_version"], "project-docs-state-v5")
         self.assertIsNone(design["concept_direction"])
         self.assertEqual(design["status"], "pending")
         self.assertEqual(featurescreen["screens"], [])
@@ -58,7 +63,7 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("references/concept-sprint.md", command)
         self.assertIn("concept_direction", command)
         self.assertIn("Design_Direction.md", command)
-        self.assertIn("18.6", command)
+        self.assertNotIn("18.6", command)
 
         # Sprint protocol enforces anti-boxing + identity
         self.assertIn("Anti-Default-Pattern Checklist", sprint)
@@ -66,11 +71,11 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("Divergence Quota", sprint)
         self.assertIn("≥3", sprint)
 
-        # Master owns the Concept Gate rubric with hard fails
-        self.assertIn("18.6 Concept Gate", master)
-        self.assertIn("Concept-Metaphor Fit", master)
-        self.assertIn("Distinctiveness", master)
-        self.assertIn("reskin", master)
+        # No weighted rubric in master; sprint carries collection checklist
+        self.assertNotIn("18.6 Concept Gate", master)
+        # Sprint keeps collection markers, no scoring
+        self.assertIn("Concept Collection Checklist", sprint)
+        self.assertIn("no scoring", sprint)
 
         # Design_Direction template persists directions + rejected archive + identity
         self.assertIn("Identity Statement", design_template)
@@ -93,7 +98,7 @@ class DocEvidenceContractTests(unittest.TestCase):
 
         self.assertIn("canonical evidence", wireframes)
         self.assertIn("before the Low-Fi substance check", wireframes)
-        self.assertIn("Missing substance blocks comparison and WF allocation", wireframes)
+        self.assertIn("holds comparison and WF allocation", wireframes)
         self.assertIn("Design_Direction.md", wireframes)
         self.assertNotIn("/pencil-ui", wireframes)
         self.assertNotIn("Pencil_Manifest", wireframes)
@@ -106,11 +111,11 @@ class DocEvidenceContractTests(unittest.TestCase):
             "mobile-ui-pencil-renderer/ must be deleted under task 011",
         )
 
-    def test_roadmap_requires_3h_signoff(self):
+    def test_roadmap_requires_ui_direction_approval(self):
         roadmap = read("skills/project-docs-roadmap/SKILL.md")
 
-        self.assertIn("3H design validation is a hard prerequisite", roadmap)
-        self.assertIn('gate_results.ui = "passed"', roadmap)
+        self.assertIn("UI-direction approval is a hard prerequisite", roadmap)
+        self.assertNotIn('gate_results.ui', roadmap)
         self.assertIn('`design_direction.status = "approved"`', roadmap)
         self.assertIn("Design_Direction.md", roadmap)
         self.assertNotIn("/pencil-ui", roadmap)
@@ -123,11 +128,11 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("VD annex", design_template)
         self.assertIn("VD-XXX", design_template)
         self.assertIn("VD-XXX IDs allocated here ONLY", ui_skill)
-        self.assertIn("final High-Fi review + explicit approval", ui_skill)
-        self.assertIn("3H design validation sign-off", ui_skill)
+        self.assertIn("final review + explicit approval", ui_skill)
+        self.assertIn("user approval", ui_skill)
         self.assertNotIn("/pencil-ui", ui_skill)
 
-    def test_mobile_ergonomics_checklist_present_in_gate_and_fs_qc(self):
+    def test_mobile_ergonomics_checklist_present_in_checklist_and_fs_qc(self):
         command = read("skills/ios-project-docs/SKILL.md")
         feature_screen = read("doc-templates/Feature_Screen.md")
 
@@ -168,8 +173,9 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertFalse(renderer_dir.exists())
         self.assertIn("Invocation Contract (v1.7.0)", master)
         self.assertIn("three explicit modes", master)
-        self.assertIn("Low-Fi Evidence Gate", master)
-
+        self.assertNotIn("Low-Fi Evidence Gate", master)
+        self.assertNotIn("18.6 Concept Gate", master)
+        self.assertIn("## 19. Cross-mode references", master)
     def test_creative_information_protocol_is_persisted_across_layers(self):
         reference = read(
             "skills/mobile-ui-master/references/12-creative-information-composition.md"
@@ -197,7 +203,7 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("Do NOT load", wireframes)                  # warns against token loading
         self.assertIn("No design tokens, no visual styling in this output", wireframes)  # explicit no-tokens rule
         self.assertIn("Containers require justification", wireframes)   # anti-boxing rule
-        self.assertIn("card-in-card composition fail the gate", wireframes)  # anti-card-stack rule
+        self.assertIn("require justification", wireframes)   # anti-boxing rule lives as checklist item
 
 
 class EntryPointSkillsManifestTests(unittest.TestCase):

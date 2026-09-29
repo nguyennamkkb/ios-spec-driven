@@ -1,12 +1,12 @@
 ---
 name: project-docs-design-direction
-description: Orchestrate Step-3 design direction (3B concept + 3G UI direction + 3H sign-off) into Design_Direction.md. Owns orchestration and state sequencing; VD production stays in project-docs-ui (boundary: this skill decides WHAT/WHEN, ui executes HOW).
+description: Orchestrate Step-3 design direction (concept collection + 3G UI direction sequencing) into Design_Direction.md. Owns orchestration and state sequencing; VD production stays in project-docs-ui (boundary: this skill decides WHAT/WHEN, ui executes HOW).
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Design Direction Orchestration (Step 3)
 
-> Entry-point owner for the design-direction stage. Orchestrates 3B concept sprint, 3G UI-direction sequencing, and the 3H validation sign-off. VD production (Adopt/Blend/Derive, tokens, components, motion, UI Gate) stays in `project-docs-ui` — this skill never produces tokens or runs gates itself.
+> Entry-point owner for the design-direction stage. Orchestrates concept collection and 3G UI-direction sequencing. VD production (Adopt/Blend/Derive, tokens, components, motion, UI validation) stays in `project-docs-ui` — this skill never produces tokens or scores rubrics itself.
 
 ## Objective
 
@@ -16,7 +16,7 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — output template (§§1–7)
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (anti-boxing + Identity Statement)
-3. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` §18.6 — Concept Gate rubric
+3. `Design_Direction.md` §§1–3 collection checklist (this skill §Phase A — completeness only, no scoring rubric)
 4. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)
 
 ## Phase A — Product Concept Sprint
@@ -29,9 +29,9 @@ Invoke `project-docs-wireframes` Phase A:
 - write the **Identity Statement** ("chất riêng"): one paragraph + 3 signature elements vs top-3 competitors from PRD research
 - capture folded perceptual contracts per direction: **First Glance** (what dominates at first sight + why) + **Counter Hypothesis** (one genuinely different attention anchor, its impact, why the chosen thesis wins)
 - persist everything in `Design_Direction.md` §§1–3: concept directions + gesture vocabulary + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons
-- apply the Concept Gate rubric (`mobile-ui-master §18.6`) to §§1–3: per-direction scoring (Concept-Metaphor Fit, UC Coverage, Distinctiveness, Live-Product Potential, Feasibility, Coherence) plus hard-fails (reskin without rejected alternatives, incomplete anti-default checklist, missing/generic Identity Statement, absent rejected archive, fabricated research anchors)
-- present scored directions; **user selects the direction**. Record `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
-- set `gate_results.concept = "passed"`; ask user: **Approve / Modify / Pause**
+- completeness-check §§1–3 against the collection checklist (≥3 directions, anti-default-pattern checklist done, Identity Statement present, rejected archive with reasons, research anchors sourced — no scoring, no weights, no hard-fails)
+- present the directions; **user selects the direction**. Record `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
+- set `checklists.design_direction = "complete"`; ask user: **Approve / Modify / Pause** (orchestrator records `"approved"` only on explicit Approve)
 
 ## 3G Orchestration (UI direction — production delegated)
 
@@ -40,35 +40,26 @@ With the approved concept:
 1. Call `project-docs-ui` with approved `Design_Direction.md` §§1–3 as binding input
 2. Enforce `Design_Direction.md` §6 numbers by pointer (4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured) — this skill checks the pointer is cited, ui measures
 3. Verify VD-annex recording: every allocated `VD-XXX` appears in `Design_Direction.md` §5 with thesis + scope + status + token tables (hex light/dark, typography scale, 4pt spacing grid, motion spring params, haptics per action class)
-4. Confirm ergonomics inputs ride along by pointer (44pt targets, thumb-zone CTA, 390pt overflow — checked per-screen in FS QC + 6D gate, not duplicated here)
-5. After UI Gate pass + explicit user Approve, set `design_direction.status = "approved"` + `design_direction.confirmed_at = now`
-
-## 3H Sign-off (design validation)
-
-Verify the design is committable:
-
-1. `Design_Direction.md` §§4–5 complete: chosen UI direction recorded, every `VD-XXX` in the annex allocated by `project-docs-ui` after UI Gate
-2. UI Gate §18.2 passed + First Glance Preservation holds
-3. Explicit user approval recorded (`design_direction.status = "approved"`, `design_direction.confirmed_at = now`)
-
-Step 4 may start only when `gate_results.ui = "passed"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, and `Design_Direction.md` §§4–5 are approved. Then set `gate_results.step3_complete = "passed"` and mark Step 3 complete.
+4. Confirm ergonomics inputs ride along by pointer (44pt targets, thumb-zone CTA, 390pt overflow — checked per-screen in FS checklist, not duplicated here)
+5. After VD-annex checklist complete, set `checklists.design_direction = "complete"`; ask user: **Approve / Modify / Pause** (orchestrator records `design_direction.status = "approved"` + `confirmed_at` only on explicit Approve)
 
 ## State writes (this skill owns)
 
 - `design_direction.concept_direction` after explicit user direction choice
-- `design_direction.status` = `"gate_passed"` → `"approved"` (approved only after user Approve)
-- `design_direction.confirmed_at` = now (approved only after user Approve)
-- `gate_results.concept/ui/step3_complete` = `"passed"` at their gates
+- `checklists.design_direction` = `"complete"` after this skill's self-verify (`"approved"` is orchestrator-owned, only after user Approve)
+- `design_direction.status` / `design_direction.confirmed_at`: orchestrator-owned (approved only after user Approve)
 - Never set another block's keys; never invent `VD-XXX` (ui allocates)
 
-## Quality Check
+## Checklist
 
-- [ ] §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
-- [ ] `concept_direction` recorded only after Concept Gate pass + explicit user choice
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+- [ ] **[REQUIRED]** §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
+- [ ] **[REQUIRED]** `concept_direction` recorded only after explicit user choice
 - [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)
 - [ ] §6 numbers enforced by pointer at 3G orchestration; ergonomics inputs referenced (not duplicated)
 - [ ] State keys written by owner only; no `[TBD]` placeholders
 
 ## Approve
 
-Present the direction + scores + annex, then ask user: **Approve / Modify / Pause**. Only on explicit Approve do the approved-side state writes land.
+Present the direction + annex, then ask user: **Approve / Modify / Pause**. Only on explicit Approve do the approved-side state writes land.

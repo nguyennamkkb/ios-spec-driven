@@ -1,6 +1,6 @@
 ---
 name: project-docs-wireframes
-description: Generate split Wireframes with divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate, and post-gate WF allocation. Use after Design Direction approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
+description: Generate split Wireframes with divergent Low-Fi concepts, a Functional Prototype Sprint, the existing UX Direction Gate decision, and post-decision WF allocation. Use after Design Direction approval when function placement, progressive disclosure, contextual actions, screen economy, and structural interaction must be proven before UI styling.
 ---
 
 # Required Skills & Files
@@ -19,7 +19,7 @@ Before executing this skill, you MUST read these files:
 10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
 11. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A reference; production owned by `project-docs-design-direction`)
 12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
-13. `mobile-ui-master/SKILL.md §18.5` — Functional Prototype substance criteria (applied to doc state sequences, no renders)
+13. `mobile-ui-master/SKILL.md` — creative composition principles (applied to doc state sequences, no renders, no rubric)
 
 **Stage 3–4 inputs (chain-native; retired Experience/UC reads removed):**
 
@@ -38,9 +38,9 @@ Before executing this skill, you MUST read these files:
 2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at UI Blueprint (Step 3G). Design token files are NOT loaded at this step.
 3. **WF-XXX IDs allocated here ONLY.** No upstream (UC, Experience Model) or downstream (UI Design) skill allocates WF-XXX.
 4. **Wireframes own STRUCTURAL DESIGN decisions.** Composition, interaction model, hierarchy, disclosure, content relationship, navigation, mental model.
-5. **No silent override of the selected direction's First Glance.** If wireframe cannot realize the perceptual thesis, reopen the Concept Gate — do NOT silently modify the direction.
+5. **No silent override of the selected direction's First Glance.** If wireframe cannot realize the perceptual thesis, record the conflict in the Design Direction record and ask the user — do NOT silently modify the direction.
 6. **Divergent concepts required:** Each screen gets ≥3 composition concepts (or inherit directions from Design_Direction). Concepts differ in composition/interaction/hierarchy/disclosure/navigation/mental model — NOT just visual styling.
-7. **Functional Prototype evidence + UX Direction Gate must pass** before WF-XXX allocation (see Step 6).
+7. **Functional Prototype evidence + UX Direction Gate decision must be recorded** before WF-XXX allocation (see Step 6).
 8. **Every screen references Source EI + Source UC.** Optional Source FR (when FR exists).
 9. **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
 10. **Visual Hierarchy #1-#4 required** before layout.
@@ -55,7 +55,7 @@ Before executing this skill, you MUST read these files:
 19. **Persist before review**: every divergent concept MUST be written to the matching `wireframes/0N-[slug].md §B` before the Low-Fi substance check. That section is the canonical evidence; do not create a duplicate concept document.
 20. **No WF allocation before complete evidence**: Low-Fi and every required Functional Prototype state must be checked before Prototype Comparison, UX Direction Gate, and §G Approved Wireframes.
 21. **Screen Value Contract must survive structural realization.** Every WF records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
-22. **Containers require justification.** Cards/surfaces are allowed only for semantic or interaction boundaries; repeated decorative wrappers and card-in-card composition fail the gate.
+22. **Containers require justification.** Cards/surfaces are allowed only for semantic or interaction boundaries; repeated decorative wrappers and card-in-card composition require justification (per-domain §B checklist).
 23. **Density is state-aware.** Specify normal, empty, long-content, returning, and power-user distribution so the screen is neither meaninglessly empty nor overloaded.
 24. **Function is not control.** Classify every function as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`; do not give every function permanent screen real estate.
 25. **Prototype by screen importance.** Core screens prototype the top two checked Low-Fi directions; Supporting screens prototype the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based; Commodity screens normally skip with justification.
@@ -133,7 +133,7 @@ For each FS screen in Feature_Screen.md:
 
 5. **Verify the direction can be realized structurally.** If NO (e.g., direction requires gesture-driven but no touch surface exists in current platform):
    - STOP
-   - Reopen the Concept Gate via the Design Direction record
+   - Record the conflict in the Design Direction record and ask the user
    - Do NOT silently modify the approved direction
 
 ### Step 1: Generate Divergent Composition Concepts
@@ -224,8 +224,8 @@ Every per-domain wireframe file MUST follow the canonical §A-G structure define
 | **C. Low-Fi Structural Evidence** | Per-concept substance check results (distinctness, neutrality, EI/UC fidelity) + candidate selection input; no WF allocation |
 | **D. Functional Prototype Sprint** | Candidates, Function Visibility Matrix, state sequences, function placement/disclosure/task path/risks, and prototype evidence |
 | **E. Prototype Comparison** | Per-candidate critique, Remove 30%, Power User, comparison table, recommendation |
-| **F. UX Direction Gate** | Existing weighted gate using rationale + Low-Fi + Functional Prototype evidence; user override if applicable |
-| **G. Approved Wireframes** | Post-gate WF allocation, full per-screen specs, enhancements, component bindings, variants, cross-domain/source constraints |
+| **F. UX Direction Gate** | Existing judgment gate using rationale + Low-Fi + Functional Prototype evidence (no weighted rubric); user override if applicable |
+| **G. Approved Wireframes** | Post-decision WF allocation, full per-screen specs, enhancements, component bindings, variants, cross-domain/source constraints |
 
 #### 5.3 Slug alignment check (mandatory)
 
@@ -233,7 +233,7 @@ Before writing:
 - `functional-requirements/{NN}-{slug}.md` exists
 - `wireframes/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
 
-Mismatched slug fails the gate.
+Mismatched slug fails the Checklist.
 
 #### 5.4 Per-screen minimum content
 
@@ -273,11 +273,11 @@ wireframes/0N-[slug]/
 
 ### Step 6: Low-Fi → Functional Prototype Sprint → UX Direction Gate
 
-Do **not** score the final direction immediately after static Low-Fi. Step 5 first gathers visual composition evidence, then interaction evidence, then runs the existing weighted gate.
+Do **not** score the final direction after static Low-Fi. Step 5 first gathers visual composition evidence, then interaction evidence, then records the UX Direction Gate decision (judgment, no weighted rubric).
 
 #### 6.1 Low-Fi substance review (doc-artifacts, no renders)
 
-Finish and save §B for every domain, then apply the Low-Fi substance check (§18.4 criteria) to the doc concepts:
+Finish and save §B for every domain, then apply the Low-Fi substance checklist (wireframes-local, doc concepts only) to the doc concepts:
 
 | Importance | Low-Fi coverage |
 |---|---|
@@ -309,9 +309,9 @@ These decisions are final once the prototype substance check passes; no actor ma
 
 #### 6.3 Functional Prototype substance review (doc-artifacts, no renders)
 
-After §D is complete, apply the Functional Prototype substance check (§18.5 criteria) to the doc state sequences named `EI-XXX / Prototype-A / P0`, `P1`, and so on.
+After §D is complete, apply the Functional Prototype substance checklist (wireframes-local, doc state sequences only) to the doc state sequences named `EI-XXX / Prototype-A / P0`, `P1`, and so on.
 
-Missing substance blocks comparison and WF allocation.
+Incomplete substance holds comparison and WF allocation until the checklist is complete.
 
 #### 6.4 Prototype Critique + stress tests
 
@@ -331,45 +331,23 @@ Run **Power User Stress Test**: verify repeated/high-frequency actions are not b
 UX Direction Gate evaluates all required evidence:
 
 - Concept rationale.
-- Low-Fi structural evidence (3C doc concepts).
+- Low-Fi structural evidence (stage-6 doc concepts).
 - Functional Prototype state evidence.
 - Function Visibility Matrix.
 - Remove 30% result.
 - Power User result.
 
-Rename `Task clarity` to `Task & Function Clarity` without changing its weight. It includes function visibility, disclosure, contextual relevance, screen economy, and task completion. `Interaction efficiency` includes first-time and repeat-user path cost.
+**UX Direction Gate decision (judgment, no weighted rubric):**
 
-**UX Direction Gate rubric:**
+The gate reviews all required evidence (§331–339 above). Record one decision per screen set:
 
-| Criterion | Weight |
-|---|---:|
-| Use-case fidelity | 20 |
-| First-glance clarity | 15 |
-| Scan coherence | 10 |
-| Task & Function Clarity | 15 |
-| Interaction efficiency | 10 |
-| Accessibility feasibility | 10 |
-| Platform feasibility | 5 |
-| Distinctiveness | 10 |
-| Complexity cost | 5 |
-
-Total: 100 points.
-
-**Pass:**
-- Total ≥ 80/100
-- No criterion < 3/5
-- Use-case fidelity ≥ 4/5
-- Task & Function Clarity ≥ 4/5
-- Accessibility feasibility ≥ 4/5
-
-The highest-scoring direction is the default recommendation, but score never replaces rationale, product truth, or prototype evidence.
-
-**User override allowed** — phải ghi rõ:
+- **Approve**: evidence complete (rationale + Low-Fi + Prototype + matrices + stress tests); allocate WF-XXX.
+- **Revise**: evidence incomplete or fidelity floor missed (see below); rework concepts, regenerate. Cannot proceed without a recorded approve decision.
+- **User override allowed** — phải ghi rõ:
 
 ```markdown
 USER OVERRIDE
 Selected: <Concept X>
-Recommended: <Concept Y (highest score)>
 Reason: <why user picked different>
 Known trade-offs: <what's sacrificed>
 ```
@@ -378,15 +356,13 @@ Cannot silently override.
 
 An attractive concept with weak fidelity or function composition must be rejected. Use-case fidelity is the floor.
 
-**Creative information hard fails:** reject a concept regardless of score when its value cannot be stated, several primary decisions compete without sequence, required evidence is deferred past the decision, repeated/nested decorative containers replace hierarchy, the normal/empty state has no meaningful value or next action, or density hides the focal task/recovery.
+**Reject and revise when:** a concept's value cannot be stated, several primary decisions compete without sequence, required evidence is deferred past the decision, repeated/nested decorative containers replace hierarchy, the normal/empty state has no meaningful value or next action, density hides the focal task/recovery, required prototype evidence is missing, Core screens have fewer than two candidates, a function appears outside its required context without justification, a required task becomes unreachable, progress/recovery breaks, product behavior is invented, Remove 30% or Power User test is absent, or function-placement decisions were made outside §D.
 
-**Functional Prototype hard fails:** reject when required prototype evidence is missing, Core screens have fewer than two candidates, a function appears outside its required context without justification, a required task becomes unreachable, progress/recovery breaks, product behavior is invented, Remove 30% or Power User test is absent, or function-placement decisions were made outside §D.
-
-**Do NOT allocate WF-XXX** until every required Prototype target passes and the UX Direction Gate passes.
+**Do NOT allocate WF-XXX** until every required Prototype checklist is complete and the UX Direction Gate decision is recorded.
 
 ### Step 7: Allocate WF-XXX IDs
 
-After UX Direction Gate, allocate WF-XXX IDs:
+After the UX Direction Gate decision is recorded, allocate WF-XXX IDs:
 
 ```text
 EI-007 (selected direction) → WF-013, WF-014
@@ -424,21 +400,21 @@ Overwrite with template content, filling:
 - §1 Project Meta (project name, size, WF total count, EI coverage)
 - §2 Domain Map (auto-fill from `wireframes/0N-*.md` filenames, paired with UC + EI)
 - §3 WF Inventory Summary (compact table grouped by domain, citing Source EI + Source UC)
-- §4 UX Direction Gate Results (per screen: prototype coverage, evidence status, winning concept + score)
-- §5 Quality Check status (initial state: all unchecked)
+- §4 UX Direction Gate Results (per screen: prototype coverage, evidence status, winning concept)
+- §5 Checklist status (initial state: all unchecked)
 
 Do NOT copy detailed wireframe content here — it lives in domain files.
 
-### Step 10: Quality Check and Confirmation
+### Step 10: Checklist and Confirmation
 
-1. **Run Quality Check sections** at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Quality Check)
+1. **Run Checklist sections** at end of:
+   - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
    Self-verify every item before declaring complete.
 2. **Verify all WF-XXX have Source EI + Source UC** — no orphan WF.
 3. **Verify Functional Prototype coverage** — Core has two checked candidates; conditional Supporting/Commodity decisions have evidence or justification.
-4. **Verify Prototype stress tests + UX Direction Gate passed** — no required screen advances without evidence; no screen with <80 score advances.
+4. **Verify Prototype stress tests complete + UX Direction Gate decision recorded** — no required screen advances without evidence.
 5. Fix any items that fail the check
-6. Update state file: `gate_results.wireframes = "passed"`, `completed_steps` includes 3 (with `gate_results.step3_complete = "passed"` after 3H design validation sign-off)
+6. Update state file: `checklists.wireframes = "complete"`, `completed_steps` includes 6.
 7. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
@@ -504,18 +480,18 @@ Any inconsistency must be documented in §G Approved Wireframes.
 ## Validation
 
 Validation by:
-- **Low-Fi Evidence Gate + Functional Prototype Evidence Check** — target-specific evidence complete and reviewed
-- **UX Direction Gate** (Step 6) — all EI scored and passed
-- **Quality Check sections** at end of:
-  - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Quality Check)
+- **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
+- **UX Direction Gate** (Step 6) — all EI reviewed and decided
+- **Checklist sections** at end of:
+  - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
 
 ---
 
 ## Error Handling
 
 - **No direction intent from Design_Direction**: stop. Direct user to complete concept + Identity + First Glance/Counter Hypothesis first.
-- **Cannot realize direction structurally**: STOP. Reopen the Concept Gate via the Design Direction record. Do NOT silently modify the approved direction.
-- **UX Direction Gate fail** (total <80 or any criterion <3): revise concepts, regenerate. Cannot proceed with failing gate.
+- **Cannot realize direction structurally**: STOP. Record the conflict in the Design Direction record and ask the user. Do NOT silently modify the approved direction.
+- **UX Direction Gate decision is revise**: rework concepts, regenerate. Cannot proceed without a recorded approve decision.
 - **Prototype substance missing/fails**: preserve Step 3 state, revise §D, re-run the substance check; do not allocate WF-XXX.
 - **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
 - **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at UI Blueprint (Step 3G). Remove any visual styling from wireframes.
@@ -523,7 +499,7 @@ Validation by:
 - **Slug mismatch**: STOP. Align slugs 1:1 across wireframes/, functional-requirements/.
 - **Loaded multiple domain files**: re-do with selective-read rule.
 - **WF-XXX ID reused**: STOP. WF IDs are globally unique. Renumber.
-- **Quality gate failure**: revise, re-run gate.
+- **Checklist incomplete**: revise, re-run checklist.
 
 ---
 
@@ -535,7 +511,7 @@ Validation by:
 - IDs: `WF-XXX` (sequential, globally unique, never renumbered)
 - Every WF references Source EI + Source UC
 - Required Functional Prototype candidates, state evidence, Function Visibility Matrix, Remove 30%, and Power User results are persisted before allocation
-- UX Direction Gate passed for all EI
+- UX Direction Gate decision recorded for all EI
 - No design tokens, no visual styling in this output (UI Design step concern)
 - Every reaction cites `use-cases/_actions-catalog.md §X.Y`
 - Every a11y / responsive / dark mode cites `_app-wide-patterns.md §X.Y`

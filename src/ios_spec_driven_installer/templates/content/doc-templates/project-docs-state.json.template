@@ -1,5 +1,5 @@
 {
-  "$schema_version": "project-docs-state-v4",
+  "$schema_version": "project-docs-state-v5",
 
   "project": "<project-name>",
   "size": "medium",
@@ -26,13 +26,13 @@
     "legacy_design_system": null
   },
 
-  "gate_results": {
+  "checklists": {
     "prd": "pending",
-    "concept": "pending",
-    "wireframes": "pending",
-    "ui": "pending",
-    "step3_complete": "pending",
+    "overview": "pending",
+    "design_direction": "pending",
+    "featurescreen": "pending",
     "fr": "pending",
+    "wireframes": "pending",
     "flows": "pending",
     "roadmap": "pending"
   },

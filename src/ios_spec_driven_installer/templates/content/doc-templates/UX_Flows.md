@@ -121,77 +121,78 @@ For agents (downstream `project-docs-roadmap`):
 
 ---
 
-## §6. Quality Check
+## §6. Checklist
 
-> Self-verify AFTER writing each per-domain file. Unchecked item = incomplete. The user reviews and approves before next step.
+> Self-verify AFTER writing each per-domain file. Unchecked item = ask user, never invent.
 
-### 🔴 MAJOR (must pass — blocks user review)
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
 #### Master Index Structural
-- [ ] Master file ≤ 200 lines (this file)
-- [ ] §0 Document Conventions: Flow reference format `Flow-XXX`, Per-domain file pattern, Screen/UC reference, Diagram syntax (Mermaid `flowchart TD`)
-- [ ] §0 Mermaid Color Codes table present with 4 canonical hex codes:
+- [ ] **[REQUIRED]** Master file ≤ 200 lines (this file) (§6)
+- [ ] **[REQUIRED]** §0 Document Conventions: Flow reference format `Flow-XXX`, Per-domain file pattern, Screen/UC reference, Diagram syntax (Mermaid `flowchart TD`) (§6)
+- [ ] **[REQUIRED]** §0 Mermaid Color Codes table present with 6 canonical hex codes (§6):
   - Green `#90EE90` = success/happy path
   - Red `#FFB6C1` = error/failure
   - Blue `#87CEEB` = normal navigation
   - Yellow `#FFE4B5` = warning/confirmation
   - Purple `#DDA0DD` = cross-domain handoff
   - Gray `#D3D3D3` = disabled/inactive
-- [ ] §1 Project Meta filled: Total Flows, Total High-Level Journeys, Total Per-Domain Flows, Flow Distribution by Type
-- [ ] §3 Domain Map: one row per `ux-flows/0N-*.md` file paired with upstream 3 doc sets
-- [ ] §7 Document Version set
+- [ ] **[REQUIRED]** §1 Project Meta filled: Total Flows, Total High-Level Journeys, Total Per-Domain Flows, Flow Distribution by Type (§6)
+- [ ] **[REQUIRED]** §3 Domain Map: one row per `ux-flows/0N-*.md` file paired with upstream 3 doc sets (§6)
+- [ ] **[REQUIRED]** §7 Document Version set (§6)
 
 #### Coverage Rules (the most critical)
-- [ ] Every WF-XXX from `wireframes/` appears in ≥ 1 flow in some `ux-flows/0N-*.md §B` (NO orphan screens)
-- [ ] Every critical user goal has success path AND recovery path (no dead ends)
-- [ ] Slug 1:1 alignment with `wireframes/`, `functional-requirements/`
+- [ ] **[REQUIRED]** Every WF-XXX from `wireframes/` appears in ≥ 1 flow in some `ux-flows/0N-*.md §B` (NO orphan screens) (§6)
+- [ ] **[REQUIRED]** Every critical user goal has success path AND recovery path (no dead ends) (§6)
+- [ ] **[REQUIRED]** Slug 1:1 alignment with `wireframes/`, `functional-requirements/` (§6)
 
 #### Per-Domain File Structural (each `ux-flows/0N-*.md`)
-- [ ] All 7 sections A→G populated (no empty sections)
-- [ ] §A Domain Overview: A.1 What, A.2 Screen inventory table, A.3 Flow types, A.4 Entry/Exit
-- [ ] §B Screen Navigation Flows: per-screen Mermaid diagrams with success (green) + alternative (red) paths
-- [ ] §C UX Enhancement Flows: per-screen enhancements cite `_app-wide-patterns.md §X.Y` (don't reproduce full patterns)
-- [ ] §D Cross-Domain Flows IN: list of journeys arriving at this domain, reference Journey IDs from `_cross-cutting-flows.md`
-- [ ] §E Cross-Domain Flows OUT: list of journeys leaving this domain, reference Journey IDs
-- [ ] §F Domain-Specific Error Paths: per-screen error states with reaction citations
-- [ ] §G Domain-Specific Recovery Paths: per-screen recovery with reaction citations
+- [ ] **[REQUIRED]** All 7 sections A→G populated (no empty sections) (§6)
+- [ ] **[REQUIRED]** §A Domain Overview: A.1 What, A.2 Screen inventory table, A.3 Flow types, A.4 Entry/Exit (§6)
+- [ ] **[REQUIRED]** §B Screen Navigation Flows: per-screen Mermaid diagrams with success (green) + alternative (red) paths (§6)
+- [ ] **[REQUIRED]** §C UX Enhancement Flows: per-screen enhancements cite `_app-wide-patterns.md §X.Y` (don't reproduce full patterns) (§6)
+- [ ] **[REQUIRED]** §D Cross-Domain Flows IN: list of journeys arriving at this domain, reference Journey IDs from `_cross-cutting-flows.md` (§6)
+- [ ] **[REQUIRED]** §E Cross-Domain Flows OUT: list of journeys leaving this domain, reference Journey IDs (§6)
+- [ ] **[REQUIRED]** §F Domain-Specific Error Paths: per-screen error states with reaction citations (§6)
+- [ ] **[REQUIRED]** §G Domain-Specific Recovery Paths: per-screen recovery with reaction citations (§6)
 
 #### Per-Flow Minimum Content
-- [ ] Mermaid diagram with `flowchart TD` or `flowchart LR` header
-- [ ] Success path (green `#90EE90`) defined
-- [ ] Error path (red `#FFB6C1`) defined for screens with API calls
-- [ ] Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md`
+- [ ] **[REQUIRED]** Mermaid diagram with `flowchart TD` or `flowchart LR` header (§6)
+- [ ] **[REQUIRED]** Success path (green `#90EE90`) defined (§6)
+- [ ] **[REQUIRED]** Error path (red `#FFB6C1`) defined for screens with API calls (§6)
+- [ ] **[REQUIRED]** Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md` (§6)
 
 #### Mermaid Standards (strict)
-- [ ] Every Mermaid block has `flowchart TD` or `flowchart LR` header
-- [ ] Every diagram has valid edges (no broken syntax — parse mentally)
-- [ ] Color coding uses ONLY canonical hex (no arbitrary colors like `#FF0000`)
-- [ ] Recovery path present for critical flows
+- [ ] **[REQUIRED]** Every Mermaid block has `flowchart TD` or `flowchart LR` header (§6)
+- [ ] **[REQUIRED]** Every diagram has valid edges (no broken syntax — parse mentally) (§6)
+- [ ] **[REQUIRED]** Color coding uses ONLY canonical hex (no arbitrary colors like `#FF0000`) (§6)
+- [ ] **[REQUIRED]** Recovery path present for critical flows (§6)
 
 #### Multi-Domain Dedup (critical)
-- [ ] NO multi-domain journeys in any per-domain file §B
-- [ ] Every multi-domain journey lives ONLY in `_cross-cutting-flows.md`
-- [ ] Per-domain §D / §E reference Journey IDs by `§Journey-XXX` format
-- [ ] Cross-cutting file generated based on actual flows discovered, not copied from template
+- [ ] **[REQUIRED]** NO multi-domain journeys in any per-domain file §B (§6)
+- [ ] **[REQUIRED]** Every multi-domain journey lives ONLY in `_cross-cutting-flows.md` (§6)
+- [ ] **[REQUIRED]** Per-domain §D / §E reference Journey IDs by `§Journey-XXX` format (§6)
+- [ ] **[REQUIRED]** Cross-cutting file generated based on actual flows discovered, not copied from template (§6)
 
 #### IDs & Sequence
-- [ ] Flow-XXX sequential within each per-domain file (no gaps)
-- [ ] Journey-XXX sequential in `_cross-cutting-flows.md`
-- [ ] No orphan flows (every flow references real WF-XXX from wireframes/)
+- [ ] **[REQUIRED]** Flow-XXX sequential within each per-domain file (no gaps) (§6)
+- [ ] **[REQUIRED]** Journey-XXX sequential in `_cross-cutting-flows.md` (§6)
+- [ ] **[REQUIRED]** No orphan flows (every flow references real WF-XXX from wireframes/) (§6)
 
-### 🟡 MINOR (should pass — warn if fail)
+### Suggested checks (non-blocking)
 
-- [ ] App-wide patterns applied where applicable (cite `_app-wide-patterns.md §X.Y` in §B/§F/§G)
-- [ ] High-Level Journeys count matches project size: Small 2-3 / Medium 3-5 / Large 5+
-- [ ] Sub-spec rule applied if domain has >5 High flows OR >15 total flows OR >500 lines
-- [ ] Domain-Specific Error Paths cite `_app-wide-patterns.md §1.X`
-- [ ] Domain-Specific Recovery Paths cite `_app-wide-patterns.md §1.X` + recovery pattern
+- [ ] **[OPTIONAL]** App-wide patterns applied where applicable (cite `_app-wide-patterns.md §X.Y` in §B/§F/§G)
+- [ ] **[OPTIONAL]** High-Level Journeys count matches project size: Small 2-3 / Medium 3-5 / Large 5+
+- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High flows OR >15 total flows OR >500 lines
+- [ ] **[OPTIONAL]** Domain-Specific Error Paths cite `_app-wide-patterns.md §1.X`
+- [ ] **[OPTIONAL]** Domain-Specific Recovery Paths cite `_app-wide-patterns.md §1.X` + recovery pattern
 
 ### Cross-Document (downstream consumers)
-- [ ] Roadmap (Step 8) will mirror `0N-[slug].md` file names (slug 1:1 with this set)
-- [ ] Roadmap will use Flow-XXX references in spec `Covers` field
-- [ ] Every WF-XXX owned by exactly 1 feature spec in Roadmap
-
+- [ ] **[REQUIRED]** Roadmap (Step 8) will mirror `0N-[slug].md` file names (slug 1:1 with this set) (§6)
+- [ ] **[REQUIRED]** Roadmap will use Flow-XXX references in spec `Covers` field (§6)
+- [ ] **[REQUIRED]** Every WF-XXX owned by exactly 1 feature spec in Roadmap (§6)
 ---
 
 ## §7. Document Version

@@ -19,12 +19,12 @@ Before executing this skill, you MUST read these files:
 10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 (REQUIRED; selected direction + VD annex)
 11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
 12. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (3H sign-off input)
+13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (approval input)
 
 ---
 
 - **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
-- **3H design validation is a hard prerequisite.** Require `gate_results.ui = "passed"`, `design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, and approved `Design_Direction.md` §§4–5 before reading roadmap inputs.
+- **UI-direction approval is a hard prerequisite.** Require `design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, and approved `Design_Direction.md` §§4–5 before reading roadmap inputs.
 - **Slug 1:1 alignment** across **4** doc-sets: `roadmap/0N-[slug].md` slug MUST match `wireframes/`, `functional-requirements/`, `ux-flows/` slug.
 - **project-structure = directories and files only.** Never include code in roadmap deliverables.
 - **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer. Same rule applies per-domain at the roadmap level.
@@ -79,9 +79,9 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` (split) exists AND is approved
-- `Design_Direction.md` §§4–5 approved (3H sign-off above)
+- `Design_Direction.md` §§4–5 approved (approval above)
 
-If the 3H sign-off is incomplete, STOP and direct the user to Step 3H; do not create any Roadmap file.
+If the UI-direction approval is incomplete, STOP and direct the user to record approval; do not create any Roadmap file.
 
 ---
 
@@ -139,7 +139,7 @@ Map FR sections (per-domain) to specs. Apply these rules:
 - **Max 3 specs per phase.**
 - Phase count follows `project-docs-contract` scaling: 1-2 (small), 2-4 (medium), 4+ (large).
 - Each feature spec MUST list all WF-XXX screens it covers.
-- Every WF-XXX must belong to exactly one feature spec. Orphan screens = Quality Check failure.
+- Every WF-XXX must belong to exactly one feature spec. Orphan screens = Checklist failure.
 
 ### Step 5: Generate Per-Domain Roadmap Files
 
@@ -176,7 +176,7 @@ Before writing each per-domain file, verify:
 - `ux-flows/{NN}-{slug}.md` exists
 - `roadmap/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
 
-Mismatched slug fails the gate.
+Mismatched slug fails the Checklist.
 
 #### 5.4 Per-spec file breakdown rules
 
@@ -267,9 +267,9 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed spec content here — it lives in per-domain files.
 
-### Step 9: Quality Check and Confirmation
+### Step 9: Checklist and Confirmation
 
-1. **Run Quality Check sections** at end of:
+1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
    - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` (per-domain file)
    - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
@@ -345,7 +345,7 @@ This rule replaces the v1.x "FR section >5 split into FR_auth.md" rule. Applied 
 
 ## Validation
 
-Validation is performed by the `## Quality Check` section at end of these templates:
+Validation is performed by the `## Checklist` section at end of these templates:
 - `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
 - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` (per-domain file)
 - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
@@ -363,7 +363,7 @@ Read and self-verify every item in all four before declaring the document set co
 - **>3 specs in one phase**: split into multiple phases or apply sub-spec rule.
 - **Orphan WF-XXX**: assign to existing spec or create new spec.
 - **Orphan FR / UC**: add to existing spec or flag as GAP.
-- **Quality gate failure**: revise, re-run gate.
+- **Checklist incomplete**: revise, re-run checklist.
 - **Tempted to write a single monolithic roadmap**: STOP. Always write split format from the start.
 
 ---

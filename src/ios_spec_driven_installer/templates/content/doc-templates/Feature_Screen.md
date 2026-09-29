@@ -90,22 +90,24 @@ Classify every action/element on THIS screen (inherited from `wireframes/0N-[slu
 
 ---
 
-## §10. Quality Check
+## §10. Checklist
 
-> Self-verify AFTER writing. Unchecked item = incomplete.
+> Self-verify AFTER writing. Unchecked item = ask user, never invent.
 
-- [ ] §1 trace complete (UC trace recorded; `WF-XXX`/`FR-XXX` links attach at their stages); conflicts resolve toward UC
-- [ ] Every field typed + optional + validation + error key (no guessing left)
-- [ ] Every action has enabled-condition + loading/success/failure (no FR links yet)
-- [ ] All 6 screen states covered or N/A with reason
-- [ ] Every function failure mapped to message + recovery
-- [ ] §8 visibility classified per element (nothing permanently visible by default)
-- [ ] Mobile ergonomics: touch targets ≥44pt each; primary CTA inside thumb zone; no overflow at 390pt width
-- [ ] No VD tokens, colors, fonts, spacing values, or motion curves anywhere
-- [ ] Acceptance: 3–5 hand-checkable Given/When/Then
-- [ ] No `[TBD]` / `[TODO]` placeholders anywhere
+> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+
+- [ ] **[REQUIRED]** §1 trace complete (UC trace recorded; `WF-XXX`/`FR-XXX` links attach at their stages); conflicts resolve toward UC (§10)
+- [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
+- [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
+- [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
+- [ ] **[REQUIRED]** §8 visibility classified per element (nothing permanently visible by default) (§10)
+- [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside thumb zone; no overflow at 390pt width (§10)
+- [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
+- [ ] **[REQUIRED]** Acceptance: 3–5 hand-checkable Given/When/Then (§10)
+- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§10)
 
 ### Cross-Document (downstream consumers)
 
-- [ ] UX Flows (Step 7) will cite §6 states + §7 recovery for `TF-XXX` / `SF-XXX` error cover
-- [ ] Roadmap (Step 8) ships this screen only with its FR set complete (no half-screen phases)
+- [ ] **[REQUIRED]** UX Flows (Step 7) will cite §6 states + §7 recovery for `TF-XXX` / `SF-XXX` error cover (§10)
+- [ ] **[REQUIRED]** Roadmap (Step 8) ships this screen only with its FR set complete (no half-screen phases) (§10)
