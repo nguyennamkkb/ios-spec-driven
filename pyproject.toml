@@ -1,6 +1,6 @@
 [project]
 name = "ios-spec-driven-installer"
-version = "2.4.0"
+version = "3.0.0"
 description = "iOS Spec-Driven Development toolkit installer"
 authors = [
     {name = "Nguyen Nam", email = "nguyennamkkb@gmail.com"}
