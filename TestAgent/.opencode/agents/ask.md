@@ -1,7 +1,7 @@
 ---
 name: ask
 description: Ask agent — understands user problems, researches, analyzes, and responds with expert judgment
-allowed-tools:
+tools:
   - Read
   - Grep
   - Glob
