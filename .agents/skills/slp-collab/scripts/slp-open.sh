@@ -330,8 +330,16 @@ fi
 # Herdr: check for an existing live tab/pane matching the peer label
 # ------------------------------------------------------------------------------
 EXIT_CODE=4
-CURRENT_TABS_JSON=$(herdr tab list 2>/dev/null || echo '{}')
-CURRENT_PANES_JSON=$(herdr pane list 2>/dev/null || echo '{}')
+# Scope discovery to the current Herdr workspace when known: tab labels are NOT
+# unique across workspaces, so an unfiltered search can reuse (and hijack) a
+# same-named tab belonging to another project's workspace.
+if [ -n "${HERDR_WORKSPACE_ID:-}" ]; then
+  CURRENT_TABS_JSON=$(herdr tab list --workspace "$HERDR_WORKSPACE_ID" 2>/dev/null || echo '{}')
+  CURRENT_PANES_JSON=$(herdr pane list --workspace "$HERDR_WORKSPACE_ID" 2>/dev/null || echo '{}')
+else
+  CURRENT_TABS_JSON=$(herdr tab list 2>/dev/null || echo '{}')
+  CURRENT_PANES_JSON=$(herdr pane list 2>/dev/null || echo '{}')
+fi
 
 EXISTING_PANE_ID=$(echo "$CURRENT_PANES_JSON" | jq -r --arg lbl "$PEER" '.result.panes[]? | select(.label == $lbl) | .pane_id' 2>/dev/null | head -1 || true)
 
