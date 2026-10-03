@@ -19,18 +19,17 @@ Before executing this skill, you MUST read these files:
 10. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — creative composition principles and target-specific `mode=review` evidence checks
 11. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A reference; production owned by `project-docs-design-direction`)
 12. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
-13. `mobile-ui-master/SKILL.md` — creative composition principles (applied to doc state sequences, no renders, no rubric)
 
 **Stage 3–4 inputs (chain-native):**
 
-15. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — Design Direction template (§§1–3: concept directions + Identity Statement + First Glance/Counter Hypothesis + rejected archive)
-16. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement (REQUIRED from Phase A onward; persist target)
-17. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
-18. `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
+13. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — Design Direction template (§§1–3: concept directions + Identity Statement + First Glance/Counter Hypothesis + rejected archive)
+14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement (REQUIRED from Phase A onward; persist target)
+15. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
+16. `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
 
 **Optional (if FR exists from a prior step):**
 
-19. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
+17. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
 
 ---
 

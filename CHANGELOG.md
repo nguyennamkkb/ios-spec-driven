@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Stage 1 PRD** (`project-docs-prd`): `PRD.md` incl. Product Truth §5 + project state init (`.project-docs-state.json`, v5 schema)
 - **Stage 2 overview** (`project-docs-prd`): `Overview.md` (standalone; skipped iff size=small + user confirm)
-- **Stage 3 design-direction** (`project-docs-design-direction` → `project-docs-ui`): `Design_Direction.md` §§1–7 (concept collection + Identity Statement + rejected archive + UI direction + VD annex + Checklist)
+- **Stage 3 design-direction** (`project-docs-design-direction`): `Design_Direction.md` §§1–7 (concept collection + Identity Statement + rejected archive + UI direction + VD annex + Checklist)
 - **Stage 4 screenFeature** (`project-docs-wireframes`): `Feature_Screen.md` per screen (`FS-XXX`)
 - **Stage 5 function** (`project-docs-fr`): `Functional_Requirements.md` + `functional-requirements/` (`FR-XXX`; Layout Leakage Test + live batch-audit tool)
 - **Stage 6 wireframe** (`project-docs-wireframes`): `Wireframes.md` + `wireframes/` (Low-Fi concepts + Functional Prototype Sprint + UX Direction Gate + `WF-XXX` allocation)
