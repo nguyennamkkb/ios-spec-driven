@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Re-installing no longer deletes the user's specs.** `install()` did a bare
+  `shutil.rmtree(config_dir)`, and `specs/` lives inside that directory — so the
+  documented way to update the toolkit destroyed the project docs being worked
+  on. A 9-screen Stage 1–4 run was lost this way. `specs/` is now carried across
+  the wipe, including with `--no-backup`; the pre-existing timestamped
+  `backup()` still runs first.
+
 ### Fixed — Stage 3 → Stage 4 handoff (the gate was missing, not the diligence)
 
 A real run (63 screens) shipped with **no** reference to the approved visual
