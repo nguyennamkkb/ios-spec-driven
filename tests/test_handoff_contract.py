@@ -88,8 +88,17 @@ FS_OK = """\
 
 ## §10. Checklist
 
-- [x] done
+__CHECKLIST__
 """
+
+# The fixture's checklist is the template's checklist: a fixture that can pass
+# with a checklist the template does not define is testing the wrong thing.
+TEMPLATE_FS = (CONTENT / "doc-templates" / "Feature_Screen.md").read_text(encoding="utf-8")
+FS_OK = FS_OK.replace("__CHECKLIST__", "\n".join(
+    line.replace("- [ ]", "- [x]")
+    for line in TEMPLATE_FS.splitlines()
+    if line.startswith("- [ ] **[REQUIRED]**")
+))
 
 
 def run_gate(spec: Path, *extra: str) -> subprocess.CompletedProcess:
@@ -107,6 +116,8 @@ class HandoffGateTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="handoff-test-"))
         (self.tmp / "feature-screens").mkdir()
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n", encoding="utf-8")
         (self.tmp / "PRD.md").write_text(
             "### 7.2 Architecture\n- **Navigation**: TabView at root\n", encoding="utf-8"
         )
@@ -200,6 +211,9 @@ class HandoffGateTests(unittest.TestCase):
         for i in (1, 2, 3):
             (self.tmp / "feature-screens" / f"0{i}-s.md").write_text(
                 body.replace("FS-001", f"FS-00{i}"), encoding="utf-8")
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n" + "".join(
+                f"| FS-00{i} | s |\n" for i in (1, 2, 3)), encoding="utf-8")
         out = run_gate(self.tmp)
         self.assertIn("spec-wide §4 identical across 3 screens", out.stdout)
 
@@ -215,6 +229,39 @@ class HandoffGateTests(unittest.TestCase):
         out = run_gate(self.tmp)
         self.assertIn("visibility-matrix-x1", out.stdout)
         self.assertNotIn("immediate-x", out.stdout)  # counted as zero, not as one
+
+    def test_missing_master_index_fails(self):
+        """Stage 5 locates the index by name; a missing one breaks it silently."""
+        (self.tmp / "Feature_Screen.md").unlink()
+        self.assertIn("no-master-index", run_gate(self.tmp).stdout)
+
+    def test_index_missing_a_screen_fails(self):
+        (self.tmp / "Feature_Screen.md").write_text("| FS |\n|---|\n| FS-999 |\n", encoding="utf-8")
+        self.assertIn("index-missing-rows FS-001", run_gate(self.tmp).stdout)
+
+    def test_dropped_checklist_item_fails(self):
+        """A run deleted the template's gate item from all 26 checklists and
+        nothing noticed, because nothing compared them."""
+        self.write_fs(FS_OK.replace("The machine handoff gate ran clean", "Gate noted"))
+        self.assertIn("checklist-item-missing 'The machine handoff gate ran clean:'",
+                      run_gate(self.tmp).stdout)
+
+    def test_unrecorded_gate_run_fails(self):
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": null}', encoding="utf-8")
+        self.assertIn("gate-not-recorded", run_gate(self.tmp).stdout)
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 4, "result": "pass"}]}', encoding="utf-8")
+        self.assertNotIn("gate-not-recorded", run_gate(self.tmp).stdout)
+
+    def test_checklist_mention_of_pdr_does_not_satisfy_the_nav_check(self):
+        """The template's checklist names `PDR-`, so a whole-body search let every
+        screen pass the one check meant to catch a silent navigation override."""
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n**No tab bar** — rejected.\n", encoding="utf-8")
+        self.write_fs(FS_OK.replace("one control", "one control; không có tab bar"))
+        self.assertIn("nav-override-without-PDR", run_gate(self.tmp).stdout)
 
     def test_run_style_screen_file_is_read_not_silently_skipped(self):
         """The gate must read what a run actually writes. It once printed
@@ -337,6 +384,18 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("Fields are THIS screen's inputs", fs)
         self.assertIn("Per-screen specificity is the whole point",
                       self.read("skills/ios-project-docs/SKILL.md"))
+
+    def test_stage4_teaches_ei_must_match_its_thesis(self):
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("Cite the EI whose thesis describes THIS screen", fs)
+        self.assertIn("Every §3 section carries both `touch target` and `safe-area notes`", fs)
+
+    def test_product_truth_must_list_u_cs_not_a_range(self):
+        """A range hides ten IDs behind two: no stage can trace to the middle ones,
+        and the gate can only check the endpoints."""
+        prd = self.read("doc-templates/PRD.md")
+        self.assertIn("never a range", prd)
+        self.assertNotIn("[UC-XXX range]", prd)
 
     def test_feature_screen_requires_counter_hypothesis(self):
         fs = self.read("doc-templates/Feature_Screen.md")

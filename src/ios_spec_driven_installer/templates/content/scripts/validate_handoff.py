@@ -21,6 +21,7 @@ hex and its surface, so it can be recomputed. A direction that names its own
 numbers is the one place a gate can hold it to them.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -115,6 +116,19 @@ def contrast_fails(dd: str):
                 yield f"contrast-claim {want:.1f}:1 on {surface} (recomputed: {got})"
 
 
+def _signature(item: str) -> str:
+    """The stable opening of a checklist item — long enough to be unique, short
+    enough to survive the `{{IDE_CONFIG_DIR}}` substitution a run writes into it."""
+    return re.split(r"`|\{\{| — | \(", item)[0].strip()[:60]
+
+
+CHECKLIST_ITEM = re.compile(r"^- \[[ x]\] \*\*\[REQUIRED\]\*\* (.+)$", re.M)
+
+
+def required_items(text: str):
+    return [m.strip() for m in CHECKLIST_ITEM.findall(text)]
+
+
 def main(spec: Path, allow_backfill: bool) -> int:
     def read(rel: str) -> str:
         p = spec / rel
@@ -122,14 +136,16 @@ def main(spec: Path, allow_backfill: bool) -> int:
 
     dd = read("Design_Direction.md")
 
-    # EI rows in the §2 EI Annex: an EI must resolve to a VD.
-    ei_rows = {
-        m.group(1): row
-        for row in dd.splitlines()
-        for m in [re.search(r"`(EI-\d{3})`", row)]
-        if m
-    }
-    ei_with_vd = {k for k, row in ei_rows.items() if re.search(r"VD-\d{3}", row)}
+    # An EI must be defined in the §2 EI Annex and resolve to a VD somewhere. Every
+    # row naming an EI is collected, because the First Glance Preservation table
+    # also names them: keeping only the last match let that later table erase the
+    # annex row and reported all six EIs as unrealized.
+    ei_rows: dict[str, list[str]] = {}
+    for row in dd.splitlines():
+        for ei in re.findall(r"`(EI-\d{3})`", row):
+            ei_rows.setdefault(ei, []).append(row)
+    ei_with_vd = {ei for ei, rows in ei_rows.items()
+                  if any(re.search(r"VD-\d{3}", r) for r in rows)}
     stage3_bans_tabbar = bool(NO_TABBAR.search(dd))
 
     fails = list(contrast_fails(dd))
@@ -186,7 +202,11 @@ def main(spec: Path, allow_backfill: bool) -> int:
             if forward:
                 fail(f"forward-read {forward.group(0)} (two-phase trace forbids it)")
 
-        if stage3_bans_tabbar and re.search(r"tab bar", body, re.I) and "PDR-" not in body:
+        # The override must be declared in the screen's own content — the checklist
+        # item that merely *mentions* `PDR-` must not satisfy it, or every screen
+        # passes a check meant to catch exactly one thing.
+        pre = body[:body.find("## §10")] if "## §10" in body else body
+        if stage3_bans_tabbar and re.search(r"tab bar", pre, re.I) and "PDR-" not in pre:
             fail("nav-override-without-PDR (Stage 3 bans tab bar; PRD §7.2 wins until a PDR- lands)")
 
         n = len(ACCEPT.findall(section(body, "## §9", "## §10")))
@@ -210,7 +230,6 @@ def main(spec: Path, allow_backfill: bool) -> int:
                          f"({', '.join(sids[:3])}…) — write it per screen")
 
     # Every UC in Product Truth must reach a screen — a dropped UC is invisible
-    # otherwise, because the index that claims full coverage is written by hand.
     prd = read("PRD.md")
     m5 = re.search(r"^##\s*5\.", prd, re.M)
     m6 = re.search(r"^##\s*6\.", prd, re.M)
@@ -219,6 +238,39 @@ def main(spec: Path, allow_backfill: bool) -> int:
         covered = set().union(*[set(UC.findall(b)) for _, _, b in found]) if found else set()
         for uc in sorted(declared - covered):
             fails.append(f"PRD §5 {uc} unreachable (no Feature Screen cites it)")
+
+    # The Stage-4 master index is located by name by every downstream stage, so a
+    # missing or partial one breaks Stage 5 silently.
+    index = read("Feature_Screen.md")
+    if not index:
+        fails.append("no-master-index (Feature_Screen.md is missing — Stage 5 locates it by name)")
+    else:
+        unlisted = [sid for _, sid, _ in found if sid not in index]
+        if unlisted:
+            fails.append(f"index-missing-rows {' '.join(unlisted[:5])}"
+                         f"{'…' if len(unlisted) > 5 else ''} (the index must list every FS)")
+
+    # A document's checklist must not drop a REQUIRED item its template defines.
+    # The template ships next to this script in every install layout.
+    template = Path(__file__).resolve().parents[1] / "doc-templates" / "Feature_Screen.md"
+    if template.exists():
+        wanted = [_signature(i) for i in required_items(template.read_text(encoding="utf-8"))]
+        for f, sid, body in found:
+            have = body[body.find("## §10"):] if "## §10" in body else body
+            gone = [w for w in wanted if w and w not in have]
+            if gone:
+                fails.append(f"{f.name} {sid} checklist-item-missing '{gone[0]}' "
+                             f"({len(gone)} template item(s) dropped)")
+
+    # The gate must have run: its own record in the state file is the only proof.
+    state = read(".project-docs-state.json")
+    if state:
+        try:
+            runs = json.loads(state).get("validator_runs") or []
+        except json.JSONDecodeError:
+            runs = []
+        if not any(r.get("stage") == 4 and r.get("result") == "pass" for r in runs):
+            fails.append("gate-not-recorded (state.validator_runs has no stage-4 pass)")
 
     for line in fails:
         print(line)

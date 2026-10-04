@@ -8,6 +8,8 @@
 
 - **ID**: `FS-XXX`
 - **Trace**: `UC-XXX` (Product Truth source, PRD §5) **+ `EI-XXX`** (perceptual rationale, inherited from Stage 3 `Design_Direction.md` §2 EI Annex). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+
+> **Cite the EI whose thesis describes THIS screen.** An EI is a perceptual anchor ("Today-state + check-in CTA dominates Home"), not a category — citing an anchor that lands on another screen's job is a wrong trace, not a loose one. If this screen's anchor is not in the annex, that is a Stage-3 gap: raise it, do not stretch an existing EI to cover it. A run cited one EI on 11 of 26 screens, including Splash and Onboarding, which made the whole column decorative.
 - **Status**: Draft / In Review / Approved
 
 > two-phase trace rule: phase 1 (this stage) records screens + functions with UC trace only — NO `WF-XXX`/`FR-XXX` links (no forward reads). Phase 2: function stage derives FR from FS; wireframe stage allocates `WF-XXX` and back-fills FS↔WF links. Back-fill receptacle: `WF-XXX` links are written into §1 by the wireframe stage (Step 6) — never by this stage itself. An FS with no downstream FR after phase 2 is either missing FR coverage (open UC review) or a redundant screen (Remove-30% candidate).
@@ -24,7 +26,7 @@
 
 ## §3. Sections + Components
 
-Ordered sections with per-section components (composition + grouping justification only, no styling):
+Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries both sub-lines** — `touch target` and `safe-area notes`; a section without them is not yet specified. A run kept `touch target` in 26/26 files and `safe-area notes` in 3:
 
 1. **[Section 1]** — [components, order, why grouped]
    - touch target: [smallest tappable element + measured pt, ≥44pt or exception + rationale]
@@ -129,6 +131,8 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** §8 records a **Counter Hypothesis** with the anchor it rejects and why — `N/A` only for a Commodity screen, and only with the reason (§10)
 - [ ] **[REQUIRED]** The machine handoff gate ran clean: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
+- [ ] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
+- [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

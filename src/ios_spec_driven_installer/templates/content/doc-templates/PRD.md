@@ -124,7 +124,9 @@ This table is the binding Product Truth.
 
 | Feature Group | UCs | Goal Flows (GF-XXX) | ACs trace to |
 |---------------|-----|---------------------|--------------|
-| [group name] | [UC-XXX range] | [GF-XXX: goal progression Entry → understand → choose → verify → confirm → success, UC-refs only, no WF refs] | [FR-XXX, filled at Step 5] |
+| [group name] | [`UC-001`, `UC-002`, `UC-003`] | [GF-XXX: goal progression Entry → understand → choose → verify → confirm → success, UC-refs only, no WF refs] | [FR-XXX, filled at Step 5] |
+
+> **List every `UC-XXX` explicitly — never a range.** `UC-001 to UC-008` states ten IDs are hidden behind two, so no downstream stage can trace to `UC-002`…`UC-007` and the machine gate can only check the two endpoints. A range is how a UC gets dropped at Stage 4 with nothing noticing.
 
 - **AC traceability**: every UC acceptance criterion (EARS WHEN/IF/THEN) carries forward verbatim to FR; orphan ACs fail review.
 
@@ -473,6 +475,7 @@ gantt
 
 ### Cross-Document (downstream consumers)
 - [ ] **[REQUIRED]** Product Truth (§5, incl. feature groups + GF flows + AC traceability) is consumed directly — no intermediate (§Cross-Document)
+- [ ] **[REQUIRED]** Product Truth (§5) lists **every** `UC-XXX` by ID — no `UC-001 to UC-008` ranges (§Cross-Document)
 - [ ] **[REQUIRED]** Per-domain detail lives in §5 Product Truth (no separate per-domain files to maintain) (§Cross-Document)
 - [ ] **[REQUIRED]** Screen Inventory from §8 seeds WF-XXX IDs (consumed at wireframe stage) (§Cross-Document)
 - [ ] **[REQUIRED]** Competitor Matrix from §3 feeds differentiation context (consumed by Design Direction) (§Cross-Document)
