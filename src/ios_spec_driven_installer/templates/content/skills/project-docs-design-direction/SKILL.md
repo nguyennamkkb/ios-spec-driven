@@ -25,6 +25,8 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 9. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 10. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
+**Citation rule for external references.** When the generated document cites any of the above, cite it by **skill name + section** (`mobile-ui-master §12`), never by relative path (`references/12-….md`). A relative path does not resolve from the skill writing the document, and a reader of the generated doc cannot follow it.
+
 Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be referenced when they already exist (e.g. re-entry) but are never required — stage 3 runs before stages 4–7.
 
 ## When to Use
@@ -75,6 +77,7 @@ Invoke `project-docs-wireframes` Phase A:
 - name the **gesture vocabulary** per direction: tap/swipe/hold/drag repertoire plus 1–2 signature gestures (e.g., touch-hold confirm, radial-arc select) the direction depends on
 - write the **Identity Statement** ("chất riêng"): one paragraph + 3 signature elements vs top-3 competitors from PRD research
 - capture folded perceptual contracts per direction: **First Glance** (what dominates at first sight + why) + **Counter Hypothesis** (one genuinely different attention anchor, its impact, why the chosen thesis wins)
+- **allocate `EI-XXX`** in `Design_Direction.md` §2 EI Annex for the selected direction — one row per First Glance anchor, each with its perceptual thesis, Source UC and the VD that realizes it. This is the **only** place `EI-XXX` is minted (`project-docs-contract` ID Schemes); Stage 4 and Stage 6 cite them, never allocate them
 - persist everything in `Design_Direction.md` §§1–3: concept directions + gesture vocabulary + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons
 - completeness-check §§1–3 against the collection checklist (≥3 directions, anti-default-pattern checklist done, Identity Statement present, rejected archive with reasons, research anchors sourced — no scoring, no weights, no hard-fails)
 - present the directions; **user selects the direction**. Record `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
@@ -293,7 +296,7 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 ## State writes (this skill owns)
 
 - `design_direction.concept_direction` after explicit user direction choice
-- `VD-XXX` allocation: this skill only (sequential, never renumbered), recorded in `Design_Direction.md` §5 VD annex
+- **VD-XXX** and **EI-XXX** allocation: this skill only (sequential, never renumbered), recorded in `Design_Direction.md` §5 VD annex and §2 EI Annex respectively
 - `checklists.design_direction` = `"complete"` after VD-annex checklist self-verify (`"approved"` is orchestrator-owned, only after user Approve)
 - `completed_steps` includes 3 (stage 3 done)
 - `design_direction.status` / `design_direction.confirmed_at`: orchestrator-owned (approved only after user Approve)
@@ -304,6 +307,7 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 > Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
 
 - [ ] **[REQUIRED]** §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
+- [ ] **[REQUIRED]** §2 EI Annex allocated: every First Glance anchor has an `EI-XXX` row with Source UC + realizing VD (only Stage 3 mints EI; Stage 4/6 cite)
 - [ ] **[REQUIRED]** `concept_direction` recorded only after explicit user choice
 - [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)
 - [ ] §6 numbers enforced by pointer; ergonomics inputs referenced (not duplicated)
@@ -329,6 +333,7 @@ Validation by:
 - **Missing any upstream doc-set**: stop. Direct user to complete upstream steps first.
 - **VD-annex checklist incomplete**: revise Visual Direction + per-screen UI spec. Cannot proceed to Roadmap.
 - **Attention-check failure (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 6) if structural change needed. Do NOT silently override.
+- **Conflict with PRD §7 architecture (navigation model)**: this is **not** a Wireframes loop-back — the structural owner here is the PRD, not Step 6. Record a `PDR-` and STOP; the PRD is updated first. The anti-default-pattern rule (Phase A) may reject a tab-bar *default*; it may never overrule a navigation model the PRD has already fixed (`project-docs-contract` §Authority by Concern).
 - **Blend mode scope violation** (secondary_scope >2 items or forbidden axis): STOP. Convert to Derive mode instead of violating scope rules.
 - **Loaded `DESIGN_TOKEN_*` before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST.
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.

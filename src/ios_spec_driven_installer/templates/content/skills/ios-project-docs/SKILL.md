@@ -382,7 +382,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 - `FR-XXX`: only `project-docs-fr`, at Step 5
 - `TF-/SF-XXX`: only `project-docs-flows`
 - PRD Product Truth never references canonical WF
-- EI is vocabulary-only — no new EI-XXX; perceptual contracts live per-direction in Design_Direction
+- EI-XXX: only `project-docs-design-direction`, at Stage 3 (`Design_Direction.md` §2 EI Annex) — the `UC- → EI- → WF- → VD-` bridge. Stage 4 cites the EI it serves; Stage 6 cites `Source EI`; no stage after 3 mints one.
 
 ## Concern ownership
 

@@ -5,6 +5,60 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed — Stage 3 → Stage 4 handoff (the gate was missing, not the diligence)
+
+A real run (63 screens) shipped with **no** reference to the approved visual
+direction in any screen file, silently overrode `PRD §7.2`'s navigation model,
+and inflated `IMMEDIATE` until it meant nothing. Three of the root causes were
+toolkit defects, not agent lapses.
+
+- **`EI-XXX` is now a real allocated ID.** `project-docs-contract` declared it
+  "vocabulary for perceptual rationale… no gate allocates EI IDs", while its own
+  cross-reference table demands `EI- entries | VD- direction` and the Visual
+  Direction Contract verifies "every Core EI". With no producer, the
+  `UC- → EI- → WF- → VD-` bridge could not exist: the run's 12 EI IDs appeared
+  only at Stage 6 and Stage 4 cited none. `EI-XXX` is now allocated at Stage 3 in
+  `Design_Direction.md` §2 EI Annex, cited by Stage 4 and Stage 6, minted nowhere
+  else. `ios-project-docs` agrees (`EI-XXX: only project-docs-design-direction`).
+- **Feature Screen owns its visibility matrix.** The template told Stage 4 to
+  inherit it from `wireframes/0N-[slug].md §D` — a Stage-6 artifact — while the
+  same template's two-phase rule forbids forward reads. With no source of truth,
+  `IMMEDIATE` was over-assigned (59 of 63 screens). Stage 4 now owns the matrix,
+  Stage 6 back-fills the `WF-XXX` binding, and **at most one `IMMEDIATE` element
+  is allowed per screen**.
+- **Navigation has an arbiter.** `PRD.md` offered `[NavigationStack/TabView]`
+  while Stage 3's anti-default-pattern checklist rejects a tab-bar start, and
+  `§Authority by Concern` assigned `navigation` to Wireframes with no precedence
+  rule. `PRD §7.2` must now fix one concrete model, `PRD §7 model > creative
+  hypothesis` is an explicit precedence line, and a Stage-3 disagreement goes
+  through a `PDR-` — never a silent override. Feature Screen carries a matching
+  gate item.
+- **Stage-4 checklist gained the handoff gates it never had**: cite ≥1 `EI-XXX`;
+  reference Stage-3 decisions instead of restating them; never re-attribute the
+  baseline ergonomics numbers (owned by `ios-project-docs` QC) to Stage 3.
+- `Design_Direction.md`: EI Annex; one status cell for a VD (§7 verifies, never
+  restates); a `Concept-D` slot for a synthesized direction; the 12-section
+  contract pinned to one container; a measured-ratio column so two ratios can no
+  longer share an unlabelled cell; no `linked per-WF specs` forward read.
+- `project-docs-design-direction`: cite external references by skill name +
+  section, never by relative path (the only outside reference it names lives in
+  another skill and did not resolve).
+
+### Added
+
+- **`scripts/validate_handoff.py`** — the Stage 3 → Stage 4 machine gate: missing
+  EI trace, EI that does not resolve to a VD, token leakage, more than one
+  `IMMEDIATE`, forward reads, a navigation override without a `PDR-`, and
+  acceptance items outside 3–6. `project-docs-wireframes` runs it after Stage 4
+  and appends the result to `state.validator_runs`; non-zero blocks Stage 5.
+  Deliberately does **not** check geometric constants — those are owned by the
+  command skill and legitimately derived (`390 − 2×20 = 350`), and a gate that
+  fires on them would be ignored.
+- `tests/test_handoff_contract.py` — 21 tests: the gate passes a clean spec and
+  fires on each defect class, and the template rules it depends on stay shipped.
+
 ## [3.0.0] - 2026-09-29
 
 ### Added — 8-Stage Project Docs Pipeline (baseline)

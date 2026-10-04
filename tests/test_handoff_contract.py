@@ -1,0 +1,206 @@
+"""Stage 3 -> Stage 4 handoff gate — behaviour + doctrine.
+
+The gate exists because a real run (momo) shipped 63 screens that never cited the
+approved visual direction, overrode PRD §7.2's navigation model silently, and
+inflated `IMMEDIATE` until it meant nothing. Each test below either proves the
+gate fires, or proves the template rule that stops the defect from coming back.
+"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENT = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content"
+GATE = CONTENT / "scripts" / "validate_handoff.py"
+
+FS_OK = """\
+# FS-001 — Demo screen
+
+## §1. Identity + Trace
+
+- **ID**: `FS-001`
+- **Trace**: `UC-001` + `EI-001`
+
+## §3. Sections + Components
+
+1. **Main** — one control.
+   - touch target: ≥44pt
+
+## §8. Function Visibility Matrix (per-screen)
+
+| Element | Visibility | Rationale |
+|---------|------------|-----------|
+| The answer | `IMMEDIATE` | it answers the screen's question |
+| Secondary link | `SECONDARY` | does not compete |
+
+## §9. Acceptance (3–6 Given/When/Then)
+
+1. Given a, When b, Then c
+2. Given a, When b, Then c
+3. Given a, When b, Then c
+
+## §10. Checklist
+
+- [x] done
+"""
+
+
+def run_gate(spec: Path, *extra: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(GATE), str(spec), *extra],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+class HandoffGateTests(unittest.TestCase):
+    """The gate must pass a clean spec and fire on each defect class."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="handoff-test-"))
+        (self.tmp / "ui-design").mkdir()
+        (self.tmp / "feature-screens").mkdir()
+        (self.tmp / "PRD.md").write_text(
+            "### 7.2 Architecture\n- **Navigation**: TabView at root\n", encoding="utf-8"
+        )
+        (self.tmp / "ui-design" / "_visual-direction-contract.md").write_text(
+            "| Compact | 375pt |\n| Reference | 393pt |\n", encoding="utf-8"
+        )
+        (self.tmp / "Design_Direction.md").write_text(
+            "## §2. Identity Statement\n\n"
+            "### EI Annex\n\n"
+            "| EI | Perceptual thesis | Source UC | Realized under VD |\n"
+            "|----|-------------------|-----------|-------------------|\n"
+            "| `EI-001` | the answer dominates | `UC-001` | `VD-001` |\n",
+            encoding="utf-8",
+        )
+        (self.tmp / "feature-screens" / "01-demo.md").write_text(FS_OK, encoding="utf-8")
+
+    def tearDown(self):
+        import shutil
+
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write_fs(self, text: str) -> None:
+        (self.tmp / "feature-screens" / "01-demo.md").write_text(text, encoding="utf-8")
+
+    def test_clean_spec_passes(self):
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("0 failure(s)", out.stdout)
+
+    def test_missing_ei_trace_fails(self):
+        self.write_fs(FS_OK.replace("`UC-001` + `EI-001`", "`UC-001`"))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("no-EI-trace", out.stdout)
+
+    def test_ei_not_in_annex_fails(self):
+        self.write_fs(FS_OK.replace("EI-001", "EI-007"))
+        self.assertIn("EI-undefined EI-007", run_gate(self.tmp).stdout)
+
+    def test_two_immediate_fails(self):
+        self.write_fs(FS_OK.replace("| Secondary link | `SECONDARY` |", "| B | `IMMEDIATE` |"))
+        self.assertIn("immediate-x2", run_gate(self.tmp).stdout)
+
+    def test_token_leak_fails(self):
+        self.write_fs(FS_OK.replace("one control", "one control, `#5B4BD6`"))
+        self.assertIn("token-leak hex-colour", run_gate(self.tmp).stdout)
+
+    def test_forward_read_fails_unless_backfill_allowed(self):
+        self.write_fs(FS_OK.replace("`UC-001` + `EI-001`", "`UC-001` + `EI-001`, see WF-013"))
+        self.assertIn("forward-read WF-013", run_gate(self.tmp).stdout)
+        self.assertNotIn("forward-read", run_gate(self.tmp, "--allow-backfill").stdout)
+
+    def test_nav_override_without_pdr_fails(self):
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n**No tab bar** — the tab-bar pattern is rejected.\n",
+            encoding="utf-8",
+        )
+        self.write_fs(FS_OK.replace("one control", "one control; không có tab bar"))
+        self.assertIn("nav-override-without-PDR", run_gate(self.tmp).stdout)
+        self.write_fs(FS_OK.replace("one control", "one control; không có tab bar (PDR-01)"))
+        self.assertEqual(run_gate(self.tmp).returncode, 0)
+
+    def test_acceptance_out_of_bound_fails(self):
+        self.write_fs(
+            FS_OK.replace(
+                "## §10. Checklist",
+                "4. Given a, When b, Then c\n5. Given a, When b, Then c\n"
+                "6. Given a, When b, Then c\n7. Given a, When b, Then c\n\n## §10. Checklist",
+            )
+        )
+        self.assertIn("acceptance-x7", run_gate(self.tmp).stdout)
+
+
+class HandoffContractTests(unittest.TestCase):
+    """The shipped rules the gate depends on must stay in the templates."""
+
+    def read(self, rel: str) -> str:
+        return (CONTENT / rel).read_text(encoding="utf-8")
+
+    def test_feature_screen_owns_the_visibility_matrix(self):
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("**Stage 4 owns this matrix**", fs)
+        self.assertIn("at most one `IMMEDIATE`", fs)
+        self.assertNotIn("inherited from `wireframes/", fs)  # no forward read
+
+    def test_feature_screen_cites_ei_and_owns_its_numbers_honestly(self):
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("`EI-XXX`", fs)
+        # The baseline ergonomics numbers stay (the command-skill QC owns them) —
+        # what must not survive is attributing them to Stage 3.
+        self.assertIn("baseline numbers are owned by", fs)
+        self.assertIn("never re-attribute them to `Design_Direction.md`", fs)
+        for needle in ("≥44pt", "thumb zone", "390pt"):
+            self.assertIn(needle, fs)
+
+    def test_feature_screen_blocks_a_silent_navigation_override(self):
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("No silent override of PRD §7", fs)
+
+    def test_design_direction_allocates_ei(self):
+        dd = self.read("doc-templates/Design_Direction.md")
+        self.assertIn("EI Annex", dd)
+        self.assertIn("only place `EI-XXX` is allocated", dd)
+
+    def test_design_direction_has_no_per_wf_forward_read(self):
+        dd = self.read("doc-templates/Design_Direction.md")
+        self.assertNotIn("linked per-WF specs", dd)
+        self.assertIn("single container of record", dd)
+
+    def test_contract_declares_ei_a_real_allocated_id(self):
+        contract = self.read("skills/project-docs-contract/SKILL.md")
+        self.assertIn("is a real allocated ID, produced at Stage 3", contract)
+        self.assertIn("No stage other than Stage 3 allocates `EI-XXX`", contract)
+        self.assertNotIn("no gate allocates EI IDs", contract)
+        self.assertIn("PRD §7 model   >  creative hypothesis", contract)
+
+    def test_command_skill_agrees_ei_is_allocated(self):
+        command = self.read("skills/ios-project-docs/SKILL.md")
+        self.assertIn("EI-XXX: only `project-docs-design-direction`", command)
+        self.assertNotIn("EI is vocabulary-only", command)
+
+    def test_prd_template_fixes_the_navigation_model(self):
+        prd = self.read("doc-templates/PRD.md")
+        self.assertNotIn("[NavigationStack/TabView]", prd)
+
+    def test_design_direction_skill_citation_rule_and_nav_loopback(self):
+        skill = self.read("skills/project-docs-design-direction/SKILL.md")
+        self.assertIn("never by relative path", skill)
+        self.assertIn("allocate `EI-XXX`", skill)
+        self.assertIn("navigation model", skill)
+
+    def test_wireframes_skill_runs_the_gate(self):
+        wf = self.read("skills/project-docs-wireframes/SKILL.md")
+        self.assertIn("validate_handoff.py", wf)
+        self.assertIn("validator_runs", wf)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,7 +7,7 @@
 ## §1. Identity + Trace
 
 - **ID**: `FS-XXX`
-- **Trace**: `UC-XXX` (Product Truth source, PRD §5). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Trace**: `UC-XXX` (Product Truth source, PRD §5) **+ `EI-XXX`** (perceptual rationale, inherited from Stage 3 `Design_Direction.md` §2 EI Annex). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
 - **Status**: Draft / In Review / Approved
 
 > two-phase trace rule: phase 1 (this stage) records screens + functions with UC trace only — NO `WF-XXX`/`FR-XXX` links (no forward reads). Phase 2: function stage derives FR from FS; wireframe stage allocates `WF-XXX` and back-fills FS↔WF links. Back-fill receptacle: `WF-XXX` links are written into §1 by the wireframe stage (Step 6) — never by this stage itself. An FS with no downstream FR after phase 2 is either missing FR coverage (open UC review) or a redundant screen (Remove-30% candidate).
@@ -74,7 +74,11 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 
 ## §8. Function Visibility Matrix (per-screen)
 
-Classify every action/element on THIS screen (inherited from `wireframes/0N-[slug].md §D`, confirmed per screen):
+**Stage 4 owns this matrix** — no upstream or downstream source exists for it. Stage 6 (Wireframe) **back-fills** the `WF-XXX` binding into this table (`WF-XXX / §D`); it never re-allocates the classification.
+
+> **At most ONE `IMMEDIATE` element per screen** — the element that answers the screen's central question. More than one is a hierarchy failure, not a nuance: if everything is immediate, nothing is.
+
+Classify every action/element on THIS screen:
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
@@ -82,7 +86,7 @@ Classify every action/element on THIS screen (inherited from `wireframes/0N-[slu
 
 ---
 
-## §9. Acceptance (3–5 Given/When/Then)
+## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
 1. Given [..] When [..] Then [..]
 2. Given [..] When [..] Then [..]
@@ -97,14 +101,16 @@ Classify every action/element on THIS screen (inherited from `wireframes/0N-[slu
 > Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
 
 - [ ] **[REQUIRED]** §1 trace complete (UC trace recorded; `WF-XXX`/`FR-XXX` links attach at their stages); conflicts resolve toward UC (§10)
+- [ ] **[REQUIRED]** Stage-3 handoff honored: §1 cites ≥1 `EI-XXX`, and every decision Stage 3 fixes for this screen (signature elements, persistent zones, RTL mirroring, `COMP /` component names) is **referenced, never restated** — no Stage-3 token, number or ratio is duplicated here (§10)
+- [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
-- [ ] **[REQUIRED]** §8 visibility classified per element (nothing permanently visible by default) (§10)
-- [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside thumb zone; no overflow at 390pt width (§10)
+- [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
+- [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
-- [ ] **[REQUIRED]** Acceptance: 3–5 hand-checkable Given/When/Then (§10)
+- [ ] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§10)
 
 ### Cross-Document (downstream consumers)

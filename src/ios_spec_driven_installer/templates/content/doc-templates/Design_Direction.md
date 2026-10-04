@@ -21,7 +21,10 @@
 ### Concept-C: [name]
 [Same structure]
 
-**Selected direction**: [Concept-X — recorded by orchestrator as `concept_direction` after explicit user choice]
+### Concept-D: [name] — optional; use only when the selected direction is synthesized
+[Same structure. A synthesized direction (drawing the navigation model of one concept + the gesture of another) is a real direction, not a reskin — record it like any other and reject/archive it explicitly if it loses.]
+
+**Selected direction**: [Concept-X — recorded by orchestrator as `concept_direction` after explicit user choice. If the selection is synthesized, say which concepts it draws from. **Count the directions once and state the same number everywhere in this file** — "three directions" in §1 and four sections below is a self-contradiction.]
 
 ---
 
@@ -33,6 +36,16 @@
 1. [..]
 2. [..]
 3. [..]
+
+### EI Annex — Experience Intents allocated at this stage
+
+`EI-XXX` is the bridge from Product Truth to visual realization (`UC- → EI- → WF- → VD-`). **This annex is the only place `EI-XXX` is allocated** (`project-docs-contract` — ID Schemes). An EI is a *perceptual rationale label*, not a screen: one EI may become one screen, several screens, a sheet, or an inline interaction. IDs are sequential, frozen after allocation, never renumbered.
+
+| EI | Perceptual thesis (First Glance anchor — what must dominate) | Source UC | Realized under VD |
+|----|--------------------------------------------------------------|-----------|-------------------|
+| `EI-001` | [one line] | [UC-0XX, UC-0YY] | `VD-001` |
+
+> Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 6 cites `Source EI`. An EI with no downstream screen is legal (it may resolve to a sheet or an inline interaction) — but it must still be listed here so the chain `UC → EI → WF → VD` stays walkable.
 
 ---
 
@@ -52,7 +65,7 @@
 - **Blend**: max 2 visual axes out of COLOR, TYPOGRAPHY, SPACING, SHAPE, SURFACE_DEPTH, IMAGERY, ICONOGRAPHY, MOTION, COMPONENT_STYLING. Must NOT alter COMPOSITION / NAVIGATION / IA / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR.
 - **Derive**: [new thesis + why Adopt/Blend insufficient]
 
-**Candidate Visual Direction + 12-section contract**: [summary; full contract lives here as §4 annex rows or linked per-WF specs]
+**Candidate Visual Direction + 12-section contract**: [summary; the 12-section contract lives in its own file `ui-design/_visual-direction-contract.md` — single container of record, never per-WF, never duplicated here. §5 annex rows point to it.]
 
 ---
 
@@ -64,20 +77,24 @@
 |----|-----------------|-------|--------|
 | VD-001 | [..] | [..] | `gate_passed` / `approved` (+ `confirmed_at`) |
 
+> **Status is written once — in this cell.** §7 verifies against it and never restates it; a §7 line that contradicts this cell fails the checklist (`approved` in §5 and `gate_passed, awaiting approval` in §7 are two different facts about one VD).
+
 ### Token tables (scope per table: per-VD row above or product-shared — record which)
 
-| Token | Light hex | Dark hex |
-|-------|-----------|----------|
-| `primary` | [#......] | [#......] |
-| `background` | [#......] | [#......] |
-| `accent` | [#......] | [#......] (luminosity re-measured per §6) |
+| Token | Light hex | Dark hex | Measured ratio (state the surface it was measured against) |
+|-------|-----------|----------|------------------------------------------------------------|
+| `primary` | [#......] | [#......] | [e.g. `6,14:1` on `#FFFFFF`] |
+| `background` | [#......] | [#......] | — |
+| `accent` | [#......] | [#......] (luminosity re-measured per §6) | [one ratio per cell] |
+
+> **One ratio per cell.** Never pack two unlabelled ratios into one cell — an unlabelled ratio cannot be verified against §6, and `16,74:1 / 17,46:1` gives no way to tell which surface each belongs to.
 
 Typography scale (pt + Dynamic Type behavior):
 
-| Style | Size pt | Weight | Notes |
-|-------|---------|--------|-------|
-| `largeTitle` | [..] | [..] | [..] |
-| `body` | [..] | [..] | [..] |
+| Style | Size pt | Weight | Measured ratio (against the surface it sits on) | Notes |
+|-------|---------|--------|-------------------------------------------------|-------|
+| `largeTitle` | [..] | [..] | [..] | [..] |
+| `body` | [..] | [..] | [..] | [..] |
 
 Spacing grid: base **4pt** — screen margins [N]pt, section gaps [N]pt, top-up padding wherever needed to reach 44pt touch minima.
 
@@ -127,5 +144,5 @@ haptics per action class:
 ### Cross-Document (downstream consumers)
 
 - [ ] **[REQUIRED]** Wireframes will not contradict the selected direction + Identity Statement (§7)
-- [ ] **[REQUIRED]** User approval recorded for VD-XXX in §5 against the approved UI direction (§7)
+- [ ] **[REQUIRED]** User approval recorded for VD-XXX in §5 against the approved UI direction — **verify** the §5 Status cell, do not restate it (§7)
 - [ ] **[REQUIRED]** Roadmap (Step 8) will use §§4–6 for design-implementation risks (§7)

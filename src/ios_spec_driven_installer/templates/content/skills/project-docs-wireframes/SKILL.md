@@ -479,6 +479,7 @@ Any inconsistency must be documented in §G Approved Wireframes.
 ## Validation
 
 Validation by:
+- **Machine handoff gate (Stage 3 → Stage 4)** — after Stage 4 is complete, run `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>`. Non-zero exit blocks Stage 5. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
 - **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
 - **UX Direction Gate** (Step 6) — all EI reviewed and decided
 - **Checklist sections** at end of:

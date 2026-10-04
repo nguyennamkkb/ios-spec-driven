@@ -179,7 +179,7 @@ graph TD
 - **UI Framework**: SwiftUI
 - **Architecture Pattern**: MVVM
 - **Dependency Injection**: [TBD]
-- **Navigation**: [NavigationStack/TabView]
+- **Navigation**: [MỘT mô hình cụ thể + lý do — không để ngỏ phương án. Stage 3 có luật anti-default-pattern chống tab-bar: nếu mô hình chốt ở đây khác mặc định, Stage 3 phải đi qua `PDR-` chứ không được đổi ngầm.]
 
 ### 7.2.1 Architecture Direction (lives in Overview.md)
 

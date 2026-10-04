@@ -69,12 +69,13 @@ Rules:
 
 Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs using `.Y` notation.
 
-**EI- (Experience Intent) is vocabulary for perceptual rationale, not an artifact or stage:** no skill produces EI files and no gate allocates EI IDs — EI labels qualify UC rationale and are recorded in existing checklists.
+**EI- (Experience Intent) is a real allocated ID, produced at Stage 3.** It is the perceptual-rationale bridge from Product Truth to visual realization (`UC- → EI- → WF- → VD-`); it is not a screen — one EI may become one screen, several screens, a sheet, an inline interaction, or no screen at all. Allocated by `project-docs-design-direction` in `Design_Direction.md` §2 EI Annex, frozen after allocation, never renumbered. Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 6 (Wireframe) cites `Source EI`. **No stage other than Stage 3 allocates `EI-XXX`.**
 
 | Prefix | Artifact | Example | Allocated at |
 |--------|----------|---------|--------------|
 | UC- | Use Case | UC-003 | PRD §5 Product Truth |
 | **GF-** | **Goal Flow** | **GF-003** | **PRD §5 Product Truth (layout-agnostic, UC-only references)** |
+| **EI-** | **Experience Intent** | **EI-007** | **Stage 3 `project-docs-design-direction` — `Design_Direction.md` §2 EI Annex (screen-agnostic; not a stage artifact)** |
 | WF- | Wireframe Screen | WF-013 | Step 6 Wireframes (post UX Direction Gate) |
 | FR- | Functional Requirement | FR-031 | Step 5 Functional Requirements |
 | NFR- | Non-Functional Requirement | NFR-002 | Step 5 Functional Requirements |
@@ -113,7 +114,7 @@ Rules:
 
 - IDs are sequential within each prefix (UC-001, UC-002, not UC-100).
 - Once assigned, IDs never change. New items get new IDs, they do not renumber existing ones.
-- **EI-XXX frozen + VD-XXX cũng tuân thủ stability rule.** Frozen EI IDs KHÔNG recycle; no new EI allocation.
+- **EI-XXX frozen + VD-XXX cũng tuân thủ stability rule.** Frozen EI IDs KHÔNG recycle. New `EI-XXX` is allocated ONLY at Stage 3 (`project-docs-design-direction`) — never retro-allocated by Stage 4/5/6; a downstream stage that needs a new perceptual rationale raises a loop-back to Stage 3 instead of minting an ID.
 - Sub-IDs (`.Y`) extend a parent. `AC-003.1` is the first criterion of `UC-003`. (AC extends UC, not FR — UC skill assigns AC IDs at UC creation time; FR carries them forward verbatim.)
 - Cross-references always use the full ID, never plain text descriptions.
 - **No premature ID allocation:** PRD không cấp WF-XXX. Chỉ Wireframe skill mới cấp WF-XXX (stage 6).
@@ -452,7 +453,7 @@ Mỗi loại artifact owns một **concern** riêng biệt. Không có rank orde
 
 ```
 PRD
-  owns: WHY / Business Truth + Product Truth §5 (feature groups, GF flows, ACs)
+  owns: WHY / Business Truth + Product Truth §5 (feature groups, GF flows, ACs) + §7 platform/architecture incl. the navigation model
 
 Overview
   owns: Vision / Architecture / Stack summary (medium/large)
@@ -484,11 +485,13 @@ Roadmap
 **Reconciliation rule (precedence khi conflict xảy ra):**
 
 ```
-PRD §5 truth  >  creative hypothesis
+PRD §5 truth   >  creative hypothesis
+PRD §7 model   >  creative hypothesis
 ```
 
 Nghĩa là:
 - Nếu DD/UI đề xuất thay đổi product behavior → PRD wins, refuse change.
+- Nếu Step 3 (anti-default-pattern checklist) từ chối mô hình điều hướng mà PRD §7.2 đã chốt → PRD §7.2 giữ nguyên; Stage 3 ghi một `PDR-` và DỪNG, không ghi đè âm thầm. Kèm ràng buộc ngược: PRD §7.2 phải chốt **một** mô hình cụ thể — không để ngỏ phương án cho tầng sau tự chọn.
 - Nếu UI style đòi hỏi structural change → PRD + DD + WF wins, UI loop back qua Wireframes Gate.
 - Nếu FR conflict với PRD §5 → PRD wins, FR phải re-derive (Layout Leakage Rule cũng enforce điều này).
 - Nếu WF conflict với DD rationale → DD rationale wins, WF phải loop back qua UX Direction Gate.
