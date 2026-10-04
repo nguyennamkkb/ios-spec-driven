@@ -84,6 +84,14 @@ Classify every action/element on THIS screen:
 |---------|--------------------------------------------------------------------------------|-----------|
 | [..] | [..] | [..] |
 
+**Counter Hypothesis** — the alternative attention anchor this screen actually considered, and why the chosen one wins (`project-docs-contract` Non-Negotiable Rule 16). Core screens: mandatory and specific. Supporting: mandatory, may be short. Commodity: `N/A` **plus** the reason.
+
+| | |
+|---|---|
+| Counter hypothesis | [the alternative anchor that was genuinely on the table — not a straw man] |
+| Why it loses | [perceptual or task impact; "it looks worse" is not a reason] |
+| Chosen anchor | [the element §8 classifies `IMMEDIATE`] |
+
 ---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
@@ -108,10 +116,12 @@ Classify every action/element on THIS screen:
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
+- [ ] **[REQUIRED]** §8 records a **Counter Hypothesis** with the anchor it rejects and why — `N/A` only for a Commodity screen, and only with the reason (§10)
+- [ ] **[REQUIRED]** The machine handoff gate ran clean: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [ ] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
-- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§10)
+- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
 - [ ] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
 
 ### Cross-Document (downstream consumers)

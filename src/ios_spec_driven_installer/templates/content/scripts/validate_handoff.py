@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Stage 3 -> Stage 4 handoff gate.
 
-Blocks Step 5 when a Feature Screen file silently breaks the Stage-3 handoff.
-Every check exists because the failure was observed in a real run; three of them
-(the token boundary, the two-phase trace, the acceptance bound) already pass on
-that run and are here to lock the behaviour in.
+Blocks Step 5 when a Feature Screen file silently breaks the Stage-3 handoff, or
+when a number the direction states about itself does not hold up.
 
 Run:   python3 scripts/validate_handoff.py <spec-dir>
 Exit:  0 clean · 1 failures, printed as "<file> <FS-id> <check>"
@@ -13,10 +11,14 @@ Exit:  0 clean · 1 failures, printed as "<file> <FS-id> <check>"
 Phase: run after Stage 4, before Stage 5. Once Stage 6 back-fills `WF-XXX` into
        FS §1 the forward-read check no longer applies — pass --allow-backfill.
 
-Deliberately NOT checked: geometric constants. The baseline ergonomics numbers
-belong to the command skill's QC checklist, and 350pt on a 390pt device with
-20pt margins is a legitimate derivation — a gate that fires on those would be
-ignored, and an ignored gate is worse than none.
+Not checked: geometric constants. The baseline ergonomics numbers belong to the
+command skill's QC checklist, and 350pt on a 390pt device with 20pt margins is a
+legitimate derivation — a gate that fires on those would be ignored, and an
+ignored gate is worse than none.
+
+Checked because a run cannot fake it: a contrast ratio is stated next to both its
+hex and its surface, so it can be recomputed. A direction that names its own
+numbers is the one place a gate can hold it to them.
 """
 
 import re
@@ -24,8 +26,8 @@ import sys
 from pathlib import Path
 
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
-MOTION = re.compile(r"stiffness|damping|\b\d{2,3}ms\b")
 EI = re.compile(r"\bEI-\d{3}\b")
+UC = re.compile(r"\bUC-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
 ACCEPT = re.compile(r"^\s*\d+\.\s+Given\b", re.M)
 NO_TABBAR = re.compile(r"không tab bar|no tab bar|không có tab bar", re.I)
@@ -33,6 +35,16 @@ IMMEDIATE = re.compile(r"\|\s*`?IMMEDIATE`?\s*\|")
 # The template writes `# Feature Screen — `FS-XXX` [Name]`; runs also emit the
 # bare `# FS-001`. Accept both, or the gate silently inspects nothing.
 HEAD = re.compile(r"^#{1,2}\s*(?:Feature Screen\s*[—–-]\s*)?`?(FS-\d{3})`?", re.M)
+
+# `stiffness`/`damping` are unambiguous motion parameters. A bare `500ms` is not:
+# an acceptance criterion may budget latency ("success state in <500ms"), which is
+# a performance number, not a motion curve. Flag ms only beside motion vocabulary.
+MOTION_PARAM = re.compile(r"stiffness|damping", re.I)
+MS = re.compile(r"\b\d{2,3}ms\b")
+MOTION_WORD = re.compile(r"spring|ease|curve|animation|transition|duration|fade|motion", re.I)
+# `15.9:1` — the template example writes a comma decimal (`6,14:1`), runs a dot.
+# Both are usually wrapped in backticks, and the surface follows within the cell.
+RATIO = re.compile(r"(\d{1,2}[.,]\d)\s*:\s*1[^\n#]{0,24}?(#[0-9A-Fa-f]{6})")
 
 
 def screens(fs_dir: Path):
@@ -55,6 +67,51 @@ def section(block: str, start: str, end: str) -> str:
     return b[i:j] if i >= 0 and j > i else ""
 
 
+def motion_leaks(body: str):
+    for line in body.splitlines():
+        m = MOTION_PARAM.search(line)
+        if m:
+            yield m.group(0)
+        elif MS.search(line) and MOTION_WORD.search(line):
+            yield MS.search(line).group(0)
+
+
+def _lum(colour: str) -> float:
+    c = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = _lum(a), _lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def contrast_fails(dd: str):
+    """Every stated ratio must match a hex named on its own line.
+
+    Only rows carrying both a ratio and a hex are checked: a ratio with no surface
+    beside it cannot be recomputed, and guessing which surface was meant would
+    invent the defect rather than find it.
+    """
+    for row in dd.splitlines():
+        if not row.startswith("|"):
+            continue
+        hexes = HEX.findall(row)
+        if not hexes:
+            continue
+        for claim, surface in RATIO.findall(row):
+            want = float(claim.replace(",", "."))
+            # The surface itself is not a candidate: a foreground colour must sit on
+            # this row too, or the claim cannot be recomputed and is skipped.
+            candidates = [h for h in hexes if h.lower() != surface.lower()]
+            if not candidates:
+                continue
+            if all(abs(contrast(h, surface) - want) > 0.2 for h in candidates):
+                got = ", ".join(f"{contrast(h, surface):.2f}" for h in candidates)
+                yield f"contrast-claim {want:.1f}:1 on {surface} (recomputed: {got})"
+
+
 def main(spec: Path, allow_backfill: bool) -> int:
     def read(rel: str) -> str:
         p = spec / rel
@@ -72,7 +129,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
     ei_with_vd = {k for k, row in ei_rows.items() if re.search(r"VD-\d{3}", row)}
     stage3_bans_tabbar = bool(NO_TABBAR.search(dd))
 
-    fails = []
+    fails = list(contrast_fails(dd))
     found = list(screens(spec / "feature-screens"))
     if not found:
         print(f"no screens found under {spec / 'feature-screens'} — refusing to report a pass")
@@ -90,14 +147,18 @@ def main(spec: Path, allow_backfill: bool) -> int:
             elif ei not in ei_with_vd:
                 fail(f"EI-without-VD {ei} (annex row names no VD)")
 
-        for pat, name in ((HEX, "hex-colour"), (MOTION, "motion-param")):
-            hit = pat.search(body)
-            if hit:
-                fail(f"token-leak {name} ({hit.group(0)})")
+        for name in motion_leaks(body):
+            fail(f"token-leak motion-param ({name})")
+        hex_hit = HEX.search(body)
+        if hex_hit:
+            fail(f"token-leak hex-colour ({hex_hit.group(0)})")
 
-        imm = len(IMMEDIATE.findall(section(body, "## §8", "## §9")))
+        s8 = section(body, "## §8", "## §9")
+        imm = len(IMMEDIATE.findall(s8))
         if imm > 1:
             fail(f"immediate-x{imm} (at most one IMMEDIATE per screen)")
+        if "counter hypothesis" not in s8.lower():
+            fail("no-counter-hypothesis (§8 must record one — contract rule 16)")
 
         if not allow_backfill:
             forward = FORWARD.search(body)
@@ -110,6 +171,17 @@ def main(spec: Path, allow_backfill: bool) -> int:
         n = len(ACCEPT.findall(section(body, "## §9", "## §10")))
         if not 3 <= n <= 6:
             fail(f"acceptance-x{n} (bound 3-6)")
+
+    # Every UC in Product Truth must reach a screen — a dropped UC is invisible
+    # otherwise, because the index that claims full coverage is written by hand.
+    prd = read("PRD.md")
+    m5 = re.search(r"^##\s*5\.", prd, re.M)
+    m6 = re.search(r"^##\s*6\.", prd, re.M)
+    if m5 and m6:
+        declared = set(UC.findall(prd[m5.start():m6.start()]))
+        covered = set().union(*[set(UC.findall(b)) for _, _, b in found]) if found else set()
+        for uc in sorted(declared - covered):
+            fails.append(f"PRD §5 {uc} unreachable (no Feature Screen cites it)")
 
     for line in fails:
         print(line)

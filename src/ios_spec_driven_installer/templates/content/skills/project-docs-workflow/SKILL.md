@@ -195,7 +195,7 @@ Validation is performed per-step by reading the `## Checklist` section at end of
 | 1 PRD | `Checklist` in `doc-templates/PRD.md` |
 | 2 Overview | `Checklist` in `doc-templates/Overview.md` |
 | Concept collection | Collection checklist (concept-sprint.md) on `Design_Direction.md` §§1–3; directions, rejected archive, Identity Statement completeness; user-recorded `concept_direction`. |
-| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover) |
+| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
 | 5 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). |
 | 6 Wireframes | `Checklist` in `Wireframes.md` master (covers per-domain Checklist; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md §5.2`). **Plus UX Direction Gate** (judgment gate, no weighted rubric — see `project-docs-wireframes/SKILL.md:227` for the evidence rule) for divergent concepts + Functional Prototype evidence. |
 | 7 UX Flows | `Checklist` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |

@@ -55,6 +55,47 @@ toolkit defects, not agent lapses.
   section, never by relative path (the only outside reference it names lives in
   another skill and did not resolve).
 
+### Added
+
+- **The gate now holds a direction to its own numbers.** `Design_Direction.md` §5
+  states each contrast ratio beside its hex and its surface, so the ratio can be
+  recomputed — and it is. A real run shipped **six of them, all invented**
+  (`ink-primary on #FFFFFF` claimed `15.9:1`, truth `17.20`; `danger dark on
+  #121212` claimed `6.1:1`, truth `10.97`). Only rows carrying both a ratio and a
+  foreground hex are checked: a ratio with no surface beside it cannot be
+  recomputed, and guessing which surface was meant would invent the defect rather
+  than find it.
+- **The gate checks that every UC in Product Truth reaches a screen.** A run
+  dropped `UC-013` while its hand-written index claimed "UC-001..UC-024 all map
+  to ≥1 FS".
+- **The gate requires a Counter Hypothesis in every FS §8** — contract rule 16
+  demanded one per screen and the template had no place to put it, so 16/16
+  screens shipped without one.
+
+### Fixed
+
+- **The motion token check no longer fires on latency budgets.** It flagged any
+  `NNNms`, so `success state shows in <500ms for local ops` — a performance
+  number in an acceptance criterion — failed all 16 screens of a clean run. Now
+  `stiffness`/`damping` are flagged wherever they appear, and `ms` only beside
+  motion vocabulary.
+- **The `[..]` placeholder family is banned, and paraphrasing it counts as
+  leaving it.** Templates are written in `[..]` (70 uses) but the checklist only
+  banned `TBD`/`TODO`, so a run replaced `[..]` with prose that would fit any
+  screen and ticked "no placeholders" — §8 and §7 came out as boilerplate in
+  16/16 screens. Contract rule 3 and the Feature Screen / Design Direction
+  checklists now name the family, and the test is whether the line would change
+  if the screen were a different one.
+- **`Feature_Screen.md` §8 records the Counter Hypothesis** — the alternative
+  attention anchor, why it loses, and the anchor that wins — with a checklist
+  item and a gate check behind it.
+- **The gate is wired into the workflow's per-step validation table.** It lived
+  only in the wireframes skill, which the Stage-4 driver does not read to decide
+  what validates Stage 4 — so it might simply never have run.
+- **Contract rule 22 pins the stage 1–4 file names.** A run wrote
+  `Feature_Screens.md` while Stage 5 looks for `Feature_Screen.md` in 10+ places;
+  a renamed master is a silent break, not a style choice.
+
 ### Changed
 
 - **The visual direction contract lives in `Design_Direction.md` §5 — there is no

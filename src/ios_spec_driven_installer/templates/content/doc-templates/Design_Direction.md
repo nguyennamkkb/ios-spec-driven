@@ -188,7 +188,7 @@ First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual r
 - [ ] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels and each entry has a state matrix — Stage 4 and Stage 6 bind to these names (§7)
 - [ ] **[REQUIRED]** §5 First Glance Preservation has one verified row per `EI-XXX` in §2 — every row checked, none left as `[..]` (§7)
 - [ ] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)
-- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§7)
+- [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — a `[..]` replaced by prose that would fit any direction is still a placeholder (§7)
 
 ### Cross-Document (downstream consumers)
 

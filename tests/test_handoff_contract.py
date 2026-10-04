@@ -41,6 +41,14 @@ FS_OK = """\
 | The answer | `IMMEDIATE` | it answers the screen's question |
 | Secondary link | `SECONDARY` | does not compete |
 
+**Counter Hypothesis** — the alternative anchor considered.
+
+| | |
+|---|---|
+| Counter hypothesis | a stats-first header |
+| Why it loses | it answers a different question than the screen's |
+| Chosen anchor | The answer |
+
 ## §9. Acceptance (3–6 Given/When/Then)
 
 1. Given a, When b, Then c
@@ -93,6 +101,65 @@ class HandoffGateTests(unittest.TestCase):
         out = run_gate(self.tmp)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("0 failure(s)", out.stdout)
+
+    def test_latency_budget_is_not_a_motion_token(self):
+        """`success state in <500ms` is a performance number in an acceptance
+        criterion, not a motion curve. The gate once failed all 16 screens of a
+        clean run over this line."""
+        self.write_fs(FS_OK.replace(
+            "1. Given a, When b, Then c",
+            "1. Given a, When b, Then c in <500ms for local ops",
+        ))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertNotIn("token-leak", out.stdout)
+
+    def test_real_motion_param_still_fails(self):
+        self.write_fs(FS_OK.replace("1. Given a, When b, Then c",
+                                    "1. Given a, When b, Then c, spring stiffness 300"))
+        self.assertIn("token-leak motion-param (stiffness)", run_gate(self.tmp).stdout)
+        self.write_fs(FS_OK.replace("1. Given a, When b, Then c",
+                                    "1. Given a, When b, Then c, transition duration 350ms"))
+        self.assertIn("token-leak motion-param (350ms)", run_gate(self.tmp).stdout)
+
+    def test_missing_counter_hypothesis_fails(self):
+        self.write_fs(re.sub(r"\*\*Counter Hypothesis\*\*.*?(?=\n## §9)", "", FS_OK, flags=re.S))
+        self.assertIn("no-counter-hypothesis", run_gate(self.tmp).stdout)
+
+    def test_fabricated_contrast_ratio_fails(self):
+        """A ratio stated beside both its hex and its surface can be recomputed —
+        so it must be. A real run shipped six of them, all invented."""
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n| Token | Light | Dark | Measured ratio |\n"
+            "|-------|-------|------|----------------|\n"
+            "| `ink` | `#1C1B1A` | `#F2EFE9` | `15.9:1` on `#FFFFFF` |\n",
+            encoding="utf-8",
+        )
+        out = run_gate(self.tmp)
+        self.assertIn("contrast-claim 15.9:1 on #FFFFFF", out.stdout)
+        self.assertIn("17.20", out.stdout)  # the recomputed truth
+
+    def test_correct_contrast_ratio_passes(self):
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n| Token | Light | Dark | Measured ratio |\n"
+            "|-------|-------|------|----------------|\n"
+            "| `ink` | `#1C1B1A` | `#F2EFE9` | `17.2:1` on `#FFFFFF` |\n",
+            encoding="utf-8",
+        )
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout)
+
+    def test_unreachable_product_truth_uc_fails(self):
+        """A UC dropped at Stage 4 is invisible otherwise: the index that claims
+        full coverage is written by hand."""
+        (self.tmp / "PRD.md").write_text(
+            "## 5. Features\n\n| Group | UC |\n|---|---|\n| Mood | UC-001 to UC-009 |\n"
+            "\n## 6. Flows\n\nnothing\n",
+            encoding="utf-8",
+        )
+        self.assertIn("PRD §5 UC-009 unreachable", run_gate(self.tmp).stdout)
 
     def test_run_style_screen_file_is_read_not_silently_skipped(self):
         """The gate must read what a run actually writes. It once printed
@@ -188,6 +255,29 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("English only", self.read("skills/ios-project-docs/SKILL.md"))
         for tpl in ("PRD.md", "Feature_Screen.md"):
             self.assertIn("Written in English", self.read(f"doc-templates/{tpl}"))
+
+    def test_placeholder_family_is_banned_not_just_tbd(self):
+        """Templates are written in `[..]`; the checklist only banned TBD/TODO, so a
+        run replaced `[..]` with boilerplate and ticked "no placeholders" anyway."""
+        self.assertIn("bracket-placeholder family", self.read("skills/project-docs-contract/SKILL.md"))
+        for tpl in ("Feature_Screen.md", "Design_Direction.md"):
+            self.assertIn("still a placeholder", self.read(f"doc-templates/{tpl}"))
+
+    def test_exact_file_names_are_a_rule(self):
+        contract = self.read("skills/project-docs-contract/SKILL.md")
+        self.assertIn("**Exact file names**", contract)
+        self.assertIn("`Feature_Screen.md`", contract)
+
+    def test_gate_is_wired_into_the_workflow_step_table(self):
+        """The gate only existed in the wireframes skill; the per-step validation
+        table the driver reads did not name it, so it might never run."""
+        self.assertIn("validate_handoff.py", self.read("skills/project-docs-workflow/SKILL.md"))
+        self.assertIn("validate_handoff.py", self.read("doc-templates/Feature_Screen.md"))
+
+    def test_feature_screen_requires_counter_hypothesis(self):
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("**Counter Hypothesis**", fs)
+        self.assertIn("Non-Negotiable Rule 16", fs)
 
     def test_feature_screen_owns_the_visibility_matrix(self):
         fs = self.read("doc-templates/Feature_Screen.md")

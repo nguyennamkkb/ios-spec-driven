@@ -635,7 +635,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 
 1. **File safety**: Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Never outside.
 2. **ID stability**: Once assigned, IDs stay. No renumbering, no recycling. VD-XXX cũng tuân thủ rule này.
-3. **No placeholders**: `TBD`, `TODO`, and blank sections fail the Checklist.
+3. **No placeholders**: `TBD`, `TODO`, blank sections, and the bracket-placeholder family the templates are written in — `[..]`, `[name]`, `[N]pt`, `[code]`, `[X]` — all fail the Checklist. **A generic sentence that merely looks like content is still a placeholder**: replacing `[..]` with prose that would fit any screen is a failed item, not a filled one. The test is whether the line would change if this screen or domain were a different one — if it would not, it is placeholder text.
 4. **Traceability**: Every FR→FS, every WF→FS (+UC truth via PRD §5), every UX Flow→WF+FS+FR, every UI→VD. No orphans. Every WF↔FS link is bidirectional after the wireframe back-fill.
 5. **Boundary respect**: Own your domain. Reference across docs, do not duplicate.
 6. **User approval**: User must approve each document. No auto-advancing.
@@ -659,3 +659,4 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
     - the product's own name and proper nouns keep their spelling;
     - **quoted user-facing copy** — where a doc shows the literal string a user will read (button label, error text, notification body, empty-state line), write it in the product's UI language and mark it as UI copy. English is the language of the *specification*, not of the *product*.
     This rule is about the artifacts, not about conversation: you may discuss the project with the user in any language.
+22. **Exact file names** — the stage 1–4 artifacts use their template's file name verbatim: `PRD.md`, `Overview.md`, `Design_Direction.md`, `Feature_Screen.md`. No pluralising, no renaming, no re-casing. Every downstream stage locates these files by name, so a renamed master is a silent break, not a style choice.
