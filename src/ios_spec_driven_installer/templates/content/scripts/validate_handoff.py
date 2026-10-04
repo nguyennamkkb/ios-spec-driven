@@ -31,7 +31,10 @@ UC = re.compile(r"\bUC-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
 ACCEPT = re.compile(r"^\s*\d+\.\s+Given\b", re.M)
 NO_TABBAR = re.compile(r"không tab bar|no tab bar|không có tab bar", re.I)
-IMMEDIATE = re.compile(r"\|\s*`?IMMEDIATE`?\s*\|")
+CLASSES = ("IMMEDIATE", "CONTEXTUAL", "PROGRESSIVE", "SECONDARY", "RARE")
+CLASS_TOKEN = re.compile(r"^`?(" + "|".join(CLASSES) + r")`?$")
+# §2..§9 — the sections a screen file is made of, in order.
+SECTIONS = [(f"## §{n}", f"## §{n + 1}") for n in range(2, 10)]
 # The template writes `# Feature Screen — `FS-XXX` [Name]`; runs also emit the
 # bare `# FS-001`. Accept both, or the gate silently inspects nothing.
 HEAD = re.compile(r"^#{1,2}\s*(?:Feature Screen\s*[—–-]\s*)?`?(FS-\d{3})`?", re.M)
@@ -141,6 +144,11 @@ def main(spec: Path, allow_backfill: bool) -> int:
 
         if not EI.search(body):
             fail("no-EI-trace (Stage 4 must cite >=1 EI-XXX from Design_Direction §2)")
+        missing = [f"§{n}" for n in range(1, 11)
+                   if not re.search(rf"^##\s*§?{n}\.", body, re.M)]
+        if missing:
+            fail(f"missing-sections {' '.join(missing)} (the template defines §1–§10; "
+                 "a section the gate cannot find is a section it cannot check)")
         for ei in sorted(set(EI.findall(body))):
             if ei not in ei_rows:
                 fail(f"EI-undefined {ei} (not in Design_Direction §2 EI Annex)")
@@ -154,7 +162,20 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fail(f"token-leak hex-colour ({hex_hit.group(0)})")
 
         s8 = section(body, "## §8", "## §9")
-        imm = len(IMMEDIATE.findall(s8))
+        # §8 holds two tables — the visibility matrix and the Counter Hypothesis.
+        # Parse only the matrix, or the counter-hypothesis rows read as classes.
+        matrix = s8.split("Counter Hypothesis")[0]
+        rows = [r for r in matrix.splitlines() if r.startswith("|") and "Visibility" not in r
+                and not set(r) <= set("|- ")]
+        cells = [[c.strip().strip("`") for c in r.strip("|").split("|")] for r in rows]
+        if len(rows) < 2:
+            fail(f"visibility-matrix-x{len(rows)} (one row per element; one packed row is not a matrix)")
+        else:
+            for c in cells:
+                if len(c) < 2 or not CLASS_TOKEN.match(c[1]):
+                    fail(f"visibility-cell '{c[1][:28] if len(c) > 1 else ''}' "
+                         "(the Visibility cell holds exactly one class token)")
+        imm = sum(1 for c in cells if len(c) > 1 and c[1] == "IMMEDIATE")
         if imm > 1:
             fail(f"immediate-x{imm} (at most one IMMEDIATE per screen)")
         if "counter hypothesis" not in s8.lower():
@@ -171,6 +192,22 @@ def main(spec: Path, allow_backfill: bool) -> int:
         n = len(ACCEPT.findall(section(body, "## §9", "## §10")))
         if not 3 <= n <= 6:
             fail(f"acceptance-x{n} (bound 3-6)")
+
+    # A section copied verbatim across screens is boilerplate by construction: a
+    # splash screen and a paywall can never share their fields, actions or
+    # acceptance. This is the inverse of the per-screen test the template states —
+    # if the line would not change when the screen does, it is not a contract.
+    copies: dict[tuple[str, str], list[str]] = {}
+    for _, sid, body in found:
+        for start, end in SECTIONS:
+            block = re.sub(r"\b(?:FS|UC|EI|WF|FR|TF|SF|VD|GF)-\d+\b", "ID",
+                           section(body, start, end)).strip()
+            if block:
+                copies.setdefault((start, block), []).append(sid)
+    for (start, _), sids in copies.items():
+        if len(sids) >= 3:
+            fails.append(f"spec-wide {start[3:]} identical across {len(sids)} screens "
+                         f"({', '.join(sids[:3])}…) — write it per screen")
 
     # Every UC in Product Truth must reach a screen — a dropped UC is invisible
     # otherwise, because the index that claims full coverage is written by hand.

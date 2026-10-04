@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The gate fails a section copied verbatim across screens.** A real run shipped
+  §4 fields, §5 actions, §7 error mapping and §9 acceptance **identical in all 16
+  screens** — a splash screen declaring an `entry_id` that "must exist for
+  edit/delete", and `purchase_failed` on every screen including Splash and
+  Settings. Identical-across-≥3-screens is boilerplate by construction and
+  measurable, so it is now measured. §3 also fired (two groups of 3–4 screens).
+- **The gate requires §8 to be a matrix**: one row per element, each row's
+  Visibility cell holding exactly one class token. A run packed all five classes
+  into the Element cell of a single row and left the Visibility cell `—` — and
+  the old check passed it, because it counted `| IMMEDIATE |` cells, found none,
+  and read "at most one" as satisfied by zero.
+- **The gate fails a screen missing any of §1–§10.** A section the gate cannot
+  find is a section it cannot check — which is how a four-screen stub with no
+  headings at all slipped past as `acceptance-x0` and nothing else.
+
+### Changed
+
+- **Stage 4 teaches per-screen specificity.** `ios-project-docs` Step 4 and
+  `doc-templates/Feature_Screen.md` now name the sections that must differ from
+  screen to screen (§2 entry/exit, §4 fields, §5 actions, §7 error mapping, §9
+  acceptance), each with the failure it prevents: entry points describe the paths
+  **into** a screen, not its contents; fields are **this** screen's inputs; only
+  failures this screen can raise; each acceptance criterion must name something
+  that exists only here. Two checklist items and a `§8` shape rule back them.
+
 ### Fixed
 
 - **Re-installing no longer deletes the user's specs.** `install()` did a bare

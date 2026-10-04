@@ -149,8 +149,9 @@ After Step 3 approved, before Step 5. Owner: `project-docs-wireframes`.
    - per-screen Function Visibility Matrix (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`)
    - 3–5 Given/When/Then acceptance
 3. Rules: NO VD tokens (colors/fonts/spacing/motion stay in `Design_Direction.md` §§4–5); two-phase trace — phase 1 (here): screens + functions recorded with UC trace only, NO `WF-XXX`/`FR-XXX` links (no forward reads); phase 2: function stage derives FR from FS (FS→FR forward), wireframe stage allocates `WF-XXX` and back-fills FS↔WF links; the `WF → FR` direct path stays banned (Step 5 rule)
-4. Run Checklist
-5. Ask user: **Approve / Modify / Pause**
+4. **Per-screen specificity is the whole point of this stage.** §2 entry/exit, §4 fields, §5 actions, §7 error mapping and §9 acceptance are the sections that differ from screen to screen. A §4/§5/§7/§9 block that would read identically on another screen is boilerplate, not a build contract — a splash screen has no `entry_id` to edit, and a paywall is the only screen that can raise `purchase_failed`. §8 is **one row per element**, each row's Visibility cell holding exactly one class token; a single row packing the classes into the element cell is not a matrix. The machine gate fails any section identical across three or more screens, so writing one screen and copying it to fifteen is a guaranteed loop-back.
+5. Run Checklist
+6. Ask user: **Approve / Modify / Pause**
 
 ---
 

@@ -29,10 +29,41 @@ FS_OK = """\
 - **ID**: `FS-001`
 - **Trace**: `UC-001` + `EI-001`
 
+## §2. Entry / Exit
+
+- **Entry points**: tab Demo
+
 ## §3. Sections + Components
 
 1. **Main** — one control.
    - touch target: ≥44pt
+
+## §4. Fields (typed)
+
+| Field | Type | Required? | Validation | Error key |
+|-------|------|-----------|------------|-----------|
+| mood | enum | yes | 1-5 | err_mood |
+
+## §5. Actions
+
+| Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
+|--------|---------|-------------------|---------|---------|-----------------|
+| Save | tap | mood picked | spinner | toast | err_mood → retry |
+
+## §6. Screen States
+
+- **loading**: skeleton
+- **content**: ready
+- **empty**: N/A — the control is always present
+- **error**: message + retry
+- **offline**: cached
+- **permission-denied**: N/A — no system permission
+
+## §7. Error Mapping
+
+| Failure (function failure) | User message | Recovery |
+|----------------------------|--------------|----------|
+| err_mood | pick one | retry |
 
 ## §8. Function Visibility Matrix (per-screen)
 
@@ -161,6 +192,30 @@ class HandoffGateTests(unittest.TestCase):
         )
         self.assertIn("PRD §5 UC-009 unreachable", run_gate(self.tmp).stdout)
 
+    def test_section_copied_across_screens_fails(self):
+        """A splash and a paywall cannot share their fields. Identical across
+        screens is boilerplate by construction, and it is measurable."""
+        (self.tmp / "feature-screens" / "01-demo.md").unlink()
+        body = FS_OK
+        for i in (1, 2, 3):
+            (self.tmp / "feature-screens" / f"0{i}-s.md").write_text(
+                body.replace("FS-001", f"FS-00{i}"), encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("spec-wide §4 identical across 3 screens", out.stdout)
+
+    def test_packed_visibility_row_fails(self):
+        """One row packing every class into the element cell is not a matrix —
+        and it used to slip through, because the gate counted `| IMMEDIATE |`
+        cells and found none, so "at most one" was satisfied by zero."""
+        packed = ("| Element | Visibility | Rationale |\n"
+                  "|---------|------------|-----------|\n"
+                  "| IMMEDIATE: a; CONTEXTUAL: b; SECONDARY: c | — | one row |\n")
+        self.write_fs(re.sub(r"\| Element \|.*?(?=\n\*\*Counter Hypothesis)", packed,
+                             FS_OK, flags=re.S))
+        out = run_gate(self.tmp)
+        self.assertIn("visibility-matrix-x1", out.stdout)
+        self.assertNotIn("immediate-x", out.stdout)  # counted as zero, not as one
+
     def test_run_style_screen_file_is_read_not_silently_skipped(self):
         """The gate must read what a run actually writes. It once printed
         "0 failure(s)" because it only matched `# FS-001` + `## §8` +
@@ -273,6 +328,15 @@ class HandoffContractTests(unittest.TestCase):
         table the driver reads did not name it, so it might never run."""
         self.assertIn("validate_handoff.py", self.read("skills/project-docs-workflow/SKILL.md"))
         self.assertIn("validate_handoff.py", self.read("doc-templates/Feature_Screen.md"))
+
+    def test_feature_screen_teaches_per_screen_specificity(self):
+        """The four sections a run copies are the four that must differ."""
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("Per-screen specificity", fs)
+        self.assertIn("one row per element", fs)
+        self.assertIn("Fields are THIS screen's inputs", fs)
+        self.assertIn("Per-screen specificity is the whole point",
+                      self.read("skills/ios-project-docs/SKILL.md"))
 
     def test_feature_screen_requires_counter_hypothesis(self):
         fs = self.read("doc-templates/Feature_Screen.md")

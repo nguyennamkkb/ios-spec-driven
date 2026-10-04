@@ -16,7 +16,7 @@
 
 ## §2. Entry / Exit
 
-- **Entry points**: [tab / deeplink / push / nav — with params]
+- **Entry points**: [the paths INTO this screen — tab / deeplink / push / nav / the `FS-YYY` that pushes here — with params. **Not** a description of what the screen contains; that is §6's `content` line.]
 - **Exit targets**: [`FS-YYY` on action / back behavior — pop, dismiss, no side-effect pushes]
 - **Back behavior**: [..]
 
@@ -35,6 +35,8 @@ Ordered sections with per-section components (composition + grouping justificati
 
 ## §4. Fields (typed)
 
+> **Fields are THIS screen's inputs.** A field another screen also declares belongs to that screen, not here. `n/a` **with a reason** is the correct answer for a screen with no input — the same three rows in all sixteen screens is the failure this section exists to prevent.
+
 | Field | Type | Required? | Validation | Error key |
 |-------|------|-----------|------------|-----------|
 | [name] | [string / int / ISO8601 / enum ..] | [yes/no + derived rule] | [rule] | [message key] |
@@ -42,6 +44,8 @@ Ordered sections with per-section components (composition + grouping justificati
 ---
 
 ## §5. Actions
+
+> **One row per action on THIS screen.** The four right-hand columns are the contract: an action with no enabled condition, loading state or failure mapping is not yet specified.
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
@@ -66,6 +70,8 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 
 ## §7. Error Mapping
 
+> **Only failures this screen can actually produce.** A `purchase_failed` row on a splash screen is a copy-paste artefact, not error coverage.
+
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
 | [code] | [copy] | [behavior] |
@@ -78,11 +84,13 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 
 > **At most ONE `IMMEDIATE` element per screen** — the element that answers the screen's central question. More than one is a hierarchy failure, not a nuance: if everything is immediate, nothing is.
 
-Classify every action/element on THIS screen:
+Classify every action/element on THIS screen — **one row per element**. The Visibility cell holds exactly one class token and nothing else: a single row packing several classes into the Element cell is not a matrix, and neither a reader nor the gate can count it.
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| [..] | [..] | [..] |
+| [element name] | `IMMEDIATE` | [why this one answers the screen's central question] |
+| [element name] | `CONTEXTUAL` | [..] |
+| [element name] | `SECONDARY` | [..] |
 
 **Counter Hypothesis** — the alternative attention anchor this screen actually considered, and why the chosen one wins (`project-docs-contract` Non-Negotiable Rule 16). Core screens: mandatory and specific. Supporting: mandatory, may be short. Commodity: `N/A` **plus** the reason.
 
@@ -95,6 +103,8 @@ Classify every action/element on THIS screen:
 ---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
+
+> **Each criterion must name a value, element or state that exists only on this screen.** A criterion that would read the same on another screen tests nothing.
 
 1. Given [..] When [..] Then [..]
 2. Given [..] When [..] Then [..]
@@ -119,6 +129,8 @@ Classify every action/element on THIS screen:
 - [ ] **[REQUIRED]** §8 records a **Counter Hypothesis** with the anchor it rejects and why — `N/A` only for a Commodity screen, and only with the reason (§10)
 - [ ] **[REQUIRED]** The machine handoff gate ran clean: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
+- [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
+- [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [ ] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
