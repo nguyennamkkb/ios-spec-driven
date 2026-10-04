@@ -7,6 +7,7 @@
 ## §1. Identity + Trace
 
 - **ID**: `FS-XXX`
+- **PRD feature group**: [the group this screen belongs to, named verbatim from PRD §5 Product Truth — Stage 5 files this screen's FRs under that group's `0N-[slug]`]
 - **Trace**: `UC-XXX` (Product Truth source, PRD §5) **+ `EI-XXX`** (perceptual rationale, inherited from Stage 3 `Design_Direction.md` §2 EI Annex). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
 
 > **Cite the EI whose thesis describes THIS screen.** An EI is a perceptual anchor ("Today-state + check-in CTA dominates Home"), not a category — citing an anchor that lands on another screen's job is a wrong trace, not a loose one. If this screen's anchor is not in the annex, that is a Stage-3 gap: raise it, do not stretch an existing EI to cover it. A run cited one EI on 11 of 26 screens, including Splash and Onboarding, which made the whole column decorative.
@@ -132,6 +133,8 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** The machine handoff gate ran clean: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [ ] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
+- [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
+- [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)

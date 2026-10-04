@@ -27,6 +27,8 @@ import sys
 from pathlib import Path
 
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
+# An EI thesis that names one screen is that screen's, not a reusable category.
+RANGE = re.compile(r"UC-\d{3}\s*(?:to|–|—|-|~)\s*UC-\d{3}", re.I)
 EI = re.compile(r"\bEI-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
@@ -242,6 +244,15 @@ def main(spec: Path, allow_backfill: bool) -> int:
         if "counter hypothesis" not in s8.lower():
             fail("no-counter-hypothesis (§8 must record one — contract rule 16)")
 
+        # §3 items are the composition contract; half a contract is not one.
+        s3 = section(body, "## §3", "## §4")
+        items = re.split(r"(?m)^\s*\d+\.\s", s3)[1:]
+        bad = [i + 1 for i, it in enumerate(items)
+               if "touch target" not in it.lower() or "safe-area" not in it.lower()]
+        if items and bad:
+            fail(f"section3-incomplete (item(s) {', '.join(map(str, bad))} lack touch target / "
+                 "safe-area notes)")
+
         if not allow_backfill:
             forward = FORWARD.search(body)
             if forward:
@@ -274,15 +285,49 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append(f"spec-wide {start[3:]} identical across {len(sids)} screens "
                          f"({', '.join(sids[:3])}…) — write it per screen")
 
+    # An EI cited by half the screens is a category, not an anchor — which is what a
+    # screen-specific thesis reused everywhere looks like.
+    if len(found) >= 4:
+        cites: dict[str, int] = {}
+        for _, _, body in found:
+            for ei in set(EI.findall(body)):
+                cites[ei] = cites.get(ei, 0) + 1
+        for ei, n in sorted(cites.items()):
+            if n * 2 > len(found):
+                fails.append(f"ei-overloaded {ei} cited by {n}/{len(found)} screens "
+                             "(a perceptual rule may recur; a screen-specific thesis reused may not)")
+
     # Every UC in Product Truth must reach a screen — a dropped UC is invisible
     prd = read("PRD.md")
     m5 = re.search(r"^##\s*5\.", prd, re.M)
     m6 = re.search(r"^##\s*6\.", prd, re.M)
     if m5 and m6:
-        declared = set(UC.findall(prd[m5.start():m6.start()]))
+        truth = prd[m5.start():m6.start()]
+        declared = set(UC.findall(truth))
         covered = set().union(*[set(UC.findall(b)) for _, _, b in found]) if found else set()
         for uc in sorted(declared - covered):
             fails.append(f"PRD §5 {uc} unreachable (no Feature Screen cites it)")
+        # A range states that IDs exist without naming them: no stage can trace to the
+        # middle ones, and this gate can only see the two endpoints.
+        for hit in RANGE.findall(truth):
+            fails.append(f"prd-uc-range '{hit}' (list every UC by ID — a range hides the middle ones)")
+
+    # FS-NNN is the screen's position in the PRD §8 inventory, so every §8 screen is
+    # either built or explicitly deferred. Two P0 screens once vanished here.
+    m8 = re.search(r"^##\s*8\.", prd, re.M)
+    m9 = re.search(r"^##\s*9\.", prd, re.M)
+    if m8 and m9:
+        nums = [int(l.split("|")[1]) for l in prd[m8.start():m9.start()].splitlines()
+                if l.startswith("|") and len(l.split("|")) > 3 and l.split("|")[1].strip().isdigit()]
+        built = {int(sid[3:]) for _, sid, _ in found}
+        index_txt = read("Feature_Screen.md")
+        for n in nums:
+            if n in built:
+                continue
+            row = next((l for l in index_txt.splitlines() if re.search(rf"\bFS-0*{n}\b", l)), "")
+            if "defer" not in row.lower():
+                fails.append(f"PRD §8 #{n} has no FS-{n:03d} and is not recorded deferred "
+                             "in Feature_Screen.md")
 
     # The Stage-4 master index is located by name by every downstream stage, so a
     # missing or partial one breaks Stage 5 silently.

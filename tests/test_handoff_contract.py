@@ -37,6 +37,7 @@ FS_OK = """\
 
 1. **Main** — one control.
    - touch target: ≥44pt
+   - safe-area notes: home-indicator clear
 
 ## §4. Fields (typed)
 
@@ -230,6 +231,46 @@ class HandoffGateTests(unittest.TestCase):
         self.assertIn("visibility-matrix-x1", out.stdout)
         self.assertNotIn("immediate-x", out.stdout)  # counted as zero, not as one
 
+    def _four_screens(self, body=None):
+        """Four screens + an index that lists them, so only one check can fire."""
+        (self.tmp / "feature-screens" / "01-demo.md").unlink()
+        for i in (1, 2, 3, 4):
+            (self.tmp / "feature-screens" / f"0{i}-s.md").write_text(
+                (body or FS_OK).replace("FS-001", f"FS-00{i}"), encoding="utf-8")
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS |\n|---|\n" + "".join(f"| FS-00{i} |\n" for i in (1, 2, 3, 4)),
+            encoding="utf-8")
+
+    def test_prd_uc_range_fails(self):
+        """A range states IDs exist without naming them: no stage can trace to the
+        middle ones, and UC-008 / UC-019 were dropped this way."""
+        (self.tmp / "PRD.md").write_text(
+            "## 5. Features\n\n| Group | UC |\n|---|---|\n| Mood | UC-001 to UC-009 |\n"
+            "\n## 6. Flows\n\nx\n", encoding="utf-8")
+        self.assertIn("prd-uc-range 'UC-001 to UC-009'", run_gate(self.tmp).stdout)
+
+    def test_section3_incomplete_fails(self):
+        self.write_fs(FS_OK.replace("\n   - safe-area notes: home-indicator clear", ""))
+        self.assertIn("section3-incomplete", run_gate(self.tmp).stdout)
+
+    def test_ei_overloaded_fails(self):
+        """An EI cited by half the screens is a category, not an anchor."""
+        self._four_screens()
+        self.assertIn("ei-overloaded EI-001 cited by 4/4 screens", run_gate(self.tmp).stdout)
+
+    def test_inventory_screen_neither_built_nor_deferred_fails(self):
+        """Two P0 screens once vanished between PRD §8 and Stage 4."""
+        (self.tmp / "PRD.md").write_text(
+            "## 8. Screens\n\n| # | Screen |\n|---|---|\n| 1 | Demo |\n| 2 | Widget setup |\n"
+            "\n## 9. Business\n\nx\n", encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("PRD §8 #2 has no FS-002 and is not recorded deferred", out.stdout)
+        self.assertNotIn("PRD §8 #1", out.stdout)  # FS-001 exists
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n| FS-001 | Demo |\n| FS-002 | Widget setup | deferred: P2 |\n",
+            encoding="utf-8")
+        self.assertNotIn("PRD §8 #2", run_gate(self.tmp).stdout)
+
     def test_ratio_against_a_named_token_is_still_checked(self):
         """Naming the surface as a token instead of a hex must not dodge the check.
         A run stated seven ratios against `paper-bg` and none were verified."""
@@ -419,6 +460,35 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("Fields are THIS screen's inputs", fs)
         self.assertIn("Per-screen specificity is the whole point",
                       self.read("skills/ios-project-docs/SKILL.md"))
+
+    def test_fs_is_a_first_class_id(self):
+        """FS-XXX was used everywhere and defined nowhere: no row in the scheme, no
+        place in the chain, nobody said who allocates it."""
+        c = self.read("skills/project-docs-contract/SKILL.md")
+        self.assertIn("| **FS-** | **Feature Screen**", c)
+        self.assertIn("FS-005  (feature-screens/)", c)          # in the chain diagram
+        self.assertIn("numbered in PRD §8 inventory order", c)
+        self.assertIn("Cardinality (the bridge rules)", c)
+
+    def test_feature_screens_is_not_part_of_the_slug_alignment(self):
+        """Stage 4 is per-screen, Stages 5-8 are per-domain — they cannot align 1:1,
+        and listing feature-screens there made the rule self-contradictory."""
+        c = self.read("skills/project-docs-contract/SKILL.md")
+        self.assertIn("`feature-screens/` is **per screen**", c)
+        self.assertIn("deliberately not part of this alignment", c)
+        rule = next(l for l in c.splitlines() if l.startswith("10. **Slug 1:1 alignment**"))
+        self.assertNotIn("feature-screens/", rule)
+
+    def test_ei_thesis_must_be_screen_agnostic(self):
+        self.assertIn("An EI thesis must be screen-agnostic",
+                      self.read("skills/project-docs-contract/SKILL.md"))
+        self.assertIn("The thesis is a perceptual rule, not a screen description",
+                      self.read("doc-templates/Design_Direction.md"))
+
+    def test_fs_names_its_prd_feature_group(self):
+        fs = self.read("doc-templates/Feature_Screen.md")
+        self.assertIn("**PRD feature group**", fs)
+        self.assertIn("names the PRD §5 feature group this screen belongs to", fs)
 
     def test_stage4_layout_is_taught_everywhere_it_is_enforced(self):
         """The gate required `feature-screens/` and no doctrine file named it, so a

@@ -54,7 +54,7 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 - **Step 3 is design-direction only** — concept collection + stage 3 UI direction + approval; wireframe content lives at stage 6.
 - **Concept collection** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), completeness checklist (no scoring), user chọn hướng (`concept_direction`).
 - **UI direction chạy TRƯỚC function** — UI direction đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
-- **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `feature-screens/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
+- **Slug 1:1 alignment**: from Step 2 onward, all **per-domain** files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. `feature-screens/` is **per screen** (`FS-NNN-[slug].md`) and is deliberately not part of this alignment — Stage 4 is per-screen, Stages 5–8 are per-domain, and the bridge is the PRD feature group named in each FS §1. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
 - **Step 4 is a master index + one file per screen** — `Feature_Screen.md` lists the `FS-XXX` rows and nothing else; the screens themselves live in `feature-screens/FS-NNN-[slug].md`. A single `Feature_Screen.md` holding all the screens inline is a monolithic document: no downstream stage can address one screen, and the machine gate refuses it.
 
 Rules:
@@ -78,6 +78,7 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 | UC- | Use Case | UC-003 | PRD §5 Product Truth |
 | **GF-** | **Goal Flow** | **GF-003** | **PRD §5 Product Truth (layout-agnostic, UC-only references)** |
 | **EI-** | **Experience Intent** | **EI-007** | **Stage 3 `project-docs-design-direction` — `Design_Direction.md` §2 EI Annex (screen-agnostic; not a stage artifact)** |
+| **FS-** | **Feature Screen** | **FS-005** | **Stage 4 `project-docs-wireframes` — `feature-screens/FS-NNN-[slug].md`, numbered in PRD §8 inventory order** |
 | WF- | Wireframe Screen | WF-013 | Step 6 Wireframes (post UX Direction Gate) |
 | FR- | Functional Requirement | FR-031 | Step 5 Functional Requirements |
 | NFR- | Non-Functional Requirement | NFR-002 | Step 5 Functional Requirements |
@@ -97,9 +98,11 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 ```
 UC-012
   ↓
-EI-007           ← Experience Intent (1 hoặc nhiều, hoặc không)
+EI-007                    ← Experience Intent (1 hoặc nhiều, hoặc không — screen-agnostic)
   ↓
-WF-013 / WF-014  ← Wireframe Screen (được cấp ở Step 6, SAU Concept Sprint)
+FS-005  (feature-screens/) ← Feature Screen (cấp ở bước 4, theo thứ tự PRD §8)
+  ↓
+WF-013 / WF-014           ← Wireframe Screen (cấp ở Step 6, back-fill vào FS §1)
   ↓
 UI realization under VD-001  ← Visual Direction (product-level, không phải 1 VD/screen)
 ```
@@ -120,6 +123,10 @@ Rules:
 - Sub-IDs (`.Y`) extend a parent. `AC-003.1` is the first criterion of `UC-003`. (AC extends UC, not FR — UC skill assigns AC IDs at UC creation time; FR carries them forward verbatim.)
 - Cross-references always use the full ID, never plain text descriptions.
 - **No premature ID allocation:** PRD không cấp WF-XXX. Chỉ Wireframe skill mới cấp WF-XXX (stage 6).
+- **`FS-NNN` is numbered in PRD §8 inventory order** — `FS-001` is screen #1 of §8. A screen §8 lists but Stage 4 defers is recorded as `deferred` in `Feature_Screen.md`; a screen Stage 4 adds that §8 does not list is a §8 gap — fix §8 first. This is the only thing that keeps the two lists synchronised, and it is checkable.
+- **Cardinality (the bridge rules).** One UC → 1..n FS · one FS → 1..n UC · **every FS cites ≥1 EI** · one EI → 1..n FS **only where its thesis genuinely recurs** · FS ↔ WF is ~1:1, and a merge or split between Stage 4 and Stage 6 is recorded, never silent.
+- **An FS names its PRD feature group** in §1. Stage 4 is per-screen (`FS-NNN-[slug].md`) while Stages 5–8 are per-domain (`0N-[slug].md`), so the two never align by filename — the feature group is how Stage 5 knows which per-domain file a screen's FRs land in.
+- **An EI thesis must be screen-agnostic** — a perceptual rule, not a description of one screen. `The primary daily action dominates its surface` recurs and may be cited by several screens; `…dominates Home` names one screen, so it is that screen's EI and must not be cited elsewhere. A run cited a Home-specific EI on 11 screens and made the whole column decorative.
 
 ### GF- vs TF- ownership
 

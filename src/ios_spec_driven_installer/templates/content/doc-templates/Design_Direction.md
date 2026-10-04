@@ -45,6 +45,8 @@
 |----|--------------------------------------------------------------|-----------|-------------------|
 | `EI-001` | [one line] | [UC-0XX, UC-0YY] | `VD-001` |
 
+> **The thesis is a perceptual rule, not a screen description.** `The primary daily action dominates its surface` recurs and may be realised by several screens; `…dominates Home` names one screen, so it is that screen's EI and must not be cited elsewhere. A run wrote a Home-specific thesis and cited it on 11 of 26 screens, which made the whole column decorative.
+
 > Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 6 cites `Source EI`. An EI with no downstream screen is legal (it may resolve to a sheet or an inline interaction) — but it must still be listed here so the chain `UC → EI → WF → VD` stays walkable.
 
 ---
