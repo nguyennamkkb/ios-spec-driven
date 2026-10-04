@@ -56,8 +56,15 @@ toolkit defects, not agent lapses.
   Deliberately does **not** check geometric constants — those are owned by the
   command skill and legitimately derived (`390 − 2×20 = 350`), and a gate that
   fires on them would be ignored.
-- `tests/test_handoff_contract.py` — 21 tests: the gate passes a clean spec and
+- `tests/test_handoff_contract.py` — 22 tests: the gate passes a clean spec and
   fires on each defect class, and the template rules it depends on stay shipped.
+- The gate reads what a run **actually** writes, not what the template hopes it
+  writes: `# Feature Screen — FS-001` as well as `# FS-001`, `## 8.` as well as
+  `## §8.`, and `| IMMEDIATE |` as well as `| `IMMEDIATE` |`. It previously
+  matched only the template's own spelling, found zero screens in real output,
+  and printed **"0 failure(s)"** — a pass that meant nothing. It now also fails
+  loudly when `feature-screens/` yields no screen heading: an empty set is not
+  evidence.
 
 ## [3.0.0] - 2026-09-29
 

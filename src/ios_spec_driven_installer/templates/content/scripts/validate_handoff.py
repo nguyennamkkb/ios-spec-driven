@@ -8,6 +8,8 @@ that run and are here to lock the behaviour in.
 
 Run:   python3 scripts/validate_handoff.py <spec-dir>
 Exit:  0 clean · 1 failures, printed as "<file> <FS-id> <check>"
+       A spec whose feature-screens/ yields no screen heading is a failure, never
+       a pass — an empty set is not evidence.
 Phase: run after Stage 4, before Stage 5. Once Stage 6 back-fills `WF-XXX` into
        FS §1 the forward-read check no longer applies — pass --allow-backfill.
 
@@ -27,20 +29,30 @@ EI = re.compile(r"\bEI-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
 ACCEPT = re.compile(r"^\s*\d+\.\s+Given\b", re.M)
 NO_TABBAR = re.compile(r"không tab bar|no tab bar|không có tab bar", re.I)
+IMMEDIATE = re.compile(r"\|\s*`?IMMEDIATE`?\s*\|")
+# The template writes `# Feature Screen — `FS-XXX` [Name]`; runs also emit the
+# bare `# FS-001`. Accept both, or the gate silently inspects nothing.
+HEAD = re.compile(r"^#{1,2}\s*(?:Feature Screen\s*[—–-]\s*)?`?(FS-\d{3})`?", re.M)
 
 
 def screens(fs_dir: Path):
-    """Yield (file, FS-id, block) for every `# FS-xxx` block in the group files."""
+    """Yield (file, FS-id, block) for every screen heading in the group files."""
+    if not fs_dir.is_dir():
+        return
     for f in sorted(fs_dir.glob("*.md")):
-        for block in re.split(r"\n(?=# FS-\d{3})", f.read_text(encoding="utf-8")):
-            m = re.match(r"# (FS-\d{3})", block)
-            if m:
-                yield f, m.group(1), block
+        text = f.read_text(encoding="utf-8")
+        marks = list(HEAD.finditer(text))
+        for i, m in enumerate(marks):
+            end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+            yield f, m.group(1), text[m.start():end]
 
 
 def section(block: str, start: str, end: str) -> str:
-    i, j = block.find(start), block.find(end)
-    return block[i:j] if i >= 0 and j > i else ""
+    """Slice between two headings. The `§` is optional in practice — the template
+    writes `## §8.`, runs write `## 8.`, so compare with it stripped."""
+    b, s, e = (x.replace("§", "") for x in (block, start, end))
+    i, j = b.find(s), b.find(e)
+    return b[i:j] if i >= 0 and j > i else ""
 
 
 def main(spec: Path, allow_backfill: bool) -> int:
@@ -61,7 +73,12 @@ def main(spec: Path, allow_backfill: bool) -> int:
     stage3_bans_tabbar = bool(NO_TABBAR.search(dd))
 
     fails = []
-    for f, sid, body in screens(spec / "feature-screens"):
+    found = list(screens(spec / "feature-screens"))
+    if not found:
+        print(f"no screens found under {spec / 'feature-screens'} — refusing to report a pass")
+        return 1
+
+    for f, sid, body in found:
         def fail(check: str) -> None:
             fails.append(f"{f.name} {sid} {check}")
 
@@ -78,7 +95,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
             if hit:
                 fail(f"token-leak {name} ({hit.group(0)})")
 
-        imm = len(re.findall(r"\|\s*`IMMEDIATE`", section(body, "## §8", "## §9")))
+        imm = len(IMMEDIATE.findall(section(body, "## §8", "## §9")))
         if imm > 1:
             fail(f"immediate-x{imm} (at most one IMMEDIATE per screen)")
 

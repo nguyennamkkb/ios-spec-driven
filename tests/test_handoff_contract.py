@@ -17,7 +17,7 @@ CONTENT = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content"
 GATE = CONTENT / "scripts" / "validate_handoff.py"
 
 FS_OK = """\
-# FS-001 — Demo screen
+# Feature Screen — FS-001 Demo screen
 
 ## §1. Identity + Trace
 
@@ -92,6 +92,31 @@ class HandoffGateTests(unittest.TestCase):
         out = run_gate(self.tmp)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("0 failure(s)", out.stdout)
+
+    def test_run_style_screen_file_is_read_not_silently_skipped(self):
+        """The gate must read what a run actually writes. It once printed
+        "0 failure(s)" because it only matched `# FS-001` + `## §8` +
+        `| `IMMEDIATE` |` while the run emitted `# Feature Screen — FS-001`,
+        `## 8.` and `| IMMEDIATE |`. A gate blind to its own template's output
+        reports a pass that means nothing."""
+        run_style = (
+            FS_OK.replace("SECONDARY", "IMMEDIATE")
+            .replace("§", "")
+            .replace("`IMMEDIATE`", "IMMEDIATE")
+            .replace("`UC-001` + `EI-001`", "`UC-001`")
+        )
+        self.write_fs(run_style)
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("no-EI-trace", out.stdout)
+        self.assertIn("immediate-x2", out.stdout)
+
+    def test_no_screen_files_is_a_failure_not_a_pass(self):
+        """An empty set is not evidence — a spec the gate cannot read must not pass."""
+        self.write_fs("")
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("refusing to report a pass", out.stdout)
 
     def test_missing_ei_trace_fails(self):
         self.write_fs(FS_OK.replace("`UC-001` + `EI-001`", "`UC-001`"))
