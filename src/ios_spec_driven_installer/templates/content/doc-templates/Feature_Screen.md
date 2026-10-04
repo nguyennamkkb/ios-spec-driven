@@ -98,7 +98,7 @@ Classify every action/element on THIS screen:
 
 > Self-verify AFTER writing. Unchecked item = ask user, never invent.
 
-> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+> Ask the user when information is missing. Never invent numbers, URLs, or names. Record `DEFERRED: <question>` in the item — never tick it blind.
 
 - [ ] **[REQUIRED]** §1 trace complete (UC trace recorded; `WF-XXX`/`FR-XXX` links attach at their stages); conflicts resolve toward UC (§10)
 - [ ] **[REQUIRED]** Stage-3 handoff honored: §1 cites ≥1 `EI-XXX`, and every decision Stage 3 fixes for this screen (signature elements, persistent zones, RTL mirroring, `COMP /` component names) is **referenced, never restated** — no Stage-3 token, number or ratio is duplicated here (§10)
@@ -112,6 +112,7 @@ Classify every action/element on THIS screen:
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [ ] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§10)
+- [ ] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
 
 ### Cross-Document (downstream consumers)
 

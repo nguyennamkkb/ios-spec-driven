@@ -308,7 +308,7 @@ For each Core EI in Experience Model, verify visual realization preserves First 
 
 Before declaring Visual Direction Contract complete:
 
-> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+> Ask the user when information is missing. Never invent numbers, URLs, or names. Record `DEFERRED: <question>` in the item — never tick it blind.
 
 - [ ] **[REQUIRED]** All 12 sections present (§1–§12)
 - [ ] **[REQUIRED]** Typography (§2): Dynamic Type verified

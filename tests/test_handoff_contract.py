@@ -10,10 +10,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content"
+
+# Vietnamese diacritics. These never occur in English text, so their presence in a
+# shipped skeleton is unambiguous: the skeleton itself would seed a Vietnamese doc.
+VIET = re.compile(r"[ăâđêôơư]|[áàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]", re.I)
 GATE = CONTENT / "scripts" / "validate_handoff.py"
 
 FS_OK = """\
@@ -168,6 +173,25 @@ class HandoffContractTests(unittest.TestCase):
 
     def read(self, rel: str) -> str:
         return (CONTENT / rel).read_text(encoding="utf-8")
+
+    def test_doc_templates_are_english(self):
+        """The skeleton must be English or the produced doc inherits Vietnamese —
+        the shared boilerplate line shipped inside 17 templates did exactly that."""
+        for f in sorted((CONTENT / "doc-templates").rglob("*.md")):
+            bad = [
+                f"{f.name}:{i} {line.strip()[:60]}"
+                for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+                if VIET.search(line)
+            ]
+            self.assertEqual([], bad, f"Vietnamese left in a doc template: {bad}")
+
+    def test_contract_requires_english_artifacts(self):
+        contract = self.read("skills/project-docs-contract/SKILL.md")
+        self.assertIn("**English only**", contract)
+        self.assertIn("quoted user-facing copy", contract)  # the UI-copy carve-out
+        self.assertIn("English only", self.read("skills/ios-project-docs/SKILL.md"))
+        for tpl in ("PRD.md", "Feature_Screen.md"):
+            self.assertIn("Written in English", self.read(f"doc-templates/{tpl}"))
 
     def test_feature_screen_owns_the_visibility_matrix(self):
         fs = self.read("doc-templates/Feature_Screen.md")

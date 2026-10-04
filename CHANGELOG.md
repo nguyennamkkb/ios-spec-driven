@@ -48,6 +48,19 @@ toolkit defects, not agent lapses.
 
 ### Added
 
+- **The artifact set is English-only** (contract §Non-Negotiable Rules 21). Two
+  carve-outs: the product's own name and proper nouns, and quoted user-facing
+  copy — a button label or error message stays in the product's UI language and
+  is marked as UI copy. English is the language of the *specification*, not of
+  the *product*. Enforced by a `**[REQUIRED]** Written in English` item in the
+  PRD and Feature Screen checklists, so the failure cascades like any other.
+- **`doc-templates/` is now Vietnamese-free**, which was the actual cause of
+  Vietnamese output. A shared boilerplate line — *"Hỏi user khi thiếu info…"* —
+  sat **inside the document body** of 17 templates, so every produced doc
+  inherited it and agents mirrored its language. Also translated: the navigation
+  instruction in `PRD.md` §7.2, the *"chất riêng"* line in `Design_Direction.md`,
+  and a status line in `_layout-leakage-audit.md`. `tests/test_handoff_contract.py`
+  now fails if any shipped skeleton contains Vietnamese diacritics.
 - **`scripts/validate_handoff.py`** — the Stage 3 → Stage 4 machine gate: missing
   EI trace, EI that does not resolve to a VD, token leakage, more than one
   `IMMEDIATE`, forward reads, a navigation override without a `PDR-`, and

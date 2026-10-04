@@ -180,7 +180,7 @@ When project is Small, phase boundaries blur and sub-spec rule applies aggressiv
 
 > Self-verify AFTER building phase view from `_dependency-graph.md`. Unchecked item = ask user, never invent.
 
-> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+> Ask the user when information is missing. Never invent numbers, URLs, or names. Record `DEFERRED: <question>` in the item — never tick it blind.
 
 ### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 

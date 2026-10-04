@@ -179,7 +179,7 @@ graph TD
 - **UI Framework**: SwiftUI
 - **Architecture Pattern**: MVVM
 - **Dependency Injection**: [TBD]
-- **Navigation**: [MỘT mô hình cụ thể + lý do — không để ngỏ phương án. Stage 3 có luật anti-default-pattern chống tab-bar: nếu mô hình chốt ở đây khác mặc định, Stage 3 phải đi qua `PDR-` chứ không được đổi ngầm.]
+- **Navigation**: [ONE concrete model + rationale — do not leave options open. Stage 3 runs an anti-default-pattern rule against a tab-bar start: if the model fixed here differs from that default, Stage 3 must go through a `PDR-` rather than change it silently.]
 
 ### 7.2.1 Architecture Direction (lives in Overview.md)
 
@@ -411,7 +411,7 @@ gantt
 
 > Self-verify AFTER writing. Unchecked item = ask user, never invent.
 
-> Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
+> Ask the user when information is missing. Never invent numbers, URLs, or names. Record `DEFERRED: <question>` in the item — never tick it blind.
 
 ### ✅ Checklist (self-verify — unchecked = ask user, never invent)
 
@@ -456,6 +456,7 @@ gantt
 
 #### Content Integrity
 - [ ] **[REQUIRED]** No `[TBD]`, `[TODO]`, `[Description]`, `[App Name]`, `[Project Name]` placeholders anywhere (§Integrity)
+- [ ] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§Integrity)
 - [ ] **[REQUIRED]** No vague wording: "fast", "user-friendly", "secure", "reliable" — must have measurable target (e.g., "< 2 seconds") (§Integrity)
 - [ ] **[REQUIRED]** Every KPI cell has numeric target (not "improve X") (§Integrity)
 - [ ] **[REQUIRED]** Every factual claim in PRD sections has a matching row in Evidence Table (§Integrity)

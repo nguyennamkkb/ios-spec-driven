@@ -657,3 +657,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 
 19. **Local labels obey contract** — Mọi concept / prototype state / component / variant phải dùng canonical naming pattern theo §Local Labels Convention. KHÔNG allocate EI/WF/VD IDs ngoài owning skill (đó là workflow responsibility).
 20. **Review loop-back is mandatory** — Khi review phát hiện issue upstream, MUST raise loop-back request theo §Loop-back Rules. Không silently modify.
+21. **English only** — Every artifact in the set is written in English: prose, headings, table cells, and Checklist lines. A non-English artifact fails its Checklist, and the failure cascades like any other unchecked **[REQUIRED]** item. Two carve-outs, and only two:
+    - the product's own name and proper nouns keep their spelling;
+    - **quoted user-facing copy** — where a doc shows the literal string a user will read (button label, error text, notification body, empty-state line), write it in the product's UI language and mark it as UI copy. English is the language of the *specification*, not of the *product*.
+    This rule is about the artifacts, not about conversation: you may discuss the project with the user in any language.

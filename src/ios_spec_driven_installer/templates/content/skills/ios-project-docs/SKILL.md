@@ -415,6 +415,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 ## Content / evidence
 
 - External/product factual claims require sources.
+- **English only** — every artifact in the set is written in English (contract §Non-Negotiable Rules 21). The product's own name and proper nouns keep their spelling; quoted user-facing copy stays in the product's UI language and is marked as UI copy. The templates ship English skeletons — mirror their language.
 - Design hypotheses require traceable rationale from PRD/DD/FS, not external citations.
 - Research-source target follows project size.
 - Layout Leakage Rule is mandatory.
