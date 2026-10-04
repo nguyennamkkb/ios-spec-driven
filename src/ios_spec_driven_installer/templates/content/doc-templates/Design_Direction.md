@@ -65,7 +65,7 @@
 - **Blend**: max 2 visual axes out of COLOR, TYPOGRAPHY, SPACING, SHAPE, SURFACE_DEPTH, IMAGERY, ICONOGRAPHY, MOTION, COMPONENT_STYLING. Must NOT alter COMPOSITION / NAVIGATION / IA / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR.
 - **Derive**: [new thesis + why Adopt/Blend insufficient]
 
-**Candidate Visual Direction + 12-section contract**: [summary; the 12-section contract lives in its own file `ui-design/_visual-direction-contract.md` — single container of record, never per-WF, never duplicated here. §5 annex rows point to it.]
+**Candidate Visual Direction**: [summary; the full contract — **all 12 sections** — lives in **§5 of this file**. §5 is the single container of record: never per-WF, never a second file, never duplicated elsewhere. The 12 sections are: typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation.]
 
 ---
 
@@ -111,6 +111,52 @@ haptics per action class:
 |--------------------------------------------------------------------------------|--------|
 | [..] | [light/medium/heavy/selection/notification + trigger] |
 
+Shape (radius language, border language, geometry character):
+
+| Radius token | Value | Used for |
+|--------------|-------|----------|
+| `radius-sm` / `radius-md` / `radius-lg` / `radius-pill` | [N]pt | [..] |
+
+Border language: [none / hairline / standard / thick] — border token [..], radius token [..]. Geometry character: [sharp / soft / rounded / organic].
+
+Surface (surface type, elevation strategy, depth hierarchy):
+
+| Elevation level | Treatment |
+|-----------------|-----------|
+| 0 base | [..] |
+| 1 raised | [..] |
+| 2 overlay | [..] |
+
+Surface type: [flat / layered / material / translucent]. Depth tokens: shadow [..], blur [..], overlay [..].
+
+Imagery (type, crop behaviour, content treatment, hierarchy):
+
+Imagery type: [photography / illustration / generated / mixed]. Crop: aspect [..], focal point [..], safe area [..]. Treatment: filters [..], overlays [..], text-over-image policy [..]. Hierarchy: primary [size + position], secondary [..], tertiary [..].
+
+Iconography (style, weight, filled/outlined rules, sizes):
+
+Icon style: [filled / outlined / duotone / mixed]; weight [light / regular / medium / semibold / bold]. Filled vs outlined by role — navigation [..], actions [..], status [..]. Sizes: small [N]pt, medium [N]pt, large [N]pt.
+
+Component registry + state matrix — component names are canonical local labels (`COMP / Name`, `project-docs-contract` §Local Labels Convention). **This registry is the single source of truth for component names at Stage 3**: Stage 4 cites these names and Stage 6 binds them. Never invent a second component vocabulary.
+
+| `COMP / Name` | Purpose | States covered |
+|---------------|---------|----------------|
+| `COMP / [Name]` | [..] | default · pressed · selected · loading · disabled · success · error |
+
+State matrix, applied per registered component (omit a state only with a reason it cannot occur):
+
+| State | Visual | Tokens | Motion |
+|-------|--------|--------|--------|
+| default / pressed / selected / loading / disabled / success / error | [..] | [..] | [..] |
+
+First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual realization does not invert the direction's attention order:
+
+| EI | First Glance anchor (§2) | UI realization (typography / colour / imagery / surface / motion) | Verification |
+|----|--------------------------|------------------------------------------------------------------|--------------|
+| `EI-001` | [..] | [..] | secondary object is NOT more prominent than the primary task ✓ |
+
+> A failed row is fixed here or raised as a loop-back (`project-docs-contract` §Loop-back Rules). It is never left unverified — an EI with no row fails the checklist below.
+
 ---
 
 ## §6. Shared Conventions
@@ -138,6 +184,9 @@ haptics per action class:
 - [ ] **[REQUIRED]** Selected direction recorded as `concept_direction` only after explicit user choice (collect directions, archive rejects, ask user to pick — no scoring gate) (§7)
 - [ ] **[REQUIRED]** §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope (§7)
 - [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-design-direction` after UI Gate (no other writer) (§7)
+- [ ] **[REQUIRED]** §5 carries **all 12 sections** — typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation. A missing section is an incomplete contract, not a later task (§7)
+- [ ] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels and each entry has a state matrix — Stage 4 and Stage 6 bind to these names (§7)
+- [ ] **[REQUIRED]** §5 First Glance Preservation has one verified row per `EI-XXX` in §2 — every row checked, none left as `[..]` (§7)
 - [ ] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere (§7)
 

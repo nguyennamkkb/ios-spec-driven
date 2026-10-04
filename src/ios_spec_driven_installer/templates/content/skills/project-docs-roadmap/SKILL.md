@@ -95,7 +95,7 @@ If the UI-direction approval is incomplete, STOP and direct the user to record a
 **Cache once**:
 - `functional-requirements/_fr-uc-traceability.md` (FR traceability matrix)
 - `wireframes/_common-components.md` (component catalog)
-- `ui-design/_visual-direction-contract.md` (VD reference)
+- `Design_Direction.md` §5 (the 12-section visual direction contract — VD reference)
 
 ### Step 2: Create Directory Structure
 

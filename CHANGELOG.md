@@ -55,8 +55,37 @@ toolkit defects, not agent lapses.
   section, never by relative path (the only outside reference it names lives in
   another skill and did not resolve).
 
+### Changed
+
+- **The visual direction contract lives in `Design_Direction.md` §5 — there is no
+  second file.** `ui-design/_visual-direction-contract.md` and its directory are
+  gone. The separate contract was never produced by the last two runs, so every
+  reference to it was already dead, and §5 is where the tokens, VD table and EI
+  annex already lived.
+- **§5 now carries all 12 sections.** It previously held six of them
+  (typography, colour, spacing, motion, accessibility, adaptive behaviour) and
+  had no home at all for **shape, surface, imagery, iconography, component
+  states** and **First Glance Preservation**. The last two were worse than
+  missing: the design-direction skill's own checklist and the workflow's Stage-3
+  validation row both *required* First Glance Preservation, and the Feature
+  Screen checklist already told Stage 4 to cite `COMP /` component names — with
+  nothing producing either. §5 gains a component registry (`COMP / Name`) + state
+  matrix and a per-`EI-XXX` First Glance Preservation table, and the DD checklist
+  now fails when any of the 12 sections is absent.
+- **Cleaned the references this exposed.** `project-docs-contract` no longer
+  claims a "UI Design (master + per-domain)" doc-set (there is no `UI_Design.md`
+  template, and the DD template itself said so) nor a "UI mockup" (there is no
+  render pipeline); the contract's Authority row now names the Design Direction
+  artifact. `project-docs-roadmap`, `mobile-ui-master` and the design-direction
+  skill's file set point at `Design_Direction.md` §5. Two `(per addendum §N)`
+  citations are gone — no addendum file has ever existed.
+
 ### Added
 
+- **`ShippedReferenceIntegrityTests`** — every path a shipped skill or template
+  names must exist. A dead reference is invisible until a run reaches it, which
+  is how the contract file and `addendum §7` both survived; the test fails on
+  either.
 - **The artifact set is English-only** (contract §Non-Negotiable Rules 21). Two
   carve-outs: the product's own name and proper nouns, and quoted user-facing
   copy — a button label or error message stays in the product's UI language and

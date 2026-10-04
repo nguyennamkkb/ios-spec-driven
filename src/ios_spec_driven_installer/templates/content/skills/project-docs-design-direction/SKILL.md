@@ -18,10 +18,9 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (anti-boxing + Identity Statement)
 3. `Design_Direction.md` §§1–3 collection checklist (this skill §Phase A — completeness only, no scoring rubric)
 4. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)
-5. `{{IDE_CONFIG_DIR}}doc-templates/ui-design/_visual-direction-contract.md` — Visual Direction Contract template (read first for VD production)
-6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
-7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
-8. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
+5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
+6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
+7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
 9. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 10. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
@@ -90,10 +89,11 @@ With the approved concept, feed approved `Design_Direction.md` §§1–3 directl
 Record the UI design specification at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
 
 ```
-Design_Direction.md §5 VD annex            # Visual direction master record (per-domain UI specs)
-ui-design/
-├── _visual-direction-contract.md           # Visual Direction Contract template (copied)
-└── ...
+Design_Direction.md                        # The single container of the visual direction:
+                                          #   §§1-3 concept + identity + rejected archive
+                                          #   §4  UI direction (strategy + presets)
+                                          #   §5  the 12-section visual direction contract
+                                          #   §6  shared conventions + §7 checklist
 ```
 
 **This skill produces an executable UI design specification.**
@@ -102,7 +102,7 @@ It does NOT produce the final rendered interface. There is no render pipeline �
 
 **Outputs (delivered to next step):**
 - `VD-XXX` IDs (product-level visual language, recorded in `Design_Direction.md` §5 VD annex; consumed by Roadmap for risk detection)
-- Visual Direction Contract (12 sections per addendum §7)
+- Visual direction contract (12 sections, all populated in `Design_Direction.md` §5)
 - Design tokens (Adopt/Blend/Derive strategy)
 - Component specification (states, variants, properties, token references)
 - Per-screen UI specification (composition + token mapping + adaptive + a11y + motion intent)
@@ -138,12 +138,12 @@ Inputs:
   - WF / FR (structural design / behavioral contract — only when those stages already exist; optional)
   - brand references (optional)
   - platform constraints
-Output expected: Visual Direction Contract + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + VD-annex checklist result
+Output expected: the 12-section visual direction contract in `Design_Direction.md` §5 + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + VD-annex checklist result
 ```
 
 ### Step 2: Choose Design Token Strategy
 
-Three modes (per addendum §8):
+Three modes:
 
 #### Mode A — Adopt
 
@@ -202,9 +202,9 @@ Must export:
 
 **Quality bar of `derive` must NOT be lower than `adopt` preset.**
 
-### Step 3: Visual Direction Contract
+### Step 3: The visual direction contract — `Design_Direction.md` §5
 
-Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum §7):
+Populate **§5 of `Design_Direction.md`** with the 12 mandatory sections. §5 is the single container of record: there is no separate contract file and no `ui-design/` directory. A missing section is an incomplete contract, not a task for later.
 
 1. **Typography** — type hierarchy, display/body/caption role, weight strategy, Dynamic Type behavior
 2. **Color** — semantic roles, primary action role, surface hierarchy, error/success roles, light/dark behavior
@@ -224,8 +224,8 @@ Create `_visual-direction-contract.md` with 12 mandatory sections (per addendum 
 For each screen (`FS-XXX`; use the `WF-XXX` mapping when wireframes exist):
 
 - Restate and preserve the Screen Value Contract, information budget, dominant carrier, and grouping/container justifications
-- Apply Visual Direction Contract tokens (use `${token.path}` references)
-- Specify component variants + states (cite `_visual-direction-contract.md §9`)
+- Apply the §5 tokens (use `${token.path}` references)
+- Specify component variants + states (cite the `Design_Direction.md` §5 component registry)
 - Specify motion intent (trigger + duration + reduced-motion variant)
 - Specify accessibility (target size ≥44pt, contrast ≥4.5:1, VoiceOver order, Dynamic Type behavior)
 - Specify adaptive behavior (compact / reference / large / tablet / landscape)
@@ -279,12 +279,12 @@ For each PRD feature group (1:1 with WF/FR/UX Flow), record the per-domain UI sp
 | **C. Motion Spec** | Each motion: trigger + duration + easing + reduced-motion variant |
 | **D. Accessibility Mapping** | Contrast ratios, target sizes, VoiceOver order, Dynamic Type behavior, keyboard alternatives |
 | **E. Adaptive Behavior** | Per-screen: compact / reference / large / tablet / landscape variants |
-| **F. Cross-Domain References** | Hands off TO / FROM / shared components (cite Visual Direction Contract §9) |
+| **F. Cross-Domain References** | Hands off TO / FROM / shared components (cite the `Design_Direction.md` §5 component registry) |
 
 ### Step 8: Finalize VD Annex (Master Record)
 
 - §1 Project Meta (project name, size, VD ID + strategy + presets)
-- §2 Visual Direction Summary (Visual Direction Contract link + key decisions)
+- §2 Visual Direction Summary (key §5 decisions + VD ID + strategy)
 - §3 Domain Map (auto-fill from `wireframes/0N-*.md` + `functional-requirements/0N-*.md` filenames, paired with WF + FR)
 - §4 Component Realization Summary
 - §5 Motion + Accessibility Highlights
@@ -313,7 +313,7 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 - [ ] §6 numbers enforced by pointer; ergonomics inputs referenced (not duplicated)
 - [ ] VD-annex checklist review complete on full UI design (all dimensions recorded complete/revise)
 - [ ] First Glance Preservation verified for every Core screen
-- [ ] Template Checklist sections run (`Design_Direction.md` §5 VD annex + Visual Direction Contract)
+- [ ] Template Checklist sections run (`Design_Direction.md` §5 VD annex, incl. the 12-section contract)
 - [ ] State keys written by owner only; no `[TBD]` placeholders
 
 ## Approve
@@ -339,17 +339,17 @@ Validation by:
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.
 - **Visual style introduces new business behavior**: STOP. Reverse the change. If the behavior is needed, follow Design-Discovered Requirement Protocol (WF → UC → FR).
 - **Tempted to modify UC/WF/EI/FR for visual reasons**: STOP. UI is read-only on upstream. Use loop-back.
-- **Tempted to write monolithic UI record**: STOP. Always split format — VD annex per-domain records + Visual Direction Contract.
+- **Tempted to write a monolithic UI record**: STOP. The contract is product-level in `Design_Direction.md` §5; per-domain realization stays per-domain.
 
 ## Output Contract
 
 **This output is an executable UI Design Blueprint (specification), NOT final UI.**
 
-- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §5 VD annex (master record) + `ui-design/_visual-direction-contract.md` (contract) + design tokens
+- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` — single record; the 12-section contract lives in its §5
 - **Always split format** — never monolithic
 - **1:1 slug alignment** with `wireframes/`, `functional-requirements/`, `ux-flows/`
 - IDs: `VD-XXX` (sequential, globally unique, never renumbered)
-- Visual Direction Contract: 12 sections, all populated
+- `Design_Direction.md` §5: 12 sections, all populated
 - Design tokens: Adopt / Blend (max 2 axes) / Derive (all primitive+semantic+component+motion tokens)
 - VD-annex checklist complete
 - First Glance Preservation verified for every Core screen

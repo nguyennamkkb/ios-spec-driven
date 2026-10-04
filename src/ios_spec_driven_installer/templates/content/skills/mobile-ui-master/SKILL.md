@@ -40,7 +40,7 @@ This skill is invoked in **two explicit modes** by the project-docs workflow. Ea
 - Allocate `EI-XXX` or `WF-XXX` IDs
 
 **Output** (consumed by `project-docs-design-direction` → UI Design document):
-- Visual Direction Contract (12 sections per `ui-design/_visual-direction-contract.md`)
+- Visual direction contract (12 sections, in `Design_Direction.md` §5)
 - Design tokens (strategy = `adopt` / `blend` / `derive`)
 - Component realization (states, variants, properties)
 - UI mockup / spec

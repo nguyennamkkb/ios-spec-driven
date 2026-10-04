@@ -67,13 +67,9 @@ class HandoffGateTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="handoff-test-"))
-        (self.tmp / "ui-design").mkdir()
         (self.tmp / "feature-screens").mkdir()
         (self.tmp / "PRD.md").write_text(
             "### 7.2 Architecture\n- **Navigation**: TabView at root\n", encoding="utf-8"
-        )
-        (self.tmp / "ui-design" / "_visual-direction-contract.md").write_text(
-            "| Compact | 375pt |\n| Reference | 393pt |\n", encoding="utf-8"
         )
         (self.tmp / "Design_Direction.md").write_text(
             "## §2. Identity Statement\n\n"
@@ -253,3 +249,32 @@ class HandoffContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShippedReferenceIntegrityTests(unittest.TestCase):
+    """Every path a shipped skill or template names must actually exist.
+
+    AGENTS.md: "anything unused must not be mentioned (no dead references to
+    skills/files/commands)". A dead reference is invisible until a run reaches
+    it — which is how `ui-design/_visual-direction-contract.md` survived after
+    the contract moved into `Design_Direction.md` §5, and how `addendum §7`
+    survived with no addendum file anywhere.
+    """
+
+    PATHS = re.compile(r"`((?:skills|doc-templates|scripts|guides|shared|hooks)/[A-Za-z0-9_./-]+\.md)`")
+
+    def test_every_named_shipped_path_exists(self):
+        missing = []
+        for f in sorted(CONTENT.rglob("*.md")):
+            for rel in self.PATHS.findall(f.read_text(encoding="utf-8")):
+                if not (CONTENT / rel).exists():
+                    missing.append(f"{f.relative_to(CONTENT)} → {rel}")
+        self.assertEqual([], missing, "dead reference(s) to a file that is not shipped")
+
+    def test_visual_direction_contract_lives_in_design_direction(self):
+        dd = (CONTENT / "doc-templates/Design_Direction.md").read_text(encoding="utf-8")
+        self.assertIn("all 12 sections", dd)
+        for section in ("Shape", "Surface", "Imagery", "Iconography",
+                        "Component registry", "First Glance Preservation"):
+            self.assertIn(section, dd, f"§5 lost the {section} block")
+        self.assertFalse((CONTENT / "doc-templates/ui-design").exists())

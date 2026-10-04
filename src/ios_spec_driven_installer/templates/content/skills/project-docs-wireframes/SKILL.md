@@ -155,7 +155,7 @@ For each screen, generate divergent composition concepts. Concepts differ in **s
 - "card vs list vs grid" as the only difference
 - "rounded vs sharp corners"
 
-**Concept count by screen importance** (per addendum §2):
+**Concept count by screen importance**:
 
 | Importance | Min concepts |
 |---|---|

@@ -60,7 +60,7 @@ Rules:
 - PRD-first always. Skip PRD only with explicit user confirmation.
 - Skip Overview.md only when `size=small` AND user confirms.
 - Never skip concept collection — it is the anti-boxing + identity mechanism (incomplete collection rejects reskins).
-- Never skip stage 3 UI direction when visual expression matters — it allocates VD-XXX and Visual Direction Contract.
+- Never skip stage 3 UI direction when visual expression matters — it allocates `VD-XXX` and produces the visual direction contract in `Design_Direction.md` §5.
 - Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the UI-direction approval.
 
 ---
@@ -196,7 +196,7 @@ In split format, each row below applies per-domain file where applicable.
 | Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại stage 6, sau Concept Sprint + UI direction) |
 | FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping, **Layout Leakage Audit** classification (KEEP/SPLIT/RECLASSIFY/ESCALATE) | **Screen layouts**, **navigation flows**, **layout-derived requirements** (Layout Leakage Rule), **design system mapping** (UI territory) |
 | UX Flows (master + per-domain) | **Detailed Interaction Flow** (loading/error/recovery/interruption/cancel/back/retry/permission/offline), navigation paths, state transitions, **multi-domain journeys** (cross-cutting), **app-wide patterns** (error/loading/offline — cross-cutting) | Screen content details (reference WF), behavioral spec (FR territory) |
-| **UI Design (master + per-domain)** | **VD-ID allocation**, **Visual Direction Contract** (12 sections: typography, color, spacing, shape, surface, imagery, iconography, motion, states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component realization**, **UI mockup**, **UI validation** (VD-annex checklist: Perceptual Fidelity, Product/Behavior, A11y, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
+| **Design Direction (visual direction contract)** | **VD-ID allocation**, **the 12-section visual direction contract** (typography, color, spacing, shape, surface, imagery, iconography, motion, component states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component registry + state matrix**, **UI validation** (VD-annex checklist: Perceptual Fidelity, Product/Behavior, A11y, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
 | Roadmap (master + per-domain) | Phase grouping, milestone deadlines, priority ordering, **animation risk**, **custom interaction risk**, **design-system implementation risk**, **accessibility complexity**, **dependency graph** (cross-cutting), **phase summary** (cross-cutting) | New requirements, new analysis, visual/UX design |
 
 Cross-cutting files are read-only references shared by all per-domain files. They document app-wide concerns that don't fit a single domain (typography, common components, error patterns, dependency graph, EI coverage matrix).
@@ -374,8 +374,6 @@ Each document uses a template from the `doc-templates/` directory.
     _cross-cutting-flows.md
     _app-wide-patterns.md
     0N-[slug].md
-  ui-design/                                      # per-domain UI files
-    _visual-direction-contract.md
   Project_Implementation_Roadmap.md               # master index
   roadmap/                                        # per-domain roadmap files
     _roadmap-skeleton.md
@@ -626,7 +624,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 | Composition không realize EI (structural issue trong doc-artifact) | Wireframe — reopen UX Direction Gate |
 | Behavior thiếu (user không thể complete core task theo doc spec) | UC + FR — update UC, derive FR |
 | State transition thiếu (required state undistinguishable) | UX Flow — add state coverage |
-| Visual language yếu (VD chưa phù hợp) | UI Design — revise VD-XXX or rerun Visual Direction Contract |
+| Visual language yếu (VD chưa phù hợp) | revise `VD-XXX` or revise `Design_Direction.md` §5 |
 | Chỉ polish văn bản (wording, spacing văn bản, decoration) | Edit trực tiếp, không loop |
 
 **Important**: review findings on upstream issues MUST raise loop-back request — không được silently modify.
