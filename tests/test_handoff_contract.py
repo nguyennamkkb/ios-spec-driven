@@ -230,6 +230,41 @@ class HandoffGateTests(unittest.TestCase):
         self.assertIn("visibility-matrix-x1", out.stdout)
         self.assertNotIn("immediate-x", out.stdout)  # counted as zero, not as one
 
+    def test_ratio_against_a_named_token_is_still_checked(self):
+        """Naming the surface as a token instead of a hex must not dodge the check.
+        A run stated seven ratios against `paper-bg` and none were verified."""
+        (self.tmp / "Design_Direction.md").write_text(
+            "| Token | Light | Dark | Measured ratio |\n"
+            "|-------|-------|------|----------------|\n"
+            "| `background` (`paper-bg`) | #FFFCF5 | #171512 | — |\n"
+            "| `ink` | #1F1B16 | #F5EFE4 | `15.2:1` on `paper-bg` light |\n",
+            encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("contrast-claim 15.2:1 on #FFFCF5", out.stdout)
+        self.assertIn("16.71", out.stdout)  # the recomputed truth
+
+    def test_monolithic_report_still_carries_direction_findings(self):
+        """The layout failure returns early; it must not swallow what was already
+        found, which is how seven fabricated ratios stayed invisible."""
+        (self.tmp / "feature-screens" / "01-demo.md").unlink()
+        (self.tmp / "Feature_Screen.md").write_text("# x\n\n" + FS_OK, encoding="utf-8")
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n| Token | Light | Dark | Measured ratio |\n|---|---|---|---|\n"
+            "| `ink` | `#1C1B1A` | `#F2EFE9` | `15.9:1` on `#FFFFFF` |\n", encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("monolithic Feature_Screen.md", out.stdout)
+        self.assertIn("contrast-claim", out.stdout)
+
+    def test_monolithic_feature_screen_fails(self):
+        """One file holding every screen inline is a monolithic document: no stage
+        can address one screen, and nothing else in the doctrine said so."""
+        (self.tmp / "feature-screens" / "01-demo.md").unlink()
+        (self.tmp / "Feature_Screen.md").write_text(
+            "# MoodTracker — Feature Screens (Step 4)\n\n" + FS_OK, encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("monolithic Feature_Screen.md", out.stdout)
+
     def test_missing_master_index_fails(self):
         """Stage 5 locates the index by name; a missing one breaks it silently."""
         (self.tmp / "Feature_Screen.md").unlink()
@@ -384,6 +419,17 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("Fields are THIS screen's inputs", fs)
         self.assertIn("Per-screen specificity is the whole point",
                       self.read("skills/ios-project-docs/SKILL.md"))
+
+    def test_stage4_layout_is_taught_everywhere_it_is_enforced(self):
+        """The gate required `feature-screens/` and no doctrine file named it, so a
+        run wrote one monolithic Feature_Screen.md — a fair reading of the docs."""
+        self.assertIn("feature-screens/FS-NNN-[slug].md",
+                      self.read("skills/project-docs-contract/SKILL.md"))
+        self.assertIn("feature-screens/FS-NNN-[slug].md",
+                      self.read("skills/ios-project-docs/SKILL.md"))
+        self.assertIn("feature-screens/FS-NNN-[slug].md",
+                      self.read("doc-templates/Feature_Screen.md"))
+        self.assertIn("master index", self.read("skills/ios-project-docs/SKILL.md"))
 
     def test_stage4_teaches_ei_must_match_its_thesis(self):
         fs = self.read("doc-templates/Feature_Screen.md")

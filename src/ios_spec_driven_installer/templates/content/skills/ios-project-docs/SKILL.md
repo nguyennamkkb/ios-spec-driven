@@ -134,12 +134,21 @@ Step 3 produces the design-direction stage via the `project-docs-design-directio
 
 ---
 
-## Step 4: Feature_Screen.md per screen (`FS-XXX`)
+## Step 4: Feature_Screen.md (master index) + `feature-screens/` (one file per screen)
 
 After Step 3 approved, before Step 5. Owner: `project-docs-wireframes`.
 
+**Layout — exactly this, nothing else:**
+
+```
+Feature_Screen.md                       # master index: one row per screen, nothing inline
+feature-screens/FS-NNN-[slug].md        # one file per screen (`FS-XXX`)
+```
+
+A single `Feature_Screen.md` containing every screen inline is a monolithic document — no downstream stage can address one screen, and the machine gate refuses to pass it.
+
 1. Read `doc-templates/Feature_Screen.md` + approved PRD (incl. Product Truth §5) + approved `Design_Direction.md`
-2. Invoke `project-docs-wireframes` — one `Feature_Screen.md` (`FS-XXX`) per screen:
+2. Invoke `project-docs-wireframes` — one file per screen under `feature-screens/`:
    - id + UC trace (`UC-XXX` from PRD §5 Product Truth)
    - entry / exit + back behavior
    - sections + components (composition only, no styling) + touch-target + safe-area notes per section

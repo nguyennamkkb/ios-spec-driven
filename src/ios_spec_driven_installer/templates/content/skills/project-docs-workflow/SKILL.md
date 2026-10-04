@@ -119,7 +119,7 @@ Each step produces a **master index** + **per-domain files** (split format from 
 | 1 | PRD.md + Overview.md (medium/large) | project-docs-prd | checklist-prd | none | PRD.md + Overview.md |
 | 2 | Overview.md (medium/large) | project-docs-prd | overview Checklist | PRD | Overview.md |
 | 3 | Design_Direction.md §§1–5 | project-docs-design-direction (concept collection + VD production) | checklist-concept, checklist-ui | PRD, Overview | Design_Direction.md |
-| 4 | Feature_Screen.md per screen (`FS-XXX`) | project-docs-wireframes | checklist-fs | PRD, Overview, Design Direction | Feature_Screen.md |
+| 4 | `Feature_Screen.md` (master index) + `feature-screens/FS-NNN-[slug].md` (one per screen) | project-docs-wireframes | checklist-fs | PRD, Overview, Design Direction | Feature_Screen.md |
 | 5 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | checklist-fr | PRD, Overview, Design Direction, FS | Functional_Requirements.md + functional-requirements/ folder |
 | 6 | Wireframes.md + wireframes/ + WF allocation | project-docs-wireframes | checklist-wireframes | PRD, Design Direction, FS | Wireframes.md + wireframes/ folder |
 | 7 | UX_Flows.md + ux-flows/ | project-docs-flows | checklist-flows | PRD, WF, FR, FS | UX_Flows.md + ux-flows/ folder |

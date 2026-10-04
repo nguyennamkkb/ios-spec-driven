@@ -27,7 +27,8 @@ Step 3:  Design Direction (concept collection + stage 3 UI direction + approval)
         Concept collection: Design_Direction.md §§1–3 (directions + Identity + rejected archive, user choice, no scoring)
         UI direction: Design_Direction.md §§4–5  (UI direction + VD annex)
         Approval: user Approve amounts to design validation (approved UI direction + VD annex, no renders)
-Step 4:  Feature_Screen.md                     (one per screen; `FS-XXX`)
+Step 4:  Feature_Screen.md                       (master index ≤200 dòng — an index, not a container)
+        + feature-screens/FS-NNN-[slug].md       (one file per screen; `FS-XXX`)
 Step 5:  Functional_Requirements.md              (master index ≤200 dòng)
         + functional-requirements/0N-[slug].md  (slug 1:1 với wireframes/)
         + functional-requirements/_nfr-catalog.md
@@ -53,7 +54,8 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 - **Step 3 is design-direction only** — concept collection + stage 3 UI direction + approval; wireframe content lives at stage 6.
 - **Concept collection** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), completeness checklist (no scoring), user chọn hướng (`concept_direction`).
 - **UI direction chạy TRƯỚC function** — UI direction đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
-- **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
+- **Slug 1:1 alignment**: from Step 2 onward, all per-domain files across `feature-screens/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
+- **Step 4 is a master index + one file per screen** — `Feature_Screen.md` lists the `FS-XXX` rows and nothing else; the screens themselves live in `feature-screens/FS-NNN-[slug].md`. A single `Feature_Screen.md` holding all the screens inline is a monolithic document: no downstream stage can address one screen, and the machine gate refuses it.
 
 Rules:
 

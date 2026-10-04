@@ -46,9 +46,12 @@ HEAD = re.compile(r"^#{1,2}\s*(?:Feature Screen\s*[—–-]\s*)?`?(FS-\d{3})`?",
 MOTION_PARAM = re.compile(r"stiffness|damping", re.I)
 MS = re.compile(r"\b\d{2,3}ms\b")
 MOTION_WORD = re.compile(r"spring|ease|curve|animation|transition|duration|fade|motion", re.I)
-# `15.9:1` — the template example writes a comma decimal (`6,14:1`), runs a dot.
-# Both are usually wrapped in backticks, and the surface follows within the cell.
-RATIO = re.compile(r"(\d{1,2}[.,]\d)\s*:\s*1[^\n#]{0,24}?(#[0-9A-Fa-f]{6})")
+# `15.9:1 on \`#FFFFFF\`` or `15.2:1 on \`paper-bg\` light` — the surface may be a
+# hex or a token name, and a run that names a token must not thereby dodge the
+# check. Both forms are resolved to a hex before recomputing.
+RATIO = re.compile(
+    r"(\d{1,2}[.,]\d)\s*:\s*1[^\n#]{0,16}?(#[0-9A-Fa-f]{6}|`[a-z][\w-]*`)\s*(light|dark)?",
+    re.I)
 
 
 def screens(fs_dir: Path):
@@ -91,20 +94,47 @@ def contrast(a: str, b: str) -> float:
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
+def surface_map(dd: str) -> dict:
+    """Token name → {light, dark} hex, from the direction's own token table.
+
+    `| `background` (`paper-bg`) | #FFFCF5 | #171512 | — |` maps both names. A ratio
+    stated against a token is checkable exactly as far as one stated against a hex.
+    """
+    out: dict[str, dict[str, str]] = {}
+    for row in dd.splitlines():
+        if not row.startswith("|"):
+            continue
+        cells = row.split("|")
+        hexes = HEX.findall(row)
+        if len(cells) < 2 or len(hexes) < 2:
+            continue
+        for name in re.findall(r"`([a-z][\w-]*)`", cells[1]):
+            out.setdefault(name.lower(), {"light": hexes[0], "dark": hexes[1]})
+    return out
+
+
 def contrast_fails(dd: str):
     """Every stated ratio must match a hex named on its own line.
 
-    Only rows carrying both a ratio and a hex are checked: a ratio with no surface
-    beside it cannot be recomputed, and guessing which surface was meant would
-    invent the defect rather than find it.
+    Only rows carrying both a ratio and a foreground hex are checked: a ratio with
+    no surface beside it cannot be recomputed, and guessing which surface was meant
+    would invent the defect rather than find it.
     """
+    tokens = surface_map(dd)
     for row in dd.splitlines():
         if not row.startswith("|"):
             continue
         hexes = HEX.findall(row)
         if not hexes:
             continue
-        for claim, surface in RATIO.findall(row):
+        for claim, raw_surface, mode in RATIO.findall(row):
+            if raw_surface.startswith("#"):
+                surface = raw_surface
+            else:
+                pair = tokens.get(raw_surface.strip("`").lower())
+                surface = pair.get((mode or "light").lower()) if pair else None
+            if not surface:
+                continue
             want = float(claim.replace(",", "."))
             # The surface itself is not a candidate: a foreground colour must sit on
             # this row too, or the claim cannot be recomputed and is skipped.
@@ -151,7 +181,22 @@ def main(spec: Path, allow_backfill: bool) -> int:
     fails = list(contrast_fails(dd))
     found = list(screens(spec / "feature-screens"))
     if not found:
-        print(f"no screens found under {spec / 'feature-screens'} — refusing to report a pass")
+        # Teach at the point of failure: name the layout, and say which mistake it is.
+        # Report the direction-level findings too — they do not depend on screens,
+        # and swallowing them here hid seven fabricated ratios.
+        inline = re.findall(r"^#{1,2}\s*Feature Screen\s*[—–-]\s*`?(FS-\d{3})`?",
+                            read("Feature_Screen.md"), re.M)
+        if inline:
+            fails.append(f"monolithic Feature_Screen.md ({len(inline)} screen headings inline: "
+                         f"{', '.join(inline[:3])}…) — the master index is an index; each screen "
+                         "is its own file under feature-screens/FS-NNN-[slug].md")
+        else:
+            fails.append(f"no screens found under {spec / 'feature-screens'} — refusing to report a pass")
+            fails.append("expected layout: Feature_Screen.md (master index) "
+                         "+ feature-screens/FS-NNN-[slug].md (one file per screen)")
+        for line in fails:
+            print(line)
+        print(f"\n{len(fails)} failure(s)")
         return 1
 
     for f, sid, body in found:

@@ -1,6 +1,6 @@
 # Feature Screen — `FS-XXX` [Screen Name]
 
-> **Per-screen build contract (Step 4).** Produced by `project-docs-wireframes` from approved PRD + Design Direction, BEFORE function (Step 5) and wireframes (Step 6). One file per screen. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
+> **Per-screen build contract (Step 4).** Produced by `project-docs-wireframes` from approved PRD + Design Direction, BEFORE function (Step 5) and wireframes (Step 6). **One file per screen, under `feature-screens/FS-NNN-[slug].md`** — this template is copied once per screen, never concatenated. `Feature_Screen.md` is the master index that lists them; it holds rows, not screens. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
 
 ---
 
