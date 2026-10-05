@@ -425,7 +425,7 @@ gantt
 - [ ] **[REQUIRED]** §5 Features & Scope — MVP (P0) with user stories + ACs, Post-MVP (P1), Future (P2) with rationale (§Structural)
 - [ ] **[REQUIRED]** §6 User Flows — Primary flow (Mermaid `graph TD`), Secondary flows list (§Structural)
 - [ ] **[REQUIRED]** §7 Technical Specifications — Platform, Architecture, Backend & Services, AI/ML (if applicable), Third-Party Integrations, Performance Requirements, §7.2.1 pointer to `Overview.md` (medium/large only) (§Structural)
-- [ ] **[REQUIRED]** §8 Screen Inventory — table with # | Screen Name | Description | Priority | Dependencies (minimum 12 screens) (§Structural)
+- [ ] **[REQUIRED]** §8 Screen Inventory — table with # | Screen Name | Description | Priority | Dependencies (minimum 12 screens for Small; ≥25 for Medium; ≥40 for Large, per state.size) (§Structural)
 - [ ] **[REQUIRED]** §9 Business Model — Revenue Strategy, Pricing, Cost Structure, Break-even Analysis (§Structural)
 - [ ] **[REQUIRED]** §10 Success Metrics & Analytics — Key Events to Track, Dashboards (Acquisition, Engagement, Retention, Revenue, Quality) (§Structural)
 - [ ] **[REQUIRED]** §11 Risks & Mitigation — table with Risk | Probability | Impact | Mitigation (≥ 3 risks) (§Structural)

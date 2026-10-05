@@ -258,5 +258,5 @@ flowchart TD
 
 ### Cross-Document (downstream)
 - [ ] **[REQUIRED]** Slug 1:1 with `wireframes/0N-[slug].md` AND `functional-requirements/0N-[slug].md` (3-way alignment) (§Cross-Document)
-- [ ] **[REQUIRED]** Will be picked up by `roadmap/` (Step 8) with same slug (§Cross-Document)
-- [ ] **[REQUIRED]** Every Flow-XXX will be referenced in Roadmap spec `Covers` field (§Cross-Document)
+- [ ] **[REQUIRED]** Will be picked up by `roadmap/` (Step 8) with same slug — leave UNCHECKED until Step 8 Roadmap is approved; ticking it now fails this checklist (§Cross-Document)
+- [ ] **[REQUIRED]** Every Flow-XXX will be referenced in Roadmap spec `Covers` field — leave UNCHECKED until Step 8 Roadmap is approved; ticking it now fails this checklist (§Cross-Document)

@@ -27,18 +27,18 @@ Create full project documentation for `<project-name> [options]`.
 
 ---
 
-## Skills Used at Each Step
+## Step → Skill → Template map (canonical; the step sections below follow it verbatim)
 
-| Step | Skills invoked (in order) |
-|---|---|
-| 1 | `project-docs-prd` |
-| 2 | `project-docs-prd` (Overview production) |
-| 3 | `project-docs-design-direction` (owns concept collection + VD production) |
-| 4 | `project-docs-wireframes` (Feature Screens) |
-| 5 | `project-docs-fr` |
-| 6 | `project-docs-wireframes` (stage 6 owns wireframe bodies; wires WF ownership + FS back-fill) |
-| 7 | `project-docs-flows` |
-| 8 | `project-docs-roadmap` |
+| Step | Owner skill | Template(s) to read | Output | IDs allocated | Gate |
+|---|---|---|---|---|---|
+| 1 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` | `PRD.md` incl. Product Truth §5 + state init | UC/GF/AC/AF/BR-XXX (in §5) | PRD Checklist + size confirmed |
+| 2 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/Overview.md` | `Overview.md` (skip iff small + user confirm) | none | Overview Checklist |
+| 3 | `project-docs-design-direction` | `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` | `Design_Direction.md` §§1–5 + VD annex | VD-XXX + EI-XXX (only here) | Collection + VD-annex checklists + user Approve |
+| 4 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` | `Feature_Screen.md` index + `feature-screens/` | FS-XXX (only here) | FS Checklist + `validate_handoff.py` |
+| 5 | `project-docs-fr` | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `functional-requirements/` | master + `functional-requirements/` | FR/NFR/ERR/VR-XXX (only here) | FR Checklist + Layout Leakage Test |
+| 6 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `wireframes/` | `Wireframes.md` + `wireframes/` + WF allocation | WF-XXX (only here, post-Gate) | Low-Fi + Prototype checklists + UX Direction Gate |
+| 7 | `project-docs-flows` | `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `ux-flows/` | `UX_Flows.md` + `ux-flows/` | TF/SF-XXX (only here) | Flow Checklist |
+| 8 | `project-docs-roadmap` | `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `roadmap/` | master + `roadmap/` | Spec-XXX + Phase-N (only here) | Roadmap Checklist |
 
 Supporting skills (all steps): `project-docs-lifecycle`, `project-docs-contract`.
 
@@ -128,9 +128,10 @@ After Step 1 approved. Owner: `project-docs-prd`.
 
 Step 3 produces the design-direction stage via the `project-docs-design-direction` skill (concept collection + stage 3 UI direction + approval), persisted in `Design_Direction.md`. Concept protocol: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` (read by the design-direction skill).
 
-1. Invoke `project-docs-design-direction`
-2. Run Checklist (`Design_Direction.md` §§1–7 + approval records: `checklists.design_direction = "complete"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at stage 3 UI direction: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator records `"approved"` after user Approve)
-3. Ask user: **Approve / Modify / Pause**
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` (persist target; concept protocol above is read by the skill)
+2. Invoke `project-docs-design-direction`
+3. Run Checklist (`Design_Direction.md` §§1–7 + approval records: `checklists.design_direction = "complete"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at stage 3 UI direction: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator records `"approved"` after user Approve)
+4. Ask user: **Approve / Modify / Pause**
 
 ---
 
@@ -147,7 +148,7 @@ feature-screens/FS-NNN-[slug].md        # one file per screen (`FS-XXX`)
 
 A single `Feature_Screen.md` containing every screen inline is a monolithic document — no downstream stage can address one screen, and the machine gate refuses to pass it.
 
-1. Read `doc-templates/Feature_Screen.md` + approved PRD (incl. Product Truth §5) + approved `Design_Direction.md`
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` + approved PRD (incl. Product Truth §5) + approved `Design_Direction.md`
 2. Invoke `project-docs-wireframes` — one file per screen under `feature-screens/`:
    - id + UC trace (`UC-XXX` from PRD §5 Product Truth)
    - entry / exit + back behavior
@@ -168,7 +169,7 @@ A single `Feature_Screen.md` containing every screen inline is a monolithic docu
 
 After Step 4 approved.
 
-1. Read Functional Requirements template + approved PRD (incl. Product Truth §5) + approved Overview + approved Design_Direction + approved FS-XXX screens relevant to the FR set
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/` + approved PRD (incl. Product Truth §5) + approved Overview + approved Design_Direction + approved FS-XXX screens relevant to the FR set
 2. Invoke `project-docs-fr`
 3. **Derive FR from:**
    - PRD Product Truth (§5: feature groups + GF flows + ACs)
@@ -206,7 +207,7 @@ Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the
 
 ## 6A — Divergent Structural Concepts (doc-artifacts, no renders)
 
-1. Read Wireframes template + approved `Design_Direction.md` §§1–3 + approved PRD (incl. Product Truth §5)
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `{{IDE_CONFIG_DIR}}doc-templates/wireframes/` + approved `Design_Direction.md` §§1–3 + approved PRD (incl. Product Truth §5)
 2. Invoke `project-docs-wireframes` (Steps 0–5): per-screen structural concepts constrained by the selected product direction:
    - Core screens: 3
    - Supporting screens: 2
@@ -319,7 +320,7 @@ Only after the UX Direction Gate approve decision is recorded:
 
 ## Step 7: UX_Flows.md
 
-1. Read UX Flow template + PRD (Product Truth §5) + WF + FR + approved `Feature_Screen.md` (`FS-XXX` §6 states + §7 error mapping — TF/SF error cover must cite the FS mapping)
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/` + PRD (Product Truth §5) + WF + FR + approved `Feature_Screen.md` (`FS-XXX` §6 states + §7 error mapping — TF/SF error cover must cite the FS mapping)
 2. Invoke `project-docs-flows`
 3. Allocate detailed `TF-XXX` / `SF-XXX`
 4. Cover:
@@ -338,7 +339,7 @@ Only after the UX Direction Gate approve decision is recorded:
 ## Step 8: Project_Implementation_Roadmap.md
 
 1. Verify UI-direction approval (approved `Design_Direction.md` §§4–5 + VD annex)
-2. Read Roadmap template + all approved upstream doc-sets
+2. Read `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `{{IDE_CONFIG_DIR}}doc-templates/roadmap/` + all approved upstream doc-sets
 3. Invoke `project-docs-roadmap`
 4. Include implementation risks from FS/VD/WF/Design-Direction:
    - animation

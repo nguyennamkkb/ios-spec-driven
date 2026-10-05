@@ -79,7 +79,7 @@ Invoke `project-docs-wireframes` Phase A:
 - **allocate `EI-XXX`** in `Design_Direction.md` §2 EI Annex for the selected direction — one row per First Glance anchor, each with its perceptual thesis, Source UC and the VD that realizes it. This is the **only** place `EI-XXX` is minted (`project-docs-contract` ID Schemes); Stage 4 and Stage 6 cite them, never allocate them
 - persist everything in `Design_Direction.md` §§1–3: concept directions + gesture vocabulary + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons
 - completeness-check §§1–3 against the collection checklist (≥3 directions, anti-default-pattern checklist done, Identity Statement present, rejected archive with reasons, research anchors sourced — no scoring, no weights, no hard-fails)
-- present the directions; **user selects the direction**. Record `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
+- present the directions; **user selects the direction**. Write the choice in `Design_Direction.md` §1; the orchestrator records `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
 - set `checklists.design_direction = "complete"`; ask user: **Approve / Modify / Pause** (orchestrator records `"approved"` only on explicit Approve)
 
 ## Phase B — VD Production
@@ -295,7 +295,7 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 
 ## State writes (this skill owns)
 
-- `design_direction.concept_direction` after explicit user direction choice
+- `design_direction.concept_direction`: orchestrator-owned — this skill presents the directions and writes the choice in `Design_Direction.md` §1 only; the orchestrator writes state after explicit user choice
 - **VD-XXX** and **EI-XXX** allocation: this skill only (sequential, never renumbered), recorded in `Design_Direction.md` §5 VD annex and §2 EI Annex respectively
 - `checklists.design_direction` = `"complete"` after VD-annex checklist self-verify (`"approved"` is orchestrator-owned, only after user Approve)
 - `completed_steps` includes 3 (stage 3 done)
@@ -308,7 +308,7 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 
 - [ ] **[REQUIRED]** §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
 - [ ] **[REQUIRED]** §2 EI Annex allocated: every First Glance anchor has an `EI-XXX` row with Source UC + realizing VD (only Stage 3 mints EI; Stage 4/6 cite)
-- [ ] **[REQUIRED]** `concept_direction` recorded only after explicit user choice
+- [ ] **[REQUIRED]** `concept_direction` recorded by the orchestrator only after explicit user choice (skill proposes in §1, never writes state)
 - [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)
 - [ ] §6 numbers enforced by pointer; ergonomics inputs referenced (not duplicated)
 - [ ] VD-annex checklist review complete on full UI design (all dimensions recorded complete/revise)

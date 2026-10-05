@@ -299,6 +299,8 @@ When `UIAccessibility.isReduceMotionEnabled`:
 
 ---
 
+> **Illustrative sample-app examples.** §§9–12 use a fictional app's screens (`WF-001 Splash`, `WF-004 Home`…) to show pattern shape — replace every one with this project's allocated `WF-XXX` or delete the section. Shipping the sample IDs fails review.
+
 ## §9 Onboarding Flow Pattern
 
 **Standard onboarding flow** (Journey-001 in cross-cutting flows):

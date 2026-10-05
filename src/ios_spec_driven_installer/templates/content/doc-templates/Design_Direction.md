@@ -90,6 +90,7 @@
 | `accent` | [#......] | [#......] (luminosity re-measured per §6) | [one ratio per cell] |
 
 > **One ratio per cell.** Never pack two unlabelled ratios into one cell — an unlabelled ratio cannot be verified against §6, and `16,74:1 / 17,46:1` gives no way to tell which surface each belongs to.
+> **One token per row.** Never pack multiple tokens (e.g. `chart-muted-*`) into one row — each token gets its own light/dark hex pair and its own ratio, re-measured on dark surfaces per §6.
 
 Typography scale (pt + Dynamic Type behavior):
 
@@ -162,6 +163,7 @@ First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual r
 ---
 
 ## §6. Shared Conventions
+> Product-wide conventions only — the 12-section contract lives in §5; do not move contract sections here, restate them, or let §6 contradict §5.
 
 - **Accessibility**: [VoiceOver/Dynamic Type/contrast baseline for this product]
 - **Accessibility contrast (numeric, binding — WCAG 2.1 AA):**

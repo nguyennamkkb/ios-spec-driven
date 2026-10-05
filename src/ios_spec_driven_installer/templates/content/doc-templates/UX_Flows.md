@@ -191,8 +191,9 @@ For agents (downstream `project-docs-roadmap`):
 
 ### Cross-Document (downstream consumers)
 - [ ] **[REQUIRED]** Roadmap (Step 8) will mirror `0N-[slug].md` file names (slug 1:1 with this set) (§6)
-- [ ] **[REQUIRED]** Roadmap will use Flow-XXX references in spec `Covers` field (§6)
-- [ ] **[REQUIRED]** Every WF-XXX owned by exactly 1 feature spec in Roadmap (§6)
+- [ ] **[REQUIRED]** Roadmap will use Flow-XXX references in spec `Covers` field — leave UNCHECKED until Step 8 Roadmap is approved; ticking it now fails this checklist (§6)
+- [ ] **[REQUIRED]** Every WF-XXX owned by exactly 1 feature spec in Roadmap — leave UNCHECKED until Step 8 Roadmap is approved; ticking it now fails this checklist (§6)
+- [ ] **[REQUIRED]** No sample-app WF IDs remain in `_app-wide-patterns.md` or `_cross-cutting-flows.md` — every example uses project-allocated WF-XXX (§6)
 ---
 
 ## §7. Document Version

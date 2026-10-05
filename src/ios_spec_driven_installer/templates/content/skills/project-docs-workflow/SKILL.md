@@ -49,7 +49,7 @@ Only after reading all prerequisites, proceed with the workflow below.
 - **MUST NOT let Wireframe silently create FR** — use Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR)
 - **MUST require Counter Hypothesis** for Core screens (Supporting mandatory; Commodity allows N/A + justification)
 - **MUST enforce loop-back rules** when downstream detects upstream issues (see contract §Loop-back Rules)
-- MUST record the user-selected `concept_direction` in Design_Direction before per-screen composition (concept collection complete, no pause)
+- MUST have the orchestrator record the user-selected `concept_direction` (state `design_direction.concept_direction` + `Design_Direction.md` §1) before per-screen composition (concept collection complete, no pause)
 - MUST complete the Low-Fi substance checklist after concept rationale is persisted and before UX Direction Gate / WF allocation (no pause)
 - MUST record user approval of the UI direction after stage 3 UI-direction approval and before FR (design_direction approval checkpoint)
 
@@ -159,7 +159,7 @@ For each step in the chain:
 
 1. Persist every product-level direction in `Design_Direction.md` §§1–3 (directions + rejected archive + Identity Statement).
 2. Completeness-check the doc directions (collection checklist, no scoring); record checks.
-3. Present complete directions; record the user-selected `concept_direction`.
+3. Present complete directions; the orchestrator records the user-selected `concept_direction` in state (skill writes `Design_Direction.md` §1 only).
 
 **Low-Fi substance before UX Direction Gate (runs at stage 6):**
 
@@ -211,6 +211,7 @@ Validation is performed per-step by reading the `## Checklist` section at end of
 When resuming an interrupted workflow:
 1. Read `.project-docs-state.json` first. Validate `checklists` for completed steps and `concept_direction` once concept collection passes before scanning for the next document.
 2. If checklist evidence is incomplete, hold at the current step and report the exact missing artifact or check. Never infer completion from document presence alone.
+2a. Treat unknown top-level state keys (e.g. stray `concept_direction`/`confirmed_at` outside `design_direction`) as drift: canonical keys live under `design_direction.*` per the template — move them there, never read the strays.
 3. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
 4. For each step's doc set, check both master file AND per-domain folder:
    - Step 2+: master `{Name}.md` + `{name}/` folder with `0N-*.md` files

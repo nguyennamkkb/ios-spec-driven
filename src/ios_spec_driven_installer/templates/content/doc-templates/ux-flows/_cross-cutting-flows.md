@@ -3,6 +3,7 @@
 > **Multi-domain journeys** that span 2+ domains. NOT owned by any single per-domain file.
 > Each domain references the journeys touching it via `§D Cross-Domain Flows IN` and `§E Cross-Domain Flows OUT`.
 > Per-domain files do NOT duplicate these journeys.
+> **Sample journeys below are illustrative.** Replace every WF/GF/UC ID with this project's allocated IDs; shipping `WF-001 Splash`-style sample IDs fails review.
 
 ---
 
@@ -295,6 +296,7 @@ When you discover a journey that spans 2+ domains:
 #### Per-Journey Structure (every Journey-XXX)
 - [ ] **[REQUIRED]** Spans domains (≥ 2 domains specified) (§Per-Journey Structure)
 - [ ] **[REQUIRED]** Touches screens (specific WF-XXX list) (§Per-Journey Structure)
+- [ ] **[REQUIRED]** No sample-app residue — every Journey uses project-allocated WF/GF/UC IDs, never the illustrative `WF-001 Splash`-style IDs (§Per-Journey Structure)
 - [ ] **[REQUIRED]** User goal stated (§Per-Journey Structure)
 - [ ] **[REQUIRED]** Trigger condition stated (§Per-Journey Structure)
 - [ ] **[REQUIRED]** Success path (numbered steps with transitions) (§Per-Journey Structure)
@@ -329,4 +331,4 @@ When you discover a journey that spans 2+ domains:
 
 ### Cross-Document
 - [ ] **[REQUIRED]** Per-domain files correctly cross-reference Journey IDs (§Cross-Document)
-- [ ] **[REQUIRED]** Roadmap (Step 8) will reference Journey-XXX in spec Covers field (§Cross-Document)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will reference Journey-XXX in spec Covers field — leave UNCHECKED until Step 8 Roadmap is approved; ticking it now fails this checklist (§Cross-Document)

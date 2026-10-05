@@ -562,7 +562,7 @@ Replace `[project-name]` with the actual project directory name.
 Check that Evidence Table has:
 1. **Summary row** at the end: `| **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[MONTH]** |`
 2. **All 6 columns**: Claim | Source Type | Source | URL | Date | Data Range
-3. **No duplicate URLs** (same source cited multiple times is OK, but count as 1)
+3. **No duplicate URLs** (same source cited multiple times is OK, but count as 1; normalize case and strip case-only/tracking query params before comparing)
 
 #### Step 2: Count Your Sources
 
