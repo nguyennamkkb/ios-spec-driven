@@ -32,6 +32,8 @@ RANGE = re.compile(r"UC-\d{3}\s*(?:to|–|—|-|~)\s*UC-\d{3}", re.I)
 EI = re.compile(r"\bEI-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
+F = re.compile(r"\bF-\d{3}\b")
+NECESSITY = re.compile(r"Necessity.{0,30}?\b(distinct-goal|focus-task|distinct-object|entry-point|persistent-state|decision-complexity|top-level-area)\b", re.I)
 ACCEPT = re.compile(r"^\s*\d+\.\s+Given\b", re.M)
 NO_TABBAR = re.compile(r"không tab bar|no tab bar|không có tab bar", re.I)
 CLASSES = ("IMMEDIATE", "CONTEXTUAL", "PROGRESSIVE", "SECONDARY", "RARE")
@@ -200,6 +202,29 @@ def main(spec: Path, allow_backfill: bool) -> int:
             print(line)
         print(f"\n{len(fails)} failure(s)")
         return 1
+    # Step 4 mints F-XXX in feature-screens/_function-map.md, frozen after. A
+    # missing map, or a function no screen claims, fails here — like the master
+    # index, the map is located by name by Stage 5, so a missing one breaks it
+    # silently. Placeholder rows (F-XXX, no digits) never match F-\d{3} and are
+    # out of scope by construction.
+    fmap = spec / "feature-screens" / "_function-map.md"
+    f_ids: set[str] = set()
+    if not fmap.exists():
+        fails.append("no-function-map (feature-screens/_function-map.md is missing — "
+                     "Step 4 mints F-XXX there, frozen after)")
+    else:
+        for line in fmap.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("|") or "example" in line.lower():
+                continue
+            ids = F.findall(line)
+            if not ids:
+                continue
+            f_ids.update(ids)
+            if not re.search(r"\bFS-\d{3}\b", line):
+                for fid in ids:
+                    fails.append(f"orphan-function {fid} (no screen claims it — "
+                                 "the Screen column is empty in _function-map.md)")
+
 
     for f, sid, body in found:
         def fail(check: str) -> None:
@@ -217,6 +242,23 @@ def main(spec: Path, allow_backfill: bool) -> int:
                 fail(f"EI-undefined {ei} (not in Design_Direction §2 EI Annex)")
             elif ei not in ei_with_vd:
                 fail(f"EI-without-VD {ei} (annex row names no VD)")
+
+        if not NECESSITY.search(body):
+            fail("missing-necessity (every FS states one Necessity: distinct-goal, "
+                 "focus-task, distinct-object, entry-point, persistent-state, "
+                 "decision-complexity, or top-level-area)")
+
+        # §5 holds the action contract; each action row cites exactly one F-XXX
+        # from the function map, or it is unmapped work.
+        s5 = section(body, "## §5", "## §6")
+        for row in s5.splitlines():
+            if (not row.startswith("|") or ("Action" in row and "Trigger" in row)
+                    or set(row) <= set("|- ")):
+                continue
+            cited = F.findall(row)
+            if len(cited) != 1 or cited[0] not in f_ids:
+                fail(f"unmapped-function-action '{row.strip()[:48]}' (§5 actions cite "
+                     "exactly one F-XXX from feature-screens/_function-map.md)")
 
         for name in motion_leaks(body):
             fail(f"token-leak motion-param ({name})")

@@ -9,6 +9,7 @@
 - **ID**: `FS-020`
 - **PRD feature group**: Engagement and Habit
 - **Trace**: `UC-019` (Product Truth source, PRD §5) **+ `EI-007`** (nudges kept quiet — silent when today is logged, at most one a day) + `WF-020` (back-filled Step 6 post Gate).
+- **Necessity**: `persistent-state` — the standing reminder schedule and permission state
 - **Status**: Draft
 
 ---
@@ -50,9 +51,9 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| Save settings | tap Save | valid time when enabled | instant persist | origin updated, schedule rebuilt | invalid_time → field flagged, save blocked |
-| Send test | tap test link | notifications authorized | 10-second wait notice | sample arrives | notif_denied → Settings-app path shown |
-| Request permission | tap enable row | not yet determined | system sheet | toggle arms when granted | notif_denied → toggle stays off with explainer |
+| Save settings `F-066` | tap Save | valid time when enabled | instant persist | origin updated, schedule rebuilt | invalid_time → field flagged, save blocked |
+| Send test `F-067` | tap test link | notifications authorized | 10-second wait notice | sample arrives | notif_denied → Settings-app path shown |
+| Request permission `F-068` | tap enable row | not yet determined | system sheet | toggle arms when granted | notif_denied → toggle stays off with explainer |
 
 ---
 
@@ -118,6 +119,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -128,6 +130,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

@@ -64,7 +64,7 @@ Rules:
 - Never skip concept collection — it is the anti-boxing + identity mechanism (incomplete collection rejects reskins).
 - Never skip stage 3 UI direction when visual expression matters — it allocates `VD-XXX` and produces the visual direction contract in `Design_Direction.md` §5.
 - Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the UI-direction approval.
-- **Naming: `Step N` / `Stage N` means pipeline stage only (1–8).** Per-doc skills label their internal procedures `PN` (`project-docs-fr` P0–P8, `project-docs-flows` P1–P8, `project-docs-roadmap` P1–P9, `project-docs-wireframes` P0–P10, `project-docs-design-direction` P1–P8, `project-docs-prd` Phase 4.1–4.4). A `P9` inside the wireframes/roadmap skill is skill-internal — never pipeline Step 9.
+- **Naming: `Step N` / `Stage N` means pipeline stage only (1–8).** Per-doc skills label their internal procedures `PN` (`project-docs-fr` P0–P8, `project-docs-flows` P1–P8, `project-docs-roadmap` P1–P9, `project-docs-feature-screens` P0–P5, `project-docs-wireframes` P0–P10, `project-docs-design-direction` P1–P8, `project-docs-prd` Phase 4.1–4.4). A `P9` inside the wireframes/roadmap skill is skill-internal — never pipeline Step 9.
 
 ---
 
@@ -79,7 +79,8 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 | UC- | Use Case | UC-003 | PRD §5 Product Truth |
 | **GF-** | **Goal Flow** | **GF-003** | **PRD §5 Product Truth (layout-agnostic, UC-only references)** |
 | **EI-** | **Experience Intent** | **EI-007** | **Stage 3 `project-docs-design-direction` — `Design_Direction.md` §2 EI Annex (screen-agnostic; not a stage artifact)** |
-| **FS-** | **Feature Screen** | **FS-005** | **Stage 4 `project-docs-wireframes` — `feature-screens/FS-NNN-[slug].md`, numbered in PRD §8 inventory order** |
+| **FS-** | **Feature Screen** | **FS-005** | **Stage 4 `project-docs-feature-screens` — `feature-screens/FS-NNN-[slug].md`, numbered in PRD §8 inventory order** |
+| F- | Function | F-007 | Step 4 `project-docs-feature-screens` — `feature-screens/_function-map.md`, frozen after |
 | WF- | Wireframe Screen | WF-013 | Step 6 Wireframes (post UX Direction Gate) |
 | FR- | Functional Requirement | FR-031 | Step 5 Functional Requirements |
 | NFR- | Non-Functional Requirement | NFR-002 | Step 5 Functional Requirements |
@@ -128,6 +129,10 @@ Rules:
 - **Cardinality (the bridge rules).** One UC → 1..n FS · one FS → 1..n UC · **every FS cites ≥1 EI** · one EI → 1..n FS **only where its thesis genuinely recurs** · FS ↔ WF is ~1:1, and a merge or split between Stage 4 and Stage 6 is recorded, never silent.
 - **An FS names its PRD feature group** in §1. Stage 4 is per-screen (`FS-NNN-[slug].md`) while Stages 5–8 are per-domain (`0N-[slug].md`), so the two never align by filename — the feature group is how Stage 5 knows which per-domain file a screen's FRs land in.
 - **An EI thesis must be screen-agnostic** — a perceptual rule, not a description of one screen. `The primary daily action dominates its surface` recurs and may be cited by several screens; `…dominates Home` names one screen, so it is that screen's EI and must not be cited elsewhere. A run cited a Home-specific EI on 11 screens and made the whole column decorative.
+- **F-XXX is minted only at Step 4 (`project-docs-feature-screens` P0)** in `feature-screens/_function-map.md`, frozen after. No later stage mints, renumbers, or recycles F-IDs.
+- **Every FS §5 action cites exactly one F-XXX** from the function map (the Function column). An action without its function cite is unmapped work.
+- **Every F-XXX maps to ≥1 screen** — a function no screen claims (empty Screen column) is an orphan and fails the handoff gate.
+- **FRs derived from an FS action carry its F-ID forward** into the FR record, so the roadmap and the ID matrix can trace behavior back to the function. (Recorded for roadmap/matrix use; the FR template itself is unchanged.)
 
 ### GF- vs TF- ownership
 

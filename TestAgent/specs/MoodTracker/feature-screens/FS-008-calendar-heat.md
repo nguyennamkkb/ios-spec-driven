@@ -9,6 +9,7 @@
 - **ID**: `FS-008`
 - **PRD feature group**: History and Journal
 - **Trace**: `UC-007` (Product Truth source, PRD §5) **+ `EI-004`** (density made visible — logged days carry color, missing days stay honestly blank) + `WF-008` (back-filled Step 6 post Gate).
+- **Necessity**: `distinct-object` — month-grid density object; a different object than the day-grouped feed
 - **Status**: Draft
 
 ---
@@ -47,9 +48,9 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| Change month | tap chevron / swipe | target month within range | instant grid swap | grid shows target month | month_out_of_range → chevron disabled at bounds |
-| Open day | tap logged cell | cell has entries | instant | FS-007 scrolled to that date | none — blank cells are not tappable |
-| Return today | tap today button | viewed month is not current | instant | grid jumps to current month | none |
+| Change month `F-024` | tap chevron / swipe | target month within range | instant grid swap | grid shows target month | month_out_of_range → chevron disabled at bounds |
+| Open day `F-025` | tap logged cell | cell has entries | instant | FS-007 scrolled to that date | none — blank cells are not tappable |
+| Return today `F-026` | tap today button | viewed month is not current | instant | grid jumps to current month | none |
 
 ---
 
@@ -111,6 +112,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -121,6 +123,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

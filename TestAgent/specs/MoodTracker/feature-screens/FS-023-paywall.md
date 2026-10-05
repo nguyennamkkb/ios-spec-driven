@@ -9,6 +9,7 @@
 - **ID**: `FS-023`
 - **PRD feature group**: Account and Growth
 - **Trace**: `UC-023` (Product Truth source, PRD §5) **+ `EI-008`** (price stated plainly, decline respected with a 14-day silence) + `WF-023` (back-filled Step 6 post Gate).
+- **Necessity**: `decision-complexity` — the monetization decision: compare plans, purchase, restore
 - **Status**: Draft
 
 ---
@@ -48,10 +49,10 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| Select plan | tap card | always | instant select | card selected, CTA price updates | plan_unknown → card ignored |
-| Subscribe | tap CTA | plan selected | store spinner | premium activates under 5 seconds, closes to origin | purchase_failed → inline retry; purchase_cancelled → silent close |
-| Restore | tap Restore | always | store spinner | entitlement recovered, closes | restore_empty → no-purchase notice |
-| Close | tap Close | always | instant | origin returns, 14-day silence armed | none |
+| Select plan `F-075` | tap card | always | instant select | card selected, CTA price updates | plan_unknown → card ignored |
+| Subscribe `F-076` | tap CTA | plan selected | store spinner | premium activates under 5 seconds, closes to origin | purchase_failed → inline retry; purchase_cancelled → silent close |
+| Restore `F-077` | tap Restore | always | store spinner | entitlement recovered, closes | restore_empty → no-purchase notice |
+| Close `F-078` | tap Close | always | instant | origin returns, 14-day silence armed | none |
 
 ---
 
@@ -119,6 +120,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -129,6 +131,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

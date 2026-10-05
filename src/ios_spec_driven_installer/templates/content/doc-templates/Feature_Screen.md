@@ -1,6 +1,6 @@
 # Feature Screen — `FS-XXX` [Screen Name]
 
-> **Per-screen build contract (Step 4).** Produced by `project-docs-wireframes` from approved PRD + Design Direction, BEFORE function (Step 5) and wireframes (Step 6). **One file per screen, under `feature-screens/FS-NNN-[slug].md`** — this template is copied once per screen, never concatenated. `Feature_Screen.md` is the master index that lists them; it holds rows, not screens. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
+> **Per-screen build contract (Step 4).** Produced by `project-docs-feature-screens` from approved PRD + Design Direction, BEFORE function (Step 5) and wireframes (Step 6). **One file per screen, under `feature-screens/FS-NNN-[slug].md`** — this template is copied once per screen, never concatenated. `Feature_Screen.md` is the master index that lists them; it holds rows, not screens. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
 
 ---
 
@@ -12,6 +12,7 @@
 
 > **Cite the EI whose thesis describes THIS screen.** An EI is a perceptual anchor ("Today-state + check-in CTA dominates Home"), not a category — citing an anchor that lands on another screen's job is a wrong trace, not a loose one. If this screen's anchor is not in the annex, that is a Stage-3 gap: raise it, do not stretch an existing EI to cover it. A run cited one EI on 11 of 26 screens, including Splash and Onboarding, which made the whole column decorative.
 - **Status**: Draft / In Review / Approved
+- **Necessity**: `distinct-goal` (exactly one of `distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area` — the single strongest P0F Necessity-Test reason this screen exists as its own context)
 
 > two-phase trace rule: phase 1 (this stage) records screens + functions with UC trace only — NO `WF-XXX`/`FR-XXX` links (no forward reads). Phase 2: function stage derives FR from FS; wireframe stage allocates `WF-XXX` and back-fills FS↔WF links. Back-fill receptacle: `WF-XXX` links are written into §1 by the wireframe stage (Step 6) — never by this stage itself. An FS with no downstream FR after phase 2 is either missing FR coverage (open UC review) or a redundant screen (Remove-30% candidate).
 
@@ -48,11 +49,11 @@ Ordered sections with per-section components (composition + grouping justificati
 
 ## §5. Actions
 
-> **One row per action on THIS screen.** The four right-hand columns are the contract: an action with no enabled condition, loading state or failure mapping is not yet specified.
+> **One row per action on THIS screen.** The four right-hand columns are the contract: an action with no enabled condition, loading state or failure mapping is not yet specified. The `Function` cell holds exactly one `F-XXX` from the frozen `feature-screens/_function-map.md` (P0F) — an action with no function cite is not yet placed.
 
-| Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
-|--------|---------|-------------------|---------|---------|-----------------|
-| [name] | [tap/swipe/...] | [exact condition] | [state] | [nav/toast] | [error code → message + recovery] |
+| Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
+|--------|----------|---------|-------------------|---------|---------|-----------------|
+| [name] | [one `F-XXX` from the frozen function map] | [tap/swipe/...] | [exact condition] | [state] | [nav/toast] | [error code → message + recovery] |
 
 > FR links attach at function stage (FS→FR forward) — never write `FR-XXX` here.
 
@@ -88,6 +89,8 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 > **At most ONE `IMMEDIATE` element per screen** — the element that answers the screen's central question. More than one is a hierarchy failure, not a nuance: if everything is immediate, nothing is.
 
 Classify every action/element on THIS screen — **one row per element**. The Visibility cell holds exactly one class token and nothing else: a single row packing several classes into the Element cell is not a matrix, and neither a reader nor the gate can count it.
+> **Rationale cites value, never taste.** Every Rationale cell names the user value or task evidence the classification serves — never a styling preference or a bare assertion.
+
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
@@ -126,6 +129,7 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -136,6 +140,7 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

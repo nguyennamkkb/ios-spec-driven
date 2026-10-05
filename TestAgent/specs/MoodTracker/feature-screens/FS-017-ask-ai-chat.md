@@ -9,6 +9,7 @@
 - **ID**: `FS-017`
 - **PRD feature group**: AI Guidance
 - **Trace**: `UC-016` (Product Truth source, PRD §5) **+ `EI-006`** (answers that name their entry-count basis — honesty before fluency) + `WF-017` (back-filled Step 6 post Gate).
+- **Necessity**: `focus-task` — single-decision step: ask one question, get one cited answer
 - **Status**: Draft
 
 ---
@@ -49,10 +50,10 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| Send question | tap send / return | non-blank question, premium | streaming indicator | cited answer streams in | answer_failed → retry on the bubble |
-| Stop generation | tap stop | streaming active | instant halt | partial answer kept with stopped flag | none |
-| Open citation | tap chip | chip has entry id | instant push | FS-009 read-only-first | entry_gone → chip removed |
-| Save as tip | tap action | answer complete | instant confirm | tip stored, visible on FS-019 | save_failed → retry offered |
+| Send question `F-054` | tap send / return | non-blank question, premium | streaming indicator | cited answer streams in | answer_failed → retry on the bubble |
+| Stop generation `F-055` | tap stop | streaming active | instant halt | partial answer kept with stopped flag | none |
+| Open citation `F-056` | tap chip | chip has entry id | instant push | FS-009 read-only-first | entry_gone → chip removed |
+| Save as tip `F-057` | tap action | answer complete | instant confirm | tip stored, visible on FS-019 | save_failed → retry offered |
 
 ---
 
@@ -121,6 +122,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -131,6 +133,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

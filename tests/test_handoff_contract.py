@@ -28,6 +28,7 @@ FS_OK = """\
 
 - **ID**: `FS-001`
 - **Trace**: `UC-001` + `EI-001`
+- **Necessity**: focus-task
 
 ## §2. Entry / Exit
 
@@ -47,9 +48,9 @@ FS_OK = """\
 
 ## §5. Actions
 
-| Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
-|--------|---------|-------------------|---------|---------|-----------------|
-| Save | tap | mood picked | spinner | toast | err_mood → retry |
+| Action | Trigger | Enabled condition | Loading | Success | Failure mapping | Function |
+|--------|---------|-------------------|---------|---------|-----------------|----------|
+| Save | tap | mood picked | spinner | toast | err_mood → retry | `F-001` |
 
 ## §6. Screen States
 
@@ -101,6 +102,12 @@ FS_OK = FS_OK.replace("__CHECKLIST__", "\n".join(
     if line.startswith("- [ ] **[REQUIRED]**")
 ))
 
+FUNCTION_MAP_OK = """\
+| F-ID | Name (verb + object) | UCs | Type | GoalCrit | UserVal | Freq | Aha | DepUnlock | Biz | Friction | Priority | Evidence | Depends on | Screen |
+|------|----------------------|-----|------|----------|---------|------|-----|-----------|-----|----------|----------|----------|------------|--------|
+| F-001 | Record mood entry | UC-001 | Input | 4 | 4 | 5 | 3 | 2 | 3 | 2 | P0 | PRD | - | FS-001 |
+"""
+
 
 def run_gate(spec: Path, *extra: str) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -131,6 +138,8 @@ class HandoffGateTests(unittest.TestCase):
             encoding="utf-8",
         )
         (self.tmp / "feature-screens" / "01-demo.md").write_text(FS_OK, encoding="utf-8")
+        (self.tmp / "feature-screens" / "_function-map.md").write_text(
+            FUNCTION_MAP_OK, encoding="utf-8")
 
     def tearDown(self):
         import shutil
@@ -418,6 +427,68 @@ class HandoffGateTests(unittest.TestCase):
         self.assertIn("acceptance-x7", run_gate(self.tmp).stdout)
 
 
+class HandoffFunctionMapTests(unittest.TestCase):
+    """Step-4 functions: every §5 action cites one F, every F has a screen."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="handoff-function-test-"))
+        (self.tmp / "feature-screens").mkdir()
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n", encoding="utf-8")
+        (self.tmp / "PRD.md").write_text(
+            "### 7.2 Architecture\n- **Navigation**: TabView at root\n", encoding="utf-8"
+        )
+        (self.tmp / "Design_Direction.md").write_text(
+            "## §2. Identity Statement\n\n"
+            "### EI Annex\n\n"
+            "| EI | Perceptual thesis | Source UC | Realized under VD |\n"
+            "|----|-------------------|-----------|-------------------|\n"
+            "| `EI-001` | the answer dominates | `UC-001` | `VD-001` |\n",
+            encoding="utf-8",
+        )
+        (self.tmp / "feature-screens" / "01-demo.md").write_text(FS_OK, encoding="utf-8")
+        (self.tmp / "feature-screens" / "_function-map.md").write_text(
+            FUNCTION_MAP_OK, encoding="utf-8")
+
+    def tearDown(self):
+        import shutil
+
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write_fs(self, text: str) -> None:
+        (self.tmp / "feature-screens" / "01-demo.md").write_text(text, encoding="utf-8")
+
+    def test_valid_function_map_passes_with_legacy_checks(self):
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("0 failure(s)", out.stdout)
+
+    def test_action_without_function_cite_fails(self):
+        self.write_fs(FS_OK.replace(" | `F-001` |", " | - |"))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("unmapped-function-action", out.stdout)
+
+    def test_orphan_function_fails(self):
+        (self.tmp / "feature-screens" / "_function-map.md").write_text(
+            FUNCTION_MAP_OK.replace("| FS-001 |", "|  |"), encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("orphan-function F-001", out.stdout)
+
+    def test_missing_necessity_fails(self):
+        self.write_fs(FS_OK.replace("- **Necessity**: focus-task\n", ""))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("missing-necessity", out.stdout)
+
+    def test_missing_function_map_fails(self):
+        (self.tmp / "feature-screens" / "_function-map.md").unlink()
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("no-function-map", out.stdout)
+
+
 class HandoffContractTests(unittest.TestCase):
     """The shipped rules the gate depends on must stay in the templates."""
 
@@ -579,10 +650,12 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("allocate `EI-XXX`", skill)
         self.assertIn("navigation model", skill)
 
-    def test_wireframes_skill_runs_the_gate(self):
+    def test_feature_screens_skill_runs_the_gate(self):
+        fs = self.read("skills/project-docs-feature-screens/SKILL.md")
+        self.assertIn("validate_handoff.py", fs)
+        self.assertIn("validator_runs", fs)
         wf = self.read("skills/project-docs-wireframes/SKILL.md")
-        self.assertIn("validate_handoff.py", wf)
-        self.assertIn("validator_runs", wf)
+        self.assertNotIn("validate_handoff.py", wf)
 
 
 if __name__ == "__main__":

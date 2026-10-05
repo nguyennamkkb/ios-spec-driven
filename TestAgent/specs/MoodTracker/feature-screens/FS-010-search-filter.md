@@ -9,6 +9,7 @@
 - **ID**: `FS-010`
 - **PRD feature group**: History and Journal
 - **Trace**: `UC-008` (Product Truth source, PRD §5) **+ `EI-004`** (the story stays findable — combined filters over the same browsable record) + `WF-010` (back-filled Step 6 post Gate).
+- **Necessity**: `focus-task` — single-decision step: find entries via combined filters
 - **Status**: Draft
 
 ---
@@ -50,10 +51,10 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| Run search | typing debounce / tap Search | query or filter non-empty | brief list shimmer | results list updates with counts | search_failed → cached-empty notice + retry |
-| Toggle scope | tap toggle | always | instant | scope set updates, results refresh | scope_empty → toggle refused with notice |
-| Open result | tap row | row has entry id | instant push | FS-009 for that entry | none |
-| Apply to timeline | tap Apply | always | instant pop | FS-007 filtered by same criteria | none |
+| Run search `F-031` | typing debounce / tap Search | query or filter non-empty | brief list shimmer | results list updates with counts | search_failed → cached-empty notice + retry |
+| Toggle scope `F-032` | tap toggle | always | instant | scope set updates, results refresh | scope_empty → toggle refused with notice |
+| Open result `F-033` | tap row | row has entry id | instant push | FS-009 for that entry | none |
+| Apply to timeline `F-034` | tap Apply | always | instant pop | FS-007 filtered by same criteria | none |
 
 ---
 
@@ -117,6 +118,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -127,6 +129,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

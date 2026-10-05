@@ -99,12 +99,16 @@ wireframes/
 
 - `specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
 - `specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
-- `specs/[project-name]/Feature_Screen.md` exists — FS provides screen inventory with UC trace
+- `specs/[project-name]/Feature_Screen.md` exists — produced by `project-docs-feature-screens` (Step 4): screen inventory with UC + EI trace (+ frozen `feature-screens/_function-map.md` from that skill's P0; every FS §5 action cites its `F-XXX`)
 - (Optional) `functional-requirements/0N-*.md` files if FR exists from a prior step
 
 ---
 
 ## Workflow
+
+### Step 4 lives elsewhere — NOT in this skill
+
+Step-4 Feature Screens (function map, `FS-XXX` / `F-XXX`, per-screen files, handoff gate) are owned by `project-docs-feature-screens`. This skill consumes its frozen output and never mints `FS-XXX` / `F-XXX`.
 
 ### P0: Restate Direction Intent — MANDATORY before drawing
 
@@ -169,7 +173,7 @@ For each screen, generate divergent composition concepts. Concepts differ in **s
 
 **Selective-read rule**: for each per-domain wireframe file you generate, read **only** the matching files:
 
-1. `Feature_Screen.md` (`FS-XXX` screens in this domain: sections, fields, actions, states)
+1. `Feature_Screen.md` (`FS-XXX` screens in this domain: sections, fields, actions, states) + frozen `feature-screens/_function-map.md` (frozen `F-XXX` behind every §5 action — minted by `project-docs-feature-screens` P0, never here)
 2. `Design_Direction.md` §§1–3 (selected direction, First Glance, Counter Hypothesis, Identity)
 3. `PRD.md` §5 Product Truth (feature groups, GF flows, ACs)
 
@@ -379,6 +383,8 @@ Rules:
 - UC `UC-012` does NOT list `WF-013` (UC has no WF refs in v2)
 - EI `EI-007` does NOT list `WF-013` (EI has no WF refs in v2 — EI is screen-agnostic)
 
+**Back-fill into FS §1 (SOLE exception to feature-screens file ownership).** After allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2). `FS-XXX` files are owned by `project-docs-feature-screens` — this back-fill write is the ONLY write this skill ever makes into `feature-screens/`. FS screens recorded at Step 4 carry UC trace only until this back-fill lands.
+
 ### P8: Run Cross-Screen Component Consistency Audit
 
 After all screens are drafted:
@@ -479,7 +485,7 @@ Any inconsistency must be documented in §G Approved Wireframes.
 ## Validation
 
 Validation by:
-- **Machine handoff gate (Stage 3 → Stage 4)** — after Stage 4 is complete, run `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>`. Non-zero exit blocks Stage 5. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
+- **Machine handoff gate (Stage 4 → Stage 5) is owned by `project-docs-feature-screens`** — it runs BARE (pre-backfill) at Stage 4 and blocks Stage 5 on non-zero exit. This skill consumes its passing output; re-runs AFTER this skill's Step-6 WF back-fill must pass `--allow-backfill`.
 - **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
 - **UX Direction Gate** (P6) — all EI reviewed and decided
 - **Checklist sections** at end of:

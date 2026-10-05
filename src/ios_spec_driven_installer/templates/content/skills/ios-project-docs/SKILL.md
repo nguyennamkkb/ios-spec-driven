@@ -34,7 +34,7 @@ Create full project documentation for `<project-name> [options]`.
 | 1 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` | `PRD.md` incl. Product Truth §5 + state init | UC/GF/AC/AF/BR-XXX (in §5) | PRD Checklist + size confirmed |
 | 2 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/Overview.md` | `Overview.md` (skip iff small + user confirm) | none | Overview Checklist |
 | 3 | `project-docs-design-direction` | `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` | `Design_Direction.md` §§1–5 + VD annex | VD-XXX + EI-XXX (only here) | Collection + VD-annex checklists + user Approve |
-| 4 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` | `Feature_Screen.md` index + `feature-screens/` | FS-XXX (only here) | FS Checklist + `validate_handoff.py` |
+| 4 | `project-docs-feature-screens` | `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` | `Feature_Screen.md` index + `feature-screens/` | FS-XXX + F-XXX (only here) | FS Checklist + `validate_handoff.py` |
 | 5 | `project-docs-fr` | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `functional-requirements/` | master + `functional-requirements/` | FR/NFR/ERR/VR-XXX (only here) | FR Checklist + Layout Leakage Test |
 | 6 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `wireframes/` | `Wireframes.md` + `wireframes/` + WF allocation | WF-XXX (only here, post-Gate) | Low-Fi + Prototype checklists + UX Direction Gate |
 | 7 | `project-docs-flows` | `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `ux-flows/` | `UX_Flows.md` + `ux-flows/` | TF/SF-XXX (only here) | Flow Checklist |
@@ -95,7 +95,7 @@ For each step:
 | 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Checklist |
 | 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Checklist |
 | **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` (concept collection + VD production)** | **Collection checklist + VD-annex checklist** |
-| 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-wireframes` | FS Checklist (trace + states + error cover) |
+| 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-feature-screens` | FS Checklist (trace + states + error cover) |
 | 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
 | 6 | `Wireframes.md` + `wireframes/` + WF allocation | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision |
 | 7 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Checklist |
@@ -137,7 +137,7 @@ Step 3 produces the design-direction stage via the `project-docs-design-directio
 
 ## Step 4: Feature_Screen.md (master index) + `feature-screens/` (one file per screen)
 
-After Step 3 approved, before Step 5. Owner: `project-docs-wireframes`.
+After Step 3 approved, before Step 5. Owner: `project-docs-feature-screens`.
 
 **Layout — exactly this, nothing else:**
 
@@ -149,7 +149,8 @@ feature-screens/FS-NNN-[slug].md        # one file per screen (`FS-XXX`)
 A single `Feature_Screen.md` containing every screen inline is a monolithic document — no downstream stage can address one screen, and the machine gate refuses to pass it.
 
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` + approved PRD (incl. Product Truth §5) + approved `Design_Direction.md`
-2. Invoke `project-docs-wireframes` — one file per screen under `feature-screens/`:
+2. Invoke `project-docs-feature-screens` — one file per screen under `feature-screens/`:
+   - function map FIRST: build `feature-screens/_function-map.md` from `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` and mint `F-XXX` there (P0 in `project-docs-feature-screens`) BEFORE writing any per-screen file
    - id + UC trace (`UC-XXX` from PRD §5 Product Truth)
    - entry / exit + back behavior
    - sections + components (composition only, no styling) + touch-target + safe-area notes per section
@@ -203,7 +204,7 @@ Never `WF → FR` directly.
 
 ## Step 6: Wireframe
 
-Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the 6D UX Direction Gate decision is recorded — never in FS, FR, or flows. Back-fill rule (two-phase trace, phase 2): after allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace; FS screens recorded at Step 4 carry UC trace only until this back-fill lands.
+Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the 6D UX Direction Gate decision is recorded — never in FS, FR, or flows. Back-fill rule (two-phase trace, phase 2): after allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace; FS screens recorded at Step 4 by `project-docs-feature-screens` carry UC trace only until this back-fill lands. The FS files stay owned by `project-docs-feature-screens` — this back-fill is the sole exception.
 
 ## 6A — Divergent Structural Concepts (doc-artifacts, no renders)
 
@@ -389,7 +390,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 - `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate
 - `VD-XXX`: only `project-docs-design-direction`, after VD-annex checklist
-- `FS-XXX`: only `project-docs-wireframes`, at Step 4, before FR/WF (WF links back-filled at Step 6)
+- `FS-XXX`: only `project-docs-feature-screens`, at Step 4, before FR/WF (WF links back-filled at Step 6 by `project-docs-wireframes` — the sole exception to feature-screens file ownership)
 - `FR-XXX`: only `project-docs-fr`, at Step 5
 - `TF-/SF-XXX`: only `project-docs-flows`
 - PRD Product Truth never references canonical WF

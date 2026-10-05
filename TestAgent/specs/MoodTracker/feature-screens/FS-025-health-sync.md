@@ -9,6 +9,7 @@
 - **ID**: `FS-025`
 - **PRD feature group**: Account and Growth
 - **Trace**: `UC-025` (Product Truth source, PRD §5) **+ `EI-008`** (sync consent stays explicit — what flows each way, stated before it flows) + `WF-025` (back-filled Step 6 post Gate).
+- **Necessity**: `persistent-state` — the standing two-way HealthKit sync state and watermark
 - **Status**: Draft
 
 ---
@@ -49,10 +50,10 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| Enable write | tap toggle | system Health available | system sheet spinner | entries write within 60 seconds | health_denied → manual-logging note shown |
-| Enable read | tap toggle | system Health available | system sheet spinner | daily import watermark set | health_denied → manual-logging note shown |
-| Retry failed sync | tap failed row | row flagged failed | brief spinner | event marked synced | sync_failed → row stays flagged, retry kept |
-| Disconnect | tap footer control | either direction on | instant confirm | both directions off, watermark cleared | none |
+| Enable write `F-084` | tap toggle | system Health available | system sheet spinner | entries write within 60 seconds | health_denied → manual-logging note shown |
+| Enable read `F-085` | tap toggle | system Health available | system sheet spinner | daily import watermark set | health_denied → manual-logging note shown |
+| Retry failed sync `F-086` | tap failed row | row flagged failed | brief spinner | event marked synced | sync_failed → row stays flagged, retry kept |
+| Disconnect `F-087` | tap footer control | either direction on | instant confirm | both directions off, watermark cleared | none |
 
 ---
 
@@ -117,6 +118,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -127,6 +129,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)

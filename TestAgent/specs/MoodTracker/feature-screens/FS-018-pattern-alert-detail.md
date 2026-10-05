@@ -9,6 +9,7 @@
 - **ID**: `FS-018`
 - **PRD feature group**: AI Guidance
 - **Trace**: `UC-017` (Product Truth source, PRD §5) **+ `EI-006`** (a slump named kindly, with a recovery path and a real dismissal) + `WF-018` (back-filled Step 6 post Gate).
+- **Necessity**: `distinct-object` — the single delivered alert with evidence, dismiss, and silence controls
 - **Status**: Draft
 
 ---
@@ -48,10 +49,10 @@
 
 | Action | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|---------|-------------------|---------|---------|-----------------|
-| View evidence | tap strip | alert live | instant | FS-011 on the declining span | alert_expired → notice, screen closes |
-| Talk about it | tap control | premium active | instant | FS-017 prefilled with the alert | chat_locked → FS-023 route offered |
-| Dismiss | tap Dismiss | alert live | instant | alert silenced 7 days, screen closes | alert_expired → close silently |
-| Silence pattern | tap secondary | alert live | instant confirm | same-pattern alerts off 30 days | none |
+| View evidence `F-058` | tap strip | alert live | instant | FS-011 on the declining span | alert_expired → notice, screen closes |
+| Talk about it `F-059` | tap control | premium active | instant | FS-017 prefilled with the alert | chat_locked → FS-023 route offered |
+| Dismiss `F-060` | tap Dismiss | alert live | instant | alert silenced 7 days, screen closes | alert_expired → close silently |
+| Silence pattern `F-061` | tap secondary | alert live | instant confirm | same-pattern alerts off 30 days | none |
 
 ---
 
@@ -115,6 +116,7 @@
 - [ ] **[REQUIRED]** No silent override of PRD §7: if this screen needs a navigation/architecture model different from PRD §7.2, a `PDR-` entry is recorded and the PRD is updated first — never applied in this file (§10)
 - [ ] **[REQUIRED]** Every field typed + optional + validation + error key (no guessing left) (§10)
 - [ ] **[REQUIRED]** Every action has enabled-condition + loading/success/failure (no FR links yet) (§10)
+- [ ] **[REQUIRED]** Every §5 action cites exactly one `F-XXX` from the frozen function map — no action without a function (§10)
 - [ ] **[REQUIRED]** All 6 screen states covered or N/A with reason (§10)
 - [ ] **[REQUIRED]** Every function failure mapped to message + recovery (§10)
 - [ ] **[REQUIRED]** §8 visibility classified per element, **at most one `IMMEDIATE`** (nothing permanently visible by default) (§10)
@@ -125,6 +127,7 @@
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
+- [ ] **[REQUIRED]** §1 records exactly one Necessity reason from the closed list (`distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area`) (§10)
 - [ ] **[REQUIRED]** Per-screen specificity: §2, §4, §5, §7 and §9 read differently from every other screen's — the test is whether the line would change if this screen were a different one (§10)
 - [ ] **[REQUIRED]** §8 is one row per element, each row's Visibility cell holding exactly one class token (§10)
 - [ ] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
