@@ -1,17 +1,17 @@
 ---
 name: project-docs-fr
-description: Generate the split Functional Requirements document set (master index + per-domain files). Derives from FS functions + PRD truth + DD rationale (NOT from layout). Apply Layout Leakage Test on every FR (live batch-audit tool: KEEP/SPLIT/RECLASSIFY/ESCALATE). Reads PRD §5 + Design Direction + Feature Screens (all split format).
+description: Generate the split Functional Requirements document set (master index + per-domain files). Derives from FS functions + PRD truth + DD rationale (NOT from layout). Apply Layout Leakage Test on every FR (live batch-audit tool: KEEP/SPLIT/RECLASSIFY/ESCALATE). Reads PRD §5 + Design Direction + Feature Screens (all split format). Use when specifying system behavior from screen functions and product truth before implementation.
 ---
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, you MUST read these files and invoke these skills:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` — FR master index template
 2. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` — 7-section domain file skeleton
 3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
-5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Layout Leakage Rule, sub-spec rule, ID ownership)
+4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+5. Invoke the `project-docs-contract` skill for Workflow contract (Layout Leakage Rule, sub-spec rule, ID ownership).
 6. `specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; `Overview.md` §2 provides architecture context for NFR design)
 7. `specs/[project-name]/PRD.md` §5 Product Truth — feature groups, GF flows, ACs (REQUIRED; stop if missing)
 8. `specs/[project-name]/Design_Direction.md` §§1–3 — selected direction + First Glance/Counter Hypothesis (REQUIRED)

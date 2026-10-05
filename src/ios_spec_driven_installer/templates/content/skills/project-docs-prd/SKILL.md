@@ -5,11 +5,11 @@ description: Create PRD.md through interactive discovery and market research. Us
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, you MUST read these files and invoke these skills:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` — PRD template
-2. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
-3. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract
+2. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+3. Invoke the `project-docs-contract` skill for Workflow contract.
 ## Non-Negotiable Rules
 
 - **Ask discovery questions first.** No research before the user answers.

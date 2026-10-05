@@ -1,18 +1,18 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill. Use when planning implementation phases, feature specs, and dependencies after all upstream doc sets are approved.
 ---
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, you MUST read these files and invoke these skills:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` — Roadmap master index template (read first)
 2. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` — 7-section per-domain reference
 3. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` — app-wide dependency graph reference
 4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
-5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
-6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule)
+5. Invoke the `project-docs-lifecycle` skill for Lifecycle (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+6. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule).
 7. `specs/[project-name]/PRD.md` — PRD (tech stack via `Overview.md`, project structure via §7)
 8. `specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
 9. `specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)

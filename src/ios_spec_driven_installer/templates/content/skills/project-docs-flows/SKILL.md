@@ -1,20 +1,20 @@
 ---
 name: project-docs-flows
-description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + FR + FS. Reads Wireframes + PRD + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md.
+description: Generate the split UX Flows document set (master index + per-domain files + cross-cutting journeys). Detailed Interaction Flow — covers loading/error/recovery/interruption/cancel/back/retry/permission/offline states. Each step references WF + FR + FS. Reads Wireframes + PRD + FR (all split format). Cross-domain journeys live in _cross-cutting-flows.md. Use when defining how screens connect into user journeys with state transitions and recovery paths.
 ---
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, you MUST read these files and invoke these skills:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` — UX Flows master index template (read first)
 2. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` — 7-section per-domain reference
 3. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` — multi-domain journey catalog
 4. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md` — error/loading/offline/a11y patterns
 5. `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (modal/inline/haptic/transition/recovery)
-6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
-7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec)
-8. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
+6. Invoke the `project-docs-lifecycle` skill for Lifecycle (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+7. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec).
+8. Invoke the `ios-ui-ux` skill for 12 UX enhancement patterns reference.
 9. `specs/[project-name]/PRD.md` — PRD (including §7.2.1 architecture decisions)
 10. `specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED; feature groups + GF flows + ACs)
 11. `specs/[project-name]/Design_Direction.md` §§1–3 (REQUIRED; selected direction + First Glance/Counter Hypothesis)
@@ -71,7 +71,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 - `specs/[project-name]/Functional_Requirements.md` (split format) exists
 - `specs/[project-name]/Wireframes.md` (split format) exists AND is approved
 - `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists AND is approved (P4.5; §6 states + §7 error mapping drive TF/SF error cover)
-- `{{IDE_CONFIG_DIR}}skills/ios-ui-ux` loaded for 12 enhancement pattern specs
+- Invoke the `ios-ui-ux` skill for 12 enhancement pattern specs (see prerequisites).
 
 ---
 

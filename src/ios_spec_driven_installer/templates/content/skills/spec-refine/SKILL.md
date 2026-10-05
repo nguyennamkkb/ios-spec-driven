@@ -5,9 +5,9 @@ description: Apply changes to existing specs by impact level. Routes minor updat
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, invoke the required skill below:
 
-1. `{{IDE_CONFIG_DIR}}skills/spec-creation-contract/SKILL.md` — Spec workflow contract (stage model, refinement routing)
+1. Invoke the `spec-creation-contract` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-creation-contract/SKILL.md` instead) — Spec workflow contract (stage model, refinement routing)
 
 ## Non-Negotiable Rules
 

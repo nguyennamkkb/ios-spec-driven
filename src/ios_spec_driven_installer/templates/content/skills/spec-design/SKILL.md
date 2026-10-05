@@ -5,12 +5,12 @@ description: Write technical design for features. Use when designing architectur
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, invoke these skills and read these files:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/spec-design.md` — Design template
-2. `{{IDE_CONFIG_DIR}}skills/spec-creation-contract/SKILL.md` — Spec workflow contract (stage model, traceability rules)
-3. `{{IDE_CONFIG_DIR}}skills/ios-architecture/SKILL.md` — iOS file/folder structure, MVVM
-4. `{{IDE_CONFIG_DIR}}skills/spec-quality-gates/SKILL.md` — Quality gate skill
+2. Invoke the `spec-creation-contract` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-creation-contract/SKILL.md` instead) — Spec workflow contract (stage model, traceability rules)
+3. Invoke the `ios-architecture` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/ios-architecture/SKILL.md` instead) — iOS file/folder structure, MVVM
+4. Invoke the `spec-quality-gates` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-quality-gates/SKILL.md` instead) — Quality gate skill
 
 ## Non-Negotiable Rules
 

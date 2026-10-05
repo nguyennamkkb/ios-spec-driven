@@ -1,17 +1,17 @@
 ---
 name: project-docs-feature-screens
-description: Build the Step-4 Feature Screen set — function map with frozen F-XXX, per-screen FS-XXX build contracts with UC/EI trace, and the machine handoff gate — before any FR or wireframe work.
+description: Build the Step-4 Feature Screen set — function map with frozen F-XXX, per-screen FS-XXX build contracts with UC/EI trace, and the machine handoff gate — before any FR or wireframe work. Use when specifying per-screen build contracts before FR derivation and wireframe composition.
 ---
 
 # Required Skills & Files
 
-Before executing this skill, you MUST read these files:
+Before executing this skill, you MUST read these files and invoke these skills:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` — per-screen build-contract template §§1–10 (read first; copied once per screen, never concatenated)
 2. `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` — function-map seed (P0 inventory table + audits)
 3. `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
-4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
-5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule + ID ownership)
+4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+5. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule + ID ownership).
 6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
 
 **Stage 3 inputs (chain-native):**

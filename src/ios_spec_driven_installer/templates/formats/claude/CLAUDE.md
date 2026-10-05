@@ -63,3 +63,11 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Toolkit Skills (invoke by name)
+
+- Invoke the `ios-project-docs` skill to generate the full project docs (8 stages, PRD through roadmap).
+- Invoke the `ios-spec` skill to create a feature spec (requirements, design, tasks) from approved docs.
+- Invoke the `ios-execute` skill to implement an approved spec.
+- Always invoke skills by name; read a skill's SKILL.md file directly only when the harness has no skill invocation.
+- Per-doc skills (PRD, workflow, contract, FR, feature screens, wireframes, flows, roadmap) are orchestrated by the entry skill above; do not invoke them individually unless explicitly directed.

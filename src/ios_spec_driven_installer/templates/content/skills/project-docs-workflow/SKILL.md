@@ -1,5 +1,6 @@
 ---
-description: Orchestrate the 8-stage Concept-First project documentation chain (PRD → Overview → Design Direction → screenFeature → function → wireframe → UX Flow → Roadmap). Invokes per-doc skills, runs Checklists, handles resume and mode switching. UI direction runs before function; wireframe runs after.
+name: project-docs-workflow
+description: Orchestrate the 8-stage Concept-First project documentation chain (PRD → Overview → Design Direction → screenFeature → function → wireframe → UX Flow → Roadmap). Invokes per-doc skills, runs Checklists, handles resume and mode switching. UI direction runs before function; wireframe runs after. Use when orchestrating the 8-stage project documentation chain end to end.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
@@ -18,17 +19,17 @@ Before executing this workflow, you MUST read these files:
 7. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/` folder (split format)
 8. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `{{IDE_CONFIG_DIR}}doc-templates/roadmap/` folder (split format)
 
-**Per-doc skills (one per stage):**
+**Per-doc skills (invoke by name, one per stage):**
 
-9. `{{IDE_CONFIG_DIR}}skills/project-docs-prd/SKILL.md`
-10. `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/SKILL.md` (Feature Screens at stage 4: function map, `FS-XXX`/`F-XXX`, per-screen files, handoff gate)
-11. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/SKILL.md` (wireframes at stage 6: divergent concepts, prototype sprint, UX Direction Gate, WF allocation, FS back-fill)
-12. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/SKILL.md`
-13. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/SKILL.md`
-14. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/SKILL.md`
-15. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` (sub-spec rule + slug alignment + ID ownership)
-16. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` (4-phase process chung)
-17. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` (creative composition principles + `mode=review` substance criteria for concept/lowfi/prototype, and `mode=ui` at stage 3 UI direction)
+9. Invoke the `project-docs-prd` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-prd/SKILL.md` instead).
+10. Invoke the `project-docs-feature-screens` skill (Feature Screens at stage 4: function map, `FS-XXX`/`F-XXX`, per-screen files, handoff gate).
+11. Invoke the `project-docs-wireframes` skill (wireframes at stage 6: divergent concepts, prototype sprint, UX Direction Gate, WF allocation, FS back-fill).
+12. Invoke the `project-docs-fr` skill.
+13. Invoke the `project-docs-flows` skill.
+14. Invoke the `project-docs-roadmap` skill.
+15. Invoke the `project-docs-contract` skill (sub-spec rule + slug alignment + ID ownership).
+16. Invoke the `project-docs-lifecycle` skill (4-phase process).
+17. Invoke the `mobile-ui-master` skill (creative composition principles + `mode=review` substance criteria for concept/lowfi/prototype, and `mode=ui` at stage 3 UI direction).
 
 Only after reading all prerequisites, proceed with the workflow below.
 

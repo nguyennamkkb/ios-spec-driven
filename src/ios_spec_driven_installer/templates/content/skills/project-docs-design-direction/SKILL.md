@@ -1,6 +1,6 @@
 ---
 name: project-docs-design-direction
-description: Owns stage 3 end to end (concept collection + VD production with Adopt/Blend/Derive, tokens, components, motion, UI validation) into Design_Direction.md, plus state sequencing. Calls mobile-ui-master with mode=ui. No silent modification of upstream truth.
+description: Own stage 3 end to end (concept collection + VD production with Adopt/Blend/Derive, tokens, components, motion, UI validation) into Design_Direction.md, plus state sequencing. Call mobile-ui-master with mode=ui. No silent modification of upstream truth. Use when producing the stage-3 design direction (concept collection, UI direction, VD annex).
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -12,15 +12,15 @@ allowed-tools: Read, Write, Edit, Grep, Glob
 
 Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity + folded perceptuals + rejected archive + UI direction + VD annex) with user selection recorded as `concept_direction` and approvals recorded in `design_direction.*` state keys.
 
-## Prerequisites (read in order)
+## Prerequisites (read files and invoke skills in order)
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — output template (§§1–7)
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (anti-boxing + Identity Statement)
 3. `Design_Direction.md` §§1–3 collection checklist (this skill §Phase A — completeness only, no scoring rubric)
 4. `specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)
-5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
-6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
-7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
+5. Invoke the `project-docs-lifecycle` skill for Lifecycle (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+6. Invoke the `project-docs-contract` skill for Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy).
+7. Invoke the `mobile-ui-master` skill with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review.
 9. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 10. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
@@ -69,7 +69,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
 
 ## Phase A — Product Concept Sprint
 
-Invoke `project-docs-wireframes` Phase A:
+Invoke the `project-docs-wireframes` skill (Phase A):
 
 - generate **≥3 product-level concept directions** with distinct interaction metaphors / navigation models / mental models — never reskins
 - run the anti-default-pattern checklist (no tab-bar/list-detail/template starting point without 2 documented rejected alternatives)
@@ -130,7 +130,7 @@ Mandatory. The master skill in `mode=ui` performs:
 **Invocation:**
 
 ```text
-Read {{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md §0.1
+Invoke the `mobile-ui-master` skill (§0.1) with: mode=ui
 Invoke with: mode=ui
 Inputs:
   - PRD §5 (product truth reference)

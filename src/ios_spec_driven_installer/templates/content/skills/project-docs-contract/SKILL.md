@@ -1,6 +1,6 @@
 ---
 name: project-docs-contract
-description: Full workflow contract for project documentation. Enforces document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, Checklist cascading, and resume protocol. Use this skill when orchestrating or validating the project docs pipeline.
+description: Govern the project documentation workflow contract: document sequence (PRD through UX Flows plus Roadmap), ID schemes, cross-reference rules, boundary ownership, scaling guidance, Checklist cascading, and resume protocol. Use when orchestrating or validating the project docs pipeline.
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 

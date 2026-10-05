@@ -1,6 +1,6 @@
 ---
 name: ios-execute
-description: Execute feature implementation (implement, verify, refine)
+description: Execute feature implementation (implement, verify, refine). Use when implementing an approved feature with structured execution, verification, and refinement.
 ---
 
 # Execute Feature Implementation
@@ -32,7 +32,7 @@ Each phase invokes a specific skill that handles reading context, executing, and
 ## Phase-by-Phase
 
 ### Phase 1: Load Context
-1. Read `{{IDE_CONFIG_DIR}}skills/execution-workflow/SKILL.md`
+1. Invoke the `execution-workflow` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/execution-workflow/SKILL.md` instead)
 2. Read all spec artifacts:
    - `specs/<feature-name>/requirements.md`
    - `specs/<feature-name>/design.md`

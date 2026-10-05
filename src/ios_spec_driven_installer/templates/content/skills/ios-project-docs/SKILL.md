@@ -1,6 +1,6 @@
 ---
 name: ios-project-docs
-description: Create project documentation (PRD, Overview, Design Direction, screenFeature, function, wireframe, UX Flow, Roadmap) — 8-stage Concept-First pipeline
+description: Create project documentation (PRD, Overview, Design Direction, screenFeature, function, wireframe, UX Flow, Roadmap) — 8-stage Concept-First pipeline. Use when creating full project documentation for a new project or resuming an interrupted set.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 

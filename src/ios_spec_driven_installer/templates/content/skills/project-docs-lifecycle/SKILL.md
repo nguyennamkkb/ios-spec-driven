@@ -1,6 +1,6 @@
 ---
 name: project-docs-lifecycle
-description: Common lifecycle pattern for creating project documentation. Every per-doc skill references this for directory creation, file safety, and user confirmation. Use as the shared step-by-step process for PRD, Overview, Design Direction, Feature Screens, Functional Requirements, Wireframes, UX Flows, and Roadmap.
+description: Follow the common lifecycle pattern for creating project documentation. Every per-doc skill references this for directory creation, file safety, and user confirmation. Use as the shared step-by-step process for PRD, Overview, Design Direction, Feature Screens, Functional Requirements, Wireframes, UX Flows, and Roadmap. Use when running the shared 4-phase process (Read Context, Create Directory, Write Document, Validate and Confirm) from any per-doc skill.
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 

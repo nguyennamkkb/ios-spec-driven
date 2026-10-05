@@ -1,22 +1,22 @@
 ---
 name: spec-workflow
 description:
-  Orchestrate the creation of complete feature specifications (requirements → design → tasks) with approval gates and state tracking. Primary entry point for feature-level spec workflow.
+  Orchestrate the creation of complete feature specifications (requirements → design → tasks) with approval gates and state tracking. Primary entry point for feature-level spec workflow. Use when creating a complete feature specification with approval gates and state tracking.
 ---
 
 # PREREQUISITES (read in order before starting)
 
-Before executing this workflow, you MUST read these files:
+Before executing this workflow, you MUST load these prerequisites in order:
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/spec-requirements.md` — Requirements template
 2. `{{IDE_CONFIG_DIR}}doc-templates/spec-design.md` — Design template
 3. `{{IDE_CONFIG_DIR}}doc-templates/spec-tasks.md` — Tasks template
-4. `{{IDE_CONFIG_DIR}}skills/spec-requirements/SKILL.md` — Requirements creation skill
-5. `{{IDE_CONFIG_DIR}}skills/spec-design/SKILL.md` — Design creation skill
-6. `{{IDE_CONFIG_DIR}}skills/spec-tasks/SKILL.md` — Tasks creation skill
-7. `{{IDE_CONFIG_DIR}}skills/spec-quality-gates/SKILL.md` — Quality gate skill
+4. Invoke the `spec-requirements` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-requirements/SKILL.md` instead) — Requirements creation skill
+5. Invoke the `spec-design` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-design/SKILL.md` instead) — Design creation skill
+6. Invoke the `spec-tasks` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-tasks/SKILL.md` instead) — Tasks creation skill
+7. Invoke the `spec-quality-gates` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-quality-gates/SKILL.md` instead) — Quality gate skill
 
-Only after reading all 7 files, proceed with the workflow below.
+Only after loading all 7 prerequisites above, proceed with the workflow below.
 
 ## Non-Negotiable Rules
 
