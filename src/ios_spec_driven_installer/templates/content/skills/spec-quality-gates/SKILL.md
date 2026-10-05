@@ -14,7 +14,7 @@ Enforce minimum quality standards for each spec document type. Each gate is a pa
 1. **No unresolved placeholders.** Any `[Feature]`, `[Description]`, or TBD marks the spec as incomplete.
 2. **Stable IDs across documents.** Use consistent identifiers (US-*, AC-*, task IDs) that chain through requirements → design → tasks.
 3. **Traceability chain.** FR/UC → Requirement → AC → Design section → Task must link forward and backward.
-4. **File safety.** Write only to `{{IDE_CONFIG_DIR}}specs/[feature-name]/`. Never write outside this directory.
+4. **File safety.** Write only to `specs/[feature-name]/`. Never write outside this directory.
 5. **Testable language.** Reject "fast", "user-friendly", "secure". Require quantified alternatives.
 6. **Source references.** Every requirement must cite FR-XXX and UC-XXX IDs from project docs.
 
@@ -22,7 +22,7 @@ Enforce minimum quality standards for each spec document type. Each gate is a pa
 
 ## Gate: Requirements
 
-**Output:** `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`
+**Output:** `specs/[feature-name]/requirements.md`
 
 ### Core Requirements (all required, any missing = Fail)
 
@@ -44,7 +44,7 @@ Enforce minimum quality standards for each spec document type. Each gate is a pa
 
 ## Gate: Design
 
-**Output:** `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md`
+**Output:** `specs/[feature-name]/design.md`
 
 ### Core Requirements (all required, any missing = Fail)
 
@@ -77,7 +77,7 @@ Before approval, validate:
 
 ## Gate: Tasks
 
-**Output:** `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md`
+**Output:** `specs/[feature-name]/tasks.md`
 
 ### Core Requirements (all required, any missing = Fail)
 

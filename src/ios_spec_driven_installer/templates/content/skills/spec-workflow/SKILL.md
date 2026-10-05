@@ -20,7 +20,7 @@ Only after reading all 7 files, proceed with the workflow below.
 
 ## Non-Negotiable Rules
 
-- MUST write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`
+- MUST write files only under `specs/[feature-name]/`
 - MUST NOT skip a stage without user approval
 - MUST NOT proceed past a failing quality gate
 - MUST NOT overwrite an existing file without user confirmation
@@ -45,10 +45,10 @@ Orchestrate the creation of complete feature specifications (requirements → de
 
 ## Prerequisites
 
-- Project docs exist at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+- Project docs exist at `specs/[project-name]/`:
   - `PRD.md` (for evidence citations + UC-XXX IDs from §5 Product Truth)
   - `Functional_Requirements.md` (for FR-XXX IDs)
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/` does not exist yet OR only contains files for the current stage
+- `specs/[feature-name]/` does not exist yet OR only contains files for the current stage
 
 ---
 
@@ -64,7 +64,7 @@ Each step produces one file. Steps must run in order because downstream specs de
 
 Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.
 
-All output files go to `{{IDE_CONFIG_DIR}}specs/[feature-name]/`.
+All output files go to `specs/[feature-name]/`.
 
 ---
 
@@ -94,8 +94,8 @@ Rules:
 ### Step 1: Requirements
 
 Read project documentation:
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` (for evidence + UC-XXX IDs from §5)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (for FR-XXX IDs)
+- `specs/[project-name]/PRD.md` (for evidence + UC-XXX IDs from §5)
+- `specs/[project-name]/Functional_Requirements.md` (for FR-XXX IDs)
 
 Extract FR-XXX and UC-XXX IDs relevant to [feature-name].
 

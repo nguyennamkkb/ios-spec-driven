@@ -22,10 +22,10 @@ Execute `tasks.md` with strict autopilot controls: transactional single-task exe
 
 ## Required Files
 Before execution, verify all exist:
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md`
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md`
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json`
+- `specs/[feature-name]/requirements.md`
+- `specs/[feature-name]/design.md`
+- `specs/[feature-name]/tasks.md`
+- `specs/[feature-name]/spec-state.json`
 
 Reject execution unless `spec-state.stage = approved_tasks`.
 

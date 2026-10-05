@@ -66,7 +66,7 @@ After all 3 specs approved:
 - Offer next step: the `ios-execute` skill on `<feature-name>`
 
 ## Rules
-- Write files only under `{{IDE_CONFIG_DIR}}specs/<feature-name>/`
+- Write files only under `specs/<feature-name>/`
 - Never skip a step without user approval
 - Never proceed past a failing quality gate
 - Every AC must trace back to FR/UC from project docs

@@ -23,7 +23,7 @@ Before executing this skill, you MUST read these files:
 - When regenerating, MUST preserve IDs from the current spec that remain valid.
 - When regenerating, MUST update `spec-state.json` to the appropriate draft stage.
 - When regenerating, MUST follow per-spec skill quality gates for regenerated files.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`.
+- Write files only under `specs/[feature-name]/`.
 
 # Refine Spec
 
@@ -39,7 +39,7 @@ Receive change requests for existing feature specs, classify impact, and route t
 
 ## Prerequisites
 
-Feature folder: `{{IDE_CONFIG_DIR}}specs/[feature-name]/`
+Feature folder: `specs/[feature-name]/`
 
 Required files:
 - `requirements.md`

@@ -14,7 +14,7 @@ Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Desi
 
 ## Output
 
-`{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — concept directions, Identity Statement, rejected archive. It binds every downstream artifact (per-screen composition, UI direction, design validation).
+`specs/[project-name]/Design_Direction.md` §§1–3 — concept directions, Identity Statement, rejected archive. It binds every downstream artifact (per-screen composition, UI direction, design validation).
 
 ## 1. Divergence Quota (hard requirement)
 

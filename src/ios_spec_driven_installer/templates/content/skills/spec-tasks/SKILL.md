@@ -24,7 +24,7 @@ Before executing this skill, you MUST read these files:
 - MUST NOT skip phase-end debug gates (`discover_projs → list_schemes → build_sim`) at phase boundaries.
 - MUST NOT run or boot simulator during phase-end gates unless user explicitly requests.
 - MUST NOT auto-start execution from ambiguous user replies.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`.
+- Write files only under `specs/[feature-name]/`.
 
 # Create Tasks
 
@@ -62,7 +62,7 @@ If prerequisites fail, stop and ask user to complete prior stages first.
 
 ### Phase 2: Write Tasks
 
-Create `tasks.md` at `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md`.
+Create `tasks.md` at `specs/[feature-name]/tasks.md`.
 
 Reference the template structure from `doc-templates/spec-tasks.md` for section layout.
 
@@ -103,7 +103,7 @@ Set `stage = draft_tasks` in spec-state.json.
 3. Present delivery summary to user:
 
 ```text
-✅ Created: {{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md
+✅ Created: specs/[feature-name]/tasks.md
 
 Tasks summary:
 - Total tasks: Z
@@ -150,8 +150,8 @@ Do the tasks look good?
 
 ## Output Contract
 
-- File: `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md`
-- File: `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json` (updated: `stage = draft_tasks` on start, `approved_tasks` on user approval)
+- File: `specs/[feature-name]/tasks.md`
+- File: `specs/[feature-name]/spec-state.json` (updated: `stage = draft_tasks` on start, `approved_tasks` on user approval)
 - Sections per template: Task Registry + Dependency Matrix + Traceability Matrix
 - Task IDs: sequential, status starts at `pending`
 - Every task has Refs AC + Refs Design columns filled with exact IDs/sections

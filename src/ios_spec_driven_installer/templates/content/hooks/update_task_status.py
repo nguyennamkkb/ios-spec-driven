@@ -23,7 +23,7 @@ from typing import Dict, List
 
 
 def find_related_spec(file_path: str) -> Path | None:
-    specs_dir = Path("{{IDE_CONFIG_DIR}}specs")
+    specs_dir = Path("specs")
     if not specs_dir.exists():
         return None
 
@@ -131,7 +131,7 @@ def main() -> None:
             if not spec_name:
                 return
 
-            specs_dir = Path("{{IDE_CONFIG_DIR}}specs")
+            specs_dir = Path("specs")
             tasks_file = specs_dir / spec_name / "tasks.md"
             if not tasks_file.exists():
                 return
@@ -156,7 +156,7 @@ def main() -> None:
         if not changed_path or not changed_path.endswith(".swift"):
             return
 
-        if "{{IDE_CONFIG_DIR}}specs" in changed_path:
+        if "specs" in changed_path:
             return
 
         spec_folder = find_related_spec(changed_path)

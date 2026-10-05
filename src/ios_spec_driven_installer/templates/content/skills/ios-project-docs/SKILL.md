@@ -372,7 +372,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 ## File & path
 
-- Write only under `{{IDE_CONFIG_DIR}}specs/<project-name>/`
+- Write only under `specs/<project-name>/`
 - Never overwrite without user confirmation
 - Master index files ≤200 lines
 - Sub-spec depth ≤2

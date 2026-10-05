@@ -20,7 +20,7 @@ Before executing this skill, you MUST read these files:
 - IDs stay stable through revisions; never renumber.
 - Include negative/error handling behavior in ACs.
 - MUST NOT proceed without project docs (PRD, FR, UC). If missing, stop and direct user to the `ios-project-docs` skill.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`.
+- Write files only under `specs/[feature-name]/`.
 
 # Create Requirements
 
@@ -36,7 +36,7 @@ Create `requirements.md` for one feature using strict EARS acceptance criteria w
 
 ## Prerequisites
 
-Project docs must exist at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Project docs must exist at `specs/[project-name]/`:
 - `Functional_Requirements.md` (for FR-XXX IDs)
 - `PRD.md` (for evidence + UC-XXX IDs from §5 Product Truth)
 
@@ -56,7 +56,7 @@ If prerequisites are missing, stop and ask user to create project docs first usi
 
 ### Phase 2: Create Directory
 
-Ensure `{{IDE_CONFIG_DIR}}specs/[feature-name]/` exists. Create `spec-state.json` if missing:
+Ensure `specs/[feature-name]/` exists. Create `spec-state.json` if missing:
 
 ```json
 {
@@ -75,7 +75,7 @@ Ensure `{{IDE_CONFIG_DIR}}specs/[feature-name]/` exists. Create `spec-state.json
 
 ### Phase 3: Write Requirements
 
-Create `requirements.md` at `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`.
+Create `requirements.md` at `specs/[feature-name]/requirements.md`.
 
 Reference the template structure from `doc-templates/spec-requirements.md` for section layout.
 
@@ -104,7 +104,7 @@ FR/UC → Requirement → Acceptance Criteria → Design section → Task IDs
 3. Present delivery summary to user:
 
 ```text
-✅ Created: {{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md
+✅ Created: specs/[feature-name]/requirements.md
 
 Requirements summary:
 - User stories: N
@@ -143,7 +143,7 @@ Do the requirements look good?
 
 ## Output Contract
 
-- File: `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`
-- File: `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json` (updated: `stage = draft_requirements` on start, `approved_requirements` on user approval)
+- File: `specs/[feature-name]/requirements.md`
+- File: `specs/[feature-name]/spec-state.json` (updated: `stage = draft_requirements` on start, `approved_requirements` on user approval)
 - IDs: US-XXX (user stories), AC-XXX.Y (acceptance criteria), Source fields referencing FR-XXX + UC-XXX
 - Sections per template (user stories + EARS ACs + Evidence References)

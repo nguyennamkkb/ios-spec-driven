@@ -12,11 +12,11 @@ Before executing this skill, you MUST read these files:
 3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
 4. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle (dir setup, file safety, user confirmation)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Layout Leakage Rule, sub-spec rule, ID ownership)
-6. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; `Overview.md` §2 provides architecture context for NFR design)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth — feature groups, GF flows, ACs (REQUIRED; stop if missing)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — selected direction + First Glance/Counter Hypothesis (REQUIRED)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED; FR derives from FS)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_layout-leakage-audit.md` — live batch-audit tool (KEEP/SPLIT/RECLASSIFY/ESCALATE per FR)
+6. `specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; `Overview.md` §2 provides architecture context for NFR design)
+7. `specs/[project-name]/PRD.md` §5 Product Truth — feature groups, GF flows, ACs (REQUIRED; stop if missing)
+8. `specs/[project-name]/Design_Direction.md` §§1–3 — selected direction + First Glance/Counter Hypothesis (REQUIRED)
+9. `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED; FR derives from FS)
+10. `specs/[project-name]/functional-requirements/_layout-leakage-audit.md` — live batch-audit tool (KEEP/SPLIT/RECLASSIFY/ESCALATE per FR)
 
 ## Non-Negotiable Rules
 
@@ -33,7 +33,7 @@ Before executing this skill, you MUST read these files:
 - **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `doc-templates/_actions-catalog.md §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
-- **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- **File safety.** Write only under `specs/[project-name]/`.
 - **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
 - **FR count ≥ FS function count.** Each FS action produces at least one FR. Complex actions produce multiple FRs.
 - **Layout Leakage Test mandatory for every FR.** Before accepting any FR, ask: "If we completely swap the layout, does this FR still hold?" YES → FR valid. NO → presentation decision, move to WF/UI (Layout Leakage Rule).
@@ -55,7 +55,7 @@ Before executing this skill, you MUST read these files:
 
 ## Objective
 
-Generate the **split FR document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Generate the **split FR document set** at `specs/[project-name]/`:
 
 ```
 Functional_Requirements.md                          # Master index (≤200 dòng)
@@ -71,10 +71,10 @@ Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality a
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth exists and is approved (split format)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 exists and is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists and is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (provides NFR design context via `Overview.md` §2)
+- `specs/[project-name]/PRD.md` §5 Product Truth exists and is approved (split format)
+- `specs/[project-name]/Design_Direction.md` §§1–3 exists and is approved
+- `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists and is approved
+- `specs/[project-name]/PRD.md` exists (provides NFR design context via `Overview.md` §2)
 - (For iOS apps) `ios-architecture` skill loaded for platform constraints
 
 Every FR must trace to a UC. Every UC must be covered by at least one FR. This is the central traceability contract — broken traces fail the checklist.
@@ -100,7 +100,7 @@ Apply the **selective-read protocol** — for each FR, read only the owning doma
 ### P1: Create Directory Structure
 
 ```bash
-mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements
+mkdir -p specs/[project-name]/functional-requirements
 ```
 
 ### P2: Seed Canonical Files
@@ -108,15 +108,15 @@ mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements
 ```bash
 # Copy NFR catalog (do not overwrite — Tech Lead may have extended it)
 cp -n {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md \
-      {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_nfr-catalog.md
+      specs/[project-name]/functional-requirements/_nfr-catalog.md
 
 # Copy reference skeleton
 cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md \
-   {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-skeleton.md
+   specs/[project-name]/functional-requirements/_fr-skeleton.md
 
 # Copy traceability skeleton (will be filled at P4)
 cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md \
-   {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/_fr-uc-traceability.md
+   specs/[project-name]/functional-requirements/_fr-uc-traceability.md
 ```
 
 If `_nfr-catalog.md` already exists (extended by Tech Lead), do NOT overwrite.
@@ -444,7 +444,7 @@ When a PRD §5 AC-XXX.Y is not testable as written (e.g., vague "performs well")
 
 ## Output Contract
 
-- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (master index, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements/0N-*.md` (one per PRD feature group, slug-aligned with wireframes/) + 3 cross-cutting files
+- File set: `specs/[project-name]/Functional_Requirements.md` (master index, ≤200 lines) + `specs/[project-name]/functional-requirements/0N-*.md` (one per PRD feature group, slug-aligned with wireframes/) + 3 cross-cutting files
 - **Always create split format from the start** — never write a monolithic Functional_Requirements.md intermediate
 - **1:1 slug alignment with `wireframes/`** — every FR domain file mirrors a wireframe domain file
 - Master index: no detailed FR content, only meta + domain map + NFR summary

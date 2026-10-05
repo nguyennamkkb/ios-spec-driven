@@ -5,7 +5,6 @@ Installation logic for iOS Spec-Driven Toolkit
 import re
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, Literal
@@ -128,7 +127,14 @@ class Installer:
         # Ensure target directory exists
         self.target_dir.mkdir(parents=True, exist_ok=True)
 
-        stash = None
+        # Spec output lives at the project root (`specs/`, sibling of the
+        # config dir) so reinstalls never touch it. One-time migration for
+        # installs made before the move: carry a legacy `<config>/specs/`
+        # out to `<target>/specs/`. If both exist, leave both alone.
+        legacy_specs = self.target_config_dir / "specs"
+        new_specs = self.target_dir / "specs"
+        if legacy_specs.is_dir() and not new_specs.exists():
+            shutil.move(str(legacy_specs), str(new_specs))
 
         # Remove existing if present — with guardrails to prevent data loss.
         if self.target_config_dir.exists():
@@ -158,15 +164,6 @@ class Installer:
                     "If you are sure you want to install here, pass force=True."
                 )
 
-            # `specs/` is the user's own work, but it lives inside the config dir
-            # the toolkit owns — and re-installing is the documented way to update
-            # the toolkit. A bare rmtree deletes the project docs the user is
-            # working on, so carry them across the wipe. `--no-backup` included.
-            specs = self.target_config_dir / "specs"
-            if specs.is_dir():
-                stash = Path(tempfile.mkdtemp(prefix="ios-spec-driven-specs-"))
-                shutil.move(str(specs), str(stash / "specs"))
-
             shutil.rmtree(self.target_config_dir)
 
         # Create config directory
@@ -177,10 +174,6 @@ class Installer:
 
         # Apply IDE-specific format
         self._apply_format()
-
-        if stash:
-            shutil.move(str(stash / "specs"), str(self.target_config_dir / "specs"))
-            shutil.rmtree(stash, ignore_errors=True)
 
     def _run_agent_compatibility_preflight(self):
         """DEPRECATED: no-op retained for backward compatibility.

@@ -33,7 +33,7 @@ Only after reading all prerequisites, proceed with the workflow below.
 
 ## Non-Negotiable Rules
 
-- MUST write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
+- MUST write files only under `specs/[project-name]/`
 - MUST NOT skip a stage in the chain without explicit user confirmation (concept collection and UI direction are mandatory — no skip)
 - MUST NOT proceed past unchecked **[REQUIRED]** items without asking the user (missing info → `DEFERRED`, never invent)
 - MUST NOT overwrite an existing file without user confirmation
@@ -102,7 +102,7 @@ Orchestrate the full 8-stage documentation chain. Delegate document creation to 
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/` does not exist OR only contains files for completed stages
+- `specs/[project-name]/` does not exist OR only contains files for completed stages
 - All doc-templates exist in `{{IDE_CONFIG_DIR}}doc-templates/` (incl. Design_Direction.md; Overview.md skipped iff size=small + user confirm)
 - `mobile-ui-master` available for Screen Value, creative information composition, and `mode=ui` at stage 3 UI direction
 - User has confirmed project scope and naming
@@ -133,7 +133,7 @@ Each step produces a **master index** + **per-domain files** (split format from 
 
 Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.
 
-All output files go to `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+All output files go to `specs/[project-name]/`.
 
 ---
 
@@ -143,7 +143,7 @@ All output files go to `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
 
 For each step in the chain:
 
-1. **Check prerequisites**: verify all upstream documents exist in `{{IDE_CONFIG_DIR}}specs/[project-name]/`
+1. **Check prerequisites**: verify all upstream documents exist in `specs/[project-name]/`
 2. **Invoke per-doc skill**: use the skill listed in the chain table
 3. **Run Checklist**: read the `## Checklist` section at end of each template file (master + per-domain + cross-cutting as applicable) — self-verify every item
 4. **Checklist decision**:
@@ -195,7 +195,7 @@ Validation is performed per-step by reading the `## Checklist` section at end of
 | 1 PRD | `Checklist` in `doc-templates/PRD.md` |
 | 2 Overview | `Checklist` in `doc-templates/Overview.md` |
 | Concept collection | Collection checklist (concept-sprint.md) on `Design_Direction.md` §§1–3; directions, rejected archive, Identity Statement completeness; user-recorded `concept_direction`. |
-| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
+| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-backfill: any WF/FR cite fails). Re-runs AFTER Stage 6 back-filled WF into FS §1 must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
 | 5 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). |
 | 6 Wireframes | `Checklist` in `Wireframes.md` master (covers per-domain Checklist; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md §5.2`). **Plus UX Direction Gate** (judgment gate, no weighted rubric — see `project-docs-wireframes/SKILL.md:227` for the evidence rule) for divergent concepts + Functional Prototype evidence. |
 | 7 UX Flows | `Checklist` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
@@ -212,7 +212,7 @@ When resuming an interrupted workflow:
 1. Read `.project-docs-state.json` first. Validate `checklists` for completed steps and `concept_direction` once concept collection passes before scanning for the next document.
 2. If checklist evidence is incomplete, hold at the current step and report the exact missing artifact or check. Never infer completion from document presence alone.
 2a. Treat unknown top-level state keys (e.g. stray `concept_direction`/`confirmed_at` outside `design_direction`) as drift: canonical keys live under `design_direction.*` per the template — move them there, never read the strays.
-3. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
+3. Scan `specs/[project-name]/` for existing files.
 4. For each step's doc set, check both master file AND per-domain folder:
    - Step 2+: master `{Name}.md` + `{name}/` folder with `0N-*.md` files
    - If any per-domain file is missing but the master exists, treat step as incomplete
@@ -244,7 +244,7 @@ Switch modes when user explicitly requests. Document the active mode at the star
 ### Validation verification between steps
 
 Before advancing from step N to step N+1:
-1. Confirm the output file exists at `{{IDE_CONFIG_DIR}}specs/[project-name]/[DocumentName].md`
+1. Confirm the output file exists at `specs/[project-name]/[DocumentName].md`
 2. Confirm the `## Checklist` for step N is complete (every item checked or `DEFERRED` with a user question)
 3. Confirm user approved the document
 4. Log progress: which step completed, mode used, issues found

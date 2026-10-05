@@ -43,7 +43,7 @@ Rules:
 ## Source of Truth Files
 
 ```text
-{{IDE_CONFIG_DIR}}specs/[feature-name]/
+specs/[feature-name]/
   requirements.md  (MUST contain FR/UC source references + Evidence summary)
   design.md
   tasks.md
@@ -144,7 +144,7 @@ FR/UC → Requirement → Acceptance Criteria → Design → Task → Code/Test
 - **Do not approve design.md if ANY AC from requirements is missing coverage**
 - **Every design feature section must have ACs Implemented field**
 - **Task design_ref must match exact design section number**
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`
+- Write files only under `specs/[feature-name]/`
 - Never overwrite an existing file without user confirmation
 - Always invoke per-spec skills for document creation, never inline content in workflow
 - Always invoke quality gates for validation, never inline checks

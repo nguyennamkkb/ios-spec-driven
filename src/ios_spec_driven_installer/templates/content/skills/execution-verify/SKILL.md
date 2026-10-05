@@ -14,9 +14,9 @@ Comprehensively verify that implementation satisfies specifications across three
 - When user requests verification
 
 ## Input
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md`
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md`
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md`
+- `specs/[feature-name]/requirements.md`
+- `specs/[feature-name]/design.md`
+- `specs/[feature-name]/tasks.md`
 - Implementation code (Swift files)
 
 ## Verification Dimensions

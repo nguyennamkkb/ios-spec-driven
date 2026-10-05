@@ -17,7 +17,7 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 1. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — output template (§§1–7)
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (anti-boxing + Identity Statement)
 3. `Design_Direction.md` §§1–3 collection checklist (this skill §Phase A — completeness only, no scoring rubric)
-4. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)
+4. `specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy)
 7. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/SKILL.md` — invoked with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review
@@ -59,7 +59,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
 - **Normal, empty, and high-density states must express value intentionally.** Do not fill blank space with decorative information or hide required evidence to make a crowded screen look clean.
 - **Stable IDs.** VD-XXX sequential, never renumbered.
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
-- **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- **File safety.** Write only under `specs/[project-name]/`.
 
 **Specification notes:**
 
@@ -86,7 +86,7 @@ Invoke `project-docs-wireframes` Phase A:
 
 With the approved concept, feed approved `Design_Direction.md` §§1–3 directly into VD production (no inter-skill call). WF / FR / UX Flow are downstream optional inputs: use them when they exist, never require them.
 
-Record the UI design specification at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Record the UI design specification at `specs/[project-name]/`:
 
 ```
 Design_Direction.md                        # The single container of the visual direction:
@@ -345,7 +345,7 @@ Validation by:
 
 **This output is an executable UI Design Blueprint (specification), NOT final UI.**
 
-- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` — single record; the 12-section contract lives in its §5
+- File set: `specs/[project-name]/Design_Direction.md` — single record; the 12-section contract lives in its §5
 - **Always split format** — never monolithic
 - **1:1 slug alignment** with `wireframes/`, `functional-requirements/`, `ux-flows/`
 - IDs: `VD-XXX` (sequential, globally unique, never renumbered)

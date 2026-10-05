@@ -23,7 +23,7 @@ Before executing this skill, you MUST read these files:
 - Testing strategy MUST mention concrete test files/targets.
 - MUST NOT include production code snippets in design.
 - If ANY AC is missing from design → BLOCK approval with explicit list.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[feature-name]/`.
+- Write files only under `specs/[feature-name]/`.
 
 # Create Design
 
@@ -61,7 +61,7 @@ If prerequisites fail, stop and ask user to complete requirements approval first
 
 ### Phase 2: Write Design
 
-Create `design.md` at `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md`.
+Create `design.md` at `specs/[feature-name]/design.md`.
 
 Reference the template structure from `doc-templates/spec-design.md` for section layout.
 
@@ -122,7 +122,7 @@ Fix required: Add [AC-XXX.Y] to Feature [7.X] section
 3. Present delivery summary to user:
 
 ```text
-✅ Created: {{IDE_CONFIG_DIR}}specs/[feature-name]/design.md
+✅ Created: specs/[feature-name]/design.md
 
 Design summary:
 - Architecture decisions: X
@@ -167,7 +167,7 @@ Does the design look good?
 
 ## Output Contract
 
-- File: `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md`
-- File: `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json` (updated: `stage = draft_design` on start, `approved_design` on user approval with full AC coverage)
+- File: `specs/[feature-name]/design.md`
+- File: `specs/[feature-name]/spec-state.json` (updated: `stage = draft_design` on start, `approved_design` on user approval with full AC coverage)
 - Sections per template: 1 (AC Coverage Summary), 7 (Feature sections with ACs Implemented), 9 (Properties with Validates AC)
 - IDs: X.Y section numbers (used as Design Ref in tasks.md)

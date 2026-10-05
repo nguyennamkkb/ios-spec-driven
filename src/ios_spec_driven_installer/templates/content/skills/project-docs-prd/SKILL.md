@@ -19,7 +19,7 @@ Before executing this skill, you MUST read these files:
 - **User has high quota.** Use web search extensively. Do not conserve searches.
 - **Each competitor needs 5-8 sources.** App Store + Sensor Tower + AppMagic + Apptopia + reviews + community minimum.
 - **Count your sources before finishing.** If you have fewer than 28, continue researching.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- Write files only under `specs/[project-name]/`.
 
 # Create PRD.md
 
@@ -539,9 +539,9 @@ Document in a Competitor Matrix before writing PRD.
 
 ### Phase 3: Write PRD
 
-Create the PRD at `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`.
+Create the PRD at `specs/[project-name]/PRD.md`.
 
-For `size = medium|large`, also create `{{IDE_CONFIG_DIR}}specs/[project-name]/Overview.md` from `doc-templates/Overview.md` (vision summary, architecture direction, tech stack, execution notes). For `size = small`, skip `Overview.md` after user confirmation.
+For `size = medium|large`, also create `specs/[project-name]/Overview.md` from `doc-templates/Overview.md` (vision summary, architecture direction, tech stack, execution notes). For `size = small`, skip `Overview.md` after user confirmation.
 
 Reference the template structure from `doc-templates/PRD.md` for section layout.
 
@@ -616,8 +616,8 @@ Validation is performed by the `## Checklist` section at end of `{{IDE_CONFIG_DI
 
 ## Output Contract
 
-- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md`
-- For `size = medium|large`: also `{{IDE_CONFIG_DIR}}specs/[project-name]/Overview.md`
+- File: `specs/[project-name]/PRD.md`
+- For `size = medium|large`: also `specs/[project-name]/Overview.md`
 - All 14 sections (per template) filled
 - Evidence Table with ≥28 unique sources, summary row, 6 columns
 - Competitor Matrix with 5 competitors (App Store links verified)

@@ -12,7 +12,7 @@ Before executing this skill, you MUST read these files:
 
 ## Non-Negotiable Rules
 
-- MUST write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`
+- MUST write files only under `specs/[project-name]/`
 - MUST NOT overwrite an existing file without explicit user confirmation
 - MUST NOT skip the Checklist
 - MUST NOT fabricate prerequisite content
@@ -58,7 +58,7 @@ Common lifecycle pattern: every per-doc skill follows the same 4-phase process (
 
 ### Phase 2: Create Directory
 
-- Ensure `{{IDE_CONFIG_DIR}}specs/[project-name]/` exists
+- Ensure `specs/[project-name]/` exists
 - If the directory is missing, create it
 - If the target file already exists:
   - Display the existing file path and size
@@ -77,7 +77,7 @@ Common lifecycle pattern: every per-doc skill follows the same 4-phase process (
 
 1. Run the `## Checklist` section at the end of the template file one final time — every item must be self-verified (unchecked = ask user, never invent)
 2. Display a delivery summary to the user:
-   - **File created**: `{{IDE_CONFIG_DIR}}specs/[project-name]/[DocType].md`
+   - **File created**: `specs/[project-name]/[DocType].md`
    - **Sections**: count and list of top-level sections
    - **Coverage**: key stats (user stories, requirements, screens, etc.)
    - **Traceability**: upstream document IDs referenced
@@ -112,7 +112,7 @@ An incomplete Checklist holds progression. Resolve unchecked items and re-run be
 ## Output Contract
 
 Per invocation, the lifecycle produces:
-- File: `{{IDE_CONFIG_DIR}}specs/[project-name]/[DocType].md`
+- File: `specs/[project-name]/[DocType].md`
 - Stable section IDs and heading anchors for cross-document links
 - Delivery summary displayed to user before approval
 - Progress recorded on pause

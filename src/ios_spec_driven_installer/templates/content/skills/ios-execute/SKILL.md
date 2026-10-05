@@ -12,7 +12,7 @@ Implement the `<feature-name>` feature using structured execution workflow.
 ## Prerequisites Check
 
 Before executing, verify ALL:
-- `{{IDE_CONFIG_DIR}}specs/<feature-name>/spec-state.json` exists
+- `specs/<feature-name>/spec-state.json` exists
 - `stage = approved_tasks` in spec-state.json
 - `requirements.md`, `design.md`, `tasks.md` all exist
 
@@ -34,9 +34,9 @@ Each phase invokes a specific skill that handles reading context, executing, and
 ### Phase 1: Load Context
 1. Read `{{IDE_CONFIG_DIR}}skills/execution-workflow/SKILL.md`
 2. Read all spec artifacts:
-   - `{{IDE_CONFIG_DIR}}specs/<feature-name>/requirements.md`
-   - `{{IDE_CONFIG_DIR}}specs/<feature-name>/design.md`
-   - `{{IDE_CONFIG_DIR}}specs/<feature-name>/tasks.md`
+   - `specs/<feature-name>/requirements.md`
+   - `specs/<feature-name>/design.md`
+   - `specs/<feature-name>/tasks.md`
 3. Confirm user execution mode: **autopilot** or **step-by-step**
 
 ### Phase 2: Execute Tasks
@@ -78,7 +78,7 @@ After each phase, run gate checks:
 - **step-by-step**: pause after each task for user confirmation
 
 ## Rules
-- Write files only under `{{IDE_CONFIG_DIR}}specs/<feature-name>/`
+- Write files only under `specs/<feature-name>/`
 - Never skip phase gates
 - Never proceed past a failing gate without user approval
 - Track all changes in spec-state.json

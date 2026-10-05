@@ -399,7 +399,7 @@ gantt
 ---
 
 ## Delivery Summary
-- Created file: .opencode/specs/[project-name]/PRD.md
+- Created file: specs/[project-name]/PRD.md
 - Mode: Full
 - Competitors analyzed: 5
 - Sources reviewed: [X] (must be ≥28)

@@ -23,13 +23,13 @@ Before executing this skill, you MUST read these files:
 **Stage 3–4 inputs (chain-native):**
 
 13. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — Design Direction template (§§1–3: concept directions + Identity Statement + First Glance/Counter Hypothesis + rejected archive)
-14. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement (REQUIRED from Phase A onward; persist target)
-15. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
-16. `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
+14. `specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement (REQUIRED from Phase A onward; persist target)
+15. `specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
+16. `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
 
 **Optional (if FR exists from a prior step):**
 
-17. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
+17. `specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
 
 ---
 
@@ -47,7 +47,7 @@ Before executing this skill, you MUST read these files:
 12. **7 States per screen** — 3 user-context (First Visit / Returning / Error) + 4 data (Loading / Empty / Success / Disabled-or-Pressured).
 13. **Components reference `_common-components.md`** — don't redefine inline.
 14. **a11y / responsive / dark mode cite `_app-wide-patterns.md`** — don't redefine inline.
-15. **Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.**
+15. **Write files only under `specs/[project-name]/`.**
 16. **Slug 1:1 alignment**: `wireframes/0N-[slug].md` slug MUST match `functional-requirements/0N-[slug].md` slug.
 17. **Always create split format** — master + N domain files in one pass. Never produce monolithic intermediate.
 18. **Sub-spec rule**: >5 High-priority FRs OR >15 total FRs OR >500 lines → split into sub-spec folder.
@@ -74,7 +74,7 @@ Before executing this skill, you MUST read these files:
 
 ## Objective
 
-Generate the **split Wireframes document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Generate the **split Wireframes document set** at `specs/[project-name]/`:
 
 ```
 Wireframes.md                              # Master index (≤200 dòng)
@@ -97,9 +97,9 @@ wireframes/
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` exists — FS provides screen inventory with UC trace
+- `specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
+- `specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
+- `specs/[project-name]/Feature_Screen.md` exists — FS provides screen inventory with UC trace
 - (Optional) `functional-requirements/0N-*.md` files if FR exists from a prior step
 
 ---
@@ -184,7 +184,7 @@ For each screen, generate divergent composition concepts. Concepts differ in **s
 ### P3: Create Directory Structure
 
 ```bash
-mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes
+mkdir -p specs/[project-name]/wireframes
 ```
 
 ### P4: Seed Cross-Cutting Files
@@ -192,10 +192,10 @@ mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes
 ```bash
 # Copy cross-cutting catalogs (do not overwrite if exist)
 cp -n {{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md \
-      {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/_common-components.md
+      specs/[project-name]/wireframes/_common-components.md
 
 cp -n {{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md \
-      {{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/_app-wide-patterns.md
+      specs/[project-name]/wireframes/_app-wide-patterns.md
 ```
 
 If any file already exists (extended by Designer), do NOT overwrite.
@@ -505,7 +505,7 @@ Validation by:
 
 ## Output Contract
 
-- File set: `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `{{IDE_CONFIG_DIR}}specs/[project-name]/wireframes/0N-*.md` (per-domain, slug-aligned) + 3 cross-cutting files
+- File set: `specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `specs/[project-name]/wireframes/0N-*.md` (per-domain, slug-aligned) + 3 cross-cutting files
 - **Always split format** — never monolithic
 - **1:1 slug alignment** with `functional-requirements/`
 - IDs: `WF-XXX` (sequential, globally unique, never renumbered)

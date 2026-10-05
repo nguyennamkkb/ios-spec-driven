@@ -15,11 +15,11 @@ Before executing this skill, you MUST read these files:
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec)
 8. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (including §7.2.1 architecture decisions)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED; feature groups + GF flows + ACs)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–3 (REQUIRED; selected direction + First Glance/Counter Hypothesis)
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format, REQUIRED; provides error/recovery behavior)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format, REQUIRED; provides WF-XXX)
+9. `specs/[project-name]/PRD.md` — PRD (including §7.2.1 architecture decisions)
+10. `specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED; feature groups + GF flows + ACs)
+11. `specs/[project-name]/Design_Direction.md` §§1–3 (REQUIRED; selected direction + First Glance/Counter Hypothesis)
+12. `specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split format, REQUIRED; provides error/recovery behavior)
+13. `specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split format, REQUIRED; provides WF-XXX)
 
 ---
 
@@ -36,7 +36,7 @@ Before executing this skill, you MUST read these files:
 - **Slug 1:1 alignment**: `ux-flows/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md`, `functional-requirements/0N-[slug].md` slug.
 - **Always create split format from the start** — master + N domain files + cross-cutting journeys + app-wide patterns in one pass. Never produce monolithic intermediate.
 - **Per-domain sub-spec rule**: if a per-domain file has >5 High-priority flows OR >15 total flows OR >500 lines, split into `ux-flows/0N-[slug]/` sub-folder.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- Write files only under `specs/[project-name]/`.
 
 ---
 
@@ -50,7 +50,7 @@ Before executing this skill, you MUST read these files:
 
 ## Objective
 
-Generate the **split UX Flows document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Generate the **split UX Flows document set** at `specs/[project-name]/`:
 
 ```
 UX_Flows.md                                # Master index (≤200 dòng)
@@ -66,11 +66,11 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (split format) exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split format) exists
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split format) exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists AND is approved (P4.5; §6 states + §7 error mapping drive TF/SF error cover)
+- `specs/[project-name]/PRD.md` exists
+- `specs/[project-name]/PRD.md` §5 Product Truth (split format) exists
+- `specs/[project-name]/Functional_Requirements.md` (split format) exists
+- `specs/[project-name]/Wireframes.md` (split format) exists AND is approved
+- `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists AND is approved (P4.5; §6 states + §7 error mapping drive TF/SF error cover)
 - `{{IDE_CONFIG_DIR}}skills/ios-ui-ux` loaded for 12 enhancement pattern specs
 
 ---
@@ -94,7 +94,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 ### P2: Create Directory Structure
 
 ```bash
-mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows
+mkdir -p specs/[project-name]/ux-flows
 ```
 
 ### P3: Seed Cross-Cutting Files
@@ -102,10 +102,10 @@ mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows
 ```bash
 # Copy reference + app-wide patterns (don't overwrite if exist)
 cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md \
-      {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows/_ux-flows-skeleton.md
+      specs/[project-name]/ux-flows/_ux-flows-skeleton.md
 
 cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md \
-      {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows/_app-wide-patterns.md
+      specs/[project-name]/ux-flows/_app-wide-patterns.md
 ```
 
 The `_cross-cutting-flows.md` is **generated** based on multi-domain journeys discovered across the 5 split doc sets. Don't copy the template — generate it.

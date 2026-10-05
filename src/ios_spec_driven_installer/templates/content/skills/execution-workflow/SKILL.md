@@ -11,9 +11,9 @@ Before executing this workflow, you MUST read these files:
 2. `{{IDE_CONFIG_DIR}}skills/execution-quality-gates/SKILL.md` — Phase gate checks
 3. `{{IDE_CONFIG_DIR}}skills/execution-verify/SKILL.md` — Final verification
 4. `{{IDE_CONFIG_DIR}}skills/spec-refine/SKILL.md` — Error recovery / refinement
-5. `{{IDE_CONFIG_DIR}}specs/[feature-name]/requirements.md` — Feature requirements
-6. `{{IDE_CONFIG_DIR}}specs/[feature-name]/design.md` — Technical design
-7. `{{IDE_CONFIG_DIR}}specs/[feature-name]/tasks.md` — Task registry
+5. `specs/[feature-name]/requirements.md` — Feature requirements
+6. `specs/[feature-name]/design.md` — Technical design
+7. `specs/[feature-name]/tasks.md` — Task registry
 
 Only after reading all 7 files, proceed with the workflow below.
 
@@ -44,7 +44,7 @@ Orchestrate the implementation of approved feature specifications with support f
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json` shows `stage = approved_tasks`
+- `specs/[feature-name]/spec-state.json` shows `stage = approved_tasks`
 - `requirements.md`, `design.md`, `tasks.md` all exist and pass quality gates
 - Project structure exists per `Project_Implementation_Roadmap.md`
 - XcodeBuildMCP preflight passes (`discover_projs`, `list_schemes`)
@@ -56,7 +56,7 @@ Orchestrate the implementation of approved feature specifications with support f
 ### Step 1: Validation
 
 Load and validate spec readiness:
-1. Read `{{IDE_CONFIG_DIR}}specs/[feature-name]/spec-state.json`
+1. Read `specs/[feature-name]/spec-state.json`
 2. Verify `stage = approved_tasks`
 3. Confirm `requirements.md`, `design.md`, `tasks.md` all exist
 4. If any check fails, stop and direct user to the `ios-spec` skill

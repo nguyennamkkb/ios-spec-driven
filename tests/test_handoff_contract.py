@@ -387,6 +387,15 @@ class HandoffGateTests(unittest.TestCase):
         self.assertIn("forward-read WF-013", run_gate(self.tmp).stdout)
         self.assertNotIn("forward-read", run_gate(self.tmp, "--allow-backfill").stdout)
 
+    def test_forward_read_failure_names_the_backfill_flag(self):
+        """Post-Step-6 re-runs hit legal back-filled WF cites. The failure must
+        teach `--allow-backfill` at the point of failure, or agents conclude
+        the docs are broken and start deleting legal trace."""
+        self.write_fs(FS_OK.replace("`UC-001` + `EI-001`", "`UC-001` + `EI-001`, see WF-013"))
+        out = run_gate(self.tmp).stdout
+        self.assertIn("forward-read WF-013", out)
+        self.assertIn("--allow-backfill", out)
+
     def test_nav_override_without_pdr_fails(self):
         (self.tmp / "Design_Direction.md").write_text(
             (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")

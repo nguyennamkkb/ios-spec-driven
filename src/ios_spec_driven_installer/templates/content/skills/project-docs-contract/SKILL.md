@@ -321,7 +321,7 @@ Rules:
 
 When resuming a partially completed pipeline:
 
-1. Scan `{{IDE_CONFIG_DIR}}specs/[project-name]/` for existing files.
+1. Scan `specs/[project-name]/` for existing files.
 2. For each existing file, re-run the `## Checklist` section at end of its template.
 3. If a file passes validation, skip its creation step.
 4. If a file fails validation, flag it for revision and re-enter that step.
@@ -682,7 +682,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 
 ## Non-Negotiable Rules
 
-1. **File safety**: Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`. Never outside.
+1. **File safety**: Write only under `specs/[project-name]/`. Never outside.
 2. **ID stability**: Once assigned, IDs stay. No renumbering, no recycling. VD-XXX cũng tuân thủ rule này.
 3. **No placeholders**: `TBD`, `TODO`, blank sections, and the bracket-placeholder family the templates are written in — `[..]`, `[name]`, `[N]pt`, `[code]`, `[X]` — all fail the Checklist. **A generic sentence that merely looks like content is still a placeholder**: replacing `[..]` with prose that would fit any screen is a failed item, not a filled one. The test is whether the line would change if this screen or domain were a different one — if it would not, it is placeholder text.
 4. **Traceability**: Every FR→FS, every WF→FS (+UC truth via PRD §5), every UX Flow→WF+FS+FR, every UI→VD. No orphans. Every WF↔FS link is bidirectional after the wireframe back-fill.

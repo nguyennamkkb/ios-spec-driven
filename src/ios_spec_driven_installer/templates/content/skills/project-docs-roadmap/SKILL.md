@@ -13,13 +13,13 @@ Before executing this skill, you MUST read these files:
 4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
 5. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec rule)
-7. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` — PRD (tech stack via `Overview.md`, project structure via §7)
-8. `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
-9. `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
-10. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 (REQUIRED; selected direction + VD annex)
-11. `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
-12. `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
-13. `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (approval input)
+7. `specs/[project-name]/PRD.md` — PRD (tech stack via `Overview.md`, project structure via §7)
+8. `specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
+9. `specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
+10. `specs/[project-name]/Design_Direction.md` §§1–5 (REQUIRED; selected direction + VD annex)
+11. `specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
+12. `specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
+13. `specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (approval input)
 
 ---
 
@@ -42,7 +42,7 @@ Before executing this skill, you MUST read these files:
   - Accessibility complexity (A11y mapping in UI Design)
 - **Traceability chain**: every FR/UC/EI/WF must appear in at least one file's `Covers` field.
 - **Always create split format from the start** — master + N domain files + dependency graph + phase summary in one pass. Never produce a monolithic intermediate.
-- Write files only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
+- Write files only under `specs/[project-name]/`.
 
 ---
 
@@ -57,7 +57,7 @@ Before executing this skill, you MUST read these files:
 
 ## Objective
 
-Generate the **split Implementation Roadmap document set** at `{{IDE_CONFIG_DIR}}specs/[project-name]/`:
+Generate the **split Implementation Roadmap document set** at `specs/[project-name]/`:
 
 ```
 Project_Implementation_Roadmap.md              # Master index (≤200 dòng)
@@ -73,12 +73,12 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` exists (tech stack via `Overview.md`, project structure via §7)
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/PRD.md` §5 Product Truth exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Functional_Requirements.md` (split) exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/Wireframes.md` (split) exists AND is approved
-- `{{IDE_CONFIG_DIR}}specs/[project-name]/UX_Flows.md` (split) exists AND is approved
+- `specs/[project-name]/PRD.md` exists (tech stack via `Overview.md`, project structure via §7)
+- `specs/[project-name]/PRD.md` §5 Product Truth exists AND is approved
+- `specs/[project-name]/Functional_Requirements.md` (split) exists AND is approved
+- `specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved
+- `specs/[project-name]/Wireframes.md` (split) exists AND is approved
+- `specs/[project-name]/UX_Flows.md` (split) exists AND is approved
 - `Design_Direction.md` §§4–5 approved (approval above)
 
 If the UI-direction approval is incomplete, STOP and direct the user to record approval; do not create any Roadmap file.
@@ -100,7 +100,7 @@ If the UI-direction approval is incomplete, STOP and direct the user to record a
 ### P2: Create Directory Structure
 
 ```bash
-mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/roadmap
+mkdir -p specs/[project-name]/roadmap
 ```
 
 ### P3: Seed Cross-Cutting Files
@@ -108,7 +108,7 @@ mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/roadmap
 ```bash
 # Copy reference skeleton (don't overwrite if exist)
 cp -n {{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md \
-      {{IDE_CONFIG_DIR}}specs/[project-name]/roadmap/_roadmap-skeleton.md
+      specs/[project-name]/roadmap/_roadmap-skeleton.md
 ```
 
 The `_dependency-graph.md` and `_phase-summary.md` are **generated** based on the actual specs you produce. Don't copy the template — generate them per P6–P7.

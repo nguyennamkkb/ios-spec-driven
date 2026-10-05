@@ -256,7 +256,8 @@ def main(spec: Path, allow_backfill: bool) -> int:
         if not allow_backfill:
             forward = FORWARD.search(body)
             if forward:
-                fail(f"forward-read {forward.group(0)} (two-phase trace forbids it)")
+                fail(f"forward-read {forward.group(0)} (two-phase trace forbids it — "
+                     "if Stage 6 back-filled this into §1, re-run with --allow-backfill)")
 
         # The override must be declared in the screen's own content — the checklist
         # item that merely *mentions* `PDR-` must not satisfy it, or every screen

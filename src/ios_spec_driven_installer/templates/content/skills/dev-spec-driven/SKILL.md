@@ -22,7 +22,7 @@ This skill defines stage transitions, quality gates, and traceability expectatio
 Each feature lives in:
 
 ```text
-{{IDE_CONFIG_DIR}}specs/[feature-name]/
+specs/[feature-name]/
   requirements.md
   design.md
   tasks.md
