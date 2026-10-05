@@ -186,7 +186,7 @@ Cite [Popover §1.7] from UC actions catalog.
 
 ### §7.2 Swipe Actions
 
-Cite `use-cases/_actions-catalog.md §2.x` (Inline Reactions) for revealed action buttons.
+Cite `doc-templates/_actions-catalog.md §2.x` (Inline Reactions) for revealed action buttons.
 
 ### §7.3 Pull-to-Refresh
 

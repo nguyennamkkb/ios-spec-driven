@@ -30,7 +30,7 @@ Before executing this skill, you MUST read these files:
 - **Carry forward ACs verbatim.** Do not rewrite PRD §5 acceptance criteria. If untestable, flag — don't fix silently.
 - **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
 - **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
-- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
+- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `doc-templates/_actions-catalog.md §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
 - **File safety.** Write only under `{{IDE_CONFIG_DIR}}specs/[project-name]/`.
@@ -81,7 +81,7 @@ Every FR must trace to a UC. Every UC must be covered by at least one FR. This i
 
 ## Workflow
 
-### Step 0: Read Context (Selective)
+### P0: Read Context (Selective)
 
 Apply the **selective-read protocol** — for each FR, read only the owning domain file.
 
@@ -97,13 +97,13 @@ Apply the **selective-read protocol** — for each FR, read only the owning doma
 
 **Existing-FR audit:** if FR already exists, also read `_layout-leakage-audit.md` and apply the KEEP/SPLIT/RECLASSIFY/ESCALATE classification batch.
 
-### Step 1: Create Directory Structure
+### P1: Create Directory Structure
 
 ```bash
 mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/functional-requirements
 ```
 
-### Step 2: Seed Canonical Files
+### P2: Seed Canonical Files
 
 ```bash
 # Copy NFR catalog (do not overwrite — Tech Lead may have extended it)
@@ -121,7 +121,7 @@ cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.m
 
 If `_nfr-catalog.md` already exists (extended by Tech Lead), do NOT overwrite.
 
-### Step 3: Select NFRs for This Project
+### P3: Select NFRs for This Project
 
 From `_nfr-catalog.md` "Selection by App Type" table, pick the NFRs applicable to this project. Each selected NFR will be cited by at least one FR in its "NFRs Satisfied" field.
 
@@ -170,7 +170,7 @@ For each FS action in the matching `Feature_Screen.md`, produce at least one FR-
 | **Validation Rules (VR-XXX.Y)** | Input format / range / required fields (from AC) |
 | **Error Handling (ERR-XXX.Y)** | Each FS failure-mapping row becomes one ERR with: trigger + message + recovery (cite NFR or reaction catalog) |
 | **Acceptance Criteria (AC-XXX.Y)** | **CARRY FORWARD VERBATIM from UC** — do not rewrite. If untestable, flag. |
-| **NFRs Satisfied** | At least one cite to `_nfr-catalog.md §X.Y` (from Step 3 selection) |
+| **NFRs Satisfied** | At least one cite to `_nfr-catalog.md §X.Y` (from P3 selection) |
 | **Screens Touched** | Same WF-XXX list as UC's "Screens Involved" |
 
 #### 4.4 Slug alignment check (mandatory)
@@ -204,7 +204,7 @@ The flat `0N-[slug].md` becomes an index linking to sub-specs. Update `_fr-uc-tr
 
 For each PRD §5 feature group, produce a matching `functional-requirements/0N-*.md`. Same order. Same slugs.
 
-### Step 6: Aggregate Cross-Cutting Matrices
+### P6: Aggregate Cross-Cutting Matrices
 
 Fill `_fr-uc-traceability.md`:
 
@@ -229,16 +229,16 @@ For every UC AC-XXX.Y, confirm character-identical text in the matching FR. Mism
 #### §7 Sub-Spec Splitting record
 If any domain was split, note the new structure here.
 
-### Step 7: Rewrite Functional_Requirements.md as Master Index
+### P7: Rewrite Functional_Requirements.md as Master Index
 
 Overwrite with the template content, filling:
 - §1 Project Meta (auto-count FRs / BRs / VRs / ERRs / ACs / NFRs from all domain files)
 - §2 Domain Map (auto-fill from `functional-requirements/0N-*.md` filenames, paired with PRD §5 feature groups)
-- §6 NFR Summary (from Step 3 selection)
+- §6 NFR Summary (from P3 selection)
 
 Do NOT copy detailed FR content here — it lives in domain files.
 
-### Step 8: Checklist and Confirmation
+### P8: Checklist and Confirmation
 
 1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
@@ -354,14 +354,14 @@ If FR is being created because of a design discovery, document the source: "Disc
 
 ## Error Handling
 
-- **Missing PRD §5 Product Truth**: stop. Direct user to complete Step 1 first. FR requires feature groups + GF flows + ACs (impossible without Product Truth).
+- **Missing PRD §5 Product Truth**: stop. Direct user to complete Stage 1 first. FR requires feature groups + GF flows + ACs (impossible without Product Truth).
 - **Missing Design_Direction §§1–3**: stop. Direct user to complete concept + Identity first.
 - **Slug mismatch between FS screens and FR**: STOP. Renumber or rename so `functional-requirements/0N-[slug].md` follows PRD §5 group order.
 - **FR with no FS/PRD source**: re-trace or remove. Orphan FRs fail the Checklist.
 - **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to PRD §5 author.
 - **NFR without measurable target**: ask user. Reject "fast", "secure", "reliable".
 - **NFR not in catalog**: extend `_nfr-catalog.md` first, then cite. Do not invent patterns.
-- **User-facing error without reaction citation**: add cite to `use-cases/_actions-catalog.md §X.Y`.
+- **User-facing error without reaction citation**: add cite to `doc-templates/_actions-catalog.md §X.Y`.
 - **System error without NFR citation**: add cite to `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **Sub-spec rule triggered but not applied**: split the domain into sub-spec folder.
 - **Tempted to write a single Functional_Requirements.md**: STOP. Always write the split format from the start — master index + N domain files. Never produce a monolithic intermediate.
@@ -384,12 +384,12 @@ When the project needs a measurable quality attribute not in `_nfr-catalog.md`:
 3. Justification note in the catalog's "Extension Log" section.
 4. THEN cite it in the FR's "NFRs Satisfied" field.
 
-### Exception 2: New reaction not in `use-cases/_actions-catalog.md`
+### Exception 2: New reaction not in `doc-templates/_actions-catalog.md`
 
 When the FR's user-facing error needs a reaction pattern not in the UC actions catalog:
 
 1. **DO NOT** invent a reaction.
-2. Extend `use-cases/_actions-catalog.md` (in the project's folder, not the template) with the new entry.
+2. Extend `doc-templates/_actions-catalog.md` (the installed copy under `{{IDE_CONFIG_DIR}}doc-templates/`, not the package template) with the new entry.
 3. Justification note in catalog's "Extension Log" section.
 4. THEN cite it in the FR's Error Handling.
 
@@ -453,5 +453,5 @@ When a PRD §5 AC-XXX.Y is not testable as written (e.g., vague "performs well")
 - Every FR has Source FS field
 - ACs carried forward verbatim from PRD §5
 - NFRs with measurable targets cited from `_nfr-catalog.md §X.Y`
-- Every reaction cited from `use-cases/_actions-catalog.md §X.Y`
+- Every reaction cited from `doc-templates/_actions-catalog.md §X.Y`
 - Bidirectional trace verified via `_fr-uc-traceability.md §1, §2, §6`

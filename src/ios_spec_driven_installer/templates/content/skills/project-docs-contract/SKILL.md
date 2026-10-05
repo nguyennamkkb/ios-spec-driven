@@ -54,7 +54,7 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 - **Step 3 is design-direction only** — concept collection + stage 3 UI direction + approval; wireframe content lives at stage 6.
 - **Concept collection** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), completeness checklist (no scoring), user chọn hướng (`concept_direction`).
 - **UI direction chạy TRƯỚC function** — UI direction đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
-- **Slug 1:1 alignment**: from Step 2 onward, all **per-domain** files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. `feature-screens/` is **per screen** (`FS-NNN-[slug].md`) and is deliberately not part of this alignment — Stage 4 is per-screen, Stages 5–8 are per-domain, and the bridge is the PRD feature group named in each FS §1. Truth lives in `PRD.md §5 Product Truth`; `use-cases/` retains only `_actions-catalog.md` (reaction citations).
+- **Slug 1:1 alignment**: from Step 2 onward, all **per-domain** files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. `feature-screens/` is **per screen** (`FS-NNN-[slug].md`) and is deliberately not part of this alignment — Stage 4 is per-screen, Stages 5–8 are per-domain, and the bridge is the PRD feature group named in each FS §1. Truth lives in `PRD.md §5 Product Truth`; reaction vocabulary lives in `doc-templates/_actions-catalog.md`.
 - **Step 4 is a master index + one file per screen** — `Feature_Screen.md` lists the `FS-XXX` rows and nothing else; the screens themselves live in `feature-screens/FS-NNN-[slug].md`. A single `Feature_Screen.md` holding all the screens inline is a monolithic document: no downstream stage can address one screen, and the machine gate refuses it.
 
 Rules:
@@ -64,6 +64,7 @@ Rules:
 - Never skip concept collection — it is the anti-boxing + identity mechanism (incomplete collection rejects reskins).
 - Never skip stage 3 UI direction when visual expression matters — it allocates `VD-XXX` and produces the visual direction contract in `Design_Direction.md` §5.
 - Roadmap (Step 8) depends on all prior docs being complete and reviewed, including the UI-direction approval.
+- **Naming: `Step N` / `Stage N` means pipeline stage only (1–8).** Per-doc skills label their internal procedures `PN` (`project-docs-fr` P0–P8, `project-docs-flows` P1–P8, `project-docs-roadmap` P1–P9, `project-docs-wireframes` P0–P10, `project-docs-design-direction` P1–P8, `project-docs-prd` Phase 4.1–4.4). A `P9` inside the wireframes/roadmap skill is skill-internal — never pipeline Step 9.
 
 ---
 
@@ -145,6 +146,46 @@ Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX 
 - State-aware (loading, error, recovery, interruption, cancel, back, retry, permission, offline)
 - Event-aware (user actions, system reactions, transitions)
 - References WF + UC + EI + FR
+
+## ID Linkage Matrix
+
+> Machine-checkable ID linkage for the roadmap stage. The vocabulary, ownership, and banned edges below are normative; `roadmap/_id-matrix.md` is the per-project instance.
+
+### Vocabulary (closed set)
+
+| Rel | From → To | Minted at |
+|-----|-----------|-----------|
+| `groups` | GF → UC | PRD §5 Product Truth |
+| `groups` | Phase → Spec | Roadmap (`_dependency-graph.md` Phase Structure) |
+| `derives` | UC → FR | Stage 5 Functional Requirements |
+| `inspires` | UC → EI | Stage 3 `project-docs-design-direction` (EI Annex) |
+| `serves` | FS → EI | Stage 4 Feature Screen (§1 trace) |
+| `realizes` | WF → EI | Stage 6 Wireframes (Source EI) |
+| `traces` | WF → UC | Stage 6 Wireframes |
+| `covers` | Spec → FR / UC / WF | Roadmap per-domain §B + §C (`Covers` field) |
+| `covers` | File → FR | Roadmap per-domain §C (`Covers` field) |
+| `visits` | Flow → WF | Stage 7 UX Flows |
+| `depends-on` | Spec → Spec | Roadmap (`_dependency-graph.md` + per-domain §F) |
+| `lands-in` | Spec → Phase | Roadmap per-domain §E |
+| `constrained-by` | Spec → NFR | Roadmap (cites FR `_nfr-catalog.md`) |
+
+### Edge ownership per stage
+
+| Stage | Mints |
+|-------|-------|
+| PRD (Product Truth) | `groups` (GF → UC) |
+| Stage 3 Design Direction | `inspires` (UC → EI); allocates `EI-XXX`, `VD-XXX` |
+| Stage 4 Feature Screen | `serves` (FS → EI); allocates `FS-XXX` |
+| Stage 5 Functional Requirements | `derives` (UC → FR); `constrained-by` source (`NFR-XXX` catalog) |
+| Stage 6 Wireframes | `realizes` (WF → EI), `traces` (WF → UC); allocates `WF-XXX` |
+| Stage 7 UX Flows | `visits` (Flow → WF); allocates `Flow-XXX` |
+| Stage 8 Roadmap | `covers` (Spec → FR/UC/WF, file → FR), `depends-on` (Spec → Spec), `lands-in` (Spec → Phase), `groups` (Phase → Spec) |
+
+Rules:
+
+- **Canonical detailed-flow ID is `Flow-XXX`.** `TF-/SF-XXX` are deprecated aliases and MUST NOT be minted in new docs.
+- **`blocks` is DERIVED, never stored.** It is the inverse of `depends-on`, computed by the validator — never write a `blocks` edge in `_id-matrix.md`.
+- **Banned edges (validator rejects):** `WF → FR` direct; PRD mints `WF-XXX`; any stage but Stage 3 mints `EI-`/`VD-XXX`.
 
 ---
 
@@ -363,8 +404,7 @@ Each document uses a template from the `doc-templates/` directory.
 ```
 {{IDE_CONFIG_DIR}}doc-templates/
   PRD.md                                          # incl. Product Truth §5 + Overview.md
-  use-cases/                                      # holds `_actions-catalog.md` only (reaction citations)
-    _actions-catalog.md
+  _actions-catalog.md                              # reaction citations (UC/FR/Flow/WF cite §X.Y)
   Wireframes.md                                   # master index
   wireframes/                                     # per-domain wireframe files (skeleton merged into project-docs-wireframes/SKILL.md §5.2)
     _common-components.md

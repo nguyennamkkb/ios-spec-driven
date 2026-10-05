@@ -208,7 +208,7 @@ Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the
 ## 6A — Divergent Structural Concepts (doc-artifacts, no renders)
 
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `{{IDE_CONFIG_DIR}}doc-templates/wireframes/` + approved `Design_Direction.md` §§1–3 + approved PRD (incl. Product Truth §5)
-2. Invoke `project-docs-wireframes` (Steps 0–5): per-screen structural concepts constrained by the selected product direction:
+2. Invoke `project-docs-wireframes` (P0–P5): per-screen structural concepts constrained by the selected product direction:
    - Core screens: 3
    - Supporting screens: 2
    - Commodity screens: skip with justification when native convention leaves no meaningful structural alternative

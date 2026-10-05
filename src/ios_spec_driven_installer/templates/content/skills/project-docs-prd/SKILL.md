@@ -557,14 +557,14 @@ Replace `[project-name]` with the actual project directory name.
 
 ### Phase 4: Source Count Verification and Checklist
 
-#### Step 1: Verify Evidence Table
+#### Phase 4.1: Verify Evidence Table
 
 Check that Evidence Table has:
 1. **Summary row** at the end: `| **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[MONTH]** |`
 2. **All 6 columns**: Claim | Source Type | Source | URL | Date | Data Range
 3. **No duplicate URLs** (same source cited multiple times is OK, but count as 1; normalize case and strip case-only/tracking query params before comparing)
 
-#### Step 2: Count Your Sources
+#### Phase 4.2: Count Your Sources
 
 Before proceeding, verify source count:
 - **If < 28 sources**: STOP and return to Phase 2C - you have not met the minimum
@@ -572,13 +572,13 @@ Before proceeding, verify source count:
 - **If 35-50 sources**: Excellent coverage
 - **If 50+ sources**: Outstanding thoroughness
 
-#### Step 3: Checklist
+#### Phase 4.3: Checklist
 
 1. Run the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
 2. Resolve any unchecked **[REQUIRED]** items (ask user; missing info → `DEFERRED`, never invent)
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
 
-#### Step 4: Present Source Count to User
+#### Phase 4.4: Present Source Count to User
 
 When presenting the PRD, include:
 ```

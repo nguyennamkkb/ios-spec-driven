@@ -92,4 +92,4 @@ A direction is complete when ALL of these hold; otherwise regenerate it:
 
 - **6A per-screen composition**: constrained by the selected direction — compositions may vary per screen but must not contradict the direction's navigation model / mental model
 - **Stage 3 UI direction**: the Identity Statement is a binding input; signature elements must be realized, not diluted
-- **FR (Step 5)**: design-discovered behaviors from the sprint follow the Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR), never direct
+- **FR (Stage 5)**: design-discovered behaviors from the sprint follow the Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR), never direct

@@ -108,7 +108,7 @@ What happens when a flow fails, is interrupted, or needs to be undone.
 2. **Combine freely**. A UC step can cite multiple categories: e.g., `user taps Delete → [Destructive Confirm §1.3] + [Haptic §3.3 Heavy] + on confirm [Toast §2.1] + [Recovery §5.1 Undo]`.
 3. **Stay consistent**. Same trigger → same reaction across all UCs. If you need a new pattern, add it to this catalog with explicit justification.
 4. **Justify deviations**. If a real-world case forces you off-catalog, document why in the UC's "Wireframe Implications" section.
-5. **Audit before Quality Check**. The `## Quality Check` in `use-cases/_domain-skeleton.md` will reject any UC step whose reaction is not traceable to a §X.Y here.
+5. **Audit before Quality Check**. The `## Quality Check` sections in `_fr-skeleton.md` / `_ux-flows-skeleton.md` reject any UC step whose reaction is not traceable to a §X.Y here.
 
 ---
 
@@ -125,10 +125,10 @@ What happens when a flow fails, is interrupted, or needs to be undone.
 | Date | Author | New Entry ID | Section | Justification | Project |
 |------|--------|--------------|---------|---------------|---------|
 
-**Rule**: The `## Quality Check` section in `use-cases/_domain-skeleton.md` (catalog discipline check) rejects any UC step that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
+**Rule**: The `## Quality Check` sections in `_fr-skeleton.md` and `_ux-flows-skeleton.md` (catalog discipline check) reject any step that cites a `§X.Y` not found in either the base catalog (this file's sections §1–§5) OR this Extension Log.
 
 **Adding new entries**:
 - DO NOT edit the base catalog (this template).
 - Append a row here with: date, author name, new entry ID, target section, one-line justification, project name.
 - The validator will then accept citations to extended entries.
-- Keep format consistent across all 5 catalogs (UC actions, FR NFR, WF app-wide, Flow app-wide, WF common-components).
+- Keep format consistent across all 5 catalogs (FR NFR, WF app-wide, Flow app-wide, WF common-components, this actions catalog).

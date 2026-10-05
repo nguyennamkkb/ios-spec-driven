@@ -342,7 +342,7 @@ class Installer:
 
         # Copy doc-templates (document templates for project-docs workflow).
         # Recurses into subdirectories so split-format templates like
-        # `doc-templates/use-cases/*.md` install correctly. Relative path
+        # `doc-templates/ux-flows/*.md` install correctly. Relative path
         # under doc-templates/ is preserved. Includes .md AND .json.template
         # (state template uses .json.template extension).
         if (self.content_dir / "doc-templates").exists():
@@ -448,7 +448,7 @@ class Installer:
                         )
 
         # Doc templates: every templates/content/doc-templates/**/*.md
-        # (recurses into subdirectories like use-cases/ for split formats)
+        # (recurses into subdirectories like ux-flows/ for split formats)
         templates_dir = self.content_dir / "doc-templates"
         if templates_dir.exists():
             for tmpl in sorted(templates_dir.rglob("*.md")):

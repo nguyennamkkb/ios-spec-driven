@@ -200,3 +200,6 @@ Per-domain files maintain their local `§F Cross-Domain Dependencies`; this file
 - [ ] **[REQUIRED]** Spec catalog entries match `roadmap/0N-*.md §B` exactly (§Cross-Document)
 - [ ] **[REQUIRED]** `_phase-summary.md` Deliverables table matches this file's Spec Catalog (§Cross-Document)
 - [ ] **[REQUIRED]** Every Spec-XXX in per-domain §B appears in this file (§Cross-Document)
+- [ ] **[REQUIRED]** Graph Spec Catalog rows == `_id-matrix.md` §1 node inventory Spec rows (§Cross-Document)
+- [ ] **[REQUIRED]** Every Depends on entry == a `_id-matrix.md` `depends-on` edge (§Cross-Document)
+- [ ] **[REQUIRED]** Every per-domain §F row has a `_id-matrix.md` edge and vice versa (§Cross-Document)

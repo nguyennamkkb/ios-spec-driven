@@ -87,7 +87,7 @@ If the UI-direction approval is incomplete, STOP and direct the user to record a
 
 ## Workflow
 
-### Step 1: Read Context (Selective per Domain)
+### P1: Read Context (Selective per Domain)
 
 **Selective-read rule**: for each per-domain roadmap file you generate, read only:
 - The matching `PRD.md` §5 feature group, `functional-requirements/0N-[slug].md`, `wireframes/0N-[slug].md`, `ux-flows/0N-[slug].md`, `Feature_Screen.md` (`FS-XXX`), `Design_Direction.md` §§4–5 — upstream files for the same slug.
@@ -97,13 +97,13 @@ If the UI-direction approval is incomplete, STOP and direct the user to record a
 - `wireframes/_common-components.md` (component catalog)
 - `Design_Direction.md` §5 (the 12-section visual direction contract — VD reference)
 
-### Step 2: Create Directory Structure
+### P2: Create Directory Structure
 
 ```bash
 mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/roadmap
 ```
 
-### Step 3: Seed Cross-Cutting Files
+### P3: Seed Cross-Cutting Files
 
 ```bash
 # Copy reference skeleton (don't overwrite if exist)
@@ -111,9 +111,9 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md \
       {{IDE_CONFIG_DIR}}specs/[project-name]/roadmap/_roadmap-skeleton.md
 ```
 
-The `_dependency-graph.md` and `_phase-summary.md` are **generated** based on the actual specs you produce. Don't copy the template — generate them per Step 6-7.
+The `_dependency-graph.md` and `_phase-summary.md` are **generated** based on the actual specs you produce. Don't copy the template — generate them per P6–P7.
 
-### Step 3.5: Risk Detection from EI + UI
+### P3.5: Risk Detection from EI + UI
 
 After reading upstream files, identify risk signals for each domain:
 
@@ -126,9 +126,9 @@ After reading upstream files, identify risk signals for each domain:
 | Design-system implementation risk | UI Design tokens, custom components | Derive strategy (no preset), many custom components |
 | Accessibility complexity | UI A11y mapping | Custom VoiceOver semantics, complex keyboard alternatives |
 
-Add risk flags to per-domain spec list (Step 4).
+Add risk flags to per-domain spec list (P4).
 
-### Step 4: Build Spec List with Sub-Spec Splitting
+### P4: Build Spec List with Sub-Spec Splitting
 
 Map FR sections (per-domain) to specs. Apply these rules:
 
@@ -141,7 +141,7 @@ Map FR sections (per-domain) to specs. Apply these rules:
 - Each feature spec MUST list all WF-XXX screens it covers.
 - Every WF-XXX must belong to exactly one feature spec. Orphan screens = Checklist failure.
 
-### Step 5: Generate Per-Domain Roadmap Files
+### P5: Generate Per-Domain Roadmap Files
 
 For each PRD feature group (in PRD order, mirroring upstream doc sets):
 
@@ -229,9 +229,18 @@ roadmap/0N-[slug]/
 
 Applied per-domain instead of per-section.
 
-### Step 6: Generate _dependency-graph.md
+### P5.5: Build _id-matrix.md
+
+Crawl the node inventory from the 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) and write §1 + §2 of `roadmap/_id-matrix.md` from `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_id-matrix.md`:
+
+- §1 Node inventory (`ID | Type | Name | Home | Status`): GF/UC from `PRD.md` §5, FR from `functional-requirements/`, WF from `wireframes/`, Flow from `ux-flows/`, EI from feature screens, Spec/Phase from the P4–P5 spec list above.
+- §2 Edge table (`From | Rel | To | Evidence`): use ONLY the closed relationship vocabulary in `project-docs-contract` §ID Linkage Matrix — `groups`, `derives`, `inspires`, `serves`, `realizes`, `traces`, `covers`, `visits`, `depends-on`, `lands-in`, `constrained-by` (`blocks` is derived, never stored). Banned: WF→FR direct edges, PRD minting WF-XXX, any stage but 3 minting EI-/VD-XXX. Canonical detailed-flow ID is `Flow-XXX` (TF-/SF-XXX are deprecated aliases).
+- §3 Coverage snapshot is filled by the validator run in ## Validation, not by hand.
+
+### P6: Generate _dependency-graph.md
 
 After all per-domain files exist, aggregate cross-domain dependencies:
+Read `roadmap/_id-matrix.md` first — its §2 edge table is the authoritative edge source; aggregate §F edges without inventing or dropping matrix edges.
 
 1. Scan each per-domain `§F Cross-Domain Dependencies`
 2. Build app-wide spec catalog with edges
@@ -244,9 +253,10 @@ Output:
 - Visual dependency graph (ASCII art or markdown diagram)
 - Cross-domain edges aggregated
 
-### Step 7: Generate _phase-summary.md
+### P7: Generate _phase-summary.md
 
 After dependency graph is done, build phase summary:
+Read `roadmap/_id-matrix.md` first — phase assignments must match its `lands-in` edges.
 
 For each phase:
 - Theme
@@ -254,7 +264,7 @@ For each phase:
 - Deliverables (max 3 specs per phase)
 - Exit criteria (checklist)
 
-### Step 8: Rewrite Project_Implementation_Roadmap.md as Master Index
+### P8: Rewrite Project_Implementation_Roadmap.md as Master Index
 
 Overwrite with the template content, filling:
 - §1 Project Meta (counts from per-domain files + cross-cutting)
@@ -267,7 +277,7 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed spec content here — it lives in per-domain files.
 
-### Step 9: Checklist and Confirmation
+### P9: Checklist and Confirmation
 
 1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
@@ -352,6 +362,7 @@ Validation is performed by the `## Checklist` section at end of these templates:
 - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` (consolidated phase view)
 
 Read and self-verify every item in all four before declaring the document set complete.
+Run `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` after the checklist self-verify. Non-zero exit = hold: fix each `FAIL <file>:<line> <rule>` item, re-run until exit 0, and append the run to `state.validator_runs`.
 
 ---
 
@@ -413,3 +424,4 @@ Sometimes a feature needs to land in a different phase than business priority su
 - Max 3 specs per phase
 - Sub-spec rule applied where triggered
 - project-structure = directories + files only (template scaffolding allowed; no logic code)
+- `_id-matrix.md` present with Node inventory + Edge table + Coverage snapshot sections, validator exit 0

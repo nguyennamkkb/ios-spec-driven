@@ -118,6 +118,21 @@ Phase-3 (depends on Phase-2):
 
 ---
 
+## ID Inventory (from _id-matrix.md)
+
+> Counts mirror `roadmap/_id-matrix.md` §1 node inventory. Full node list lives there.
+
+| Type | Total |
+|------|-------|
+| WF | 0 |
+| FR | 0 |
+| UC | 0 |
+| Flow | 0 |
+| Spec | 0 |
+| EI | 0 |
+| VD | 0 |
+| FS | 0 |
+
 ## §6. GAP Analysis Summary
 
 > FRs / UCs / screens with no implementation spec. Per-domain §G has risks + mitigation.

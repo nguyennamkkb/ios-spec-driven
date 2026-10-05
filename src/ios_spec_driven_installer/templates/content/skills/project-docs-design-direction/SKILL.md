@@ -51,7 +51,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
   - If secondary needs >2 axes → must Derive new VD instead of Blend
 - **First Glance Preservation check:** typography/color/imagery/surface/motion must NOT invert the direction's attention order. If secondary object becomes more prominent than primary task → revise.
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
-- **VD-annex checklist must be complete** before the UI-direction approval. FR (Step 5) records only after final review + explicit approval.
+- **VD-annex checklist must be complete** before the UI-direction approval. FR (Stage 5) records only after final review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per Design_Direction First Glance/Counter Hypothesis state rules). Visual treatment cannot override the approved attention shifts.
 - **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
@@ -115,7 +115,7 @@ It does NOT produce the final rendered interface. There is no render pipeline �
 **Status metadata** (recorded in `Design_Direction.md` §5 VD annex):
 - After this skill: `Visual Status: Not Render-Validated` (stays — no render pipeline; validation is user approval)
 
-### Step 1: Invoke `mobile-ui-master` with `mode=ui`
+### P1: Invoke `mobile-ui-master` with `mode=ui`
 
 Mandatory. The master skill in `mode=ui` performs:
 
@@ -141,7 +141,7 @@ Inputs:
 Output expected: the 12-section visual direction contract in `Design_Direction.md` §5 + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + VD-annex checklist result
 ```
 
-### Step 2: Choose Design Token Strategy
+### P2: Choose Design Token Strategy
 
 Three modes:
 
@@ -202,7 +202,7 @@ Must export:
 
 **Quality bar of `derive` must NOT be lower than `adopt` preset.**
 
-### Step 3: The visual direction contract — `Design_Direction.md` §5
+### P3: The visual direction contract — `Design_Direction.md` §5
 
 Populate **§5 of `Design_Direction.md`** with the 12 mandatory sections. §5 is the single container of record: there is no separate contract file and no `ui-design/` directory. A missing section is an incomplete contract, not a task for later.
 
@@ -219,7 +219,7 @@ Populate **§5 of `Design_Direction.md`** with the 12 mandatory sections. §5 is
 11. **Adaptive Behavior** — compact phone, reference phone, large phone, tablet, landscape
 12. **First Glance Preservation** — verification that typography/color/imagery/surface/motion do NOT invert the direction attention order
 
-### Step 4: Per-Screen UI Specification
+### P4: Per-Screen UI Specification
 
 For each screen (`FS-XXX`; use the `WF-XXX` mapping when wireframes exist):
 
@@ -235,7 +235,7 @@ For each screen (`FS-XXX`; use the `WF-XXX` mapping when wireframes exist):
 
 **Important**: Do NOT prescribe exact pixel coordinates (`x=24, y=162, ...`) unless technical constraint. Exact placement, visual balancing, and optical alignment are implementation concerns, not spec content.
 
-### Step 5: Verify First Glance Preservation
+### P5: Verify First Glance Preservation
 
 For each EI perceptual thesis:
 
@@ -247,7 +247,7 @@ Verification: secondary object is NOT more prominent than primary task
 
 If verification fails → adjust Visual Direction OR loop back to Design_Direction.
 
-### Step 6: Run VD-Annex Checklist Review
+### P6: Run VD-Annex Checklist Review
 
 Review each dimension (no weights, no scores — record complete/revise per dimension):
 
@@ -268,7 +268,7 @@ Review each dimension (no weights, no scores — record complete/revise per dime
 - **E. Container-driven hierarchy obscures value** — repeated/nested decorative boxes flatten unrelated information into equal visual weight
 - **F. Value-density failure** — blank/empty state lacks meaningful value/next action, or overload hides evidence, recovery, or the primary decision
 
-### Step 7: Record UI Domain Specs (VD Annex)
+### P7: Record UI Domain Specs (VD Annex)
 
 For each PRD feature group (1:1 with WF/FR/UX Flow), record the per-domain UI spec in `Design_Direction.md` §5 VD annex using 6-section structure:
 
@@ -281,7 +281,7 @@ For each PRD feature group (1:1 with WF/FR/UX Flow), record the per-domain UI sp
 | **E. Adaptive Behavior** | Per-screen: compact / reference / large / tablet / landscape variants |
 | **F. Cross-Domain References** | Hands off TO / FROM / shared components (cite the `Design_Direction.md` §5 component registry) |
 
-### Step 8: Finalize VD Annex (Master Record)
+### P8: Finalize VD Annex (Master Record)
 
 - §1 Project Meta (project name, size, VD ID + strategy + presets)
 - §2 Visual Direction Summary (key §5 decisions + VD ID + strategy)
@@ -332,8 +332,8 @@ Validation by:
 
 - **Missing any upstream doc-set**: stop. Direct user to complete upstream steps first.
 - **VD-annex checklist incomplete**: revise Visual Direction + per-screen UI spec. Cannot proceed to Roadmap.
-- **Attention-check failure (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Step 6) if structural change needed. Do NOT silently override.
-- **Conflict with PRD §7 architecture (navigation model)**: this is **not** a Wireframes loop-back — the structural owner here is the PRD, not Step 6. Record a `PDR-` and STOP; the PRD is updated first. The anti-default-pattern rule (Phase A) may reject a tab-bar *default*; it may never overrule a navigation model the PRD has already fixed (`project-docs-contract` §Authority by Concern).
+- **Attention-check failure (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Stage 6) if structural change needed. Do NOT silently override.
+- **Conflict with PRD §7 architecture (navigation model)**: this is **not** a Wireframes loop-back — the structural owner here is the PRD, not Stage 6. Record a `PDR-` and STOP; the PRD is updated first. The anti-default-pattern rule (Phase A) may reject a tab-bar *default*; it may never overrule a navigation model the PRD has already fixed (`project-docs-contract` §Authority by Concern).
 - **Blend mode scope violation** (secondary_scope >2 items or forbidden axis): STOP. Convert to Derive mode instead of violating scope rules.
 - **Loaded `DESIGN_TOKEN_*` before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST.
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.

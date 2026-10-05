@@ -11,7 +11,7 @@ Before executing this skill, you MUST read these files:
 2. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` — 7-section per-domain reference
 3. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` — multi-domain journey catalog
 4. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md` — error/loading/offline/a11y patterns
-5. `{{IDE_CONFIG_DIR}}doc-templates/use-cases/_actions-catalog.md` — reaction vocabulary (modal/inline/haptic/transition/recovery)
+5. `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (modal/inline/haptic/transition/recovery)
 6. `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` — Lifecycle
 7. `{{IDE_CONFIG_DIR}}skills/project-docs-contract/SKILL.md` — Workflow contract (slug alignment + sub-spec)
 8. `{{IDE_CONFIG_DIR}}skills/ios-ui-ux/SKILL.md` — 12 UX enhancement patterns reference
@@ -77,7 +77,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 
 ## Workflow
 
-### Step 1: Read Context (Selective per Domain)
+### P1: Read Context (Selective per Domain)
 
 **Selective-read rule**: for each per-domain flow file you generate, read only:
 - The matching `wireframes/0N-[slug].md §A, §C (Selected Composition + WF Allocation), §D (Per-Screen)` (screens in this domain)
@@ -89,15 +89,15 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 **Cache once**:
 - `ux-flows/_app-wide-patterns.md` (error/loading/offline/a11y)
 - `ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
-- `use-cases/_actions-catalog.md` (reaction vocabulary)
+- `doc-templates/_actions-catalog.md` (reaction vocabulary)
 
-### Step 2: Create Directory Structure
+### P2: Create Directory Structure
 
 ```bash
 mkdir -p {{IDE_CONFIG_DIR}}specs/[project-name]/ux-flows
 ```
 
-### Step 3: Seed Cross-Cutting Files
+### P3: Seed Cross-Cutting Files
 
 ```bash
 # Copy reference + app-wide patterns (don't overwrite if exist)
@@ -153,7 +153,7 @@ For each screen in §B, must include:
 - Success path (green)
 - Alternative / error path (red)
 - Cross-domain references (purple for handoffs)
-- Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md`
+- Reaction citations: `[Alert §1.1]` etc. from `doc-templates/_actions-catalog.md`
 
 #### 4.5 Sub-spec rule check
 
@@ -171,7 +171,7 @@ ux-flows/0N-[slug]/
 
 For each `wireframes/0N-*.md`, produce a matching `ux-flows/0N-*.md`. Same order. Same slugs.
 
-### Step 6: Generate Multi-Domain Journeys
+### P6: Generate Multi-Domain Journeys
 
 After per-domain files exist, populate `_cross-cutting-flows.md`:
 
@@ -186,7 +186,7 @@ After per-domain files exist, populate `_cross-cutting-flows.md`:
 3. Update each affected per-domain file's `§D` and `§E` to reference the Journey ID
 4. Do NOT duplicate Mermaid diagrams in per-domain files
 
-### Step 6.5: Deduplication Check (NEW)
+### P6.5: Deduplication Check (NEW)
 
 After populating `_cross-cutting-flows.md`, verify dedup manually:
 - Scan all `ux-flows/0N-*.md §B` for Mermaid diagrams referencing ≥2 domains (different slug prefixes).
@@ -195,7 +195,7 @@ After populating `_cross-cutting-flows.md`, verify dedup manually:
 
 **Hard fail if any duplication detected.**
 
-### Step 7: Rewrite UX_Flows.md as Master Index
+### P7: Rewrite UX_Flows.md as Master Index
 
 Overwrite with the template content, filling:
 - §1 Project Meta (counts from per-domain files + cross-cutting)
@@ -205,7 +205,7 @@ Overwrite with the template content, filling:
 
 Do NOT copy detailed flow content here — it lives in domain files + cross-cutting file.
 
-### Step 8: Checklist and Confirmation
+### P8: Checklist and Confirmation
 
 1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` (master index)
