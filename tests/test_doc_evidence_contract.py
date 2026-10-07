@@ -88,6 +88,29 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("Rejected-Directions Archive", design_template)
         self.assertIn("concept_direction", design_template)
 
+        # Post-selection prune: winner only in §1, losers as §3 one-liners (no scoring)
+        design_direction_skill = read("skills/project-docs-design-direction/SKILL.md")
+        self.assertIn("Post-selection prune", sprint)
+        self.assertIn("ONLY the selected direction", sprint)
+        self.assertIn("prune in the same turn", design_direction_skill)
+        self.assertIn("§1 holds ONLY the winner", design_direction_skill)
+        self.assertIn("keeps ONLY the winner", design_template)
+
+        # Direction deepening: §2A functional + §2B arrangement (direction level)
+        self.assertIn("6B. Direction Deepening", sprint)
+        self.assertIn("§2A. Functional orientation", sprint)
+        self.assertIn("§2B. Arrangement orientation", sprint)
+        self.assertIn("## §2A.", design_template)
+        self.assertIn("## §2B.", design_template)
+        self.assertIn("§2A/§2B deepened", design_direction_skill)
+
+        # Style reference: optional, persisted + fenced, state-tracked
+        self.assertIn("6C. Style Reference", sprint)
+        self.assertIn("references/", sprint)
+        self.assertIn("Design reference (user-supplied", design_template)
+        self.assertIn("style reference folded", design_direction_skill)
+        self.assertIn("style_reference", json.dumps(state))
+
         # Overview ships only through the PRD-owned skip rule (small + confirm).
         # (Needle is concatenated so the retired-term sweep stays at zero hits.)
         for relative in (

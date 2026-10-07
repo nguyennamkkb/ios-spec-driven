@@ -80,6 +80,9 @@ Invoke the `project-docs-wireframes` skill (Phase A):
 - persist everything in `Design_Direction.md` §§1–3: concept directions + gesture vocabulary + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons
 - completeness-check §§1–3 against the collection checklist (≥3 directions, anti-default-pattern checklist done, Identity Statement present, rejected archive with reasons, research anchors sourced — no scoring, no weights, no hard-fails)
 - present the directions; **user selects the direction**. Write the choice in `Design_Direction.md` §1; the orchestrator records `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
+- **prune in the same turn**: move losers to §3 archive (one row each: name + reason rejected + why winner wins), delete their full bodies — §1 keeps ONLY the winner (per concept-sprint §6 post-selection prune)
+- **deepen in the same session** (concept-sprint §6B): write §2A functional orientation (every PRD §5 group → role + binding principle + build order) and §2B arrangement orientation (screen frame + attention law + touch rules). Direction level only — mechanism detail leaks downstream are rejected
+- **style reference if user supplies images** (concept-sprint §6C): persist under `specs/[project-name]/references/`, extract per-screen visual principles into §2 ref block, fence out-of-scope behaviors with PRD citation. Skip silently when no images — never invent
 - set `checklists.design_direction = "complete"`; ask user: **Approve / Modify / Pause** (orchestrator records `"approved"` only on explicit Approve)
 
 ## Phase B — VD Production
@@ -306,7 +309,9 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 
 > Hỏi user khi thiếu info. Cấm bịa số liệu/URL/names. Ghi `DEFERRED: <câu hỏi>` vào item, không check bừa.
 
-- [ ] **[REQUIRED]** §§1–3 complete (≥3 directions + gesture vocabulary + Identity + First Glance/Counter Hypothesis + archive)
+- [ ] **[REQUIRED]** post-selection prune done: §1 holds ONLY the winner (full detail); losers exist ONLY as one-line §3 archive rows
+- [ ] **[REQUIRED]** §2A/§2B deepened in the same session (functional roles + bindings for every PRD §5 group; screen frame + attention law + touch rules; no downstream detail leaks)
+- [ ] **[REQUIRED]** style reference folded when user supplied images (persisted files + extracted principles + scope fence); skipped silently otherwise
 - [ ] **[REQUIRED]** §2 EI Annex allocated: every First Glance anchor has an `EI-XXX` row with Source UC + realizing VD (only Stage 3 mints EI; Stage 4/6 cite)
 - [ ] **[REQUIRED]** `concept_direction` recorded by the orchestrator only after explicit user choice (skill proposes in §1, never writes state)
 - [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)

@@ -24,7 +24,7 @@
 ### Concept-D: [name] — optional; use only when the selected direction is synthesized
 [Same structure. A synthesized direction (drawing the navigation model of one concept + the gesture of another) is a real direction, not a reskin — record it like any other and reject/archive it explicitly if it loses.]
 
-**Selected direction**: [Concept-X — recorded by orchestrator as `concept_direction` after explicit user choice. If the selection is synthesized, say which concepts it draws from. **Count the directions once and state the same number everywhere in this file** — "three directions" in §1 and four sections below is a self-contradiction.]
+**Selected direction**: [Concept-X — recorded by orchestrator as `concept_direction` after explicit user choice. If the selection is synthesized, say which concepts it draws from. **Count the directions once and state the same number everywhere in this file** — "three directions" in §1 and four sections below is a self-contradiction. Post-selection: §1 keeps ONLY the winner's full body; non-selected directions are reduced to one-line rows in §3 — no second full direction body may remain here.]
 
 ---
 
@@ -32,10 +32,37 @@
 
 [One paragraph: the product's own character vs the top-3 competitors from PRD research. Binding input for WF composition, UI direction, design validation.]
 
+**Design reference (user-supplied, binding for UI direction — omit this block when no reference supplied):** [ref name] — files under `specs/[project-name]/references/` ([filenames], [N] screens: [what each shows]). Visual principles extracted per screen (applied to the selected concept): [..]. OUT of PRD scope — must NOT copy: [foreign IA/tabs/behaviors + PRD scope citation].
+
 **3 signature elements:**
 1. [..]
 2. [..]
 3. [..]
+
+---
+
+## §2A. Functional orientation (direction level)
+
+> Binding principles only: each PRD §5 group gets a role in the concept + hard constraints. Input/output/rule detail belongs to Stage 5 FR — a row needing mechanism detail is a downstream leak.
+
+| # | Group (PRD §5) | Role in [concept] | Binding principle |
+|---|---------------|---------------------------|--------------------|
+| F1 | [group] | [backbone / reward / safety net / ...] | [limits, prohibitions, performance floors] |
+
+**Build priority:** [F.. → F.. → ...].
+
+## §2B. Arrangement orientation (direction level)
+
+> Frame only: which regions exist, what wins attention, max taps. Per-screen sections/fields/actions belong to Stage 4 FS + Stage 6 WF.
+
+**Screen frame (from [navigation model] + [ref layout grammar if any]):**
+1. **[Region]** — [job in one line].
+
+**Attention law (binding):** [strict ordering, e.g. mascot + headline/CTA > chip > chart/list]. Exceptions: [paywall/error/crisis may win when present].
+
+**Touch rules:** [core action ≤N taps from Home; ...].
+
+---
 
 ### EI Annex — Experience Intents allocated at this stage
 
@@ -186,6 +213,9 @@ First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual r
 
 - [ ] **[REQUIRED]** §§1–3 complete before any per-screen composition (≥3 directions, Identity Statement, archive with reasons) (§7)
 - [ ] **[REQUIRED]** Selected direction recorded as `concept_direction` only after explicit user choice (collect directions, archive rejects, ask user to pick — no scoring gate) (§7)
+- [ ] **[REQUIRED]** Post-selection prune done: §1 holds ONLY the winner's full body; losers exist ONLY as one-line §3 rows (reason rejected + why winner wins) (§7)
+- [ ] **[REQUIRED]** §2A functional orientation covers every PRD §5 group (role + binding principle, no mechanism detail); §2B has screen frame + attention law + touch rules (no per-screen layout) (§7)
+- [ ] **[REQUIRED]** Style reference (if user supplied): files persisted under `specs/[project-name]/references/`, principles extracted per screen, out-of-scope behaviors fenced with PRD citation; skipped silently otherwise (§7)
 - [ ] **[REQUIRED]** §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope (§7)
 - [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-design-direction` after UI Gate (no other writer) (§7)
 - [ ] **[REQUIRED]** §5 carries **all 12 sections** — typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation. A missing section is an incomplete contract, not a later task (§7)

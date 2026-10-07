@@ -79,6 +79,46 @@ Recorded: concept_direction = "Concept-X"
 
 Cannot silently override. The orchestrator records `concept_direction` in state.
 
+### Post-selection prune (mandatory, same turn as recording `concept_direction`)
+
+1. Move every non-selected direction into `Design_Direction.md` §3 — one row each: name + reason rejected + why the winner wins (no scores — selection is by user choice, not scoring).
+2. Delete the non-selected directions' full bodies from §1 — after pruning, §1 contains ONLY the selected direction (full detail) + the `Selected:` line. (Exception: a synthesized Concept-D stays only if it IS the selected direction.)
+3. Keep the winner's Identity Statement + perceptual contracts (§2 + §1 winner body); drop the losers' perceptual contracts (their one-line summary lives in §3).
+
+Rationale: downstream stages read §§1–3 as binding input — stale losing concepts are contradiction fuel. The §3 archive preserves the decision trail without polluting the binding sections. §1 holding >1 full direction after selection = incomplete step.
+
+## 6B. Direction Deepening (concept → buildable direction, same session as prune)
+
+After pruning, deepen the winner from a pitch into a buildable direction. Write directly into `Design_Direction.md` — no new files. Two sub-sections, both at **direction level** (binding principles, not detailed specs — detail belongs to FR/FS/WF downstream):
+
+### §2A. Functional orientation
+
+Table over the PRD §5 feature groups — one row per group:
+
+| # | Group (PRD §5) | Role in [concept] | Binding principle |
+
+- **Role**: one phrase placing the group in the concept's story (backbone / reward / safety net / spice / emergency brake...).
+- **Binding principle**: 1–2 hard constraints the group must obey (limits, prohibitions, performance floors). Must be checkable at FR review.
+- End with a **build priority order** (which groups first, which parallel, which P1).
+- Rule: NO input/output/rule detail here — that is Stage 5 FR's job. If a row needs >2 sentences of mechanism, it belongs downstream.
+
+### §2B. Arrangement orientation
+
+- **Screen frame**: which screens/regions exist, derived from the concept's navigation model + (if present) the style reference's layout grammar. Name each region's job in one line.
+- **Attention law (binding)**: strict ordering of what wins attention on a screen (e.g. mascot + headline/CTA > status chip > chart/list). Exceptions named explicitly (paywall/error/crisis may win when present).
+- **Touch rules**: max taps from Home for core actions (log ≤1 tap, repair ≤2 taps...) — checkable at WF review.
+- Rule: NO per-screen sections/fields/actions here — that is Stage 4 FS + Stage 6 WF's job.
+
+## 6C. Style Reference (optional — only when user supplies reference images)
+
+If the user supplies style reference images (screenshots, moodboards, competitor screens):
+
+1. **Persist first**: save each image under `specs/[project-name]/references/` with its original filename; record filename + screen count + what each screen shows in §2 under a **Design reference (user-supplied, binding for UI direction)** block.
+2. **Extract principles, not pixels**: per reference screen, list the visual grammar learned (stage/card structure, radii, CTA patterns, chart idioms, mascot behavior...) as reusable principles applied to the winner concept.
+3. **Scope fence**: explicitly list what the reference teaches that is OUT of PRD scope and must NOT be copied (foreign IA, foreign tabs, foreign behaviors — cite PRD §12 or the scope section). Copying out-of-scope behavior = contradiction fail.
+4. Fold extracted principles into §2 signature elements + §2A/§2B rules + Derive thesis input. The reference never overrides the concept — it only dresses it.
+5. If NO reference supplied, skip this section entirely — never invent a reference.
+
 ## Concept Collection Checklist (canonical — completeness only, no scoring)
 
 A direction is complete when ALL of these hold; otherwise regenerate it:

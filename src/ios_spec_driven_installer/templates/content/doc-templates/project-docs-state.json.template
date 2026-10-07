@@ -10,6 +10,7 @@
 
   "design_direction": {
     "concept_direction": null,
+    "style_reference": null,
     "status": "pending",
     "confirmed_at": null
   },
