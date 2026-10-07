@@ -19,6 +19,7 @@
 - Every UC must produce ≥1 FR.
 - "partial" is allowed only if at least 1 FR exists; the note explains what's deferred.
 - Rows where the PRD §5 group and FR domain share the same `0N-[slug]` are the common case.
+- **Negative test: a row whose FRs Produced cell is empty, MISSING, or `—` FAILS the checklist — an unwritten cell is not a placeholder, it is an unfinished P6. The master index MUST NOT be rewritten while any such row exists.**
 
 ---
 
@@ -95,6 +96,8 @@
 **Rules:**
 - Text must be **character-identical** including WHEN/IF/THEN keywords.
 - Mismatches fail the Quality Check — fix the FR, do not edit the UC.
+- **Negative test: §6 MUST contain one row per UC AC — a missing §6, or a §6 with no AC rows, FAILS the checklist. The master index MUST NOT claim "§6 all rows ✓" while this section is empty.**
+- **Derived-AC projects: if PRD §5 carries EARS checkboxes but no AC-XXX.Y lines, verbatim carry-forward is impossible — write FR acceptance from EARS text + FS Given/When/Then, and the master MUST say DERIVED, never "character-identical". Claiming verbatim without a source text fails the gate.**
 
 ---
 

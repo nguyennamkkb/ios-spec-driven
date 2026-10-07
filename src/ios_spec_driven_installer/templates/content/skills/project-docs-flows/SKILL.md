@@ -89,7 +89,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 **Cache once**:
 - `ux-flows/_app-wide-patterns.md` (error/loading/offline/a11y)
 - `ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
-- `doc-templates/_actions-catalog.md` (reaction vocabulary)
+- `use-cases/_actions-catalog.md (project copy, seeded by FR P2` (reaction vocabulary)
 
 ### P2: Create Directory Structure
 
@@ -153,7 +153,7 @@ For each screen in §B, must include:
 - Success path (green)
 - Alternative / error path (red)
 - Cross-domain references (purple for handoffs)
-- Reaction citations: `[Alert §1.1]` etc. from `doc-templates/_actions-catalog.md`
+- Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md (project copy, seeded by FR P2`
 
 #### 4.5 Sub-spec rule check
 

@@ -247,7 +247,7 @@ flowchart TD
 
 #### Catalog Citations
 - [ ] **[REQUIRED]** Every `_app-wide-patterns.md §X.Y` citation resolves in base catalog or Extension Log (§Citations)
-- [ ] **[REQUIRED]** Every `doc-templates/_actions-catalog.md §X.Y` citation resolves (§Citations)
+- [ ] **[REQUIRED]** Every `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` citation resolves (§Citations)
 - [ ] **[REQUIRED]** NO invented patterns (§Citations)
 
 ### Suggested checks (non-blocking)

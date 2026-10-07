@@ -209,6 +209,6 @@ Validation by:
 - No `WF-XXX` / `FR-XXX` links written at this stage (phase-1 trace only)
 - Machine handoff gate ran clean (bare) and the run is in `state.validator_runs`
 - No design tokens, no visual styling in this output (UI Design step concern)
-- Every reaction cites `doc-templates/_actions-catalog.md §X.Y`
+- Every reaction cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2)
 - Every §3 section carries `touch target` + `safe-area notes`; touch targets ≥44pt; primary CTA in thumb zone; no overflow at 390pt width
 - **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 6. No other skill writes files owned by this skill.

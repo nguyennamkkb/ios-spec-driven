@@ -38,7 +38,7 @@ flowchart TD
     style WF-004-ERR fill:#FFB6C1
 ```
 
-**Reaction citation**: user-facing reactions in flow steps cite `doc-templates/_actions-catalog.md §X.Y` (e.g., `[Alert §1.1]`).
+**Reaction citation**: user-facing reactions in flow steps cite `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` (e.g., `[Alert §1.1]`).
 
 ---
 
@@ -162,7 +162,7 @@ For agents (downstream `project-docs-roadmap`):
 - [ ] **[REQUIRED]** Mermaid diagram with `flowchart TD` or `flowchart LR` header (§6)
 - [ ] **[REQUIRED]** Success path (green `#90EE90`) defined (§6)
 - [ ] **[REQUIRED]** Error path (red `#FFB6C1`) defined for screens with API calls (§6)
-- [ ] **[REQUIRED]** Reaction citations: `[Alert §1.1]` etc. from `doc-templates/_actions-catalog.md` (§6)
+- [ ] **[REQUIRED]** Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md (project copy, seeded by FR P2` (§6)
 
 #### Mermaid Standards (strict)
 - [ ] **[REQUIRED]** Every Mermaid block has `flowchart TD` or `flowchart LR` header (§6)
