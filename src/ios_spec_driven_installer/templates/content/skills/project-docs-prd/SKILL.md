@@ -38,7 +38,7 @@ Create a PRD.md through interactive discovery and market research. Every claim m
 ## Prerequisites
 
 - User is available to answer discovery questions
-- Web search and fetch tools are accessible
+- Web search and fetch tools are accessible. **No WebSearch tool?** Use the bundled fallback: `bash {{IDE_CONFIG_DIR}}skills/project-docs-prd/scripts/ddg.sh "query"` (prints `URL | title` per line, one per result). Same 28-source minimum applies.
 
 ---
 
