@@ -1,6 +1,9 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
+## Skill invocation
+When a skill says "Invoke skill X", invoke it through the harness skill mechanism — never substitute by reading X's SKILL.md file directly. Reading is not invoking: it bypasses the skill's context isolation and lifecycle. All fallback "read SKILL.md instead" clauses have been removed from skills; there is no read-instead path.
+
 This project is indexed by GitNexus as **ios-spec-driven** (2962 symbols, 3130 relationships, 15 execution flows).
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).

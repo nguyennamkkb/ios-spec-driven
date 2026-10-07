@@ -11,7 +11,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 2. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` — 7-section per-domain reference
 3. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` — app-wide dependency graph reference
 4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
-5. Invoke the `project-docs-lifecycle` skill for Lifecycle (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+5. Invoke the `project-docs-lifecycle` skill for Lifecycle.
 6. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule).
 7. `specs/[project-name]/PRD.md` — PRD (tech stack via `Overview.md`, project structure via §7)
 8. `specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)

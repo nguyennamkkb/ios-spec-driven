@@ -10,7 +10,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 1. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` — FR master index template
 2. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` — 7-section domain file skeleton
 3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
-4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
 5. Invoke the `project-docs-contract` skill for Workflow contract (Layout Leakage Rule, sub-spec rule, ID ownership).
 6. `specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; `Overview.md` §2 provides architecture context for NFR design)
 7. `specs/[project-name]/PRD.md` §5 Product Truth — feature groups, GF flows, ACs (REQUIRED; stop if missing)

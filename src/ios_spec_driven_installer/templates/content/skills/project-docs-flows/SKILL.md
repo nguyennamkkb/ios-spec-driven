@@ -12,7 +12,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 3. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` — multi-domain journey catalog
 4. `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md` — error/loading/offline/a11y patterns
 5. `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (modal/inline/haptic/transition/recovery)
-6. Invoke the `project-docs-lifecycle` skill for Lifecycle (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+6. Invoke the `project-docs-lifecycle` skill for Lifecycle.
 7. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec).
 8. Invoke the `ios-ui-ux` skill for 12 UX enhancement patterns reference.
 9. `specs/[project-name]/PRD.md` — PRD (including §7.2.1 architecture decisions)

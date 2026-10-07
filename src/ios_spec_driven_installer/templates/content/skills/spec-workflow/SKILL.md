@@ -11,10 +11,10 @@ Before executing this workflow, you MUST load these prerequisites in order:
 1. `{{IDE_CONFIG_DIR}}doc-templates/spec-requirements.md` — Requirements template
 2. `{{IDE_CONFIG_DIR}}doc-templates/spec-design.md` — Design template
 3. `{{IDE_CONFIG_DIR}}doc-templates/spec-tasks.md` — Tasks template
-4. Invoke the `spec-requirements` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-requirements/SKILL.md` instead) — Requirements creation skill
-5. Invoke the `spec-design` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-design/SKILL.md` instead) — Design creation skill
-6. Invoke the `spec-tasks` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-tasks/SKILL.md` instead) — Tasks creation skill
-7. Invoke the `spec-quality-gates` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-quality-gates/SKILL.md` instead) — Quality gate skill
+4. Invoke the `spec-requirements` skill — Requirements creation skill
+5. Invoke the `spec-design` skill — Design creation skill
+6. Invoke the `spec-tasks` skill — Tasks creation skill
+7. Invoke the `spec-quality-gates` skill — Quality gate skill
 
 Only after loading all 7 prerequisites above, proceed with the workflow below.
 

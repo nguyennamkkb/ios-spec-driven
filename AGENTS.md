@@ -64,6 +64,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
+## Skill invocation (Human-decreed 2026-10-07)
+When a skill says "Invoke skill X", invoke it through the harness skill mechanism — never substitute by reading X's SKILL.md file directly. Reading is not invoking: it bypasses the skill's context isolation and lifecycle. All fallback "read SKILL.md instead" clauses have been removed from skills; there is no read-instead path.
+
 ## Authoritative project-docs pipeline (Human-decreed 2026-09-27)
 The doc creation flow is exactly these stages in order, no more, no less:
 `PRD` → `overview` → `1 file định hướng phong cách thiết kế` → `screenFeature` → `function` → `wireframe` → `UX FLOW` → `RoadMap`.

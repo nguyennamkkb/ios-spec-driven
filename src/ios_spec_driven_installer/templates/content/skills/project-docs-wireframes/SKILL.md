@@ -12,7 +12,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 3. `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
 4. Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill).
 5. `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
-6. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/project-docs-lifecycle/SKILL.md` instead).
+6. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
 7. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule + ID ownership).
 8. Invoke the `ios-components` skill for SwiftUI component implementation patterns.
 9. Invoke the `ios-ui-ux` skill for UI/UX design principles.

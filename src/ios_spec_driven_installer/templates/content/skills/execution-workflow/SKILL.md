@@ -7,10 +7,10 @@ description: Orchestrate implementation of approved feature specs. Primary entry
 
 Before executing this workflow, invoke these skills and read these files in order:
 
-1. Invoke the `execution-implement` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/execution-implement/SKILL.md` instead) — Task implementation skill
-2. Invoke the `execution-quality-gates` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/execution-quality-gates/SKILL.md` instead) — Phase gate checks
-3. Invoke the `execution-verify` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/execution-verify/SKILL.md` instead) — Final verification
-4. Invoke the `spec-refine` skill (if your harness has no skill invocation, read `{{IDE_CONFIG_DIR}}skills/spec-refine/SKILL.md` instead) — Error recovery / refinement
+1. Invoke the `execution-implement` skill — Task implementation skill
+2. Invoke the `execution-quality-gates` skill — Phase gate checks
+3. Invoke the `execution-verify` skill — Final verification
+4. Invoke the `spec-refine` skill — Error recovery / refinement
 5. `specs/[feature-name]/requirements.md` — Feature requirements
 6. `specs/[feature-name]/design.md` — Technical design
 7. `specs/[feature-name]/tasks.md` — Task registry
