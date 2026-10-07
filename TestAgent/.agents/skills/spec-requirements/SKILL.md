@@ -8,8 +8,8 @@ description: Create requirements.md for a feature using EARS acceptance criteria
 Before executing this skill, invoke these skills and read these files:
 
 1. `.agents/doc-templates/spec-requirements.md` — Requirements template
-2. Invoke the `spec-creation-contract` skill (if your harness has no skill invocation, read `.agents/skills/spec-creation-contract/SKILL.md` instead) — Spec workflow contract (stage model, traceability rules)
-3. Invoke the `spec-quality-gates` skill (if your harness has no skill invocation, read `.agents/skills/spec-quality-gates/SKILL.md` instead) — Quality gate skill
+2. Invoke the `spec-creation-contract` skill — Spec workflow contract (stage model, traceability rules)
+3. Invoke the `spec-quality-gates` skill — Quality gate skill
 
 ## Non-Negotiable Rules
 

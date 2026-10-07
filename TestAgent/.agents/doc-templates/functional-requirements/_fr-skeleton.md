@@ -90,7 +90,7 @@ System shall [action derived from UC's "I want to..." goal].
 - **VR-XXX.2**: [State check before action]
 
 **Error Handling**:
-- **ERR-XXX.1**: [Error condition from UC AF-XXX.1] → [Error message] → [Recovery cite `_nfr-catalog.md §3.5` if retry, or reaction cite `../_actions-catalog.md §1.1` if user-facing]
+- **ERR-XXX.1**: [Error condition from UC AF-XXX.1] → [Error message] → [Recovery cite `_nfr-catalog.md §3.5` if retry, or reaction cite `../use-cases/_actions-catalog.md §1.1` if user-facing]
 - **ERR-XXX.2**: ...
 
 **Acceptance Criteria** (carried forward verbatim from UC, do not rewrite):
@@ -134,7 +134,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 | FR ID | Context | Trigger | Behavior Change |
 |-------|---------|---------|------------------|
-| FR-XXX | First-time user | No data exists | Show onboarding CTA, default empty state with [Reaction cite doc-templates/_actions-catalog §2.7] |
+| FR-XXX | First-time user | No data exists | Show onboarding CTA, default empty state with [Reaction cite use-cases/_actions-catalog §2.7] |
 | FR-XXX | Returning user | Has data, familiar | Cache + show instantly, hide onboarding |
 | FR-XXX | Power user | High engagement | Advanced shortcuts, bulk actions |
 | FR-XXX | Offline | No network | Cached data + [Banner §2.5] + queue actions per [NFR §3.4] |
@@ -263,7 +263,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 #### Catalog Citations (discipline)
 - [ ] **[REQUIRED]** Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target) (§Citations)
-- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `doc-templates/_actions-catalog.md §X.Y` (§Citations)
+- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` (§Citations)
 - [ ] **[REQUIRED]** Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy) (§Citations)
 - [ ] **[REQUIRED]** NO invented NFR patterns (only base catalog or Extension Log entries) (§Citations)
 - [ ] **[REQUIRED]** NO invented reaction patterns (§Citations)
@@ -301,4 +301,4 @@ When filling FR Processing / Error Handling, cite BOTH reaction catalog (for use
   - Haptic: [Haptic §3.6 Error]
 ```
 
-This pattern is enforced by the `## Quality Check` section at end of this template: every error path must cite either a `_nfr-catalog.md §X.Y` (system behavior) or `../_actions-catalog.md §X.Y` (user-facing reaction).
+This pattern is enforced by the `## Quality Check` section at end of this template: every error path must cite either a `_nfr-catalog.md §X.Y` (system behavior) or `../use-cases/_actions-catalog.md §X.Y` (user-facing reaction).

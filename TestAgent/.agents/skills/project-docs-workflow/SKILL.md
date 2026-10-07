@@ -21,7 +21,7 @@ Before executing this workflow, you MUST read these files:
 
 **Per-doc skills (invoke by name, one per stage):**
 
-9. Invoke the `project-docs-prd` skill (if your harness has no skill invocation, read `.agents/skills/project-docs-prd/SKILL.md` instead).
+9. Invoke the `project-docs-prd` skill.
 10. Invoke the `project-docs-feature-screens` skill (Feature Screens at stage 4: function map, `FS-XXX`/`F-XXX`, per-screen files, handoff gate).
 11. Invoke the `project-docs-wireframes` skill (wireframes at stage 6: divergent concepts, prototype sprint, UX Direction Gate, WF allocation, FS back-fill).
 12. Invoke the `project-docs-fr` skill.

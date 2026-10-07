@@ -10,7 +10,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 1. `.agents/doc-templates/Feature_Screen.md` — per-screen build-contract template §§1–10 (read first; copied once per screen, never concatenated)
 2. `.agents/doc-templates/feature-screens/_function-map.md` — function-map seed (P0 inventory table + audits)
 3. `.agents/doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
-4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `.agents/skills/project-docs-lifecycle/SKILL.md` instead).
+4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
 5. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule + ID ownership).
 6. `.agents/skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
 
@@ -209,6 +209,6 @@ Validation by:
 - No `WF-XXX` / `FR-XXX` links written at this stage (phase-1 trace only)
 - Machine handoff gate ran clean (bare) and the run is in `state.validator_runs`
 - No design tokens, no visual styling in this output (UI Design step concern)
-- Every reaction cites `doc-templates/_actions-catalog.md §X.Y`
+- Every reaction cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2)
 - Every §3 section carries `touch target` + `safe-area notes`; touch targets ≥44pt; primary CTA in thumb zone; no overflow at 390pt width
 - **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 6. No other skill writes files owned by this skill.

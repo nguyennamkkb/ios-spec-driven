@@ -8,7 +8,7 @@ description: Create PRD.md through interactive discovery and market research. Us
 Before executing this skill, you MUST read these files and invoke these skills:
 
 1. `.agents/doc-templates/PRD.md` — PRD template
-2. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) (if your harness has no skill invocation, read `.agents/skills/project-docs-lifecycle/SKILL.md` instead).
+2. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
 3. Invoke the `project-docs-contract` skill for Workflow contract.
 ## Non-Negotiable Rules
 

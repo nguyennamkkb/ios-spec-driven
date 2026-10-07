@@ -18,7 +18,7 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 2. `.agents/skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (anti-boxing + Identity Statement)
 3. `Design_Direction.md` §§1–3 collection checklist (this skill §Phase A — completeness only, no scoring rubric)
 4. `specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)
-5. Invoke the `project-docs-lifecycle` skill for Lifecycle (if your harness has no skill invocation, read `.agents/skills/project-docs-lifecycle/SKILL.md` instead).
+5. Invoke the `project-docs-lifecycle` skill for Lifecycle.
 6. Invoke the `project-docs-contract` skill for Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy).
 7. Invoke the `mobile-ui-master` skill with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review.
 9. `.agents/skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification

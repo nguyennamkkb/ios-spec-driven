@@ -7,7 +7,7 @@ description: Apply changes to existing specs by impact level. Routes minor updat
 
 Before executing this skill, invoke the required skill below:
 
-1. Invoke the `spec-creation-contract` skill (if your harness has no skill invocation, read `.agents/skills/spec-creation-contract/SKILL.md` instead) — Spec workflow contract (stage model, refinement routing)
+1. Invoke the `spec-creation-contract` skill — Spec workflow contract (stage model, refinement routing)
 
 ## Non-Negotiable Rules
 
