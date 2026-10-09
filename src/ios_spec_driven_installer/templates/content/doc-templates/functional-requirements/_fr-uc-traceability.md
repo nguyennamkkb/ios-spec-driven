@@ -183,6 +183,6 @@ functional-requirements/0N-[slug]/
 - [ ] **[OPTIONAL]** Status column populated for each FR (Planned / In Progress / Completed / Deferred)
 
 ### Cross-Document (consistency invariants)
-- [ ] **[REQUIRED]** Slug 1:1 alignment between UC and FR (critical invariant for traceability chain) (§Cross-Document)
-- [ ] **[REQUIRED]** Wireframes (Step 6) will use this for Source FR cite (§Cross-Document)
+- [ ] **[REQUIRED]** Slug mirrors `wireframes/0N-[slug].md` (Stage 5 allocated the order) (§Cross-Document)
+- [ ] **[REQUIRED]** WF evidence cross-checked here — file cites the `WF-XXX` design evidence it consumes (§Cross-Document)
 - [ ] **[REQUIRED]** Roadmap (Step 8) will use this for FR → Spec Covers (§Cross-Document)

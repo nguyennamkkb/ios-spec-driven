@@ -397,13 +397,20 @@ class HandoffGateTests(unittest.TestCase):
         self.assertNotIn("forward-read", run_gate(self.tmp, "--allow-backfill").stdout)
 
     def test_forward_read_failure_names_the_backfill_flag(self):
-        """Post-Step-6 re-runs hit legal back-filled WF cites. The failure must
+        """Post-Step-5 re-runs hit legal back-filled WF cites. The failure must
         teach `--allow-backfill` at the point of failure, or agents conclude
         the docs are broken and start deleting legal trace."""
         self.write_fs(FS_OK.replace("`UC-001` + `EI-001`", "`UC-001` + `EI-001`, see WF-013"))
         out = run_gate(self.tmp).stdout
         self.assertIn("forward-read WF-013", out)
         self.assertIn("--allow-backfill", out)
+
+    def test_fr_forward_read_still_banned_at_stage4(self):
+        """Wireframes moved to Stage 5 but FR (now Stage 6) is still future at
+        Stage 4: an FR cite must fail the bare gate, proving the reorder did
+        not loosen the forward-read ban into a no-op."""
+        self.write_fs(FS_OK.replace("`UC-001` + `EI-001`", "`UC-001` + `EI-001`, see FR-031"))
+        self.assertIn("forward-read FR-031", run_gate(self.tmp).stdout)
 
     def test_nav_override_without_pdr_fails(self):
         (self.tmp / "Design_Direction.md").write_text(

@@ -160,6 +160,37 @@ class RoadmapMatrixTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("FAIL", self.output(proc))
 
+    def test_banned_fr_to_wf_derives_fails(self):
+        self.write_matrix(edges=BASE_EDGES + [
+            ("FR-001", "derives", "WF-001", "functional-requirements/01-demo.md §B"),
+        ])
+        proc = run_gate(self.tmp)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("fr-to-wf-derives", self.output(proc))
+
+    def test_fr_traces_wf_evidence_passes(self):
+        """FR may cite WF as design evidence (traces/covers) — only the
+        derives direction is banned, so this matrix stays clean."""
+        self.write_matrix(edges=BASE_EDGES + [
+            ("FR-001", "traces", "WF-001", "functional-requirements/01-demo.md §B"),
+        ])
+        proc = run_gate(self.tmp)
+        out = self.output(proc)
+        self.assertEqual(proc.returncode, 0, msg=out)
+        self.assertNotIn("fr-to-wf-derives", out)
+
+    def test_wireframe_before_function_matrix_passes(self):
+        """WF no longer needs FR to exist: a matrix with zero FR nodes still
+        passes every WF/UC/Flow/Spec gap check."""
+        nodes = [n for n in BASE_NODES if n[0] != "FR-001"]
+        edges = [e for e in BASE_EDGES
+                 if "FR-001" not in (e[0], e[2])]
+        self.write_matrix(nodes=nodes, edges=edges)
+        proc = run_gate(self.tmp)
+        out = self.output(proc)
+        self.assertEqual(proc.returncode, 0, msg=out)
+        self.assertIn("LINKAGE REPORT", out)
+
     def test_section_f_matrix_mismatch_fails(self):
         edges = [e for e in BASE_EDGES if e[1] != "depends-on"]
         self.write_matrix(edges=edges)

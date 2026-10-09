@@ -23,7 +23,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 ---
 
 1. **FS-XXX and F-XXX IDs allocate here ONLY.** No other skill allocates FS-XXX or F-XXX — not upstream (PRD, Design Direction), not downstream (FR, wireframes, flows).
-2. **No forward links at this stage.** Screens record UC + EI trace only. `WF-XXX` / `FR-XXX` links attach at their stages, never here. (Sole exception, owned elsewhere: at Step 6 the wireframes skill back-fills allocated `WF-XXX` into each `FS-XXX` §1 trace — see P5 and the Output Contract.)
+2. **No forward links at this stage.** Screens record UC + EI trace only. `WF-XXX` / `FR-XXX` links attach at their stages, never here. (Sole exception, owned elsewhere: at Step 5 the wireframes skill back-fills allocated `WF-XXX` into each `FS-XXX` §1 trace — see P5 and the Output Contract.)
 3. **No VD tokens, no visual styling.** Colors, fonts, spacing values, motion curves stay in `Design_Direction.md` §§4–5.
 4. **No silent override of PRD §7.** If a screen needs a navigation/architecture model different from PRD §7.2, record a `PDR-` entry and update the PRD first — never apply it in an FS file.
 5. **Screen Value Contract is per-screen.** Every FS records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
@@ -76,7 +76,7 @@ feature-screens/
 
 ### P0: Build Function Map — BEFORE any per-screen file
 
-**Scope.** This procedure runs FIRST, BEFORE writing any `feature-screens/FS-NNN-[slug].md` file. At later stages the map is frozen input: downstream cites `F-XXX` as-is, never re-mints. `F-XXX` (`F-NNN` sequential) is minted ONLY here and is frozen afterwards. Presentation (sheet / fullscreen / inline) is NOT decided here — Step 6 decides.
+**Scope.** This procedure runs FIRST, BEFORE writing any `feature-screens/FS-NNN-[slug].md` file. At later stages the map is frozen input: downstream cites `F-XXX` as-is, never re-mints. `F-XXX` (`F-NNN` sequential) is minted ONLY here and is frozen afterwards. Presentation (sheet / fullscreen / inline) is NOT decided here — Step 5 decides.
 
 1. **Seed the map.** Copy `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` to `specs/[project-name]/feature-screens/_function-map.md` (`cp -n`; never overwrite a frozen map).
 2. **Extract functions from PRD §5 via UCs.** One function = one user-observable capability/outcome (`verb + object`, e.g. `Generate result`) — never a UI control (no buttons, spinners, cards, animations). One row per function: `UCs` trace, `Type` (`Core` / `Input` / `Browse` / `Configure` / `Transform` / `Review` / `Manage` / `Share` / `Recovery` / `Support` / `System`), scores `GoalCrit` / `UserVal` / `Freq` / `Aha` / `DepUnlock` (1–5), `Biz` (0–5), `Friction` (1–5), `Priority` (`P0`–`P3`), `Evidence` (`PRD` / `INFERRED` / `RECOMMENDED`; missing info stays `DEFERRED: <question>`, never invented), `Depends on`, and `Screen` (`FS-XXX` + role `Primary` / `Secondary` / `Supporting`).
@@ -170,7 +170,7 @@ A `Feature_Screen.md` containing screens inline is a monolithic document — no 
 3. Fix any items that fail the check.
 4. Update state file: `checklists.featurescreen = "complete"`, `completed_steps` includes 4.
 5. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause.
-6. **Back-fill receptacle (written by others, never here).** After Step 6 allocates `WF-XXX`, the wireframes skill writes each `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2). Re-runs of the gate AFTER that back-fill must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. This skill never writes `WF-XXX` itself — the Step-6 back-fill is the SOLE exception to this skill's file ownership.
+6. **Back-fill receptacle (written by others, never here).** After Step 5 allocates `WF-XXX`, the wireframes skill writes each `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2). Re-runs of the gate AFTER that back-fill must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. This skill never writes `WF-XXX` itself — the Step-5 back-fill is the SOLE exception to this skill's file ownership.
 
 ---
 
@@ -211,4 +211,4 @@ Validation by:
 - No design tokens, no visual styling in this output (UI Design step concern)
 - Every reaction cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2)
 - Every §3 section carries `touch target` + `safe-area notes`; touch targets ≥44pt; primary CTA in thumb zone; no overflow at 390pt width
-- **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 6. No other skill writes files owned by this skill.
+- **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 5. No other skill writes files owned by this skill.

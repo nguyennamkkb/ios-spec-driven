@@ -59,17 +59,20 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 > Compact table grouping all screens by domain. Full per-screen wireframes live in `wireframes/0N-[slug].md §B`.
 
-| Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner UC | Owner FR |
-|------------------|-------------|-----------|---------|--------|----------|----------|
-| WF-001 | Splash | Consumption | Light | (system) | — | — |
-| WF-002 | Onboarding | Discovery | Light | (system) | UC-XXX | FR-XXX |
-| WF-003 | IAP / Paywall | Action | Medium | (system) | UC-XXX | FR-XXX |
-| WF-004 | [Name] | [archetype] | [density] | `01-[slug]` | UC-XXX | FR-XXX |
-| WF-XXX | ... | ... | ... | ... | ... | ... |
+| Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
+|------------------|-------------|-----------|---------|--------|----------|----------|-------------|----------------|
+| WF-001 | Splash | Consumption | Light | (system) | — | — | — | — |
+| WF-002 | Onboarding | Discovery | Light | (system) | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-003 | IAP / Paywall | Action | Medium | (system) | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-004 | [Name] | [archetype] | [density] | `01-[slug]` | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-XXX | ... | ... | ... | ... | ... | ... | ... | ... |
 
-**Owner UC / Owner FR** columns cite split-format files:
+**Owner UC / Owner EI / Owner F-XXX** columns cite split-format files:
 - `PRD.md §5 UC-XXX`
-- `functional-requirements/0N-[slug].md §B FR-XXX`
+- `specs/[project-name]/Design_Direction.md §2 EI-XXX`
+- `feature-screens/_function-map.md F-XXX`
+
+**FR (back-fill)** stays empty here — `functional-requirements/` does not exist at Stage 5; Stage 6 writes the FR cite back.
 
 ---
 
@@ -106,7 +109,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** §0 Document Conventions includes: WF-XXX, Archetype (5 options), Density (3 options), Visual Hierarchy #1-#4, Content Zones A/B/C/D (§5)
 - [ ] **[REQUIRED]** §1 Project Meta filled: Design System Selected (token file name), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution (§5)
 - [ ] **[REQUIRED]** §2 Domain Map: one row per `wireframes/0N-*.md` file with Screens Owned + Primary Archetype + Owner (§5)
-- [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner FR (§5)
+- [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner EI + Owner F-XXX (FR back-filled at Stage 6) (§5)
 - [ ] **[REQUIRED]** §6 Document Version set: Version 2.0 (§5)
 
 #### Design System (declared before any drawing)
@@ -119,8 +122,11 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** Every screen from PRD §8 Screen Inventory has corresponding WF-XXX entry (§5)
 - [ ] **[REQUIRED]** **Mandatory system screens present**: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall (§5)
 - [ ] **[REQUIRED]** Every screen has "Owner UC" cite to `PRD.md §5 UC-XXX` (§5)
-- [ ] **[REQUIRED]** Every screen has "Owner FR" cite to `functional-requirements/0N-[slug].md §B FR-XXX` (§5)
-- [ ] **[REQUIRED]** Slug 1:1 alignment with `functional-requirements/`, `ux-flows/`, `roadmap/` (§5)
+- [ ] **[REQUIRED]** Every screen has "Owner EI" cite + "Owner F-XXX" cite to the frozen function map (the FR cite is back-filled at Stage 6, not here) (§5)
+- [ ] **[REQUIRED]** Slug alignment with `functional-requirements/`, `ux-flows/`, `roadmap/` (PRD feature-group order) (§5)
+- [ ] **[REQUIRED]** Upstream Anchor trace table emitted before §B composition: every WF maps 1:1 to an FS index entry (Source UC + Source EI + Owner F-XXX); every FS index screen has WF coverage (§5)
+- [ ] **[REQUIRED]** §F Gate record cites the research law behind each decision (Fitts/Hick/Cowan/Doherty/Gestalt/WCAG/Apple HIG/Material) — "judgment" alone is incomplete (§5)
+- [ ] **[REQUIRED]** The machine wireframe gate ran clean: `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` reports 0 failures BARE (pre-FR-backfill; `--allow-backfill` only after Stage 6), and the run is in `state.validator_runs` (§5)
 
 #### Per-Domain File Structural (each `wireframes/0N-*.md`)
 - [ ] **[REQUIRED]** All 7 sections A→G populated (no empty sections) (§5)
@@ -141,8 +147,12 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** Layout Variants: ≥ 1 variant for Medium/Dense screens (§5)
 - [ ] **[REQUIRED]** 7 States per screen: 3 user-context (First Visit + Returning + Error) + 4 data (Default + Loading + Empty + Error) (§5)
 - [ ] **[REQUIRED]** Component list cites `_common-components.md §X.Y` (§5)
-- [ ] **[REQUIRED]** a11y notes cite `_app-wide-patterns.md §X.Y` (§5)
+- [ ] **[REQUIRED]** a11y notes cite `_app-wide-patterns.md §X.Y` with DIRECT numbers: touch floor per ladder, contrast 4.5:1 (≤17pt) / 3:1 (≥18pt or bold), Dynamic Type to 200% (§5)
 - [ ] **[REQUIRED]** Entry / Exit points match UC §C entry/exit (§5)
+- [ ] **[REQUIRED]** Touch-target row per screen: every tappable sized against the ladder (44–48 dp/pt quick-ref, 24px minimum, ~9–10mm ideal); positional thresholds marked lower-confidence where used (§5)
+- [ ] **[REQUIRED]** Thumb-zone placement: primary CTA in lower-middle thumb reach; top-of-screen actions carry a reachability fallback (§5)
+- [ ] **[REQUIRED]** Meaning-group cap: ≤ ~4 meaning groups per screen; more → progressive disclosure or split (§5)
+- [ ] **[REQUIRED]** Link/CTA color: single app-wide link color, same behavior everywhere (§5)
 
 #### IDs & Sequence
 - [ ] **[REQUIRED]** WF-XXX sequential within each domain file (§5)
@@ -158,7 +168,7 @@ For agents (`project-docs-flows`, downstream):
 
 - [ ] **[OPTIONAL]** Cross-Screen Component Consistency Audit run (same component → same size/position/icon/color across screens)
 - [ ] **[OPTIONAL]** Deviations documented in §F.3 or §G with rationale
-- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High FRs OR >15 total FRs OR >500 lines
+- [ ] **[OPTIONAL]** Sub-spec rule applied if domain has >5 High-priority screens OR >15 total screens OR >500 lines
 - [ ] **[OPTIONAL]** Each screen has User Intent matching UC's User Intent field
 
 ### Cross-Document (downstream consumers)
@@ -175,6 +185,6 @@ For agents (`project-docs-flows`, downstream):
 **Dependencies**: `PRD.md` (§5 Product Truth), `Design_Direction.md` §§1–3 (approved concept direction), `Feature_Screen.md` (`FS-XXX` screens)
 **Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/0N-*.md`
 
-**Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-fr` is approved.
+**Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-feature-screens` is approved.
 
-**Slug alignment rule**: `wireframes/0N-[slug].md` slug MUST match `functional-requirements/0N-[slug].md` slug 1:1, so the cross-doc traceability chain `UC → FR → WF → Flow → Spec` works.
+**Slug alignment rule**: `wireframes/0N-[slug].md` slug follows the PRD feature-group order; `functional-requirements/0N-[slug].md` mirrors it at Stage 6, so the cross-doc traceability chain `UC → EI → WF → VD` stays walkable and FR can cite WF as design evidence.

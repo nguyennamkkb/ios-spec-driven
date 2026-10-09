@@ -20,9 +20,9 @@ Before executing this skill, you MUST read these files and invoke these skills:
 
 ## Non-Negotiable Rules
 
-- **PRD Product Truth (§5) must be approved first.** FR cannot be written until PRD §5 + Design Direction + Feature Screens are complete.
-- **FS + DD + PRD approved first.** FR derives from FS functions + PRD truth + DD rationale. Without FS, FR has no screen-anchored source.
-- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match `wireframes/0N-[slug].md` slug. Same PRD feature-group order, same index.
+- **Stage-5 wireframe gate must pass before Stage 6 begins.** `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` runs clean on the approved Wireframes (non-zero blocks Stage 6); the run is in `state.validator_runs`. FR never starts on an unaligned WF set.
+- **Approved Wireframes as design evidence ONLY.** Read `specs/[project-name]/Wireframes.md` + `wireframes/` for rationale, traceability, and contradiction detection — behavior source stays PRD/FS (Layout Leakage). NEVER derive behavior from layout.
+- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match the PRD feature-group order and mirror `wireframes/0N-[slug].md` (allocated at the previous stage). Same index.
 - **Read PRD (§5 truth) + Design Direction + FS first.** No FR creation without all three prerequisites. `Overview.md` §2 provides architecture context for NFR design.
 - **Every FR traces to a UC.** Orphan FRs fail the Checklist.
 - **Every FR ideally references relevant EI (experience rationale) and WF (design evidence).** STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
@@ -50,6 +50,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 ## When to Use
 
 - PRD §5 + Design_Direction §§1–3 + Feature_Screen set are complete and approved
+- Wireframes are approved AND the Stage-5 wireframe gate passes (`validate_wireframe.py` clean, run recorded in `state.validator_runs`)
 - Need to specify WHAT the system must do (system behavior, not implementation)
 - This document bridges screen functions (Feature Screens) to technical implementation (Design specs)
 
@@ -63,7 +64,7 @@ functional-requirements/
 ├── _nfr-catalog.md                                 # Canonical NFR vocabulary (copied from template, never overwritten)
 ├── _fr-skeleton.md                                 # Reference (copied for traceability)
 ├── _fr-uc-traceability.md                          # Cross-cutting matrices (filled at end)
-├── 0N-[slug].md                                    # Per-feature-group FR file (slug matches wireframes/0N-[slug].md)
+├── 0N-[slug].md                                    # Per-feature-group FR file (slug mirrors wireframes/0N-[slug].md from the previous stage)
 └── ...
 ```
 
@@ -142,7 +143,7 @@ For each PRD feature group (in PRD order, mirroring `functional-requirements` or
 ```
 slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
 file_path = functional-requirements/{counter:02d}-{slug}.md
-# MUST match wireframes/{counter:02d}-{slug}.md
+# MUST match the PRD feature-group order (mirrors wireframes/{counter:02d}-{slug}.md from the previous stage)
 ```
 
 #### 4.2 Generate the file using the 7-section skeleton
@@ -357,7 +358,7 @@ FS → silently modify PRD §5
 
 Mọi behavior mới phải đi qua PRD §5 trước. Đảm bảo Product Truth không bị silently mở rộng bởi design exploration.
 
-If FR is being created because of a design discovery, document the source: "Discovered during FS/DD work. PRD §5 updated. FR derived from PRD §5."
+If FR is being created because of a design discovery, document the source: "Discovered during FS/DD/WF work. PRD §5 updated. FR derived from PRD §5."
 
 ---
 
@@ -453,9 +454,9 @@ When a PRD §5 AC-XXX.Y is not testable as written (e.g., vague "performs well")
 
 ## Output Contract
 
-- File set: `specs/[project-name]/Functional_Requirements.md` (master index, ≤200 lines) + `specs/[project-name]/functional-requirements/0N-*.md` (one per PRD feature group, slug-aligned with wireframes/) + 3 cross-cutting files
+- File set: `specs/[project-name]/Functional_Requirements.md` (master index, ≤200 lines) + `specs/[project-name]/functional-requirements/0N-*.md` (one per PRD feature group, slug mirrors the previous stage's wireframes/) + 3 cross-cutting files
 - **Always create split format from the start** — never write a monolithic Functional_Requirements.md intermediate
-- **1:1 slug alignment with `wireframes/`** — every FR domain file mirrors a wireframe domain file
+- **1:1 slug alignment (wireframes leads)** — every FR domain file mirrors a wireframe domain file from the previous stage
 - Master index: no detailed FR content, only meta + domain map + NFR summary
 - Domain files: 9 sections A→G (with B bis + B ter for FR-specific matrices), all populated
 - IDs: FR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, globally unique, never renumbered

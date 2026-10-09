@@ -1,14 +1,13 @@
-#!/usr/bin/env python3
-"""Stage 5 FR gate.
+"""Stage 6 FR gate.
 
-Blocks Step 6 when a Functional Requirements set claims coverage it does not
+Blocks Step 7 when a Functional Requirements set claims coverage it does not
 have: empty traceability cells, unwritten verification sections, character-
 drifted ACs, unresolvable catalog cites, or doubled boilerplate verbs.
 
 Run:   python3 scripts/validate_fr.py <spec-dir>
 Exit:  0 clean · 1 failures, printed as "<file> <FR-id> <check>"
-Phase: run after Stage 5, before Stage 6. The gate record lands in
-       state.validator_runs with stage 5 on pass.
+Phase: run after Stage 6, before Stage 7. The gate record lands in
+       state.validator_runs with stage 6 on pass.
 
 Not checked: semantic quality of BR/VR/ERR text. The gate verifies structure
 and traceability — that every claim resolves — not whether a rule is wise.
@@ -27,6 +26,7 @@ from pathlib import Path
 
 FR = re.compile(r"\bFR-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
+WF = re.compile(r"\bWF-\d{3}\b")
 AC = re.compile(r"\bAC-\d{3}\.\d+\b")
 NFR_CITE = re.compile(r"\[NFR\s*§([\d.]+)\]")
 # Reaction cites point at the project catalog copy, never the template path.
@@ -128,6 +128,24 @@ def main(spec: Path) -> int:
                          "copy, never the template path)")
                     break
 
+    # --- WF design evidence: dangling cites fail, absence is only a notice --
+    # Wireframes (Stage 5) predate FR: an FR may cite WF-XXX as design evidence
+    # (behavior source stays PRD/FS — NEVER derive from WF), so a cited WF must
+    # exist under wireframes/. An FR set that cites no WF at all is legal.
+    wf_defined: set[str] = set()
+    wf_dir = spec / "wireframes"
+    if wf_dir.is_dir():
+        for wf_file in sorted(wf_dir.glob("*.md")):
+            try:
+                wf_defined.update(WF.findall(wf_file.read_text(encoding="utf-8")))
+            except OSError:
+                pass
+    for f, ids, text in found:
+        for wf in sorted(set(WF.findall(text)) - wf_defined):
+            fails.append(f"{f.name} unresolvable-wf-cite {wf} (cites {wf} with no "
+                         "matching WF under wireframes/ — FR cites WF as design "
+                         "evidence only, and evidence must exist)")
+
     # --- traceability matrix: content, not just rows -------------------------
     trace = read("functional-requirements/_fr-uc-traceability.md")
     if not trace:
@@ -177,11 +195,14 @@ def main(spec: Path) -> int:
             runs = json.loads(state).get("validator_runs") or []
         except json.JSONDecodeError:
             runs = []
-        if not any(r.get("stage") == 5 and r.get("result") == "pass" for r in runs):
-            fails.append("gate-not-recorded (state.validator_runs has no stage-5 pass)")
+        if not any(r.get("stage") == 6 and r.get("result") == "pass" for r in runs):
+            fails.append("gate-not-recorded (state.validator_runs has no stage-6 pass)")
 
     for line in fails:
         print(line)
+    if not any(WF.search(text) for _, _, text in found):
+        print("note fr-without-wf-evidence (no WF-XXX cited in this FR set — legal: "
+              "behavior source is PRD/FS; WF is design evidence only)")
     print(f"\n{len(fails)} failure(s)")
     return 1 if fails else 0
 

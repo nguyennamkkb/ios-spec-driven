@@ -7,8 +7,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Wireframe now runs before Function.** The project-docs chain is
+  `PRD → Overview → Design Direction → Feature Screen → **Wireframe** → Function (FR) → UX Flow → RoadMap`
+  (was `… → Function → Wireframe → …`). Structure is proven by Low-Fi + Functional
+  Prototype evidence at Stage 5, then behavior is specified at Stage 6 with the
+  wireframe as *design evidence* — so an FR is never written blind to the layout
+  its own Layout-Leakage Test is meant to survive. Every stage still consumes only
+  earlier stages; `AGENTS.md` carries the chain verbatim.
+- **Consumption direction is enforced, not just documented.** `Wireframe` (Stage 5)
+  consumes PRD §5 + Design Direction §§1–3 + Feature Screen (`F-XXX`) — never FR.
+  `Function` (Stage 6) keeps PRD/FS/DD as the behavior source and reads `Wireframes/`
+  as design evidence only.
+- **Two edge bans, not one.** `validate_roadmap.py` keeps the `WF → FR` ban (now a
+  forward-edge ban: WF is frozen at Stage 5, before FR exists) and adds
+  `FR --derives--> WF`. `FR --traces/covers--> WF` (a design-evidence cite) stays legal.
+- **`validate_fr.py` gains one failing check and one notice.** `unresolvable-wf-cite`
+  fails when an FR cites a `WF-XXX` with no matching file under `wireframes/`
+  (evidence must exist); `fr-without-wf-evidence` prints an informational note and
+  never fails (WF evidence is optional — the behavior source is PRD/FS).
+- **`validate_handoff.py` keeps its FORWARD regex verbatim** (`WF-\d{3}|FR-\d{3}|wireframes/`).
+  At Stage 4 both WF (now 5) and FR (now 6) are still future, so the forward-read
+  ban stays fully lethal; only the user-facing "Stage 6 back-filled" message moved to
+  "Stage 5", and `--allow-backfill` is unchanged.
+
+### Migration — `validator_runs` stage renumber (one-shot)
+
+The FR gate moved from Stage 5 to Stage 6, so a recorded pass must move with it or
+`validate_fr.py` fails `gate-not-recorded`. In each existing
+`specs/<project>/.project-docs-state.json`, rewrite `validate_fr` records only
+(handoff Stage-4 records are untouched):
+
+```jsonc
+// validator_runs: {"stage": 5, "script": "validate_fr.py", ...} -> {"stage": 6, "script": "validate_fr.py", ...}
+```
+
+Schema stays **v5** — `checklists.*` keys are names, not numbers, so no key changes.
+
+### In-flight resume rule (do not grandfather silently)
+
+A state written under the old order with `checklists.fr = "complete"` and
+`checklists.wireframes` pending is inconsistent under the new order (FR/new-6 done
+while WF/new-5 pending). On resume: **hold at Stage 5 (Wireframe)**, keep the
+existing FR artifact, re-run the Layout-Leakage + WF-evidence audit, then re-run
+`validate_fr.py` to record a fresh `stage: 6` pass. Never auto-approve and never
+renumber `completed_steps` silently. A state completed through old Stage 4 resumes
+cleanly at new Stage 5.
+
 ### Added
 
+- **Stage 5 has a machine gate: `validate_wireframe.py`.** The WF↔FS/DD alignment that was prose-only (Upstream Anchor trace table, two-way coverage) is now machine-checked after Stage 5, before Stage 6 — non-zero blocks Stage 6, and the run lands in `state.validator_runs` as `stage: 5`. Same shape as the three existing gates: refuses to pass on an empty inventory (`no-domain-files`, `no-inventory`), fails `fs-screen-uncovered` (FS screen with no WF), `wf-not-in-feature-screen` (WF pointing at no FS screen — slug-joined), `wf-duplicate` + `wf-numbering-gap`, `no-source-uc` / `no-source-ei` / `no-owner-f` (missing cites; `—` allowed only for `(system)`-domain rows), `unresolvable-uc-cite` / `unresolvable-ei-cite` / `unresolvable-f-cite` (dangling cites against PRD §5, the DD §2 EI Annex, and the frozen function map), `forward-read FR-XXX` in the `FR (back-fill)` column on BARE runs (`--allow-backfill` after Stage 6, mirroring the handoff gate), and `gate-not-recorded` without a `validate_wireframe.py` stage-5 pass. Never writes state — the orchestrator records the run. Not checked: DD §§4–5/VD-token reads and archetype/density judgment.
 - **The gate fails a section copied verbatim across screens.** A real run shipped
   §4 fields, §5 actions, §7 error mapping and §9 acceptance **identical in all 16
   screens** — a splash screen declaring an `entry_id` that "must exist for
@@ -62,7 +111,7 @@ toolkit defects, not agent lapses.
   inherit it from `wireframes/0N-[slug].md §D` — a Stage-6 artifact — while the
   same template's two-phase rule forbids forward reads. With no source of truth,
   `IMMEDIATE` was over-assigned (59 of 63 screens). Stage 4 now owns the matrix,
-  Stage 6 back-fills the `WF-XXX` binding, and **at most one `IMMEDIATE` element
+  Stage 5 back-fills the `WF-XXX` binding, and **at most one `IMMEDIATE` element
   is allowed per screen**.
 - **Navigation has an arbiter.** `PRD.md` offered `[NavigationStack/TabView]`
   while Stage 3's anti-default-pattern checklist rejects a tab-bar start, and

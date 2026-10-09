@@ -1,20 +1,20 @@
 # Feature Screen — `FS-XXX` [Screen Name]
 
-> **Per-screen build contract (Step 4).** Produced by `project-docs-feature-screens` from approved PRD + Design Direction, BEFORE function (Step 5) and wireframes (Step 6). **One file per screen, under `feature-screens/FS-NNN-[slug].md`** — this template is copied once per screen, never concatenated. `Feature_Screen.md` is the master index that lists them; it holds rows, not screens. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
+> **Per-screen build contract (Step 4).** Produced by `project-docs-feature-screens` from approved PRD + Design Direction, BEFORE wireframes (Step 5) and function (Step 6). **One file per screen, under `feature-screens/FS-NNN-[slug].md`** — this template is copied once per screen, never concatenated. `Feature_Screen.md` is the master index that lists them; it holds rows, not screens. Says *what goes where + how it behaves* — never visual tokens (no colors, fonts, spacing values, motion curves; those live in `Design_Direction.md` §§4–5).
 
 ---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-XXX`
-- **PRD feature group**: [the group this screen belongs to, named verbatim from PRD §5 Product Truth — Stage 5 files this screen's FRs under that group's `0N-[slug]`]
+- **PRD feature group**: [the group this screen belongs to, named verbatim from PRD §5 Product Truth — Stage 6 files this screen's FRs under that group's `0N-[slug]`]
 - **Trace**: `UC-XXX` (Product Truth source, PRD §5) **+ `EI-XXX`** (perceptual rationale, inherited from Stage 3 `Design_Direction.md` §2 EI Annex). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
 
 > **Cite the EI whose thesis describes THIS screen.** An EI is a perceptual anchor ("Today-state + check-in CTA dominates Home"), not a category — citing an anchor that lands on another screen's job is a wrong trace, not a loose one. If this screen's anchor is not in the annex, that is a Stage-3 gap: raise it, do not stretch an existing EI to cover it. A run cited one EI on 11 of 26 screens, including Splash and Onboarding, which made the whole column decorative.
 - **Status**: Draft / In Review / Approved
 - **Necessity**: `distinct-goal` (exactly one of `distinct-goal` / `focus-task` / `distinct-object` / `entry-point` / `persistent-state` / `decision-complexity` / `top-level-area` — the single strongest P0F Necessity-Test reason this screen exists as its own context)
 
-> two-phase trace rule: phase 1 (this stage) records screens + functions with UC trace only — NO `WF-XXX`/`FR-XXX` links (no forward reads). Phase 2: function stage derives FR from FS; wireframe stage allocates `WF-XXX` and back-fills FS↔WF links. Back-fill receptacle: `WF-XXX` links are written into §1 by the wireframe stage (Step 6) — never by this stage itself. An FS with no downstream FR after phase 2 is either missing FR coverage (open UC review) or a redundant screen (Remove-30% candidate).
+> two-phase trace rule: phase 1 (this stage) records screens + functions with UC trace only — NO `WF-XXX`/`FR-XXX` links (no forward reads). Phase 2: wireframe stage allocates `WF-XXX` and back-fills FS↔WF links; function stage derives FR from FS. Back-fill receptacle: `WF-XXX` links are written into §1 by the wireframe stage (Step 5) — never by this stage itself. An FS with no downstream FR after phase 2 is either missing FR coverage (open UC review) or a redundant screen (Remove-30% candidate).
 
 ---
 
@@ -84,7 +84,7 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 
 ## §8. Function Visibility Matrix (per-screen)
 
-**Stage 4 owns this matrix** — no upstream or downstream source exists for it. Stage 6 (Wireframe) **back-fills** the `WF-XXX` binding into this table (`WF-XXX / §D`); it never re-allocates the classification.
+**Stage 4 owns this matrix** — no upstream or downstream source exists for it. Stage 5 (Wireframe) **back-fills** the `WF-XXX` binding into this table (`WF-XXX / §D`); it never re-allocates the classification.
 
 > **At most ONE `IMMEDIATE` element per screen** — the element that answers the screen's central question. More than one is a hierarchy failure, not a nuance: if everything is immediate, nothing is.
 

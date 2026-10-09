@@ -27,9 +27,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 15. `specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + Overview context)
 16. `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED from stage 4 onward)
 
-**Optional (if FR exists from a prior step):**
-
-17. `specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` (Layout Leakage Audit target)
+**FR is FORBIDDEN here.** Stage 5 (Wireframe) runs BEFORE Stage 6 (Function): `functional-requirements/` does not exist yet, and reading a stale copy would be a forward-read. The Design-Discovered Protocol is the only path from a wireframe to new behavior (WF → candidate → user → UC update → FR at Stage 6).
 
 ---
 
@@ -40,7 +38,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 5. **No silent override of the selected direction's First Glance.** If wireframe cannot realize the perceptual thesis, record the conflict in the Design Direction record and ask the user — do NOT silently modify the direction.
 6. **Divergent concepts required:** Each screen gets ≥3 composition concepts (or inherit directions from Design_Direction). Concepts differ in composition/interaction/hierarchy/disclosure/navigation/mental model — NOT just visual styling.
 7. **Functional Prototype evidence + UX Direction Gate decision must be recorded** before WF-XXX allocation (see P6).
-8. **Every screen references Source EI + Source UC.** Optional Source FR (when FR exists).
+8. **Every screen references Source EI + Source UC.** FR is not cited (allocated at Stage 6, after this stage).
 9. **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
 10. **Visual Hierarchy #1-#4 required** before layout.
 11. **Layout Variants** — ≥1 for Medium/Dense screens.
@@ -48,9 +46,9 @@ Before executing this skill, you MUST read these files and invoke these skills:
 13. **Components reference `_common-components.md`** — don't redefine inline.
 14. **a11y / responsive / dark mode cite `_app-wide-patterns.md`** — don't redefine inline.
 15. **Write files only under `specs/[project-name]/`.**
-16. **Slug 1:1 alignment**: `wireframes/0N-[slug].md` slug MUST match `functional-requirements/0N-[slug].md` slug.
+16. **Slug 1:1 alignment**: `wireframes/0N-[slug].md` slug follows the PRD feature-group order; `functional-requirements/0N-[slug].md` mirrors it at Stage 6.
 17. **Always create split format** — master + N domain files in one pass. Never produce monolithic intermediate.
-18. **Sub-spec rule**: >5 High-priority FRs OR >15 total FRs OR >500 lines → split into sub-spec folder.
+18. **Sub-spec rule**: >5 High-priority screens OR >15 total screens OR >500 lines → split into sub-spec folder.
 19. **Persist before review**: every divergent concept MUST be written to the matching `wireframes/0N-[slug].md §B` before the Low-Fi substance check. That section is the canonical evidence; do not create a duplicate concept document.
 20. **No WF allocation before complete evidence**: Low-Fi and every required Functional Prototype state must be checked before Prototype Comparison, UX Direction Gate, and §G Approved Wireframes.
 21. **Screen Value Contract must survive structural realization.** Every WF records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
@@ -61,6 +59,44 @@ Before executing this skill, you MUST read these files and invoke these skills:
 26. **Prototype remains neutral and pre-FR.** It may reorganize where/when/how functions appear but must not invent required behavior, business rules, permissions, or outcomes.
 27. **Phase A Concept Sprint is owned by `project-docs-design-direction`.** This skill consumes its approved output (`Design_Direction.md` §§1–3 + `concept_direction`), never produces it. Per-screen composition must not contradict the selected direction.
 
+## Research-Backed Layout Numbers (apply in §B–§G; cite the law in the §F Gate record)
+
+> Every number below is a requirement, not inspiration. Each cites its EXTERNAL source — this skill ships into customer projects, so no repo-local reference may appear here. Where the corpus records UNKNOWN, this skill records UNKNOWN: never invent a threshold.
+
+### Touch target ladder (apply the smallest applicable floor, then position)
+1. **Absolute floor: every tappable ≥ 24×24 CSS px.** A smaller visual is legal ONLY with spacing equal to a Ø24px circle that does not intersect another target. 5 exceptions: Spacing, Equivalent, Inline, User-Agent Control, Essential (WCAG 2.2 SC 2.5.8, Level AA). Best practice: reach 24px even when spacing suffices.
+2. **Important/frequent controls: 44×44 CSS px** (WCAG 2.2 SC 2.5.5, Level AAA). Keep a priority list of which controls need AAA (frequency × irreversibility); do NOT force 44px on everything.
+3. **iOS hard rule: hit region ≥ 44×44pt for every button, any input** (finger, pointer, eye, remote); pad small icons invisibly. visionOS: 60×60pt, centers ≥ 60pt apart + 4pt padding (Apple HIG).
+4. **Cross-platform (Android): ≥ 48×48dp (~9mm);** elements 7–10mm; spacing ≥ 8dp; a 36dp visual still carries a 48dp target (Material Design).
+5. **Windows/touch-laptop floor: 7.5mm** (40×40px @135ppi). Dangerous controls (delete, pay) get extra padding and separation from frequent zones (Microsoft Learn).
+6. **Independent convergence (stakeholder evidence): ≥ 1cm×1cm physical** (Parhi et al., via NN/g); MIT finger-pad → 10×10mm minimum; independent sources converge on 44pt / 48px / 9mm / 1cm (NN/g).
+7. **Positional thresholds — LOWER CONFIDENCE (single-source lineage; mark C in reviews):** top of screen 11mm (31pt/42px), bottom 12mm (34pt/46px), middle minimum 7mm (20pt/27px) including width + padding; sticky menus 44–46px; header/footer larger than the middle band (Hoober, via Smashing Magazine).
+8. **Quick-ref rounding: 44–48 dp/pt, minimum 24px, ideal ~9–10mm.**
+
+### Reach & placement (design for the thumb, allow every grip)
+9. **Observed holds (n=1333): one hand 49%, cradle 36%, two hands 15%;** one-handed: right thumb 67%, left 33%; 75% of control interactions use the thumb (Hoober). Design for the thumb by default; grips change with the task, so the safe band is the lower-middle of the screen.
+10. **Sticky bottom menu for few links; full-screen overlay for many; bottom tab bar ≤ 5 items;** primary CTA in the lower-middle thumb reach; a top hamburger needs a reachability fallback (Smashing Magazine; NN/g).
+
+### Attention & load (earn every pixel)
+11. **Working memory is ~4 chunks (3–5), not 7±2** (Cowan 2001). More than ~4 meaning groups per screen → progressive disclosure or split the screen.
+12. **Decision time grows with option count and complexity** (Hick–Hyman law): cut options, split tasks, highlight the recommended choice — the standing justification for the Remove-30% stress test and for capping peer-level CTAs.
+13. **Interaction under 400ms unlocks a productivity jump** (Doherty Threshold). Response timing is FR territory, but WF MUST reserve skeleton/loading state for it (the 7 States already require this).
+14. **Touch time = f(distance, size)** (Fitts's law): put the primary CTA near the thumb; make distant targets larger — the mechanism behind the positional thresholds above.
+15. **Progressive disclosure improves learnability, efficiency, and error rate** (NN/g). This justifies the 5-tier Function Visibility Matrix as a CANDIDATE structure — hiding is organization, never invented behavior.
+16. **Minimize load: no clutter; build on existing mental models** (Jakob's law); **offload** — replace text with images where apt, redisplay already-entered data, smart defaults (NN/g). Mobile forms MUST redisplay entered data across steps.
+17. **Grouping (Gestalt, similarity): same color/shape/size reads as related; color is the strongest grouping cue** (beats layout); similarity is weaker than proximity/common region but the most durable across layouts (NN/g). Group cards with consistent color+shape+size; selected/unselected states MUST differ in an obvious similarity cue.
+18. **Link/CTA color discipline: ONE link/CTA color for the whole app;** everything in that color has the same behavior; NEVER use link color for keywords, headings, or decorative icons (NN/g). Enforced in the P8 audit and `_common-components.md`.
+
+### Type, color, motion-readiness (numbers, not vibes)
+19. **Contrast, direct numbers (WCAG AA): text ≤ 17pt → 4.5:1; ≥ 18pt or bold → 3:1.** Never carry information by color alone.
+20. **Dynamic Type to 200% (watchOS 140%); use system colors** (auto-adapt to Increase Contrast / Dark Mode). Layout Variants for Medium/Dense screens MUST cover 200%.
+21. **Look up pattern libraries before inventing** (Neil, Mobile Design Pattern Gallery); **run review checklists** (Lidwell, Universal Principles of Design, 125); **apply Fitts/Hick/Miller/Jakob directly** (Yablonski, Laws of UX). Reskinning and default-pattern composition fail the divergence quota.
+22. **Ethical retention: Hook-style loops are allowed, but manipulative patterns are banned** — nagging, streak-anxiety, toxic-positivity, false-hierarchy (screened by the FR dark-pattern screen at Stage 6). WF never draws a manipulative pattern even when it would lift retention (Eyal, Hooked).
+23. **Every mobile trade-off ships with its research rationale** (Greever): the §F Gate record cites the LAW behind each decision, not just "judgment".
+
+### UNKNOWN — do not invent
+- Tablet/iPad-specific thumb zones; foldables; landscape reach; left-hand mirror beyond the 67/33 split; per-interaction timing beyond the Doherty 400ms mark; per-posture size/placement thresholds (holds are observed at 49/36/15 but no per-posture thresholds exist; reach charts are approximate per person, device, and grip). **Where a number is UNKNOWN, record UNKNOWN and take the conservative floor above.**
+
 ---
 
 # Create Wireframes Document Set
@@ -70,7 +106,6 @@ Before executing this skill, you MUST read these files and invoke these skills:
 - PRD Product Truth (§5) is approved
 - Need to define structural design: composition, interaction, navigation
 - Need to allocate WF-XXX IDs (after Design Direction is approved)
-- (Optional) Functional Requirements exist from a prior step
 
 ## Objective
 
@@ -81,7 +116,7 @@ Wireframes.md                              # Master index (≤200 dòng)
 wireframes/
 ├── _common-components.md                  # Cross-screen component catalog (copied from template)
 ├── _app-wide-patterns.md                  # App-wide patterns (copied from template)
-├── 0N-[slug].md                           # Per-feature-group wireframes (slug 1:1 with functional-requirements/, follows inline §A-G from this skill §5.2)
+├── 0N-[slug].md                           # Per-feature-group wireframes (slug follows PRD order; functional-requirements/ mirrors it at Stage 6; follows inline §A-G from this skill §5.2)
 └── ...
 ```
 
@@ -100,7 +135,7 @@ wireframes/
 - `specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups)
 - `specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis)
 - `specs/[project-name]/Feature_Screen.md` exists — produced by `project-docs-feature-screens` (Step 4): screen inventory with UC + EI trace (+ frozen `feature-screens/_function-map.md` from that skill's P0; every FS §5 action cites its `F-XXX`)
-- (Optional) `functional-requirements/0N-*.md` files if FR exists from a prior step
+- `functional-requirements/` MUST NOT exist yet — FR is Stage 6 (after this stage); reading it is a forward-read
 
 ---
 
@@ -139,6 +174,21 @@ For each FS screen in Feature_Screen.md:
    - Record the conflict in the Design Direction record and ask the user
    - Do NOT silently modify the approved direction
 
+6. **Emit the Upstream Anchor trace table — MANDATORY before any §B composition.** Read the FULL Step-4 output (not just the index): `Feature_Screen.md` (master index) + every `feature-screens/FS-NNN-[slug].md` + frozen `feature-screens/_function-map.md`. For each FS screen, emit one row BEFORE composing:
+
+```markdown
+| WF (to allocate) | FS screen | Source UC (PRD §5) | Source EI (DD §2) | Owner F-XXX (frozen map) | Archetype (DD-driven) | FS Visibility → WF tiers |
+|---|---|---|---|---|---|---|
+| (next WF-XXX) | FS-001 Home | UC-012 | EI-007 | F-003, F-004 | Action | IMMEDIATE: primary CTA; CONTEXTUAL: … |
+```
+
+Rules:
+- **WF → FS:** every `WF-XXX` maps 1:1 to exactly one FS index entry and cites `Source UC` + `Source EI` + `Owner F-XXX`. A WF with no FS entry is invented structure — STOP.
+- **FS → WF:** every FS index screen MUST have WF coverage. A screen with no WF is a dropped screen — STOP and close the gap (merge/split recorded, never silent).
+- **DD → WF:** the selected concept direction + Identity Statement choose the archetype; First Glance / Counter Hypothesis choose what wins attention at hierarchy #1; the FS Function Visibility Matrix (`IMMEDIATE` … `RARE`) drives the WF display tiers.
+- **FORBIDDEN inputs:** `Design_Direction.md` §§4–5 (VD tokens — neutrality holds) and anything under `functional-requirements/` (does not exist yet at this stage). Loading either is a STOP.
+- **No §B composition without the trace table.** A composition step that cannot point at its trace row does not start.
+
 ### P1: Generate Divergent Composition Concepts
 
 For each screen, generate divergent composition concepts. Concepts differ in **structure**, not just style:
@@ -173,8 +223,8 @@ For each screen, generate divergent composition concepts. Concepts differ in **s
 
 **Selective-read rule**: for each per-domain wireframe file you generate, read **only** the matching files:
 
-1. `Feature_Screen.md` (`FS-XXX` screens in this domain: sections, fields, actions, states) + frozen `feature-screens/_function-map.md` (frozen `F-XXX` behind every §5 action — minted by `project-docs-feature-screens` P0, never here)
-2. `Design_Direction.md` §§1–3 (selected direction, First Glance, Counter Hypothesis, Identity)
+1. `Feature_Screen.md` master index (the FULL screen list — coverage is checked against this, never against memory) + every `feature-screens/FS-NNN-[slug].md` in this domain (sections, fields, actions, states, §8 Visibility Matrix, §1 trace) + frozen `feature-screens/_function-map.md` (frozen `F-XXX` behind every §5 action — minted by `project-docs-feature-screens` P0, never here)
+2. `Design_Direction.md` §§1–3 + §2 EI Annex (selected direction, First Glance, Counter Hypothesis, Identity, EI theses). **Do NOT read §§4–5** — VD tokens stay unread at this stage (neutrality holds); loading them is a STOP.
 3. `PRD.md` §5 Product Truth (feature groups, GF flows, ACs)
 
 **Cache once** (do not re-read for every domain):
@@ -206,14 +256,14 @@ If any file already exists (extended by Designer), do NOT overwrite.
 
 ### P5: Generate Per-Domain Wireframe Files
 
-For each PRD feature group (in PRD order, mirroring `functional-requirements/0N-*.md` order):
+For each PRD feature group (in PRD order; `functional-requirements/` mirrors this order at Stage 6):
 
 #### 5.1 Determine file path
 
 ```
 slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
 file_path = wireframes/{counter:02d}-{slug}.md
-# MUST match functional-requirements/{counter:02d}-{slug}.md
+# MUST match the PRD feature-group order (functional-requirements/{counter:02d}-{slug}.md mirrors this at Stage 6)
 ```
 
 #### 5.2 Generate the file using the 7-section skeleton
@@ -233,8 +283,8 @@ Every per-domain wireframe file MUST follow the canonical §A-G structure define
 #### 5.3 Slug alignment check (mandatory)
 
 Before writing:
-- `functional-requirements/{NN}-{slug}.md` exists
-- `wireframes/{NN}-{slug}.md` target uses the same `{NN}-{slug}`
+- `wireframes/{NN}-{slug}.md` target uses the PRD feature-group `{NN}-{slug}` order
+- `functional-requirements/{NN}-{slug}.md` will mirror this `{NN}-{slug}` at Stage 6 (do not create it here)
 
 Mismatched slug fails the Checklist.
 
@@ -251,17 +301,21 @@ For each WF-XXX in §G, must include:
 - Component list citing `_common-components.md §X.Y`
 - Layout Variants (≥1 for Medium/Dense)
 - 7 States (3 user-context + 4 data)
-- a11y notes citing `_app-wide-patterns.md §1.X`
+- a11y notes citing `_app-wide-patterns.md §1.X` — with DIRECT numbers: touch floor per the ladder above, contrast 4.5:1 (≤17pt) / 3:1 (≥18pt or bold), Dynamic Type to 200%
 - Entry / Exit points (from UC §A.5)
-- Cross-references: Source UC + Source EI + (optional Source FR)
+- Cross-references: Source UC + Source EI (FR cite is a Stage-6 back-fill, never written here)
+- Touch-target row: every tappable shows its size class against the ladder (quick-ref: 44–48 dp/pt, minimum 24px, ideal ~9–10mm); positional thresholds applied with lower-confidence mark where used
+- Thumb-zone placement: primary CTA in the lower-middle thumb reach; top-of-screen actions carry a reachability fallback
+- Meaning-group cap: ≤ ~4 meaning groups per screen (Cowan); more → progressive disclosure or split
+- Link/CTA color: the single app-wide link color, same behavior everywhere
 
 **No design token paths** — wireframe does not specify `${token.color.primary}`. That comes at UI Design.
 
 #### 5.5 Sub-spec rule check
 
 After generating the file, count:
-- High-priority FRs covered (when FR exists)
-- Total FRs covered
+- High-priority screens covered
+- Total screens covered
 - Total lines
 
 If High > 5 OR Total > 15 OR >500 lines → split into sub-spec folder:
@@ -334,7 +388,7 @@ Run **Power User Stress Test**: verify repeated/high-frequency actions are not b
 UX Direction Gate evaluates all required evidence:
 
 - Concept rationale.
-- Low-Fi structural evidence (stage-6 doc concepts).
+- Low-Fi structural evidence (stage-5 doc concepts).
 - Functional Prototype state evidence.
 - Function Visibility Matrix.
 - Remove 30% result.
@@ -344,7 +398,7 @@ UX Direction Gate evaluates all required evidence:
 
 The gate reviews all required evidence (§331–339 above). Record one decision per screen set:
 
-- **Approve**: evidence complete (rationale + Low-Fi + Prototype + matrices + stress tests); allocate WF-XXX.
+- **Approve**: evidence complete (rationale + Low-Fi + Prototype + matrices + stress tests) AND every decision cites its research law (Fitts/Hick/Cowan/Doherty/Gestalt/WCAG/Apple HIG/Material — a record that says only "judgment" is incomplete); allocate WF-XXX.
 - **Revise**: evidence incomplete or fidelity floor missed (see below); rework concepts, regenerate. Cannot proceed without a recorded approve decision.
 - **User override allowed** — phải ghi rõ:
 
@@ -396,6 +450,11 @@ Component → Screen: Expression
   card → WF-004 / WF-006 / WF-007 — all standard card
 ```
 
+Then run the discipline checks:
+- **Link/CTA color:** exactly ONE link/CTA color app-wide; everything in that color has the same behavior; link color never used for keywords, headings, or decorative icons (NN/g).
+- **Touch ladder:** spot-check tappables against the quick-ref (44–48 dp/pt, minimum 24px, ideal ~9–10mm); positional thresholds flagged lower-confidence where applied.
+- **Contrast/DP:** spot-check 4.5:1 (≤17pt) / 3:1 (≥18pt or bold) and Dynamic Type 200% coverage on Medium/Dense variants.
+
 Any deviation requires explicit documentation in §G Approved Wireframes.
 
 ### P9: Rewrite Wireframes.md as Master Index
@@ -404,7 +463,7 @@ Overwrite with template content, filling:
 
 - §1 Project Meta (project name, size, WF total count, EI coverage)
 - §2 Domain Map (auto-fill from `wireframes/0N-*.md` filenames, paired with UC + EI)
-- §3 WF Inventory Summary (compact table grouped by domain, citing Source EI + Source UC)
+- §3 WF Inventory Summary (compact table grouped by domain, citing Source EI + Source UC + Owner F-XXX)
 - §4 UX Direction Gate Results (per screen: prototype coverage, evidence status, winning concept)
 - §5 Checklist status (initial state: all unchecked)
 
@@ -415,11 +474,14 @@ Do NOT copy detailed wireframe content here — it lives in domain files.
 1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
    Self-verify every item before declaring complete.
-2. **Verify all WF-XXX have Source EI + Source UC** — no orphan WF.
+2. **Verify two-way upstream alignment (checkable):**
+   - **WF → FS:** every WF-XXX maps 1:1 to exactly one FS index entry and cites `Source UC` + `Source EI` + `Owner F-XXX` — no orphan WF, no invented screen.
+   - **FS → WF:** every FS index screen has WF coverage — walk the FULL FS index, not memory; a screen with no WF is a dropped screen, STOP and close the gap.
+   - **DD → WF:** archetype + density drive the layout variants; First Glance / Counter Hypothesis own hierarchy #1; the FS Visibility Matrix drives the display tiers.
 3. **Verify Functional Prototype coverage** — Core has two checked candidates; conditional Supporting/Commodity decisions have evidence or justification.
 4. **Verify Prototype stress tests complete + UX Direction Gate decision recorded** — no required screen advances without evidence.
 5. Fix any items that fail the check
-6. Update state file: `checklists.wireframes = "complete"`, `completed_steps` includes 6.
+6. Update state file: `checklists.wireframes = "complete"`, `completed_steps` includes 5.
 7. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
 
 ---
@@ -466,7 +528,7 @@ When drawing ASCII layout, use iOS UI patterns (will be customized via design to
 
 ---
 
-## Cross-Screen Component Consistency Audit (run after UI direction)
+## Cross-Screen Component Consistency Audit (run after WF draft, before UI direction)
 
 After completing all screen wireframes, audit component consistency:
 
@@ -485,9 +547,10 @@ Any inconsistency must be documented in §G Approved Wireframes.
 ## Validation
 
 Validation by:
-- **Machine handoff gate (Stage 4 → Stage 5) is owned by `project-docs-feature-screens`** — it runs BARE (pre-backfill) at Stage 4 and blocks Stage 5 on non-zero exit. This skill consumes its passing output; re-runs AFTER this skill's Step-6 WF back-fill must pass `--allow-backfill`.
+- **Machine handoff gate (Stage 4 → Stage 5) is owned by `project-docs-feature-screens`** — it runs BARE (pre-backfill) at Stage 4 and blocks Stage 5 on non-zero exit. This skill consumes its passing output; re-runs AFTER this skill's Step-5 WF back-fill must pass `--allow-backfill`.
 - **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
 - **UX Direction Gate** (P6) — all EI reviewed and decided
+- **Machine wireframe gate (Stage 5 → Stage 6)** — run `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` BARE (pre-FR-backfill) after allocation + FS back-fill. Non-zero blocks Stage 6; the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Re-runs AFTER Stage 6 back-filled FR cites into the `FR (back-fill)` column must pass `--allow-backfill`.
 - **Checklist sections** at end of:
   - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
 
@@ -502,22 +565,27 @@ Validation by:
 - **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
 - **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at stage 3 UI direction. Remove any visual styling from wireframes.
 - **Screen missing archetype**: derive from EI perceptual thesis.
-- **Slug mismatch**: STOP. Align slugs 1:1 across wireframes/, functional-requirements/.
+- **Slug mismatch**: STOP. Align slugs 1:1 with `functional-requirements/` (which mirrors this order at Stage 6).
 - **Loaded multiple domain files**: re-do with selective-read rule.
 - **WF-XXX ID reused**: STOP. WF IDs are globally unique. Renumber.
 - **Checklist incomplete**: revise, re-run checklist.
+- **FS screen without WF coverage**: STOP. The FS index screen has no WF — close the gap (merge/split recorded, never silent); do NOT invent a screen outside the FS index.
+- **WF cites missing Source UC / Source EI / Owner F-XXX**: STOP. Every WF carries all three cites from the Upstream Anchor trace table; a missing cite is an untraced screen, not a later task.
+- **Conflict with DD direction/Identity/First Glance**: STOP. Record a `PDR-` entry and the gap; do NOT silently override the approved direction.
+- **Loaded `Design_Direction.md` §§4–5 or `functional-requirements/`**: STOP. VD tokens and FR are forbidden inputs at this stage (neutrality + no forward reads); unload and re-run from the Upstream Anchor.
+- **Threshold UNKNOWN (tablet/foldable/landscape/per-posture/per-interaction timing)**: record UNKNOWN and take the conservative floor from the ladder above — never invent a number.
 
 ---
 
 ## Output Contract
 
-- File set: `specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `specs/[project-name]/wireframes/0N-*.md` (per-domain, slug-aligned) + 3 cross-cutting files
+- File set: `specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `specs/[project-name]/wireframes/0N-*.md` (per-domain, slug-aligned) + 3 cross-cutting files + the Upstream Anchor trace table (WF↔FS↔DD rows, emitted before §B composition)
 - **Always split format** — never monolithic
-- **1:1 slug alignment** with `functional-requirements/`
+- **1:1 slug alignment** — `functional-requirements/` mirrors this order at Stage 6
 - IDs: `WF-XXX` (sequential, globally unique, never renumbered)
-- Every WF references Source EI + Source UC
+- Every WF references Source EI + Source UC + Owner F-XXX (two-way alignment verified in P10)
 - Required Functional Prototype candidates, state evidence, Function Visibility Matrix, Remove 30%, and Power User results are persisted before allocation
-- UX Direction Gate decision recorded for all EI
-- No design tokens, no visual styling in this output (UI Design step concern)
+- UX Direction Gate decision recorded for all EI, each decision citing its research law
+- No design tokens, no visual styling in this output (UI Design step concern); no repo-local reference paths — numbers are inlined, sources are external
 - Every reaction cites `doc-templates/_actions-catalog.md §X.Y`
-- Every a11y / responsive / dark mode cites `_app-wide-patterns.md §X.Y`
+- Every a11y / responsive / dark mode cites `_app-wide-patterns.md §X.Y` with direct numbers (touch floor, 4.5:1 / 3:1, Dynamic Type 200%)

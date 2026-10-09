@@ -234,7 +234,7 @@ Applied per-domain instead of per-section.
 Crawl the node inventory from the 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) and write §1 + §2 of `roadmap/_id-matrix.md` from `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_id-matrix.md`:
 
 - §1 Node inventory (`ID | Type | Name | Home | Status`): GF/UC from `PRD.md` §5, FR from `functional-requirements/`, WF from `wireframes/`, Flow from `ux-flows/`, EI from feature screens, Spec/Phase from the P4–P5 spec list above.
-- §2 Edge table (`From | Rel | To | Evidence`): use ONLY the closed relationship vocabulary in `project-docs-contract` §ID Linkage Matrix — `groups`, `derives`, `inspires`, `serves`, `realizes`, `traces`, `covers`, `visits`, `depends-on`, `lands-in`, `constrained-by` (`blocks` is derived, never stored). Banned: WF→FR direct edges, PRD minting WF-XXX, any stage but 3 minting EI-/VD-XXX. Canonical detailed-flow ID is `Flow-XXX` (TF-/SF-XXX are deprecated aliases).
+- §2 Edge table (`From | Rel | To | Evidence`): use ONLY the closed relationship vocabulary in `project-docs-contract` §ID Linkage Matrix — `groups`, `derives`, `inspires`, `serves`, `realizes`, `traces`, `covers`, `visits`, `depends-on`, `lands-in`, `constrained-by` (`blocks` is derived, never stored). Banned: WF→FR direct edges, FR--derives-->WF edges (FR must derive via UC, never from WF), PRD minting WF-XXX, any stage but 3 minting EI-/VD-XXX. Canonical detailed-flow ID is `Flow-XXX` (TF-/SF-XXX are deprecated aliases).
 - §3 Coverage snapshot is filled by the validator run in ## Validation, not by hand.
 
 ### P6: Generate _dependency-graph.md

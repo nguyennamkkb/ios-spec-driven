@@ -5,7 +5,7 @@ Validates the machine-checkable linkage matrix at `roadmap/_id-matrix.md`
 against the per-domain `roadmap/0N-*.md` files and upstream stages:
 
 - every edge endpoint is inventoried (§1), no phantom IDs;
-- no banned edges (WF->FR direct, PRD minting WF, non-stage-3 minting EI/VD);
+- no banned edges (WF->FR direct, FR-derives-WF, PRD minting WF, non-stage-3 minting EI/VD);
 - no required-edge gaps (FR derives, WF covers/realizes/traces, UC covers,
   Flow visits, Spec lands-in);
 - no depends-on cycle (real topological sort);
@@ -172,12 +172,19 @@ def main(spec: Path) -> int:
                 fail(rel, e["line"], f"phantom-endpoint '{v}' "
                      f"({e['from']} {e['rel']} {e['to']} — not in §1 inventory)")
 
-    # Banned edges.
+    # Banned edges. WF->FR is a forward edge (WF is frozen at Stage 5, before
+    # FR exists at Stage 6); FR-derives-WF inverts the behavior source (FR must
+    # derive via UC from PRD/FS — Layout Leakage). FR-traces/covers-WF design
+    # evidence cites are legal and pass.
     for e in edges:
         if (prefix(e["from"]) == "WF" and prefix(e["to"]) == "FR"
                 and e["rel"] in {"covers", "traces", "derives"}):
             fail(rel, e["line"], f"wf-to-fr-direct ({e['from']} {e['rel']} "
                  f"{e['to']} — WF must trace via UC, never straight to FR)")
+        if (prefix(e["from"]) == "FR" and prefix(e["to"]) == "WF"
+                and e["rel"] == "derives"):
+            fail(rel, e["line"], f"fr-to-wf-derives ({e['from']} {e['rel']} "
+                 f"{e['to']} — FR must derive via UC, never straight from WF)")
         if prefix(e["from"]) in {"EI", "VD"} or prefix(e["to"]) in {"EI", "VD"}:
             m = STAGE.search(e["evidence"])
             if m and m.group(1) != "3":

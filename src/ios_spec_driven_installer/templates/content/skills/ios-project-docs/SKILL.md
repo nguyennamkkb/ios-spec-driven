@@ -1,6 +1,6 @@
 ---
 name: ios-project-docs
-description: Create project documentation (PRD, Overview, Design Direction, screenFeature, function, wireframe, UX Flow, Roadmap) — 8-stage Concept-First pipeline. Use when creating full project documentation for a new project or resuming an interrupted set.
+description: Create project documentation (PRD, Overview, Design Direction, screenFeature, wireframe, function, UX Flow, Roadmap) — 8-stage Concept-First pipeline. Use when creating full project documentation for a new project or resuming an interrupted set.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
@@ -35,8 +35,8 @@ Create full project documentation for `<project-name> [options]`.
 | 2 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/Overview.md` | `Overview.md` (skip iff small + user confirm) | none | Overview Checklist |
 | 3 | `project-docs-design-direction` | `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` | `Design_Direction.md` §§1–5 + VD annex | VD-XXX + EI-XXX (only here) | Collection + VD-annex checklists + user Approve |
 | 4 | `project-docs-feature-screens` | `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` | `Feature_Screen.md` index + `feature-screens/` | FS-XXX + F-XXX (only here) | FS Checklist + `validate_handoff.py` |
-| 5 | `project-docs-fr` | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `functional-requirements/` | master + `functional-requirements/` | FR/NFR/ERR/VR-XXX (only here) | FR Checklist + Layout Leakage Test |
-| 6 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `wireframes/` | `Wireframes.md` + `wireframes/` + WF allocation | WF-XXX (only here, post-Gate) | Low-Fi + Prototype checklists + UX Direction Gate |
+| 5 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `wireframes/` | `Wireframes.md` + `wireframes/` + WF allocation | WF-XXX (only here, post-Gate) | Low-Fi + Prototype checklists + UX Direction Gate + `validate_wireframe.py` |
+| 6 | `project-docs-fr` | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `functional-requirements/` | master + `functional-requirements/` | FR/NFR/ERR/VR-XXX (only here) | FR Checklist + Layout Leakage Test |
 | 7 | `project-docs-flows` | `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `ux-flows/` | `UX_Flows.md` + `ux-flows/` | TF/SF-XXX (only here) | Flow Checklist |
 | 8 | `project-docs-roadmap` | `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `roadmap/` | master + `roadmap/` | Spec-XXX + Phase-N (only here) | Roadmap Checklist |
 
@@ -47,7 +47,7 @@ Supporting skills (all steps): `project-docs-lifecycle`, `project-docs-contract`
 ## Checklist Integration
 
 - After each step, run the corresponding template `## Checklist`.
-- Step 3 runs: **concept collection checklist** (concept-sprint.md, at stage 3, applied to `Design_Direction.md` §§1–3) + **VD-annex checklist** (at stage 3 UI direction). Wireframe checklists (Low-Fi, Prototype, UX Direction decision) run at Step 6.
+- Step 3 runs: **concept collection checklist** (concept-sprint.md, at stage 3, applied to `Design_Direction.md` §§1–3) + **VD-annex checklist** (at stage 3 UI direction). Wireframe checklists (Low-Fi, Prototype, UX Direction decision) run at Step 5.
 - Unchecked **[REQUIRED]** holds progression; **[OPTIONAL]** items verify unless `--strict` (with `--strict`, unchecked OPTIONAL also holds).
 
 ---
@@ -96,8 +96,8 @@ For each step:
 | 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Checklist |
 | **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` (concept collection + VD production)** | **Collection checklist + VD-annex checklist** |
 | 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-feature-screens` | FS Checklist (trace + states + error cover) |
-| 5 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
-| 6 | `Wireframes.md` + `wireframes/` + WF allocation | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision |
+| 5 | `Wireframes.md` + `wireframes/` + WF allocation | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision + `validate_wireframe.py` (non-zero blocks Stage 6) |
+| 6 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
 | 7 | `UX_Flows.md` + `ux-flows/` | `project-docs-flows` | Flow Checklist |
 | 8 | `Project_Implementation_Roadmap.md` + `roadmap/` | `project-docs-roadmap` | Roadmap Checklist |
 
@@ -159,56 +159,20 @@ A single `Feature_Screen.md` containing every screen inline is a monolithic docu
    - 6 screen states (`loading` / `content` / `empty` / `error` / `offline` / `permission-denied`)
    - per-screen Function Visibility Matrix (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`)
    - 3–5 Given/When/Then acceptance
-3. Rules: NO VD tokens (colors/fonts/spacing/motion stay in `Design_Direction.md` §§4–5); two-phase trace — phase 1 (here): screens + functions recorded with UC trace only, NO `WF-XXX`/`FR-XXX` links (no forward reads); phase 2: function stage derives FR from FS (FS→FR forward), wireframe stage allocates `WF-XXX` and back-fills FS↔WF links; the `WF → FR` direct path stays banned (Step 5 rule)
+3. Rules: NO VD tokens (colors/fonts/spacing/motion stay in `Design_Direction.md` §§4–5); two-phase trace — phase 1 (here): screens + functions recorded with UC trace only, NO `WF-XXX`/`FR-XXX` links (no forward reads); phase 2: wireframe stage allocates `WF-XXX` and back-fills FS↔WF links, function stage derives FR from FS (FS→FR forward, plus WF design evidence); the `WF → FR` direct path stays banned (Step 6 rule: NEVER derive FR from layout)
 4. **Per-screen specificity is the whole point of this stage.** §2 entry/exit, §4 fields, §5 actions, §7 error mapping and §9 acceptance are the sections that differ from screen to screen. A §4/§5/§7/§9 block that would read identically on another screen is boilerplate, not a build contract — a splash screen has no `entry_id` to edit, and a paywall is the only screen that can raise `purchase_failed`. §8 is **one row per element**, each row's Visibility cell holding exactly one class token; a single row packing the classes into the element cell is not a matrix. The machine gate fails any section identical across three or more screens, so writing one screen and copying it to fifteen is a guaranteed loop-back.
 5. Run Checklist
 6. Ask user: **Approve / Modify / Pause**
 
 ---
 
-## Step 5: Functional_Requirements.md
+## Step 5: Wireframe
 
-After Step 4 approved.
+Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the 5D UX Direction Gate decision is recorded — never in FS, FR, or flows. Back-fill rule (two-phase trace, phase 2): after allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace; FS screens recorded at Step 4 by `project-docs-feature-screens` carry UC trace only until this back-fill lands. The FS files stay owned by `project-docs-feature-screens` — this back-fill is the sole exception.
 
-1. Read `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/` + approved PRD (incl. Product Truth §5) + approved Overview + approved Design_Direction + approved FS-XXX screens relevant to the FR set
-2. Invoke `project-docs-fr`
-3. **Derive FR from:**
-   - PRD Product Truth (§5: feature groups + GF flows + ACs)
-   - business/system constraints
-4. Use Design_Direction / FS only for:
-   - rationale
-   - traceability
-   - contradiction detection
-   - Layout Leakage review
-5. Run mandatory Layout Leakage Test:
+## 5A — Divergent Structural Concepts (doc-artifacts, no renders)
 
-> If the entire layout changes, must this requirement still remain true?
-
-6. New behavior discovered by design must follow:
-
-```text
-FS / Design_Direction
-→ Design-Discovered Requirement Candidate
-→ PRD §5 review/update
-→ FR derive
-```
-
-Never `WF → FR` directly.
-
-7. Dark-pattern screen — flag any FR exhibiting manipulation; every flagged FR requires an explicit exit path or consent record:
-   - nagging (repeated prompts pushing an action the user declined) → flag + add decline-persistence (no re-prompt window or user setting to disable)
-   - toxic-positivity / forced positivity (blocking progress behind upbeat coercion) → flag + neutral path with identical outcome
-   - false-hierarchy (visual prominence implying importance the FR doesn't grant) → flag + prominence must match FR priority
-   - record per flagged FR: pattern name + exit path or consent record + reviewer sign-off
-8. Run Checklist
-
-## Step 6: Wireframe
-
-Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the 6D UX Direction Gate decision is recorded — never in FS, FR, or flows. Back-fill rule (two-phase trace, phase 2): after allocation, write each `WF-XXX` into the corresponding `FS-XXX` §1 trace; FS screens recorded at Step 4 by `project-docs-feature-screens` carry UC trace only until this back-fill lands. The FS files stay owned by `project-docs-feature-screens` — this back-fill is the sole exception.
-
-## 6A — Divergent Structural Concepts (doc-artifacts, no renders)
-
-1. Read `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `{{IDE_CONFIG_DIR}}doc-templates/wireframes/` + approved `Design_Direction.md` §§1–3 + approved PRD (incl. Product Truth §5)
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `{{IDE_CONFIG_DIR}}doc-templates/wireframes/` + approved `Design_Direction.md` §§1–3 + approved PRD (incl. Product Truth §5) + approved `Feature_Screen.md` (`FS-XXX` + frozen `F-XXX` function map)
 2. Invoke `project-docs-wireframes` (P0–P5): per-screen structural concepts constrained by the selected product direction:
    - Core screens: 3
    - Supporting screens: 2
@@ -220,7 +184,7 @@ Ownership: `WF-XXX` allocates ONLY here, by `project-docs-wireframes`, after the
 5. **Do not allocate `WF-XXX` yet**
 6. Apply the Low-Fi substance checklist (wireframes-local, doc concepts only) to the doc concepts: required distinctness per importance tier (Core 3 / Supporting 2 / Commodity skip with justification), neutral foundation (no VD tokens, no brand colors, no gradient/glass/final imagery), faithful PRD/DD realization without invented behavior, legible scan/density/hierarchy/reachability. Record complete/revise per concept; incomplete loops back to revision, never forward.
 
-## 6B — Functional Prototype Candidate Selection + Specification (doc-artifacts, no renders)
+## 5B — Functional Prototype Candidate Selection + Specification (doc-artifacts, no renders)
 
 - Core screens: prototype top 2 directions — mandatory
 - Supporting screens: prototype winner when interaction is non-trivial / contextual / state-heavy / progressive / gesture-based
@@ -255,7 +219,7 @@ FS-001 / Prototype-A / P2
 Apply the Functional Prototype substance checklist (wireframes-local, doc state sequences only) to the doc state sequences: every required state present, progression reaches the primary outcome or recovery without dead ends, function visibility matches the persisted matrix (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`), no invented behavior. Record complete/revise; incomplete loops back to revision, never forward.
 
 
-## 6C — Prototype Critique + Stress Tests
+## 5C — Prototype Critique + Stress Tests
 
 Run:
 
@@ -279,13 +243,13 @@ Check whether a repeat user can still complete the task efficiently.
 Together:
 
 ```text
-## 6D — UX Direction Gate Decision + Commit WF
+## 5D — UX Direction Gate Decision + Commit WF
 
 Record the UX Direction Gate decision (judgment, no weighted rubric) using:
 
 - concept rationale
-- Low-Fi structural evidence (6A doc concepts)
-- Functional Prototype state evidence (6B doc sequences)
+- Low-Fi structural evidence (5A doc concepts)
+- Functional Prototype state evidence (5B doc sequences)
 - Function Visibility Matrix
 - Remove 30% result
 - Power User result
@@ -301,7 +265,7 @@ Review dimensions (no weights, no scores):
 - accessibility
 - distinctiveness
 - complexity
-- ethics (no dark patterns: nagging / streak-anxiety / toxic-positivity / false-hierarchy screened at Step 5)
+- ethics (no dark patterns: nagging / streak-anxiety / toxic-positivity / false-hierarchy screened at Step 6)
 
 Mobile ergonomics (all 3 recorded alongside the dimensions above):
 - touch targets ≥44pt — every tappable element measures ≥44×44pt (iOS HIG minimum); exceptions documented with rationale
@@ -316,6 +280,45 @@ Only after the UX Direction Gate approve decision is recorded:
 4. Back-fill: write each allocated `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2)
 5. Skill sets:
    - `checklists.wireframes = "complete"`
+6. Run the machine wireframe gate BARE (pre-FR-backfill): `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` — non-zero blocks Stage 6, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is.
+
+---
+
+## Step 6: Functional_Requirements.md
+
+After Step 5 approved.
+
+1. Read `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/` + approved PRD (incl. Product Truth §5) + approved Overview + approved Design_Direction + approved FS-XXX screens relevant to the FR set + approved Wireframes (`WF-XXX` design evidence ONLY — behavior source stays PRD/FS)
+2. Invoke `project-docs-fr`
+3. **Derive FR from:**
+   - PRD Product Truth (§5: feature groups + GF flows + ACs)
+   - business/system constraints
+4. Use Design_Direction / FS / Wireframes only for:
+   - rationale
+   - traceability
+   - contradiction detection
+   - Layout Leakage review (WF design evidence — behavior source stays PRD/FS)
+5. Run mandatory Layout Leakage Test:
+
+> If the entire layout changes, must this requirement still remain true?
+
+6. New behavior discovered by design must follow:
+
+```text
+FS / Design_Direction / Wireframes
+→ Design-Discovered Requirement Candidate
+→ PRD §5 review/update
+→ FR derive
+```
+
+Never `WF → FR` directly.
+
+7. Dark-pattern screen — flag any FR exhibiting manipulation; every flagged FR requires an explicit exit path or consent record:
+   - nagging (repeated prompts pushing an action the user declined) → flag + add decline-persistence (no re-prompt window or user setting to disable)
+   - toxic-positivity / forced positivity (blocking progress behind upbeat coercion) → flag + neutral path with identical outcome
+   - false-hierarchy (visual prominence implying importance the FR doesn't grant) → flag + prominence must match FR priority
+   - record per flagged FR: pattern name + exit path or consent record + reviewer sign-off
+8. Run Checklist
 
 ---
 
@@ -390,11 +393,11 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 - `WF-XXX`: only `project-docs-wireframes`, after UX Direction Gate
 - `VD-XXX`: only `project-docs-design-direction`, after VD-annex checklist
-- `FS-XXX`: only `project-docs-feature-screens`, at Step 4, before FR/WF (WF links back-filled at Step 6 by `project-docs-wireframes` — the sole exception to feature-screens file ownership)
-- `FR-XXX`: only `project-docs-fr`, at Step 5
+- `FS-XXX`: only `project-docs-feature-screens`, at Step 4, before WF/FR (WF links back-filled at Step 5 by `project-docs-wireframes` — the sole exception to feature-screens file ownership)
+- `FR-XXX`: only `project-docs-fr`, at Step 6
 - `TF-/SF-XXX`: only `project-docs-flows`
 - PRD Product Truth never references canonical WF
-- EI-XXX: only `project-docs-design-direction`, at Stage 3 (`Design_Direction.md` §2 EI Annex) — the `UC- → EI- → WF- → VD-` bridge. Stage 4 cites the EI it serves; Stage 6 cites `Source EI`; no stage after 3 mints one.
+- EI-XXX: only `project-docs-design-direction`, at Stage 3 (`Design_Direction.md` §2 EI Annex) — the `UC- → EI- → WF- → VD-` bridge. Stage 4 cites the EI it serves; Stage 5 cites `Source EI`; no stage after 3 mints one.
 
 ## Concern ownership
 
@@ -410,7 +413,7 @@ Completion is not Step 9 and must not alter `current_step` to 9.
 
 ## Functional Prototype
 
-- Runs at 6B post-FR, pre-WF-allocation
+- Runs at 5B pre-FR, pre-WF-allocation
 - May reorganize where/when/how functions appear
 - MUST NOT invent required behavior, business rules, permissions, or outcomes
 
@@ -457,7 +460,7 @@ checklists.design_direction = "complete"
 
 
 ```text
-6A doc concepts complete per importance tier
+5A doc concepts complete per importance tier
 Low-Fi substance checklist (wireframes-local) recorded
 ```
 

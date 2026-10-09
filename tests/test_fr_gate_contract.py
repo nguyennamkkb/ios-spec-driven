@@ -1,4 +1,4 @@
-"""Stage-5 FR gate contract.
+"""Stage-6 FR gate contract.
 
 `validate_fr.py` must exist, ship with installs, be invoked by the FR skill,
 and catch the four failure modes found in the wild (empty traceability cells,
@@ -130,6 +130,71 @@ class FrGateContractTests(unittest.TestCase):
             )
             self.assertEqual(1, code)
             self.assertIn("unresolvable-reaction-cite", out)
+
+
+    def test_stage5_only_record_fails_and_stage6_passes(self):
+        """The gate record moved with FR to Stage 6: a stale stage-5-only
+        pass must fail gate-not-recorded; a stage-6 pass is clean."""
+        import json
+
+        with tempfile.TemporaryDirectory(prefix="fr-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / ".project-docs-state.json").write_text(
+                json.dumps({"validator_runs": [
+                    {"stage": 5, "script": "validate_fr.py", "result": "pass"},
+                ]}),
+                encoding="utf-8",
+            )
+            code, out = run_gate(spec)
+            self.assertEqual(1, code)
+            self.assertIn("gate-not-recorded", out)
+            self.assertIn("stage-6", out)
+        with tempfile.TemporaryDirectory(prefix="fr-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / ".project-docs-state.json").write_text(
+                json.dumps({"validator_runs": [
+                    {"stage": 6, "script": "validate_fr.py", "result": "pass"},
+                ]}),
+                encoding="utf-8",
+            )
+            code, out = run_gate(spec)
+            self.assertEqual(0, code)
+
+    def test_unresolvable_wf_cite_fails_and_resolvable_passes(self):
+        """FR may cite WF as design evidence, but the cited WF must exist
+        under wireframes/ — a dangling cite fails deterministically."""
+        with tempfile.TemporaryDirectory(prefix="fr-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "functional-requirements" / "01-test.md"
+            domain.write_text(
+                domain.read_text(encoding="utf-8") + "\nSee WF-999.\n",
+                encoding="utf-8",
+            )
+            code, out = run_gate(spec)
+            self.assertEqual(1, code)
+            self.assertIn("unresolvable-wf-cite WF-999", out)
+        with tempfile.TemporaryDirectory(prefix="fr-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "functional-requirements" / "01-test.md"
+            domain.write_text(
+                domain.read_text(encoding="utf-8") + "\nSee WF-001.\n",
+                encoding="utf-8",
+            )
+            wf_dir = spec / "wireframes"
+            wf_dir.mkdir()
+            (wf_dir / "01-demo.md").write_text(
+                "# 01 — Demo\n\n### WF-001: Login screen\n", encoding="utf-8"
+            )
+            code, out = run_gate(spec)
+            self.assertEqual(0, code, msg=out)
+
+    def test_fr_without_wf_evidence_is_note_not_failure(self):
+        """WF evidence is optional (behavior source is PRD/FS): a clean FR
+        set citing no WF prints the informational notice and still exits 0."""
+        with tempfile.TemporaryDirectory(prefix="fr-gate-") as tmp:
+            code, out = run_gate(minimal_spec(Path(tmp)))
+            self.assertEqual(0, code)
+            self.assertIn("fr-without-wf-evidence", out)
 
     def test_negative_tests_in_template(self):
         trace = read(

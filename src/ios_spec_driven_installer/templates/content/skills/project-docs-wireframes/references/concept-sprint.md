@@ -100,14 +100,14 @@ Table over the PRD §5 feature groups — one row per group:
 - **Role**: one phrase placing the group in the concept's story (backbone / reward / safety net / spice / emergency brake...).
 - **Binding principle**: 1–2 hard constraints the group must obey (limits, prohibitions, performance floors). Must be checkable at FR review.
 - End with a **build priority order** (which groups first, which parallel, which P1).
-- Rule: NO input/output/rule detail here — that is Stage 5 FR's job. If a row needs >2 sentences of mechanism, it belongs downstream.
+- Rule: NO input/output/rule detail here — that is Stage 6 FR's job. If a row needs >2 sentences of mechanism, it belongs downstream.
 
 ### §2B. Arrangement orientation
 
 - **Screen frame**: which screens/regions exist, derived from the concept's navigation model + (if present) the style reference's layout grammar. Name each region's job in one line.
 - **Attention law (binding)**: strict ordering of what wins attention on a screen (e.g. mascot + headline/CTA > status chip > chart/list). Exceptions named explicitly (paywall/error/crisis may win when present).
 - **Touch rules**: max taps from Home for core actions (log ≤1 tap, repair ≤2 taps...) — checkable at WF review.
-- Rule: NO per-screen sections/fields/actions here — that is Stage 4 FS + Stage 6 WF's job.
+- Rule: NO per-screen sections/fields/actions here — that is Stage 4 FS + Stage 5 WF's job.
 
 ## 6C. Style Reference (optional — only when user supplies reference images)
 
@@ -130,6 +130,6 @@ A direction is complete when ALL of these hold; otherwise regenerate it:
 - [ ] **[REQUIRED]** Research anchors: ≥1 sourced PRD research insight per direction (no fabricated anchors)
 ## Integration With Downstream
 
-- **6A per-screen composition**: constrained by the selected direction — compositions may vary per screen but must not contradict the direction's navigation model / mental model
+- **5A per-screen composition**: constrained by the selected direction — compositions may vary per screen but must not contradict the direction's navigation model / mental model
 - **Stage 3 UI direction**: the Identity Statement is a binding input; signature elements must be realized, not diluted
-- **FR (Stage 5)**: design-discovered behaviors from the sprint follow the Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR), never direct
+- **FR (Stage 6)**: design-discovered behaviors from the sprint follow the Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR), never direct

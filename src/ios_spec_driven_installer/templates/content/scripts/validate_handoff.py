@@ -8,7 +8,7 @@ Run:   python3 scripts/validate_handoff.py <spec-dir>
 Exit:  0 clean · 1 failures, printed as "<file> <FS-id> <check>"
        A spec whose feature-screens/ yields no screen heading is a failure, never
        a pass — an empty set is not evidence.
-Phase: run after Stage 4, before Stage 5. Once Stage 6 back-fills `WF-XXX` into
+Phase: run after Stage 4, before Stage 5. Once Stage 5 back-fills `WF-XXX` into
        FS §1 the forward-read check no longer applies — pass --allow-backfill.
 
 Not checked: geometric constants. The baseline ergonomics numbers belong to the
@@ -299,7 +299,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
             forward = FORWARD.search(body)
             if forward:
                 fail(f"forward-read {forward.group(0)} (two-phase trace forbids it — "
-                     "if Stage 6 back-filled this into §1, re-run with --allow-backfill)")
+                     "if Stage 5 back-filled this into §1, re-run with --allow-backfill)")
 
         # The override must be declared in the screen's own content — the checklist
         # item that merely *mentions* `PDR-` must not satisfy it, or every screen

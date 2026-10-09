@@ -29,15 +29,15 @@ Step 3:  Design Direction (concept collection + stage 3 UI direction + approval)
         Approval: user Approve amounts to design validation (approved UI direction + VD annex, no renders)
 Step 4:  Feature_Screen.md                       (master index ≤200 dòng — an index, not a container)
         + feature-screens/FS-NNN-[slug].md       (one file per screen; `FS-XXX`)
-Step 5:  Functional_Requirements.md              (master index ≤200 dòng)
-        + functional-requirements/0N-[slug].md  (slug 1:1 với wireframes/)
-        + functional-requirements/_nfr-catalog.md
-        + functional-requirements/_fr-uc-traceability.md
-Step 6:  Wireframes.md                       (master index ≤200 dòng)
+Step 5:  Wireframes.md                       (master index ≤200 dòng)
             + wireframes/0N-[slug].md           (slug 1:1 với functional-requirements/)
             + wireframes/_common-components.md
             + wireframes/_app-wide-patterns.md
-        6A-6D: Divergent concepts + Functional Prototype Sprint + UX Direction Gate + WF allocation
+        5A-5D: Divergent concepts + Functional Prototype Sprint + UX Direction Gate + WF allocation
+Step 6:  Functional_Requirements.md              (master index ≤200 dòng)
+        + functional-requirements/0N-[slug].md  (slug 1:1 với wireframes/)
+        + functional-requirements/_nfr-catalog.md
+        + functional-requirements/_fr-uc-traceability.md
 Step 7:  UX_Flows.md                             (master index ≤200 dòng)
         + ux-flows/0N-[slug].md                 (slug 1:1 với wireframes/)
         + ux-flows/_ux-flows-skeleton.md
@@ -51,9 +51,9 @@ Step 8:  Project_Implementation_Roadmap.md       (master index ≤200 dòng)
 ```
 
 **Key chain notes (8 stages):**
-- **Step 3 is design-direction only** — concept collection + stage 3 UI direction + approval; wireframe content lives at stage 6.
+- **Step 3 is design-direction only** — concept collection + stage 3 UI direction + approval; wireframe content lives at stage 5.
 - **Concept collection** — ≥3 product-level concept directions (nav model + mental model + metaphor), anti-default-pattern checklist, Identity Statement ("chất riêng"), completeness checklist (no scoring), user chọn hướng (`concept_direction`).
-- **UI direction chạy TRƯỚC function** — UI direction đọc PRD truth + DD §§1–3; FR (stage 5) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
+- **UI direction chạy TRƯỚC function** — UI direction đọc PRD truth + DD §§1–3; FR (stage 6) và UX Flows (stage 7) kế thừa design đã approved (UI-direction approval) làm bằng chứng.
 - **Slug 1:1 alignment**: from Step 2 onward, all **per-domain** files across `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. `feature-screens/` is **per screen** (`FS-NNN-[slug].md`) and is deliberately not part of this alignment — Stage 4 is per-screen, Stages 5–8 are per-domain, and the bridge is the PRD feature group named in each FS §1. Truth lives in `PRD.md §5 Product Truth`; reaction vocabulary lives in `doc-templates/_actions-catalog.md`.
 - **Step 4 is a master index + one file per screen** — `Feature_Screen.md` lists the `FS-XXX` rows and nothing else; the screens themselves live in `feature-screens/FS-NNN-[slug].md`. A single `Feature_Screen.md` holding all the screens inline is a monolithic document: no downstream stage can address one screen, and the machine gate refuses it.
 
@@ -72,7 +72,7 @@ Rules:
 
 Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs using `.Y` notation.
 
-**EI- (Experience Intent) is a real allocated ID, produced at Stage 3.** It is the perceptual-rationale bridge from Product Truth to visual realization (`UC- → EI- → WF- → VD-`); it is not a screen — one EI may become one screen, several screens, a sheet, an inline interaction, or no screen at all. Allocated by `project-docs-design-direction` in `Design_Direction.md` §2 EI Annex, frozen after allocation, never renumbered. Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 6 (Wireframe) cites `Source EI`. **No stage other than Stage 3 allocates `EI-XXX`.**
+**EI- (Experience Intent) is a real allocated ID, produced at Stage 3.** It is the perceptual-rationale bridge from Product Truth to visual realization (`UC- → EI- → WF- → VD-`); it is not a screen — one EI may become one screen, several screens, a sheet, an inline interaction, or no screen at all. Allocated by `project-docs-design-direction` in `Design_Direction.md` §2 EI Annex, frozen after allocation, never renumbered. Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 5 (Wireframe) cites `Source EI`. **No stage other than Stage 3 allocates `EI-XXX`.**
 
 | Prefix | Artifact | Example | Allocated at |
 |--------|----------|---------|--------------|
@@ -81,16 +81,16 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 | **EI-** | **Experience Intent** | **EI-007** | **Stage 3 `project-docs-design-direction` — `Design_Direction.md` §2 EI Annex (screen-agnostic; not a stage artifact)** |
 | **FS-** | **Feature Screen** | **FS-005** | **Stage 4 `project-docs-feature-screens` — `feature-screens/FS-NNN-[slug].md`, numbered in PRD §8 inventory order** |
 | F- | Function | F-007 | Step 4 `project-docs-feature-screens` — `feature-screens/_function-map.md`, frozen after |
-| WF- | Wireframe Screen | WF-013 | Step 6 Wireframes (post UX Direction Gate) |
-| FR- | Functional Requirement | FR-031 | Step 5 Functional Requirements |
-| NFR- | Non-Functional Requirement | NFR-002 | Step 5 Functional Requirements |
+| WF- | Wireframe Screen | WF-013 | Step 5 Wireframes (post UX Direction Gate) |
+| FR- | Functional Requirement | FR-031 | Step 6 Functional Requirements |
+| NFR- | Non-Functional Requirement | NFR-002 | Step 6 Functional Requirements |
 | AC- | Acceptance Criterion | AC-003.1 | PRD §5 Product Truth (carried forward) |
 | AF- | Alternative Flow | AF-001.1 | PRD §5 Product Truth |
 | **TF-** | **Detailed Interaction Flow** | **TF-009** | **Step 7 UX Flows ONLY (screen-aware, state-aware, event-aware)** |
 | **SF-** | **Interaction Sub-Flow** | **SF-002.1** | **Step 7 UX Flows ONLY** |
 | BR- | Business Rule | BR-004.1 | PRD §5 Product Truth |
-| ERR- | Error Scenario | ERR-005.2 | Step 5 / 7 |
-| VR- | Validation Rule | VR-003.1 | Step 5 |
+| ERR- | Error Scenario | ERR-005.2 | Step 6 / 7 |
+| VR- | Validation Rule | VR-003.1 | Step 6 |
 | VD- | Visual Direction | VD-001 | **Stage 3 UI direction** |
 
 **ID prefixes:** `EI-` (Experience Intent) and `VD-` (Visual Direction).
@@ -104,7 +104,7 @@ EI-007                    ← Experience Intent (1 hoặc nhiều, hoặc không
   ↓
 FS-005  (feature-screens/) ← Feature Screen (cấp ở bước 4, theo thứ tự PRD §8)
   ↓
-WF-013 / WF-014           ← Wireframe Screen (cấp ở Step 6, back-fill vào FS §1)
+WF-013 / WF-014           ← Wireframe Screen (cấp ở Step 5, back-fill vào FS §1)
   ↓
 UI realization under VD-001  ← Visual Direction (product-level, không phải 1 VD/screen)
 ```
@@ -124,10 +124,10 @@ Rules:
 - **EI-XXX frozen + VD-XXX cũng tuân thủ stability rule.** Frozen EI IDs KHÔNG recycle. New `EI-XXX` is allocated ONLY at Stage 3 (`project-docs-design-direction`) — never retro-allocated by Stage 4/5/6; a downstream stage that needs a new perceptual rationale raises a loop-back to Stage 3 instead of minting an ID.
 - Sub-IDs (`.Y`) extend a parent. `AC-003.1` is the first criterion of `UC-003`. (AC extends UC, not FR — UC skill assigns AC IDs at UC creation time; FR carries them forward verbatim.)
 - Cross-references always use the full ID, never plain text descriptions.
-- **No premature ID allocation:** PRD không cấp WF-XXX. Chỉ Wireframe skill mới cấp WF-XXX (stage 6).
+- **No premature ID allocation:** PRD không cấp WF-XXX. Chỉ Wireframe skill mới cấp WF-XXX (stage 5).
 - **`FS-NNN` is numbered in PRD §8 inventory order** — `FS-001` is screen #1 of §8. A screen §8 lists but Stage 4 defers is recorded as `deferred` in `Feature_Screen.md`; a screen Stage 4 adds that §8 does not list is a §8 gap — fix §8 first. This is the only thing that keeps the two lists synchronised, and it is checkable.
-- **Cardinality (the bridge rules).** One UC → 1..n FS · one FS → 1..n UC · **every FS cites ≥1 EI** · one EI → 1..n FS **only where its thesis genuinely recurs** · FS ↔ WF is ~1:1, and a merge or split between Stage 4 and Stage 6 is recorded, never silent.
-- **An FS names its PRD feature group** in §1. Stage 4 is per-screen (`FS-NNN-[slug].md`) while Stages 5–8 are per-domain (`0N-[slug].md`), so the two never align by filename — the feature group is how Stage 5 knows which per-domain file a screen's FRs land in.
+- **Cardinality (the bridge rules).** One UC → 1..n FS · one FS → 1..n UC · **every FS cites ≥1 EI** · one EI → 1..n FS **only where its thesis genuinely recurs** · FS ↔ WF is ~1:1, and a merge or split between Stage 4 and Stage 5 is recorded, never silent.
+- **An FS names its PRD feature group** in §1. Stage 4 is per-screen (`FS-NNN-[slug].md`) while Stages 5–8 are per-domain (`0N-[slug].md`), so the two never align by filename — the feature group is how Stage 6 knows which per-domain file a screen's FRs land in.
 - **An EI thesis must be screen-agnostic** — a perceptual rule, not a description of one screen. `The primary daily action dominates its surface` recurs and may be cited by several screens; `…dominates Home` names one screen, so it is that screen's EI and must not be cited elsewhere. A run cited a Home-specific EI on 11 screens and made the whole column decorative.
 - **F-XXX is minted only at Step 4 (`project-docs-feature-screens` P0)** in `feature-screens/_function-map.md`, frozen after. No later stage mints, renumbers, or recycles F-IDs.
 - **Every FS §5 action cites exactly one F-XXX** from the function map (the Function column). An action without its function cite is unmapped work.
@@ -162,11 +162,11 @@ Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX 
 |-----|-----------|-----------|
 | `groups` | GF → UC | PRD §5 Product Truth |
 | `groups` | Phase → Spec | Roadmap (`_dependency-graph.md` Phase Structure) |
-| `derives` | UC → FR | Stage 5 Functional Requirements |
+| `derives` | UC → FR | Stage 6 Functional Requirements |
 | `inspires` | UC → EI | Stage 3 `project-docs-design-direction` (EI Annex) |
 | `serves` | FS → EI | Stage 4 Feature Screen (§1 trace) |
-| `realizes` | WF → EI | Stage 6 Wireframes (Source EI) |
-| `traces` | WF → UC | Stage 6 Wireframes |
+| `realizes` | WF → EI | Stage 5 Wireframes (Source EI) |
+| `traces` | WF → UC | Stage 5 Wireframes |
 | `covers` | Spec → FR / UC / WF | Roadmap per-domain §B + §C (`Covers` field) |
 | `covers` | File → FR | Roadmap per-domain §C (`Covers` field) |
 | `visits` | Flow → WF | Stage 7 UX Flows |
@@ -181,8 +181,8 @@ Clean separation between Goal Flow (UC-level) and Detailed Interaction Flow (UX 
 | PRD (Product Truth) | `groups` (GF → UC) |
 | Stage 3 Design Direction | `inspires` (UC → EI); allocates `EI-XXX`, `VD-XXX` |
 | Stage 4 Feature Screen | `serves` (FS → EI); allocates `FS-XXX` |
-| Stage 5 Functional Requirements | `derives` (UC → FR); `constrained-by` source (`NFR-XXX` catalog) |
-| Stage 6 Wireframes | `realizes` (WF → EI), `traces` (WF → UC); allocates `WF-XXX` |
+| Stage 5 Wireframes | `realizes` (WF → EI), `traces` (WF → UC); allocates `WF-XXX` |
+| Stage 6 Functional Requirements | `derives` (UC → FR); `constrained-by` source (`NFR-XXX` catalog); cites WF as design evidence (`traces`/`covers`) |
 | Stage 7 UX Flows | `visits` (Flow → WF); allocates `Flow-XXX` |
 | Stage 8 Roadmap | `covers` (Spec → FR/UC/WF, file → FR), `depends-on` (Spec → Spec), `lands-in` (Spec → Phase), `groups` (Phase → Spec) |
 
@@ -190,7 +190,7 @@ Rules:
 
 - **Canonical detailed-flow ID is `Flow-XXX`.** `TF-/SF-XXX` are deprecated aliases and MUST NOT be minted in new docs.
 - **`blocks` is DERIVED, never stored.** It is the inverse of `depends-on`, computed by the validator — never write a `blocks` edge in `_id-matrix.md`.
-- **Banned edges (validator rejects):** `WF → FR` direct; PRD mints `WF-XXX`; any stage but Stage 3 mints `EI-`/`VD-XXX`.
+- **Banned edges (validator rejects):** `WF → FR` direct and `FR --derives--> WF` (behavior source is PRD/FS, never layout); PRD mints `WF-XXX`; any stage but Stage 3 mints `EI-`/`VD-XXX`. `FR --traces/covers--> WF` (design evidence) is allowed.
 
 ---
 
@@ -208,7 +208,7 @@ Documents must link forward and backward to maintain traceability.
 | EI- entries | VD- direction | `EI-007` realized under `VD-001` |
 | WF- screens | EI- intent | `WF-013` serves `EI-007` |
 | WF- screens | UC- requirements | `WF-013` covers `UC-003, UC-004` |
-| WF- screens | FR- requirements (khi FR tồn tại) | `WF-013` covers `FR-031` |
+| WF- screens | FR- requirements (FR at Stage 6 cites back WF as design evidence) | `WF-013` is cited by `FR-031` |
 | FR- entries | UC- parent | `FR-031` → `UC-012` |
 | FR- entries | Relevant EI (experience rationale) | `FR-031` → `EI-007` |
 | FR- entries | Relevant WF (design evidence) | `FR-031` → `WF-013` |
@@ -226,9 +226,9 @@ Rules:
 
 - **Every UC maps to ≥1 EI** (EI = perceptual-rationale label, nếu UX-relevant) HOẶC mark `N/A-EXPERIENCE` với justification (vd background sync, internal telemetry).
 - **Every EI maps to ≥1 UC** (no orphan EI-label).
-- **Bidirectional mapping:** nếu `FS-XXX` trace `UC-XXX` (PRD §5) thì wireframe stage back-fill `WF-XXX` vào FS §1 — two-phase trace, links work both ways after phase 2.
-- Every FR must trace to at least one FS (FR is **behavioral**, derives from FS functions + PRD truth + business constraints, NOT from layout).
-- Every FR ideally references relevant FS rationale and WF (post-back-fill) — STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
+- **Bidirectional mapping:** nếu `FS-XXX` trace `UC-XXX` (PRD §5) thì wireframe stage (Step 5) back-fill `WF-XXX` vào FS §1 — two-phase trace, links work both ways after phase 2.
+- Every FR (Stage 6) must trace to at least one FS (FR is **behavioral**, derives from FS functions + PRD truth + business constraints, NOT from layout).
+- Every FR may cite relevant WF as design evidence (`traces`/`covers`) — STRONGLY RECOMMENDED but not blocking if absent. FR never **derives** from WF.
 - Every WF must trace to at least one FS (back-filled) carrying UC truth from PRD §5 (the screen+function set that justifies its existence).
 - Every UX Flow must reference the WF screens it traverses + FS states + relevant FRs (for state behavior).
 - Every Task Flow in UX Flow §D references WF + FS + FR + PRD truth (Goal Flow, layout-agnostic).
@@ -248,7 +248,7 @@ In split format, each row below applies per-domain file where applicable.
 | Document | Owns | Does Not Own |
 |----------|------|--------------|
 | PRD | Market analysis, competitor depth, business goals, success metrics, **Overview.md (medium/large) + Product Truth §5 (feature groups, GF flows, AC traceability)** | Implementation details, UX layout |
-| Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại stage 6, sau Concept Sprint + UI direction) |
+| Wireframes (master + per-domain) | **WF-ID allocation** (chỉ tại stage 5, sau Concept Sprint + UI direction) |
 | FR (master + per-domain) | Feature specs, acceptance criteria, business rules, constraints, NFR mapping, **Layout Leakage Audit** classification (KEEP/SPLIT/RECLASSIFY/ESCALATE) | **Screen layouts**, **navigation flows**, **layout-derived requirements** (Layout Leakage Rule), **design system mapping** (UI territory) |
 | UX Flows (master + per-domain) | **Detailed Interaction Flow** (loading/error/recovery/interruption/cancel/back/retry/permission/offline), navigation paths, state transitions, **multi-domain journeys** (cross-cutting), **app-wide patterns** (error/loading/offline — cross-cutting) | Screen content details (reference WF), behavioral spec (FR territory) |
 | **Design Direction (visual direction contract)** | **VD-ID allocation**, **the 12-section visual direction contract** (typography, color, spacing, shape, surface, imagery, iconography, motion, component states, a11y, adaptive, **First Glance Preservation**), **design token mapping** (Adopt/Blend/Derive strategy), **component registry + state matrix**, **UI validation** (VD-annex checklist: Perceptual Fidelity, Product/Behavior, A11y, ...) | **WF/FR allocation** (upstream territory), **silent modification of Product Truth**, **silent change of WF structure**, **turning visual style into new business behavior** |
@@ -369,7 +369,7 @@ Low-Fi concepts and Functional Prototype states use **local labels** (`Concept-A
 ```
 UC-012 (Use Case, PRD §5 Product Truth)
   ↓
-WF-013 (Wireframe, Step 6 — allocated AFTER UX Direction Gate)
+WF-013 (Wireframe, Step 5 — allocated AFTER UX Direction Gate)
   ↓
 VD-001 (Visual Direction, stage 3 UI direction — recorded in Design_Direction §5 VD annex)
   ↓
@@ -387,7 +387,7 @@ There is no render pipeline. Step 3 collection is satisfied by doc-artifacts plu
 - Concept collection persists product-level concept directions in `Design_Direction.md` §§1–3. Collection checklist verifies directions; the user selects (`concept_direction`).
 - Low-Fi substance checklist (wireframes skill) runs on the doc concepts in `wireframes/0N-[slug].md §B`.
 - After the Low-Fi check, prototype candidates are selected, persisting Function Visibility Matrix + state sequences in §D. Functional Prototype substance checklist (wireframes skill) runs on the doc sequences. Only after the prototype check, stress tests, comparison, and the existing UX Direction Gate may the winner receive `WF-XXX`.
-- Stage 3 UI direction records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after VD-annex checklist + explicit user approval. FR (Step 5) records only after UI-direction approval.
+- Stage 3 UI direction records the chosen direction in `Design_Direction.md` §4 (+ VD annex §5) after VD-annex checklist + explicit user approval. FR (Step 6) records only after UI-direction approval.
 - Review findings flow back via loop-back rules (see §Loop-back Rules).
 
 ### Responsibilities
@@ -448,8 +448,8 @@ When a single domain's content grows beyond the threshold, split it into a sub-s
 
 | Doc-set | Trigger 1 | Trigger 2 | Notes |
 |---|---|---|---|
-| Wireframes (stage 6) | >5 High-priority WFs | >15 total WFs OR >~500 dòng | Không đổi |
-| Functional Requirements (stage 5) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Không đổi |
+| Wireframes (stage 5) | >5 High-priority WFs | >15 total WFs OR >~500 dòng | Không đổi |
+| Functional Requirements (stage 6) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Không đổi |
 | UX Flows (stage 7) | >5 High flows | >15 total flows OR >~500 dòng | Không đổi |
 | **UI Direction (stage 3)** | **>8 WF designs/domain** | **>~500 dòng** | **Không split theo technical layer**. Nếu nhiều visual sub-feature độc lập thì split theo sub-feature. |
 | Roadmap (stage 8) | >5 High-priority FRs | >15 total FRs OR >~500 dòng | Không đổi |
@@ -612,7 +612,7 @@ FR-023: The selected state shall remain identifiable before confirmation.
 
 ## Design-Discovered Requirement Protocol
 
-Wireframe (stage 6) có thể phát hiện behavior mới không có trong UC/FR (vd so sánh đồng thời cần thiết để user hiểu difference).
+Wireframe (stage 5) có thể phát hiện behavior mới không có trong UC/FR (vd so sánh đồng thời cần thiết để user hiểu difference).
 
 **Protocol** — KHÔNG cho phép tự tạo FR:
 
@@ -648,10 +648,10 @@ Khi downstream doc phát hiện vấn đề ở upstream, dùng controlled loop-
 | Phát hiện ở | Loop về | Lý do |
 |---|---|---|
 | Concept collection | — (fix EI rationale in place) | Nếu concept mâu thuẫn EI hypothesis → EI sai: sửa EI rationale, không sửa concept |
-| Wireframes (stage 6) | Concept collection | Nếu wireframe không thể realize EI hypothesis → EI sai: sửa EI rationale; nếu mâu thuẫn selected direction → quay lại concept collection |
-| Step 5 FR | PRD §5 Product Truth | Nếu FR cần behavior mới → update PRD §5 trước (Design-Discovered Protocol) |
-| Step 7 UX Flow | Step 5 FR hoặc Step 6 WF | Nếu state behavior thiếu → FR; nếu screen topology sai → WF |
-| Stage 3 UI direction | Step 6 Wireframes | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Concept Gate. |
+| Wireframes (stage 5) | Concept collection | Nếu wireframe không thể realize EI hypothesis → EI sai: sửa EI rationale; nếu mâu thuẫn selected direction → quay lại concept collection |
+| Step 6 FR | PRD §5 Product Truth | Nếu FR cần behavior mới → update PRD §5 trước (Design-Discovered Protocol) |
+| Step 7 UX Flow | Step 6 FR hoặc Step 5 WF | Nếu state behavior thiếu → FR; nếu screen topology sai → WF |
+| Stage 3 UI direction | Step 5 Wireframes | Nếu chỉ color/type/radius → không loop. Nếu structural composition → reopen WF Gate. Nếu perceptual thesis sai → reopen Concept Gate. |
 | Stage 3 UI direction | PRD §5 Product Truth | Nếu visual style phát hiện product behavior mới → update PRD §5 trước |
 
 **Visual style KHÔNG được silently đổi structural decision.** Ví dụ:
@@ -699,7 +699,7 @@ Khi review (`mode=review`) trên doc-artifacts phát hiện vấn đề, loop-ba
 10. **Slug 1:1 alignment**: Per-domain files across `functional-requirements/`, `wireframes/`, `ux-flows/`, `roadmap/` share the same `{NN}-{slug}.md` filename. Mismatched slug fails the Checklist.
 
 11. **Use Case defines WHAT must remain true. It does NOT prescribe HOW the interface looks.** (Core principle từ §1 và §2 philosophy.) UC không được phép chứa screen composition, content zones, layout topology, WF-ID, hoặc visual style selection.
-12. **No premature screen binding** — UC không cấp `WF-XXX`. Chỉ Wireframe skill (Step 6) mới được cấp `WF-XXX`.
+12. **No premature screen binding** — UC không cấp `WF-XXX`. Chỉ Wireframe skill (Step 5) mới được cấp `WF-XXX`.
   13. **No premature styling** — Use Case, Experience Model, Concept Sprint và Wireframe KHÔNG được chọn design token / preset (Glassmorphism/Bento/Aurora/...). Design System selection chỉ xảy ra ở stage 3 UI direction, dưới dạng `adopt` / `blend` (max 2 visual axes) / `derive`.
   14. **Layout Leakage Rule** — Functional Requirements phải **survive layout swap**. Nếu thay layout hoàn toàn mà FR không còn đúng → đó là presentation decision, không phải FR hợp lệ. Apply **Layout Leakage Test** trước khi accept mọi FR.
 15. **Design-Discovered Requirement Protocol** — Nếu Wireframe phát hiện behavior mới không có trong UC/FR, **KHÔNG tự tạo FR**. Phải: WF → candidate → user review → update UC → derive FR. Đảm bảo Product Truth không bị silently mở rộng.

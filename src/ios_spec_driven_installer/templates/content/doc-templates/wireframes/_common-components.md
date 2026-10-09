@@ -389,6 +389,21 @@ For full chart component specs, see `ios-components` skill.
 
 ---
 
+## §16 Link / CTA Color Discipline
+
+> Research rule (NN/g, Gestalt similarity): color is the strongest grouping cue — stronger than layout. One undisciplined link color teaches users that color means nothing.
+
+| Rule | Requirement |
+|------|-------------|
+| Single link color | Exactly ONE link/CTA color for the whole app, from the chosen design token file |
+| Same color, same behavior | Everything rendered in that color does the same thing (navigates / triggers) |
+| Never decorative | NEVER use the link color for keywords, headings, body text, or decorative icons |
+| State pairing | Selected/unselected and enabled/disabled states MUST differ in an obvious similarity cue (color + shape/label, never color alone) |
+
+**Audit rule:** The P8 Cross-Screen Component Consistency Audit fails any screen that uses the link color outside interactive elements.
+
+---
+
 ## Cross-Screen Consistency Audit
 
 After all screens are drafted, run the audit:
@@ -417,7 +432,7 @@ Any deviation requires explicit documentation in the per-domain file §F.3 "Shar
 | Date | Author | New Component | Section | Justification | Project |
 |------|--------|---------------|---------|---------------|---------|
 
-**Rule**: The `## Quality Check` section in `Wireframes.md` master (catalog discipline check) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§15 OR in this Extension Log.
+**Rule**: The `## Quality Check` section in `Wireframes.md` master (catalog discipline check) verifies any custom component reference (e.g., `CustomButton`) is either in this base file's sections §1–§16 OR in this Extension Log.
 
 **Adding new components**:
 - DO NOT edit the base catalog (this template).

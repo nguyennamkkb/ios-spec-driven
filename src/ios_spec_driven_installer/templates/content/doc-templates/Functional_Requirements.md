@@ -159,8 +159,8 @@ Three files live alongside the master:
 - [ ] **[OPTIONAL]** AC carry-forward verbatim (no rewriting, no "fixing")
 
 ### Cross-Document (downstream consumers)
-- [ ] **[REQUIRED]** Wireframes (Step 6) will mirror `0N-[slug].md` file names (slug 1:1 with this set) (§5)
-- [ ] **[REQUIRED]** Wireframes will use Source FR cite in §B for each screen (§5)
+- [ ] **[REQUIRED]** This set mirrors the `wireframes/0N-[slug].md` file names (Stage 5 allocated the slug order) (§5)
+- [ ] **[REQUIRED]** Each FR cites its design evidence (`WF-XXX` in §B where applicable) — behavior source stays PRD/FS (§5)
 - [ ] **[REQUIRED]** Roadmap (Step 8) will use FR-XXX in spec `Covers` field (§5)
 - [ ] **[REQUIRED]** NFR Summary in §6 will be cited by Roadmap and downstream specs (§5)
 

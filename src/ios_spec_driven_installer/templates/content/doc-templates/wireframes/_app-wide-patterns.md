@@ -44,7 +44,7 @@ Every screen MUST pass these accessibility checks. Cite this section when adding
 
 **Implementation rule:** Use **SF Pro Text** (body) and **SF Pro Display** (titles) with `.font(.body)` etc. — never hardcode point sizes. Set `adjustsFontForContentSizeCategory = true` on all labels.
 
-**Audit rule:** Manually test XS → AX5 on sample text in every screen. Confirm no truncation, no overlap, no off-screen content.
+**Research rule:** Dynamic Type scales to 200% (watchOS 140%); use system colors so text auto-adapts to Increase Contrast / Dark Mode (Apple HIG). Layout Variants for Medium/Dense screens MUST cover 200% — test XS → AX5 on sample text in every screen. Confirm no truncation, no overlap, no off-screen content.
 
 ### §1.3 Color Contrast
 
@@ -56,6 +56,8 @@ Every screen MUST pass these accessibility checks. Cite this section when adding
 | Focus indicators vs background | 3:1 |
 
 **Token enforcement:** All colors must come from design tokens that have pre-verified contrast pairs. Never hardcode hex.
+
+**Research rule:** Direct numbers (WCAG AA) — text ≤ 17pt → 4.5:1; ≥ 18pt or bold → 3:1. Never carry information by color alone — pair color with a label, icon, or text cue (Apple HIG).
 
 **Audit rule:** Run contrast checker on every color combination used in any text or interactive element.
 
@@ -98,6 +100,14 @@ When `UIAccessibility.isDarkerSystemColorsEnabled`:
 | Visual touch feedback | Scale 0.96 on press OR background tint |
 
 **Audit rule:** Every interactive element's hit area is ≥44pt×44pt. If visual is smaller, expand hit area with `contentShape`.
+
+**Research-backed touch ladder (apply the smallest applicable floor, then position):**
+- Absolute floor: every tappable ≥ 24×24 CSS px; a smaller visual is legal ONLY with spacing equal to a Ø24px circle that does not intersect another target (WCAG 2.2 SC 2.5.8, Level AA; 5 exceptions: Spacing, Equivalent, Inline, User-Agent Control, Essential).
+- Important/frequent controls: 44×44 CSS px (WCAG 2.2 SC 2.5.5, Level AAA) — keep a priority list, do not force it on everything.
+- Cross-platform: Android ≥ 48×48dp (~9mm), elements 7–10mm, spacing ≥ 8dp, 36dp visual still 48dp target (Material Design); Windows/touch-laptop floor 7.5mm, dangerous controls (delete, pay) extra padding + separation (Microsoft Learn); independent sources converge on ≥ 1cm×1cm (Parhi et al., via NN/g; MIT finger-pad → 10×10mm minimum).
+- Positional thresholds — LOWER CONFIDENCE (single-source lineage): top 11mm (31pt/42px), bottom 12mm (34pt/46px), middle minimum 7mm (20pt/27px) incl. width + padding; sticky menus 44–46px (Hoober, via Smashing Magazine).
+- Quick-ref: 44–48 dp/pt, minimum 24px, ideal ~9–10mm.
+- Reach: holds one-hand 49% / cradle 36% / two-hands 15% (n=1333), one-hand right thumb 67% / left 33%, 75% thumb interactions (Hoober); sticky bottom menu for few links, full-screen overlay for many, bottom tab bar ≤ 5 items, primary CTA lower-middle in thumb reach, top hamburger needs reachability fallback.
 
 ### §1.9 Keyboard Navigation
 

@@ -277,9 +277,9 @@ System shall [action derived from UC's "I want to..." goal].
 - [ ] **[OPTIONAL]** BR/VR/ERR tables in §C/§D are complete (no missing rows)
 
 ### Cross-Document (downstream)
-- [ ] **[REQUIRED]** Slug 1:1 with `wireframes/0N-[slug].md` (mandatory invariant) (§Cross-Document)
+- [ ] **[REQUIRED]** Slug mirrors `wireframes/0N-[slug].md` (Stage 5 allocated the order) (§Cross-Document)
 - [ ] **[REQUIRED]** Domain file name matches the PRD §5 feature-group slug exactly (§Cross-Document)
-- [ ] **[REQUIRED]** Wireframes (Step 6) will use this file's FRs as Source FR (§Cross-Document)
+- [ ] **[REQUIRED]** This file cites the `WF-XXX` design evidence it consumes (behavior source stays PRD/FS) (§Cross-Document)
 - [ ] **[REQUIRED]** Roadmap (Step 8) will use FR-XXX in spec `Covers` field (§Cross-Document)
 
 ---

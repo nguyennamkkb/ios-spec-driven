@@ -69,7 +69,7 @@ When a skill says "Invoke skill X", invoke it through the harness skill mechanis
 
 ## Authoritative project-docs pipeline (Human-decreed 2026-09-27)
 The doc creation flow is exactly these stages in order, no more, no less:
-`PRD` → `overview` → `1 file định hướng phong cách thiết kế` → `screenFeature` → `function` → `wireframe` → `UX FLOW` → `RoadMap`.
+`PRD` → `overview` → `1 file định hướng phong cách thiết kế` → `screenFeature` → `wireframe` → `function` → `UX FLOW` → `RoadMap`.
 Rules: anything unused must not be mentioned (no dead references to skills/files/commands); every stage's inputs come only from earlier stages; templates, skills, tests and state schema must reflect this chain verbatim.
 
 <!-- gitnexus:start -->

@@ -43,7 +43,7 @@
 
 ## §2A. Functional orientation (direction level)
 
-> Binding principles only: each PRD §5 group gets a role in the concept + hard constraints. Input/output/rule detail belongs to Stage 5 FR — a row needing mechanism detail is a downstream leak.
+> Binding principles only: each PRD §5 group gets a role in the concept + hard constraints. Input/output/rule detail belongs to Stage 6 FR — a row needing mechanism detail is a downstream leak.
 
 | # | Group (PRD §5) | Role in [concept] | Binding principle |
 |---|---------------|---------------------------|--------------------|
@@ -53,7 +53,7 @@
 
 ## §2B. Arrangement orientation (direction level)
 
-> Frame only: which regions exist, what wins attention, max taps. Per-screen sections/fields/actions belong to Stage 4 FS + Stage 6 WF.
+> Frame only: which regions exist, what wins attention, max taps. Per-screen sections/fields/actions belong to Stage 4 FS + Stage 5 WF.
 
 **Screen frame (from [navigation model] + [ref layout grammar if any]):**
 1. **[Region]** — [job in one line].
@@ -74,7 +74,7 @@
 
 > **The thesis is a perceptual rule, not a screen description.** `The primary daily action dominates its surface` recurs and may be realised by several screens; `…dominates Home` names one screen, so it is that screen's EI and must not be cited elsewhere. A run wrote a Home-specific thesis and cited it on 11 of 26 screens, which made the whole column decorative.
 
-> Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 6 cites `Source EI`. An EI with no downstream screen is legal (it may resolve to a sheet or an inline interaction) — but it must still be listed here so the chain `UC → EI → WF → VD` stays walkable.
+> Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 5 cites `Source EI`. An EI with no downstream screen is legal (it may resolve to a sheet or an inline interaction) — but it must still be listed here so the chain `UC → EI → WF → VD` stays walkable.
 
 ---
 
@@ -167,7 +167,7 @@ Iconography (style, weight, filled/outlined rules, sizes):
 
 Icon style: [filled / outlined / duotone / mixed]; weight [light / regular / medium / semibold / bold]. Filled vs outlined by role — navigation [..], actions [..], status [..]. Sizes: small [N]pt, medium [N]pt, large [N]pt.
 
-Component registry + state matrix — component names are canonical local labels (`COMP / Name`, `project-docs-contract` §Local Labels Convention). **This registry is the single source of truth for component names at Stage 3**: Stage 4 cites these names and Stage 6 binds them. Never invent a second component vocabulary.
+Component registry + state matrix — component names are canonical local labels (`COMP / Name`, `project-docs-contract` §Local Labels Convention). **This registry is the single source of truth for component names at Stage 3**: Stage 4 cites these names and Stage 5 binds them. Never invent a second component vocabulary.
 
 | `COMP / Name` | Purpose | States covered |
 |---------------|---------|----------------|
@@ -219,7 +219,7 @@ First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual r
 - [ ] **[REQUIRED]** §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope (§7)
 - [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-design-direction` after UI Gate (no other writer) (§7)
 - [ ] **[REQUIRED]** §5 carries **all 12 sections** — typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation. A missing section is an incomplete contract, not a later task (§7)
-- [ ] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels and each entry has a state matrix — Stage 4 and Stage 6 bind to these names (§7)
+- [ ] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels and each entry has a state matrix — Stage 4 and Stage 5 bind to these names (§7)
 - [ ] **[REQUIRED]** §5 First Glance Preservation has one verified row per `EI-XXX` in §2 — every row checked, none left as `[..]` (§7)
 - [ ] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — a `[..]` replaced by prose that would fit any direction is still a placeholder (§7)

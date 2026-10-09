@@ -1,6 +1,6 @@
 ---
 name: project-docs-workflow
-description: Orchestrate the 8-stage Concept-First project documentation chain (PRD → Overview → Design Direction → screenFeature → function → wireframe → UX Flow → Roadmap). Invokes per-doc skills, runs Checklists, handles resume and mode switching. UI direction runs before function; wireframe runs after. Use when orchestrating the 8-stage project documentation chain end to end.
+description: Orchestrate the 8-stage Concept-First project documentation chain (PRD → Overview → Design Direction → screenFeature → wireframe → function → UX Flow → Roadmap). Invokes per-doc skills, runs Checklists, handles resume and mode switching. Wireframe runs before function; UI direction runs before function. Use when orchestrating the 8-stage project documentation chain end to end.
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
@@ -23,7 +23,7 @@ Before executing this workflow, you MUST read these files:
 
 9. Invoke the `project-docs-prd` skill.
 10. Invoke the `project-docs-feature-screens` skill (Feature Screens at stage 4: function map, `FS-XXX`/`F-XXX`, per-screen files, handoff gate).
-11. Invoke the `project-docs-wireframes` skill (wireframes at stage 6: divergent concepts, prototype sprint, UX Direction Gate, WF allocation, FS back-fill).
+11. Invoke the `project-docs-wireframes` skill (wireframes at stage 5: divergent concepts, prototype sprint, UX Direction Gate, WF allocation, FS back-fill).
 12. Invoke the `project-docs-fr` skill.
 13. Invoke the `project-docs-flows` skill.
 14. Invoke the `project-docs-roadmap` skill.
@@ -45,7 +45,7 @@ Only after reading all prerequisites, proceed with the workflow below.
 - MUST pause for user confirmation between steps
 - MUST keep section IDs and naming stable across all documents for traceability (WF-XXX, VD-XXX and FS-XXX included)
 - MUST run the `## Checklist` section on existing documents before skipping on resume
-- **MUST NOT let PRD allocate WF-XXX** — PRD owns Product Truth only; WF-XXX allocated only at stage 6 Wireframes
+- **MUST NOT let PRD allocate WF-XXX** — PRD owns Product Truth only; WF-XXX allocated only at stage 5 Wireframes
 - **MUST NOT let PRD, concept, or wireframes choose design token/preset** — Design System selection only at stage 3 UI direction
 - **MUST apply Layout Leakage Test** to every FR before accepting it (FR must survive layout swap)
 - **MUST NOT let Wireframe silently create FR** — use Design-Discovered Requirement Protocol (FS/DD → candidate → PRD §5 → FR)
@@ -101,7 +101,7 @@ If the state file is missing on resume, default `size = "medium"` (backward comp
 - All eight project stages need to be created or updated end-to-end (the `Overview.md` file may be skipped if `size=small` with user confirmation)
 
 ## Objective
-Orchestrate the full 8-stage documentation chain. Delegate document creation to per-doc skills, validation to the `## Checklist` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`. Enforce chain non-negotiables: PRD owns Product Truth (§5, no WF-XXX); Design Direction owns concept + UI direction + perceptual contracts; wireframes own WF-XXX (no design tokens, allocated at stage 6); UI direction owns VD-XXX + design tokens; Concept Sprint direction selection is a user decision.
+Orchestrate the full 8-stage documentation chain. Delegate document creation to per-doc skills, validation to the `## Checklist` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`. Enforce chain non-negotiables: PRD owns Product Truth (§5, no WF-XXX); Design Direction owns concept + UI direction + perceptual contracts; wireframes own WF-XXX (no design tokens, allocated at stage 5); UI direction owns VD-XXX + design tokens; Concept Sprint direction selection is a user decision.
 
 ## Prerequisites
 
@@ -123,8 +123,8 @@ Each step produces a **master index** + **per-domain files** (split format from 
 | 2 | Overview.md (medium/large) | project-docs-prd | overview Checklist | PRD | Overview.md |
 | 3 | Design_Direction.md §§1–5 | project-docs-design-direction (concept collection + VD production) | checklist-concept, checklist-ui | PRD, Overview | Design_Direction.md |
 | 4 | `Feature_Screen.md` (master index) + `feature-screens/FS-NNN-[slug].md` (one per screen) | project-docs-feature-screens | checklist-fs | PRD, Overview, Design Direction | Feature_Screen.md |
-| 5 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | checklist-fr | PRD, Overview, Design Direction, FS | Functional_Requirements.md + functional-requirements/ folder |
-| 6 | Wireframes.md + wireframes/ + WF allocation | project-docs-wireframes | checklist-wireframes | PRD, Design Direction, FS | Wireframes.md + wireframes/ folder |
+| 5 | Wireframes.md + wireframes/ + WF allocation | project-docs-wireframes | checklist-wireframes | PRD, Design Direction, FS | Wireframes.md + wireframes/ folder |
+| 6 | Functional_Requirements.md + functional-requirements/ | project-docs-fr | checklist-fr | PRD, Overview, Design Direction, FS, WF (design evidence) | Functional_Requirements.md + functional-requirements/ folder |
 | 7 | UX_Flows.md + ux-flows/ | project-docs-flows | checklist-flows | PRD, WF, FR, FS | UX_Flows.md + ux-flows/ folder |
 | 8 | Project_Implementation_Roadmap.md + roadmap/ | project-docs-roadmap | checklist-roadmap | all above + UI-direction approval | Project_Implementation_Roadmap.md + roadmap/ folder |
 **Stage 3 segments:** concept collection (design-direction skill; concept-sprint.md completeness checklist on doc-artifacts) → stage 3 UI direction (project-docs-design-direction, VD-annex checklist) → UI-direction approval (user Approve).
@@ -164,15 +164,15 @@ For each step in the chain:
 2. Completeness-check the doc directions (collection checklist, no scoring); record checks.
 3. Present complete directions; the orchestrator records the user-selected `concept_direction` in state (skill writes `Design_Direction.md` §1 only).
 
-**Low-Fi substance before UX Direction Gate (runs at stage 6):**
+**Low-Fi substance before UX Direction Gate (runs at stage 5):**
 
 1. Persist every concept rationale in the canonical `wireframes/0N-[slug].md §B`.
 2. Apply the Low-Fi substance checklist (wireframes skill). Then run UX Direction Gate and allocate WF-XXX.
 
-**UI-direction approval before FR:**
+**UI-direction approval before FR (stage 6):**
 
 1. After the stage 3 UI-direction checklist completes and the user approves it, verify `Design_Direction.md` §§4–5 (chosen direction + VD annex).
-2. FR (Step 5) records only after UI-direction approval (`design_direction.status = "approved"`, non-null `confirmed_at`) is recorded.
+2. FR (Step 6) records only after UI-direction approval (`design_direction.status = "approved"`, non-null `confirmed_at`) is recorded.
 
 ### Completion
 
@@ -198,9 +198,9 @@ Validation is performed per-step by reading the `## Checklist` section at end of
 | 1 PRD | `Checklist` in `doc-templates/PRD.md` |
 | 2 Overview | `Checklist` in `doc-templates/Overview.md` |
 | Concept collection | Collection checklist (concept-sprint.md) on `Design_Direction.md` §§1–3; directions, rejected archive, Identity Statement completeness; user-recorded `concept_direction`. |
-| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-backfill: any WF/FR cite fails). Re-runs AFTER Stage 6 back-filled WF into FS §1 must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
-| 5 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). |
-| 6 Wireframes | `Checklist` in `Wireframes.md` master (covers per-domain Checklist; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md` §5.2). **Plus UX Direction Gate** (judgment gate, no weighted rubric — see the UX Direction Gate section of `project-docs-wireframes/SKILL.md` for the evidence rule) for divergent concepts + Functional Prototype evidence. |
+| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-backfill: any WF/FR cite fails). Re-runs AFTER Stage 5 back-filled WF into FS §1 must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
+| 5 Wireframes | `Checklist` in `Wireframes.md` master (covers per-domain Checklist; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md` §5.2). **Plus UX Direction Gate** (judgment gate, no weighted rubric — see the UX Direction Gate section of `project-docs-wireframes/SKILL.md` for the evidence rule) for divergent concepts + Functional Prototype evidence. **Plus the machine wireframe gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` — non-zero blocks Stage 6, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-FR-backfill: any FR cite in the back-fill column fails). Re-runs AFTER Stage 6 back-filled FR into that column must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
+| 6 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). |
 | 7 UX Flows | `Checklist` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting |
 | **Stage 3 UI direction** | `Checklist` in `Design_Direction.md` §§4–5 + VD annex. **Plus VD-annex checklist** called by `project-docs-design-direction`. First Glance Preservation checks. |
 | 8 Roadmap | `Checklist` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` |
