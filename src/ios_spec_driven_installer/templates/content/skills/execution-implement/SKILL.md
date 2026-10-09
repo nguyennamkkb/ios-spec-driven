@@ -135,7 +135,6 @@ UI task flow:
 
 For UI tasks, enforce DSS before marking `done`:
 - Runtime tokens source of truth: `{{IDE_CONFIG_DIR}}shared/Styles/` (AppColors.swift, AppFonts.swift, AppSpacing.swift)
-- `{{IDE_CONFIG_DIR}}shared/COMPONENT_FORMAT.md` is style usage guide, not runtime token storage
 - Do not hardcode style values when DSS tokenization is appropriate
 
 DSS verification on UI task completion:

@@ -180,14 +180,7 @@ PrimaryButton(title: "Submit", action: submit)
 
 ## 2. Workflow
 
-### Step 1: Read Standard Format File
-ALWAYS read this file before working with components:
-```
-{{IDE_CONFIG_DIR}}shared/COMPONENT_FORMAT.md
-```
-This file contains code format, style guide, and project rules.
-
-### Step 2: Search Existing Components (REUSE FIRST!)
+### Step 1: Search Existing Components (REUSE FIRST!)
 ```bash
 # Browse by category
 ls {{IDE_CONFIG_DIR}}shared/Components/Buttons/
@@ -201,15 +194,14 @@ find {{IDE_CONFIG_DIR}}shared/Components -name "*Button*"
 grep -r "loading" {{IDE_CONFIG_DIR}}shared/Components/
 ```
 
-### Step 3: Evaluate Reuse Options
+### Step 2: Evaluate Reuse Options
 - Can use as-is? → Use it!
 - Need customization? → Add parameters
 - Need combination? → Compose components
 - Nothing similar? → Create new (last resort)
 
-### Step 4: If Creating New Component
+### Step 3: If Creating New Component
 - Use design tokens from `{{IDE_CONFIG_DIR}}shared/Styles/`
-- Follow format from `COMPONENT_FORMAT.md`
 - Make it reusable (add parameters)
 - Add Preview
 - Document usage
@@ -219,7 +211,6 @@ grep -r "loading" {{IDE_CONFIG_DIR}}shared/Components/
 
 All UI style decisions must be persisted in the DSS locations below:
 
-- Format and conventions: `{{IDE_CONFIG_DIR}}shared/COMPONENT_FORMAT.md`
 - Color tokens: `{{IDE_CONFIG_DIR}}shared/Styles/AppColors.swift`
 - Typography tokens: `{{IDE_CONFIG_DIR}}shared/Styles/AppFonts.swift`
 - Spacing tokens: `{{IDE_CONFIG_DIR}}shared/Styles/AppSpacing.swift`
@@ -229,7 +220,6 @@ Rules:
 - When creating or modifying UI, check shared style files first and reuse existing tokens.
 - If no suitable token exists, add it to the correct style file and then use that token in UI code.
 - If `shared/Styles` is missing, create it before adding new UI components.
-- Keep `COMPONENT_FORMAT.md` aligned with current token naming and usage patterns.
 
 ---
 
@@ -273,29 +263,10 @@ Rules:
    - Spacing pattern
    - Shadow/elevation style
 
-3. **Update or create `{{IDE_CONFIG_DIR}}shared/COMPONENT_FORMAT.md` with:**
-   - Code template for components
-   - Style rules extracted from design
-   - Specific examples
-
-4. **Update `{{IDE_CONFIG_DIR}}shared/Styles/` if needed:**
+3. **Update `{{IDE_CONFIG_DIR}}shared/Styles/` if needed:**
    - AppColors.swift
    - AppFonts.swift
    - AppSpacing.swift
-
-### COMPONENT_FORMAT.md
-
-This is the most important file - contains project's standard format.
-If it doesn't exist, create it when user sends first design image.
-If it exists, read and follow it.
-
-File contents include:
-- Code template for struct View
-- Naming conventions
-- Style conventions (corner radius, shadows, colors...)
-- Example component
-
----
 
 ## 5. Style Files
 
@@ -362,7 +333,6 @@ enum Spacing {
 ## 6. Checklist
 
 ### Before creating component:
-- [ ] Read `{{IDE_CONFIG_DIR}}shared/COMPONENT_FORMAT.md`
 - [ ] **Search existing components** (ls, find, grep)
 - [ ] **Evaluate reuse options** (use as-is, customize, compose)
 - [ ] Record reuse evidence (components checked and why not reused)
@@ -375,7 +345,6 @@ enum Spacing {
 - [ ] Avoid hardcoded color/font/spacing values in component code
 - [ ] If new style value is required, add token in the correct file under `{{IDE_CONFIG_DIR}}shared/Styles/`
 - [ ] Create file in correct folder by type
-- [ ] Follow format from COMPONENT_FORMAT.md
 - [ ] **Make component reusable** (add parameters for flexibility)
 - [ ] Add Preview with multiple examples
 - [ ] Document parameters and usage

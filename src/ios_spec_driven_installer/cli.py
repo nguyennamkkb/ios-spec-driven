@@ -51,7 +51,6 @@ def install(target_dir, ide, no_backup, force):
     This will install:
     - Skills (10 workflow + per-doc + per-spec skills)
     - Scripts (validation tools)
-    - Guides (component format, PBT, parallel execution)
     - Config (IDE-specific configuration)
 
     Examples:
@@ -262,7 +261,6 @@ def status(target_dir, ide):
         details = {
             "Skills": "10+ workflow + per-doc + per-spec skills",
             "Scripts": "Validation tools",
-            "Guides": "Component format, PBT, parallel execution",
             "MCP Config": "Xcode + Figma integration",
         }
 
@@ -307,7 +305,6 @@ def info():
         "• 7 Agents (spec-creator-requirements, spec-creator-design, spec-creator-tasks, executor-implement, ...)"
     )
     console.print("• Validation scripts (traceability checker)")
-    console.print("• Guides (component format, PBT, parallel execution)")
     console.print("• MCP config (Xcode + Figma integration)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")

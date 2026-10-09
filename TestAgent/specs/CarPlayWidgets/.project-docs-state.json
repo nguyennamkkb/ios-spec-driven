@@ -1,0 +1,29 @@
+{
+  "$schema_version": "project-docs-state-v5",
+  "project": "CarPlayWidgets",
+  "size": "medium",
+  "size_confirmed_at": "2026-10-09T18:26:01Z",
+  "current_step": 1,
+  "completed_steps": [],
+  "design_direction": {
+    "concept_direction": null,
+    "style_reference": null,
+    "status": "pending",
+    "confirmed_at": null
+  },
+  "featurescreen": {
+    "status": "pending",
+    "confirmed_at": null
+  },
+  "checklists": {
+    "prd": "complete",
+    "overview": "complete",
+    "design_direction": "pending",
+    "featurescreen": "pending",
+    "fr": "pending",
+    "wireframes": "pending",
+    "flows": "pending",
+    "roadmap": "pending"
+  },
+  "validator_runs": []
+}
