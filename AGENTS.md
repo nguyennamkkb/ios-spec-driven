@@ -96,15 +96,6 @@ This project is indexed by GitNexus as **ios-spec-driven** (2962 symbols, 3130 r
 - NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
 - NEVER commit before MCP/CLI graph change analysis.
 
-## Resources
-
-| Resource | Use for |
-| --- | --- |
-| `gitnexus://repo/ios-spec-driven/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/ios-spec-driven/clusters` | All functional areas |
-| `gitnexus://repo/ios-spec-driven/processes` | All execution flows |
-| `gitnexus://repo/ios-spec-driven/process/{name}` | Step-by-step execution trace |
-
 ## CLI
 
 | Task | Read this skill file |
