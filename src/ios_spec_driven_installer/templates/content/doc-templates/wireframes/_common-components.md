@@ -4,7 +4,7 @@
 > Every per-domain wireframe file references components here via `${token.path}` instead of redefining.
 > Same component → same visual treatment across all screens. Drift is a Quality Check failure.
 
-This file is the **single source of truth** for visual components. All visual properties come from the chosen design token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`.
+This file is the **single source of truth** for visual components. All visual properties come from the design tokens recorded in `Design_Direction.md` §5 VD Annex.
 
 ---
 
@@ -395,7 +395,7 @@ For full chart component specs, see `ios-components` skill.
 
 | Rule | Requirement |
 |------|-------------|
-| Single link color | Exactly ONE link/CTA color for the whole app, from the chosen design token file |
+| Single link color | Exactly ONE link/CTA color for the whole app, from the design tokens in `Design_Direction.md` §5 VD Annex |
 | Same color, same behavior | Everything rendered in that color does the same thing (navigates / triggers) |
 | Never decorative | NEVER use the link color for keywords, headings, body text, or decorative icons |
 | State pairing | Selected/unselected and enabled/disabled states MUST differ in an obvious similarity cue (color + shape/label, never color alone) |

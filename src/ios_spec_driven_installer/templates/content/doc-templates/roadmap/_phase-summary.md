@@ -22,7 +22,7 @@
 
 **Exit criteria**:
 - [ ] Project builds successfully (`xcodebuild` exits 0)
-- [ ] Design tokens loaded from chosen token file (`DESIGN_TOKEN_*.json`)
+- [ ] Design tokens recorded in `Design_Direction.md` §5 VD Annex
 - [ ] Theme applied app-wide
 - [ ] Base utility functions available (`Color+Extensions`, `View+Extensions`)
 - [ ] CI pipeline runs on every commit

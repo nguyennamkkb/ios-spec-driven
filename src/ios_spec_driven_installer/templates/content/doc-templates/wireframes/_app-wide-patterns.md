@@ -195,7 +195,7 @@ For true black backgrounds (e.g., `${color.palette.background}` is `#000000`):
 
 ### §3.4 Implementation
 
-- Define both light and dark color sets in design token file
+- Define both light and dark color sets in the `Design_Direction.md` §5 token tables
 - Use `.preferredColorScheme(.dark)` if forcing dark mode
 - Avoid hardcoded colors; always use semantic tokens
 
@@ -274,7 +274,7 @@ If using Figma for wireframes:
 
 ### §5.3 Token Sync
 
-- Figma Variables mirror design tokens in `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json`
+- Figma Variables mirror the design tokens recorded in `Design_Direction.md` §5 VD Annex
 - When tokens update, sync Figma Variables via [Tokens Studio](https://tokens.studio/) or manual export
 
 ### §5.4 Wireframe vs Hi-Fi

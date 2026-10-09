@@ -91,7 +91,7 @@ Per-screen FS files MUST cite this map: every §5 action carries exactly one `F-
 
 ### P1: Restate Intent per Screen — MANDATORY before writing
 
-**Do NOT load `DESIGN_TOKEN_*` files. Do NOT select design system.**
+**Do NOT select design system here.** Design tokens are recorded in `Design_Direction.md` §5 VD Annex at stage 3 UI direction — not at this stage.
 
 For each screen in the PRD §8 inventory:
 
@@ -189,7 +189,7 @@ Validation by:
 - **No EI thesis describes this screen**: STOP. That is a Stage-3 gap — raise it, do not stretch an existing EI to cover another screen's job.
 - **Screen needs a different navigation model than PRD §7.2**: STOP. Record a `PDR-` entry and update the PRD first. Do NOT silently override.
 - **Screen §8 lists but deferred / screen added but §8 gap**: record `deferred` + reason in the index, or fix §8 first.
-- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at stage 3 UI direction. Remove any visual styling from feature screens.
+- **Visual styling selected outside stage 3 UI direction**: STOP. Design tokens are chosen at stage 3 UI direction and recorded in `Design_Direction.md` §5. Remove any visual styling from feature screens.
 - **FS-XXX / F-XXX ID reused**: STOP. IDs are sequential and globally unique. Renumber the newcomer, never the existing.
 - **Action without its F-XXX cite**: unmapped work — return to the frozen map, never invent an inline function.
 - **More than one `IMMEDIATE` in §8**: hierarchy failure — demote until exactly one answers the screen's central question.

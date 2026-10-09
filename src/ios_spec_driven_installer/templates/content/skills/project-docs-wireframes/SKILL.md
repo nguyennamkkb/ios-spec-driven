@@ -147,7 +147,7 @@ Step-4 Feature Screens (function map, `FS-XXX` / `F-XXX`, per-screen files, hand
 
 ### P0: Restate Direction Intent — MANDATORY before drawing
 
-**Do NOT load `DESIGN_TOKEN_*` files. Do NOT select design system.**
+**Do NOT select design system here.** Design tokens are recorded in `Design_Direction.md` §5 VD Annex at stage 3 UI direction — not at this stage.
 
 For each FS screen in Feature_Screen.md:
 
@@ -233,7 +233,7 @@ For each screen, generate divergent composition concepts. Concepts differ in **s
 - `wireframes/_app-wide-patterns.md`
 - `doc-templates/_actions-catalog.md`
 
-**Do NOT load `DESIGN_TOKEN_*` files.** Visual style is P8 concern.
+**No token reads at this step.** Visual style is P8 concern — and `Design_Direction.md` §§4–5 stay unread here (neutrality holds).
 
 ### P3: Create Directory Structure
 
@@ -563,7 +563,7 @@ Validation by:
 - **UX Direction Gate decision is revise**: rework concepts, regenerate. Cannot proceed without a recorded approve decision.
 - **Prototype substance missing/fails**: preserve P3 state, revise §D, re-run the substance check; do not allocate WF-XXX.
 - **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
-- **Loaded `DESIGN_TOKEN_*` files**: STOP. Design token selection happens at stage 3 UI direction. Remove any visual styling from wireframes.
+- **Visual styling selected outside stage 3 UI direction**: STOP. Design tokens are chosen at stage 3 UI direction and recorded in `Design_Direction.md` §5. Remove any visual styling from wireframes.
 - **Screen missing archetype**: derive from EI perceptual thesis.
 - **Slug mismatch**: STOP. Align slugs 1:1 with `functional-requirements/` (which mirrors this order at Stage 6).
 - **Loaded multiple domain files**: re-do with selective-read rule.

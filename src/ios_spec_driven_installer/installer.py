@@ -89,11 +89,10 @@ class Installer:
 
         return backup_dir
 
-    # Marker files that indicate a previous toolkit installation.
+    # Marker file that indicates a previous toolkit installation.
     # Used to distinguish toolkit-owned dirs from user-owned dirs of the same name.
     _INSTALL_MARKER_FILES = (
         "skills/project-docs-contract/SKILL.md",
-        "shared/COMPONENT_FORMAT.md",
     )
 
     def _looks_like_existing_installation(self) -> bool:

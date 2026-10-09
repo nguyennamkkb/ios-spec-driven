@@ -228,7 +228,7 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertNotIn("DESIGN_TOKEN_[", wireframes)            # no placeholder token file reference
         self.assertNotIn("${component.card", wireframes)          # no token component path
         # Positive assertions (anti-boxing / no-design-token rules)
-        self.assertIn("Do NOT load", wireframes)                  # warns against token loading
+        self.assertIn("Do NOT select design system here", wireframes)  # stage guard: tokens live in DD §5 VD Annex, chosen only at stage 3
         self.assertIn("No design tokens, no visual styling in this output", wireframes)  # explicit no-tokens rule
         self.assertIn("Containers require justification", wireframes)   # anti-boxing rule
         self.assertIn("require justification", wireframes)   # anti-boxing rule lives as checklist item

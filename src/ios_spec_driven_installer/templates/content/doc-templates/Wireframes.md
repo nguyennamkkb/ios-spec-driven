@@ -21,7 +21,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 **Stable IDs**: once assigned, never change.
 
-**Token paths**: all visual properties reference `${token.path}` from the chosen design system token file at `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_[name].json`. Never hardcode hex/rgba.
+**Token paths**: all visual properties reference `${token.path}` from the design tokens recorded in `Design_Direction.md` §5 VD Annex. Never hardcode hex/rgba.
 
 ---
 
@@ -30,7 +30,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 | Field | Value |
 |-------|-------|
 | Project Name | [from PRD] |
-| Design System Selected | `[name from 10 token files]` |
+| Design System Selected | `[Adopt/Blend/Derive record from Design_Direction.md §5 VD Annex]` |
 | Primary Device Target | iPhone [model], iOS [version] |
 | Secondary Device Targets | iPad, Mac Catalyst [if any] |
 | Total Screens (auto-count) | [from `wireframes/0N-*.md` count of WF-XXX IDs] |
@@ -108,13 +108,13 @@ For agents (`project-docs-flows`, downstream):
 #### Master Index Structural
 - [ ] **[REQUIRED]** Master file ≤ 200 lines (this file) (§5)
 - [ ] **[REQUIRED]** §0 Document Conventions includes: WF-XXX, Archetype (5 options), Density (3 options), Visual Hierarchy #1-#4, Content Zones A/B/C/D (§5)
-- [ ] **[REQUIRED]** §1 Project Meta filled: Design System Selected (token file name), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution (§5)
+- [ ] **[REQUIRED]** §1 Project Meta filled: Design System Selected (VD Annex record), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution (§5)
 - [ ] **[REQUIRED]** §2 Domain Map: one row per `wireframes/0N-*.md` file with Screens Owned + Primary Archetype + Owner (§5)
 - [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner EI + Owner F-XXX + Owner FS-XXX (FR back-filled at Stage 6) (§5)
 - [ ] **[REQUIRED]** §6 Document Version set: Version 2.0 (§5)
 
 #### Design System (declared before any drawing)
-- [ ] **[REQUIRED]** Design system file chosen from 10 token files in `shared/DESIGN_TOKEN_*.json` (§5)
+- [ ] **[REQUIRED]** Design system recorded in `Design_Direction.md` §5 VD Annex (Adopt/Blend/Derive at stage 3 UI direction) (§5)
 - [ ] **[REQUIRED]** Design system persisted in `.project-docs-state.json` (`design_system` + `design_system_confirmed_at`) (§5)
 - [ ] **[REQUIRED]** Every per-domain file declares `**Design System**: [token-name]` at the top (§5)
 - [ ] **[REQUIRED]** Every screen has Design System declaration (matches state file) (§5)

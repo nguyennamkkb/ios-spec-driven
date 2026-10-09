@@ -22,7 +22,6 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 6. Invoke the `project-docs-contract` skill for Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy).
 7. Invoke the `mobile-ui-master` skill with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review.
 9. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
-10. `{{IDE_CONFIG_DIR}}shared/DESIGN_TOKEN_*.json` — 10 design token preset files (loaded AFTER Adopt/Blend/Derive strategy chosen)
 
 **Citation rule for external references.** When the generated document cites any of the above, cite it by **skill name + section** (`mobile-ui-master §12`), never by relative path (`references/12-….md`). A relative path does not resolve from the skill writing the document, and a reader of the generated doc cannot follow it.
 
@@ -53,7 +52,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
 - **VD-annex checklist must be complete** before the UI-direction approval. FR (Stage 6) records only after final review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per Design_Direction First Glance/Counter Hypothesis state rules). Visual treatment cannot override the approved attention shifts.
-- **No design tokens loaded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then load relevant tokens.
+- **No design tokens recorded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then record tokens in `Design_Direction.md` §5.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
 - **Every visible container needs semantic/interaction justification.** Decorative card-in-card and identical boxed treatment for unrelated groups fail the VD-annex checklist.
 - **Normal, empty, and high-density states must express value intentionally.** Do not fill blank space with decorative information or hide required evidence to make a crowded screen look clean.
@@ -340,7 +339,7 @@ Validation by:
 - **Attention-check failure (attention inversion / decision undiscoverable / suppressed→focal / state attention)**: STOP. Loop back to Wireframes (Stage 5) if structural change needed. Do NOT silently override.
 - **Conflict with PRD §7 architecture (navigation model)**: this is **not** a Wireframes loop-back — the structural owner here is the PRD, not Stage 5. Record a `PDR-` and STOP; the PRD is updated first. The anti-default-pattern rule (Phase A) may reject a tab-bar *default*; it may never overrule a navigation model the PRD has already fixed (`project-docs-contract` §Authority by Concern).
 - **Blend mode scope violation** (secondary_scope >2 items or forbidden axis): STOP. Convert to Derive mode instead of violating scope rules.
-- **Loaded `DESIGN_TOKEN_*` before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST.
+- **Used design tokens before choosing strategy**: STOP. Choose Adopt/Blend/Derive FIRST — tokens are recorded in `Design_Direction.md` §5 only after the strategy is chosen.
 - **Visual style requires layout change** (e.g., Glassmorphism needs more negative space): STOP. Loop back to Wireframes Gate — do NOT silently modify WF.
 - **Visual style introduces new business behavior**: STOP. Reverse the change. If the behavior is needed, follow Design-Discovered Requirement Protocol (WF → UC → FR).
 - **Tempted to modify UC/WF/EI/FR for visual reasons**: STOP. UI is read-only on upstream. Use loop-back.
