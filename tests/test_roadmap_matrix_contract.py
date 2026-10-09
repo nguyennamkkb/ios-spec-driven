@@ -179,6 +179,17 @@ class RoadmapMatrixTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, msg=out)
         self.assertNotIn("fr-to-wf-derives", out)
 
+    def test_fr_covers_wf_evidence_passes(self):
+        """The `covers` direction is equally legal design evidence — only
+        `derives` from WF is banned, so this matrix stays clean."""
+        self.write_matrix(edges=BASE_EDGES + [
+            ("FR-001", "covers", "WF-001", "functional-requirements/01-demo.md §B"),
+        ])
+        proc = run_gate(self.tmp)
+        out = self.output(proc)
+        self.assertEqual(proc.returncode, 0, msg=out)
+        self.assertNotIn("fr-to-wf-derives", out)
+
     def test_wireframe_before_function_matrix_passes(self):
         """WF no longer needs FR to exist: a matrix with zero FR nodes still
         passes every WF/UC/Flow/Spec gap check."""

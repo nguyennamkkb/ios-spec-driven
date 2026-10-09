@@ -2,17 +2,21 @@
 """Stage 5 wireframe gate.
 
 Blocks Step 6 when a Wireframes set claims an alignment it does not have:
-a Feature Screen with no WF coverage, a WF pointing at no FS screen,
-duplicated or gapped WF numbering, missing or dangling Source UC / Source
-EI / Owner F-XXX cites, or a premature FR cite in the back-fill column.
+a Feature Screen with no WF coverage, a WF pointing at no FS screen, two
+WFs sharing one FS screen or one screen name, duplicated or gapped WF
+numbering, missing or dangling Source UC / Source EI / Owner F-XXX cites,
+an F cite bound to another screen, a premature FR cite, an empty or
+heading-only domain file, missing state coverage, a missing back-fill, or
+a missing stage-5 gate record.
 
 Run:   python3 scripts/validate_wireframe.py <spec-dir> [--allow-backfill]
 Exit:  0 clean · 1 failures, printed as "<file> <WF-id> <check>"
 Phase: run after Stage 5, before Stage 6. The gate record lands in
        state.validator_runs with stage 5 on pass. Non-zero blocks Stage 6.
-       Bare = pre-backfill: any FR-XXX in the `FR (back-fill)` column fails.
-       After Stage 6 back-fills FR cites into that column, re-run with
-       --allow-backfill.
+       Bare = pre-backfill: any FR-XXX in the `FR (back-fill)` column or a
+       domain body fails. After Stage 6 back-fills FR cites, re-run with
+       --allow-backfill (FR cites allowed; NFR-/ERR-/VR-XXX never are —
+       no back-fill writes them).
 
 Not checked: whether Design_Direction §§4–5 / VD tokens were read (not
 machine-observable), and the quality of archetype/density judgment. The
@@ -21,8 +25,9 @@ resolves — not whether a composition is good. A gate that judges taste
 would be argued with, and an argued gate is worse than none.
 
 Checked because a run cannot fake it: an FS screen either has a WF row
-with its slug or it does not; a cite either resolves to its source file
-or it dangles.
+naming its FS-XXX or it does not; a cite either resolves to its source
+file or it dangles; a domain file either carries its §A–§G body or it
+is an empty shell.
 """
 
 import json
@@ -35,15 +40,34 @@ UC = re.compile(r"\bUC-\d{3}\b")
 EI = re.compile(r"\bEI-\d{3}\b")
 F = re.compile(r"\bF-\d{3}\b")
 FR = re.compile(r"\bFR-\d{3}\b")
+NFR = re.compile(r"\bNFR-\d{3}\b")
+ERR = re.compile(r"\bERR-\d{3}\b")
+VR = re.compile(r"\bVR-\d{3}\b")
+FS = re.compile(r"\bFS-\d{3}\b")
 EMPTY_CELL = re.compile(r"\bMISSING\b|^\s*—\s*$", re.I)
 FS_FILE = re.compile(r"^FS-(\d{3})-(.+)\.md$")
 SECTION3 = re.compile(r"^#{1,4}\s*(?:§\s*)?3[\s.:]")
 HEADING = re.compile(r"^#{1,4}\s")
+SECTION1 = re.compile(r"^##\s*§?\s*1[\s.:]")
+H2 = re.compile(r"^##\s")
+STATES = (
+    ("First Visit", re.compile(r"first\s+visit", re.I)),
+    ("Returning", re.compile(r"\breturning\b", re.I)),
+    ("Error", re.compile(r"\berror\b", re.I)),
+    ("Loading", re.compile(r"\bloading\b", re.I)),
+    ("Empty", re.compile(r"\bempty\b", re.I)),
+    ("Success", re.compile(r"\bsuccess\b", re.I)),
+    ("Disabled", re.compile(r"\bdisabled\b", re.I)),
+)
+TOUCH = re.compile(r"touch[-\s]?targets?", re.I)
+SECTIONS = "ABCDEFG"
 
 
 def slugify(name: str) -> str:
     """Screen Name → filename slug, mirroring the FS slug rule
-    (lowercase, `&`/runs of non-alphanumerics become one `-`)."""
+    (lowercase, `&`/runs of non-alphanumerics become one `-`). Used only
+    to detect two WF rows sharing one screen name — the WF↔FS join itself
+    is by FS-XXX id, never by name."""
     slug = name.strip().lower().replace("&", "-")
     slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")
     return slug
@@ -65,6 +89,33 @@ def section3_lines(lines: list) -> list:
     return lines[start + 1 : end]
 
 
+def section1_body(text: str) -> str:
+    """Body under the `## §1` heading, up to the next `## ` heading."""
+    lines = text.splitlines()
+    start = next(
+        (i for i, line in enumerate(lines) if SECTION1.search(line.strip())),
+        -1,
+    )
+    if start < 0:
+        return ""
+    end = next(
+        (i for i, line in enumerate(lines[start + 1 :], start + 1)
+         if H2.search(line.strip())),
+        len(lines),
+    )
+    return "\n".join(lines[start + 1 : end])
+
+
+def has_section(text: str, letter: str) -> bool:
+    """A §A–§G section exists as a markdown heading or a bold skeleton
+    label (`## §B.` and `**B.` both count — the skill's inline skeleton
+    uses the bold form). Presence only; emptiness is caught by the
+    state/touch checks."""
+    return bool(re.search(
+        rf"^#{{1,4}}\s*(?:§\s*)?{letter}[\s.:]|^\*\*{letter}[\s.:]",
+        text, re.M))
+
+
 def norm(header: str) -> str:
     return header.strip().strip("`").lower()
 
@@ -75,6 +126,12 @@ def main(spec: Path, allow_backfill: bool) -> int:
         return p.read_text(encoding="utf-8") if p.exists() else ""
 
     fails: list[str] = []
+
+    def report() -> int:
+        for line in fails:
+            print(line)
+        print(f"\n{len(fails)} failure(s)")
+        return 1 if fails else 0
 
     # --- WF inventory: §3 Screen Inventory Summary ---------------------------
     master = read("Wireframes.md")
@@ -87,20 +144,24 @@ def main(spec: Path, allow_backfill: bool) -> int:
         )
         if header_at >= 0:
             heads = [norm(c) for c in tables[header_at].strip("|").split("|")]
-
-            def col(*names: str) -> int:
-                for i, head in enumerate(heads):
-                    if any(n in head for n in names):
-                        return i
-                return -1
-
-            i_wf = col("wf")
-            i_name = col("screen name")
-            i_domain = col("domain")
-            i_uc = col("owner uc")
-            i_ei = col("owner ei")
-            i_f = col("owner f")
-            i_fr = col("fr")
+            i_wf = next((i for i, h in enumerate(heads) if "wf" in h), -1)
+            i_name = next(
+                (i for i, h in enumerate(heads) if "screen name" in h), -1)
+            i_domain = next(
+                (i for i, h in enumerate(heads) if h == "domain"), -1)
+            i_fs = next(
+                (i for i, h in enumerate(heads) if "owner fs" in h), -1)
+            i_uc = next(
+                (i for i, h in enumerate(heads)
+                 if "owner uc" in h), -1)
+            i_ei = next(
+                (i for i, h in enumerate(heads)
+                 if "owner ei" in h), -1)
+            i_f = next(
+                (i for i, h in enumerate(heads)
+                 if "owner f" in h and "owner fs" not in h), -1)
+            i_fr = next((i for i, h in enumerate(heads) if "fr" in h
+                         and "owner" not in h), -1)
             if min(i_wf, i_name, i_domain, i_uc, i_ei, i_f, i_fr) >= 0:
                 for ln in tables[header_at + 1 :]:
                     cells = [c.strip() for c in ln.strip().strip("|").split("|")]
@@ -120,6 +181,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
                         "id": ids[0],
                         "name": cell(i_name),
                         "domain": cell(i_domain).strip("` "),
+                        "fs": set(FS.findall(cell(i_fs))),
                         "uc": cell(i_uc),
                         "ei": cell(i_ei),
                         "f": cell(i_f),
@@ -128,21 +190,24 @@ def main(spec: Path, allow_backfill: bool) -> int:
     if not rows:
         fails.append("no-inventory (Wireframes.md §3 Screen Inventory Summary "
                      "is missing or names no WF-XXX — refusing to report a pass)")
-        for line in fails:
-            print(line)
-        print(f"\n{len(fails)} failure(s)")
-        return 1
+        return report()
+
+    # --- the Owner FS-XXX column is load-bearing: without it the WF↔FS ---
+    # --- join falls back to names, which collapse (L5/L7). Refuse early. ---
+    if i_fs < 0:
+        fails.append("no-fs-column (Wireframes.md §3 has no 'Owner FS-XXX' "
+                     "column — add it between 'Domain' and 'Owner UC'; every "
+                     "row must name its FS-XXX, e.g. `| WF-002 | Login | ... "
+                     "| 01-demo | FS-002 | UC-001 | ... |`)")
+        return report()
 
     # --- refuse-to-pass: no per-domain wireframe files -----------------------
-    domains = sorted((spec / "wireframes").glob("[0-9]*-*.md")) \
+    domain_files = sorted((spec / "wireframes").glob("[0-9]*-*.md")) \
         if (spec / "wireframes").is_dir() else []
-    if not domains:
+    if not domain_files:
         fails.append(f"no-domain-files (no wireframes/[0-9]*-*.md under {spec} — "
                      "refusing to report a pass)")
-        for line in fails:
-            print(line)
-        print(f"\n{len(fails)} failure(s)")
-        return 1
+        return report()
 
     # --- source sets ----------------------------------------------------------
     prd_ucs = set(UC.findall(read("PRD.md")))
@@ -150,12 +215,25 @@ def main(spec: Path, allow_backfill: bool) -> int:
         re.findall(r"`(EI-\d{3})`", read("Design_Direction.md"))
     )
     f_defined: set[str] = set()
+    f_home: dict[str, set] = {}
     fmap = spec / "feature-screens" / "_function-map.md"
     if fmap.exists():
         for line in fmap.read_text(encoding="utf-8").splitlines():
             if not line.startswith("|") or "example" in line.lower():
                 continue
-            f_defined.update(F.findall(line))
+            for fid in F.findall(line):
+                f_defined.add(fid)
+                f_home.setdefault(fid, set()).update(FS.findall(line))
+
+    # --- deferred FS screens: recorded `deferred` in the FS master index -----
+    # (same substring convention as the handoff gate: a row naming an FS-XXX
+    # that also says "defer" excludes it from coverage and back-fill.)
+    deferred: set[str] = set()
+    index = read("Feature_Screen.md")
+    if index:
+        for line in index.splitlines():
+            if "defer" in line.lower():
+                deferred.update(FS.findall(line))
 
     # --- WF-XXX uniqueness + numbering ----------------------------------------
     all_wf = [r["id"] for r in rows]
@@ -182,6 +260,9 @@ def main(spec: Path, allow_backfill: bool) -> int:
         ucs = UC.findall(r["uc"])
         eis = EI.findall(r["ei"])
         fs = F.findall(r["f"])
+        if not r["fs"]:
+            fail("no-owner-fs (row names no FS-XXX — every WF maps 1:1 to "
+                 "exactly one FS screen, system rows included)")
         if not ucs and not system:
             fail("no-source-uc (row names no UC-XXX — every non-system "
                  "screen traces one Source UC)")
@@ -200,6 +281,12 @@ def main(spec: Path, allow_backfill: bool) -> int:
         for f in sorted(set(fs) - f_defined):
             fail(f"unresolvable-f-cite {f} (not in "
                  "feature-screens/_function-map.md — an Owner F-XXX must exist)")
+        for f in sorted(set(fs) & set(f_home)):
+            if not (r["fs"] & f_home[f]):
+                fail(f"f-wrong-screen {f} (bound to "
+                     f"{', '.join(sorted(f_home[f])) or 'no screen'} in "
+                     "_function-map.md — an Owner F-XXX must belong to this "
+                     "row's FS screen)")
         if not allow_backfill:
             frs = FR.findall(r["fr"])
             if frs:
@@ -207,44 +294,124 @@ def main(spec: Path, allow_backfill: bool) -> int:
                      "if Stage 6 back-filled this into the FR column, re-run "
                      "with --allow-backfill)")
 
-    # --- two-way WF ↔ FS alignment ----------------------------------------------
-    # FS side: per-screen files (the frozen Step-4 output). WF side: §3 rows
-    # joined by screen slug (Screen Name normalized the way FS filenames are
-    # built). The `_function-map.md` seed in the same directory is not a screen.
-    fs_slugs: dict[str, str] = {}
+    # --- (system) rows are capped: the template mandates exactly three --------
+    # --- system screens (Splash, Onboarding, IAP/Paywall). More is a run -----
+    # --- hiding designed screens behind the cite-exemption. -------------------
+    n_system = sum(1 for r in rows if r["domain"].strip().lower() == "(system)")
+    if n_system > 3:
+        fails.append(f"Wireframes.md system-row-cap ({n_system} (system) rows "
+                     "exceed the 3 mandatory system screens Splash, Onboarding, "
+                     "IAP/Paywall — a designed screen may not hide behind the "
+                     "system cite-exemption)")
+
+    # --- two-way WF ↔ FS alignment, joined by FS-XXX id -------------------------
     fs_dir = spec / "feature-screens"
+    fs_files: dict[str, str] = {}
     if fs_dir.is_dir():
         for f in sorted(fs_dir.glob("FS-*.md")):
             m = FS_FILE.match(f.name)
             if m:
-                fs_slugs.setdefault(slugify(m.group(2)), f"FS-{m.group(1)}")
-    wf_slugs: dict[str, str] = {}
+                fs_files.setdefault(f"FS-{m.group(1)}", f.name)
+    covered: dict[str, list] = {}
     for r in rows:
-        wf_slugs.setdefault(slugify(r["name"]), r["id"])
-    for slug, fsid in sorted(fs_slugs.items()):
-        if slug not in wf_slugs:
-            fs_file = next(
-                (f.name for f in sorted(fs_dir.glob("FS-*.md"))
-                 if slugify(FS_FILE.match(f.name).group(2)) == slug),
-                f"{fsid}.md",
-            ) if fs_dir.is_dir() else f"{fsid}.md"
-            fails.append(f"{fs_file} {fsid} fs-screen-uncovered (no WF row "
-                         "covers this FS screen — every FS index screen "
-                         "needs WF coverage)")
-    for slug, wid in sorted(wf_slugs.items()):
-        if slug not in fs_slugs:
+        for fsid in r["fs"]:
+            covered.setdefault(fsid, []).append(r["id"])
+    for fsid in sorted(set(fs_files) - set(covered) - deferred):
+        fails.append(f"{fs_files[fsid]} {fsid} fs-screen-uncovered (no WF row "
+                     "covers this FS screen — every FS index screen "
+                     "needs WF coverage)")
+    for fsid in sorted(set(covered) - set(fs_files)):
+        for wid in covered[fsid]:
             fails.append(f"Wireframes.md {wid} wf-not-in-feature-screen "
-                         f"(no FS screen named '{slug}' — a WF with no FS "
-                         "entry is invented structure)")
+                         f"({fsid} names no feature-screens/FS-*.md file — "
+                         "a WF with no FS entry is invented structure)")
+    for fsid in sorted(fsid for fsid, wids in covered.items() if len(set(wids)) > 1):
+        fails.append(f"Wireframes.md fs-double-covered {fsid} (claimed by "
+                     f"{', '.join(sorted(set(covered[fsid])))} — one FS screen "
+                     "takes exactly one WF)")
+    by_name: dict[str, list] = {}
+    for r in rows:
+        by_name.setdefault(slugify(r["name"]), []).append(r["id"])
+    for slug, wids in sorted(by_name.items()):
+        if slug and len(set(wids)) > 1:
+            fails.append(f"Wireframes.md wf-name-collision '{slug}' (shared by "
+                         f"{', '.join(sorted(set(wids)))} — two WF rows must "
+                         "not share one screen name)")
+
+    # --- domain bodies: no empty shells, full §A–§G, no forward reads ---------
+    for path in domain_files:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if not text.strip():
+            fails.append(f"{path.name} empty-domain-file (0-byte domain file — "
+                         "an absent artifact is not evidence)")
+            continue
+        missing = [L for L in SECTIONS if not has_section(text, L)]
+        if missing:
+            fails.append(f"{path.name} missing-sections {' '.join(missing)} "
+                         "(domain file lacks §A–§G section headings — "
+                         "a heading-only shell is not a wireframe)")
+        for pat, kind in ((FR, "FR"), (NFR, "NFR"), (ERR, "ERR"), (VR, "VR")):
+            hits = pat.findall(text)
+            if not hits:
+                continue
+            if kind == "FR" and allow_backfill:
+                continue
+            extra = ("if Stage 6 back-filled this into the body, only FR "
+                     "cites are covered by --allow-backfill" if kind == "FR"
+                     else "NFR-/ERR-/VR-XXX are never citable in Stage-5 "
+                     "domain files — no back-fill writes them")
+            fails.append(f"{path.name} forward-read {hits[0]} (two-phase trace "
+                         f"forbids {kind} cites in domain bodies — {extra})")
+            break
+        absent = [name for name, pat in STATES if not pat.search(text)]
+        if absent:
+            fails.append(f"{path.name} missing-states {', '.join(absent)} "
+                         "(domain file lacks state coverage — every screen "
+                         "needs its 7 states present)")
+        if not TOUCH.search(text):
+            fails.append(f"{path.name} missing-touch-target-row (domain file "
+                         "names no touch target — every screen sizes its "
+                         "tappables against the ladder)")
+
+    # --- Stage-5 back-fill must have landed in FS §1 -----------------------------
+    # (written by allocation; deferred screens expect none. §1 is located the
+    # same way the handoff gate locates numbered sections.)
+    if fs_dir.is_dir():
+        for f in sorted(fs_dir.glob("FS-*.md")):
+            m = FS_FILE.match(f.name)
+            if not m:
+                continue
+            fsid = f"FS-{m.group(1)}"
+            if fsid in deferred:
+                continue
+            try:
+                body = section1_body(f.read_text(encoding="utf-8"))
+            except OSError:
+                continue
+            for wid in sorted({w for w, fsids in
+                               ((r["id"], r["fs"]) for r in rows)
+                               if fsid in fsids}):
+                if wid not in body:
+                    fails.append(f"{f.name} {fsid} missing-wf-backfill ({wid} "
+                                 "not cited in §1 — the Stage-5 back-fill "
+                                 "never landed)")
 
     # --- the gate must have run: its own record is the only proof ------------
     # (Recorded by the orchestrator after a clean run; the script itself never
-    # writes state — a gate that marks its own homework is not a gate.)
-    state = read(".project-docs-state.json")
-    if state:
+    # writes state — a gate that marks its own homework is not a gate. A
+    # missing state file fails closed: no record, no pass.)
+    state_path = spec / ".project-docs-state.json"
+    if not state_path.exists():
+        fails.append("no-state (.project-docs-state.json is missing — the gate "
+                     "is fail-closed: no record, no pass)")
+    else:
         try:
-            runs = json.loads(state).get("validator_runs") or []
-        except json.JSONDecodeError:
+            runs = json.loads(state_path.read_text(
+                encoding="utf-8")).get("validator_runs") or []
+        except (json.JSONDecodeError, OSError):
             runs = []
         if not any(r.get("stage") == 5
                    and r.get("script") == "validate_wireframe.py"
@@ -252,10 +419,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append("gate-not-recorded (state.validator_runs has no "
                          "validate_wireframe.py stage-5 pass)")
 
-    for line in fails:
-        print(line)
-    print(f"\n{len(fails)} failure(s)")
-    return 1 if fails else 0
+    return report()
 
 
 if __name__ == "__main__":

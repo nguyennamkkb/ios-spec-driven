@@ -1,10 +1,13 @@
-"""Stage-5 wireframe gate contract.
+"""Stage-5 wireframe gate contract (hardened, task 023).
 
 `validate_wireframe.py` must exist, ship with installs, be invoked by the
 wireframe workflow, and catch every failure mode it lists: uncovered FS
-screens, WF rows pointing at no FS screen, duplicated/gapped WF numbering,
-missing or dangling Source UC / Source EI / Owner F-XXX cites, premature
-FR cites in the back-fill column, and a missing stage-5 gate record.
+screens (minus deferred), WF rows pointing at no FS file, shared FS ids or
+names, duplicated/gapped WF numbering, missing or dangling Source UC /
+Source EI / Owner F-XXX / Owner FS-XXX cites, F cites bound to another
+screen, premature FR cites (column and bodies), empty or heading-only
+domain files, missing state coverage, a missing back-fill, a missing
+state file, and a missing stage-5 gate record.
 """
 
 import subprocess
@@ -35,8 +38,8 @@ def run_gate(spec: Path, *extra: str) -> subprocess.CompletedProcess:
 
 
 WF_ROWS = """\
-| WF-001 | Splash | Consumption | Light | (system) | — | — | — | — |
-| WF-002 | Login | Action | Medium | 01-demo | UC-001 | EI-001 | F-001 | {fr_cell} |
+| WF-001 | Splash | Consumption | Light | (system) | FS-001 | — | — | — | — |
+| WF-002 | Login | Action | Medium | 01-demo | FS-002 | UC-001 | EI-001 | F-001 | {fr_cell} |
 """
 
 MASTER = """\
@@ -44,24 +47,74 @@ MASTER = """\
 
 ## §3. Screen Inventory Summary
 
-| Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
-|------------------|-------------|-----------|---------|--------|----------|----------|-------------|----------------|
+| Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner FS-XXX | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
+|------------------|-------------|-----------|---------|--------|----------|----------|----------|-------------|----------------|
 {rows}
 """
+
+DOMAIN = """\
+# 01 — Demo
+
+## §A. Domain + Sources
+Source UC-001, EI-001, F-001.
+
+## §B. Divergent Composition Concepts
+Concept A/B/C for Login.
+
+## §C. Low-Fi Structural Evidence
+Checked.
+
+## §D. Functional Prototype Sprint
+State sequences with touch targets.
+
+## §E. State Matrix
+First Visit, Returning, Error, Loading, Empty, Success, Disabled.
+
+## §F. UX Direction Gate
+Approved.
+
+## §G. Approved Wireframes
+WF-001, WF-002.
+"""
+
+FS1 = """\
+# FS-001 Splash
+
+## §1. Identity + Trace
+
+- **ID**: `FS-001`
+- **Trace**: `UC-001` + `EI-001`. WF-001.
+
+## §2. Entry / Exit
+"""
+
+FS2 = """\
+# FS-002 Login
+
+## §1. Identity + Trace
+
+- **ID**: `FS-002`
+- **Trace**: `UC-001` + `EI-001`. WF-002.
+
+## §2. Entry / Exit
+"""
+
+STATE5 = (
+    '{"validator_runs":[{"stage":5,"script":"validate_wireframe.py",'
+    '"result":"pass"}]}'
+)
 
 
 def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
     """Build a tiny spec dir. `broken` selects one failure to inject."""
     (tmp / "wireframes").mkdir(parents=True)
     (tmp / "feature-screens").mkdir(parents=True)
-    (tmp / "wireframes" / "01-demo.md").write_text(
-        "# 01 — Demo\n", encoding="utf-8"
-    )
+    (tmp / "wireframes" / "01-demo.md").write_text(DOMAIN, encoding="utf-8")
     (tmp / "feature-screens" / "FS-001-splash.md").write_text(
-        "# FS-001 Splash\n", encoding="utf-8"
+        FS1, encoding="utf-8"
     )
     (tmp / "feature-screens" / "FS-002-login.md").write_text(
-        "# FS-002 Login\n", encoding="utf-8"
+        FS2, encoding="utf-8"
     )
     (tmp / "feature-screens" / "_function-map.md").write_text(
         "| F-ID | Name | UCs | Screen |\n"
@@ -76,16 +129,17 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
         "# Design Direction\n`EI-001` realizes calm under `VD-001`.\n",
         encoding="utf-8",
     )
+    (tmp / ".project-docs-state.json").write_text(STATE5, encoding="utf-8")
     rows = WF_ROWS.format(fr_cell="(deferred to Stage 6)")
     if broken == "uncovered":
         (tmp / "feature-screens" / "FS-003-orphan.md").write_text(
-            "# FS-003 Orphan\n", encoding="utf-8"
+            "# FS-003 Orphan\n\n## §1. Identity + Trace\n\nNone yet.\n",
+            encoding="utf-8",
         )
     elif broken == "not-in-fs":
-        rows += ("| WF-003 | Ghost | Action | Medium | 01-demo "
-                 "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |\n")
+        rows = rows.replace("FS-002 | UC-001", "FS-009 | UC-001")
     elif broken == "duplicate":
-        rows += ("| WF-002 | Login | Action | Medium | 01-demo "
+        rows += ("| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
                  "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |\n")
     elif broken == "gap":
         rows = rows.replace("| WF-002 |", "| WF-003 |")
@@ -95,6 +149,8 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
         rows = rows.replace("| UC-001 | EI-001 |", "| UC-001 | — |")
     elif broken == "no-owner-f":
         rows = rows.replace("| EI-001 | F-001 |", "| EI-001 | — |")
+    elif broken == "no-owner-fs":
+        rows = rows.replace("| FS-002 | UC-001 |", "| — | UC-001 |")
     elif broken == "unresolvable-uc":
         rows = rows.replace("UC-001 | EI-001", "UC-999 | EI-001")
     elif broken == "unresolvable-ei":
@@ -151,21 +207,101 @@ class WireframeGateContractTests(unittest.TestCase):
             self.assertIn("fs-screen-uncovered", out)
             self.assertIn("FS-003", out)
 
+    def test_deferred_fs_screen_is_excluded(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp), broken="uncovered")
+            (spec / "Feature_Screen.md").write_text(
+                "# Feature Screens\n"
+                "| FS-001 | Splash | - |\n"
+                "| FS-002 | Login | - |\n"
+                "| FS-003 | Orphan | deferred — out of scope |\n",
+                encoding="utf-8",
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 0,
+                             msg=proc.stdout + proc.stderr)
+
     def test_wf_not_in_feature_screen_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             proc = run_gate(minimal_spec(Path(tmp), broken="not-in-fs"))
             self.assertEqual(proc.returncode, 1)
             out = proc.stdout + proc.stderr
             self.assertIn("wf-not-in-feature-screen", out)
-            self.assertIn("WF-003", out)
+            self.assertIn("FS-009", out)
 
     def test_duplicate_wf_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
-            proc = run_gate(minimal_spec(Path(tmp), broken="duplicate"))
+            spec = minimal_spec(Path(tmp), broken="duplicate")
+            proc = run_gate(spec)
             self.assertEqual(proc.returncode, 1)
             self.assertIn("wf-duplicate", proc.stdout + proc.stderr)
 
-    def test_numbering_gap_fails(self):
+    def test_shared_fs_and_shared_name_fail(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            master = (spec / "Wireframes.md").read_text(encoding="utf-8")
+            master = master.replace(
+                "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |",
+                "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |\n"
+                "| WF-003 | Login Detail | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |",
+            )
+            (spec / "Wireframes.md").write_text(master, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("fs-double-covered", out)
+            self.assertIn("FS-002", out)
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            master = (spec / "Wireframes.md").read_text(encoding="utf-8")
+            (spec / "feature-screens" / "FS-003-twin.md").write_text(
+                "# FS-003 Twin\n\n## §1. Identity + Trace\n\nWF-003.\n",
+                encoding="utf-8",
+            )
+            master = master.replace(
+                "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |",
+                "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |\n"
+                "| WF-003 | Login | Action | Medium | 01-demo | FS-003 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |",
+            )
+            (spec / "Wireframes.md").write_text(master, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("wf-name-collision", out)
+            self.assertIn("login", out)
+    def test_system_row_cap_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            for n, name in ((3, "Settings"), (4, "Profile"), (5, "Help")):
+                fsid = f"FS-00{n}"
+                (spec / "feature-screens" / f"{fsid}-{name.lower()}.md").write_text(
+                    f"# {fsid} {name}\n\n## §1. Identity + Trace\n\n"
+                    f"WF-00{n}.\n",
+                    encoding="utf-8",
+                )
+            master = (spec / "Wireframes.md").read_text(encoding="utf-8")
+            master = master.replace(
+                "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |",
+                "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
+                "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |\n"
+                f"| WF-003 | Settings | Management | Light | (system) | FS-003 "
+                "| — | — | — | — |\n"
+                f"| WF-004 | Profile | Management | Light | (system) | FS-004 "
+                "| — | — | — | — |\n"
+                f"| WF-005 | Help | Management | Light | (system) | FS-005 "
+                "| — | — | — | — |",
+            )
+            (spec / "Wireframes.md").write_text(master, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("system-row-cap", proc.stdout + proc.stderr)
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             proc = run_gate(minimal_spec(Path(tmp), broken="gap"))
             self.assertEqual(proc.returncode, 1)
@@ -176,6 +312,7 @@ class WireframeGateContractTests(unittest.TestCase):
             ("no-source-uc", "no-source-uc"),
             ("no-source-ei", "no-source-ei"),
             ("no-owner-f", "no-owner-f"),
+            ("no-owner-fs", "no-owner-fs"),
         ):
             with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
                 proc = run_gate(minimal_spec(Path(tmp), broken=broken))
@@ -200,6 +337,22 @@ class WireframeGateContractTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 1, msg=broken)
                 self.assertIn(needle, proc.stdout + proc.stderr)
 
+    def test_f_cite_from_another_screen_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            master = (spec / "Wireframes.md").read_text(encoding="utf-8")
+            master = master.replace(
+                "| WF-001 | Splash | Consumption | Light | (system) "
+                "| FS-001 | — | — | — | — |",
+                "| WF-001 | Splash | Consumption | Light | (system) "
+                "| FS-001 | — | — | F-001 | — |",
+            )
+            (spec / "Wireframes.md").write_text(master, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("f-wrong-screen F-001", out)
+
     def test_forward_read_fails_unless_backfill_allowed(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             spec = minimal_spec(Path(tmp), broken="forward")
@@ -211,6 +364,87 @@ class WireframeGateContractTests(unittest.TestCase):
             self.assertEqual(
                 allowed.returncode, 0, msg=allowed.stdout + allowed.stderr
             )
+
+    def test_body_forward_reads_fail(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "wireframes" / "01-demo.md"
+            domain.write_text(
+                domain.read_text(encoding="utf-8") + "\nSee FR-042.\n",
+                encoding="utf-8",
+            )
+            bare = run_gate(spec)
+            self.assertEqual(bare.returncode, 1)
+            self.assertIn("forward-read FR-042", bare.stdout + bare.stderr)
+            allowed = run_gate(spec, "--allow-backfill")
+            self.assertEqual(
+                allowed.returncode, 0, msg=allowed.stdout + allowed.stderr
+            )
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "wireframes" / "01-demo.md"
+            domain.write_text(
+                domain.read_text(encoding="utf-8") + "\nSee NFR-001.\n",
+                encoding="utf-8",
+            )
+            for extra in ([], ["--allow-backfill"]):
+                proc = run_gate(spec, *extra)
+                self.assertEqual(proc.returncode, 1, msg=str(extra))
+                self.assertIn(
+                    "forward-read NFR-001", proc.stdout + proc.stderr
+                )
+
+    def test_empty_domain_file_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / "wireframes" / "01-demo.md").write_text(
+                "", encoding="utf-8"
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("empty-domain-file", proc.stdout + proc.stderr)
+
+    def test_heading_only_domain_file_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / "wireframes" / "01-demo.md").write_text(
+                "# 01 — Demo\n\n## §A. Domain\n", encoding="utf-8"
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("missing-sections", out)
+            self.assertIn("missing-states", out)
+            self.assertIn("missing-touch-target-row", out)
+
+    def test_missing_states_and_touch_row_fail(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "wireframes" / "01-demo.md"
+            text = domain.read_text(encoding="utf-8")
+            text = text.replace("Loading, ", "")
+            text = text.replace("touch targets", "tap areas")
+            text = text.replace("Touch targets", "Tap areas")
+            domain.write_text(text, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("missing-states Loading", out)
+            self.assertIn("missing-touch-target-row", out)
+
+    def test_missing_backfill_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            fs2 = spec / "feature-screens" / "FS-002-login.md"
+            fs2.write_text(
+                fs2.read_text(encoding="utf-8").replace("WF-002", "pending"),
+                encoding="utf-8",
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("missing-wf-backfill", out)
+            self.assertIn("WF-002", out)
 
     def test_no_domain_files_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
@@ -230,6 +464,24 @@ class WireframeGateContractTests(unittest.TestCase):
             proc = run_gate(spec)
             self.assertEqual(proc.returncode, 1)
             self.assertIn("no-inventory", proc.stdout + proc.stderr)
+
+    def test_missing_fs_column_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            master = (spec / "Wireframes.md").read_text(encoding="utf-8")
+            master = master.replace(" | Owner FS-XXX", "")
+            (spec / "Wireframes.md").write_text(master, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("no-fs-column", proc.stdout + proc.stderr)
+
+    def test_missing_state_file_fails_closed(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / ".project-docs-state.json").unlink()
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("no-state", proc.stdout + proc.stderr)
 
     def test_stage4_only_record_fails_and_stage5_passes(self):
         import json

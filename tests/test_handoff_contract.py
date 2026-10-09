@@ -140,6 +140,9 @@ class HandoffGateTests(unittest.TestCase):
         (self.tmp / "feature-screens" / "01-demo.md").write_text(FS_OK, encoding="utf-8")
         (self.tmp / "feature-screens" / "_function-map.md").write_text(
             FUNCTION_MAP_OK, encoding="utf-8")
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
+            '"result": "pass"}]}', encoding="utf-8")
 
     def tearDown(self):
         import shutil
@@ -339,6 +342,14 @@ class HandoffGateTests(unittest.TestCase):
             '{"validator_runs": [{"stage": 4, "result": "pass"}]}', encoding="utf-8")
         self.assertNotIn("gate-not-recorded", run_gate(self.tmp).stdout)
 
+    def test_missing_state_file_fails_closed(self):
+        """No state file means no record: the gate fails closed instead of
+        silently skipping gate-not-recorded."""
+        (self.tmp / ".project-docs-state.json").unlink()
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("no-state", out.stdout)
+
     def test_checklist_mention_of_pdr_does_not_satisfy_the_nav_check(self):
         """The template's checklist names `PDR-`, so a whole-body search let every
         screen pass the one check meant to catch a silent navigation override."""
@@ -456,6 +467,9 @@ class HandoffFunctionMapTests(unittest.TestCase):
         (self.tmp / "feature-screens" / "01-demo.md").write_text(FS_OK, encoding="utf-8")
         (self.tmp / "feature-screens" / "_function-map.md").write_text(
             FUNCTION_MAP_OK, encoding="utf-8")
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
+            '"result": "pass"}]}', encoding="utf-8")
 
     def tearDown(self):
         import shutil

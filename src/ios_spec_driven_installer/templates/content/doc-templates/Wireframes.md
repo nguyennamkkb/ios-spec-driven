@@ -59,18 +59,19 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 > Compact table grouping all screens by domain. Full per-screen wireframes live in `wireframes/0N-[slug].md §B`.
 
-| Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
-|------------------|-------------|-----------|---------|--------|----------|----------|-------------|----------------|
-| WF-001 | Splash | Consumption | Light | (system) | — | — | — | — |
-| WF-002 | Onboarding | Discovery | Light | (system) | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
-| WF-003 | IAP / Paywall | Action | Medium | (system) | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
-| WF-004 | [Name] | [archetype] | [density] | `01-[slug]` | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
-| WF-XXX | ... | ... | ... | ... | ... | ... | ... | ... |
+| Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner FS-XXX | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
+|------------------|-------------|-----------|---------|--------|----------|----------|----------|-------------|----------------|
+| WF-001 | Splash | Consumption | Light | (system) | FS-XXX | — | — | — | — |
+| WF-002 | Onboarding | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-003 | IAP / Paywall | Action | Medium | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-004 | [Name] | [archetype] | [density] | `01-[slug]` | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-XXX | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 
-**Owner UC / Owner EI / Owner F-XXX** columns cite split-format files:
+**Owner UC / Owner EI / Owner F-XXX / Owner FS-XXX** columns cite split-format files:
 - `PRD.md §5 UC-XXX`
 - `specs/[project-name]/Design_Direction.md §2 EI-XXX`
 - `feature-screens/_function-map.md F-XXX`
+- `feature-screens/FS-NNN-[slug].md §1 FS-XXX` (exactly one FS screen per WF — the machine-checked join; `FS-XXX` placeholders above must be replaced with real IDs, never `—`)
 
 **FR (back-fill)** stays empty here — `functional-requirements/` does not exist at Stage 5; Stage 6 writes the FR cite back.
 
@@ -109,7 +110,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** §0 Document Conventions includes: WF-XXX, Archetype (5 options), Density (3 options), Visual Hierarchy #1-#4, Content Zones A/B/C/D (§5)
 - [ ] **[REQUIRED]** §1 Project Meta filled: Design System Selected (token file name), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution (§5)
 - [ ] **[REQUIRED]** §2 Domain Map: one row per `wireframes/0N-*.md` file with Screens Owned + Primary Archetype + Owner (§5)
-- [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner EI + Owner F-XXX (FR back-filled at Stage 6) (§5)
+- [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner EI + Owner F-XXX + Owner FS-XXX (FR back-filled at Stage 6) (§5)
 - [ ] **[REQUIRED]** §6 Document Version set: Version 2.0 (§5)
 
 #### Design System (declared before any drawing)

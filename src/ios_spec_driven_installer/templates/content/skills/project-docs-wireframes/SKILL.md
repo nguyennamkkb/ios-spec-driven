@@ -177,14 +177,14 @@ For each FS screen in Feature_Screen.md:
 6. **Emit the Upstream Anchor trace table — MANDATORY before any §B composition.** Read the FULL Step-4 output (not just the index): `Feature_Screen.md` (master index) + every `feature-screens/FS-NNN-[slug].md` + frozen `feature-screens/_function-map.md`. For each FS screen, emit one row BEFORE composing:
 
 ```markdown
-| WF (to allocate) | FS screen | Source UC (PRD §5) | Source EI (DD §2) | Owner F-XXX (frozen map) | Archetype (DD-driven) | FS Visibility → WF tiers |
-|---|---|---|---|---|---|---|
-| (next WF-XXX) | FS-001 Home | UC-012 | EI-007 | F-003, F-004 | Action | IMMEDIATE: primary CTA; CONTEXTUAL: … |
+| WF (to allocate) | FS screen | Owner FS-XXX | Source UC (PRD §5) | Source EI (DD §2) | Owner F-XXX (frozen map) | Archetype (DD-driven) | FS Visibility → WF tiers |
+|---|---|---|---|---|---|---|---|
+| (next WF-XXX) | FS-001 Home | FS-001 | UC-012 | EI-007 | F-003, F-004 | Action | IMMEDIATE: primary CTA; CONTEXTUAL: … |
 ```
 
 Rules:
-- **WF → FS:** every `WF-XXX` maps 1:1 to exactly one FS index entry and cites `Source UC` + `Source EI` + `Owner F-XXX`. A WF with no FS entry is invented structure — STOP.
-- **FS → WF:** every FS index screen MUST have WF coverage. A screen with no WF is a dropped screen — STOP and close the gap (merge/split recorded, never silent).
+- **WF → FS:** every `WF-XXX` names its `Owner FS-XXX` (`FS-\d{3}` matching exactly one `feature-screens/FS-NNN-*.md` file) and cites `Source UC` + `Source EI` + `Owner F-XXX`. A WF with no FS file is invented structure — STOP. Two WFs sharing one `FS-XXX` or one screen name is a broken bijection — STOP.
+- **FS → WF:** every FS index screen MUST have WF coverage (except `deferred` rows, which the gate skips). A screen with no WF is a dropped screen — STOP and close the gap (merge/split recorded, never silent).
 - **DD → WF:** the selected concept direction + Identity Statement choose the archetype; First Glance / Counter Hypothesis choose what wins attention at hierarchy #1; the FS Function Visibility Matrix (`IMMEDIATE` … `RARE`) drives the WF display tiers.
 - **FORBIDDEN inputs:** `Design_Direction.md` §§4–5 (VD tokens — neutrality holds) and anything under `functional-requirements/` (does not exist yet at this stage). Loading either is a STOP.
 - **No §B composition without the trace table.** A composition step that cannot point at its trace row does not start.
@@ -475,8 +475,8 @@ Do NOT copy detailed wireframe content here — it lives in domain files.
    - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
    Self-verify every item before declaring complete.
 2. **Verify two-way upstream alignment (checkable):**
-   - **WF → FS:** every WF-XXX maps 1:1 to exactly one FS index entry and cites `Source UC` + `Source EI` + `Owner F-XXX` — no orphan WF, no invented screen.
-   - **FS → WF:** every FS index screen has WF coverage — walk the FULL FS index, not memory; a screen with no WF is a dropped screen, STOP and close the gap.
+   - **WF → FS:** every WF-XXX names its Owner `FS-XXX` (exact file match) and cites `Source UC` + `Source EI` + `Owner F-XXX` — no orphan WF, no invented screen, no shared FS, no shared name.
+   - **FS → WF:** every FS index screen has WF coverage (`deferred` rows excluded) — walk the FULL FS index, not memory; a screen with no WF is a dropped screen, STOP and close the gap.
    - **DD → WF:** archetype + density drive the layout variants; First Glance / Counter Hypothesis own hierarchy #1; the FS Visibility Matrix drives the display tiers.
 3. **Verify Functional Prototype coverage** — Core has two checked candidates; conditional Supporting/Commodity decisions have evidence or justification.
 4. **Verify Prototype stress tests complete + UX Direction Gate decision recorded** — no required screen advances without evidence.

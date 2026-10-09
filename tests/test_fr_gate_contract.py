@@ -79,6 +79,11 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
             ),
             encoding="utf-8",
         )
+    (tmp / ".project-docs-state.json").write_text(
+        '{"validator_runs": [{"stage": 6, "script": "validate_fr.py", '
+        '"result": "pass"}]}',
+        encoding="utf-8",
+    )
     return tmp
 
 
@@ -130,6 +135,16 @@ class FrGateContractTests(unittest.TestCase):
             )
             self.assertEqual(1, code)
             self.assertIn("unresolvable-reaction-cite", out)
+
+    def test_missing_state_file_fails_closed(self):
+        """No state file means no record: the gate fails closed instead of
+        silently skipping gate-not-recorded."""
+        with tempfile.TemporaryDirectory(prefix="fr-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / ".project-docs-state.json").unlink()
+            code, out = run_gate(spec)
+            self.assertEqual(1, code)
+            self.assertIn("no-state", out)
 
 
     def test_stage5_only_record_fails_and_stage6_passes(self):
