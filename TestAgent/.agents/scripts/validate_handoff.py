@@ -54,6 +54,17 @@ SECTIONS = [(f"## §{n}", f"## §{n + 1}") for n in range(2, 10)]
 # bare `# FS-001`. Accept both, or the gate silently inspects nothing.
 HEAD = re.compile(r"^#{1,2}\s*(?:Feature Screen\s*[—–-]\s*)?`?(FS-\d{3})`?", re.M)
 
+# FS §6 canonical vocabulary (source: doc-templates/Feature_Screen.md §6).
+# WF uses 7 terms; the bridge is the State Crosswalk (Feature_Screen.md §6.1).
+FS_STATES = (
+    ("loading", re.compile(r"\bloading\b", re.I)),
+    ("content", re.compile(r"\bcontent\b", re.I)),
+    ("empty", re.compile(r"\bempty\b", re.I)),
+    ("error", re.compile(r"\berror\b", re.I)),
+    ("offline", re.compile(r"\boffline\b", re.I)),
+    ("permission-denied", re.compile(r"\bpermission-denied\b", re.I)),
+)
+
 # `stiffness`/`damping` are unambiguous motion parameters. A bare `500ms` is not:
 # an acceptance criterion may budget latency ("success state in <500ms"), which is
 # a performance number, not a motion curve. Flag ms only beside motion vocabulary.
@@ -89,6 +100,23 @@ def section(block: str, start: str, end: str) -> str:
     b, s, e = (x.replace("§", "") for x in (block, start, end))
     i, j = b.find(s), b.find(e)
     return b[i:j] if i >= 0 and j > i else ""
+
+def check_fs_state_vocab(text: str) -> list[str]:
+    """The FS master index must name all 6 canonical §6 states.
+    Step 1: slice the §6 body with the existing section() helper (no new
+    slicer). Step 2: fall back to the whole text when no §6 heading exists.
+    Step 3: absent terms yield one fs-state-vocab failure naming the FS/WF
+    split and the crosswalk location. Step 4: [] when complete."""
+    body = section(text, "## §6", "## §7")
+    scope = body if body.strip() else text
+    absent = [name for name, pat in FS_STATES if not pat.search(scope)]
+    if absent:
+        return [f"fs-state-vocab {', '.join(absent)} (the FS master index "
+                "names no canonical §6 term for these — FS uses 6 terms "
+                "loading/content/empty/error/offline/permission-denied, WF "
+                "uses 7; the bridge is the State Crosswalk at "
+                "Feature_Screen.md §6.1)"]
+    return []
 
 
 def motion_leaks(body: str):
@@ -420,6 +448,8 @@ def main(spec: Path, allow_backfill: bool) -> int:
         if unlisted:
             fails.append(f"index-missing-rows {' '.join(unlisted[:5])}"
                          f"{'…' if len(unlisted) > 5 else ''} (the index must list every FS)")
+        for issue in check_fs_state_vocab(index):
+            fails.append(issue)
 
     # A document's checklist must not drop a REQUIRED item its template defines.
     # The template ships next to this script in every install layout.

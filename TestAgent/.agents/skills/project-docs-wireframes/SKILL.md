@@ -42,7 +42,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 9. **Every screen must have an Archetype.** Discovery / Action / Consumption / Management / Social.
 10. **Visual Hierarchy #1-#4 required** before layout.
 11. **Layout Variants** — ≥1 for Medium/Dense screens.
-12. **7 States per screen** — 3 user-context (First Visit / Returning / Error) + 4 data (Loading / Empty / Success / Disabled-or-Pressured).
+12. **7 States per screen** — First Visit / Returning / Error / Loading / Empty / Success / Disabled (canonical; FS uses 6, see the State Crosswalk in `Wireframes.md` §2).
 13. **Components reference `_common-components.md`** — don't redefine inline.
 14. **a11y / responsive / dark mode cite `_app-wide-patterns.md`** — don't redefine inline.
 15. **Write files only under `specs/[project-name]/`.**
@@ -279,7 +279,7 @@ Every per-domain wireframe file MUST follow the canonical §A-G structure define
 | **D. Functional Prototype Sprint** | Candidates, Function Visibility Matrix, state sequences, function placement/disclosure/task path/risks, and prototype evidence |
 | **E. Prototype Comparison** | Per-candidate critique, Remove 30%, Power User, comparison table, recommendation |
 | **F. UX Direction Gate** | Existing judgment gate using rationale + Low-Fi + Functional Prototype evidence (no weighted rubric); user override if applicable |
-| **G. Approved Wireframes** | Post-decision WF allocation, full per-screen specs, enhancements, component bindings, variants, cross-domain/source constraints. Main-Frame-Single-Path: the main canvas draws the Happy Path only — Error/Empty states are described through the State Matrix, never cloned into new screen drawings. |
+| **G. Approved Wireframes** | Post-decision WF allocation: the 15-item canonical required-output block per screen (see §5.4), each item on its own labeled English line. Main-Frame-Single-Path: the main canvas draws the Happy Path only — Error/Empty states are described through the State Matrix, never cloned into new screen drawings. |
 
 #### 5.3 Slug alignment check (mandatory)
 
@@ -291,17 +291,23 @@ Mismatched slug fails the Checklist.
 
 #### 5.4 Per-screen minimum content
 
-For each WF-XXX in §G, must include:
-- Screen Value Contract: value sentence, primary meaning/action, minimum evidence, supporting/deferred information, dominant carrier
-- Grouping map + visible container inventory; every container has a semantic/interaction reason
-- Open-space role and overload/long-content strategy
-- Archetype + Density
-- Visual Hierarchy #1-#4
-- Content Zones Map (A/B/C/D per archetype semantics — see `_app-wide-patterns.md`)
-- ASCII layout with component references (e.g. `[Component:btnPrimary §X.Y]`)
-- Component list citing `_common-components.md §X.Y`
-- Layout Variants (≥1 for Medium/Dense)
-- 7 States (3 user-context + 4 data)
+For each WF-XXX in §G, must include the 15-item canonical required-output block (each item on its own labeled English line; 4 labels machine-checked), then the per-screen extras below:
+- `Screen value sentence:`
+- `Primary meaning and action:`
+- `Minimum evidence visible now:`
+- `Supporting and deferred information:`
+- `Dominant information carrier:`
+- `Grouping map and relationship type:` — machine-checked; every container in the map has a semantic/interaction reason
+- `Container inventory with justification:` — machine-checked (or ≥1 `[Component:` cite in §G)
+- `Open-space role:`
+- `Overload / long-content strategy:`
+- `Empty-state value and next action:`
+- `Visual Hierarchy #1 → #4 (eye-priority order):` — machine-checked
+- `Content Zones Map (A/B/C/D):` — per archetype semantics, see `_app-wide-patterns.md`
+- `ASCII layout with component references:` — machine-checked (e.g. `[Component:btnPrimary §X.Y]`)
+- `Component list citing _common-components.md §X.Y:`
+- `Layout variants (≥1 for Medium/Dense):`
+- 7 States (First Visit / Returning / Error / Loading / Empty / Success / Disabled)
 - a11y notes citing `_app-wide-patterns.md §1.X` — with DIRECT numbers: touch floor per the ladder above, contrast 4.5:1 (≤17pt) / 3:1 (≥18pt or bold), Dynamic Type to 200%
 - Entry / Exit points (from UC §A.5)
 - Cross-references: Source UC + Source EI (FR cite is a Stage-6 back-fill, never written here)
