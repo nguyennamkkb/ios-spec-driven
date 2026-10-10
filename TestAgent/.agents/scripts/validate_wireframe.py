@@ -115,6 +115,20 @@ def has_section(text: str, letter: str) -> bool:
         rf"^#{{1,4}}\s*(?:§\s*)?{letter}[\s.:]|^\*\*{letter}[\s.:]",
         text, re.M))
 
+def section_letter(text: str, letter: str) -> str:
+    """Body under a §A–§G heading (`## §D.` and `**D.` both count), up to the
+    next letter heading. Empty when the heading is absent."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if re.search(rf"^(#{{1,4}}\s*(?:§\s*)?{letter}[\s.:]"
+                               rf"|\*\*{letter}[\s.:])", line.strip())), -1)
+    if start < 0:
+        return ""
+    end = next((i for i, line in enumerate(lines[start + 1:], start + 1)
+                if re.search(r"^(#{1,4}\s*(?:§\s*)?[A-G][\s.:]|\*\*[A-G][\s.:])",
+                             line.strip())), len(lines))
+    return "\n".join(lines[start + 1:end])
+
 
 def norm(header: str) -> str:
     return header.strip().strip("`").lower()
@@ -338,6 +352,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
                          f"{', '.join(sorted(set(wids)))} — two WF rows must "
                          "not share one screen name)")
 
+    domain_of = {r["id"]: r["domain"] for r in rows}
     # --- domain bodies: no empty shells, full §A–§G, no forward reads ---------
     for path in domain_files:
         try:
@@ -366,15 +381,35 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append(f"{path.name} forward-read {hits[0]} (two-phase trace "
                          f"forbids {kind} cites in domain bodies — {extra})")
             break
-        absent = [name for name, pat in STATES if not pat.search(text)]
-        if absent:
-            fails.append(f"{path.name} missing-states {', '.join(absent)} "
-                         "(domain file lacks state coverage — every screen "
-                         "needs its 7 states present)")
+        # U2: system screens are exempt from state coverage — Splash/Terms/About
+        # have no meaningful Empty/Disabled, and forcing the words breeds dummy
+        # text. The exemption holds only when EVERY WF cited in this file maps
+        # to a `(system)` §3 row; one normal screen keeps the full check. The
+        # system-row cap above stays in force, so this cannot reopen escape L1.
+        wfs_in_file = set(WF.findall(text))
+        all_system = bool(wfs_in_file) and all(
+            domain_of.get(w, "").strip().lower() == "(system)"
+            for w in wfs_in_file)
+        if not all_system:
+            absent = [name for name, pat in STATES if not pat.search(text)]
+            if absent:
+                fails.append(f"{path.name} missing-states {', '.join(absent)} "
+                             "(domain file lacks state coverage — every screen "
+                             "needs its 7 states present)")
         if not TOUCH.search(text):
             fails.append(f"{path.name} missing-touch-target-row (domain file "
                          "names no touch target — every screen sizes its "
                          "tappables against the ladder)")
+        # U12: every navigation target named in §D must resolve to an
+        # allocated WF — a dangling target is a dead-end Stage-7 flow.
+        # (Replaces the proposed AI-agent simulation: deterministic instead.)
+        d_body = section_letter(text, "D")
+        if d_body:
+            allocated = {r["id"] for r in rows}
+            for target in sorted(set(WF.findall(d_body)) - allocated):
+                fails.append(f"{path.name} unresolvable-nav-target {target} "
+                             "(§D navigates to a WF with no §3 row — "
+                             "a dead-end target breaks Stage-7 flows)")
 
     # --- Stage-5 back-fill must have landed in FS §1 -----------------------------
     # (written by allocation; deferred screens expect none. §1 is located the

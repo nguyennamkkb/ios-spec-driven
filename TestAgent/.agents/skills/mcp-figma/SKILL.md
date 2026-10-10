@@ -63,7 +63,6 @@ Flow:
 Style persistence rules:
 - Do not keep design tokens only in task notes or temporary code.
 - Do not hardcode extracted values in feature views when shared token files are the correct destination.
-- Update `.agents/shared/COMPONENT_FORMAT.md` when new token naming/patterns are introduced.
 - Treat this mapping and persistence flow as the Design Style System (DSS) contract for implementation.
 
 ---

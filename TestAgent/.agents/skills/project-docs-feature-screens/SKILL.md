@@ -33,6 +33,8 @@ Before executing this skill, you MUST read these files and invoke these skills:
 9. **Missing info stays `DEFERRED: <question>`** — never invented.
 10. **Persist before review**: the frozen function map MUST exist before any per-screen file cites it.
 
+11. **No screen inflation.** A new `FS-XXX` is valid only on a change of context. Modal / Bottom Sheet / Accordion / Dialog / Tooltip, and the Error/Empty/Loading states, MUST NOT get their own FS — they are UI States of the parent screen.
+
 ---
 
 # Create Feature Screen Document Set
@@ -146,7 +148,7 @@ Every per-screen file MUST follow `doc-templates/Feature_Screen.md` §§1–10:
 | **§5. Actions** | One row per action: trigger + enabled-condition + loading/success/failure mapping + exactly one `F-XXX` from the frozen map. |
 | **§6. Screen States** | Exactly one active at a time: `loading` / `content` / `empty` / `error` / `offline` / `permission-denied` (N/A with reason where inapplicable). |
 | **§7. Error Mapping** | Only failures THIS screen can produce: failure → user message → recovery. |
-| **§8. Function Visibility Matrix** | One row per element; Visibility cell holds exactly one class token (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`); at most ONE `IMMEDIATE` per screen; rationale cites value, never taste. Plus Counter Hypothesis (mandatory for Core/Supporting; Commodity allows `N/A` + reason). |
+| **§8. Function Visibility Matrix** | One row per element; Visibility cell holds exactly one class token (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`); at most ONE `IMMEDIATE` per screen; rationale cites value, never taste. Plus Counter Hypothesis (mandatory for Core/Supporting; Commodity allows `N/A` + reason). This matrix is an internal toolkit convention for organizing attention, not an ISO/IEEE/W3C standard — never cite it as one. Division of labour: FS sets the display TIER (`IMMEDIATE`…`RARE`); WF chooses the MECHANISM (visible / contextual / defer / inline / sheet). |
 | **§9. Acceptance** | 3–6 Given/When/Then, each naming a value/element/state that exists only on this screen. |
 | **§10. Checklist** | Self-verify every item before declaring complete. |
 

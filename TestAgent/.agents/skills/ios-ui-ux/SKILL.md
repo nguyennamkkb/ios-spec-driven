@@ -182,7 +182,6 @@ description:
 
 When creating or modifying UI, always reference and update the DSS source of truth:
 
-- `.agents/shared/COMPONENT_FORMAT.md`
 - `.agents/shared/Styles/AppColors.swift`
 - `.agents/shared/Styles/AppFonts.swift`
 - `.agents/shared/Styles/AppSpacing.swift`
@@ -191,7 +190,6 @@ Required behavior:
 - Reuse existing tokens first; do not introduce ad-hoc style values in screen/component code.
 - If a needed token does not exist, add it in `shared/Styles` before implementation.
 - Keep naming semantic (`primary`, `textSecondary`, `bodyRegular`) instead of raw-value naming.
-- Reflect new style conventions in `COMPONENT_FORMAT.md` so future tasks follow the same pattern.
 - Treat these files as the only DSS style management layer for ongoing maintenance.
 
 ---

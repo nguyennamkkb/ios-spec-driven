@@ -184,7 +184,6 @@ For UI tasks with design input:
 
 Design Style System (DSS) gate (required for UI tasks):
 - treat `.agents/shared/Styles/` as the runtime token source of truth
-- `.agents/shared/COMPONENT_FORMAT.md` defines usage conventions, not runtime tokens
 - no hardcoded color/font/spacing values when a DSS token should exist
 - if style is hardcoded instead of DSS token, add/update token in `shared/Styles` and replace usage before marking task done
 
@@ -193,14 +192,13 @@ Design Style System (DSS) gate (required for UI tasks):
 ## 10) Design Style System (DSS) Contract
 
 Definition:
-- DSS = shared style runtime tokens + style usage conventions for UI implementation
+- DSS = shared style runtime tokens for UI implementation
 
 Source of truth:
 - Runtime tokens only in `.agents/shared/Styles/`:
   - `AppColors.swift`
   - `AppFonts.swift`
   - `AppSpacing.swift`
-- Usage conventions in `.agents/shared/COMPONENT_FORMAT.md`
 
 Required behavior:
 - always check and reuse DSS tokens before introducing new style values
