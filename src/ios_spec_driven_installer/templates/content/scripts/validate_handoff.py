@@ -33,6 +33,16 @@ EI = re.compile(r"\bEI-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
 F = re.compile(r"\bF-\d{3}\b")
+FSS = re.compile(r"\bFS-\d{3}\b")
+PUSH_WORD = re.compile(r"\bpush(?:ed|es)?\b(?!\s+notifications?\b)", re.I)
+OTHER_ENTRY = re.compile(
+    r"deeplinks?|deep[-\s]links?|universal\s+links?|tab\s*bars?|tabbars?|"
+    r"tabviews?|\btabs?\b|notifications?|widgets?|shortcuts?|\bqr\b|"
+    r"spotlight|siri|schemes?", re.I)
+OVERLAY_KIND = re.compile(
+    r"\b(sheets?|modals?|dialogs?|popovers?|alerts?|tooltips?|accordions?)\b",
+    re.I)
+
 NECESSITY = re.compile(r"Necessity.{0,30}?\b(distinct-goal|focus-task|distinct-object|entry-point|persistent-state|decision-complexity|top-level-area)\b", re.I)
 ACCEPT = re.compile(r"^\s*\d+\.\s+Given\b", re.M)
 NO_TABBAR = re.compile(r"không tab bar|no tab bar|không có tab bar", re.I)
@@ -56,6 +66,9 @@ MOTION_WORD = re.compile(r"spring|ease|curve|animation|transition|duration|fade|
 RATIO = re.compile(
     r"(\d{1,2}[.,]\d)\s*:\s*1[^\n#]{0,16}?(#[0-9A-Fa-f]{6}|`[a-z][\w-]*`)\s*(light|dark)?",
     re.I)
+NONTEXT_LABEL = re.compile(
+    r"\b(icons?|controls?|focus|indicators?|inputs?|borders?|buttons?|"
+    r"components?|graphical|non-?text)\b", re.I)
 
 
 def screens(fs_dir: Path):
@@ -118,7 +131,9 @@ def surface_map(dd: str) -> dict:
 
 
 def contrast_fails(dd: str):
-    """Every stated ratio must match a hex named on its own line.
+    """Every stated ratio must match a hex named on its own line. Rows labelled
+    as UI components or graphical objects must additionally claim ≥3:1
+    (SC 1.4.11 non-text floor).
 
     Only rows carrying both a ratio and a foreground hex are checked: a ratio with
     no surface beside it cannot be recomputed, and guessing which surface was meant
@@ -140,6 +155,13 @@ def contrast_fails(dd: str):
             if not surface:
                 continue
             want = float(claim.replace(",", "."))
+            # SC 1.4.11 floor (U3): a row labelled as a UI component or
+            # graphical object must claim ≥3:1. Text rows keep the old
+            # honesty-only behavior — a low text claim is judged solely by
+            # whether it recomputes, never by a floor.
+            if want < 3.0 and NONTEXT_LABEL.search(row):
+                yield (f"nontext-contrast {want:.1f}:1 below 3:1 floor "
+                       "(SC 1.4.11 non-text: icons, controls, borders)")
             # The surface itself is not a candidate: a foreground colour must sit on
             # this row too, or the claim cannot be recomputed and is skipped.
             candidates = [h for h in hexes if h.lower() != surface.lower()]
@@ -251,14 +273,30 @@ def main(spec: Path, allow_backfill: bool) -> int:
         # §5 holds the action contract; each action row cites exactly one F-XXX
         # from the function map, or it is unmapped work.
         s5 = section(body, "## §5", "## §6")
-        for row in s5.splitlines():
-            if (not row.startswith("|") or ("Action" in row and "Trigger" in row)
-                    or set(row) <= set("|- ")):
-                continue
+        action_rows = [row for row in s5.splitlines()
+                       if row.startswith("|")
+                       and not ("Action" in row and "Trigger" in row)
+                       and not set(row) <= set("|- ")]
+        for row in action_rows:
             cited = F.findall(row)
             if len(cited) != 1 or cited[0] not in f_ids:
                 fail(f"unmapped-function-action '{row.strip()[:48]}' (§5 actions cite "
                      "exactly one F-XXX from feature-screens/_function-map.md)")
+
+        # U4 screen-inflation: a modal/sheet/dialog/state masquerading as a
+        # screen fails ONLY on the conjunction of three individually-weak
+        # signals — few actions, push-only entry from another screen, and an
+        # overlay kind declared in the entry — so a legitimate one-action
+        # detail screen never trips it. The kind is read from §2 only:
+        # §7/§9 prose or §1 group names mentioning dialogs are incidental.
+        s2 = section(body, "## §2", "## §3")
+        parents = [i for i in FSS.findall(s2) if i != sid]
+        kind = OVERLAY_KIND.search(s2)
+        if (len(action_rows) <= 1 and parents and PUSH_WORD.search(s2)
+                and not OTHER_ENTRY.search(s2) and kind):
+            fail(f"screen-inflation (≤1 §5 action, entry only by push from "
+                 f"{parents[0]}, declares '{kind.group(0).lower()}' — model as "
+                 "a UI State of the parent screen, not a separate FS-XXX)")
 
         for name in motion_leaks(body):
             fail(f"token-leak motion-param ({name})")

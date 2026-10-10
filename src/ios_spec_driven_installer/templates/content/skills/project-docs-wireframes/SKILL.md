@@ -93,6 +93,7 @@ Before executing this skill, you MUST read these files and invoke these skills:
 21. **Look up pattern libraries before inventing** (Neil, Mobile Design Pattern Gallery); **run review checklists** (Lidwell, Universal Principles of Design, 125); **apply Fitts/Hick/Miller/Jakob directly** (Yablonski, Laws of UX). Reskinning and default-pattern composition fail the divergence quota.
 22. **Ethical retention: Hook-style loops are allowed, but manipulative patterns are banned** — nagging, streak-anxiety, toxic-positivity, false-hierarchy (screened by the FR dark-pattern screen at Stage 6). WF never draws a manipulative pattern even when it would lift retention (Eyal, Hooked).
 23. **Every mobile trade-off ships with its research rationale** (Greever): the §F Gate record cites the LAW behind each decision, not just "judgment".
+24. **Every gesture path needs a single-pointer equivalent (WCAG SC 2.5.1, Level A).** Any function operable by a path-based or multipoint gesture (swipe, pinch, long-press-drag) MUST also be operable by single-pointer activation (tap/click, button, key) — unless the gesture itself is essential (no alternative input can achieve it). Swipe carousels, swipe-to-delete, and pinch-zoom are NOT essential: ship Next/Prev buttons, an explicit Delete control, and zoom controls. This rule is enforced by human review of the §D Task Path, never by machine regex — the word "swipe" also appears in legitimate single-pointer contexts (e.g. "swipe to reveal, tap to confirm"), so a regex would false-positive.
 
 ### UNKNOWN — do not invent
 - Tablet/iPad-specific thumb zones; foldables; landscape reach; left-hand mirror beyond the 67/33 split; per-interaction timing beyond the Doherty 400ms mark; per-posture size/placement thresholds (holds are observed at 49/36/15 but no per-posture thresholds exist; reach charts are approximate per person, device, and grip). **Where a number is UNKNOWN, record UNKNOWN and take the conservative floor above.**
@@ -278,7 +279,7 @@ Every per-domain wireframe file MUST follow the canonical §A-G structure define
 | **D. Functional Prototype Sprint** | Candidates, Function Visibility Matrix, state sequences, function placement/disclosure/task path/risks, and prototype evidence |
 | **E. Prototype Comparison** | Per-candidate critique, Remove 30%, Power User, comparison table, recommendation |
 | **F. UX Direction Gate** | Existing judgment gate using rationale + Low-Fi + Functional Prototype evidence (no weighted rubric); user override if applicable |
-| **G. Approved Wireframes** | Post-decision WF allocation, full per-screen specs, enhancements, component bindings, variants, cross-domain/source constraints |
+| **G. Approved Wireframes** | Post-decision WF allocation, full per-screen specs, enhancements, component bindings, variants, cross-domain/source constraints. Main-Frame-Single-Path: the main canvas draws the Happy Path only — Error/Empty states are described through the State Matrix, never cloned into new screen drawings. |
 
 #### 5.3 Slug alignment check (mandatory)
 
@@ -358,7 +359,7 @@ For every prototype candidate, persist in §D:
 
 1. **Function Visibility Matrix** — every function classified as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`, with frequency, importance, context, and reason.
 2. **State Sequence** — `P0/P1/...` from entry through primary outcome or recovery; every transition names the trigger, function visibility change, progress preservation, and next state.
-3. **Task Path** — decisions, taps/gestures, navigation, mode switches, repeated decisions, dead ends, and recovery.
+3. **Task Path** — decisions, taps/gestures, navigation, mode switches, repeated decisions, dead ends, and recovery. Every path-based or multipoint gesture in the path (swipe, pinch, long-press-drag) MUST name its single-pointer equivalent beside it (WCAG SC 2.5.1) — a Task Path that can only be traversed by gesture fails review.
 4. **Function Placement + Disclosure Model** — what remains visible, appears contextually, defers, moves inline/sheet, or no longer needs a separate screen.
 5. **Risks** — discoverability, density, power-user cost, accessibility, platform fit, and implementation complexity.
 
@@ -416,6 +417,10 @@ An attractive concept with weak fidelity or function composition must be rejecte
 **Reject and revise when:** a concept's value cannot be stated, several primary decisions compete without sequence, required evidence is deferred past the decision, repeated/nested decorative containers replace hierarchy, the normal/empty state has no meaningful value or next action, density hides the focal task/recovery, required prototype evidence is missing, Core screens have fewer than two candidates, a function appears outside its required context without justification, a required task becomes unreachable, progress/recovery breaks, product behavior is invented, Remove 30% or Power User test is absent, or function-placement decisions were made outside §D.
 
 **Do NOT allocate WF-XXX** until every required Prototype checklist is complete and the UX Direction Gate decision is recorded.
+
+**Gray-area warning — hidden FR (human judgment, never regex).** A sentence can look purely presentational while smuggling a business rule, and no linter catches it — e.g. *"nếu tổng giỏ > $50, hiện icon FreeShip"*: a UI conditional on a monetary threshold IS a business rule, so it must travel the Design-Discovered path (candidate → user review → UC → FR), never ship as layout text. When a §F review spots one, escalate it instead of drawing around it.
+
+**§F is the UX Direction Gate.** It records a judgment decision with evidence — it is not a "handoff slot" system and mints no slot IDs. Any proposal involving slot codes or handoff-slot vocabulary does not belong here.
 
 ### P7: Allocate WF-XXX IDs
 

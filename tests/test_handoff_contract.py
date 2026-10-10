@@ -206,6 +206,31 @@ class HandoffGateTests(unittest.TestCase):
         out = run_gate(self.tmp)
         self.assertEqual(out.returncode, 0, out.stdout)
 
+    def test_nontext_contrast_below_floor_fails(self):
+        """SC 1.4.11 (U3): a row labelled as a UI component that claims
+        under 3:1 fails, even when the claim recomputes honestly."""
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n| Token | Light | Dark | Measured ratio |\n"
+            "|-------|-------|------|----------------|\n"
+            "| `icon-border` | `#A0A0A0` | `#A0A0A0` | `2.6:1` on `#FFFFFF` |\n",
+            encoding="utf-8",
+        )
+        out = run_gate(self.tmp)
+        self.assertIn("nontext-contrast 2.6:1", out.stdout)
+
+    def test_nontext_contrast_at_floor_passes(self):
+        (self.tmp / "Design_Direction.md").write_text(
+            (self.tmp / "Design_Direction.md").read_text(encoding="utf-8")
+            + "\n| Token | Light | Dark | Measured ratio |\n"
+            "|-------|-------|------|----------------|\n"
+            "| `icon-border` | `#8A8A8A` | `#8A8A8A` | `3.4:1` on `#FFFFFF` |\n",
+            encoding="utf-8",
+        )
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertNotIn("nontext-contrast", out.stdout)
+
     def test_unreachable_product_truth_uc_fails(self):
         """A UC dropped at Stage 4 is invisible otherwise: the index that claims
         full coverage is written by hand."""
@@ -443,6 +468,40 @@ class HandoffGateTests(unittest.TestCase):
             )
         )
         self.assertIn("acceptance-x7", run_gate(self.tmp).stdout)
+
+    def test_screen_inflation_fails(self):
+        """U4: one action + push-only entry from another screen + an overlay
+        kind declared in the entry = an overlay/state, not a screen."""
+        self.write_fs(FS_OK.replace(
+            "**Entry points**: tab Demo",
+            "**Entry points**: pushed as bottom-sheet from FS-002 (sheetId 7)",
+        ))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("screen-inflation", out.stdout)
+        self.assertIn("FS-002", out.stdout)
+
+    def test_legitimate_detail_screen_passes(self):
+        """U4 negative control: a read-only detail screen with one action
+        pushed from its parent is a screen — no overlay kind, no fail."""
+        self.write_fs(FS_OK.replace(
+            "**Entry points**: tab Demo",
+            "**Entry points**: pushed from FS-002 on Share tap",
+        ))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertNotIn("screen-inflation", out.stdout)
+
+    def test_independent_screen_passes(self):
+        """U4: two independent actions = a screen, whatever the entry says."""
+        self.write_fs(FS_OK.replace(
+            "| Save | tap | mood picked | spinner | toast | err_mood → retry | `F-001` |",
+            "| Save | tap | mood picked | spinner | toast | err_mood → retry | `F-001` |\n"
+            "| Delete | tap | mood picked | confirm | spinner | toast | `F-001` |",
+        ))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertNotIn("screen-inflation", out.stdout)
 
 
 class HandoffFunctionMapTests(unittest.TestCase):

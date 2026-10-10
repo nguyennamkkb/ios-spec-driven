@@ -50,7 +50,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
   - If secondary needs >2 axes → must Derive new VD instead of Blend
 - **First Glance Preservation check:** typography/color/imagery/surface/motion must NOT invert the direction's attention order. If secondary object becomes more prominent than primary task → revise.
 - **Mandatory: invoke `mobile-ui-master` with `mode=ui`** for UI Realization + Design Critic.
-- **VD-annex checklist must be complete** before the UI-direction approval. FR (Stage 6) records only after final review + explicit approval.
+- **VD-annex checklist must be complete** before the UI-direction approval (including non-text contrast ≥3:1 for functional icons, input borders, and focus indicators — WCAG SC 1.4.11). FR (Stage 6) records only after final review + explicit approval.
 - **State-sensitive attention:** error state must dominate to make recovery clear (per Design_Direction First Glance/Counter Hypothesis state rules). Visual treatment cannot override the approved attention shifts.
 - **No design tokens recorded until strategy chosen.** Choose Adopt/Blend/Derive FIRST, then record tokens in `Design_Direction.md` §5.
 - **Creative information composition is mandatory.** Preserve each WF Screen Value Contract; use type, scale, alignment, proximity, imagery, motion, and whitespace before adding surfaces.
@@ -73,6 +73,7 @@ Invoke the `project-docs-wireframes` skill (Phase A):
 - generate **≥3 product-level concept directions** with distinct interaction metaphors / navigation models / mental models — never reskins
 - run the anti-default-pattern checklist (no tab-bar/list-detail/template starting point without 2 documented rejected alternatives)
 - name the **gesture vocabulary** per direction: tap/swipe/hold/drag repertoire plus 1–2 signature gestures (e.g., touch-hold confirm, radial-arc select) the direction depends on
+- define **≥1 quantified anti-goal** per direction — a measurable prohibition this direction will not cross (e.g., "no more than 2 font families", "no gradients on primary surfaces"). Counter-example of a non-anti-goal: "modern, minimal, smooth" fits every app and proves nothing; reject it and demand a number or a named ban.
 - write the **Identity Statement** ("chất riêng"): one paragraph + 3 signature elements vs top-3 competitors from PRD research
 - capture folded perceptual contracts per direction: **First Glance** (what dominates at first sight + why) + **Counter Hypothesis** (one genuinely different attention anchor, its impact, why the chosen thesis wins)
 - **allocate `EI-XXX`** in `Design_Direction.md` §2 EI Annex for the selected direction — one row per First Glance anchor, each with its perceptual thesis, Source UC and the VD that realizes it. This is the **only** place `EI-XXX` is minted (`project-docs-contract` ID Schemes); Stage 4 and Stage 5 cite them, never allocate them
@@ -124,7 +125,7 @@ Mandatory. The master skill in `mode=ui` performs:
 - UI Realization (typography, color, spacing, surface, imagery, motion)
 - Design-system mapping (Adopt/Blend/Derive)
 - Platform critique (iOS/Android conventions)
-- Accessibility (target size, contrast, VoiceOver, Dynamic Type, reduced motion)
+- Accessibility (target size, text contrast, SC 1.4.11 non-text contrast ≥3:1 for functional icons and input borders, VoiceOver, Dynamic Type, reduced motion)
 - Motion (continuity between states, reduced-motion variants)
 - Adversarial review (vs direction First Glance, vs FR behavior, vs WF structure)
 - Value-density and anti-boxing audit using `references/12-creative-information-composition.md`
@@ -221,6 +222,8 @@ Populate **§5 of `Design_Direction.md`** with the 12 mandatory sections. §5 is
 11. **Adaptive Behavior** — compact phone, reference phone, large phone, tablet, landscape
 12. **First Glance Preservation** — verification that typography/color/imagery/surface/motion do NOT invert the direction attention order
 
+**Component registry sizing (fixed vs fluid).** Every `COMP / Name` entry in the §5 registry declares whether it is `fixed` (intrinsic size, never stretched) or `fluid` (stretches with content and locale). Never hard-code a height or a line count (counter-example: Card 120pt tall with a 1-line title breaks the moment a longer locale needs two lines — declare `fluid` with min/max bounds instead).
+
 ### P4: Per-Screen UI Specification
 
 For each screen (`FS-XXX`; use the `WF-XXX` mapping when wireframes exist):
@@ -260,6 +263,7 @@ Review each dimension (no weights, no scores — record complete/revise per dime
 - Platform Fit
 - Design-System Coherence
 - Adaptive + State Completeness
+- State Token Matrix complete (Rest + Hover/Active/Focus-Visible/Disabled/Loading × Light/Dark — every state mapped before approve; omit a state only with a written reason it cannot occur)
 - Motion Appropriateness
 
 **Revise and re-review when:**

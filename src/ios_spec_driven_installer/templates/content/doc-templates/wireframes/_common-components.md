@@ -6,6 +6,15 @@
 
 This file is the **single source of truth** for visual components. All visual properties come from the design tokens recorded in `Design_Direction.md` §5 VD Annex.
 
+## Sizing Discipline (fixed vs fluid)
+
+Every component below is either **`fixed`** (intrinsic size — system chrome, icons, controls whose dimensions are the contract) or **`fluid`** (stretches with content, locale, and viewport — cards, sheets, rows). **No component hard-codes a height or a line count**: counter-example — a Card fixed at 120pt tall with a 1-line title breaks the moment a longer locale needs two lines; declare `fluid` with min/max bounds instead. The verdict table below is the record — a component missing from it has unspecified sizing and fails review.
+
+| Component | Sizing | Rule |
+|-----------|--------|------|
+| Nav Bar, Tab Bar, Buttons, Icon Button, Inputs, Search Bar, Switch, Checkbox, Radio, Stepper, Tag, Breadcrumb, Page Indicator, Activity Indicator, Progress Bar/Ring, Avatar | `fixed` (height `fixed`, width `fluid` where the table says so — never stretched beyond the stated value) | Chrome and controls keep contractual dimensions on every screen and locale |
+| Cards, Bottom Sheet, List Row | `fluid` (min/max bounds, never a fixed height or line count) | Content and locale decide the size; the component adapts instead of clipping |
+
 ---
 
 ## §1 Nav Bar

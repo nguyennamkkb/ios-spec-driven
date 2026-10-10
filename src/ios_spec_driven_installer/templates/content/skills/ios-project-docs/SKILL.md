@@ -33,7 +33,7 @@ Create full project documentation for `<project-name> [options]`.
 |---|---|---|---|---|---|
 | 1 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` | `PRD.md` incl. Product Truth §5 + state init | UC/GF/AC/AF/BR-XXX (in §5) | PRD Checklist + size confirmed |
 | 2 | `project-docs-prd` | `{{IDE_CONFIG_DIR}}doc-templates/Overview.md` | `Overview.md` (skip iff small + user confirm) | none | Overview Checklist |
-| 3 | `project-docs-design-direction` | `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` | `Design_Direction.md` §§1–5 + VD annex | VD-XXX + EI-XXX (only here) | Collection + VD-annex checklists + user Approve |
+| 3 | `project-docs-design-direction` | `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` | `Design_Direction.md` §§1–5 + VD annex | VD-XXX + EI-XXX (only here) | Collection + VD-annex checklists + user Approve + `validate_design_direction.py` |
 | 4 | `project-docs-feature-screens` | `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` | `Feature_Screen.md` index + `feature-screens/` | FS-XXX + F-XXX (only here) | FS Checklist + `validate_handoff.py` |
 | 5 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `wireframes/` | `Wireframes.md` + `wireframes/` + WF allocation | WF-XXX (only here, post-Gate) | Low-Fi + Prototype checklists + UX Direction Gate + `validate_wireframe.py` |
 | 6 | `project-docs-fr` | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `functional-requirements/` | master + `functional-requirements/` | FR/NFR/ERR/VR-XXX (only here) | FR Checklist + Layout Leakage Test |
@@ -94,7 +94,7 @@ For each step:
 |---|---|---|---|
 | 1 | `PRD.md` (incl. Product Truth, §5) | `project-docs-prd` | PRD Checklist |
 | 2 | `Overview.md` (medium/large; skipped when small) | `project-docs-prd` | Overview Checklist |
-| **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` (concept collection + VD production)** | **Collection checklist + VD-annex checklist** |
+| **3** | **`Design_Direction.md` (concept collection + stage 3 UI direction + approval)** | **`project-docs-design-direction` (concept collection + VD production)** | **Collection checklist + VD-annex checklist + `validate_design_direction.py` (non-zero blocks Stage 4)** |
 | 4 | `Feature_Screen.md` per screen (`FS-XXX`) | `project-docs-feature-screens` | FS Checklist (trace + states + error cover) |
 | 5 | `Wireframes.md` + `wireframes/` + WF allocation | `project-docs-wireframes` | Low-Fi + Prototype checklists + UX Direction Gate decision + `validate_wireframe.py` (non-zero blocks Stage 6) |
 | 6 | `Functional_Requirements.md` + `functional-requirements/` | `project-docs-fr` | FR Checklist + Layout Leakage items |
@@ -131,7 +131,8 @@ Step 3 produces the design-direction stage via the `project-docs-design-directio
 1. Read `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` (persist target; concept protocol above is read by the skill)
 2. Invoke `project-docs-design-direction`
 3. Run Checklist (`Design_Direction.md` §§1–7 + approval records: `checklists.design_direction = "complete"`, `design_direction.status = "approved"`, `design_direction.confirmed_at != null`, §6 contrast numbers enforced at stage 3 UI direction: 4.5:1 text, 3:1 non-text, dark-mode luminosity re-measured; orchestrator records `"approved"` after user Approve)
-4. Ask user: **Approve / Modify / Pause**
+4. Run the machine design-direction gate BARE: `python {{IDE_CONFIG_DIR}}scripts/validate_design_direction.py <spec-dir>` — non-zero blocks Stage 4, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is.
+5. Ask user: **Approve / Modify / Pause**
 
 ---
 

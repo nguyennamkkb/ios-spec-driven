@@ -514,5 +514,98 @@ class WireframeGateContractTests(unittest.TestCase):
                              msg=proc.stdout + proc.stderr)
 
 
+    def test_system_only_file_skips_state_coverage(self):
+        """U2: a domain file whose WFs are all `(system)` rows passes without
+        Empty/Disabled — forcing the words would breed dummy text."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            body = DOMAIN.replace(
+                "First Visit, Returning, Error, Loading, Empty, Success, Disabled.",
+                "First Visit, Returning, Error, Loading, Success.",
+            ).replace("WF-001, WF-002.", "WF-001.")
+            (spec / "wireframes" / "00-system.md").write_text(
+                body, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 0,
+                             msg=proc.stdout + proc.stderr)
+
+    def test_normal_file_with_same_body_fails_states(self):
+        """U2 is narrow: the same thin body on a normal screen still fails."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            body = DOMAIN.replace(
+                "First Visit, Returning, Error, Loading, Empty, Success, Disabled.",
+                "First Visit, Returning, Error, Loading, Success.",
+            )
+            (spec / "wireframes" / "02-login.md").write_text(
+                body, encoding="utf-8")
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("missing-states Empty, Disabled", out)
+
+    def test_resolvable_nav_target_passes(self):
+        """U12: a §D navigation target that resolves to a §3 row is fine."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "wireframes" / "01-demo.md"
+            domain.write_text(
+                domain.read_text(encoding="utf-8").replace(
+                    "State sequences with touch targets.",
+                    "State sequences with touch targets, "
+                    "navigating to WF-002 on success.",
+                ),
+                encoding="utf-8",
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 0,
+                             msg=proc.stdout + proc.stderr)
+
+    def test_dangling_nav_target_fails(self):
+        """U12: a §D navigation target with no §3 row is a dead-end flow."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "wireframes" / "01-demo.md"
+            domain.write_text(
+                domain.read_text(encoding="utf-8").replace(
+                    "State sequences with touch targets.",
+                    "State sequences with touch targets, "
+                    "navigating to WF-999 on success.",
+                ),
+                encoding="utf-8",
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("unresolvable-nav-target WF-999", out)
+
+
+class WireframeUpgradeProseContractTests(unittest.TestCase):
+    """Task-C prose upgrades (U1/U8/U11/U13/U10) pinned so they cannot regress."""
+
+    def test_single_pointer_rule_and_no_regex_reason(self):
+        skill = read("skills/project-docs-wireframes/SKILL.md")
+        self.assertIn("2.5.1", skill)
+        self.assertIn("single-pointer", skill)
+        self.assertIn("never by machine regex", skill)
+        self.assertIn("swipe to reveal, tap to confirm", skill)
+
+    def test_main_frame_single_path(self):
+        skill = read("skills/project-docs-wireframes/SKILL.md")
+        self.assertIn("Main-Frame-Single-Path", skill)
+
+    def test_hidden_fr_example_and_gate_naming(self):
+        skill = read("skills/project-docs-wireframes/SKILL.md")
+        self.assertIn("FreeShip", skill)
+        self.assertIn("hidden FR", skill)
+        self.assertIn("not a \"handoff slot\" system", skill)
+
+    def test_fixed_fluid_in_components(self):
+        components = read("doc-templates/wireframes/_common-components.md")
+        self.assertIn("Sizing Discipline", components)
+        self.assertIn("`fixed`", components)
+        self.assertIn("`fluid`", components)
+        self.assertIn("120pt", components)
+
 if __name__ == "__main__":
     unittest.main()

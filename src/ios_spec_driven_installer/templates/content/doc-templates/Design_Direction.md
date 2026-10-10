@@ -7,12 +7,13 @@
 
 ## §1. Concept Directions (stage 3 concept collection)
 
-≥3 structurally distinct product directions (interaction metaphor / navigation model / mental model — never reskins) + anti-default-pattern evidence (no tab-bar/list-detail/template start without 2 documented rejected alternatives).
+≥3 structurally distinct product directions (interaction metaphor / navigation model / mental model — never reskins) + anti-default-pattern evidence (no tab-bar/list-detail/template start without 2 documented rejected alternatives). Each direction carries ≥1 quantified anti-goal (a measurable prohibition — prose like "modern, minimal, smooth" does not count).
 
 ### Concept-A: [name]
 - **Interaction metaphor**: [..]
 - **Navigation model**: [..]
 - **Mental model**: [..]
+- **Anti-goal (quantified, ≥1 per direction)**: [a measurable prohibition, e.g. "no more than 2 font families" — "modern, minimal, smooth" is not an anti-goal]
 - **PRD research anchors + UC coverage**: [..]
 
 ### Concept-B: [name]
@@ -169,15 +170,20 @@ Icon style: [filled / outlined / duotone / mixed]; weight [light / regular / med
 
 Component registry + state matrix — component names are canonical local labels (`COMP / Name`, `project-docs-contract` §Local Labels Convention). **This registry is the single source of truth for component names at Stage 3**: Stage 4 cites these names and Stage 5 binds them. Never invent a second component vocabulary.
 
-| `COMP / Name` | Purpose | States covered |
-|---------------|---------|----------------|
-| `COMP / [Name]` | [..] | default · pressed · selected · loading · disabled · success · error |
+| `COMP / Name` | Purpose | States covered | Sizing (fixed / fluid + rule) |
+|---------------|---------|----------------|-------------------------------|
+| `COMP / [Name]` | [..] | Rest · Hover · Active · Focus-Visible · Disabled · Loading (omit one only with a written reason) | `fluid` (min/max bounds — never a hard-coded height or line count) |
 
-State matrix, applied per registered component (omit a state only with a reason it cannot occur):
+State matrix, applied per registered component (omit a state only with a written reason it cannot occur — every other state maps Light/Dark before approve):
 
-| State | Visual | Tokens | Motion |
-|-------|--------|--------|--------|
-| default / pressed / selected / loading / disabled / success / error | [..] | [..] | [..] |
+| State | Light | Dark | Tokens | Motion |
+|-------|-------|------|--------|--------|
+| Rest | [..] | [..] | [..] | [..] |
+| Hover | [..] | [..] | [..] | [..] |
+| Active | [..] | [..] | [..] | [..] |
+| Focus-Visible | [..] | [..] | [..] | [..] |
+| Disabled | [..] | [..] | [..] | [..] |
+| Loading | [..] | [..] | [..] | [..] |
 
 First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual realization does not invert the direction's attention order:
 
