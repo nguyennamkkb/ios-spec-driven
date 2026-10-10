@@ -63,3 +63,6 @@ src/ios_spec_driven_installer/__pycache__/
 
 # SLP multi-agent workspace state (local orchestration only)
 herdr-context/
+
+# Local architectural blueprints (quick-plan output) — same class as herdr-context/
+q-plan/

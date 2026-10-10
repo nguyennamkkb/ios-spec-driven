@@ -52,6 +52,30 @@ MASTER = """\
 {rows}
 """
 
+# The §G required-output block every domain fixture carries (WP2). Item 10's
+# line is the ONLY line naming a state word ("Empty") — state-absence
+# fixtures strip exactly that line so the absence under test is not masked.
+G_BLOCK = """\
+Screen value sentence: logging in returns users to their work.
+Primary meaning and action: identify and authenticate.
+Minimum evidence visible now: brand mark and one form.
+Supporting and deferred information: SSO deferred to a second screen.
+Dominant information carrier: the form.
+Grouping map and relationship type: single group, sequential relationship.
+Container inventory with justification: one card, it bounds the form.
+Open-space role: breathing room around the card.
+Overload / long-content strategy: scroll.
+Empty-state value and next action: first run shows hints.
+Visual Hierarchy #1 → #4 (eye-priority order): title, form, CTA, help.
+Content Zones Map (A/B/C/D): A title, B form, C help, D legal.
+ASCII layout with component references: [Component:btnPrimary §3.1] under the form.
+Component list citing _common-components.md §3.1: inputs and buttons.
+Layout variants (≥1 for Medium/Dense): stacked narrow variant.
+"""
+
+G_THIN = G_BLOCK.replace(
+    "Empty-state value and next action: first run shows hints.\n", "")
+
 DOMAIN = """\
 # 01 — Demo
 
@@ -72,9 +96,8 @@ First Visit, Returning, Error, Loading, Empty, Success, Disabled.
 
 ## §F. UX Direction Gate
 Approved.
-
 ## §G. Approved Wireframes
-WF-001, WF-002.
+""" + G_BLOCK + """WF-001, WF-002.
 """
 
 FS1 = """\
@@ -522,7 +545,7 @@ class WireframeGateContractTests(unittest.TestCase):
             body = DOMAIN.replace(
                 "First Visit, Returning, Error, Loading, Empty, Success, Disabled.",
                 "First Visit, Returning, Error, Loading, Success.",
-            ).replace("WF-001, WF-002.", "WF-001.")
+            ).replace("WF-001, WF-002.", "WF-001.").replace(G_BLOCK, G_THIN)
             (spec / "wireframes" / "00-system.md").write_text(
                 body, encoding="utf-8")
             proc = run_gate(spec)
@@ -536,13 +559,13 @@ class WireframeGateContractTests(unittest.TestCase):
             body = DOMAIN.replace(
                 "First Visit, Returning, Error, Loading, Empty, Success, Disabled.",
                 "First Visit, Returning, Error, Loading, Success.",
-            )
+            ).replace(G_BLOCK, G_THIN)
             (spec / "wireframes" / "02-login.md").write_text(
                 body, encoding="utf-8")
             proc = run_gate(spec)
             self.assertEqual(proc.returncode, 1)
             out = proc.stdout + proc.stderr
-            self.assertIn("missing-states Empty, Disabled", out)
+            self.assertIn("missing-states Empty, Disabled (domain file lacks", out)
 
     def test_resolvable_nav_target_passes(self):
         """U12: a §D navigation target that resolves to a §3 row is fine."""
@@ -579,6 +602,66 @@ class WireframeGateContractTests(unittest.TestCase):
             out = proc.stdout + proc.stderr
             self.assertIn("unresolvable-nav-target WF-999", out)
 
+
+    def test_grouped_prose_g_fails_audit_reversal(self):
+        """WP2 acceptance 2: the audit's grouped §G ("Danh sách và vài nút.")
+        passed with exit 0 before the contract — it must now fail the three
+        structural checks."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            domain = spec / "wireframes" / "01-demo.md"
+            text = domain.read_text(encoding="utf-8")
+            g_start = text.find("## §G. Approved Wireframes")
+            domain.write_text(
+                text[:g_start]
+                + "## §G. Approved Wireframes\nDanh sách và vài nút.\n",
+                encoding="utf-8",
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            for check in ("no-grouping-map", "no-container-inventory",
+                          "no-ascii-layout"):
+                self.assertIn(check, out)
+
+    def test_three_markers_state_scope_names_screen(self):
+        """WP5 G12: with ≥2 `**Screen**:` markers, a missing state is reported
+        against its own screen block, not the file."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / "wireframes" / "01-demo.md").write_text(
+                "# 01 — Demo\n"
+                "\n"
+                "## §A. Domain + Sources\n"
+                "Source UC-001, EI-001, F-001.\n"
+                "\n"
+                "## §B. Divergent Composition Concepts\n"
+                "Concept A/B/C for Login.\n"
+                "\n"
+                "## §C. Low-Fi Structural Evidence\n"
+                "Checked.\n"
+                "\n"
+                "## §D. Functional Prototype Sprint\n"
+                "State sequences with touch targets.\n"
+                "\n"
+                "## §E. State Matrix\n"
+                "Shared matrix.\n"
+                "\n"
+                "## §F. UX Direction Gate\n"
+                "Approved.\n"
+                "\n"
+                "**Screen**: `WF-001`\n"
+                "First Visit, Returning, Error, Loading, Empty, Success, Disabled.\n"
+                "## §G. Approved Wireframes\n" + G_BLOCK +
+                "**Screen**: `WF-002`\n"
+                "First Visit, Returning, Error, Loading, Success, Disabled.\n"
+                "## §G. Approved Wireframes\n" + G_THIN,
+                encoding="utf-8",
+            )
+            proc = run_gate(spec)
+            self.assertEqual(proc.returncode, 1)
+            out = proc.stdout + proc.stderr
+            self.assertIn("missing-states Empty (WF-002 lacks", out)
 
 class WireframeUpgradeProseContractTests(unittest.TestCase):
     """Task-C prose upgrades (U1/U8/U11/U13/U10) pinned so they cannot regress."""

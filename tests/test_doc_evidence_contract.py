@@ -169,6 +169,19 @@ class DocEvidenceContractTests(unittest.TestCase):
                 self.assertIn(needle, command)
                 self.assertIn(needle, feature_screen)
 
+    def test_state_crosswalk_present_in_wf_and_fs_templates(self):
+        """WP1 crosswalk (blueprint UC-1): the 6↔7 bridge is stated in both
+        templates, and the WF checklist carries the 15-item §G block."""
+        wireframes = read("doc-templates/Wireframes.md")
+        feature_screen = read("doc-templates/Feature_Screen.md")
+
+        for needle in ("State Crosswalk", "permission-denied", "First Visit"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, wireframes)
+                self.assertIn(needle, feature_screen)
+        self.assertIn("Grouping map and relationship type:", wireframes)
+        self.assertIn("ASCII layout with component references:", wireframes)
+
     def test_dark_pattern_screen_present_in_step5_and_6d(self):
         command = read("skills/ios-project-docs/SKILL.md")
 

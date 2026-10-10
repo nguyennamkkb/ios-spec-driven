@@ -31,7 +31,7 @@
 Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries both sub-lines** — `touch target` and `safe-area notes`; a section without them is not yet specified. A run kept `touch target` in 26/26 files and `safe-area notes` in 3:
 
 1. **[Section 1]** — [components, order, why grouped]
-   - touch target: [smallest tappable element + measured pt, ≥44pt or exception + rationale]
+   - touch target: [smallest tappable element + measured pt, sized against the WF touch ladder in `wireframes/` (quick-ref ≥44pt lives there — no hard floor is set here) or exception + rationale]
    - safe-area notes: [notch / Dynamic Island / home-indicator overlaps, landscape behavior]
 2. **[Section 2]** — [..]
 
@@ -69,6 +69,20 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 - **error**: [message + retry]
 - **offline**: [cache behavior + banner]
 - **permission-denied**: [..]
+
+### §6.1 WF State Crosswalk
+
+> WF (Stage 5) uses 7 terms against this section's 6. Same bridge as `Wireframes.md` §2 State Crosswalk — one mapping, stated twice.
+
+| FS §6 (6) | WF §E (7) |
+|---|---|
+| `loading` | `Loading` |
+| `content` | `Success` (data on screen) |
+| `empty` | `Empty` |
+| `error` | `Error` |
+| `offline` | `Error` (network) — no WF keyword of its own, by decision not omission |
+| `permission-denied` | `Disabled` — no WF keyword of its own, by decision not omission |
+| *(none)* | `First Visit` / `Returning` (visit axis, WF-only) |
 
 ---
 

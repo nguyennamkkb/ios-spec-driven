@@ -16,6 +16,7 @@ Usage: python3 validate_roadmap.py <spec-dir>
 Exit 0 iff zero FAILs. Stdlib only.
 """
 
+import json
 import re
 import sys
 from collections import defaultdict
@@ -95,6 +96,31 @@ def section(lines: list, num: int) -> tuple:
     end = next((i for i in range(start + 1, len(lines)) if nxt.search(lines[i].strip())),
                len(lines))
     return start + 1, lines[start + 1:end]
+
+
+def check_gate_record(spec: Path, stage: int = 8) -> list[str]:
+    """The roadmap state contract — same semantics as the WF gate.
+    Step 1: state_path = spec / ".project-docs-state.json". Step 2: missing
+    → ["no-state …"] (fail-closed: no record, no pass). Step 3: parse JSON,
+    take "validator_runs"; parse/OSError → []. Step 4: pass iff a run has
+    stage == 8, script == "validate_roadmap.py", result == "pass". Step 5:
+    else ["gate-not-recorded …"]. Step 6: never write state — a gate that
+    marks its own homework is not a gate."""
+    state_path = spec / ".project-docs-state.json"
+    if not state_path.exists():
+        return ["no-state (.project-docs-state.json is missing — the gate "
+                "is fail-closed: no record, no pass)"]
+    try:
+        runs = json.loads(state_path.read_text(
+            encoding="utf-8")).get("validator_runs") or []
+    except (json.JSONDecodeError, OSError):
+        runs = []
+    if not any(r.get("stage") == stage and
+               r.get("script") == "validate_roadmap.py" and
+               r.get("result") == "pass" for r in runs):
+        return ["gate-not-recorded (state.validator_runs has no "
+                "validate_roadmap.py stage-8 pass)"]
+    return []
 
 
 def main(spec: Path) -> int:
@@ -373,6 +399,11 @@ def main(spec: Path) -> int:
         fail(rel, sec2,
              f"sectionF-mismatch {a} depends-on {b} (§F row has no matrix edge)")
 
+    # State contract (stage 8): the gate's own run must be on record. Same
+    # list, same exit code — no second exit path; the linkage report below
+    # still prints unchanged. Extended before the FAIL print loop so the
+    # failure is visible in the FAIL list, not just counted.
+    fails.extend(check_gate_record(spec))
     for line in fails:
         print(line)
     print("\nLINKAGE REPORT")

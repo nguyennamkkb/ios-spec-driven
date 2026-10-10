@@ -108,6 +108,15 @@ FUNCTION_MAP_OK = """\
 | F-001 | Record mood entry | UC-001 | Input | 4 | 4 | 5 | 3 | 2 | 3 | 2 | P0 | PRD | - | FS-001 |
 """
 
+# The master index carries a §6 naming the 6 canonical FS states (WP1) — the
+# clean fixtures must include it or fs-state-vocab fires on the clean spec.
+INDEX_VOCAB = """\
+
+## §6. Screen States
+
+loading | content | empty | error | offline | permission-denied
+"""
+
 
 def run_gate(spec: Path, *extra: str) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -125,7 +134,8 @@ class HandoffGateTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="handoff-test-"))
         (self.tmp / "feature-screens").mkdir()
         (self.tmp / "Feature_Screen.md").write_text(
-            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n", encoding="utf-8")
+            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n" + INDEX_VOCAB,
+            encoding="utf-8")
         (self.tmp / "PRD.md").write_text(
             "### 7.2 Architecture\n- **Navigation**: TabView at root\n", encoding="utf-8"
         )
@@ -156,6 +166,25 @@ class HandoffGateTests(unittest.TestCase):
         out = run_gate(self.tmp)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("0 failure(s)", out.stdout)
+
+    def test_fs_index_missing_offline_fails_vocab(self):
+        """WP1 acceptance 4: an index §6 without `offline` fails fs-state-vocab."""
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n"
+            "\n## §6. Screen States\n\nloading | content | empty | error | "
+            "permission-denied\n",
+            encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("fs-state-vocab offline", out.stdout)
+
+    def test_fs_vocab_names_the_split_and_the_crosswalk(self):
+        """The failure must teach the FS-6/WF-7 split, not just name a word."""
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n",
+            encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("§6.1", out.stdout)
 
     def test_latency_budget_is_not_a_motion_token(self):
         """`success state in <500ms` is a performance number in an acceptance
@@ -511,7 +540,8 @@ class HandoffFunctionMapTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="handoff-function-test-"))
         (self.tmp / "feature-screens").mkdir()
         (self.tmp / "Feature_Screen.md").write_text(
-            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n", encoding="utf-8")
+            "| FS | Screen |\n|---|---|\n| FS-001 | demo |\n" + INDEX_VOCAB,
+            encoding="utf-8")
         (self.tmp / "PRD.md").write_text(
             "### 7.2 Architecture\n- **Navigation**: TabView at root\n", encoding="utf-8"
         )

@@ -113,6 +113,10 @@ class RoadmapMatrixTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="roadmap-matrix-test-"))
         (self.tmp / "roadmap").mkdir()
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 8, '
+            '"script": "validate_roadmap.py", "result": "pass"}]}',
+            encoding="utf-8")
 
     def write_matrix(self, nodes=BASE_NODES, edges=BASE_EDGES):
         (self.tmp / "roadmap" / "_id-matrix.md").write_text(
@@ -230,6 +234,36 @@ class RoadmapMatrixTests(unittest.TestCase):
                if "FAIL" in line and "Flow-001" in line]
         self.assertEqual(bad, [])
 
+
+    def test_missing_state_file_fails_closed(self):
+        """No `.project-docs-state.json` → `no-state`, exit 1 (fail-closed)."""
+        self.write_matrix()
+        (self.tmp / ".project-docs-state.json").unlink()
+        proc = run_gate(self.tmp)
+        out = self.output(proc)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no-state", out)
+
+    def test_stage8_pass_record_passes(self):
+        """A stage-8 `validate_roadmap.py` pass on record → exit 0."""
+        self.write_matrix()
+        proc = run_gate(self.tmp)
+        out = self.output(proc)
+        self.assertEqual(proc.returncode, 0, msg=out)
+        self.assertIn("linkage score:", out)
+
+    def test_wrong_stage_record_fails(self):
+        """A record for another stage is not this gate's homework."""
+        self.write_matrix()
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 5, '
+            '"script": "validate_wireframe.py", "result": "pass"}]}',
+            encoding="utf-8")
+        proc = run_gate(self.tmp)
+        out = self.output(proc)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("gate-not-recorded", out)
+        self.assertIn("validate_roadmap.py stage-8 pass", out)
 
 if __name__ == "__main__":
     unittest.main()

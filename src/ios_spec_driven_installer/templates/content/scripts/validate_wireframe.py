@@ -63,7 +63,32 @@ TOUCH = re.compile(r"touch[-\s]?targets?", re.I)
 SECTIONS = "ABCDEFG"
 
 
-def slugify(name: str) -> str:
+def _g_label(label: str) -> re.Pattern:
+    """A §G required-output label as a literal line-anchored regex: markdown
+    prefixes (`- `, `**`, `|`, `1. `) and an optional `§G` tag are allowed,
+    anything else is not — no fuzzy matching (cf. screen-inflation)."""
+    return re.compile(r"^[\s\-*|>0-9.`]*?(?:§G\s*)?" + re.escape(label), re.M)
+
+
+# The 4 machine-checked §G required-output items (source:
+# 12-creative-information-composition §6). Each entry is (failure name,
+# human label, literal line-anchored pattern).
+G_REQUIRED = (
+    ("grouping-map", "Grouping map and relationship type:",
+     _g_label("Grouping map and relationship type:")),
+    ("container-inventory", "Container inventory with justification:",
+     _g_label("Container inventory with justification:")),
+    ("vh-order", "Visual Hierarchy #1 → #4 (eye-priority order):",
+     _g_label("Visual Hierarchy #1 → #4 (eye-priority order):")),
+    ("ascii-layout", "ASCII layout with component references:",
+     _g_label("ASCII layout with component references:")),
+)
+# `**Screen**: `WF-XXX`` — the skeleton's per-screen marker (§5.2). Splits a
+# domain file into per-screen scopes for the §G contract and state coverage.
+SCREEN_MARKER = re.compile(r"\*\*Screen\*\*:\s*`(WF-\d{3})`")
+
+
+def slugify(name: str):
     """Screen Name → filename slug, mirroring the FS slug rule
     (lowercase, `&`/runs of non-alphanumerics become one `-`). Used only
     to detect two WF rows sharing one screen name — the WF↔FS join itself
@@ -128,6 +153,69 @@ def section_letter(text: str, letter: str) -> str:
                 if re.search(r"^(#{1,4}\s*(?:§\s*)?[A-G][\s.:]|\*\*[A-G][\s.:])",
                              line.strip())), len(lines))
     return "\n".join(lines[start + 1:end])
+
+def screen_blocks(text: str) -> list[str]:
+    """Split a domain file into per-screen scopes at `**Screen**:` markers.
+    Step 1: locate every SCREEN_MARKER. Step 2: fewer than 2 → [] (the gate
+    falls back to file scope). Step 3: cut marker i up to marker i+1 (last
+    block runs to end of text). Step 4: stripped blocks; no markdown parsing,
+    offsets only."""
+    marks = list(SCREEN_MARKER.finditer(text))
+    if len(marks) < 2:
+        return []
+    return [text[m.start(): (marks[i + 1].start() if i + 1 < len(marks)
+                             else len(text))].strip()
+            for i, m in enumerate(marks)]
+
+
+def check_g_contract(text: str) -> list[str]:
+    """The §G required-output block, pure (no I/O). The caller prefixes the
+    file/screen tag. Step 1: scopes = screen_blocks(text) or [text]. Step 2:
+    §G body via section_letter. Step 3: empty body → no-g-section. Step 4: a
+    G_REQUIRED label with no match → no-<name>. Step 5: container-inventory
+    also passes on ≥1 `[Component:` cite in the §G body. Step 6: bare issue
+    strings; the caller tags them."""
+    out: list[str] = []
+    for scope in screen_blocks(text) or [text]:
+        g_body = section_letter(scope, "G")
+        if not g_body.strip():
+            out.append("no-g-section (§G has a heading but an empty body — "
+                       "the required-output block of "
+                       "12-creative-information-composition §6 is missing)")
+            continue
+        for name, label, pat in G_REQUIRED:
+            if pat.search(g_body):
+                continue
+            if name == "container-inventory" and "[Component:" in g_body:
+                continue
+            out.append(f"no-{name} (§G lacks '{label}' — the required-output "
+                       "block of 12-creative-information-composition §6; a "
+                       "grouped prose paragraph is not the block)")
+    return out
+
+
+def check_state_scope(text: str) -> list[str]:
+    """Per-screen state coverage (WP5 G12). Step 1: scopes = screen_blocks or
+    [whole file]. Step 2: absent STATES per scope. Step 3: file scope keeps
+    the original missing-states wording verbatim; block scopes carry the
+    screen's WF tag so the failure names the right screen."""
+    scopes = screen_blocks(text)
+    if not scopes:
+        absent = [name for name, pat in STATES if not pat.search(text)]
+        if absent:
+            return [f"missing-states {', '.join(absent)} (domain file lacks "
+                    "state coverage — every screen needs its 7 states present)"]
+        return []
+    out: list[str] = []
+    for blk in scopes:
+        m = SCREEN_MARKER.search(blk)
+        tag = m.group(1) if m else "screen"
+        absent = [name for name, pat in STATES if not pat.search(blk)]
+        if absent:
+            out.append(f"missing-states {', '.join(absent)} ({tag} lacks "
+                       "state coverage — every screen needs its 7 states "
+                       "present)")
+    return out
 
 
 def norm(header: str) -> str:
@@ -390,16 +478,27 @@ def main(spec: Path, allow_backfill: bool) -> int:
         all_system = bool(wfs_in_file) and all(
             domain_of.get(w, "").strip().lower() == "(system)"
             for w in wfs_in_file)
-        if not all_system:
-            absent = [name for name, pat in STATES if not pat.search(text)]
-            if absent:
-                fails.append(f"{path.name} missing-states {', '.join(absent)} "
-                             "(domain file lacks state coverage — every screen "
-                             "needs its 7 states present)")
         if not TOUCH.search(text):
             fails.append(f"{path.name} missing-touch-target-row (domain file "
                          "names no touch target — every screen sizes its "
                          "tappables against the ladder)")
+        # WP2 §G contract (UC-2): every scope carries the required-output
+        # block. All-system files are NOT exempt here — U2 covers states only.
+        blocks = screen_blocks(text)
+        if blocks:
+            markers = [m.group(1) for m in SCREEN_MARKER.finditer(text)]
+            for i, blk in enumerate(blocks):
+                tag = markers[i] if i < len(markers) else f"block-{i + 1}"
+                for issue in check_g_contract(blk):
+                    fails.append(f"{path.name} {tag} {issue}")
+        else:
+            for issue in check_g_contract(text):
+                fails.append(f"{path.name} {issue}")
+        # WP5 G12: per-screen state scope; single-screen files keep the exact
+        # old wording via check_state_scope.
+        if not all_system:
+            for issue in check_state_scope(text):
+                fails.append(f"{path.name} {issue}")
         # U12: every navigation target named in §D must resolve to an
         # allocated WF — a dangling target is a dead-end Stage-7 flow.
         # (Replaces the proposed AI-agent simulation: deterministic instead.)

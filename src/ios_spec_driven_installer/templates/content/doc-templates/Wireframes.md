@@ -53,6 +53,20 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 **Reading order** = PRD feature-group order (PRD §5).
 
+### State Crosswalk
+
+> FS (Stage 4) uses 6 terms; WF (this stage) uses 7. This table is the only bridge — read it before writing states.
+
+| FS §6 (6) | WF §E (7) |
+|---|---|
+| `loading` | `Loading` |
+| `content` | `Success` (data on screen) |
+| `empty` | `Empty` |
+| `error` | `Error` |
+| `offline` | `Error` (network) — no WF keyword of its own, by decision not omission |
+| `permission-denied` | `Disabled` — no WF keyword of its own, by decision not omission |
+| *(none)* | `First Visit` / `Returning` (visit axis, WF-only) |
+
 ---
 
 ## §3. Screen Inventory Summary
@@ -142,12 +156,23 @@ For agents (`project-docs-flows`, downstream):
 #### Per-Screen Minimum Content
 - [ ] **[REQUIRED]** Archetype declared (one of: Discovery, Action, Consumption, Management, Social) (§5)
 - [ ] **[REQUIRED]** Density declared (one of: Dense 6+ / Medium 3-5 / Light 1-2) (§5)
-- [ ] **[REQUIRED]** Visual Hierarchy: 4 items ordered #1 → #4 (§5)
-- [ ] **[REQUIRED]** Content Zones Map: Zone A/B/C/D mapped to archetype semantics (§5)
-- [ ] **[REQUIRED]** ASCII Layout with `${token.path}` references (no hardcoded hex/rgb) (§5)
-- [ ] **[REQUIRED]** Layout Variants: ≥ 1 variant for Medium/Dense screens (§5)
-- [ ] **[REQUIRED]** 7 States per screen: 3 user-context (First Visit + Returning + Error) + 4 data (Default + Loading + Empty + Error) (§5)
-- [ ] **[REQUIRED]** Component list cites `_common-components.md §X.Y` (§5)
+- [ ] **[REQUIRED]** §G required-output block: every screen carries all 15 items below, in this order, each on its own labeled English line (machine-checked: grouping map, container inventory, visual-hierarchy order, ASCII layout) (§5)
+  1. `Screen value sentence:`
+  2. `Primary meaning and action:`
+  3. `Minimum evidence visible now:`
+  4. `Supporting and deferred information:`
+  5. `Dominant information carrier:`
+  6. `Grouping map and relationship type:` — machine-checked
+  7. `Container inventory with justification:` — machine-checked (or ≥1 `[Component:` cite in §G)
+  8. `Open-space role:`
+  9. `Overload / long-content strategy:`
+  10. `Empty-state value and next action:`
+  11. `Visual Hierarchy #1 → #4 (eye-priority order):` — machine-checked
+  12. `Content Zones Map (A/B/C/D):`
+  13. `ASCII layout with component references:` — machine-checked
+  14. `Component list citing _common-components.md §X.Y:`
+  15. `Layout variants (≥1 for Medium/Dense):`
+- [ ] **[REQUIRED]** 7 States per screen (§E State Matrix): First Visit / Returning / Error / Loading / Empty / Success / Disabled (§5)
 - [ ] **[REQUIRED]** a11y notes cite `_app-wide-patterns.md §X.Y` with DIRECT numbers: touch floor per ladder, contrast 4.5:1 (≤17pt) / 3:1 (≥18pt or bold), Dynamic Type to 200% (§5)
 - [ ] **[REQUIRED]** Entry / Exit points match UC §C entry/exit (§5)
 - [ ] **[REQUIRED]** Touch-target row per screen: every tappable sized against the ladder (44–48 dp/pt quick-ref, 24px minimum, ~9–10mm ideal); positional thresholds marked lower-confidence where used (§5)
