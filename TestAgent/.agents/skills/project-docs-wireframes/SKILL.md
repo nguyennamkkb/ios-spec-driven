@@ -46,13 +46,13 @@ Before executing this skill, you MUST read these files and invoke these skills:
 13. **Components reference `_common-components.md`** — don't redefine inline.
 14. **a11y / responsive / dark mode cite `_app-wide-patterns.md`** — don't redefine inline.
 15. **Write files only under `specs/[project-name]/`.**
-16. **Slug 1:1 alignment**: `wireframes/0N-[slug].md` slug follows the PRD feature-group order; `functional-requirements/0N-[slug].md` mirrors it at Stage 6.
-17. **Always create split format** — master + N domain files in one pass. Never produce monolithic intermediate.
+16. **File 1:1 alignment (WF↔FS at ID and file level)**: `wireframes/NN-[slug].md` mirrors `feature-screens/FS-NNN-[slug].md` 1:1 (NN = WF number = FS number, same slug). The WF↔FS bijection (P0 trace table) holds at ID level; this rule extends it to file level — exactly one screen per file, never grouped by domain. `functional-requirements/` mirrors the same per-screen layout at Stage 6 (downstream sets own that migration).
+17. **Always create split format** — master + one file per screen in one pass. Never produce monolithic intermediate.
 18. **Sub-spec rule**: >5 High-priority screens OR >15 total screens OR >500 lines → split into sub-spec folder.
-19. **Persist before review**: every divergent concept MUST be written to the matching `wireframes/0N-[slug].md §B` before the Low-Fi substance check. That section is the canonical evidence; do not create a duplicate concept document.
+19. **Persist before review**: every divergent concept MUST be written to the matching `wireframes/NN-[slug].md §B` before the Low-Fi substance check. That section is the canonical evidence; do not create a duplicate concept document.
 20. **No WF allocation before complete evidence**: Low-Fi and every required Functional Prototype state must be checked before Prototype Comparison, UX Direction Gate, and §G Approved Wireframes.
 21. **Screen Value Contract must survive structural realization.** Every WF records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
-22. **Containers require justification.** Cards/surfaces are allowed only for semantic or interaction boundaries; repeated decorative wrappers and card-in-card composition require justification (per-domain §B checklist).
+22. **Containers require justification.** Cards/surfaces are allowed only for semantic or interaction boundaries; repeated decorative wrappers and card-in-card composition require justification (per-screen §B checklist).
 23. **Density is state-aware.** Specify normal, empty, long-content, returning, and power-user distribution so the screen is neither meaninglessly empty nor overloaded.
 24. **Function is not control.** Classify every function as `IMMEDIATE`, `CONTEXTUAL`, `PROGRESSIVE`, `SECONDARY`, or `RARE`; do not give every function permanent screen real estate.
 25. **Prototype by screen importance.** Core screens prototype the top two checked Low-Fi directions; Supporting screens prototype the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based; Commodity screens normally skip with justification.
@@ -117,7 +117,7 @@ Wireframes.md                              # Master index (≤200 dòng)
 wireframes/
 ├── _common-components.md                  # Cross-screen component catalog (copied from template)
 ├── _app-wide-patterns.md                  # App-wide patterns (copied from template)
-├── 0N-[slug].md                           # Per-feature-group wireframes (slug follows PRD order; functional-requirements/ mirrors it at Stage 6; follows inline §A-G from this skill §5.2)
+├── NN-[slug].md                           # Per-screen wireframes 1:1 with FS-NNN-[slug].md (NN = WF = FS number; functional-requirements/ mirrors it at Stage 6; follows inline §A-G from this skill §5.2)
 └── ...
 ```
 
@@ -222,7 +222,7 @@ For each screen, generate divergent composition concepts. Concepts differ in **s
 
 ### P2: Read Context (Selective per Domain)
 
-**Selective-read rule**: for each per-domain wireframe file you generate, read **only** the matching files:
+**Selective-read rule**: for each per-screen wireframe file you generate, read **only** the matching FS file plus the shared inputs below:
 
 1. `Feature_Screen.md` master index (the FULL screen list — coverage is checked against this, never against memory) + every `feature-screens/FS-NNN-[slug].md` in this domain (sections, fields, actions, states, §8 Visibility Matrix, §1 trace) + frozen `feature-screens/_function-map.md` (frozen `F-XXX` behind every §5 action — minted by `project-docs-feature-screens` P0, never here)
 2. `Design_Direction.md` §§1–3 + §2 EI Annex (selected direction, First Glance, Counter Hypothesis, Identity, EI theses). **Do NOT read §§4–5** — VD tokens stay unread at this stage (neutrality holds); loading them is a STOP.
@@ -255,21 +255,21 @@ cp -n .agents/doc-templates/wireframes/_app-wide-patterns.md \
 
 If any file already exists (extended by Designer), do NOT overwrite.
 
-### P5: Generate Per-Domain Wireframe Files
+### P5: Generate Per-Screen Wireframe Files
 
-For each PRD feature group (in PRD order; `functional-requirements/` mirrors this order at Stage 6):
+For each FS screen (in PRD §8 order; `functional-requirements/` mirrors this per-screen order at Stage 6):
 
 #### 5.1 Determine file path
 
 ```
-slug = lowercase(feature_group_name).replace(" & ", "-").replace(" ", "-")
-file_path = wireframes/{counter:02d}-{slug}.md
-# MUST match the PRD feature-group order (functional-requirements/{counter:02d}-{slug}.md mirrors this at Stage 6)
+slug = the FS file slug from feature-screens/FS-NNN-[slug].md (reuse verbatim, never re-slug)
+file_path = wireframes/{NN:02d}-[slug].md  (NN = WF number = FS number)
+# MUST mirror the FS file 1:1 (functional-requirements/{NN:02d}-[slug].md mirrors this at Stage 6)
 ```
 
 #### 5.2 Generate the file using the 7-section skeleton
 
-Every per-domain wireframe file MUST follow the canonical §A-G structure defined inline below:
+Every per-screen wireframe file MUST follow the canonical §A-G structure defined inline below:
 
 | Section | Required content |
 |---------|------------------|
@@ -284,7 +284,7 @@ Every per-domain wireframe file MUST follow the canonical §A-G structure define
 #### 5.3 Slug alignment check (mandatory)
 
 Before writing:
-- `wireframes/{NN}-{slug}.md` target uses the PRD feature-group `{NN}-{slug}` order
+- `wireframes/{NN}-{slug}.md` target mirrors `feature-screens/FS-NNN-[slug].md` (same NN, same slug)
 - `functional-requirements/{NN}-{slug}.md` will mirror this `{NN}-{slug}` at Stage 6 (do not create it here)
 
 Mismatched slug fails the Checklist.
@@ -320,18 +320,12 @@ For each WF-XXX in §G, must include the 15-item canonical required-output block
 
 #### 5.5 Sub-spec rule check
 
-After generating the file, count:
-- High-priority screens covered
-- Total screens covered
-- Total lines
-
-If High > 5 OR Total > 15 OR >500 lines → split into sub-spec folder:
+After generating the file, count total lines (one screen per file by rule 16 — screen-count triggers do not apply). A single-screen file exceeding 500 lines → split into a sub-spec folder:
 
 ```
-wireframes/0N-[slug]/
+wireframes/NN-[slug]/
 ├── 00-index.md
-├── 01-[sub-feature-1].md    # WF-XXX to WF-YYY
-├── 02-[sub-feature-2].md
+├── 01-[part-1].md
 └── ...
 ```
 
@@ -473,17 +467,17 @@ Any deviation requires explicit documentation in §G Approved Wireframes.
 Overwrite with template content, filling:
 
 - §1 Project Meta (project name, size, WF total count, EI coverage)
-- §2 Domain Map (auto-fill from `wireframes/0N-*.md` filenames, paired with UC + EI)
+- §2 Domain Map (auto-fill from `wireframes/NN-*.md` filenames, paired with UC + EI)
 - §3 WF Inventory Summary (compact table grouped by domain, citing Source EI + Source UC + Owner F-XXX)
 - §4 UX Direction Gate Results (per screen: prototype coverage, evidence status, winning concept)
 - §5 Checklist status (initial state: all unchecked)
 
-Do NOT copy detailed wireframe content here — it lives in domain files.
+Do NOT copy detailed wireframe content here — it lives in per-screen files.
 
 ### P10: Checklist and Confirmation
 
 1. **Run Checklist sections** at end of:
-   - `.agents/doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
+   - `.agents/doc-templates/Wireframes.md` (master index — also covers per-screen Checklist)
    Self-verify every item before declaring complete.
 2. **Verify two-way upstream alignment (checkable):**
    - **WF → FS:** every WF-XXX names its Owner `FS-XXX` (exact file match) and cites `Source UC` + `Source EI` + `Owner F-XXX` — no orphan WF, no invented screen, no shared FS, no shared name.
@@ -563,7 +557,7 @@ Validation by:
 - **UX Direction Gate** (P6) — all EI reviewed and decided
 - **Machine wireframe gate (Stage 5 → Stage 6)** — run `python .agents/scripts/validate_wireframe.py <spec-dir>` BARE (pre-FR-backfill) after allocation + FS back-fill. Non-zero blocks Stage 6; the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Re-runs AFTER Stage 6 back-filled FR cites into the `FR (back-fill)` column must pass `--allow-backfill`.
 - **Checklist sections** at end of:
-  - `.agents/doc-templates/Wireframes.md` (master index — also covers per-domain Checklist)
+  - `.agents/doc-templates/Wireframes.md` (master index — also covers per-screen Checklist)
 
 ---
 
@@ -576,8 +570,8 @@ Validation by:
 - **Prototype discovers product behavior change**: record a Design-Discovered Requirement and reopen UC review; do not silently alter Product Truth.
 - **Visual styling selected outside stage 3 UI direction**: STOP. Design tokens are chosen at stage 3 UI direction and recorded in `Design_Direction.md` §5. Remove any visual styling from wireframes.
 - **Screen missing archetype**: derive from EI perceptual thesis.
-- **Slug mismatch**: STOP. Align slugs 1:1 with `functional-requirements/` (which mirrors this order at Stage 6).
-- **Loaded multiple domain files**: re-do with selective-read rule.
+- **Slug mismatch**: STOP. Align the file 1:1 with `feature-screens/FS-NNN-[slug].md` (same NN, same slug); `functional-requirements/` mirrors this layout at Stage 6.
+- **Loaded multiple screen files beyond the assigned screen**: re-do with selective-read rule.
 - **WF-XXX ID reused**: STOP. WF IDs are globally unique. Renumber.
 - **Checklist incomplete**: revise, re-run checklist.
 - **FS screen without WF coverage**: STOP. The FS index screen has no WF — close the gap (merge/split recorded, never silent); do NOT invent a screen outside the FS index.
@@ -590,9 +584,9 @@ Validation by:
 
 ## Output Contract
 
-- File set: `specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `specs/[project-name]/wireframes/0N-*.md` (per-domain, slug-aligned) + 3 cross-cutting files + the Upstream Anchor trace table (WF↔FS↔DD rows, emitted before §B composition)
+- File set: `specs/[project-name]/Wireframes.md` (master, ≤200 lines) + `specs/[project-name]/wireframes/NN-*.md` (per-screen, 1:1 with FS, slug-aligned) + 3 cross-cutting files + the Upstream Anchor trace table (WF↔FS↔DD rows, emitted before §B composition)
 - **Always split format** — never monolithic
-- **1:1 slug alignment** — `functional-requirements/` mirrors this order at Stage 6
+- **1:1 file alignment** — one screen per file mirroring FS; `functional-requirements/` mirrors this layout at Stage 6
 - IDs: `WF-XXX` (sequential, globally unique, never renumbered)
 - Every WF references Source EI + Source UC + Owner F-XXX (two-way alignment verified in P10)
 - Required Functional Prototype candidates, state evidence, Function Visibility Matrix, Remove 30%, and Power User results are persisted before allocation
