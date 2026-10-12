@@ -5,7 +5,7 @@
 > Common component catalog: `./wireframes/_common-components.md`.
 > App-wide patterns (a11y / responsive / dark mode / assets / Figma): `./wireframes/_app-wide-patterns.md`.
 
-This is the **master index** for the Wireframes document set. It contains project meta, conventions, design system pointer, domain map, screen inventory summary, and self-verification checks. All per-screen wireframes (archetype, visual hierarchy, content zones, ASCII layout, components, states) live in per-domain files under `./wireframes/`.
+This is the **master index** for the Wireframes document set. It contains project meta, conventions, design system pointer, domain map, screen inventory summary, and self-verification checks. All per-screen wireframes (archetype, visual hierarchy, content zones, ASCII layout, components, states) live in per-screen files under `./wireframes/` (1 FS = 1 WF).
 
 ---
 
@@ -33,7 +33,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 | Design System Selected | `[Adopt/Blend/Derive record from Design_Direction.md §5 VD Annex]` |
 | Primary Device Target | iPhone [model], iOS [version] |
 | Secondary Device Targets | iPad, Mac Catalyst [if any] |
-| Total Screens (auto-count) | [from `wireframes/0N-*.md` count of WF-XXX IDs] |
+| Total Screens (auto-count) | [from `wireframes/NN-*.md` count of WF-XXX IDs] |
 | Screen Archetype Distribution | [auto-count: e.g., 5 Discovery, 3 Action, 2 Consumption, 4 Management, 1 Social] |
 | Screen Density Distribution | [auto-count: e.g., 4 Dense, 8 Medium, 3 Light] |
 | Last Updated | [date] |
@@ -43,15 +43,14 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 ## §2. Domain Map
 
-> One wireframe domain per PRD feature group. **Slug 1:1 with `functional-requirements/`, `ux-flows/`, `roadmap/`** so all 4 doc sets align.
+> One wireframe file per FS screen (1:1 with `feature-screens/FS-NNN-[slug].md`). **Slug 1:1 with `functional-requirements/`, `ux-flows/`, `roadmap/`** so all 4 doc sets align.
 
 | # | File | Domain | Source PRD § | Screens Owned | Primary Archetype | Owner |
 |---|------|--------|---------------|---------------|--------------------|-------|
-| 01 | `wireframes/01-[slug].md` | [name from PRD §2.1] | §2.1 | N (WF-XXX → WF-YYY) | [archetype] | [Designer] |
-| 02 | `wireframes/02-[slug].md` | [name from PRD §2.2] | §2.2 | N | [archetype] | [Designer] |
+| NN | `wireframes/NN-[slug].md` | [PRD feature group] | §5 | 1 (WF-NN) | [archetype] | [Owner] |
 | ... | ... | ... | ... | ... | ... | ... |
 
-**Reading order** = PRD feature-group order (PRD §5).
+**Reading order** = PRD §8 screen order (WF number order).
 
 ### State Crosswalk
 
@@ -71,7 +70,7 @@ This is the **master index** for the Wireframes document set. It contains projec
 
 ## §3. Screen Inventory Summary
 
-> Compact table grouping all screens by domain. Full per-screen wireframes live in `wireframes/0N-[slug].md §B`.
+> Compact table grouping all screens by domain. Full per-screen wireframes live in `wireframes/NN-[slug].md` (§A–§G).
 
 | Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner FS-XXX | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
 |------------------|-------------|-----------|---------|--------|----------|----------|----------|-------------|----------------|
@@ -97,7 +96,7 @@ For a new reader (Designer, Developer, Agent):
 
 1. `./wireframes/_common-components.md` — component catalog (read once, used everywhere)
 2. `./wireframes/_app-wide-patterns.md` — accessibility / responsive / dark mode (read once, applied app-wide)
-3. `./wireframes/0N-[slug].md` — per-domain wireframes (read the one matching your screen)
+3. `./wireframes/NN-[slug].md` — per-screen wireframes (read the one matching your screen)
 4. Cross-ref inputs from `PRD.md §5` (UC flows) and `functional-requirements/0N-[slug].md §B bis` per screen
 
 For agents (`project-docs-flows`, downstream):
@@ -105,7 +104,7 @@ For agents (`project-docs-flows`, downstream):
 1. Read `./Wireframes.md` §1 Project Meta + §2 Domain Map (lightweight)
 2. Read `./wireframes/_common-components.md` once (cache)
 3. Read `./wireframes/_app-wide-patterns.md` once (cache)
-4. Read **only** the `wireframes/0N-[slug].md` for the target screen's owning domain
+4. Read **only** the `wireframes/NN-[slug].md` for the target screen
 
 **DO NOT** load every per-domain file. **DO NOT** read this master file's sections beyond §1-§4 when working on a specific screen.
 
@@ -123,7 +122,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** Master file ≤ 200 lines (this file) (§5)
 - [ ] **[REQUIRED]** §0 Document Conventions includes: WF-XXX, Archetype (5 options), Density (3 options), Visual Hierarchy #1-#4, Content Zones A/B/C/D (§5)
 - [ ] **[REQUIRED]** §1 Project Meta filled: Design System Selected (VD Annex record), Primary Device Target, Secondary Device Targets, Total Screens, Screen Archetype Distribution, Screen Density Distribution (§5)
-- [ ] **[REQUIRED]** §2 Domain Map: one row per `wireframes/0N-*.md` file with Screens Owned + Primary Archetype + Owner (§5)
+- [ ] **[REQUIRED]** §2 Domain Map: one row per `wireframes/NN-*.md` file with Screens Owned + Primary Archetype + Owner (§5)
 - [ ] **[REQUIRED]** §3 Screen Inventory Summary: compact table grouped by domain, citing split paths for Owner UC + Owner EI + Owner F-XXX + Owner FS-XXX (FR back-filled at Stage 6) (§5)
 - [ ] **[REQUIRED]** §6 Document Version set: Version 2.0 (§5)
 
@@ -143,7 +142,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** §F Gate record cites the research law behind each decision (Fitts/Hick/Cowan/Doherty/Gestalt/WCAG/Apple HIG/Material) — "judgment" alone is incomplete (§5)
 - [ ] **[REQUIRED]** The machine wireframe gate ran clean: `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` reports 0 failures BARE (pre-FR-backfill; `--allow-backfill` only after Stage 6), and the run is in `state.validator_runs` (§5)
 
-#### Per-Domain File Structural (each `wireframes/0N-*.md`)
+#### Per-Screen File Structural (each `wireframes/NN-*.md`)
 - [ ] **[REQUIRED]** All 7 sections A→G populated (no empty sections) (§5)
 - [ ] **[REQUIRED]** §A Domain Overview: A.1 What, A.2 Screen list (archetype + density table), A.3 Design tokens used, A.4 Entry/Exit (§5)
 - [ ] **[REQUIRED]** §B Per-Screen Wireframes: each screen has archetype + density + visual hierarchy #1-#4 + content zones + ASCII layout + ≥ 1 layout variant (Medium/Dense) + 7 states + component list + a11y + entry/exit + cross-references (§5)
@@ -198,7 +197,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[OPTIONAL]** Each screen has User Intent matching UC's User Intent field
 
 ### Cross-Document (downstream consumers)
-- [ ] **[REQUIRED]** UX_Flows (Step 7) will mirror `0N-[slug].md` file names (slug 1:1) (§5)
+- [ ] **[REQUIRED]** UX_Flows (Step 7) will mirror `NN-[slug].md` file names (slug 1:1) (§5)
 - [ ] **[REQUIRED]** UX_Flows will reference every WF-XXX from §3 Screen Inventory Summary (§5)
 - [ ] **[REQUIRED]** Roadmap (Step 8) will use WF-XXX references in spec §C Covers (§5)
 ---
@@ -209,8 +208,8 @@ For agents (`project-docs-flows`, downstream):
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
 **Dependencies**: `PRD.md` (§5 Product Truth), `Design_Direction.md` §§1–3 (approved concept direction), `Feature_Screen.md` (`FS-XXX` screens)
-**Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/0N-*.md`
+**Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/NN-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-feature-screens` is approved.
 
-**Slug alignment rule**: `wireframes/0N-[slug].md` slug follows the PRD feature-group order; `functional-requirements/0N-[slug].md` mirrors it at Stage 6, so the cross-doc traceability chain `UC → EI → WF → VD` stays walkable and FR can cite WF as design evidence.
+**File alignment rule**: `wireframes/NN-[slug].md` mirrors `feature-screens/FS-NNN-[slug].md` 1:1 (same NN, same slug); `functional-requirements/NN-[slug].md` mirrors it at Stage 6, so the cross-doc traceability chain `UC → EI → WF → VD` stays walkable and FR can cite WF as design evidence.
