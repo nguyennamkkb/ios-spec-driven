@@ -2,7 +2,7 @@
 
 > **Step-4 inventory (P0).** Built by `project-docs-feature-screens` from approved PRD + Design Direction BEFORE any per-screen file, and frozen afterwards: `F-XXX` (`F-NNN` sequential) is minted ONLY here and never re-minted or renumbered downstream. One file per project, flat — never split per screen. Presentation (sheet / fullscreen / inline) is NOT decided here — Step 5 decides. Missing information stays `DEFERRED: <question>` — never invented.
 >
-> Frozen: 2026-10-12. 61 functions, UC-001…UC-035 all covered (see Audit 3).
+> Frozen: 2026-10-12. 64 functions, UC-001…UC-035 all covered (see Audit 3).
 
 ## Function inventory
 
@@ -51,6 +51,9 @@
 | `F-041` | View entry detail | `UC-023` | Review | 4 | 4 | 4 | 2 | 2 | 0 | 1 | P0 | PRD | `F-039` | `FS-012` Secondary |
 | `F-042` | Share chart image | `UC-024` | Share | 4 | 4 | 2 | 4 | 1 | 0 | 1 | P0 | PRD | `F-010` | `FS-039` Primary |
 | `F-043` | Export PDF-CSV report | `UC-024` | Share | 3 | 4 | 1 | 3 | 1 | 2 | 2 | P1 | PRD | `F-042` | `FS-039` Secondary |
+| `F-062` | Confirm saved entry toast | `UC-001` | Core | 5 | 5 | 5 | 3 | 4 | 0 | 1 | P0 | PRD | `F-001` | `FS-009` Supporting |
+| `F-063` | Open weekly chart from dashboard | `UC-008` | Review | 5 | 5 | 4 | 3 | 3 | 0 | 1 | P0 | PRD | `F-010` | `FS-014` Supporting |
+| `F-064` | Review habit statistics monthly grid | `UC-014` | Review | 4 | 3 | 3 | 3 | 2 | 0 | 1 | P0 | PRD | `F-022` | `FS-027` Supporting |
 | `F-044` | Pass launch gate | `UC-025` | System | 4 | 3 | 5 | 1 | 3 | 0 | 1 | P0 | PRD | — | `FS-001` Primary |
 | `F-045` | Enable privacy lock | `UC-025` | Configure | 4 | 4 | 2 | 2 | 2 | 0 | 1 | P0 | PRD | `F-044` | `FS-042` Primary |
 | `F-046` | Review local backup status | `UC-026` | Support | 3 | 3 | 2 | 1 | 1 | 0 | 1 | P2 | PRD | — | `FS-043` Primary |
@@ -90,8 +93,13 @@
 
 ## Audit 3 — Coverage (every UC maps to ≥1 function, or explicit NOT MAPPED)
 
-`UC-001`→`F-001`; `UC-002`→`F-008`,`F-009`; `UC-003`→`F-006`,`F-007`; `UC-004`→`F-003`,`F-060`; `UC-005`→`F-003`,`F-061`; `UC-006`→`F-004`; `UC-007`→`F-005`; `UC-008`→`F-010`,`F-011`; `UC-009`→`F-012`,`F-013`; `UC-010`→`F-014`,`F-015`; `UC-011`→`F-016`,`F-017`,`F-018`; `UC-012`→`F-019`; `UC-013`→`F-022`,`F-023`,`F-025`,`F-026`; `UC-014`→`F-024`,`F-026`; `UC-015`→`F-027`; `UC-016`→`F-002`,`F-038`; `UC-017`→`F-029`,`F-030`,`F-031`,`F-032`; `UC-018`→`F-028`; `UC-019`→`F-033`,`F-034`,`F-037`; `UC-020`→`F-033`,`F-035`; `UC-021`→`F-036`; `UC-022`→`F-039`,`F-040`; `UC-023`→`F-041`; `UC-024`→`F-042`,`F-043`; `UC-025`→`F-044`,`F-045`; `UC-026`→`F-046` (deferred-scope cite: local-only status, no cloud behavior); `UC-027`→`F-047`; `UC-028`→`F-048`,`F-049`; `UC-029`→`F-050`,`F-051`,`F-052`; `UC-030`→`F-053`; `UC-031`→`F-054`,`F-055`,`F-056`; `UC-032`→`F-057`; `UC-033`→`F-058`,`F-059`; `UC-034`→`F-020`; `UC-035`→`F-021`. Zero `NOT MAPPED`.
+`UC-001`→`F-001`,`F-062`; `UC-002`→`F-008`,`F-009`; `UC-003`→`F-006`,`F-007`; `UC-004`→`F-003`,`F-060`; `UC-005`→`F-003`,`F-061`; `UC-006`→`F-004`; `UC-007`→`F-005`; `UC-008`→`F-010`,`F-011`,`F-063`; `UC-009`→`F-012`,`F-013`; `UC-010`→`F-014`,`F-015`; `UC-011`→`F-016`,`F-017`,`F-018`; `UC-012`→`F-019`; `UC-013`→`F-022`,`F-023`,`F-025`,`F-026`; `UC-014`→`F-024`,`F-026`,`F-064`; `UC-015`→`F-027`; `UC-016`→`F-002`,`F-038`; `UC-017`→`F-029`,`F-030`,`F-031`,`F-032`; `UC-018`→`F-028`; `UC-019`→`F-033`,`F-034`,`F-037`; `UC-020`→`F-033`,`F-035`; `UC-021`→`F-036`; `UC-022`→`F-039`,`F-040`; `UC-023`→`F-041`; `UC-024`→`F-042`,`F-043`; `UC-025`→`F-044`,`F-045`; `UC-026`→`F-046` (deferred-scope cite: local-only status, no cloud behavior); `UC-027`→`F-047`; `UC-028`→`F-048`,`F-049`; `UC-029`→`F-050`,`F-051`,`F-052`; `UC-030`→`F-053`; `UC-031`→`F-054`,`F-055`,`F-056`; `UC-032`→`F-057`; `UC-033`→`F-058`,`F-059`; `UC-034`→`F-020`; `UC-035`→`F-021`. Zero `NOT MAPPED`.
 
 ## Audit 4 — Overload flags
 
 - No screen flagged `OVERLOADED`: `FS-005` Home and `FS-014` Stats each serve one goal (start/continue today; assess direction) with secondary content strictly supporting that goal; all other screens are single-purpose. Revisit at Stage 5 if a screen gains sections.
+
+## Amendment Log (post-freeze bindings, IDs unchanged)
+
+- LB-002, 2026-10-12: added Supporting-screen bindings reusing existing F-IDs (`F-001`→`FS-009`, `F-010`→`FS-014`, `F-024`→`FS-027`) so every FS screen owns a gate-valid Owner F-XXX. No IDs minted, none renumbered, no existing row altered.
+- LB-003, 2026-10-13: uniqueness fix — minted `F-062` (toast confirm, ex `F-001` reuse), `F-063` (dashboard weekly entry, ex `F-010` reuse), `F-064` (monthly habit grid, ex `F-024` reuse). Existing `F-001`/`F-010`/`F-024` rows unchanged; FS-009/FS-014/FS-027 §5 cites plus WF-009/WF-014/WF-027 traces updated. 64 unique IDs, header corrected.

@@ -6,6 +6,7 @@
 - **PRD feature group**: G5 Widgets and Reminders
 - **Trace**: `UC-017` (reminders and quiet hours) + `EI-008` (object reading is headline-first: quiet-hours status first, setting rows below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-045`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

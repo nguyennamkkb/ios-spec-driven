@@ -10,6 +10,7 @@
 - **PRD feature group**: G4 Habits and Streaks
 - **Trace**: `UC-013` (missed-day backfill within 7 days) + `UC-014` (per-habit completion percent and day count) **+ `EI-005`** (streak and progress persist as ambient proof and never alarm)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-026`
 - **Necessity**: `distinct-object` — the single habit's week is its own repairable object with a 7-column grid plus backfill window; that repair pattern fits no list context.
 
 ---

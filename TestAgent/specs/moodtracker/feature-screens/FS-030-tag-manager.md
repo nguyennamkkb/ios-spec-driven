@@ -6,6 +6,7 @@
 - **PRD feature group**: G2 Context Enrichment
 - **Trace**: `UC-004` (Product Truth source, PRD §5) + `EI-006` (perceptual rationale: empty states show the next action, never blank pastel, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-030`
 - **Necessity**: `distinct-object`
 
 ## §2. Entry / Exit

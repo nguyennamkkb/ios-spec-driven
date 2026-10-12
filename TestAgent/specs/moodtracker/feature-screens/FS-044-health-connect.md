@@ -6,6 +6,7 @@
 - **PRD feature group**: G8 Privacy Lock Health
 - **Trace**: `UC-027` (HealthKit two-way sync) + `EI-008` (object reading is headline-first: authorization-status headline first, re-auth path below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-044`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

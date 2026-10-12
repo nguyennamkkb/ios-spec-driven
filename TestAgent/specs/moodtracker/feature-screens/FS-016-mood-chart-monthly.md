@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-008` (monthly line-bar review with month pager) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-016`
 - **Necessity**: `distinct-object` — the month is its own review object with up to 31 daily values and a month pager; its density and travel pattern differ from the 7-day week enough to need a separate context.
 
 ---

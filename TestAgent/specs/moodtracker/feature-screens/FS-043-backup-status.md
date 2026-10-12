@@ -6,6 +6,7 @@
 - **PRD feature group**: G8 Privacy Lock Health
 - **Trace**: `UC-026` (local backup status; MVP is local-only, iCloud deferred to Phase 2) + `EI-006` (empty states show the next action — a fresh install with no backup yet gets an export path, never a blank status card)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-043`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

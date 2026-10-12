@@ -6,6 +6,7 @@
 - **PRD feature group**: G8 Privacy Lock Health
 - **Trace**: `UC-025` (Face ID lock) + `EI-008` (object reading is headline-first: lock-status headline first, enablement path below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-042`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

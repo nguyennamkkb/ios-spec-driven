@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-009` (Year in Pixels grid with tap-to-highlight and shareable render) **+ `EI-008`** (object reading is headline-first: the year verdict line dominates, the 365-cell grid is the evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-018`
 - **Necessity**: `distinct-object` — the 365-cell grid is its own dense visual object with column navigation and mood highlighting; no line chart context can host its browsing pattern.
 
 ---

@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-011` (Monthly Activity Count bars with picker and top-3 callout) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-020`
 - **Necessity**: `distinct-object` — the activity count is its own countable object with a searchable picker plus bars; that picker-plus-bars pairing fits no chart screen.
 
 ---

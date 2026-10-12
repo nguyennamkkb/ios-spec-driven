@@ -6,6 +6,7 @@
 - **PRD feature group**: G9 Motivation System
 - **Trace**: `UC-029`, `UC-030` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale: object reading is headline-first — the quote card dominates, response and keep-share follow, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-037`
 - **Necessity**: `distinct-object`
 
 ## §2. Entry / Exit

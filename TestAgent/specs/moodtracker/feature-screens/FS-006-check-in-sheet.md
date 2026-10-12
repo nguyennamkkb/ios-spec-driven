@@ -10,6 +10,7 @@
 - **PRD feature group**: G1 Quick Check-in
 - **Trace**: `UC-001`, `UC-016` (Product Truth source, PRD §5) + `EI-002` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: the one-tap check-in entry wins over all navigation chrome)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-006`
 - **Necessity**: `focus-task`
 - **PRD §8 position**: Row 6, Check-in entry, 4-mood picker with tags plus energy plus journal row, follows Home Today.
 

@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-010` (Mood Count plus average with badge-tap timeline filter) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-019`
 - **Necessity**: `distinct-object` — the mood distribution is its own countable object with badges that double as timeline filters; that count-plus-filter pairing belongs nowhere else.
 
 ---

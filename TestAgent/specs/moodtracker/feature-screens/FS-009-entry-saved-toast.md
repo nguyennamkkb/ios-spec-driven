@@ -10,6 +10,7 @@
 - **PRD feature group**: G1 Quick Check-in
 - **Trace**: `UC-001`, `UC-015` (Product Truth source, PRD §5) + `EI-001` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: today's headline numeral dominates Home)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-009`
 - **Necessity**: `distinct-goal`
 - **PRD §8 position**: Row 9, Entry Saved confirmation plus streak delta, follows the check-in entry. This is a transient confirmation over Today with auto-dismiss — a distinct goal (confirm + reward), never a full takeover of the Today context.
 
@@ -45,7 +46,7 @@ n/a — this confirmation captures no input. It reports the outcome of a save de
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Confirm saved entry | `F-001` | Save completion on `FS-006` | Entry persisted | No waiting state; confirmation renders at once | Confirmation visible over `FS-005` with [Toast §2.1] and [Haptic §3.4 Success], then auto-clears | `streak_delta_unavailable` → confirmation still shows, delta hidden (see §7) |
+| Confirm saved entry | `F-062` | Save completion on `FS-006` | Entry persisted | No waiting state; confirmation renders at once | Confirmation visible over `FS-005` with [Toast §2.1] and [Haptic §3.4 Success], then auto-clears | `streak_delta_unavailable` → confirmation still shows, delta hidden (see §7) |
 | Present streak delta | `F-027` | Streak recompute finishes after save | Counters readable | Counters recomputing; confirmation shows without delta meanwhile | Delta readout appears beneath the confirmation text | `streak_delta_unavailable` → delta stays hidden, confirmation unaffected (see §7) |
 
 ---

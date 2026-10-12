@@ -10,6 +10,7 @@
 - **PRD feature group**: G7 History and Export
 - **Trace**: `UC-022` (Product Truth source, PRD §5) + `EI-006` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: empty states show the next action, never blank pastel)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-010`
 - **Necessity**: `persistent-state`
 - **PRD §8 position**: Row 10, Timeline Entries, reverse-chron list with day groups, follows Home Today.
 

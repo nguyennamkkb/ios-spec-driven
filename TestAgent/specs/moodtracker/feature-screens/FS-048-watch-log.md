@@ -6,6 +6,7 @@
 - **PRD feature group**: G6 Watch Companion
 - **Trace**: `UC-019` (watch quick log) + `UC-020` (watch complications) + `UC-021` (offline queue sync) + `EI-002` (the one-tap check-in entry wins over all navigation chrome — the mood picker dominates this wrist screen)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-048`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

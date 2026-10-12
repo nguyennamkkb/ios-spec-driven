@@ -10,6 +10,7 @@
 - **PRD feature group**: G10 Onboarding Premium
 - **Trace**: `UC-031` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: object reading is headline-first — permission headline first, per-permission rows below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-003`
 - **Necessity**: `focus-task`
 - **PRD §8 position**: Row 3, Onboarding Permissions, notifications plus HealthKit plus widgets explainer, follows Onboarding Welcome.
 

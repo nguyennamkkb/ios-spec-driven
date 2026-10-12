@@ -6,6 +6,7 @@
 - **PRD feature group**: G4 Habits and Streaks
 - **Trace**: `UC-014` (Product Truth source, PRD §5) + `EI-005` (perceptual rationale: streak and progress persist as ambient proof and never alarm, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-027`
 - **Necessity**: `distinct-object`
 
 ## §2. Entry / Exit
@@ -38,9 +39,9 @@ n/a — this screen collects no persisted input. Month paging and day selection 
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Switch month | `F-024` | Tap pager chevron | Always enabled when the calendar grid finished loading | Inline skeleton over the grid cells | Grid re-renders for the chosen month [Haptic §3.0 Selection] | month-load-failed → §7 row 1 |
+| Switch month | `F-064` | Tap pager chevron | Always enabled when the calendar grid finished loading | Inline skeleton over the grid cells | Grid re-renders for the chosen month [Haptic §3.0 Selection] | month-load-failed → §7 row 1 |
 | Open day backfill | `F-023` | Tap a missed day cell inside the 7-day window | Enabled only for missed days within 7 days of today; completed days and older misses stay disabled | Cell shows pressed state while the backfill write runs | Day marks completed and counters recompute with [Toast §2.1] + [Haptic §3.4 Success] | backfill-failed → §7 row 2 |
-| Review month totals | `F-024` | Screen appears or month changes | Always enabled; read path with no guard | Counters row shows skeleton placeholders | Counters display completions, longest run, and met percent | month-load-failed → §7 row 1 |
+| Review month totals | `F-064` | Screen appears or month changes | Always enabled; read path with no guard | Counters row shows skeleton placeholders | Counters display completions, longest run, and met percent | month-load-failed → §7 row 1 |
 
 ## §6. Screen States
 

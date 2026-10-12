@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-012` (weekly insight generated on-device every Monday when 4 or more entries exist) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-022`
 - **Necessity**: `distinct-goal` — absorbing the week's story is its own goal with its own cadence and threshold; it is neither browsing a chart nor ranking drivers.
 
 ---

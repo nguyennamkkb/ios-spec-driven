@@ -10,6 +10,7 @@
 - **PRD feature group**: G7 History and Export
 - **Trace**: `UC-002` (multi-entry day with count and time order) **+ `EI-003`** (the week strip reads as one glanceable row; the selected day pops — applied here as the day's entries reading as one ordered list under the popped day header)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-024`
 - **Necessity**: `distinct-object` — the single day is its own browsable object with entry count and time order; it answers a different question than the month grid that leads into it.
 
 ---

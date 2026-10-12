@@ -10,6 +10,7 @@
 - **PRD feature group**: G4 Habits and Streaks
 - **Trace**: `UC-013` (habit check grid with today completion) **+ `EI-005`** (streak and progress persist as ambient proof and never alarm)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-025`
 - **Necessity**: `persistent-state` — the habit list is the durable routine surface users return to daily; its checkboxes plus completion proof persist as one stable context that no transient view can carry.
 
 ---

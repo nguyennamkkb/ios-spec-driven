@@ -6,6 +6,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-035` (AI analysis on a local model) + `EI-004` (insight cards read verdict-first — the plain-language summary leads, driver evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-052`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

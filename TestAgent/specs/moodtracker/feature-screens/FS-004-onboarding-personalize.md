@@ -10,6 +10,7 @@
 - **PRD feature group**: G10 Onboarding Premium
 - **Trace**: `UC-031` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: object reading is headline-first — personalize headline first, option rows below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-004`
 - **Necessity**: `focus-task`
 - **PRD §8 position**: Row 4, Onboarding Personalize, reminder times plus first mood pick, follows Permissions.
 

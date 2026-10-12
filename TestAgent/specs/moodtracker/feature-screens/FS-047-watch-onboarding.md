@@ -6,6 +6,7 @@
 - **PRD feature group**: G6 Watch Companion
 - **Trace**: `UC-019` (watch quick log) + `UC-020` (watch complications) + `EI-008` (object reading is headline-first: pairing-status headline first, steps below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-047`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

@@ -10,6 +10,7 @@
 - **PRD feature group**: G2 Context Enrichment
 - **Trace**: `UC-004`, `UC-005`, `UC-006` (Product Truth source, PRD §5) + `EI-002` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: the one-tap check-in entry wins over all navigation chrome)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-007`
 - **Necessity**: `focus-task`
 - **PRD §8 position**: Row 7, Context Editor, tags plus energy slider plus sleep plus stress plus journal inputs, follows the check-in entry.
 

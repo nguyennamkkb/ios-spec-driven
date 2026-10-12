@@ -10,6 +10,7 @@
 - **PRD feature group**: G7 History and Export
 - **Trace**: `UC-002` (multi-entry day browsing through the month grid) **+ `EI-003`** (the week strip reads as one glanceable row; the selected day pops — applied here as the month grid reading as one surface with the selected day popping)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-023`
 - **Necessity**: `persistent-state` — the Calendar tab is the durable history surface users return to across launches; its month grid with entry dots persists as the stable doorway into any past day.
 
 ---

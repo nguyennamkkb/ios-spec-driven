@@ -10,6 +10,7 @@
 - **PRD feature group**: G1 Quick Check-in
 - **Trace**: `UC-001`, `UC-030` (Product Truth source, PRD §5) + `EI-001`, `EI-002` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: today's headline numeral dominates Home; the one-tap check-in entry wins over all navigation chrome)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-005`
 - **Necessity**: `persistent-state`
 - **PRD §8 position**: Row 5, Home Today, today state plus streak plus quote plus quick log CTA, follows Onboarding.
 

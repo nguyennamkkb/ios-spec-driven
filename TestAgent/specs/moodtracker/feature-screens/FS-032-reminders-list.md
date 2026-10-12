@@ -6,6 +6,7 @@
 - **PRD feature group**: G5 Widgets and Reminders
 - **Trace**: `UC-017` (Product Truth source, PRD §5) + `EI-006` (perceptual rationale: empty states show the next action, never blank pastel, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-032`
 - **Necessity**: `distinct-object`
 
 ## §2. Entry / Exit

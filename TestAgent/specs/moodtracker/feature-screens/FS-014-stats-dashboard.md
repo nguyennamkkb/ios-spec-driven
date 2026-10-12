@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-008` (weekly and monthly line-bar review) + `UC-035` (local-model analysis entry) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-014`
 - **Necessity**: `persistent-state` — the Stats tab is the durable assessment context users return to across launches; its verdict plus teasers persist as one stable place that answers which direction the week is heading, which only a long-lived screen can carry.
 
 ---
@@ -50,7 +51,7 @@ n/a — this screen carries no typed inputs. Range paging and analysis triggerin
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Open weekly chart detail | `F-010` | Tap weekly teaser | Teaser rendered with cached week aggregates | Inline loading shimmer inside the teaser row | Weekly chart detail opens at the current week [Transition §4.2 Ease] + [Haptic §3.1 Light] | chart-aggregate-failed → inline retry control inside the teaser row |
+| Open weekly chart detail | `F-063` | Tap weekly teaser | Teaser rendered with cached week aggregates | Inline loading shimmer inside the teaser row | Weekly chart detail opens at the current week [Transition §4.2 Ease] + [Haptic §3.1 Light] | chart-aggregate-failed → inline retry control inside the teaser row |
 | Open activity correlation teaser | `F-017` | Tap activity teaser | At least one logged activity exists in the current month | Inline loading shimmer inside the teaser row | Activity count screen opens with the top activity preselected [Haptic §3.1 Light] | activity-data-missing → teaser stays on empty copy, no navigation occurs |
 
 ---

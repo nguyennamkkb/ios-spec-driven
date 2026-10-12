@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-011` (top-3 correlation callout computed on-device) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-021`
 - **Necessity**: `decision-complexity` — ranking drivers means weighing competing explanations with deltas and coverage; that judgment call needs its own context apart from raw bars.
 
 ---

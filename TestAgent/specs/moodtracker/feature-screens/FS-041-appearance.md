@@ -6,6 +6,7 @@
 - **PRD feature group**: G10 Onboarding Premium
 - **Trace**: `UC-033` (settings and appearance) + `EI-008` (object reading is headline-first: live preview first, option rows follow, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-041`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

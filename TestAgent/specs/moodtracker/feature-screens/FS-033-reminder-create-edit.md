@@ -6,6 +6,7 @@
 - **PRD feature group**: G5 Widgets and Reminders
 - **Trace**: `UC-017` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale: object reading is headline-first — current schedule first, edit controls below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-033`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

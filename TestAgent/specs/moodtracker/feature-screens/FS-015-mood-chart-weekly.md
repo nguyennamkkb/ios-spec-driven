@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-008` (weekly line-bar review with week pager and empty state) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-015`
 - **Necessity**: `distinct-object` — the week is its own review object with a pager, a line-bar toggle, and per-day values; folding it into the dashboard would collapse two different granularities into one context.
 
 ---

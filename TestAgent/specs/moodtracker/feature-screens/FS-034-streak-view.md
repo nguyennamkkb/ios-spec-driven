@@ -6,6 +6,7 @@
 - **PRD feature group**: G4 Habits and Streaks
 - **Trace**: `UC-015`, `UC-018` (Product Truth source, PRD §5) + `EI-001`, `EI-005` (perceptual rationale: the headline numeral dominates as ambient proof that never alarms, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-034`
 - **Necessity**: `distinct-object`
 
 ## §2. Entry / Exit

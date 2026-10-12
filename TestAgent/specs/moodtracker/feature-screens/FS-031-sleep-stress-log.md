@@ -6,6 +6,7 @@
 - **PRD feature group**: G2 Context Enrichment
 - **Trace**: `UC-005` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale: object reading is headline-first — current log state first, entry controls below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-031`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

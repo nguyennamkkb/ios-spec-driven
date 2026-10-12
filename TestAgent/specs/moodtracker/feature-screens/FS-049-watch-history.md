@@ -6,6 +6,7 @@
 - **PRD feature group**: G6 Watch Companion
 - **Trace**: `UC-019` (watch quick log) + `EI-006` (empty states show the next action — a week with no wrist entries points back to logging, never a blank list)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-049`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

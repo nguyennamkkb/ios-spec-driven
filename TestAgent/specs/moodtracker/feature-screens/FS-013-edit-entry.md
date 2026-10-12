@@ -10,6 +10,7 @@
 - **PRD feature group**: G7 History and Export
 - **Trace**: `UC-003` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: object reading is headline-first — current values headline first, editable fields below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-013`
 - **Necessity**: `focus-task`
 - **PRD §8 position**: Row 13, Edit Entry, prefilled editor with timestamp change, follows Entry Detail.
 

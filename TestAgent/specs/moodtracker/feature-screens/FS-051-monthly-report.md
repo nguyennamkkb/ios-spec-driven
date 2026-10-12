@@ -6,6 +6,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-034` (monthly insight) + `EI-004` (insight cards read verdict-first — the best/worst week headline leads, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-051`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

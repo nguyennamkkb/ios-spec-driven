@@ -6,6 +6,7 @@
 - **PRD feature group**: G5 Widgets and Reminders
 - **Trace**: `UC-016` (Home / Lock / StandBy widgets) + `EI-008` (object reading is headline-first: layout previews first, instructions follow, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-050`
 - **Necessity**: `distinct-goal`
 
 ## §2. Entry / Exit

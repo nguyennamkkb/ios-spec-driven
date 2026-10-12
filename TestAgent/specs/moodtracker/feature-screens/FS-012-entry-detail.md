@@ -10,6 +10,7 @@
 - **PRD feature group**: G7 History and Export
 - **Trace**: `UC-023`, `UC-003` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: object reading is headline-first — the mood verdict line dominates, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-012`
 - **Necessity**: `distinct-object`
 - **PRD §8 position**: Row 12, Entry Detail, full context plus media plus edit plus delete plus Health badge, follows Timeline.
 

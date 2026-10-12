@@ -6,6 +6,7 @@
 - **PRD feature group**: G10 Onboarding Premium
 - **Trace**: `UC-032` (paywall and restore) + `EI-008` (object reading is headline-first: decision headline first, plan evidence below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-046`
 - **Necessity**: `decision-complexity`
 
 ## §2. Entry / Exit

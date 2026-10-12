@@ -10,6 +10,7 @@
 - **PRD feature group**: G3 Charts and Insights
 - **Trace**: `UC-009` (yearly trend review) **+ `EI-004`** (insight cards read verdict-first: headline verdict, evidence below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-017`
 - **Necessity**: `distinct-object` — the year is its own review object with twelve monthly averages and a year pager; its slow-arc reading pattern has nothing in common with week or month inspection.
 
 ---

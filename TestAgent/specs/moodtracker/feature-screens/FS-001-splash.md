@@ -10,6 +10,7 @@
 - **PRD feature group**: G8 Privacy Lock Health
 - **Trace**: `UC-025` (Product Truth source, PRD §5) + `EI-007` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: the launch gate resolves to exactly one onward route — status first, never a menu)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-001`
 - **Necessity**: `entry-point`
 - **PRD §8 position**: Row 1, Splash, launch gate with status badge, no dependencies.
 

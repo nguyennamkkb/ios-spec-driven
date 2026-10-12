@@ -6,6 +6,7 @@
 - **PRD feature group**: G4 Habits and Streaks
 - **Trace**: `UC-013` (Product Truth source, PRD §5) + `EI-005` (perceptual rationale: streak and progress persist as ambient proof and never alarm, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-028`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

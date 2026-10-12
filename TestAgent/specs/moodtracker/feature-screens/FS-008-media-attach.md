@@ -10,6 +10,7 @@
 - **PRD feature group**: G2 Context Enrichment
 - **Trace**: `UC-007` (Product Truth source, PRD §5) + `EI-006` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: empty states show the next action — the no-media state is the actionable default with source and record controls visible, never blank pastel)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-008`
 - **Necessity**: `focus-task`
 - **PRD §8 position**: Row 8, Media Attach, photo picker plus 60-second voice recorder, follows the Context Editor.
 

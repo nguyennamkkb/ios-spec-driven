@@ -6,6 +6,7 @@
 - **PRD feature group**: G7 History and Export
 - **Trace**: `UC-024` (Product Truth source, PRD §5) + `EI-004` (perceptual rationale: insight cards read verdict-first with headline verdict and evidence below, inherited from Design Direction §2 EI Annex)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-039`
 - **Necessity**: `focus-task`
 
 ## §2. Entry / Exit

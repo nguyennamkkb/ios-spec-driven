@@ -10,6 +10,7 @@
 - **PRD feature group**: G10 Onboarding Premium
 - **Trace**: `UC-031` (Product Truth source, PRD §5) + `EI-008` (perceptual rationale, inherited from Stage 3 Design Direction §2 EI Annex: object reading is headline-first — value headline first, supporting points below)
 - **Status**: Draft
+- **WF back-fill** (Stage 5): `WF-002`
 - **Necessity**: `entry-point`
 - **PRD §8 position**: Row 2, Onboarding Welcome, value props plus white-theme preview, depends on nothing; first-run only.
 
