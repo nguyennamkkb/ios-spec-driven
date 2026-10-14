@@ -76,9 +76,14 @@ This is the **master index** for the Wireframes document set. It contains projec
 | Screen (WF-XXX) | Screen Name | Archetype | Density | Domain | Owner FS-XXX | Owner UC | Owner EI | Owner F-XXX | FR (back-fill) |
 |------------------|-------------|-----------|---------|--------|----------|----------|----------|-------------|----------------|
 | WF-001 | Splash | Consumption | Light | (system) | FS-XXX | — | — | — | — |
-| WF-002 | Onboarding | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
-| WF-003 | IAP / Paywall | Action | Medium | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
-| WF-004 | [Name] | [archetype] | [density] | `01-[slug]` | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-002 | Onboarding OB-1 | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-003 | Onboarding OB-2 | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-004 | Onboarding OB-3 | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-005 | Onboarding OB-4 | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-006 | Onboarding OB-5 | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-007 | Onboarding OB-6 | Discovery | Light | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-008 | IAP / Paywall | Action | Medium | (system) | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
+| WF-009 | [Name] | [archetype] | [density] | `01-[slug]` | FS-XXX | UC-XXX | EI-XXX | F-XXX | (deferred to Stage 6) |
 | WF-XXX | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 
 **Owner UC / Owner EI / Owner F-XXX / Owner FS-XXX** columns cite split-format files:
@@ -137,7 +142,7 @@ For agents (`project-docs-flows`, downstream):
 
 #### Coverage Rules
 - [ ] **[REQUIRED]** Every screen from PRD §8 Screen Inventory has corresponding WF-XXX entry (§5)
-- [ ] **[REQUIRED]** **Mandatory system screens present**: WF-001 Splash, WF-002 Onboarding, WF-003 IAP/Paywall (§5)
+- [ ] **[REQUIRED]** **Mandatory system screens present**: WF-001 Splash, WF-002–WF-007 six distinctly named onboarding screens (or zero with a concept no-entry record — never 1–5), WF-008 IAP/Paywall (§5)
 - [ ] **[REQUIRED]** Every screen has "Owner UC" cite to `PRD.md §5 UC-XXX` (§5)
 - [ ] **[REQUIRED]** Every screen has "Owner EI" cite + "Owner F-XXX" cite to the frozen function map (the FR cite is back-filled at Stage 6, not here) (§5)
 - [ ] **[REQUIRED]** Slug alignment with `functional-requirements/`, `ux-flows/`, `roadmap/` (PRD feature-group order) (§5)
@@ -193,6 +198,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** Every a11y note cites `_app-wide-patterns.md §X.Y` (§5)
 - [ ] **[REQUIRED]** Every image slot in `wireframes/NN-[slug].md §C`/`§D` has exactly one row in `_asset-registry.md`; `aspect` ∈ the DD §5 set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`); every row carries `alt` text or `decorative` and cites `Design_Direction.md §5 imagery` (§5)
 - [ ] **[REQUIRED]** Every `_asset-registry.md` `prompt` follows the prompt-authoring anatomy in skill `project-docs-wireframes` (subject · composition · style mirroring DD §5 · aspect · variants · avoid); no taste words, no baked-in text (§5)
+- [ ] **[REQUIRED]** Every onboarding screen draws a hero slot citing its `AST-XXX` (role evidence/illustration, aspect ∈ the DD §5 set) — see `skills/project-docs-feature-screens/references/_onboarding.md` §4 (§5)
 - [ ] **[REQUIRED]** NO invented patterns (only base catalog or Extension Log entries) (§5)
 
 ### Suggested checks (non-blocking)

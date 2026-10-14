@@ -62,3 +62,4 @@
 - Archetype: [Discovery / Action / Consumption / Management / Social] · Density: [Dense 6+ / Medium 3-5 / Light 1-2]
 - Touch-target row: every tappable sized against the ladder (quick-ref: 44–48 dp/pt, minimum 24px, ideal ~9–10mm); positional thresholds marked lower-confidence where used
 - Entry / Exit points (from UC §A.5) · Source UC `UC-XXX` + Source EI `EI-XXX` (FR cite is a Stage-6 back-fill, never written here)
+- Image slot citing `_asset-registry.md` (mandatory hero for onboarding screens): [e.g. `AST-00N (§G hero)` — one cite per hero, see `skills/project-docs-feature-screens/references/_onboarding.md` §4]

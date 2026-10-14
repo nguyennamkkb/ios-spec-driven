@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Onboarding-set contract (`references/_onboarding.md`, Stage-4-owned).**
+  A set with onboarding holds **≥6 distinctly named screens** (zero with a
+  concept-approved no-entry record, never 1–5); each screen carries a §3
+  hero `imagery` line (`role: evidence`/`illustration`, `source: produced`)
+  and a §8 value-proof row naming one `P0`/`P1` function from the frozen
+  map. New machine checks: `onboarding-min-6`, `onboarding-hero-missing`,
+  `onboarding-value-proof` (`validate_handoff.py`, blocks Stage 5) and
+  `onboarding-min-6`, `onboarding-needs-cites`, `onboarding-hero-missing`
+  (`validate_wireframe.py`, blocks Stage 6). New tests in
+  `tests/test_onboarding_contract.py`.
+
+### Changed
+
+- **System-row cap 3 → 8.** `Wireframes.md` §3 now shows Splash + 6
+  onboarding (`WF-002`–`WF-007`, distinct names) + Paywall; onboarding rows
+  are first-class (Owner FS + Source UC/EI/F cites, exempt from nothing)
+  and each draws a hero `AST-XXX` slot. `test_system_row_cap_fails` now
+  fails at 9 system rows.
+
+### Migration — existing specs with 1–5 onboarding screens
+
+Both gates are presence-conditional and fail-closed: a set with 1–5
+onboarding screens now fails `onboarding-min-6` at Stage 4 (and Stage 5).
+Either complete the set to 6 (PRD §8 positions + EI theses + P0/P1
+functions + heroes, see `_onboarding.md`) or record a concept-approved
+no-entry onboarding and hold zero onboarding screens — never rename screens
+to dodge the detector.
+
 ## [3.0.1] - 2026-10-14
 
 ### Added

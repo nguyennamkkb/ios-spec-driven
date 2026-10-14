@@ -339,32 +339,34 @@ class WireframeGateContractTests(unittest.TestCase):
             self.assertIn("wf-name-collision", out)
             self.assertIn("login", out)
     def test_system_row_cap_fails(self):
+        # Cap is 8 (Splash + 6 onboarding + Paywall): 9 system rows fail.
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             spec = minimal_spec(Path(tmp))
-            for n, name in ((3, "Settings"), (4, "Profile"), (5, "Help")):
-                fsid = f"FS-00{n}"
+            names = ("Settings", "Profile", "Help", "About", "Terms",
+                     "Privacy", "Support", "Feedback")
+            added = ""
+            for i, name in enumerate(names, start=3):
+                fsid = f"FS-{i:03d}"
                 (spec / "feature-screens" / f"{fsid}-{name.lower()}.md").write_text(
                     f"# {fsid} {name}\n\n## §1. Identity + Trace\n\n"
-                    f"WF-00{n}.\n",
+                    f"WF-{i:03d}.\n",
                     encoding="utf-8",
                 )
+                added += (f"| WF-{i:03d} | {name} | Management | Light | "
+                          f"(system) | {fsid} | — | — | — | — |\n")
             master = (spec / "Wireframes.md").read_text(encoding="utf-8")
             master = master.replace(
                 "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
                 "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |",
                 "| WF-002 | Login | Action | Medium | 01-demo | FS-002 "
                 "| UC-001 | EI-001 | F-001 | (deferred to Stage 6) |\n"
-                f"| WF-003 | Settings | Management | Light | (system) | FS-003 "
-                "| — | — | — | — |\n"
-                f"| WF-004 | Profile | Management | Light | (system) | FS-004 "
-                "| — | — | — | — |\n"
-                f"| WF-005 | Help | Management | Light | (system) | FS-005 "
-                "| — | — | — | — |",
+                + added.rstrip("\n"),
             )
             (spec / "Wireframes.md").write_text(master, encoding="utf-8")
             proc = run_gate(spec)
             self.assertEqual(proc.returncode, 1)
             self.assertIn("system-row-cap", proc.stdout + proc.stderr)
+            self.assertIn("8 system screens", proc.stdout + proc.stderr)
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             proc = run_gate(minimal_spec(Path(tmp), broken="gap"))
             self.assertEqual(proc.returncode, 1)

@@ -7,7 +7,8 @@ WFs sharing one FS screen or one screen name, duplicated or gapped WF
 numbering, missing or dangling Source UC / Source EI / Owner F-XXX cites,
 an F cite bound to another screen, a premature FR cite, an empty or
 heading-only domain file, missing state coverage, a missing back-fill, a
-missing stage-5 gate record, or an image asset (AST-XXX) whose registry row
+missing stage-5 gate record, an onboarding set with fewer than 6 screens or
+missing hero slots, or an image asset (AST-XXX) whose registry row
 is missing, uncited, mis-aspect-ratioed, alt-less, prompt-less, or styled
 without citing Design_Direction.md §5.
 
@@ -364,6 +365,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
         ucs = UC.findall(r["uc"])
         eis = EI.findall(r["ei"])
         fs = F.findall(r["f"])
+        is_ob = "onboard" in (r["name"] or "").lower()
         if not r["fs"]:
             fail("no-owner-fs (row names no FS-XXX — every WF maps 1:1 to "
                  "exactly one FS screen, system rows included)")
@@ -376,6 +378,8 @@ def main(spec: Path, allow_backfill: bool) -> int:
         if not fs and not system:
             fail("no-owner-f (row names no F-XXX — every non-system screen "
                  "is owned by a frozen function-map entry)")
+        if is_ob and (not ucs or not eis or not fs):
+            fail("onboarding-needs-cites (onboarding rows are first-class: Owner FS-XXX + Source UC-XXX + Source EI-XXX + Owner F-XXX — the system cite-exemption does not cover onboarding, see references/_onboarding.md §4)")
         for uc in sorted(set(ucs) - prd_ucs):
             fail(f"unresolvable-uc-cite {uc} (not in PRD §5 — "
                  "a Source UC must exist)")
@@ -398,15 +402,21 @@ def main(spec: Path, allow_backfill: bool) -> int:
                      "if Stage 6 back-filled this into the FR column, re-run "
                      "with --allow-backfill)")
 
-    # --- (system) rows are capped: the template mandates exactly three --------
-    # --- system screens (Splash, Onboarding, IAP/Paywall). More is a run -----
-    # --- hiding designed screens behind the cite-exemption. -------------------
+    # --- (system) rows are capped: Splash + 6 onboarding + Paywall = 8 --------
+    # --- (see references/_onboarding.md §4). More is a run hiding designed ----
+    # --- screens behind the cite-exemption. ------------------------------------
     n_system = sum(1 for r in rows if r["domain"].strip().lower() == "(system)")
-    if n_system > 3:
+    if n_system > 8:
         fails.append(f"Wireframes.md system-row-cap ({n_system} (system) rows "
-                     "exceed the 3 mandatory system screens Splash, Onboarding, "
+                     "exceed the 8 system screens Splash + 6 onboarding + "
                      "IAP/Paywall — a designed screen may not hide behind the "
                      "system cite-exemption)")
+    # --- onboarding is a first-run argument, not one row ----------------------
+    # Six distinct onboarding screens minimum (presence-conditional like the
+    # handoff gate: a concept-approved no-entry onboarding holds zero rows).
+    ob_rows = [r for r in rows if "onboard" in (r["name"] or "").lower()]
+    if ob_rows and len(ob_rows) < 6:
+        fails.append(f"Wireframes.md onboarding-min-6 ({len(ob_rows)} onboarding row(s) — a set with onboarding holds ≥6 distinct screens, see references/_onboarding.md §2 Rule 1)")
 
     # --- two-way WF ↔ FS alignment, joined by FS-XXX id -------------------------
     fs_dir = spec / "feature-screens"
@@ -655,6 +665,27 @@ def main(spec: Path, allow_backfill: bool) -> int:
                         "in wireframes/_asset-registry.md — mint the brief at "
                         "Stage 5)")
 
+    # --- every onboarding screen draws a hero slot citing its AST-XXX --------
+    # (scoped by **Screen**: `WF-XXX` marker; marker-less files scope whole).
+    ob_ids = {r["id"] for r in rows if "onboard" in (r["name"] or "").lower()}
+    if ob_ids:
+        hero_scope: dict[str, str] = {}
+        for path in domain_files:
+            try:
+                dtext = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            marks = list(SCREEN_MARKER.finditer(dtext))
+            if marks:
+                for i, m in enumerate(marks):
+                    end = marks[i + 1].start() if i + 1 < len(marks) else len(dtext)
+                    hero_scope[m.group(1)] = dtext[m.start():end]
+            else:
+                for wid in WF.findall(dtext):
+                    hero_scope.setdefault(wid, dtext)
+        for wid in sorted(ob_ids):
+            if not re.search(r"\bAST-\d{3}\b", hero_scope.get(wid, "")):
+                fails.append(f"Wireframes.md {wid} onboarding-hero-missing (no AST-XXX hero slot in this screen's scope — every onboarding screen carries a hero image brief, see references/_onboarding.md §2 Rule 2)")
     # --- Stage-5 back-fill must have landed in FS §1 -----------------------------
     # (written by allocation; deferred screens expect none. §1 is located the
     # same way the handoff gate locates numbered sections.)

@@ -39,6 +39,7 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-components.md` — cross-screen component catalog
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_asset-registry.md` — app-wide image briefs; `AST-XXX` is minted here only
+- `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_onboarding.md` — onboarding-set contract (FS-owned; read when the FS index holds onboarding screens — §§2/4 bind P0/P5/P7/P10)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_prompt-authoring.md` — how to compose each image-brief prompt + negative (anatomy + rules)
 - `generating-oneshot-image-prompts` — one-shot prompt craft: 6-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
@@ -383,6 +384,7 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
 - **UX Direction Gate** (P6) — all EI reviewed and decided
 - **Machine wireframe gate (Stage 5 → Stage 6)** — run `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` BARE (pre-FR-backfill) after allocation + FS back-fill. Non-zero blocks Stage 6; the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Re-runs AFTER Stage 6 back-filled FR cites into the `FR (back-fill)` column must pass `--allow-backfill`.
+- **Onboarding set** — `references/_onboarding.md` §§2 + 4 (6 distinct screens, hero slots + `AST-XXX`, first-class cites); the gate enforces `onboarding-min-6`, `onboarding-needs-cites`, `onboarding-hero-missing`.
 
 ## Error Handling
 - **No direction intent from Design_Direction**: stop. Direct user to complete concept + Identity + First Glance/Counter Hypothesis first.
