@@ -6,8 +6,10 @@ a Feature Screen with no WF coverage, a WF pointing at no FS screen, two
 WFs sharing one FS screen or one screen name, duplicated or gapped WF
 numbering, missing or dangling Source UC / Source EI / Owner F-XXX cites,
 an F cite bound to another screen, a premature FR cite, an empty or
-heading-only domain file, missing state coverage, a missing back-fill, or
-a missing stage-5 gate record.
+heading-only domain file, missing state coverage, a missing back-fill, a
+missing stage-5 gate record, or an image asset (AST-XXX) whose registry row
+is missing, uncited, mis-aspect-ratioed, alt-less, prompt-less, or styled
+without citing Design_Direction.md §5.
 
 Run:   python3 scripts/validate_wireframe.py <spec-dir> [--allow-backfill]
 Exit:  0 clean · 1 failures, printed as "<file> <WF-id> <check>"
@@ -509,6 +511,149 @@ def main(spec: Path, allow_backfill: bool) -> int:
                 fails.append(f"{path.name} unresolvable-nav-target {target} "
                              "(§D navigates to a WF with no §3 row — "
                              "a dead-end target breaks Stage-7 flows)")
+
+    # --- asset registry ↔ image slots (AST-XXX) --------------------------------
+    # The wireframe stage mints AST-XXX (image briefs) in the app-wide
+    # `wireframes/_asset-registry.md`. Every AST-XXX cited in a domain body must
+    # have exactly one row; every row must be cited (or be `app-wide`) and carry
+    # a valid aspect (∈ the Design_Direction §5 set), an alt-or-decorative value,
+    # and a Design_Direction §5 style cite. The registry is a text doc-artifact,
+    # never a render.
+    ASSET = re.compile(r"\bAST-\d{3}\b")
+    AST_ID = re.compile(r"^AST-\d{3}$")
+
+    cited_assets: dict = {}
+    for path in domain_files:
+        try:
+            body = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for aid in sorted(set(ASSET.findall(body))):
+            cited_assets.setdefault(aid, path.name)
+
+    registry = spec / "wireframes" / "_asset-registry.md"
+    if cited_assets and not registry.exists():
+        fails.append("wireframes/_asset-registry.md asset-registry-missing (a "
+                     "domain body cites AST-XXX but the registry is missing — "
+                     "mint the image briefs at Stage 5)")
+
+    # allowed aspect set = the Design_Direction §5 declaration, else the canon
+    dd_text = read("Design_Direction.md")
+    m = re.search(r"aspect\s*∈\s*\{([^}]*)\}", dd_text)
+    allowed = ({c.strip() for c in re.split(r"[,·]", m.group(1)) if c.strip()}
+               if m else set()) or {"3:4", "4:3", "16:9", "9:16", "1:1"}
+
+    reg_rows: list = []
+    if registry.exists():
+        lines, in_fence = [], False
+        for ln in registry.read_text(encoding="utf-8").splitlines():
+            if ln.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if not in_fence and ln.strip().startswith("|"):
+                lines.append(ln)
+        hi = next((i for i, ln in enumerate(lines)
+                   if "asset" in ln.lower() and "aspect" in ln.lower()), -1)
+        if hi >= 0:
+            heads = [norm(c) for c in lines[hi].strip().strip("|").split("|")]
+
+            def col(*names: str) -> int:
+                return next((i for i, h in enumerate(heads)
+                             if any(n in h for n in names)), -1)
+
+            i_sc, i_ro, i_p, i_pr, i_ng, i_asp, i_alt, i_sty = (
+                col("screen"), col("role"), col("placed"), col("prompt"),
+                col("negative"), col("aspect"), col("alt"), col("style"))
+            for ln in lines[hi + 1:]:
+                cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+                if not cells or all(
+                    re.fullmatch(r":?-+:?", c.strip("` ")) or not c
+                    for c in cells
+                ):
+                    continue
+                aid = next((c.strip("` ") for c in cells
+                            if AST_ID.match(c.strip("` "))), "")
+                if not aid:
+                    continue
+
+                def cell(i: int) -> str:
+                    return cells[i] if 0 <= i < len(cells) else ""
+
+                reg_rows.append({"id": aid, "placed": cell(i_p),
+                                 "screen": cell(i_sc).strip("` "),
+                                 "role": cell(i_ro).strip("` ").lower(),
+                                 "prompt": cell(i_pr).strip("` "),
+                                 "negative": cell(i_ng).strip("` "),
+                                 "aspect": cell(i_asp).strip("` "),
+                                 "alt": cell(i_alt).strip("` "),
+                                 "style": cell(i_sty)})
+
+    reg_ids = {r["id"] for r in reg_rows}
+    for aid, fname in sorted(cited_assets.items()):
+        if aid not in reg_ids:
+            fails.append(f"{fname} {aid} asset-orphan (§C/§D cites an image "
+                         "asset with no row in wireframes/_asset-registry.md)")
+    for r in reg_rows:
+        if r["id"] not in cited_assets and "app-wide" not in r["placed"].lower():
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-missing-row (row is cited by no domain body "
+                         "and is not `app-wide`)")
+        if r["aspect"] not in allowed:
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         f"asset-aspect-invalid ({r['aspect'] or '∅'} ∉ "
+                         f"{' · '.join(sorted(allowed))})")
+        if not r["alt"] or r["alt"] == "[..]":
+            fails.append(f"wireframes/_asset-registry.md {r['id']} asset-no-alt "
+                         "(row carries neither alt text nor `decorative`)")
+        if not r["prompt"] or r["prompt"] == "[..]":
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-no-prompt (row has no produce-ready prompt — "
+                         "see the prompt-authoring anatomy)")
+        if not r["negative"] or r["negative"] == "[..]":
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-no-negative (row has no negative prompt — "
+                         "exclusions must be isolated in the `negative` column, "
+                         "never inline in `prompt`)")
+        if "§5" not in r["style"]:
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-no-style-source (row does not cite "
+                         "Design_Direction.md §5 imagery)")
+
+    # --- FS image carriers (`source: produced`) must be briefed ---------------
+    # A §3 `imagery:` sub-line with `source: produced` (the strict default when
+    # `source` is absent) declares an image asset the project must create; Stage
+    # 5 must mint its AST-XXX row. Without this the carrier silently produces no
+    # brief and no prompt — the gate's former blind spot. `source: in-app`
+    # visuals are composed from live data and need no asset.
+    CARRIER_ROLE = re.compile(r"role:\s*`?([a-z][a-z-]*)", re.I)
+    CARRIER_SRC = re.compile(r"source:\s*`?([a-z][a-z-]*)", re.I)
+    if fs_dir.is_dir():
+        for f in sorted(fs_dir.glob("FS-*.md")):
+            m = FS_FILE.match(f.name)
+            if not m:
+                continue
+            fsid = f"FS-{m.group(1)}"
+            try:
+                fs_lines = f.read_text(encoding="utf-8").splitlines()
+            except OSError:
+                continue
+            for ln in fs_lines:
+                if "imagery:" not in ln:
+                    continue
+                role_m = CARRIER_ROLE.search(ln)
+                src_m = CARRIER_SRC.search(ln)
+                role = role_m.group(1).lower() if role_m else ""
+                source = src_m.group(1).lower() if src_m else "produced"
+                if source != "produced":
+                    continue
+                briefed = any(r["screen"] == fsid and r["role"] == role
+                              for r in reg_rows)
+                if not briefed:
+                    fails.append(
+                        f"{f.name} {fsid} asset-carrier-unbriefed (§3 imagery "
+                        f"role={role or '∅'} source=produced has no AST-XXX row "
+                        "in wireframes/_asset-registry.md — mint the brief at "
+                        "Stage 5)")
 
     # --- Stage-5 back-fill must have landed in FS §1 -----------------------------
     # (written by allocation; deferred screens expect none. §1 is located the

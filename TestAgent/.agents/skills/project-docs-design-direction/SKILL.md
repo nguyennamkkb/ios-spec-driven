@@ -198,7 +198,7 @@ Populate **§5 of `Design_Direction.md`** with the 12 mandatory sections. §5 is
 3. **Spacing** — spacing scale, screen gutter, component rhythm
 4. **Shape** — radius language, border language, geometry character
 5. **Surface** — flat / layered / material / translucent, elevation strategy, depth hierarchy
-6. **Imagery** — photography / illustration / generated imagery, crop behavior, content treatment, image hierarchy
+6. **Imagery** — photography / illustration / generated imagery, crop behavior (allowed aspect set `3:4 · 4:3 · 16:9 · 9:16 · 1:1`), content treatment, image hierarchy
 7. **Iconography** — icon style, weight, filled/outlined rules
 8. **Motion** — duration, easing/spring, direct manipulation, reduced motion
 9. **Component States** — default, pressed, selected, loading, disabled, success, error

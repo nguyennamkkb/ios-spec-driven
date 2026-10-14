@@ -4,6 +4,7 @@
 > Per-domain wireframes live in `./wireframes/`.
 > Common component catalog: `./wireframes/_common-components.md`.
 > App-wide patterns (a11y / responsive / dark mode / assets / Figma): `./wireframes/_app-wide-patterns.md`.
+> Asset registry (image briefs, `AST-XXX`): `./wireframes/_asset-registry.md`.
 
 This is the **master index** for the Wireframes document set. It contains project meta, conventions, design system pointer, domain map, screen inventory summary, and self-verification checks. All per-screen wireframes (archetype, visual hierarchy, content zones, ASCII layout, components, states) live in per-screen files under `./wireframes/` (1 FS = 1 WF).
 
@@ -96,15 +97,17 @@ For a new reader (Designer, Developer, Agent):
 
 1. `./wireframes/_common-components.md` — component catalog (read once, used everywhere)
 2. `./wireframes/_app-wide-patterns.md` — accessibility / responsive / dark mode (read once, applied app-wide)
-3. `./wireframes/NN-[slug].md` — per-screen wireframes (read the one matching your screen)
-4. Cross-ref inputs from `PRD.md §5` (UC flows) and `functional-requirements/0N-[slug].md §B bis` per screen
+3. `./wireframes/_asset-registry.md` — image briefs (`AST-XXX`; read once)
+4. `./wireframes/NN-[slug].md` — per-screen wireframes (read the one matching your screen)
+5. Cross-ref inputs from `PRD.md §5` (UC flows) and `functional-requirements/0N-[slug].md §B bis` per screen
 
 For agents (`project-docs-flows`, downstream):
 
 1. Read `./Wireframes.md` §1 Project Meta + §2 Domain Map (lightweight)
 2. Read `./wireframes/_common-components.md` once (cache)
 3. Read `./wireframes/_app-wide-patterns.md` once (cache)
-4. Read **only** the `wireframes/NN-[slug].md` for the target screen
+4. Read `./wireframes/_asset-registry.md` once (cache)
+5. Read **only** the `wireframes/NN-[slug].md` for the target screen
 
 **DO NOT** load every per-domain file. **DO NOT** read this master file's sections beyond §1-§4 when working on a specific screen.
 
@@ -188,6 +191,8 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** Every component reference uses `${token.path}` from chosen design system (NO hardcoded hex like `#87CEEB`) (§5)
 - [ ] **[REQUIRED]** Every component cites `_common-components.md §X.Y` (no inline redefinition) (§5)
 - [ ] **[REQUIRED]** Every a11y note cites `_app-wide-patterns.md §X.Y` (§5)
+- [ ] **[REQUIRED]** Every image slot in `wireframes/NN-[slug].md §C`/`§D` has exactly one row in `_asset-registry.md`; `aspect` ∈ the DD §5 set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`); every row carries `alt` text or `decorative` and cites `Design_Direction.md §5 imagery` (§5)
+- [ ] **[REQUIRED]** Every `_asset-registry.md` `prompt` follows the prompt-authoring anatomy in skill `project-docs-wireframes` (subject · composition · style mirroring DD §5 · aspect · variants · avoid); no taste words, no baked-in text (§5)
 - [ ] **[REQUIRED]** NO invented patterns (only base catalog or Extension Log entries) (§5)
 
 ### Suggested checks (non-blocking)
@@ -209,7 +214,7 @@ For agents (`project-docs-flows`, downstream):
 **Last Updated**: 2026
 **Status**: Draft / In Review / Approved
 **Dependencies**: `PRD.md` (§5 Product Truth), `Design_Direction.md` §§1–3 (approved concept direction), `Feature_Screen.md` (`FS-XXX` screens)
-**Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/NN-*.md`
+**Sister files**: `./wireframes/_common-components.md`, `./wireframes/_app-wide-patterns.md`, `./wireframes/_asset-registry.md`, `./wireframes/NN-*.md`
 
 **Design rule**: this document set is created **directly in split format from the start** of any new project. Master + N domain files in one pass, after `project-docs-feature-screens` is approved.
 

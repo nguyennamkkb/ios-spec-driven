@@ -1,0 +1,81 @@
+{
+  "$schema_version": "project-docs-state-v5",
+  "project": "moodtracker",
+  "size": "medium",
+  "size_confirmed_at": "2026-10-14T12:00:00Z",
+  "current_step": 5,
+  "completed_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "design_direction": {
+    "concept_direction": "Concept-B",
+    "style_reference": "nutrition-ref-01.webp",
+    "status": "approved",
+    "confirmed_at": "2026-10-14T13:05:00Z",
+    "design_system": "VD-001 Quiet Clinical Reel (derive)",
+    "design_system_confirmed_at": "2026-10-14T13:05:00Z"
+  },
+  "featurescreen": {
+    "status": "approved",
+    "confirmed_at": "2026-10-14T14:05:00Z"
+  },
+  "checklists": {
+    "prd": "approved",
+    "overview": "complete",
+    "design_direction": "complete",
+    "featurescreen": "complete",
+    "fr": "pending",
+    "wireframes": "complete",
+    "flows": "pending",
+    "roadmap": "pending"
+  },
+  "validator_runs": [
+    {
+      "stage": 3,
+      "script": "validate_design_direction.py",
+      "result": "pass",
+      "recorded_at": "2026-10-14T13:00:00Z"
+    },
+    {
+      "stage": 4,
+      "script": "validate_handoff.py",
+      "at": "2026-10-14T14:00:00Z",
+      "result": "pass",
+      "failures": []
+    },
+    {
+      "stage": 5,
+      "script": "validate_wireframe.py",
+      "at": "2026-10-14T15:00:00Z",
+      "result": "pass",
+      "failures": []
+    },
+    {
+      "stage": 5,
+      "script": "validate_wireframe.py",
+      "at": "2026-10-14T16:00:00Z",
+      "result": "pass",
+      "failures": [],
+      "note": "post-fix re-run: AST-001 minted, FS-imagery Coverage recorded, checklist text restored"
+    },
+    {
+      "stage": 4,
+      "script": "validate_handoff.py",
+      "at": "2026-10-14T17:00:00Z",
+      "result": "pass",
+      "failures": [],
+      "note": "re-run --allow-backfill: 9-screen onboarding revision (FS-029..034, UC-018, F-062..072)"
+    },
+    {
+      "stage": 5,
+      "script": "validate_wireframe.py",
+      "at": "2026-10-14T17:00:00Z",
+      "result": "pass",
+      "failures": [],
+      "note": "9-screen onboarding revision: WF-029..034, AST-002..005, source:in-app markers on FS-013/028"
+    }
+  ]
+}

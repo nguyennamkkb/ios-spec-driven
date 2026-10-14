@@ -118,6 +118,7 @@ Every artifact gets a stable, typed ID. Format: `TYPE-NNN` with optional sub-IDs
 | **FS-** | **Feature Screen** | **FS-005** | **Stage 4 `project-docs-feature-screens` — `feature-screens/FS-NNN-[slug].md`, numbered in PRD §8 inventory order** |
 | F- | Function | F-007 | Step 4 `project-docs-feature-screens` — `feature-screens/_function-map.md`, frozen after |
 | WF- | Wireframe Screen | WF-013 | Step 5 Wireframes (post UX Direction Gate) |
+| AST- | Image Asset (brief) | AST-001 | Stage 5 `project-docs-wireframes` — `wireframes/_asset-registry.md` (a brief for a produced image; never a render) |
 | FR- | Functional Requirement | FR-031 | Step 6 Functional Requirements |
 | NFR- | Non-Functional Requirement | NFR-002 | Step 6 Functional Requirements |
 | AC- | Acceptance Criterion | AC-003.1 | PRD §5 Product Truth (carried forward) |
@@ -417,8 +418,8 @@ To prevent excessive folder fragmentation, depth is bounded: **Level 0** `0N-[sl
 ```
 The Checklist section at end of each per-domain skeleton template enforces the sub-spec-depth limit (validator run with `--project <dir>` enforces this limit across all 5 doc sets). Exceeding depth 2 fails the Checklist with a fix suggestion: "Refactor domain boundaries or merge sub-spec back into parent." **Justification for Level 2**: in `0N-[slug]/00-index.md`, document why Level 2 is needed (e.g., "Sub-feature has its own FR domain boundaries"). The validator warns (Major, not Critical) for Level 2 without justification.
 
-## Local Labels Convention (doc-artifacts — no renders, no manifest)
-Concept labels and prototype state labels use canonical naming derived from Workflow IDs. This convention is the **single source of truth** for doc-artifact traceability. All labels obey project ID boundaries (WF-XXX, VD-XXX, FS-XXX); no actor allocates those IDs outside its owning skill, renames existing IDs (stable forever), or breaks the hierarchical, slash-separated, case-sensitive naming. Labels preserve the `UC- → WF- → VD-` chain end-to-end into implementation.
+## Local Labels Convention (doc-artifacts — no binary renders)
+Concept labels and prototype state labels use canonical naming derived from Workflow IDs. This convention is the **single source of truth** for doc-artifact traceability. All labels obey project ID boundaries (WF-XXX, VD-XXX, FS-XXX); no actor allocates those IDs outside its owning skill, renames existing IDs (stable forever), or breaks the hierarchical, slash-separated, case-sensitive naming. Labels preserve the `UC- → WF- → VD-` chain end-to-end into implementation. The convention covers **text doc-artifacts only**: the asset registry (`AST-XXX`, `wireframes/_asset-registry.md`) is a text brief table and is allowed; what it forbids is shipping **binary renders** inside the doc set.
 
 ### Canonical naming patterns
 | Artifact | Pattern | Example |
@@ -435,7 +436,7 @@ Concept labels and prototype state labels use canonical naming derived from Work
 | **Visual Direction record** | `VD-XXX / Mood Name` | `VD-001 / Calm Editorial` |
 
 ### No new ID prefix
-Low-Fi concepts and Functional Prototype states use **local labels** (`Concept-A/B/C`, `Prototype-A/B`, `P0/P1/...`) within the scope of an EI. Do NOT create new ID prefixes like `LF-XXX`, `PT-XXX`, `PROTO-XXX`, `FP-XXX`, or `WC-XXX` — this prevents ID explosion and preserves EI ownership.
+Low-Fi concepts and Functional Prototype states use **local labels** (`Concept-A/B/C`, `Prototype-A/B`, `P0/P1/...`) within the scope of an EI. Do NOT create new ID prefixes like `LF-XXX`, `PT-XXX`, `PROTO-XXX`, `FP-XXX`, or `WC-XXX` — this prevents ID explosion and preserves EI ownership. **Production namespaces are the exception**: `AST-XXX` (image assets) is minted downstream by the wireframe stage — like `FR-XXX` and `Spec-XXX`, one per stage — and competes with no `EI` concept, so it does not violate this rule.
 
 ## Scaling Guidance
 Scale document depth to project size (adjust by domain complexity, not just feature count — a 3-feature fintech app needs more rigor than a 10-feature TODO list). Counts below are production-quality-spec targets (typically 2-3× the minimum viable floor in the corresponding per-doc skill; on a tight schedule use the per-doc floors and document the rationale):

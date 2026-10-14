@@ -29,7 +29,7 @@
 
 ## §3. Sections + Components
 
-Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries both sub-lines** — `touch target` and `safe-area notes`; a section without them is not yet specified. A run kept `touch target` in 26/26 files and `safe-area notes` in 3. Commodity/transient screens (e.g. launch gate) may use a single gate section + one `chrome` line for brand/footer instead of one section per chrome element.
+Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries `touch target` and `safe-area notes`**; a section without them is not yet specified. A section whose **minimum evidence / dominant carrier is an image** also carries an `imagery` sub-line — `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) only (aspect, prompt and style belong to the Stage-5 asset registry). `source: produced` declares an image asset the project must create (Stage 5 mints its `AST-XXX` row and prompt); `source: in-app` is a visual composed from live data and needs no asset. A missing `source` is read as `produced`. A run kept `touch target` in 26/26 files and `safe-area notes` in 3. Commodity/transient screens (e.g. launch gate) may use a single gate section + one `chrome` line for brand/footer instead of one section per chrome element.
 
 1. **[Section 1]** — [components, order, why grouped]
    - touch target: [smallest tappable element + measured pt, sized against the WF touch ladder in `wireframes/` (quick-ref ≥44pt lives there — no hard floor is set here) or exception + rationale]
@@ -146,6 +146,7 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [ ] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [ ] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
+- [ ] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [ ] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [ ] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [ ] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
