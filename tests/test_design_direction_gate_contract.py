@@ -229,19 +229,19 @@ class DesignDirectionProseContractTests(unittest.TestCase):
     def test_anti_goal_in_skill_and_template(self):
         skill = read("skills/project-docs-design-direction/SKILL.md")
         self.assertIn("anti-goal", skill)
-        template = read("doc-templates/Design_Direction.md")
+        template = read("skills/project-docs-design-direction/references/Design_Direction.md")
         self.assertIn("Anti-goal", template)
 
     def test_state_matrix_in_skill_and_template(self):
         skill = read("skills/project-docs-design-direction/SKILL.md")
         self.assertIn("Focus-Visible", skill)
-        template = read("doc-templates/Design_Direction.md")
+        template = read("skills/project-docs-design-direction/references/Design_Direction.md")
         self.assertIn("Focus-Visible", template)
 
     def test_fixed_fluid_in_skill_and_template(self):
         skill = read("skills/project-docs-design-direction/SKILL.md")
         self.assertIn("fluid", skill)
-        template = read("doc-templates/Design_Direction.md")
+        template = read("skills/project-docs-design-direction/references/Design_Direction.md")
         self.assertIn("fluid", template)
 
 

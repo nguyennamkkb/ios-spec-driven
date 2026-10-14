@@ -26,7 +26,7 @@ This is the **master index** for the Functional Requirements document set. It co
 
 **Catalog citations** (mandatory):
 - Every FR's NFR mapping cites `_nfr-catalog.md §X.Y` (e.g., `[NFR §1.2 API response time]`)
-- Every FR's user-facing error path cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` (e.g., `[Alert §1.1]`)
+- Every FR's user-facing error path cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2) (e.g., `[Alert §1.1]`)
 
 ---
 
@@ -127,7 +127,7 @@ Three files live alongside the master:
 
 #### NFR & Reaction Citations (catalog discipline)
 - [ ] **[REQUIRED]** Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target) (§5)
-- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` (§5)
+- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2) (§5)
 - [ ] **[REQUIRED]** Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy) (§5)
 - [ ] **[REQUIRED]** NO invented NFR patterns (only base catalog or Extension Log entries) (§5)
 - [ ] **[REQUIRED]** NO invented reaction patterns (§5)

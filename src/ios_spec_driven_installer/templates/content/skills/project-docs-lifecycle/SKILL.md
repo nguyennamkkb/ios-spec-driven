@@ -31,14 +31,14 @@ Run the common pattern every per-doc skill follows: Read Context → Create Dire
 - MUST display a delivery summary before asking for approval
 - MUST record progress on pause so the next session can resume
 - MUST run the `## Checklist` section at the end of each template file with the current doc-type:
-  - PRD → check `doc-templates/PRD.md` §Checklist
-  - Overview → check `doc-templates/Overview.md` §Checklist
-  - Design Direction → check `doc-templates/Design_Direction.md` §Checklist
-  - Feature Screens → check `doc-templates/Feature_Screen.md` §Checklist
-  - Functional Requirements → check `doc-templates/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Checklist
-  - Wireframes → check `doc-templates/Wireframes.md` §Checklist (covers per-domain Checklist; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
-  - UX Flows → check `doc-templates/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Checklist
-  - Roadmap → check `doc-templates/Project_Implementation_Roadmap.md` + `roadmap/_roadmap-skeleton.md` + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` §Checklist
+  - PRD → check `skills/project-docs-prd/references/PRD.md` §Checklist
+  - Overview → check `skills/project-docs-prd/references/Overview.md` §Checklist
+  - Design Direction → check `skills/project-docs-design-direction/references/Design_Direction.md` §Checklist
+  - Feature Screens → check `skills/project-docs-feature-screens/references/Feature_Screen.md` §Checklist
+  - Functional Requirements → check `skills/project-docs-fr/references/Functional_Requirements.md` + `functional-requirements/_fr-skeleton.md` + `functional-requirements/_fr-uc-traceability.md` §Checklist
+  - Wireframes → check `skills/project-docs-wireframes/references/Wireframes.md` §Checklist (covers per-domain Checklist; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
+  - UX Flows → check `skills/project-docs-flows/references/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Checklist
+  - Roadmap → check `skills/project-docs-roadmap/references/Project_Implementation_Roadmap.md` + `roadmap/_roadmap-skeleton.md` + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` §Checklist
 - Shared ID, traceability, and artifact rules live in `project-docs-contract` — this skill does not restate them.
 
 ## Workflow

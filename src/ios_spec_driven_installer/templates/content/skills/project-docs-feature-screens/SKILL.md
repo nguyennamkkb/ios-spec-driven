@@ -19,7 +19,7 @@ Generate the **split Feature Screen document set** at `specs/[project-name]/`:
 Feature_Screen.md                       # Master index (≤200 lines): one row per screen, nothing inline
 feature-screens/
 ├── _function-map.md                    # Frozen function inventory (P0; F-XXX minted ONLY here)
-├── FS-NNN-[slug].md                    # One file per screen (follows doc-templates/Feature_Screen.md §§1–10)
+├── FS-NNN-[slug].md                    # One file per screen (follows skills/project-docs-feature-screens/references/Feature_Screen.md §§1–10)
 └── ...
 ```
 
@@ -34,9 +34,9 @@ feature-screens/
 
 ## Prerequisites
 
-- `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` — per-screen build-contract template §§1–10 (read first; copied once per screen, never concatenated)
-- `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` — function-map seed (P0 inventory table + audits)
-- `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
+- `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/Feature_Screen.md` — per-screen build-contract template §§1–10 (read first; copied once per screen, never concatenated)
+- `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_function-map.md` — function-map seed (P0 inventory table + audits)
+- `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
 - `project-docs-contract` — Workflow contract: slug alignment + sub-spec rule + ID ownership (invoke)
@@ -65,7 +65,7 @@ Shared rules (file location, file safety, user confirmation, chain/ID ownership)
 
 **Scope.** This procedure runs FIRST, BEFORE writing any `feature-screens/FS-NNN-[slug].md` file. At later stages the map is frozen input: downstream cites `F-XXX` as-is, never re-mints. `F-XXX` (`F-NNN` sequential) is minted ONLY here and is frozen afterwards. Presentation (sheet / fullscreen / inline) is NOT decided here — Step 5 decides.
 
-1. **Seed the map.** Copy `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` to `specs/[project-name]/feature-screens/_function-map.md` (`cp -n`; never overwrite a frozen map).
+1. **Seed the map.** Copy `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_function-map.md` to `specs/[project-name]/feature-screens/_function-map.md` (`cp -n`; never overwrite a frozen map).
 2. **Extract functions from PRD §5 via UCs.** One function = one user-observable capability/outcome (`verb + object`, e.g. `Generate result`) — never a UI control (no buttons, spinners, cards, animations). One row per function: `UCs` trace, `Type` (`Core` / `Input` / `Browse` / `Configure` / `Transform` / `Review` / `Manage` / `Share` / `Recovery` / `Support` / `System`), scores `GoalCrit` / `UserVal` / `Freq` / `Aha` / `DepUnlock` (1–5), `Biz` (0–5), `Friction` (1–5), `Priority` (`P0`–`P3`), `Evidence` (`PRD` / `INFERRED` / `RECOMMENDED`; missing info stays `DEFERRED: <question>`, never invented), `Depends on`, and `Screen` (`FS-XXX` + role `Primary` / `Secondary` / `Supporting`).
 3. **Score, then band.** Bands: `P0` core/required / `P1` high / `P2` useful / `P3` supporting/later. Override the band on hard constraint: legal/safety/auth dependency → at least `P0` where applicable; a required dependency of a `P0` function → at least `P1`. `P0` iff `GoalCrit ≥ 4` or a hard constraint applies. `Friction` is a placement/optimization penalty only — never a reason to delete a valuable function. Never equate high priority with first-screen placement.
 4. **Dedup in 4 passes.** (a) Duplicates: same intent/input/output/outcome → `DUPLICATE` / `VARIANT` / `CONTEXTUAL_DUPLICATE`. (b) Missing: walk `trigger → input → decision → action → result → confirm → next` per goal and add absent input/review/manage/recovery/resume/confirm functions. (c) Dependencies: record hard vs soft `Depends on` links. (d) Coverage: every UC maps to ≥1 function, or explicit `NOT MAPPED`.
@@ -74,7 +74,7 @@ Shared rules (file location, file safety, user confirmation, chain/ID ownership)
 7. **Merge/split.** Merge when: same goal, same object/context, same task session, frequently used together, no independent re-entry, leaving would lose context. Split when: goal changes, object/context changes substantially, cognitive load runs high, workflow is long/prolonged, users/permissions/entitlements differ materially, a branch has independent start/end/re-entry, or the area is a genuine top-level destination. Deciding question: would separation make the task materially clearer, or merely add navigation?
 8. **Assign + freeze.** Fill each row's `Screen` (`FS-XXX` + role); every non-obvious assignment gets a one-sentence rationale. A function repeats on two screens only with a contextual reason (different intent/object/stage/frequency); otherwise consolidate. Then freeze: downstream stages cite `F-XXX`, never re-mint or renumber.
 
-Per-screen FS files MUST cite this map: every §5 action carries exactly one `F-XXX`; every §1 carries exactly one closed-list `Necessity` reason (see `doc-templates/Feature_Screen.md`).
+Per-screen FS files MUST cite this map: every §5 action carries exactly one `F-XXX`; every §1 carries exactly one closed-list `Necessity` reason (see `skills/project-docs-feature-screens/references/Feature_Screen.md`).
 
 ### P1: Restate Intent per Screen — MANDATORY before writing
 
@@ -97,7 +97,7 @@ For each screen in the PRD §8 inventory:
 
 **Cache once** (do not re-read for every screen):
 
-- `doc-templates/_actions-catalog.md`
+- `skills/project-docs-contract/references/_actions-catalog.md`
 - Frozen `feature-screens/_function-map.md` (P0 `F-XXX` behind every §5 action)
 
 **Do NOT read forward.** No `FR-XXX` / `WF-XXX` sources exist yet at this stage — two-phase trace, phase 1 records UC trace only.
@@ -121,7 +121,7 @@ file_path = feature-screens/FS-NNN-[slug].md
 ```
 
 #### 4.2 Generate the file using the §§1–10 skeleton
-Every per-screen file MUST follow `doc-templates/Feature_Screen.md` §§1–10:
+Every per-screen file MUST follow `skills/project-docs-feature-screens/references/Feature_Screen.md` §§1–10:
 
 | Section | Required content |
 |---------|------------------|
@@ -150,7 +150,7 @@ A `Feature_Screen.md` containing screens inline is a monolithic document — no 
 ### P5: Checklist and Handoff Gate
 
 1. **Run Checklist sections** at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` (§§1–10 per screen + cross-document items)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/Feature_Screen.md` (§§1–10 per screen + cross-document items)
    Self-verify every item before declaring complete.
 2. **Run the machine handoff gate BARE (pre-backfill)**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>`. Non-zero exit blocks Stage 5. Any `WF-XXX`/`FR-XXX` cite fails here — phase 1 records UC trace only. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
 3. Fix any items that fail the check.
@@ -170,7 +170,7 @@ Owned keys (this skill writes ONLY these):
 
 Validation by (pointer — item texts live in the template; gate commands stay here):
 
-- **Checklist sections** at end of `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` (per-screen §§1–10 + cross-document items) — self-verify every item before declaring complete.
+- **Checklist sections** at end of `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/Feature_Screen.md` (per-screen §§1–10 + cross-document items) — self-verify every item before declaring complete.
 - **Machine handoff gate (Stage 4 → Stage 5)** — after Stage 4 is complete, run `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` BARE (pre-backfill: any WF/FR cite fails). Non-zero exit blocks Stage 5. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
 
 ## Error Handling
@@ -197,5 +197,5 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - Machine handoff gate ran clean (bare) and the run is in `state.validator_runs`
 - No design tokens, no visual styling in this output (UI Design step concern)
 - Every §3 section carries `touch target` + `safe-area notes`; touch targets ≥44pt; primary CTA in thumb zone; no overflow at 390pt width
-- Every reaction cites `doc-templates/_actions-catalog.md §X.Y` (template catalog; the project copy under `use-cases/` is seeded later at Stage 6 — FR P2)
+- Every reaction cites `skills/project-docs-contract/references/_actions-catalog.md §X.Y` (template catalog; the project copy under `use-cases/` is seeded later at Stage 6 — FR P2)
 - **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 5. No other skill writes files owned by this skill.

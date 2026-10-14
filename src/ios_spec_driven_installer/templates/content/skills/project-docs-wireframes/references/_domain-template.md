@@ -1,6 +1,6 @@
 # Wireframes — <domain-slug>
 
-> **Per-domain wireframe file.** Copy to `wireframes/NN-<domain-slug>.md` (NN follows the PRD feature-group order), fill every `[..]` slot, delete this notice. Catalog: `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md` (read once, cite per component — never redefine inline). App-wide patterns: `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md`.
+> **Per-domain wireframe file.** Copy to `wireframes/NN-<domain-slug>.md` (NN follows the PRD feature-group order), fill every `[..]` slot, delete this notice. Catalog: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-components.md` (read once, cite per component — never redefine inline). App-wide patterns: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md`.
 > Post-Gate prune: after §F Approve, shrink §B–§E to one-line archive rows (winner + rejected one-liners + date); §G is the only build source. Never prune before Approve, never delete a section heading.
 
 - **Design System**: [token-name from `Design_Direction.md` §5 VD Annex]

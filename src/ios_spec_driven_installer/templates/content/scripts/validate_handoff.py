@@ -56,7 +56,7 @@ SECTIONS = [(f"## §{n}", f"## §{n + 1}") for n in range(2, 10)]
 # bare `# FS-001`. Accept both, or the gate silently inspects nothing.
 HEAD = re.compile(r"^#{1,2}\s*(?:Feature Screen\s*[—–-]\s*)?`?(FS-\d{3})`?", re.M)
 
-# FS §6 canonical vocabulary (source: doc-templates/Feature_Screen.md §6).
+# FS §6 canonical vocabulary (source: skills/project-docs-feature-screens/references/Feature_Screen.md §6).
 # WF uses 7 terms; the bridge is the State Crosswalk (Feature_Screen.md §6.1).
 FS_STATES = (
     ("loading", re.compile(r"\bloading\b", re.I)),
@@ -496,9 +496,15 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append(issue)
 
     # A document's checklist must not drop a REQUIRED item its template defines.
-    # The template ships next to this script in every install layout.
-    template = Path(__file__).resolve().parents[1] / "doc-templates" / "Feature_Screen.md"
-    if template.exists():
+    # The template ships inside its owning skill in every install layout.
+    template = (Path(__file__).resolve().parents[1]
+                / "skills" / "project-docs-feature-screens"
+                / "references" / "Feature_Screen.md")
+    if not template.exists():
+        fails.append("template-not-found (Feature_Screen.md is missing under "
+                     "skills/project-docs-feature-screens/references/ — the "
+                     "gate is fail-closed: a missing template is not a pass)")
+    else:
         wanted = [_signature(i) for i in required_items(template.read_text(encoding="utf-8"))]
         for f, sid, body in found:
             have = body[body.find("## §10"):] if "## §10" in body else body

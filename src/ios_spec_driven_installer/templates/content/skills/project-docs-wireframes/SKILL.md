@@ -33,11 +33,11 @@ wireframes/
 - Cross-screen component consistency
 
 ## Prerequisites
-- `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` — Wireframes master index template (read first)
-- `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md` — cross-screen component catalog
-- `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
+- `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/Wireframes.md` — Wireframes master index template (read first)
+- `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-components.md` — cross-screen component catalog
+- `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
-- `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
+- `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
 - `project-docs-contract` — Workflow contract: slug alignment + sub-spec rule + ID ownership (invoke)
 - `ios-components` — SwiftUI component implementation patterns (invoke)
@@ -141,7 +141,7 @@ For each screen, generate divergent composition concepts — concepts differ in 
 1. `Feature_Screen.md` master index (the FULL screen list — coverage is checked against this, never against memory) + every `feature-screens/FS-NNN-[slug].md` in this domain (sections, fields, actions, states, §8 Visibility Matrix, §1 trace) + frozen `feature-screens/_function-map.md` (frozen `F-XXX` behind every §5 action — minted by `project-docs-feature-screens` P0, never here)
 2. `Design_Direction.md` §§1–3 + §2 EI Annex (selected direction, First Glance, Counter Hypothesis, Identity, EI theses). **Do NOT read §§4–5** — VD tokens stay unread at this stage (neutrality holds); loading them is a STOP.
 3. `PRD.md` §5 Product Truth (feature groups, GF flows, ACs)
-**Cache once** (do not re-read for every domain): `wireframes/_common-components.md`, `wireframes/_app-wide-patterns.md`, `doc-templates/_actions-catalog.md`.
+**Cache once** (do not re-read for every domain): `wireframes/_common-components.md`, `wireframes/_app-wide-patterns.md`, `skills/project-docs-contract/references/_actions-catalog.md`.
 
 ### P3: Create Directory Structure
 ```bash
@@ -150,14 +150,14 @@ mkdir -p specs/[project-name]/wireframes
 
 ### P4: Seed Cross-Cutting Files
 ```bash
-cp -n {{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-components.md \
       specs/[project-name]/wireframes/_common-components.md
-cp -n {{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md \
       specs/[project-name]/wireframes/_app-wide-patterns.md
 ```
 
 ### P5: Generate Per-Screen Wireframe Files
-For each FS screen (in PRD §8 order; `functional-requirements/` mirrors this per-screen order at Stage 6): ASCII layout uses pattern names from `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md §6` (customized via design tokens at UI Design step).
+For each FS screen (in PRD §8 order; `functional-requirements/` mirrors this per-screen order at Stage 6): ASCII layout uses pattern names from `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md §6` (customized via design tokens at UI Design step).
 #### 5.1 Determine file path
 ```
 slug = the FS file slug from feature-screens/FS-NNN-[slug].md (reuse verbatim, never re-slug)
@@ -336,7 +336,7 @@ Do NOT copy detailed wireframe content here — it lives in per-screen files.
 
 ### P10: Checklist and Confirmation
 1. **Run Checklist sections** at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-screen Checklist)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/Wireframes.md` (master index — also covers per-screen Checklist)
    Self-verify every item before declaring complete.
 2. **Verify two-way upstream alignment (checkable):**
    - **WF → FS:** every WF-XXX names its Owner `FS-XXX` (exact file match) and cites `Source UC` + `Source EI` + `Owner F-XXX` — no orphan WF, no invented screen, no shared FS, no shared name.
@@ -368,7 +368,7 @@ Do NOT copy detailed wireframe content here — it lives in per-screen files.
 
 ## Checklist
 Validation by (pointer — item texts live in the template; gate commands stay here):
-- **Checklist sections** at end of `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` (master index — also covers per-screen Checklist) — self-verify every item before declaring complete.
+- **Checklist sections** at end of `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/Wireframes.md` (master index — also covers per-screen Checklist) — self-verify every item before declaring complete.
 - **Machine handoff gate (Stage 4 → Stage 5)** is owned by `project-docs-feature-screens` — it runs BARE (pre-backfill) at Stage 4 and blocks Stage 5 on non-zero exit. This skill consumes its passing output; re-runs AFTER this skill's Step-5 WF back-fill must pass `--allow-backfill`.
 - **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
 - **UX Direction Gate** (P6) — all EI reviewed and decided
@@ -398,7 +398,7 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - Required Functional Prototype candidates, state evidence, Function Visibility Matrix, Remove 30%, and Power User results are persisted before allocation
 - UX Direction Gate decision recorded for all EI, each decision citing its research law
 - No design tokens, no visual styling in this output (UI Design step concern); no repo-local reference paths — numbers are inlined, sources are external
-- Every reaction cites `doc-templates/_actions-catalog.md §X.Y`
+- Every reaction cites `skills/project-docs-contract/references/_actions-catalog.md §X.Y`
 - Every a11y / responsive / dark mode cites `_app-wide-patterns.md §X.Y` with direct numbers (touch floor, 4.5:1 / 3:1, Dynamic Type 200%)
 
 ## Appendix: Research-Backed Layout Numbers

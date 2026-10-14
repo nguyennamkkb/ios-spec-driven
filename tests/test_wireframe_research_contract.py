@@ -110,13 +110,13 @@ class ResearchNumbersTests(unittest.TestCase):
         self.assertIn("cites its research law", skill)
 
     def test_templates_carry_the_numbers(self):
-        wireframes = read("doc-templates/Wireframes.md")
+        wireframes = read("skills/project-docs-wireframes/references/Wireframes.md")
         self.assertIn("Touch-target row per screen", wireframes)
         self.assertIn("Upstream Anchor trace table", wireframes)
-        patterns = read("doc-templates/wireframes/_app-wide-patterns.md")
+        patterns = read("skills/project-docs-wireframes/references/_app-wide-patterns.md")
         self.assertIn("Research-backed touch ladder", patterns)
         self.assertIn("4.5:1", patterns)
-        components = read("doc-templates/wireframes/_common-components.md")
+        components = read("skills/project-docs-wireframes/references/_common-components.md")
         self.assertIn("Link / CTA Color Discipline", components)
 
 

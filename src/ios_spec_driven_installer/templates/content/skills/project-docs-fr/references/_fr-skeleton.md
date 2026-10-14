@@ -263,7 +263,7 @@ System shall [action derived from UC's "I want to..." goal].
 
 #### Catalog Citations (discipline)
 - [ ] **[REQUIRED]** Every FR's `NFRs Satisfied` cites ≥ 1 `_nfr-catalog.md §X.Y` (with measurable target) (§Citations)
-- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` (§Citations)
+- [ ] **[REQUIRED]** Every FR's user-facing `Error Handling` cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2) (§Citations)
 - [ ] **[REQUIRED]** Every FR's system `Error Handling` cites `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy) (§Citations)
 - [ ] **[REQUIRED]** NO invented NFR patterns (only base catalog or Extension Log entries) (§Citations)
 - [ ] **[REQUIRED]** NO invented reaction patterns (§Citations)

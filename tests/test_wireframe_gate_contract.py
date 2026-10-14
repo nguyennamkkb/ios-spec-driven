@@ -684,7 +684,7 @@ class WireframeUpgradeProseContractTests(unittest.TestCase):
         self.assertIn("not a \"handoff slot\" system", skill)
 
     def test_fixed_fluid_in_components(self):
-        components = read("doc-templates/wireframes/_common-components.md")
+        components = read("skills/project-docs-wireframes/references/_common-components.md")
         self.assertIn("Sizing Discipline", components)
         self.assertIn("`fixed`", components)
         self.assertIn("`fluid`", components)

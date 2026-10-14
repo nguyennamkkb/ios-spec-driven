@@ -28,7 +28,7 @@ class FunctionalPrototypeSprintContractTests(unittest.TestCase):
         self.assertIn("Do NOT allocate WF-XXX", wireframes)
 
     def test_state_tracks_resumable_prototype_target(self):
-        state = json.loads(read("doc-templates/project-docs-state.json.template"))
+        state = json.loads(read("skills/project-docs-contract/references/project-docs-state.json.template"))
         design = state["design_direction"]
         featurescreen = state["featurescreen"]
 

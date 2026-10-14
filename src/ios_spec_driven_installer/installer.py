@@ -332,11 +332,12 @@ class Installer:
         # skills/ios-{execute,spec,project-docs}/SKILL.md and ship via the
         # skills copy path above. No per-command copy logic remains.
 
-        # Copy doc-templates (document templates for project-docs workflow).
-        # Recurses into subdirectories so split-format templates like
-        # `doc-templates/ux-flows/*.md` install correctly. Relative path
-        # under doc-templates/ is preserved. Includes .md AND .json.template
-        # (state template uses .json.template extension).
+        # Copy doc-templates (the execution-flow templates that stay top-level:
+        # spec-requirements.md, spec-design.md, spec-tasks.md,
+        # verification-report.md). The project-docs templates ship inside their
+        # owning skill's references/ folder, via the skills copy above. Recurses
+        # into subdirectories and preserves the relative path; ships .md and any
+        # .json.template.
         if (self.content_dir / "doc-templates").exists():
             templates_target = self.target_config_dir / "doc-templates"
             templates_target.mkdir(parents=True, exist_ok=True)
@@ -440,7 +441,7 @@ class Installer:
                         )
 
         # Doc templates: every templates/content/doc-templates/**/*.md
-        # (recurses into subdirectories like ux-flows/ for split formats)
+        # (the execution-flow templates; recurses into subdirectories)
         templates_dir = self.content_dir / "doc-templates"
         if templates_dir.exists():
             for tmpl in sorted(templates_dir.rglob("*.md")):

@@ -74,7 +74,8 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
     )
     if broken != "missing-catalog":
         (tmp / "use-cases" / "_actions-catalog.md").write_text(
-            (CONTENT / "doc-templates" / "_actions-catalog.md").read_text(
+            (CONTENT / "skills" / "project-docs-contract" / "references"
+             / "_actions-catalog.md").read_text(
                 encoding="utf-8"
             ),
             encoding="utf-8",
@@ -213,7 +214,7 @@ class FrGateContractTests(unittest.TestCase):
 
     def test_negative_tests_in_template(self):
         trace = read(
-            "doc-templates/functional-requirements/_fr-uc-traceability.md"
+            "skills/project-docs-fr/references/_fr-uc-traceability.md"
         )
         self.assertIn("Negative test", trace)
         self.assertIn("MUST NOT be rewritten", trace)

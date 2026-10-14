@@ -36,7 +36,7 @@ Source of truth is every upstream split doc set (PRD + Overview, Design Directio
 - `specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved (incl. §§4–5 UI direction + VD annex)
 - `specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `specs/[project-name]/UX_Flows.md` (split) exists AND is approved
-- Templates: `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md`, `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md`, `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md`, `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md`
+- Templates: `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/Project_Implementation_Roadmap.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_roadmap-skeleton.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_dependency-graph.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_phase-summary.md`
 - Shared lifecycle + contract (slug alignment, sub-spec, scaling, ID linkage): see `project-docs-lifecycle`, `project-docs-contract`
 
 If the UI-direction approval is incomplete (`design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, approved §§4–5), STOP and direct the user to record approval; do not create any Roadmap file.
@@ -79,7 +79,7 @@ mkdir -p specs/[project-name]/roadmap
 
 ```bash
 # Copy reference skeleton (don't overwrite if exist)
-cp -n {{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_roadmap-skeleton.md \
       specs/[project-name]/roadmap/_roadmap-skeleton.md
 ```
 
@@ -204,7 +204,7 @@ Sub-spec files keep the `[FeatureGroup]-[SubFeature]` prefix (`roadmap/01-auth-a
 
 ### P5.5: Build _id-matrix.md
 
-Crawl the node inventory from the upstream doc sets (PRD + Overview, Design Direction, Feature Screen, Wireframes, Functional Requirements, UX Flows) and write §1 + §2 of `roadmap/_id-matrix.md` from `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_id-matrix.md`:
+Crawl the node inventory from the upstream doc sets (PRD + Overview, Design Direction, Feature Screen, Wireframes, Functional Requirements, UX Flows) and write §1 + §2 of `roadmap/_id-matrix.md` from `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_id-matrix.md`:
 
 - §1 Node inventory (`ID | Type | Name | Home | Status`): GF/UC from `PRD.md` §5, FR from `functional-requirements/`, WF from `wireframes/`, Flow from `ux-flows/`, EI from feature screens, Spec/Phase from the P4–P5 spec list above.
 - §2 Edge table (`From | Rel | To | Evidence`): use ONLY the closed relationship vocabulary in `project-docs-contract` §ID Linkage Matrix — `groups`, `derives`, `inspires`, `serves`, `realizes`, `traces`, `covers`, `visits`, `depends-on`, `lands-in`, `constrained-by` (`blocks` is derived, never stored). Banned: WF→FR direct edges, FR--derives-->WF edges (FR must derive via UC, never from WF), PRD minting WF-XXX, any stage but 3 minting EI-/VD-XXX. Canonical detailed-flow ID is `Flow-XXX` (TF-/SF-XXX are deprecated aliases).
@@ -253,10 +253,10 @@ Do NOT copy detailed spec content here — it lives in per-domain files.
 ### P9: Checklist and Confirmation
 
 1. **Run Checklist sections** at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
-   - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` (per-domain file)
-   - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
-   - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` (consolidated phase view)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/Project_Implementation_Roadmap.md` (master index)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_roadmap-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_dependency-graph.md` (app-wide graph)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/_phase-summary.md` (consolidated phase view)
    Self-verify every item before declaring complete.
 2. Run `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` after the checklist self-verify. Non-zero exit = hold: fix each `FAIL <file>:<line> <rule>` item, re-run until exit 0, and append the run to `state.validator_runs`.
 3. Fix any items that fail the check

@@ -17,7 +17,7 @@ _PEN_CAP = "Pen" + "cil"
 
 class DocEvidenceContractTests(unittest.TestCase):
     def test_state_template_v5_carries_design_direction_and_featurescreen(self):
-        state = json.loads(read("doc-templates/project-docs-state.json.template"))
+        state = json.loads(read("skills/project-docs-contract/references/project-docs-state.json.template"))
         design = state["design_direction"]
         featurescreen = state["featurescreen"]
 
@@ -52,12 +52,12 @@ class DocEvidenceContractTests(unittest.TestCase):
 
     def test_v23_concept_sprint_contract_is_consistent_across_layers(self):
         command = read("skills/ios-project-docs/SKILL.md")
-        state = json.loads(read("doc-templates/project-docs-state.json.template"))
+        state = json.loads(read("skills/project-docs-contract/references/project-docs-state.json.template"))
         design = state["design_direction"]
         featurescreen = state["featurescreen"]
         sprint = read("skills/project-docs-wireframes/references/concept-sprint.md")
         master = read("skills/mobile-ui-master/SKILL.md")
-        design_template = read("doc-templates/Design_Direction.md")
+        design_template = read("skills/project-docs-design-direction/references/Design_Direction.md")
 
         # State schema v5 carries direction + featurescreen + checklists blocks (no renderer)
         self.assertEqual(state["$schema_version"], "project-docs-state-v5")
@@ -120,7 +120,7 @@ class DocEvidenceContractTests(unittest.TestCase):
             "skills/project-docs-fr/SKILL.md",
         ):
             text = read(relative)
-            self.assertNotIn("doc-templates/Project" + "_Overview.md", text)
+            self.assertNotIn("skills/project-docs-prd/references/Project" + "_Overview.md", text)
 
     def test_lowfi_substance_check_persists_concepts_before_review(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
@@ -151,7 +151,7 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertNotIn("Render-Validated", roadmap)
 
     def test_design_direction_vd_annex_has_single_owner(self):
-        design_template = read("doc-templates/Design_Direction.md")
+        design_template = read("skills/project-docs-design-direction/references/Design_Direction.md")
         dd_skill = read("skills/project-docs-design-direction/SKILL.md")
 
         self.assertIn("VD annex", design_template)
@@ -162,7 +162,7 @@ class DocEvidenceContractTests(unittest.TestCase):
 
     def test_mobile_ergonomics_checklist_present_in_checklist_and_fs_qc(self):
         command = read("skills/ios-project-docs/SKILL.md")
-        feature_screen = read("doc-templates/Feature_Screen.md")
+        feature_screen = read("skills/project-docs-feature-screens/references/Feature_Screen.md")
 
         for needle in ("≥44pt", "thumb zone", "390pt"):
             with self.subTest(needle=needle):
@@ -172,8 +172,8 @@ class DocEvidenceContractTests(unittest.TestCase):
     def test_state_crosswalk_present_in_wf_and_fs_templates(self):
         """WP1 crosswalk (blueprint UC-1): the 6↔7 bridge is stated in both
         templates, and the WF checklist carries the 15-item §G block."""
-        wireframes = read("doc-templates/Wireframes.md")
-        feature_screen = read("doc-templates/Feature_Screen.md")
+        wireframes = read("skills/project-docs-wireframes/references/Wireframes.md")
+        feature_screen = read("skills/project-docs-feature-screens/references/Feature_Screen.md")
 
         for needle in ("State Crosswalk", "permission-denied", "First Visit"):
             with self.subTest(needle=needle):
@@ -190,8 +190,8 @@ class DocEvidenceContractTests(unittest.TestCase):
                 self.assertIn(needle, command)
 
     def test_build_ready_fields_present_in_fs_and_vd_annex(self):
-        feature_screen = read("doc-templates/Feature_Screen.md")
-        design_direction = read("doc-templates/Design_Direction.md")
+        feature_screen = read("skills/project-docs-feature-screens/references/Feature_Screen.md")
+        design_direction = read("skills/project-docs-design-direction/references/Design_Direction.md")
 
         self.assertIn("safe-area", feature_screen)
         for needle in ("spring", "haptics"):
@@ -199,7 +199,7 @@ class DocEvidenceContractTests(unittest.TestCase):
                 self.assertIn(needle, design_direction)
 
     def test_accessibility_contrast_numbers_present_in_dd_and_3g(self):
-        design_direction = read("doc-templates/Design_Direction.md")
+        design_direction = read("skills/project-docs-design-direction/references/Design_Direction.md")
         command = read("skills/ios-project-docs/SKILL.md")
 
         for needle in ("4.5:1", "non-text", "luminosity"):
@@ -275,7 +275,7 @@ class CoverMatrixContractTests(unittest.TestCase):
     flows cite FS error cover, wireframe back-fills WF links into FS."""
 
     def test_fs_carries_trace_fields(self):
-        feature_screen = read("doc-templates/Feature_Screen.md")
+        feature_screen = read("skills/project-docs-feature-screens/references/Feature_Screen.md")
 
         self.assertIn("UC-XXX", feature_screen)
         self.assertIn("FR-XXX", feature_screen)

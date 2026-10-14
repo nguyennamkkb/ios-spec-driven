@@ -9,7 +9,7 @@ Driver: `mobile-ui-master` (creative judgment). Evidence: doc-artifacts in `Desi
 1. Approved `PRD.md` — especially: research insights, competitor landscape, differentiators, target users
 2. Approved `PRD.md` §5 Product Truth — GF-XXX Goal Flows, priorities, ACs
 3. Approved perceptual context — First Glance, Counter Hypothesis, mental models (folded per-direction)
-4. `doc-templates/Design_Direction.md` — output template (§§1–3)
+4. `skills/project-docs-design-direction/references/Design_Direction.md` — output template (§§1–3)
 5. `mobile-ui-master/SKILL.md` — creative composition principles (no rubric)
 
 ## Output

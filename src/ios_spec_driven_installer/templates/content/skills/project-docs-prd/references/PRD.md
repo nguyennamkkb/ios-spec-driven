@@ -1,4 +1,4 @@
-# [App Name] - Product Requirements Document
+# [Project Name] - Product Requirements Document
 
 **Version**: 1.0  
 **Date**: [Current Date]  

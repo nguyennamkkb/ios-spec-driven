@@ -1,6 +1,6 @@
 """Per-domain wireframe template contract (task 039, WP4).
 
-`doc-templates/wireframes/_domain-template.md` packages the Wave-1 §G
+`skills/project-docs-wireframes/references/_domain-template.md` packages the Wave-1 §G
 canonical block for authors. Two things must hold: the 15 labels stay
 character-identical to the skill's §5.4 list (or files written from the
 template fail the gate), and the `_` prefix keeps the template itself out
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content"
-TEMPLATE = CONTENT / "doc-templates" / "wireframes" / "_domain-template.md"
+TEMPLATE = CONTENT / "skills" / "project-docs-wireframes" / "references" / "_domain-template.md"
 SKILL = CONTENT / "skills" / "project-docs-wireframes" / "SKILL.md"
 GATE = CONTENT / "scripts" / "validate_wireframe.py"
 STATE5 = (

@@ -19,7 +19,7 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 
 ## Prerequisites (read files and invoke skills in order)
 
-1. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` — output template (§§1–7)
+1. `{{IDE_CONFIG_DIR}}skills/project-docs-design-direction/references/Design_Direction.md` — output template (§§1–7)
 2. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (anti-boxing + Identity Statement)
 3. `Design_Direction.md` §§1–3 collection checklist (this skill §Phase A — completeness only, no scoring rubric)
 4. `specs/[project-name]/PRD.md` §5 Product Truth + `Overview.md` (medium/large)

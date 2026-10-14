@@ -20,14 +20,14 @@ Orchestrate the full 8-stage documentation chain. Delegate document creation to 
 
 Read in order before starting. Templates (one per stage):
 
-1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` (incl. Product Truth §5)
-2. `{{IDE_CONFIG_DIR}}doc-templates/Overview.md` (medium/large; skipped when small)
-3. `{{IDE_CONFIG_DIR}}doc-templates/Design_Direction.md` **[stage-3 persist target]**
-4. `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` (one per screen)
-5. `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `{{IDE_CONFIG_DIR}}doc-templates/wireframes/` folder (split format)
-6. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/` folder (split format)
-7. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/` folder (split format)
-8. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `{{IDE_CONFIG_DIR}}doc-templates/roadmap/` folder (split format)
+1. `{{IDE_CONFIG_DIR}}skills/project-docs-prd/references/PRD.md` (incl. Product Truth §5)
+2. `{{IDE_CONFIG_DIR}}skills/project-docs-prd/references/Overview.md` (medium/large; skipped when small)
+3. `{{IDE_CONFIG_DIR}}skills/project-docs-design-direction/references/Design_Direction.md` **[stage-3 persist target]**
+4. `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/Feature_Screen.md` (one per screen)
+5. `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/Wireframes.md` + cross-cutting files in the same `references/` folder (split format)
+6. `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/Functional_Requirements.md` + cross-cutting files in the same `references/` folder (split format)
+7. `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/UX_Flows.md` + cross-cutting files in the same `references/` folder (split format)
+8. `{{IDE_CONFIG_DIR}}skills/project-docs-roadmap/references/Project_Implementation_Roadmap.md` + cross-cutting files in the same `references/` folder (split format)
 
 Per-doc skills (invoke by name, one per stage):
 
@@ -87,7 +87,7 @@ Each step produces a **master index** + **per-domain files** (split format from 
 **Sub-spec rule**: per-doc triggers (see `project-docs-contract` §Sub-Spec Splitting):
 - WF / FR / UX Flow / Roadmap: >5 High-priority items OR >15 total items OR >~500 dòng.
 
-Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.
+Stage templates ship inside their owning skill at `{{IDE_CONFIG_DIR}}skills/<skill>/references/`; shared files (`_actions-catalog.md`, `project-docs-state.json.template`) live in `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/`.
 
 All output files go to `specs/[project-name]/`.
 
@@ -116,7 +116,7 @@ After Roadmap (stage 8) is approved: display the completion summary (see Output 
 
 ## State writes
 
-Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`. Schema = `project-docs-state-v5`. Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
+Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/project-docs-state.json.template`. Schema = `project-docs-state-v5`. Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
 
 - `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
 - `status = "approved"` + `confirmed_at`, `completed_steps`, and `design_direction.concept_direction` after explicit user direction choice.
@@ -151,10 +151,10 @@ Pointer — validation is performed per-step by reading the `## Checklist` secti
 
 | Stage | Validation Source |
 |------|-------------------|
-| 1 PRD | `Checklist` in `doc-templates/PRD.md` |
-| 2 Overview | `Checklist` in `doc-templates/Overview.md` |
+| 1 PRD | `Checklist` in `skills/project-docs-prd/references/PRD.md` |
+| 2 Overview | `Checklist` in `skills/project-docs-prd/references/Overview.md` |
 | Concept collection | Collection checklist (concept-sprint.md) on `Design_Direction.md` §§1–3; directions, rejected archive, Identity Statement completeness; user-recorded `concept_direction`. **Plus the machine design-direction gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_design_direction.py <spec-dir>` — non-zero blocks Stage 4, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
-| 4 Feature Screens | `Checklist` in `doc-templates/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-backfill: any WF/FR cite fails). Re-runs AFTER Stage 5 back-filled WF into FS §1 must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
+| 4 Feature Screens | `Checklist` in `skills/project-docs-feature-screens/references/Feature_Screen.md` (trace + states + error cover). **Plus the machine handoff gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` — non-zero blocks Stage 5, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-backfill: any WF/FR cite fails). Re-runs AFTER Stage 5 back-filled WF into FS §1 must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
 | 5 Wireframes | `Checklist` in `Wireframes.md` master (covers per-domain Checklist; per-domain §A-G structure defined inline in `project-docs-wireframes/SKILL.md` §5.2). **Plus UX Direction Gate** (judgment gate, no weighted rubric — see the UX Direction Gate section of `project-docs-wireframes/SKILL.md` for the evidence rule) for divergent concepts + Functional Prototype evidence. **Plus the machine wireframe gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` — non-zero blocks Stage 6, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Run BARE here (pre-FR-backfill: any FR cite in the back-fill column fails). Re-runs AFTER Stage 6 back-filled FR into that column must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. |
 | 6 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). **Plus the machine FR gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_fr.py <spec-dir>` — non-zero blocks Stage 7, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
 | 7 UX Flows | `Checklist` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting. **Checklist only — no machine gate**: Stage 7 ships on checklist + review, and no script gates it. |

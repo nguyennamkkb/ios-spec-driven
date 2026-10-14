@@ -95,7 +95,15 @@ __CHECKLIST__
 
 # The fixture's checklist is the template's checklist: a fixture that can pass
 # with a checklist the template does not define is testing the wrong thing.
-TEMPLATE_FS = (CONTENT / "doc-templates" / "Feature_Screen.md").read_text(encoding="utf-8")
+TEMPLATE_FS = (CONTENT / "skills" / "project-docs-feature-screens"
+               / "references" / "Feature_Screen.md").read_text(encoding="utf-8")
+
+# Doc templates now ship inside their owning skill's references/ folder.
+TPLS = {
+    "PRD.md": "skills/project-docs-prd/references/PRD.md",
+    "Feature_Screen.md": "skills/project-docs-feature-screens/references/Feature_Screen.md",
+    "Design_Direction.md": "skills/project-docs-design-direction/references/Design_Direction.md",
+}
 FS_OK = FS_OK.replace("__CHECKLIST__", "\n".join(
     line.replace("- [ ]", "- [x]")
     for line in TEMPLATE_FS.splitlines()
@@ -670,8 +678,17 @@ class HandoffContractTests(unittest.TestCase):
 
     def test_doc_templates_are_english(self):
         """The skeleton must be English or the produced doc inherits Vietnamese —
-        the shared boilerplate line shipped inside 17 templates did exactly that."""
-        for f in sorted((CONTENT / "doc-templates").rglob("*.md")):
+        the shared boilerplate line shipped inside 17 templates did exactly that.
+        Doc templates now live in `skills/project-docs-*/references/` (the four
+        execution templates stay under `doc-templates/`)."""
+        roots = [CONTENT / "doc-templates"]
+        roots += sorted((CONTENT / "skills").glob("project-docs-*/references"))
+        # Doc templates are the files copied into a project. Skill how-to docs
+        # that also live under references/ (e.g. concept-sprint.md) are not
+        # copied and are excluded.
+        files = [f for root in roots for f in root.rglob("*.md")
+                 if f.name != "concept-sprint.md"]
+        for f in sorted(files):
             bad = [
                 f"{f.name}:{i} {line.strip()[:60]}"
                 for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
@@ -685,14 +702,14 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("quoted user-facing copy", contract)  # the UI-copy carve-out
         self.assertIn("English only", self.read("skills/ios-project-docs/SKILL.md"))
         for tpl in ("PRD.md", "Feature_Screen.md"):
-            self.assertIn("Written in English", self.read(f"doc-templates/{tpl}"))
+            self.assertIn("Written in English", self.read(TPLS[tpl]))
 
     def test_placeholder_family_is_banned_not_just_tbd(self):
         """Templates are written in `[..]`; the checklist only banned TBD/TODO, so a
         run replaced `[..]` with boilerplate and ticked "no placeholders" anyway."""
         self.assertIn("bracket-placeholder family", self.read("skills/project-docs-contract/SKILL.md"))
         for tpl in ("Feature_Screen.md", "Design_Direction.md"):
-            self.assertIn("still a placeholder", self.read(f"doc-templates/{tpl}"))
+            self.assertIn("still a placeholder", self.read(TPLS[tpl]))
 
     def test_exact_file_names_are_a_rule(self):
         contract = self.read("skills/project-docs-contract/SKILL.md")
@@ -703,11 +720,11 @@ class HandoffContractTests(unittest.TestCase):
         """The gate only existed in the wireframes skill; the per-step validation
         table the driver reads did not name it, so it might never run."""
         self.assertIn("validate_handoff.py", self.read("skills/project-docs-workflow/SKILL.md"))
-        self.assertIn("validate_handoff.py", self.read("doc-templates/Feature_Screen.md"))
+        self.assertIn("validate_handoff.py", self.read("skills/project-docs-feature-screens/references/Feature_Screen.md"))
 
     def test_feature_screen_teaches_per_screen_specificity(self):
         """The four sections a run copies are the four that must differ."""
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("Per-screen specificity", fs)
         self.assertIn("one row per element", fs)
         self.assertIn("Fields are THIS screen's inputs", fs)
@@ -736,10 +753,10 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("An EI thesis must be screen-agnostic",
                       self.read("skills/project-docs-contract/SKILL.md"))
         self.assertIn("The thesis is a perceptual rule, not a screen description",
-                      self.read("doc-templates/Design_Direction.md"))
+                      self.read("skills/project-docs-design-direction/references/Design_Direction.md"))
 
     def test_fs_names_its_prd_feature_group(self):
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("**PRD feature group**", fs)
         self.assertIn("names the PRD §5 feature group this screen belongs to", fs)
 
@@ -751,34 +768,34 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("feature-screens/FS-NNN-[slug].md",
                       self.read("skills/ios-project-docs/SKILL.md"))
         self.assertIn("feature-screens/FS-NNN-[slug].md",
-                      self.read("doc-templates/Feature_Screen.md"))
+                      self.read("skills/project-docs-feature-screens/references/Feature_Screen.md"))
         self.assertIn("master index", self.read("skills/ios-project-docs/SKILL.md"))
 
     def test_stage4_teaches_ei_must_match_its_thesis(self):
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("Cite the EI whose thesis describes THIS screen", fs)
         self.assertIn("Every §3 section carries both `touch target` and `safe-area notes`", fs)
 
     def test_product_truth_must_list_u_cs_not_a_range(self):
         """A range hides ten IDs behind two: no stage can trace to the middle ones,
         and the gate can only check the endpoints."""
-        prd = self.read("doc-templates/PRD.md")
+        prd = self.read("skills/project-docs-prd/references/PRD.md")
         self.assertIn("never a range", prd)
         self.assertNotIn("[UC-XXX range]", prd)
 
     def test_feature_screen_requires_counter_hypothesis(self):
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("**Counter Hypothesis**", fs)
         self.assertIn("Non-Negotiable Rule 16", fs)
 
     def test_feature_screen_owns_the_visibility_matrix(self):
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("**Stage 4 owns this matrix**", fs)
         self.assertIn("at most one `IMMEDIATE`", fs)
         self.assertNotIn("inherited from `wireframes/", fs)  # no forward read
 
     def test_feature_screen_cites_ei_and_owns_its_numbers_honestly(self):
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("`EI-XXX`", fs)
         # The baseline ergonomics numbers stay (the command-skill QC owns them) —
         # what must not survive is attributing them to Stage 3.
@@ -788,16 +805,16 @@ class HandoffContractTests(unittest.TestCase):
             self.assertIn(needle, fs)
 
     def test_feature_screen_blocks_a_silent_navigation_override(self):
-        fs = self.read("doc-templates/Feature_Screen.md")
+        fs = self.read("skills/project-docs-feature-screens/references/Feature_Screen.md")
         self.assertIn("No silent override of PRD §7", fs)
 
     def test_design_direction_allocates_ei(self):
-        dd = self.read("doc-templates/Design_Direction.md")
+        dd = self.read("skills/project-docs-design-direction/references/Design_Direction.md")
         self.assertIn("EI Annex", dd)
         self.assertIn("only place `EI-XXX` is allocated", dd)
 
     def test_design_direction_has_no_per_wf_forward_read(self):
-        dd = self.read("doc-templates/Design_Direction.md")
+        dd = self.read("skills/project-docs-design-direction/references/Design_Direction.md")
         self.assertNotIn("linked per-WF specs", dd)
         self.assertIn("single container of record", dd)
 
@@ -814,7 +831,7 @@ class HandoffContractTests(unittest.TestCase):
         self.assertNotIn("EI is vocabulary-only", command)
 
     def test_prd_template_fixes_the_navigation_model(self):
-        prd = self.read("doc-templates/PRD.md")
+        prd = self.read("skills/project-docs-prd/references/PRD.md")
         self.assertNotIn("[NavigationStack/TabView]", prd)
 
     def test_design_direction_skill_citation_rule_and_nav_loopback(self):
@@ -829,6 +846,17 @@ class HandoffContractTests(unittest.TestCase):
         self.assertIn("validator_runs", fs)
         wf = self.read("skills/project-docs-wireframes/SKILL.md")
         self.assertNotIn("validate_handoff.py", wf)
+
+    def test_handoff_gate_template_ships_in_the_skill(self):
+        """The gate reads Feature_Screen.md by path at runtime and is fail-closed
+        if it is missing — pin its new home so a template move can never silently
+        disable the checklist-item check."""
+        template = (CONTENT / "skills" / "project-docs-feature-screens"
+                    / "references" / "Feature_Screen.md")
+        self.assertTrue(template.exists())
+        gate = (CONTENT / "scripts" / "validate_handoff.py").read_text(encoding="utf-8")
+        self.assertIn("project-docs-feature-screens", gate)
+        self.assertIn("template-not-found", gate)
 
 
 if __name__ == "__main__":
@@ -845,7 +873,7 @@ class ShippedReferenceIntegrityTests(unittest.TestCase):
     survived with no addendum file anywhere.
     """
 
-    PATHS = re.compile(r"`((?:skills|doc-templates|scripts|guides|shared|hooks)/[A-Za-z0-9_./-]+\.md)`")
+    PATHS = re.compile(r"`(?:\{\{IDE_CONFIG_DIR\}\})?((?:skills|doc-templates|scripts|guides|shared|hooks)/[A-Za-z0-9_./-]+\.md)`")
 
     def test_every_named_shipped_path_exists(self):
         missing = []
@@ -856,7 +884,7 @@ class ShippedReferenceIntegrityTests(unittest.TestCase):
         self.assertEqual([], missing, "dead reference(s) to a file that is not shipped")
 
     def test_visual_direction_contract_lives_in_design_direction(self):
-        dd = (CONTENT / "doc-templates/Design_Direction.md").read_text(encoding="utf-8")
+        dd = (CONTENT / "skills/project-docs-design-direction/references/Design_Direction.md").read_text(encoding="utf-8")
         self.assertIn("all 12 sections", dd)
         for section in ("Shape", "Surface", "Imagery", "Iconography",
                         "Component registry", "First Glance Preservation"):

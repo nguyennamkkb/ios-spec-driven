@@ -34,7 +34,7 @@ Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality a
 - `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists and is approved
 - `specs/[project-name]/PRD.md` exists (provides NFR design context via `Overview.md` §2)
 - (For iOS apps) `ios-architecture` skill loaded for platform constraints
-- Templates: `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md`, `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md`, `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md`
+- Templates: `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/Functional_Requirements.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_fr-skeleton.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_nfr-catalog.md`
 - Shared lifecycle (dir setup, file safety, Phase 4 confirm): see `project-docs-lifecycle`
 - Shared contract (Layout Leakage Rule, sub-spec rule, ID ownership): see `project-docs-contract`
 
@@ -92,21 +92,21 @@ mkdir -p specs/[project-name]/functional-requirements
 
 ```bash
 # Copy NFR catalog (do not overwrite — Tech Lead may have extended it)
-cp -n {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_nfr-catalog.md \
       specs/[project-name]/functional-requirements/_nfr-catalog.md
 
 # Copy reference skeleton
-cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md \
+cp {{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_fr-skeleton.md \
    specs/[project-name]/functional-requirements/_fr-skeleton.md
 
 # Copy traceability skeleton (will be filled at P4)
-cp {{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md \
+cp {{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_fr-uc-traceability.md \
    specs/[project-name]/functional-requirements/_fr-uc-traceability.md
 
 # Copy actions catalog into the project (do not overwrite — Tech Lead may have
 # extended it). FR cites the PROJECT copy, never the template path.
 mkdir -p specs/[project-name]/use-cases
-cp -n {{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md \
       specs/[project-name]/use-cases/_actions-catalog.md
 ```
 
@@ -231,9 +231,9 @@ Do NOT copy detailed FR content here — it lives in domain files.
 
 0. **Run the machine gate first** — `python {{IDE_CONFIG_DIR}}scripts/validate_fr.py specs/[project-name]` must exit 0. A non-zero exit means the set is not done: fix every printed line, re-run until clean. The Checklist below certifies judgment; the script certifies structure. Never declare complete on Checklist alone.
 1. **Run Checklist sections** at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
-   - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` (per-domain file)
-   - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/Functional_Requirements.md` (master index)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_fr-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_fr-uc-traceability.md` (cross-cutting matrix)
    Self-verify every item before declaring complete.
 2. Fix any items that fail the check
 3. Confirm per `project-docs-lifecycle` Phase 4 (delivery summary → Approve / Modify / Pause)

@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Doc templates now ship inside their owning skill.** Every project-docs
+  template moved from the shared `doc-templates/` folder into the `references/`
+  folder of the skill that owns it — e.g. `skills/project-docs-prd/references/PRD.md`,
+  `skills/project-docs-fr/references/Functional_Requirements.md`,
+  `skills/project-docs-roadmap/references/Project_Implementation_Roadmap.md`. The
+  shared `_actions-catalog.md` and `project-docs-state.json.template` live in
+  `skills/project-docs-contract/references/`. Only the four execution templates
+  (`spec-requirements.md`, `spec-design.md`, `spec-tasks.md`, `verification-report.md`)
+  stay under `doc-templates/`. The stage chain, ID ownership, gates, and state
+  schema are unchanged.
+- **`validate_handoff.py` reads `Feature_Screen.md` from the skill and is
+  fail-closed.** The gate resolved its checklist template through a bare
+  `if template.exists():`, so a missing template silently skipped the
+  checklist-item check. It now reads
+  `skills/project-docs-feature-screens/references/Feature_Screen.md` and fails
+  `template-not-found` when absent.
 - **Wireframe now runs before Function.** The project-docs chain is
   `PRD → Overview → Design Direction → Feature Screen → **Wireframe** → Function (FR) → UX Flow → RoadMap`
   (was `… → Function → Wireframe → …`). Structure is proven by Low-Fi + Functional
@@ -94,6 +110,15 @@ cleanly at new Stage 5.
 
 ### Fixed
 
+- **Seven malformed `_actions-catalog.md` citations in doc templates.** The
+  `` `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y` `` form
+  had an unbalanced paren and a misplaced code span (the same corruption already
+  fixed in the skills). Seven occurrences across `UX_Flows.md`,
+  `Functional_Requirements.md`, `_fr-skeleton.md`, `_ux-flows-skeleton.md`, and
+  `_common-components.md` now read
+  `` `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2) ``.
+- **`PRD.md` H1 uses `[Project Name]`.** It was the lone `[App Name]`,
+  inconsistent with every other master template.
 - **Re-installing no longer deletes the user's specs.** `install()` did a bare
   `shutil.rmtree(config_dir)`, and `specs/` lives inside that directory — so the
   documented way to update the toolkit destroyed the project docs being worked

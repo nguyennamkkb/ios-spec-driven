@@ -34,7 +34,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 - `specs/[project-name]/Wireframes.md` (split format) exists AND is approved
 - `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists AND is approved (§6 states + §7 error mapping drive TF/SF error cover)
 - `specs/[project-name]/Design_Direction.md` §§1–3 exists (state attention shifts)
-- Templates: `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md`, `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md`, `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md`, `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md`, `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md`
+- Templates: `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/UX_Flows.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_ux-flows-skeleton.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_cross-cutting-flows.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_app-wide-patterns.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md`
 - `ios-ui-ux` skill loaded for the 12 enhancement pattern specs
 - Shared lifecycle + contract (slug alignment, sub-spec): see `project-docs-lifecycle`, `project-docs-contract`
 
@@ -80,10 +80,10 @@ mkdir -p specs/[project-name]/ux-flows
 
 ```bash
 # Copy reference + app-wide patterns (don't overwrite if exist)
-cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_ux-flows-skeleton.md \
       specs/[project-name]/ux-flows/_ux-flows-skeleton.md
 
-cp -n {{IDE_CONFIG_DIR}}doc-templates/ux-flows/_app-wide-patterns.md \
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_app-wide-patterns.md \
       specs/[project-name]/ux-flows/_app-wide-patterns.md
 ```
 
@@ -190,9 +190,9 @@ Do NOT copy detailed flow content here — it lives in domain files + cross-cutt
 ### P8: Checklist and Confirmation
 
 1. **Run Checklist sections** at end of:
-   - `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` (master index)
-   - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_ux-flows-skeleton.md` (per-domain file)
-   - `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/UX_Flows.md` (master index)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_ux-flows-skeleton.md` (per-domain file)
+   - `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_cross-cutting-flows.md` (multi-domain journeys)
    Self-verify every item before declaring complete.
 2. Fix any items that fail the check
 3. Confirm per `project-docs-lifecycle` Phase 4 (delivery summary → Approve / Modify / Pause)

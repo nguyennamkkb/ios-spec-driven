@@ -15,7 +15,7 @@ description: Create PRD.md (and, for medium/large, Overview.md) through interact
 
 Create a PRD.md through interactive discovery and market research. Every claim must be backed by verifiable sources. No fabricated data.
 
-**Overview split (S1):** the former embedded overview content now lives in the standalone `Overview.md` (`doc-templates/Overview.md`). For `size = medium|large`, also produce `specs/[project-name]/Overview.md` (vision summary, architecture direction, tech stack, execution notes); for `size = small`, skip `Overview.md` after user confirmation. Downstream skills read PRD + `Overview.md` for architecture/NFR context.
+**Overview split (S1):** the former embedded overview content now lives in the standalone `Overview.md` (`skills/project-docs-prd/references/Overview.md`). For `size = medium|large`, also produce `specs/[project-name]/Overview.md` (vision summary, architecture direction, tech stack, execution notes); for `size = small`, skip `Overview.md` after user confirmation. Downstream skills read PRD + `Overview.md` for architecture/NFR context.
 
 ## Prerequisites
 
@@ -117,7 +117,7 @@ After the 5 discovery questions are answered, ask:
 }
 ```
 
-If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
+If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/project-docs-state.json.template`.
 
 **Size affects downstream stages (2–8)**:
 
@@ -310,9 +310,9 @@ Document in a Competitor Matrix before writing PRD.
 
 Create the PRD at `specs/[project-name]/PRD.md`.
 
-For `size = medium|large`, also create `specs/[project-name]/Overview.md` from `doc-templates/Overview.md` (vision summary, architecture direction, tech stack, execution notes). For `size = small`, skip `Overview.md` after user confirmation.
+For `size = medium|large`, also create `specs/[project-name]/Overview.md` from `skills/project-docs-prd/references/Overview.md` (vision summary, architecture direction, tech stack, execution notes). For `size = small`, skip `Overview.md` after user confirmation.
 
-Reference the template structure from `doc-templates/PRD.md` for section layout.
+Reference the template structure from `skills/project-docs-prd/references/PRD.md` for section layout.
 
 #### PRD Sections
 
@@ -359,13 +359,13 @@ Paywall Limitations (if any):
 
 ## State writes (this skill owns)
 
-- `size`, `size_confirmed_at`, `project`, `current_step`, `completed_steps` in `.project-docs-state.json` (Q6; copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template` when absent)
-- `checklists.prd` outcome via the `## Checklist` run in `{{IDE_CONFIG_DIR}}doc-templates/PRD.md`
+- `size`, `size_confirmed_at`, `project`, `current_step`, `completed_steps` in `.project-docs-state.json` (Q6; copy from `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/project-docs-state.json.template` when absent)
+- `checklists.prd` outcome via the `## Checklist` run in `{{IDE_CONFIG_DIR}}skills/project-docs-prd/references/PRD.md`
 - Never set another block's keys
 
 ## Checklist
 
-1. Run the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
+1. Run the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}skills/project-docs-prd/references/PRD.md` template — self-verify every item before declaring complete
 2. Resolve any unchecked **[REQUIRED]** items (ask user; missing info → `DEFERRED`, never invent)
 3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
 
