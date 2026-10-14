@@ -40,8 +40,6 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
 - `project-docs-contract` — Workflow contract: slug alignment + sub-spec rule + ID ownership (invoke)
-- `ios-components` — SwiftUI component implementation patterns (invoke)
-- `ios-ui-ux` — UI/UX design principles (invoke)
 - `mobile-ui-master` — creative composition principles + target-specific `mode=review` evidence checks (invoke)
 - `apple-design-<device>` (default `apple-design-iphone`, set by PRD §7.1 `Devices`) — platform navigation/layout conventions (§3–§4), component library (§5), and ergonomics (§9) used to review each wireframe (invoke)
 - `mobile-ux-fundamentals` — numeric evidence for the gate: target sizes / thumb zone (§4–§5.1), state lifecycle (§6), accessibility (§9) — cite numbers, not taste (invoke)

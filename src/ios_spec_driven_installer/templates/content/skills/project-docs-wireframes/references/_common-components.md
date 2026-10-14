@@ -368,7 +368,7 @@ Cite UC `§2.5` (Inline Success) when validation passes; §2.3 (Inline Error) wh
 
 ### §13.1 Context Menu
 
-Long-press to reveal. Cite `ios-ui-ux` skill for full pattern.
+Long-press to reveal.
 
 ### §13.2 Dropdown Menu
 
@@ -393,8 +393,6 @@ Long-press on icon → small popup with hint text. Cite `_app-wide-patterns.md �
 | Line chart | LineChart | `${color.palette.chart.line}`, `${color.palette.chart.grid}` |
 | Bar chart | BarChart | `${color.palette.chart.bar}`, `${color.palette.chart.axis}` |
 | Pie chart | PieChart | `${color.palette.chart.slice1}`, `...slice2`, etc. |
-
-For full chart component specs, see `ios-components` skill.
 
 ---
 

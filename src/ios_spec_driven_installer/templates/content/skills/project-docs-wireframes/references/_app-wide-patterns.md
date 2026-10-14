@@ -296,8 +296,6 @@ If using Figma for wireframes:
 
 ### §6.2 iOS Patterns Reference
 
-For SwiftUI implementation details, see `ios-components` skill. Common patterns:
-
 | Pattern | When | Implementation hint |
 |---------|------|----------------------|
 | `NavigationStack` | Push/pop | `NavigationLink` wraps tappable rows |
