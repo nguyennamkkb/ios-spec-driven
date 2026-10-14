@@ -7,8 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-10-14
+
+### Added
+
+- **`figma-layout-scout` skill.** Scout one or more Figma nodes against the
+  current code and the user's intent, and write the findings to
+  `agent-docs/figma-scout/<slug>/`. Read-only on app code.
+- **Design knowledge libraries wired into the pipeline.** 13 self-contained
+  design skills now ship and are used by the project-docs steps:
+  `apple-design-{iphone,ipad,watch,widget,iphone-duo}`,
+  `{mobile,tablet,foldable,wearable,widget}-ux-fundamentals`,
+  `mobile-app-ui-design`, `mobile-ui-style-engine` and
+  `surface-background-design-skill`. Stage 3 reads them as token sources,
+  stage 4 for hierarchy/states, stage 5 for platform conventions + numeric
+  evidence; the mandatory `mobile-ui-master` calls still orchestrate, and the
+  target platform is read from PRD §7.1 (default iPhone).
+
 ### Changed
 
+- **The wireframe stage no longer loads the iOS implementation skills.**
+  `ios-components` (SwiftUI implementation + component catalog) and `ios-ui-ux`
+  (UI/DSS layer) leaked an implementation layer into the structural wireframe
+  document; both invocations and their template pointers were removed. The two
+  skills still ship — `ios-components` is still used by `spec-design`.
+- **`ios-ui-ux` replaced by `mobile-ux-fundamentals` at the flows stage.** The
+  flow-pattern specification now cites `mobile-ux-fundamentals` §7; the app-wide
+  pattern catalog lives in `_app-wide-patterns.md §1–§6`.
+- **`quick-plan` / `quick-implement` blueprints move to `agent-docs/q-plan/`.**
+  The blueprint directory is now `/agent-docs/q-plan/` (was `/q-plan/`).
 - **Doc templates now ship inside their owning skill.** Every project-docs
   template moved from the shared `doc-templates/` folder into the `references/`
   folder of the skill that owns it — e.g. `skills/project-docs-prd/references/PRD.md`,
