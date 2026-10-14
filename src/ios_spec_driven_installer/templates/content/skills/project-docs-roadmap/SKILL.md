@@ -1,13 +1,13 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill. Use when planning implementation phases, feature specs, and dependencies after all upstream doc sets are approved.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads every upstream doc set (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill. Use when planning implementation phases, feature specs, and dependencies after all upstream doc sets are approved.
 ---
 
 # Create Implementation Roadmap Document Set
 
 ## When to Use
 
-- All 5 upstream doc sets (UC, FR, WF, Flows) are approved in split format
+- Every upstream doc set (PRD + Overview, Design Direction, Feature Screen, Wireframes, Functional Requirements, UX Flows) is approved in split format
 - Need to plan implementation phases
 - Need to map feature specs to files
 - Need to identify dependencies and risk points
@@ -26,7 +26,7 @@ roadmap/
 └── ...
 ```
 
-Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, defines feature specs, breaks each spec into files.
+Source of truth is every upstream split doc set (PRD + Overview, Design Direction, Feature Screen, Wireframes, Functional Requirements, UX Flows). Roadmap assigns phases, defines feature specs, breaks each spec into files.
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ If the UI-direction approval is incomplete (`design_direction.status = "approved
 
 ## Non-Negotiable Rules
 
-- **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
+- **Every upstream doc set (PRD + Overview, Design Direction, Feature Screen, Wireframes, Functional Requirements, UX Flows) must be approved first.** Roadmap is the final stage.
 - **UI-direction approval is a hard prerequisite.** Require `design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, and approved `Design_Direction.md` §§4–5 before reading roadmap inputs.
 - **Slug 1:1 alignment** across **4** doc-sets: `roadmap/0N-[slug].md` slug MUST match `wireframes/`, `functional-requirements/`, `ux-flows/` slug.
 - **project-structure = directories and files only.** Never include code in roadmap deliverables (only template-scaffolding snippets, e.g. `Package.swift`, cited as `[project-structure §X]`).
@@ -204,7 +204,7 @@ Sub-spec files keep the `[FeatureGroup]-[SubFeature]` prefix (`roadmap/01-auth-a
 
 ### P5.5: Build _id-matrix.md
 
-Crawl the node inventory from the 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) and write §1 + §2 of `roadmap/_id-matrix.md` from `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_id-matrix.md`:
+Crawl the node inventory from the upstream doc sets (PRD + Overview, Design Direction, Feature Screen, Wireframes, Functional Requirements, UX Flows) and write §1 + §2 of `roadmap/_id-matrix.md` from `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_id-matrix.md`:
 
 - §1 Node inventory (`ID | Type | Name | Home | Status`): GF/UC from `PRD.md` §5, FR from `functional-requirements/`, WF from `wireframes/`, Flow from `ux-flows/`, EI from feature screens, Spec/Phase from the P4–P5 spec list above.
 - §2 Edge table (`From | Rel | To | Evidence`): use ONLY the closed relationship vocabulary in `project-docs-contract` §ID Linkage Matrix — `groups`, `derives`, `inspires`, `serves`, `realizes`, `traces`, `covers`, `visits`, `depends-on`, `lands-in`, `constrained-by` (`blocks` is derived, never stored). Banned: WF→FR direct edges, FR--derives-->WF edges (FR must derive via UC, never from WF), PRD minting WF-XXX, any stage but 3 minting EI-/VD-XXX. Canonical detailed-flow ID is `Flow-XXX` (TF-/SF-XXX are deprecated aliases).

@@ -158,7 +158,7 @@ A `Feature_Screen.md` containing screens inline is a monolithic document — no 
 5. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause.
 6. **Back-fill receptacle (written by others, never here).** After Step 5 allocates `WF-XXX`, the wireframes skill writes each `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2). Re-runs of the gate AFTER that back-fill must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. This skill never writes `WF-XXX` itself — the Step-5 back-fill is the SOLE exception to this skill's file ownership.
 
-## State Writes
+## State writes
 
 Owned keys (this skill writes ONLY these):
 
@@ -197,5 +197,5 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - Machine handoff gate ran clean (bare) and the run is in `state.validator_runs`
 - No design tokens, no visual styling in this output (UI Design step concern)
 - Every §3 section carries `touch target` + `safe-area notes`; touch targets ≥44pt; primary CTA in thumb zone; no overflow at 390pt width
-- Every reaction cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2)
+- Every reaction cites `doc-templates/_actions-catalog.md §X.Y` (template catalog; the project copy under `use-cases/` is seeded later at Stage 6 — FR P2)
 - **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 5. No other skill writes files owned by this skill.

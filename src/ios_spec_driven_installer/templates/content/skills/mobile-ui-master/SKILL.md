@@ -1,6 +1,6 @@
 ---
 name: mobile-ui-master
-description: "Senior mobile UI/UX design skill with two explicit modes: mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth."
+description: Senior mobile UI/UX design skill with two explicit modes — mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth.
 ---
 
 ## 0. Invocation Contract (v1.7.0)

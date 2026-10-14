@@ -1,7 +1,6 @@
 ---
 name: project-docs-design-direction
 description: Own stage 3 end to end (concept collection + VD production with Adopt/Blend/Derive, tokens, components, motion, UI validation) into Design_Direction.md, plus state sequencing. Call mobile-ui-master with mode=ui. No silent modification of upstream truth. Use when producing the stage-3 design direction (concept collection, UI direction, VD annex).
-allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
 # Design Direction — Stage 3 End to End
@@ -27,7 +26,7 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 5. Invoke the `project-docs-lifecycle` skill for Lifecycle.
 6. Invoke the `project-docs-contract` skill for Workflow contract (Loop-back Rules, VD ownership, Blend scope taxonomy).
 7. Invoke the `mobile-ui-master` skill with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review.
-9. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
+8. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 
 **Citation rule for external references.** When the generated document cites any of the above, cite it by **skill name + section** (`mobile-ui-master §12`), never by relative path (`references/12-….md`). A relative path does not resolve from the skill writing the document, and a reader of the generated doc cannot follow it.
 
@@ -303,7 +302,6 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 - [ ] First Glance Preservation verified for every Core screen
 - [ ] Template Checklist sections run (`Design_Direction.md` §5 VD annex, incl. the 12-section contract)
 - [ ] State keys written by owner only; no `[TBD]` placeholders
-
 - Cross-screen visual consistency is a VD-annex checklist dimension (moved from wireframes audit — ui concern): Size (same height/width?) · Icon (same SF Symbol or asset?) · Label (same text?) · Color (same semantic color?)
 
 ## Approve

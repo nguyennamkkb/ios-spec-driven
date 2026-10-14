@@ -1,7 +1,6 @@
 ---
 name: project-docs-workflow
 description: Orchestrate the 8-stage Concept-First project documentation chain (PRD → Overview → Design Direction → screenFeature → wireframe → function → UX Flow → Roadmap). Invokes per-doc skills, runs Checklists, handles resume and mode switching. Wireframe runs before function; UI direction runs before function. Use when orchestrating the 8-stage project documentation chain end to end.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
 # Project Docs Workflow
@@ -66,35 +65,6 @@ Also required: `specs/[project-name]/` missing OR holding only completed-stage f
 - MUST complete the Low-Fi substance checklist after concept rationale is persisted and before UX Direction Gate / WF allocation (no pause)
 - MUST record user approval of the UI direction after stage 3 UI-direction approval and before FR (design_direction approval checkpoint)
 
-## State writes
-
-Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`. Schema = `project-docs-state-v5`. Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
-
-- `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
-- `status = "approved"` + `confirmed_at`, `completed_steps`, and `design_direction.concept_direction` after explicit user direction choice.
-- Validator runs append a record to `validator_runs`.
-- Resume protocol reads this file FIRST before scanning files. If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
-
-**State lifecycle:**
-
-```text
-pending
-  ↓ (skill produces artifact)
-generated
-  ↓ (skill self-verifies via Checklist)
-complete
-  ↓ (orchestrator presents summary to user)
-approved           ← user says "Approve"
-  (or)
-modified          ← user says "Modify" → loop back to skill
-paused            ← user says "Pause" → record progress for resume
-```
-
-`checklists.<doc>` is set to `"complete"` by the skill after self-verify.
-`status` and `confirmed_at` are set to `"approved"` + ISO timestamp by the orchestrator ONLY after user "Approve".
-
-Skills NEVER set User Approved state. This separation prevents skills from conflating self-verification with user authorization.
-
 ## Document Chain
 
 Each step produces a **master index** + **per-domain files** (split format from Step 2 onward). Steps must run in order because downstream docs depend on upstream ones.
@@ -143,6 +113,35 @@ Stage 3 evidence collection (concept collection → Low-Fi substance → UI-dire
 ### Completion
 
 After Roadmap (stage 8) is approved: display the completion summary (see Output Contract), offer next step (`ios-spec` skill with `<feature-name>`), record final status in the project directory.
+
+## State writes
+
+Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`. Schema = `project-docs-state-v5`. Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
+
+- `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
+- `status = "approved"` + `confirmed_at`, `completed_steps`, and `design_direction.concept_direction` after explicit user direction choice.
+- Validator runs append a record to `validator_runs`.
+- Resume protocol reads this file FIRST before scanning files. If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
+
+**State lifecycle:**
+
+```text
+pending
+  ↓ (skill produces artifact)
+generated
+  ↓ (skill self-verifies via Checklist)
+complete
+  ↓ (orchestrator presents summary to user)
+approved           ← user says "Approve"
+  (or)
+modified          ← user says "Modify" → loop back to skill
+paused            ← user says "Pause" → record progress for resume
+```
+
+`checklists.<doc>` is set to `"complete"` by the skill after self-verify.
+`status` and `confirmed_at` are set to `"approved"` + ISO timestamp by the orchestrator ONLY after user "Approve".
+
+Skills NEVER set User Approved state. This separation prevents skills from conflating self-verification with user authorization.
 
 ## Checklist
 

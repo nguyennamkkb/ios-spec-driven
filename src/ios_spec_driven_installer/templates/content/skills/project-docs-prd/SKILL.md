@@ -1,6 +1,6 @@
 ---
 name: project-docs-prd
-description: Create PRD.md through interactive discovery and market research. Use when creating PRD, conducting market analysis, defining product strategy.
+description: Create PRD.md (and, for medium/large, Overview.md) through interactive discovery and sourced market research — 14 sections, a ≥28-source evidence table, and competitor analysis. Use when starting a project doc set, defining product strategy, sizing the project (small/medium/large), or running competitive market analysis.
 ---
 
 # Create PRD.md
@@ -94,7 +94,7 @@ Would you like me to proceed with AI-assisted discovery? [Yes/No]
 - **Option B**: Research first, propose options, let user choose.
 - Do not skip ahead. The direction (user-defined or AI-proposed) drives everything that follows.
 
-#### Question 6: Project Size (MANDATORY — affects all 7 steps)
+#### Question 6: Project Size (MANDATORY — affects all later stages)
 
 After the 5 discovery questions are answered, ask:
 
@@ -119,7 +119,7 @@ After the 5 discovery questions are answered, ask:
 
 If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
 
-**Size affects downstream steps (1–7)**:
+**Size affects downstream stages (2–8)**:
 
 | Size | Thresholds (override per project) |
 |------|------------------------------------|

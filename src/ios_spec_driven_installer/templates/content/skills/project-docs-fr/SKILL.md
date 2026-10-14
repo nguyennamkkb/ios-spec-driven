@@ -52,7 +52,7 @@ Every FR must trace to a UC. Every UC must be covered by at least one FR.
 - **Carry forward ACs verbatim.** Do not rewrite PRD §5 acceptance criteria. If untestable, flag — don't fix silently.
 - **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
 - **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
-- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
+- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites the project `use-cases/_actions-catalog.md §X.Y` (copied by FR P2). System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
 - **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
@@ -342,7 +342,7 @@ Mọi behavior mới phải đi qua PRD §5 trước. If FR is being created bec
 - **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to PRD §5 author (carry forward verbatim; mark `Testable? = No — escalate to PRD author` in `E. Acceptance Criteria Index`).
 - **NFR without measurable target**: ask user. Reject "fast", "secure", "reliable".
 - **NFR not in catalog**: extend `_nfr-catalog.md` first, then cite. Do not invent patterns.
-- **User-facing error without reaction citation**: add cite to `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y`.
+- **User-facing error without reaction citation**: add cite to `use-cases/_actions-catalog.md §X.Y` (project copy seeded by FR P2).
 - **System error without NFR citation**: add cite to `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **Sub-spec rule triggered but not applied**: split the domain into sub-spec folder.
 - **Tempted to write a single Functional_Requirements.md**: STOP. Always write the split format from the start — master index + N domain files. Never produce a monolithic intermediate.
@@ -359,5 +359,5 @@ Mọi behavior mới phải đi qua PRD §5 trước. If FR is being created bec
 - Every FR has Source FS field
 - ACs carried forward verbatim from PRD §5
 - NFRs with measurable targets cited from `_nfr-catalog.md §X.Y`
-- Every reaction cited from `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y`
+- Every reaction cited from `use-cases/_actions-catalog.md §X.Y` (project copy seeded by FR P2)
 - Bidirectional trace verified via `_fr-uc-traceability.md §1, §2, §6`

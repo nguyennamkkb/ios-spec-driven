@@ -4,6 +4,7 @@ description: Generate split Wireframes with divergent Low-Fi concepts, a Functio
 ---
 
 # Create Wireframes Document Set
+
 ## When to Use
 - PRD Product Truth (§5) is approved
 - Need to define structural design: composition, interaction, navigation
@@ -359,7 +360,7 @@ Do NOT copy detailed wireframe content here — it lives in per-screen files.
 | **Social** | — | Content / Activity + Compose | — | Profile Header |
 **Rules:** zone assignment MUST match archetype ("—" = zone not required); archetype derives from the approved direction's perceptual thesis (First Glance / Counter Hypothesis in Design_Direction). Narrative/persuasion screens under Action may use Zone C as Proof; all other Action screens leave it "—".
 
-## State Writes
+## State writes
 - `checklists.wireframes = "complete"`
 - `completed_steps` includes 5
 - `state.validator_runs` += Stage-5 wireframe gate run (one entry per run; see Checklist)

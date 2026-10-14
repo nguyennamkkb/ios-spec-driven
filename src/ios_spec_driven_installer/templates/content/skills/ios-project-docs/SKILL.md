@@ -1,7 +1,6 @@
 ---
 name: ios-project-docs
 description: Create project documentation (PRD, Overview, Design Direction, screenFeature, wireframe, function, UX Flow, Roadmap) — 8-stage Concept-First pipeline. Use when creating full project documentation for a new project or resuming an interrupted set.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
 # Create Project Documentation
@@ -50,7 +49,7 @@ Parse options and delegate the 8-stage chain. No stage procedure lives here.
 | 4 | `project-docs-feature-screens` | `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` | `Feature_Screen.md` index + `feature-screens/` | FS-XXX + F-XXX (only here) | FS Checklist + `validate_handoff.py` |
 | 5 | `project-docs-wireframes` | `{{IDE_CONFIG_DIR}}doc-templates/Wireframes.md` + `wireframes/` | `Wireframes.md` + `wireframes/` + WF allocation | WF-XXX (only here, post-Gate) | Low-Fi + Prototype checklists + UX Direction Gate + `validate_wireframe.py` |
 | 6 | `project-docs-fr` | `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` + `functional-requirements/` | master + `functional-requirements/` | FR/NFR/ERR/VR-XXX (only here) | FR Checklist + Layout Leakage Test |
-| 7 | `project-docs-flows` | `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `ux-flows/` | `UX_Flows.md` + `ux-flows/` | TF/SF-XXX (only here) | Flow Checklist |
+| 7 | `project-docs-flows` | `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `ux-flows/` | `UX_Flows.md` + `ux-flows/` | Flow-XXX (only here) | Flow Checklist |
 | 8 | `project-docs-roadmap` | `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `roadmap/` | master + `roadmap/` | Spec-XXX + Phase-N (only here) | Roadmap Checklist |
 
 Supporting skills (all steps): `project-docs-lifecycle`, `project-docs-contract`.
@@ -111,7 +110,7 @@ For each step: read only the mapped template(s) + explicitly required upstream a
 - `VD-XXX`: only `project-docs-design-direction`, after VD-annex checklist
 - `FS-XXX`: only `project-docs-feature-screens`, at Step 4, before WF/FR (WF links back-filled at Step 5 by `project-docs-wireframes` — the sole exception to feature-screens file ownership)
 - `FR-XXX`: only `project-docs-fr`, at Step 6
-- `TF-/SF-XXX`: only `project-docs-flows`
+- `Flow-XXX`: only `project-docs-flows` (canonical; `TF-/SF-XXX` are deprecated aliases, never minted in new docs)
 - PRD Product Truth never references canonical WF
 - EI-XXX: only `project-docs-design-direction`, at Stage 3 (`Design_Direction.md` §2 EI Annex) — the `UC- → EI- → WF- → VD-` bridge. Stage 4 cites the EI it serves; Stage 5 cites `Source EI`; no stage after 3 mints one.
 

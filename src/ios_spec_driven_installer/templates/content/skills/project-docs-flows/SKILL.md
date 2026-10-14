@@ -46,7 +46,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 - **Every critical user goal MUST have success path AND recovery path.** No dead ends.
 - **Detailed Interaction Flow covers:** loading, success, error, recovery, interruption, cancel, back, retry, permission, offline. Each is a state transition path with explicit WF-XXX + UC-XXX + FS-XXX + FR-XXX references.
 - **State attention shifts respected.** If EI marks error state as focal, flow must NOT skip over error handling. If EI marks peripheral as suppressed, flow does not promote peripheral to focal.
-- **All Mermaid diagrams MUST use the same syntax and color coding** (green/red/blue/yellow, see master §0).
+- **All Mermaid diagrams MUST use the same syntax and color coding** (green/red/blue/yellow, see `_app-wide-patterns.md §15`).
 - **Multi-domain journeys live in `_cross-cutting-flows.md`** — NOT duplicated in per-domain files. Per-domain `§D/§E` cross-reference by Journey ID.
 - **App-wide patterns cited from `_app-wide-patterns.md`** — NOT reproduced in per-domain files.
 - **MUST NOT include placeholder flows.** Every flow has real screens, real transitions, real outcomes.
@@ -68,7 +68,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 **Cache once**:
 - `ux-flows/_app-wide-patterns.md` (error/loading/offline/a11y)
 - `ux-flows/_cross-cutting-flows.md` (multi-domain journeys)
-- `use-cases/_actions-catalog.md (project copy, seeded by FR P2` (reaction vocabulary)
+- `use-cases/_actions-catalog.md` (project copy, seeded by FR P2) — reaction vocabulary
 
 ### P2: Create Directory Structure
 
@@ -132,7 +132,7 @@ For each screen in §B, must include:
 - Success path (green)
 - Alternative / error path (red)
 - Cross-domain references (purple for handoffs)
-- Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md (project copy, seeded by FR P2`
+- Reaction citations: `[Alert §1.1]` etc. from `use-cases/_actions-catalog.md` (project copy, seeded by FR P2)
 
 For each UX Enhancement listed in `wireframes/0N-[slug].md §C`, create a flow section in `ux-flows/0N-[slug].md §C` (trigger → action → feedback → resolution). Reference `ios-ui-ux` skill for full pattern specification. **Do NOT reproduce all 12 pattern specs here.** Cite `_app-wide-patterns.md §X` by section.
 
