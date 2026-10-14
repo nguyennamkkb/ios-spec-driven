@@ -417,6 +417,18 @@ def main(spec: Path, allow_backfill: bool) -> int:
     ob_rows = [r for r in rows if "onboard" in (r["name"] or "").lower()]
     if ob_rows and len(ob_rows) < 6:
         fails.append(f"Wireframes.md onboarding-min-6 ({len(ob_rows)} onboarding row(s) — a set with onboarding holds ≥6 distinct screens, see references/_onboarding.md §2 Rule 1)")
+    # --- visual research is required: ≥1 batch with SELECTION + ≥1 keep -----
+    vr_dir = spec / "references" / "visual-research"
+    vr_ok = False
+    if vr_dir.is_dir():
+        for sel in sorted(vr_dir.glob("*/SELECTION.md")):
+            keeps = [p for p in sel.parent.rglob("*_keep.*")
+                     if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")]
+            if keeps:
+                vr_ok = True
+                break
+    if not vr_ok:
+        fails.append("Wireframes.md visual-research-missing (no references/visual-research batch with SELECTION.md + ≥1 keep image — the Stage-3 visual hook always runs, see references/_visual-research.md fence 6)")
 
     # --- two-way WF ↔ FS alignment, joined by FS-XXX id -------------------------
     fs_dir = spec / "feature-screens"

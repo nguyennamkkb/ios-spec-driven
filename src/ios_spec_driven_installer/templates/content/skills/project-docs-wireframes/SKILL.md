@@ -40,7 +40,7 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_asset-registry.md` — app-wide image briefs; `AST-XXX` is minted here only
 - `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_onboarding.md` — onboarding-set contract (FS-owned; read when the FS index holds onboarding screens — §§2/4 bind P0/P5/P7/P10)
-- `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_visual-research.md` — visual-research contract (FS-shared; read when the stage-5 hook triggers — ANALYSIS axes only, never pixels)
+- `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_visual-research.md` — visual-research contract (FS-shared; read at stage 5 — manifest required as Stage-3 output; ANALYSIS axes only, never pixels)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_prompt-authoring.md` — how to compose each image-brief prompt + negative (anatomy + rules)
 - `generating-oneshot-image-prompts` — one-shot prompt craft: 6-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
@@ -136,7 +136,7 @@ For each screen, generate divergent composition concepts — concepts differ in 
 - "card vs list vs grid" as the only difference
 - "rounded vs sharp corners"
 **Carrier-vs-style carve-out:** hero-as-evidence (product preview, social proof, live count as the dominant information carrier) is NOT style-only even when it looks visual — `illustration vs preview vs photo` is a carrier decision when the element carries the value argument. Decoration without an evidence job is still forbidden.
-- **Visual-research hook (opt-in, P1/§B).** Every divergent concept records `informed-by:` (manifest keep file) + `differs-by:` (one structural axis from the list above); a concept with no differs-by is a reskin and fails the divergence quota. Pixel-blind holds: cite ANALYSIS axes, never open reference pixels (contract `_visual-research.md` fence 2).
+- **Visual-research hook (required, P1/§B).** Every divergent concept records `informed-by:` (manifest keep file) + `differs-by:` (one structural axis from the list above); a concept with no differs-by is a reskin and fails the divergence quota. Pixel-blind holds: cite ANALYSIS axes, never open reference pixels (contract `_visual-research.md` fence 2).
 **Concept count by screen importance**:
 | Importance | Min concepts |
 |---|---|

@@ -185,6 +185,18 @@ def main(spec: Path) -> int:
             fails.append(f"Design_Direction.md visual-ref-no-manifest ({clean} cited but references/visual-research/{batch}/SELECTION.md is missing — see references/_visual-research.md §3)")
         elif not (spec / "references" / clean).exists():
             fails.append(f"Design_Direction.md visual-ref-dangling ({clean} cited but absent under references/ — every visual cite resolves or it is invention)")
+    # --- visual research is required: ≥1 batch with SELECTION + ≥1 keep -----
+    vr_dir = spec / "references" / "visual-research"
+    vr_ok = False
+    if vr_dir.is_dir():
+        for sel in sorted(vr_dir.glob("*/SELECTION.md")):
+            keeps = [p for p in sel.parent.rglob("*_keep.*")
+                     if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")]
+            if keeps:
+                vr_ok = True
+                break
+    if not vr_ok:
+        fails.append("Design_Direction.md visual-research-missing (no references/visual-research batch with SELECTION.md + ≥1 keep image — the Stage-3 visual hook always runs, see references/_visual-research.md fence 6)")
 
     # --- the gate must have run: its own record is the only proof ------------
     # (Recorded by the orchestrator after a clean run; the script itself never

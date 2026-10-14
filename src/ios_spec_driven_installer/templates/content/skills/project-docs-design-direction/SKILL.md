@@ -12,6 +12,7 @@ description: Own stage 3 end to end (concept collection + VD production with Ado
 - PRD §5 + Overview (medium/large) are approved
 - Need to produce the stage-3 design direction: concept collection + UI direction + VD annex
 - Ready to allocate VD-XXX IDs and run VD-annex checklist review
+- Product direction needs visual grounding (new direction, Identity unclear vs competitors, anti-default alternatives thin, or user asks for references/moodboard): invoke the `pinterest-scout` skill in pipeline mode FIRST — it is the source for product-direction research (metaphor/mood keeps feed Identity + direction record, keeps feed §6C). No batch proceeds past Phase A without it.
 
 ## Objective
 
@@ -87,7 +88,7 @@ Invoke the `project-docs-wireframes` skill (Phase A):
 - persist everything in `Design_Direction.md` §§1–3: concept directions + gesture vocabulary + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons
 - completeness-check §§1–3 against the collection checklist (≥3 directions, anti-default-pattern checklist done, Identity Statement present, rejected archive with reasons, research anchors sourced — no scoring, no weights, no hard-fails)
 - present the directions; **user selects the direction**. Write the choice in `Design_Direction.md` §1; the orchestrator records `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
-- **Visual-research hook (opt-in).** After the directions are drafted and before selection, an optional scout batch per direction cluster feeds Identity + anti-default alternatives (metaphor/mood refs with pin cites); record `informs:` in the manifest and cite keeps in the direction record. No daemon → `DEFERRED`, proceed. Pixels never leave Stage 3 (see `_visual-research.md` fences 2/6).
+- **Visual-research hook (required, FIRST).** Only after P0 prerequisites are read (PRD §5 + Overview + mobile libraries — without that knowledge no query can be right), and before drafting any direction, run a scout batch per anticipated direction cluster by invoking the `pinterest-scout` skill in pipeline mode (metaphor/mood refs feed the drafted directions + Identity + anti-default alternatives); record `informs:` in the manifest and cite keeps in the direction record. No daemon → STOP (fail-closed): fix the daemon, record nothing, do not proceed. Pixels never leave Stage 3 (see `_visual-research.md` fences 2/6).
 - **prune in the same turn**: move losers to §3 archive (one row each: name + reason rejected + why winner wins), delete their full bodies — §1 keeps ONLY the winner (per concept-sprint §6 post-selection prune)
 - **deepen in the same session** (concept-sprint §6B): write §2A functional orientation (every PRD §5 group → role + binding principle + build order) and §2B arrangement orientation (screen frame + attention law + touch rules). Direction level only — mechanism detail leaks downstream are rejected
 - **style reference if user supplies images** (concept-sprint §6C): persist under `specs/[project-name]/references/`, extract per-screen visual principles into the §2 ref block (binding for §§4–5 UI direction only — MUST NOT alter §§1–3 rules), fence out-of-scope behaviors with PRD citation. Skip silently when no images — never invent
@@ -136,7 +137,7 @@ Inputs:
   - Design Direction §§1–3 (concept + perceptual contracts)
   - WF / FR (structural design / behavioral contract — only when those stages already exist; optional)
   - brand references (optional)
-- visual-research keeps (opt-in, from the manifest) as §6C style-reference input with pin cite + collected date; extracted principles stay fenced to §§4–5 and pins never become tokens (see `_visual-research.md` fences 2/4/5).
+- visual-research keeps (required, from the manifest) as §6C style-reference input with pin cite + collected date; extracted principles stay fenced to §§4–5 and pins never become tokens (see `_visual-research.md` fences 2/4/5).
   - platform constraints
 Output expected: the 12-section visual direction contract in `Design_Direction.md` §5 + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + VD-annex checklist result
 ```

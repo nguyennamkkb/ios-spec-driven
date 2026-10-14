@@ -99,6 +99,11 @@ class DomainTemplateTests(unittest.TestCase):
             encoding="utf-8",
         )
         (tmp / ".project-docs-state.json").write_text(STATE5, encoding="utf-8")
+        batch = tmp / "references" / "visual-research" / "b1-demo"
+        (batch / "images").mkdir(parents=True, exist_ok=True)
+        (batch / "SELECTION.md").write_text(
+            "# Selection\n\ntrigger: demo fixture\n", encoding="utf-8")
+        (batch / "images" / "m01_keep.jpg").write_text("x", encoding="utf-8")
         proc = run_gate(tmp)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 

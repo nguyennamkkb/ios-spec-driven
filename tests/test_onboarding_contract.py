@@ -224,6 +224,11 @@ def handoff_spec(tmp: Path, *, count: int = 6, hero: bool = True,
         "|----|-------------------|-----------|-------------------|\n" + ei_rows,
         encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE4, encoding="utf-8")
+    batch = tmp / "references" / "visual-research" / "b1-demo"
+    (batch / "images").mkdir(parents=True, exist_ok=True)
+    (batch / "SELECTION.md").write_text(
+        "# Selection\n\ntrigger: demo fixture\n", encoding="utf-8")
+    (batch / "images" / "m01_keep.jpg").write_text("x", encoding="utf-8")
     return tmp
 
 
@@ -339,6 +344,11 @@ def wireframe_spec(tmp: Path, *, n_ob: int = 6, hero: bool = True,
         "# Design Direction\n`EI-001` realizes first-run value under `VD-001`.\n",
         encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE5, encoding="utf-8")
+    batch = tmp / "references" / "visual-research" / "b1-demo"
+    (batch / "images").mkdir(parents=True, exist_ok=True)
+    (batch / "SELECTION.md").write_text(
+        "# Selection\n\ntrigger: demo fixture\n", encoding="utf-8")
+    (batch / "images" / "m01_keep.jpg").write_text("x", encoding="utf-8")
     return tmp
 
 

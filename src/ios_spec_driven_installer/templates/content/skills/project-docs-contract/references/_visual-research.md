@@ -17,8 +17,8 @@ cite in the canonical form:
 resolved under `specs/[project]/references/`. Anything else — a bare pin
 URL, a `research-screen/` path outside `specs/`, a screenshot filename
 with no batch — is not a cite, and does not count for or against the
-gates. The only exemption is zero cites: a stage that never looked at
-found images owes this contract nothing.
+gates. There is no zero-cite exemption: the batch itself is required
+(fence 6); per-screen cites stay optional but always resolved.
 
 ## 2. The six fences (violations fail, never warn)
 
@@ -44,11 +44,13 @@ found images owes this contract nothing.
 5. **Inspiration ≠ Evidence.** Pins are not market evidence and never
    enter the PRD Evidence Table. Every pin cite carries its `pin_url` +
    collected date in the manifest (research hygiene, not proof).
-6. **Opt-in with a recorded trigger.** The hook fires when the user asks
-   for visual grounding or the per-doc skill judges it needed at its hook
-   point — recorded as one line in the batch manifest (`trigger: ...`).
-   No daemon → `DEFERRED: visual research skipped (no WebBridge)`, proceed
-   without it. Gates never require cites.
+6. **Required at every run, no opt-out.** The Stage-3 hook always fires —
+   every spec reaching Stage 3 ships ≥1 batch with `SELECTION.md` + ≥1 keep
+   file, or all three stage gates fail `visual-research-missing`. The trigger
+   (user request or stage need) is still recorded as one line in the manifest
+   (`trigger: ...`). No daemon → hard fail, fail-closed like every gate: fix
+   the daemon, record nothing, do not proceed. There is no `DEFERRED` path
+   and no zero-batch project past Stage 3.
 
 ## 3. Manifest shape (gate-checked parts marked *)
 
@@ -69,7 +71,7 @@ Batch folder `references/visual-research/bN-<slug>/` holds:
 
 | Step | Hook | Reads | Writes |
 |---|---|---|---|
-| 3 Phase A | After ≥3 directions drafted, optional batch per direction cluster (metaphor/mood → Identity + anti-default alternatives) | PRD research + this file | batch dir + SELECTION + ANALYSIS; `informs:` lines; direction record cites |
+| 3 Phase A | After P0 knowledge (PRD §5 + mobile libs) and before drafting, required batch per anticipated direction cluster (metaphor/mood → drafted directions + Identity + anti-default alternatives) | PRD §5 + mobile libs + this file | batch dir + SELECTION + ANALYSIS; `informs:` lines; direction record cites |
 | 3 P1 | Keeps feed the §6C style-reference mechanism | manifest keeps | per-screen principles fenced to §§4–5; source type `Pinterest keep <file>, <pin_url>, collected <date>` |
 | 4 P0 | ANALYSIS function-distribution informs Necessity/merge-split thinking | ANALYSIS structural columns | thinking record only — map rows still derive from PRD §5 |
 | 4 P1/P4 | §3 grouping, §8 tier rationale, Counter Hypothesis, hero carrier cite ANALYSIS rows | ANALYSIS rows | canonical cites in screen files |
@@ -85,8 +87,8 @@ Batch folder `references/visual-research/bN-<slug>/` holds:
 
 ## 6. Checklist (gates enforce; prose ticks do not)
 
-- [ ] **[REQUIRED]** Zero `visual-research/` cites, or every cited batch ships `SELECTION.md` (`visual-ref-no-manifest`, all three stage gates).
+- [ ] **[REQUIRED]** Every spec reaching a stage gate ships ≥1 batch with `SELECTION.md` + ≥1 keep file (`visual-research-missing`, all three stage gates — no opt-out, no `DEFERRED`).
+- [ ] **[REQUIRED]** Every cited batch ships `SELECTION.md` (`visual-ref-no-manifest`, all three stage gates).
 - [ ] **[REQUIRED]** Every cited keep/maybe file exists under `references/` (`visual-ref-dangling`, all three stage gates).
 - [ ] **[REQUIRED]** No stage mints behavior from images (fence 3 — enforced by existing derive/ban checks, restated here so the exemption is explicit: there is none).
 - [ ] **[REQUIRED]** No registry row cites a scout file as style source (fence 4 — enforced by existing `asset-no-style-source`).
-- [ ] **[REQUIRED]** Trigger recorded in the manifest, or `DEFERRED` recorded when the daemon is down (fence 6 — skill review at lifecycle P4, never a gate).

@@ -7,6 +7,7 @@ checks. With cites: the batch SELECTION.md must exist
 stage 3/4/5 gates.
 """
 
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,7 @@ STATE3 = ('{"validator_runs": [{"stage": 3, '
 def manifest(tmp: Path, *, with_file: bool = True) -> Path:
     """Write the batch manifest, optionally with the cited keep file."""
     batch = tmp / "references" / "visual-research" / "b1-ob"
+    shutil.rmtree(batch, ignore_errors=True)
     (batch / "images").mkdir(parents=True, exist_ok=True)
     (batch / "SELECTION.md").write_text(
         "# Selection\n\ntrigger: onboarding hero study\n\n"
@@ -155,7 +157,7 @@ loading | content | empty | error | offline | permission-denied
 """
 
 
-def handoff_spec(tmp: Path, *, cite: bool = False) -> Path:
+def handoff_spec(tmp: Path, *, cite: bool = False, bare: bool = False) -> Path:
     (tmp / "feature-screens").mkdir(parents=True, exist_ok=True)
     body = FS_OK
     if cite:
@@ -180,6 +182,8 @@ def handoff_spec(tmp: Path, *, cite: bool = False) -> Path:
         "| `EI-001` | the answer dominates | `UC-001` | `VD-001` |\n",
         encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE4, encoding="utf-8")
+    if not bare:
+        manifest(tmp, with_file=True)
     return tmp
 
 
@@ -202,7 +206,7 @@ Layout variants (≥1 for Medium/Dense): stacked narrow variant.
 """
 
 
-def wireframe_spec(tmp: Path, *, cite: bool = False) -> Path:
+def wireframe_spec(tmp: Path, *, cite: bool = False, bare: bool = False) -> Path:
     (tmp / "wireframes").mkdir(parents=True, exist_ok=True)
     (tmp / "feature-screens").mkdir(parents=True, exist_ok=True)
     extra = f"\ninformed-by: {CITE} structural precedent\n" if cite else ""
@@ -238,10 +242,12 @@ def wireframe_spec(tmp: Path, *, cite: bool = False) -> Path:
         "# Design Direction\n`EI-001` realizes calm under `VD-001`.\n",
         encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE5, encoding="utf-8")
+    if not bare:
+        manifest(tmp, with_file=True)
     return tmp
 
 
-def dd_spec(tmp: Path, *, cite: bool = False) -> Path:
+def dd_spec(tmp: Path, *, cite: bool = False, bare: bool = False) -> Path:
     extra = f"\ninformed-by: {CITE} mood anchor\n" if cite else ""
     (tmp / "Design_Direction.md").write_text(
         "# Demo — Design Direction\n\n## §1. Concept Directions\n\n"
@@ -256,6 +262,8 @@ def dd_spec(tmp: Path, *, cite: bool = False) -> Path:
         "## §5. VD Annex\n\nVD-001 adopt record.\n",
         encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE3, encoding="utf-8")
+    if not bare:
+        manifest(tmp, with_file=True)
     return tmp
 
 
@@ -264,10 +272,15 @@ class VisualHandoffTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="vr-handoff-") as t:
             out = run_gate(HGATE, handoff_spec(Path(t)))
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+    def test_missing_batch_fails(self):
+        with tempfile.TemporaryDirectory(prefix="vr-handoff-") as t:
+            out = run_gate(HGATE, handoff_spec(Path(t), bare=True))
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("visual-research-missing", out.stdout)
 
     def test_cite_without_manifest_fails(self):
         with tempfile.TemporaryDirectory(prefix="vr-handoff-") as t:
-            out = run_gate(HGATE, handoff_spec(Path(t), cite=True))
+            out = run_gate(HGATE, handoff_spec(Path(t), cite=True, bare=True))
             self.assertEqual(out.returncode, 1)
             self.assertIn("visual-ref-no-manifest", out.stdout)
 
@@ -292,10 +305,15 @@ class VisualWireframeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="vr-wf-") as t:
             out = run_gate(WGATE, wireframe_spec(Path(t)))
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+    def test_missing_batch_fails(self):
+        with tempfile.TemporaryDirectory(prefix="vr-wf-") as t:
+            out = run_gate(WGATE, wireframe_spec(Path(t), bare=True))
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("visual-research-missing", out.stdout)
 
     def test_cite_without_manifest_fails(self):
         with tempfile.TemporaryDirectory(prefix="vr-wf-") as t:
-            out = run_gate(WGATE, wireframe_spec(Path(t), cite=True))
+            out = run_gate(WGATE, wireframe_spec(Path(t), cite=True, bare=True))
             self.assertEqual(out.returncode, 1)
             self.assertIn("visual-ref-no-manifest", out.stdout)
 
@@ -312,10 +330,15 @@ class VisualDesignDirectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="vr-dd-") as t:
             out = run_gate(DGATE, dd_spec(Path(t)))
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+    def test_missing_batch_fails(self):
+        with tempfile.TemporaryDirectory(prefix="vr-dd-") as t:
+            out = run_gate(DGATE, dd_spec(Path(t), bare=True))
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("visual-research-missing", out.stdout)
 
     def test_cite_without_manifest_fails(self):
         with tempfile.TemporaryDirectory(prefix="vr-dd-") as t:
-            out = run_gate(DGATE, dd_spec(Path(t), cite=True))
+            out = run_gate(DGATE, dd_spec(Path(t), cite=True, bare=True))
             self.assertEqual(out.returncode, 1)
             self.assertIn("visual-ref-no-manifest", out.stdout)
 

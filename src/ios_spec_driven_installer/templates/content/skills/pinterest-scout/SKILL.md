@@ -26,9 +26,10 @@ across 8 categories, scrapped). The layout rule:
 
 ### Pipeline mode (invoked from project-docs Step 3/4/5)
 
-The standalone home above stays for direct use. When a project-docs skill
-invokes this skill, the batch home moves under the project so gates can
-resolve cites:
+The standalone home above stays for direct use. The project-docs Stage-3
+visual hook always invokes this skill in pipeline mode; the batch home
+moves under the project so gates can resolve cites:
+- Brief rule for pipeline mode: build `SEARCH-BRIEF.md` from the already-read PRD §5 + mobile libraries (DD P0) — never brief blind; a query without product + platform knowledge searches wrong.
 
 - Home: `specs/[project]/references/visual-research/bN-<slug>/` (same
   inside layout: `SEARCH-PLAN.md`, `_pool_qN/`, `candidates.json`,

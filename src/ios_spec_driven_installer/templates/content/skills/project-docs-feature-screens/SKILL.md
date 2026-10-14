@@ -77,7 +77,7 @@ Shared rules (file location, file safety, user confirmation, chain/ID ownership)
 7. **Merge/split.** Merge when: same goal, same object/context, same task session, frequently used together, no independent re-entry, leaving would lose context. Split when: goal changes, object/context changes substantially, cognitive load runs high, workflow is long/prolonged, users/permissions/entitlements differ materially, a branch has independent start/end/re-entry, or the area is a genuine top-level destination. Deciding question: would separation make the task materially clearer, or merely add navigation?
 8. **Assign + freeze.** Fill each row's `Screen` (`FS-XXX` + role); every non-obvious assignment gets a one-sentence rationale. A function repeats on two screens only with a contextual reason (different intent/object/stage/frequency); otherwise consolidate. Then freeze: downstream stages cite `F-XXX`, never re-mint or renumber.
 - **Onboarding value cover.** When the PRD §8 inventory holds onboarding screens, the map holds ≥1 `P0`/`P1` function per onboarding screen (see `references/_onboarding.md` §2 Rule 3) — the value each screen will prove.
-- **Visual-research hook (opt-in, P0).** `ANALYSIS.md` function-distribution informs Necessity/merge-split thinking only — it never creates, deletes, or reprioritizes functions; map rows still derive from PRD §5 (see `_visual-research.md` fence 3).
+- **Visual-research hook (required, P0).** `ANALYSIS.md` function-distribution informs Necessity/merge-split thinking only — it never creates, deletes, or reprioritizes functions; map rows still derive from PRD §5. The manifest always exists (required Stage-3 output); a missing one fails the gate before P1 (see `_visual-research.md` fence 3/6).
 
 Per-screen FS files MUST cite this map: every §5 action carries exactly one `F-XXX`; every §1 carries exactly one closed-list `Necessity` reason (see `skills/project-docs-feature-screens/references/Feature_Screen.md`).
 
@@ -92,7 +92,7 @@ For each screen in the PRD §8 inventory:
 3. **Restate the Screen Value Contract**: primary value/action, minimum evidence, supporting/deferred information, and memorable carrier. Treat it as an invariant alongside First Glance.
 4. **Verify the screen can exist as its own context** via the P0 Necessity Test (exactly one strongest reason recorded in §1). A screen §8 lists but this stage defers is recorded as `deferred` in `Feature_Screen.md` with the reason; a screen this stage adds that §8 does not list is a §8 gap — fix §8 first.
 - **Onboarding screens** follow `references/_onboarding.md` §3 on top of the above (hero imagery, value-proof, personalization) — the six read as one first-run argument, each proving one `P0`/`P1` function.
-- **Visual-research cites (opt-in).** §3 grouping, §8 tier rationale, Counter Hypothesis, and hero carrier choice may cite `visual-research/…` ANALYSIS rows as structural precedent; every cite resolves under `references/` or the gate fires `visual-ref-dangling`.
+- **Visual-research cites.** §3 grouping, §8 tier rationale, Counter Hypothesis, and hero carrier choice may cite `visual-research/…` ANALYSIS rows as structural precedent; every cite resolves under `references/` or the gate fires `visual-ref-dangling`.
 
 ### P2: Read Context (Selective per Screen)
 

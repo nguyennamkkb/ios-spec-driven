@@ -116,6 +116,11 @@ def minimal_dd(tmp: Path, *, broken: str = "") -> Path:
             ]}),
             encoding="utf-8",
         )
+    batch = tmp / "references" / "visual-research" / "b1-demo"
+    (batch / "images").mkdir(parents=True, exist_ok=True)
+    (batch / "SELECTION.md").write_text(
+        "# Selection\n\ntrigger: demo fixture\n", encoding="utf-8")
+    (batch / "images" / "m01_keep.jpg").write_text("x", encoding="utf-8")
     return tmp
 
 

@@ -134,6 +134,14 @@ def run_gate(spec: Path, *extra: str) -> subprocess.CompletedProcess:
         timeout=30,
     )
 
+def add_batch(root: Path) -> None:
+    """Stage-3 visual hook output: every gate spec carries one batch."""
+    batch = root / "references" / "visual-research" / "b1-demo"
+    (batch / "images").mkdir(parents=True, exist_ok=True)
+    (batch / "SELECTION.md").write_text(
+        "# Selection\n\ntrigger: demo fixture\n", encoding="utf-8")
+    (batch / "images" / "m01_keep.jpg").write_text("x", encoding="utf-8")
+
 
 class HandoffGateTests(unittest.TestCase):
     """The gate must pass a clean spec and fire on each defect class."""
@@ -161,6 +169,7 @@ class HandoffGateTests(unittest.TestCase):
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
             '"result": "pass"}]}', encoding="utf-8")
+        add_batch(self.tmp)
 
     def tearDown(self):
         import shutil
@@ -630,6 +639,7 @@ class HandoffFunctionMapTests(unittest.TestCase):
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
             '"result": "pass"}]}', encoding="utf-8")
+        add_batch(self.tmp)
 
     def tearDown(self):
         import shutil
