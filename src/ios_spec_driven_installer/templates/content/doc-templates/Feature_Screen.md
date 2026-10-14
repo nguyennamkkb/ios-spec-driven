@@ -23,12 +23,13 @@
 - **Entry points**: [the paths INTO this screen — tab / deeplink / push / nav / the `FS-YYY` that pushes here — with params. **Not** a description of what the screen contains; that is §6's `content` line.]
 - **Exit targets**: [`FS-YYY` on action / back behavior — pop, dismiss, no side-effect pushes]
 - **Back behavior**: [..]
+- **Route table + time budget (entry-point screens only; N/A with reason otherwise)**: [first-run→? / returning→? / lock→? + budget, e.g. arrival ≤1.8s cold start]
 
 ---
 
 ## §3. Sections + Components
 
-Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries both sub-lines** — `touch target` and `safe-area notes`; a section without them is not yet specified. A run kept `touch target` in 26/26 files and `safe-area notes` in 3:
+Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries both sub-lines** — `touch target` and `safe-area notes`; a section without them is not yet specified. A run kept `touch target` in 26/26 files and `safe-area notes` in 3. Commodity/transient screens (e.g. launch gate) may use a single gate section + one `chrome` line for brand/footer instead of one section per chrome element.
 
 1. **[Section 1]** — [components, order, why grouped]
    - touch target: [smallest tappable element + measured pt, sized against the WF touch ladder in `wireframes/` (quick-ref ≥44pt lives there — no hard floor is set here) or exception + rationale]
@@ -44,6 +45,7 @@ Ordered sections with per-section components (composition + grouping justificati
 | Field | Type | Required? | Validation | Error key |
 |-------|------|-----------|------------|-----------|
 | [name] | [string / int / ISO8601 / enum ..] | [yes/no + derived rule] | [rule] | [message key] |
+> **Onboarding personalization block:** every onboarding input row must additionally state Required? (no + its default) | Downstream payoff (which screen consumes it) | Skip behavior (what happens when skipped). Non-onboarding screens omit this.
 
 ---
 
@@ -72,17 +74,7 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 
 ### §6.1 WF State Crosswalk
 
-> WF (Stage 5) uses 7 terms against this section's 6. Same bridge as `Wireframes.md` §2 State Crosswalk — one mapping, stated twice.
-
-| FS §6 (6) | WF §E (7) |
-|---|---|
-| `loading` | `Loading` |
-| `content` | `Success` (data on screen) |
-| `empty` | `Empty` |
-| `error` | `Error` |
-| `offline` | `Error` (network) — no WF keyword of its own, by decision not omission |
-| `permission-denied` | `Disabled` — no WF keyword of its own, by decision not omission |
-| *(none)* | `First Visit` / `Returning` (visit axis, WF-only) |
+> WF (Stage 5) uses 7 terms against this section's 6: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`, plus WF-only `First Visit`/`Returning`. Full bridge: `Wireframes.md` §2 State Crosswalk — do not copy the table here.
 
 ---
 
@@ -103,6 +95,7 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 > **At most ONE `IMMEDIATE` element per screen** — the element that answers the screen's central question. More than one is a hierarchy failure, not a nuance: if everything is immediate, nothing is.
 
 Classify every action/element on THIS screen — **one row per element**. The Visibility cell holds exactly one class token and nothing else: a single row packing several classes into the Element cell is not a matrix, and neither a reader nor the gate can count it.
+> **Narrative screens (no §4 input, e.g. welcome/paywall) record one value-proof row first:** [preview/testimonial/count element + why it is evidence, not decoration]. Non-narrative screens omit this row.
 > **Rationale cites value, never taste.** Every Rationale cell names the user value or task evidence the classification serves — never a styling preference or a bare assertion.
 
 
@@ -129,6 +122,7 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 1. Given [..] When [..] Then [..]
 2. Given [..] When [..] Then [..]
 3. Given [..] When [..] Then [..]
+> **Narrative-tier sample (welcome/paywall ONLY — never copy to configurable screens):** Given [narrative screen] When it renders Then [all content visible without scrolling on a reference phone].
 
 ---
 
@@ -162,6 +156,9 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [ ] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
 - [ ] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [ ] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
+- [ ] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
+- [ ] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
 
 ### Cross-Document (downstream consumers)
 

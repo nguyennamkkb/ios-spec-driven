@@ -3,40 +3,6 @@ name: project-docs-feature-screens
 description: Build the Step-4 Feature Screen set — function map with frozen F-XXX, per-screen FS-XXX build contracts with UC/EI trace, and the machine handoff gate — before any FR or wireframe work. Use when specifying per-screen build contracts before FR derivation and wireframe composition.
 ---
 
-# Required Skills & Files
-
-Before executing this skill, you MUST read these files and invoke these skills:
-
-1. `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` — per-screen build-contract template §§1–10 (read first; copied once per screen, never concatenated)
-2. `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` — function-map seed (P0 inventory table + audits)
-3. `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
-4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
-5. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule + ID ownership).
-6. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
-
-**Stage 3 inputs (chain-native):**
-
-7. `specs/[project-name]/PRD.md` — PRD (REQUIRED; Product Truth §5 + §8 screen inventory + §7 navigation model)
-8. `specs/[project-name]/Design_Direction.md` §§1–3 — approved concept direction + Identity Statement + First Glance/Counter Hypothesis + §2 EI Annex (REQUIRED)
-9. `specs/[project-name]/Overview.md` — vision/architecture context (medium/large; skipped when small)
-
----
-
-1. **FS-XXX and F-XXX IDs allocate here ONLY.** No other skill allocates FS-XXX or F-XXX — not upstream (PRD, Design Direction), not downstream (FR, wireframes, flows).
-2. **No forward links at this stage.** Screens record UC + EI trace only. `WF-XXX` / `FR-XXX` links attach at their stages, never here. (Sole exception, owned elsewhere: at Step 5 the wireframes skill back-fills allocated `WF-XXX` into each `FS-XXX` §1 trace — see P5 and the Output Contract.)
-3. **No VD tokens, no visual styling.** Colors, fonts, spacing values, motion curves stay in `Design_Direction.md` §§4–5.
-4. **No silent override of PRD §7.** If a screen needs a navigation/architecture model different from PRD §7.2, record a `PDR-` entry and update the PRD first — never apply it in an FS file.
-5. **Screen Value Contract is per-screen.** Every FS records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
-6. **Function is not control.** Every function is a user-observable capability/outcome (`verb + object`), never a UI control.
-7. **Write files only under `specs/[project-name]/`.**
-8. **Always create split format** — master index + one file per screen in one pass. Never produce a monolithic intermediate.
-9. **Missing info stays `DEFERRED: <question>`** — never invented.
-10. **Persist before review**: the frozen function map MUST exist before any per-screen file cites it.
-
-11. **No screen inflation.** A new `FS-XXX` is valid only on a change of context. Modal / Bottom Sheet / Accordion / Dialog / Tooltip, and the Error/Empty/Loading states, MUST NOT get their own FS — they are UI States of the parent screen.
-
----
-
 # Create Feature Screen Document Set
 
 ## When to Use
@@ -68,11 +34,30 @@ feature-screens/
 
 ## Prerequisites
 
-- `specs/[project-name]/PRD.md` exists and is approved (Product Truth §5 provides Source UC refs + feature groups; §8 provides the screen inventory order)
-- `specs/[project-name]/Design_Direction.md` §§1–3 exist (approved direction + First Glance + Counter Hypothesis + §2 EI Annex)
-- `specs/[project-name]/Overview.md` exists (medium/large; skipped when small)
+- `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` — per-screen build-contract template §§1–10 (read first; copied once per screen, never concatenated)
+- `{{IDE_CONFIG_DIR}}doc-templates/feature-screens/_function-map.md` — function-map seed (P0 inventory table + audits)
+- `{{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
+- `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
+- `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
+- `project-docs-contract` — Workflow contract: slug alignment + sub-spec rule + ID ownership (invoke)
+- `specs/[project-name]/PRD.md` — REQUIRED: Product Truth §5 (Source UC refs + feature groups) + §8 screen inventory + §7 navigation model
+- `specs/[project-name]/Design_Direction.md` §§1–3 — REQUIRED: approved concept direction + Identity Statement + First Glance/Counter Hypothesis + §2 EI Annex
+- `specs/[project-name]/Overview.md` — vision/architecture context (medium/large; skipped when small)
 
----
+## Non-Negotiable Rules
+
+Shared rules (file location, file safety, user confirmation, chain/ID ownership) → `project-docs-lifecycle` + `project-docs-contract`, never restated here.
+
+1. **FS-XXX and F-XXX IDs allocate here ONLY.** No other skill allocates FS-XXX or F-XXX — not upstream (PRD, Design Direction), not downstream (FR, wireframes, flows).
+2. **No forward links at this stage.** Screens record UC + EI trace only. `WF-XXX` / `FR-XXX` links attach at their stages, never here. (Sole exception, owned elsewhere: at Step 5 the wireframes skill back-fills allocated `WF-XXX` into each `FS-XXX` §1 trace — see P5 and the Output Contract.)
+3. **No VD tokens, no visual styling.** Colors, fonts, spacing values, motion curves stay in `Design_Direction.md` §§4–5.
+4. **No silent override of PRD §7.** If a screen needs a navigation/architecture model different from PRD §7.2, record a `PDR-` entry and update the PRD first — never apply it in an FS file.
+5. **Screen Value Contract is per-screen.** Every FS records primary value/action, minimum evidence, supporting/deferred information, and its dominant information carrier.
+6. **Function is not control.** Every function is a user-observable capability/outcome (`verb + object`), never a UI control.
+7. **Always create split format** — master index + one file per screen in one pass. Never produce a monolithic intermediate.
+8. **Missing info stays `DEFERRED: <question>`** — never invented.
+9. **Persist before review**: the frozen function map MUST exist before any per-screen file cites it.
+10. **No screen inflation.** A new `FS-XXX` is valid only on a change of context. Modal / Bottom Sheet / Accordion / Dialog / Tooltip, and the Error/Empty/Loading states, MUST NOT get their own FS — they are UI States of the parent screen.
 
 ## Workflow
 
@@ -136,7 +121,6 @@ file_path = feature-screens/FS-NNN-[slug].md
 ```
 
 #### 4.2 Generate the file using the §§1–10 skeleton
-
 Every per-screen file MUST follow `doc-templates/Feature_Screen.md` §§1–10:
 
 | Section | Required content |
@@ -174,16 +158,20 @@ A `Feature_Screen.md` containing screens inline is a monolithic document — no 
 5. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause.
 6. **Back-fill receptacle (written by others, never here).** After Step 5 allocates `WF-XXX`, the wireframes skill writes each `WF-XXX` into the corresponding `FS-XXX` §1 trace (two-phase trace, phase 2). Re-runs of the gate AFTER that back-fill must pass `--allow-backfill`, or the gate correctly fires on the legal back-fill. This skill never writes `WF-XXX` itself — the Step-5 back-fill is the SOLE exception to this skill's file ownership.
 
----
+## State Writes
 
-## Validation
+Owned keys (this skill writes ONLY these):
 
-Validation by:
+- `checklists.featurescreen = "complete"`
+- `completed_steps` includes 4
+- `state.validator_runs` += `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": [...]}` (one entry per gate run; see P5)
+
+## Checklist
+
+Validation by (pointer — item texts live in the template; gate commands stay here):
+
+- **Checklist sections** at end of `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` (per-screen §§1–10 + cross-document items) — self-verify every item before declaring complete.
 - **Machine handoff gate (Stage 4 → Stage 5)** — after Stage 4 is complete, run `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` BARE (pre-backfill: any WF/FR cite fails). Non-zero exit blocks Stage 5. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
-- **Checklist sections** at end of:
-  - `{{IDE_CONFIG_DIR}}doc-templates/Feature_Screen.md` (per-screen §§1–10 + cross-document items)
-
----
 
 ## Error Handling
 
@@ -193,12 +181,9 @@ Validation by:
 - **Screen §8 lists but deferred / screen added but §8 gap**: record `deferred` + reason in the index, or fix §8 first.
 - **Visual styling selected outside stage 3 UI direction**: STOP. Design tokens are chosen at stage 3 UI direction and recorded in `Design_Direction.md` §5. Remove any visual styling from feature screens.
 - **FS-XXX / F-XXX ID reused**: STOP. IDs are sequential and globally unique. Renumber the newcomer, never the existing.
-- **Action without its F-XXX cite**: unmapped work — return to the frozen map, never invent an inline function.
 - **More than one `IMMEDIATE` in §8**: hierarchy failure — demote until exactly one answers the screen's central question.
 - **Handoff gate fails**: revise, re-run the gate; never proceed to Stage 5 on a failing gate.
 - **Checklist incomplete**: revise, re-run checklist.
-
----
 
 ## Output Contract
 
@@ -211,6 +196,6 @@ Validation by:
 - No `WF-XXX` / `FR-XXX` links written at this stage (phase-1 trace only)
 - Machine handoff gate ran clean (bare) and the run is in `state.validator_runs`
 - No design tokens, no visual styling in this output (UI Design step concern)
-- Every reaction cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2)
 - Every §3 section carries `touch target` + `safe-area notes`; touch targets ≥44pt; primary CTA in thumb zone; no overflow at 390pt width
+- Every reaction cites `use-cases/_actions-catalog.md §X.Y` (project copy, seeded by FR P2)
 - **Ownership exception (sole):** `FS-XXX` §1 trace receives `WF-XXX` back-fill writes from `project-docs-wireframes` at Step 5. No other skill writes files owned by this skill.

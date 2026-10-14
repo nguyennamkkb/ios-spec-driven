@@ -3,24 +3,6 @@ name: project-docs-prd
 description: Create PRD.md through interactive discovery and market research. Use when creating PRD, conducting market analysis, defining product strategy.
 ---
 
-# Required Skills & Files
-
-Before executing this skill, you MUST read these files and invoke these skills:
-
-1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` — PRD template
-2. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
-3. Invoke the `project-docs-contract` skill for Workflow contract.
-## Non-Negotiable Rules
-
-- **Ask discovery questions first.** No research before the user answers.
-- **Wait for answers.** Do not guess or fill in answers yourself.
-- **No invented data.** Every number, ranking, and market claim needs a real source. If you cannot find one, say so.
-- **28 sources MINIMUM.** Do not stop research until you have at least 28 unique sources. Target 35-50.
-- **User has high quota.** Use web search extensively. Do not conserve searches.
-- **Each competitor needs 5-8 sources.** App Store + Sensor Tower + AppMagic + Apptopia + reviews + community minimum.
-- **Count your sources before finishing.** If you have fewer than 28, continue researching.
-- Write files only under `specs/[project-name]/`.
-
 # Create PRD.md
 
 ## When to Use
@@ -39,12 +21,23 @@ Create a PRD.md through interactive discovery and market research. Every claim m
 
 - User is available to answer discovery questions
 - Web search and fetch tools are accessible. **No WebSearch tool?** Use the bundled fallback: `bash {{IDE_CONFIG_DIR}}skills/project-docs-prd/scripts/ddg.sh "query"` (prints `URL | title` per line, one per result). Same 28-source minimum applies.
+- Lifecycle + contract: invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation) and the `project-docs-contract` skill for Workflow contract. Shared rules live there and are not restated here.
+
+## Non-Negotiable Rules
+
+- **Ask discovery questions first.** No research before the user answers.
+- **Wait for answers.** Do not guess or fill in answers yourself.
+- **No invented data.** Every number, ranking, and market claim needs a real source. If you cannot find one, say so.
+- **28 sources MINIMUM.** Do not stop research until you have at least 28 unique sources. Target 35-50.
+- **User has high quota.** Use web search extensively. Do not conserve searches.
+- **Each competitor needs 5-8 sources.** App Store + Sensor Tower + AppMagic + Apptopia + reviews + community minimum.
+- **Count your sources before finishing.** If you have fewer than 28, continue researching.
 
 ---
 
 ## Workflow
 
-### Phase 1: Discovery
+### P1: Discovery
 
 Ask the user these 5 questions. **Wait for all answers before proceeding.**
 
@@ -136,7 +129,7 @@ If template is not yet at project root, copy from `{{IDE_CONFIG_DIR}}doc-templat
 
 The Checklist section at end of `PRD.md` template reads `.project-docs-state.json` to apply per-size thresholds. Override at the project's own risk.
 
-### Phase 2: Comprehensive Market Research (Multi-Stage with Checkpoints)
+### P2: Comprehensive Market Research (Multi-Stage with Checkpoints)
 
 **Objective**: Gather rich competitive intelligence from **MINIMUM 28-30 distinct sources**, targeting **35-50 sources** for thorough coverage.
 
@@ -215,140 +208,21 @@ Ready to proceed to Phase 2C (Competitors 4-5 + Final Research)?
 
 #### Research Strategy (Within Each Sub-Phase)
 
-**CRITICAL INSTRUCTIONS:**
-- **DO NOT stop early** - 28 sources is the bare minimum
-- **User has high quota** - use web search extensively
-- **Each search query should return multiple sources** - explore all results, not just the first
-- **For each competitor, gather 5-8 sources minimum**
-- **If you reach 20 sources and think you're done, YOU ARE NOT** - continue to 28+ minimum
-- **Quality AND quantity matter** - aim for 35-50 total sources
+**CRITICAL INSTRUCTIONS: DO NOT stop early** — 28 sources is the bare minimum, target 35-50. **5-8 sources per competitor**; each query should return multiple sources — explore all results, not just the first. **If you reach 20 sources and think you're done, YOU ARE NOT.** Execute searches across ALL channels below.
 
-Execute searches across ALL these channels. Do NOT stop at first results.
+**2.1 Academic & Industry Reports (MINIMUM 4 sources - TARGET 6-8). Priority: data from January 2025 to current month 2026.** Query industry whitepapers and trend analyses (`WebSearch`: `"[product category] market analysis 2025" OR "[product category] market analysis 2026" filetype:pdf`, consultant sites, Statista, market-size/CAGR forecasts). **DO NOT stop at 2-3 reports.** Record exact publication date per source; only 2025–2026 data counts.
 
-**2.1 Academic & Industry Reports (MINIMUM 4 sources - TARGET 6-8)**
-**Priority: Data from January 2025 to current month 2026**
-- Use `WebSearch` with queries like:
-  - `"[product category] market analysis 2025" OR "[product category] market analysis 2026" filetype:pdf`
-  - `"[product category] trends 2025" OR "[product category] trends 2026" site:mcKinsey.com OR site:deloitte.com OR site:pwc.com`
-  - `"[competitor name]" report 2025 OR 2026 site:statista.com`
-  - `"mobile app trends [category]" after:2024-12-31`
-  - `"[category] market size 2025" OR "2026" site:mordorintelligence.com OR site:precedenceresearch.com`
-  - `"[category] industry report 2025" OR "2026" site:researchandmarkets.com`
-  - `"[category] CAGR 2025" OR "2026" market forecast`
-  - `"digital [category] market" 2025 OR 2026 growth trends`
-- Target: Industry whitepapers, research reports, trend analyses
-- **DO NOT stop at 2-3 reports** - find at least 4, ideally 6-8
-- **Filter**: ONLY use sources from 2025 to current month 2026; exclude older data unless absolutely necessary
-- **Note publication dates**: Always record exact publication date in Evidence Table
-- **Date validation**: Check PDF metadata or article date to confirm data is from 2025 or 2026
+**2.2 News & Tech Blogs (MINIMUM 5 sources - TARGET 8-10). Priority: January 2025 to current month 2026 ONLY** with strict time filters (`after:2024-12-31`): competitor reviews/launches/funding, category comparisons, best-of lists. Verify each article's publication date before using; reject 2024 or earlier unless critical historical context.
 
-**2.2 News & Tech Blogs (MINIMUM 5 sources - TARGET 8-10)**
-**Priority: Data from January 2025 to current month 2026 ONLY**
-- Use `WebSearch` with strict time filters:
-  - `"[competitor] app review" site:techcrunch.com OR site:theverge.com after:2024-12-31`
-  - `"[competitor] funding" OR "[competitor] launch" after:2024-12-31`
-  - `"[problem space] startup" site:producthunt.com after:2024-12-31`
-  - `"[category] apps comparison" after:2024-12-31`
-  - `"[category] market trends" 2025 OR 2026`
-  - `"[competitor] update" OR "new features" site:9to5mac.com OR site:macrumors.com after:2024-12-31`
-  - `"best [category] apps 2025" OR "2026" site:theverge.com OR site:arstechnica.com`
-  - `"[category] app trends" site:venturebeat.com OR site:techcrunch.com after:2024-12-31`
-- Use `WebFetch` on promising URLs
-- **DO NOT stop at 3-4 articles** - find at least 5, ideally 8-10
-- **Date verification**: Check article publication date before using
-- **Exclusion**: Reject articles from 2024 or earlier unless critical historical context
-- **Note**: Articles must be dated between 2025-01-01 and current month 2026
+**2.3 Market Intelligence Platforms (REQUIRED).** Research the market and category on public intelligence platforms (HIGHLY PREFERRED — target 3–5 platforms: **Sensor Tower**, **AppMagic**, **Apptopia**, **AppTweak**, **data.ai** via `WebSearch` such as `"[app name]" download estimates sensortower 2025`, `"[category] apps" market analysis appmagic 2025 OR 2026`). **Paywall handling:** first try public blog posts/reports; if blocked, search third-party articles citing the platform (`"according to Sensor Tower" "[app name]" 2025`); final fallback is direct App Store data + tech press + company releases + community metrics. In the Evidence Table, note cited-not-direct access as `Source: TechCrunch citing Sensor Tower data`.
 
-**2.3 Market Intelligence Platforms (REQUIRED)**
+**Extract metrics** (with data freshness indicators): Download estimates (1K+–10M+ ranges) — **note: estimate date**; Revenue estimates (if public) — **note: report publication date**; Category rankings — **note: ranking date**; User ratings — **note: current as of [date]**; Update frequency + version history; Featured status — **note: observation date**.
 
-**Use these platforms to research the market and category before identifying competitors:**
+**Data Freshness Rule (STRICT)** — single rule for all channels. **Valid date range**: January 1, 2025 to current month 2026 only. **App store data**: Real-time ✅ — always current. **Third-party estimates** (Sensor Tower, AppMagic, Apptopia): 2025-2026 reports only. **News/Articles**: 2025-2026; reject 2024 or earlier. **Always include data collection date** in Evidence Table as `Collected: YYYY-MM-DD`.
 
-**Public Intelligence Platforms** (HIGHLY PREFERRED - target 3-5 platforms):
+**2.4 Identify Top 5 Competitors.** From research across all channels, identify exactly 5 competitors and find each official iOS App Store link (`https://apps.apple.com/app/[app-name]/id[app-id]` via `"[app name] site:apps.apple.com"`). Verify each link by visiting the page. **Do NOT proceed to the next step until you have confirmed App Store links for all 5 competitors.**
 
-| Platform | Data Available | Access Method | Recency | Paywall Risk |
-|----------|---------------|---------------|---------|--------------|
-| **Sensor Tower** | Blog posts, reports, market indices, download/revenue estimates, ad performance insights | `WebSearch`: `site:sensortower.com "[app name]" OR "[category] market" after:2024` | Reports from 2025-2026 | Medium (blog posts free, detailed data paid) |
-| **AppMagic** | Public top charts, live store rankings, market research reports | `WebSearch`: `site:appmagic.com top charts "[category]" 2025` | Live rankings + 2025-2026 reports | Medium (top charts free, analytics paid) |
-| **Apptopia** | Public top charts, trending pages, blog with data model explanations | `WebSearch`: `site:apptopia.com "[app name]" market data 2025` | Current data + 2025 analysis | Medium (blog free, data paid) |
-| **AppTweak** | ASO insights, keyword rankings, market intelligence | `WebSearch`: `site:apptweak.com "[category]" insights 2025 OR 2026` | Current rankings + trends | High (most data behind paywall) |
-| **data.ai** (App Annie) | Market estimates via Sensor Tower acquisition | `WebSearch`: `site:data.ai OR site:appannie.com "[category]" report 2025` | 2025-2026 reports | High (enterprise-focused) |
-
-**Paywall Handling Strategy**:
-1. **First attempt**: Use `WebSearch` to find public blog posts, reports, and press releases from these platforms
-2. **If paywall blocked**: Search for third-party articles citing these platforms:
-   - `"according to Sensor Tower" "[app name]" 2025`
-   - `"Sensor Tower data shows" "[category]" 2025`
-   - `"AppMagic report" "[app name]" downloads 2025`
-3. **Fallback sources** (if all intelligence platforms blocked):
-   - Direct App Store rankings and reviews (always accessible)
-   - Tech news articles citing platform data
-   - Company press releases with download/revenue figures
-   - Reddit/HN discussions with user-reported metrics
-4. **Documentation**: In Evidence Table, note: `Source: TechCrunch citing Sensor Tower data` (not direct access)
-
-**Search Query Templates** (prioritize 2025-2026):
-```
-"[app name]" download estimates sensortower 2025
-"[app name]" revenue data apptopia 2025
-"[category] apps" market analysis appmagic 2025 OR 2026
-"[competitor]" ranking app store "[country]" 2025
-"[category]" mobile market report 2025 filetype:pdf
-```
-
-**Extract Metrics** (with data freshness indicators):
-- Download estimates (ranges: 1K+, 10K+, 100K+, 1M+, 10M+) — **note: estimate date**
-- Revenue estimates (if public) — **note: report publication date**
-- Category rankings (Top 10, Top 50, Top 100) — **note: ranking date**
-- User ratings (average, count) — **note: current as of [date]**
-- Update frequency (last update date, version history)
-- Featured status (Editor's Choice, Top Charts) — **note: observation date**
-
-**Data Freshness Rule (STRICT)**:
-- **Valid date range**: January 1, 2025 to current month 2026 only
-- **App store data** (reviews, rankings, downloads): Real-time ✅ — always current
-- **Third-party estimates** (Sensor Tower, AppMagic, Apptopia): Must be from 2025-2026 reports
-- **News/Articles**: Must be dated 2025-2026; reject 2024 or earlier
-- **Always include data collection date** in Evidence Table with format: `Collected: YYYY-MM-DD`
-
-**2.4 Identify Top 5 Competitors**
-
-**After gathering market intelligence, identify exactly 5 competitors for deep research.**
-
-1. From market research across all channels (Academic, News, Intelligence Platforms), identify the **TOP 5 competitors** in the category
-2. For each competitor, find the **official iOS App Store link**:
-   - Format: `https://apps.apple.com/app/[app-name]/id[app-id]`
-   - Use WebSearch: `"[app name] site:apps.apple.com"` or `"[app name] app store link"`
-3. Verify each link by visiting the App Store page
-4. List all 5 competitors with their App Store links in your working notes
-
-**Do NOT proceed to the next step until you have confirmed App Store links for all 5 competitors.**
-
-**2.5 Deep Research Each Competitor**
-
-**For EACH of the 5 competitors**, perform the following research:
-
-**Step A: App Store Analysis** (visit each App Store link):
-- App description, features, screenshots, preview videos
-- User reviews: analyze 20-30 most recent (mix of 1-star, 3-star, 5-star)
-- Rating, download count, price
-- Last update date, version history, supported devices
-- Capture: `Collected: YYYY-MM-DD`
-
-**Step B: Sensor Tower Deep Research** (WebSearch for EACH competitor):
-```
-"[app name]" sensortower 2025 OR 2026
-"[app name]" revenue estimates 2025
-"[app name]" download estimates 2025
-"[app name]" user demographics 2025
-site:sensortower.com "[app name]" 2025
-```
-
-**Step C: Additional Intelligence Platforms** (WebSearch):
-```
-"[app name]" site:appmagic.com 2025
-"[app name]" site:apptopia.com 2025
-"[app name]" top charts rankings 2025
-```
+**2.5 Deep Research Each Competitor.** For EACH of the 5 competitors: **Step A: App Store Analysis** — description, features, screenshots, 20-30 recent reviews (mix of 1-star, 3-star, 5-star), rating, price, last update, supported devices; capture `Collected: YYYY-MM-DD`. **Step B: Sensor Tower Deep Research** (`"[app name]" sensortower 2025 OR 2026`, revenue/download/demographics queries). **Step C: Additional Intelligence Platforms** (`"[app name]" site:appmagic.com 2025`, apptopia, top-chart rankings).
 
 **Extract for Competitor Matrix:**
 | Data Point | Source | Notes |
@@ -362,94 +236,15 @@ site:sensortower.com "[app name]" 2025
 | Strengths | Reviews + Research | Top 3 most praised features |
 | Weaknesses | Reviews + Research | Top 3 common complaints |
 
-**Data Freshness Rule (STRICT)**:
-- **Valid date range**: January 1, 2025 to current month 2026 only
-- **App Store data**: Real-time ✅ — always current
-- **Sensor Tower estimates**: Must be from 2025-2026 reports
-- **Always include data collection date**: `Collected: YYYY-MM-DD`
+**2.6 Community & Social Intelligence (MINIMUM 5 sources - TARGET 8-12). Priority: ONLY discussions from January 2025 to current month 2026.** Cover general tech communities — Reddit (`site:reddit.com`, subreddits r/ios, r/android, r/startups, r/SideProject, r/Entrepreneur, r/Marketing, sorted by New, timestamp 2025-01-01 to current month 2026), Hacker News, Product Hunt (2025–2026 launches only) — plus game-specific (TouchArcade, Pocket Gamer, r/iOSGaming), developer (Indie Hackers, Dev.to, Medium, 2025–2026 only), and social (Twitter/X `since:2025-01-01`, LinkedIn) where accessible. Extract pain points, feature requests, complaints, praise; reject pre-2025 posts.
 
-**2.6 Community & Social Intelligence (MINIMUM 5 sources - TARGET 8-12)**
-**Priority: ONLY discussions from January 2025 to current month 2026**
-
-**SEARCH EXTENSIVELY - DO NOT STOP AT FIRST FEW RESULTS:**
-
-**General Tech Communities**:
-- **Reddit** (`site:reddit.com`):
-  - Subreddits: r/ios, r/android, r/startups, r/SideProject, r/Entrepreneur, r/Marketing
-  - Search: `"[app name]" OR "[competitor]" OR "[problem space]" after:2024-12-31`
-  - **Strict filter**: Sort by "New" and only use posts from 2025-2026
-  - Check post timestamp: must be between 2025-01-01 and current month 2026
-  - Extract: pain points, feature requests, complaints, praise
-  - **Reject**: Any posts from 2024 or earlier
-
-- **Hacker News** (`site:news.ycombinator.com`):
-  - Check "Ask HN" threads, "Show HN" launches
-  - Search: `"[competitor]" OR "[category] app"`
-  - **Filter by date**: Only stories from 2025-2026 (check "past" filter)
-
-- **Product Hunt** (`producthunt.com`):
-  - Search launches in relevant categories
-  - **Filter by "Newest" for 2025-2026 launches ONLY**
-  - Check launch date: must be between 2025-01-01 and current month 2026
-  - Read comments for user reactions
-  - Check "Upcoming" section for pre-launch competitors
-
-**Game-Specific Communities** (if applicable):
-- **TouchArcade** (`toucharcade.com`): iOS game reviews — filter by 2025-2026
-- **Pocket Gamer** (`pocketgamer.com`): Mobile game news — filter by 2025-2026
-- **Reddit gaming**: r/iOSGaming, r/AndroidGaming, r/gamedev — posts from 2025-2026 only
-- **Discord**: Current active discussions (real-time, no date filter needed)
-
-**Developer & Publisher Communities**:
-- **Indie Hackers** (`indiehacker.com`): Search for 2025-2026 product stories ONLY
-- **Dev.to** (`dev.to`): Recent articles from 2025-2026
-- **Medium** (`medium.com`): Company blogs, announcements — 2025-2026 posts ONLY
-
-**Social Media (if accessible)**:
-- **Twitter/X**: Search for 2025-2026 complaints/praise
-  - Query: `"[app name]" OR "[competitor]" since:2025-01-01 until:2026-12-31`
-- **LinkedIn**: Company updates, product launches from 2025-2026
-  - Check post date: must be within valid range
-
-**2.7 User Reviews Deep-Dive (MINIMUM 5 sources - TARGET 10-15)**
-- Extract reviews from:
-  - App Store (iOS): Read 20-30 reviews (1-star, 3-star, 5-star) - **REQUIRED for each competitor**
-  - Google Play: Same analysis - **REQUIRED for each competitor**
-  - G2 Crowd / Capterra (for B2B)
-  - Trustpilot
-  - Reddit review threads
-  - YouTube review videos (check comments)
-- Use `WebSearch`:
-  - `"[app name]" "user review" "pros and cons"`
-  - `"[app name]" review site:reddit.com after:2024-12-31`
-  - `"[app name]" vs "[competitor]" review after:2024-12-31`
-  - `"[app name]" worth it site:reddit.com after:2024-12-31`
+**2.7 User Reviews Deep-Dive (MINIMUM 5 sources - TARGET 10-15).** App Store (iOS) 20–30 reviews (1-star, 3-star, 5-star) — **REQUIRED for each competitor** — plus Google Play — **REQUIRED for each competitor** — plus G2/Capterra, Trustpilot, Reddit threads, YouTube review comments (`"[app name]" "user review" "pros and cons"`, `"[app name]" vs "[competitor]" review after:2024-12-31`).
 
 **CRITICAL**: For 5 competitors, this means **minimum 10 review sources** (2 per competitor: App Store + Google Play), ideally 15+ with additional platforms
 
-**Review Analysis Template**:
-For each competitor, document:
-- **Top 3 praises** (most mentioned positive points)
-- **Top 3 complaints** (recurring negative feedback)
-- **Feature requests** (what users want that doesn't exist)
-- **Comparison mentions** (users comparing to other apps)
+**Review Analysis Template**: for each competitor, document **Top 3 praises** (most mentioned positive points), **Top 3 complaints** (recurring negative feedback), **Feature requests** (what users want that doesn't exist), **Comparison mentions** (users comparing to other apps).
 
-**2.8 Company & Product Research (MINIMUM 4 sources - TARGET 6-8)**
-- **Company websites**: About pages, blogs, press releases
-- **LinkedIn**: Company size, funding announcements, key hires
-- **Crunchbase**: Funding history, investor info
-- **Pitchbook**: (if accessible) Valuation data
-- **Company blogs**: Product updates, feature announcements
-- **Press releases**: Official announcements, partnerships
-- **Investor reports**: If publicly traded or disclosed
-
-**Search queries**:
-- `"[company name]" funding site:crunchbase.com`
-- `"[company name]" site:linkedin.com/company`
-- `"[app name]" press release 2025 OR 2026`
-- `"[company name]" blog product update 2025`
-
-**DO NOT stop at 2-3 sources** - find at least 4, ideally 6-8
+**2.8 Company & Product Research (MINIMUM 4 sources - TARGET 6-8).** Company websites, blogs, press releases; LinkedIn; Crunchbase (`"[company name]" funding site:crunchbase.com`); investor reports (`"[app name]" press release 2025 OR 2026`). **DO NOT stop at 2-3 sources** - find at least 4, ideally 6-8.
 
 #### Minimum Source Requirements (STRICT - DO NOT STOP EARLY)
 
@@ -463,25 +258,9 @@ For each competitor, document:
 | Company Intel | 4 | Crunchbase (free tier), LinkedIn, company blogs, press releases, investor reports | Mix of free/paid |
 | **TOTAL** | **28** | **HARD MINIMUM - NOT A SUGGESTION** | — |
 
-**CRITICAL RULES:**
-- **28 sources is the MINIMUM, not the target**
-- **Target: 35-50 sources for thorough coverage**
-- **DO NOT stop at 18-20 sources** - that is insufficient
-- **Each competitor requires 5-8 sources minimum** (App Store + intelligence platforms + reviews + community)
-- **If intelligence platforms are paywalled, use fallback strategy** (see section 2.3)
-- **If you find fewer than 28 sources, you MUST continue searching**
-- **User has high quota - use it fully**
-- **Track source count in Evidence Table summary row**
+**CRITICAL RULES: 28 sources is the MINIMUM, not the target** — target 35-50; **DO NOT stop at 18-20 sources**. **Each competitor requires 5-8 sources minimum**; paywalled platforms → fallback strategy (see section 2.3). **Fewer than 28 → MUST continue searching. User has high quota - use it fully.** Track source count in Evidence Table summary row.
 
-**Data Quality Priority** (from highest to lowest reliability):
-1. **Direct app store data** (iOS App Store, Google Play) - Primary source
-2. **Established intelligence platforms** (Sensor Tower, AppMagic, Apptopia) - Industry standard
-3. **Company official sources** (blogs, press releases, investor reports) - Verified by company
-4. **Reputable tech media** (TechCrunch, The Verge) - Editorial oversight
-5. **Community feedback** (Reddit, HN) - User sentiment, unverified claims
-6. **Academic/Research** - Methodology-dependent
-
-**Important**: When using third-party estimates (Sensor Tower, AppMagic, etc.), always note in Evidence Table that these are estimates, not official figures.
+**Data Quality Priority** (highest → lowest): Direct app store data > Established intelligence platforms (Sensor Tower, AppMagic, Apptopia) > Company official sources > Reputable tech media (TechCrunch, The Verge) > Community feedback (Reddit, HN) > Academic/Research. **Important**: third-party estimates are estimates, not official figures — note so in the Evidence Table.
 
 #### Evidence Table Format (STRICT)
 
@@ -504,40 +283,30 @@ For each competitor, document:
 | **TOTAL UNIQUE SOURCES** | — | **[COUNT]** | — | — | **2025-01 to 2026-[CURRENT MONTH]** |
 ```
 
-**Data Range Requirements:**
-- **Acceptable**: January 1, 2025 to current month 2026
-- **Exclusion**: Any data from 2024 or earlier (unless explicitly marked as "Historical Context")
-- **Date format**: Use `YYYY-MM-DD` for precision
+**Data Range Requirements:** **Acceptable**: January 1, 2025 to current month 2026. **Exclusion**: 2024 or earlier (unless marked "Historical Context"). **Date format**: `YYYY-MM-DD`.
 
 **Every factual claim in the PRD must have a row here.** If you cannot find a source from 2025-2026, label the claim "unverified" and flag it for the user.
 
 #### Competitor Analysis Template
 
 For each of **exactly 5** competitors, gather:
-
 1. **App Store Link** (REQUIRED - verify before proceeding):
    - Full URL to iOS App Store page
    - Format: `https://apps.apple.com/app/[name]/id[number]`
-
 2. **Product Overview**: Core features, positioning, pricing
-
 3. **User Feedback Themes**: Top 3 praises, top 3 complaints
-
 4. **Market Position**: Downloads estimate (Sensor Tower), rating, update recency
-
 5. **Sensor Tower Data** (REQUIRED for each competitor):
    - Revenue estimates
    - Download trends
    - User demographics
    - Use WebSearch: `"[app name]" sensortower 2025`
-
-6. **Differentiation**: What makes them unique
-
+6. **Differentiation**: What makes them unique (value/capability gaps only — never visual treatment: no colors, tones, layouts; visual differentiation belongs to Design Direction §§1–3)
 7. **Weaknesses**: Gaps you can exploit
 
 Document in a Competitor Matrix before writing PRD.
 
-### Phase 3: Write PRD
+### P3: Write PRD
 
 Create the PRD at `specs/[project-name]/PRD.md`.
 
@@ -547,15 +316,9 @@ Reference the template structure from `doc-templates/PRD.md` for section layout.
 
 #### PRD Sections
 
-The PRD includes all 14 sections covering:
-- Executive Summary, User Research, Competitive Analysis
-- Product Vision, Features & Scope, User Flows
-- Technical Specifications, Screen Inventory, Business Model
-- Success Metrics, Risks, Out of Scope, Timeline, Appendix
+The PRD includes all 14 sections covering: Executive Summary, User Research, Competitive Analysis, Product Vision, Features & Scope, User Flows, Technical Specifications, Screen Inventory, Business Model, Success Metrics, Risks, Out of Scope, Timeline, Appendix. Replace `[project-name]` with the actual project directory name.
 
-Replace `[project-name]` with the actual project directory name.
-
-### Phase 4: Source Count Verification and Checklist
+### P4: Source Count Verification and Checklist
 
 #### Phase 4.1: Verify Evidence Table
 
@@ -568,15 +331,11 @@ Check that Evidence Table has:
 
 Before proceeding, verify source count:
 - **If < 28 sources**: STOP and return to Phase 2C - you have not met the minimum
-- **If 28-34 sources**: Acceptable but consider finding more
-- **If 35-50 sources**: Excellent coverage
-- **If 50+ sources**: Outstanding thoroughness
+- **If 28-34 sources**: Acceptable but consider finding more; **If 35-50 sources**: Excellent coverage; **If 50+ sources**: Outstanding thoroughness
 
 #### Phase 4.3: Checklist
 
-1. Run the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
-2. Resolve any unchecked **[REQUIRED]** items (ask user; missing info → `DEFERRED`, never invent)
-3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
+See `## Checklist` below (template `## Checklist` run + **[REQUIRED]** resolution + `project-docs-lifecycle` confirmation).
 
 #### Phase 4.4: Present Source Count to User
 
@@ -598,9 +357,19 @@ Paywall Limitations (if any):
 
 ---
 
-## Validation
+## State writes (this skill owns)
 
-Validation is performed by the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — read and self-verify every item before declaring the document complete.
+- `size`, `size_confirmed_at`, `project`, `current_step`, `completed_steps` in `.project-docs-state.json` (Q6; copy from `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template` when absent)
+- `checklists.prd` outcome via the `## Checklist` run in `{{IDE_CONFIG_DIR}}doc-templates/PRD.md`
+- Never set another block's keys
+
+## Checklist
+
+1. Run the `## Checklist` section at end of `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` template — self-verify every item before declaring complete
+2. Resolve any unchecked **[REQUIRED]** items (ask user; missing info → `DEFERRED`, never invent)
+3. Follow `project-docs-lifecycle` to present the draft for user confirmation before marking complete
+
+Gate commands live in P4 (Phase 4.1 Evidence Table checks, Phase 4.2 source-count gates) — run verbatim.
 
 ---
 

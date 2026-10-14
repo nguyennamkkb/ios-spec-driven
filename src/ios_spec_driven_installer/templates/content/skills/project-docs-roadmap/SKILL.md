@@ -3,49 +3,6 @@ name: project-docs-roadmap
 description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads ALL 7 upstream doc-sets (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill. Use when planning implementation phases, feature specs, and dependencies after all upstream doc sets are approved.
 ---
 
-# Required Skills & Files
-
-Before executing this skill, you MUST read these files and invoke these skills:
-
-1. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` — Roadmap master index template (read first)
-2. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` — 7-section per-domain reference
-3. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` — app-wide dependency graph reference
-4. `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` — phase template reference
-5. Invoke the `project-docs-lifecycle` skill for Lifecycle.
-6. Invoke the `project-docs-contract` skill for Workflow contract (slug alignment + sub-spec rule).
-7. `specs/[project-name]/PRD.md` — PRD (tech stack via `Overview.md`, project structure via §7)
-8. `specs/[project-name]/PRD.md` §5 Product Truth (REQUIRED)
-9. `specs/[project-name]/Functional_Requirements.md` + `functional-requirements/` — FR (split)
-10. `specs/[project-name]/Design_Direction.md` §§1–5 (REQUIRED; selected direction + VD annex)
-11. `specs/[project-name]/Wireframes.md` + `wireframes/` — Wireframes (split)
-12. `specs/[project-name]/UX_Flows.md` + `ux-flows/` — UX Flows (split)
-13. `specs/[project-name]/Design_Direction.md` §§4–5 — approved UI direction + VD annex (approval input)
-
----
-
-- **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
-- **UI-direction approval is a hard prerequisite.** Require `design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, and approved `Design_Direction.md` §§4–5 before reading roadmap inputs.
-- **Slug 1:1 alignment** across **4** doc-sets: `roadmap/0N-[slug].md` slug MUST match `wireframes/`, `functional-requirements/`, `ux-flows/` slug.
-- **project-structure = directories and files only.** Never include code in roadmap deliverables.
-- **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer. Same rule applies per-domain at the roadmap level.
-- **Phase constraints**: phase count follows `project-docs-contract` scaling — Small (1-2), Medium (2-4), Large (4+). **Maximum 3 specs per phase.**
-- Each phase must state: entry criteria, deliverables, exit criteria (in `_phase-summary.md`).
-- Dependencies must be explicit edges (Spec A depends on Spec B), in `_dependency-graph.md`. **No circular deps.**
-- **Every feature spec must list its screens (WF-XXX).** No spec without screen mapping.
-- **Every WF-XXX must map to exactly one feature spec.** No orphan screens.
-- **Read EI + UI for risk detection.** Flag specs with:
-  - High animation risk (EI motion language, UI motion spec)
-  - Custom interaction risk (EI interaction gravity, WF composition)
-  - Image processing risk (UI imagery + NFR)
-  - Complex state risk (UX Flow state count)
-  - Design-system implementation risk (UI Design tokens, custom components)
-  - Accessibility complexity (A11y mapping in UI Design)
-- **Traceability chain**: every FR/UC/EI/WF must appear in at least one file's `Covers` field.
-- **Always create split format from the start** — master + N domain files + dependency graph + phase summary in one pass. Never produce a monolithic intermediate.
-- Write files only under `specs/[project-name]/`.
-
----
-
 # Create Implementation Roadmap Document Set
 
 ## When to Use
@@ -76,14 +33,29 @@ Source of truth is the 5 upstream split doc sets. Roadmap assigns phases, define
 - `specs/[project-name]/PRD.md` exists (tech stack via `Overview.md`, project structure via §7)
 - `specs/[project-name]/PRD.md` §5 Product Truth exists AND is approved
 - `specs/[project-name]/Functional_Requirements.md` (split) exists AND is approved
-- `specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved
+- `specs/[project-name]/Design_Direction.md` §§1–5 exists AND is approved (incl. §§4–5 UI direction + VD annex)
 - `specs/[project-name]/Wireframes.md` (split) exists AND is approved
 - `specs/[project-name]/UX_Flows.md` (split) exists AND is approved
-- `Design_Direction.md` §§4–5 approved (approval above)
+- Templates: `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md`, `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md`, `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md`, `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md`
+- Shared lifecycle + contract (slug alignment, sub-spec, scaling, ID linkage): see `project-docs-lifecycle`, `project-docs-contract`
 
-If the UI-direction approval is incomplete, STOP and direct the user to record approval; do not create any Roadmap file.
+If the UI-direction approval is incomplete (`design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, approved §§4–5), STOP and direct the user to record approval; do not create any Roadmap file.
 
----
+## Non-Negotiable Rules
+
+- **All 7 upstream doc-sets (PRD, UC, EI, WF, FR, UX Flow, UI) must be approved first.** Roadmap is the final step.
+- **UI-direction approval is a hard prerequisite.** Require `design_direction.status = "approved"`, non-null `design_direction.confirmed_at`, and approved `Design_Direction.md` §§4–5 before reading roadmap inputs.
+- **Slug 1:1 alignment** across **4** doc-sets: `roadmap/0N-[slug].md` slug MUST match `wireframes/`, `functional-requirements/`, `ux-flows/` slug.
+- **project-structure = directories and files only.** Never include code in roadmap deliverables (only template-scaffolding snippets, e.g. `Package.swift`, cited as `[project-structure §X]`).
+- **Sub-spec rule**: any feature spec with >5 High-priority FRs OR >15 total FRs MUST be split into sub-specs by sub-feature, NOT by layer (see `project-docs-contract` §Sub-Spec Splitting). Same rule applies per-domain at the roadmap level.
+- **Phase constraints**: phase count follows `project-docs-contract` scaling — Small (1-2), Medium (2-4), Large (4+). **Maximum 3 specs per phase.**
+- Each phase must state: entry criteria, deliverables, exit criteria (in `_phase-summary.md`).
+- Dependencies must be explicit edges (Spec A depends on Spec B), in `_dependency-graph.md`. **No circular deps.**
+- **Every feature spec must list its screens (WF-XXX).** No spec without screen mapping.
+- **Every WF-XXX must map to exactly one feature spec.** No orphan screens.
+- **Read EI + UI for risk detection.** Flag specs with animation / custom interaction / image processing / complex state / design-system implementation / accessibility complexity risks (risk table at P3.5).
+- **Traceability chain**: every FR/UC/EI/WF must appear in at least one file's `Covers` field.
+- **Always create split format from the start** — master + N domain files + dependency graph + phase summary in one pass. Never produce a monolithic intermediate.
 
 ## Workflow
 
@@ -134,12 +106,13 @@ Map FR sections (per-domain) to specs. Apply these rules:
 
 - **Each FR domain = one or more feature specs.** A domain with many UCs may produce multiple specs (e.g., `01-auth-account` → `auth-login` + `auth-signup` + `auth-password-reset`).
 - **FR domain with >5 High-priority FRs MUST be split into sub-specs** — split by sub-feature (NOT by layer). Example: `01-auth-account` (>5 High FRs) → `auth-login` + `auth-signup` + `auth-password-reset` (each still a vertical slice with model/service/viewmodel/view).
-- Sub-spec naming: `[FeatureGroup]-[SubFeature]` (e.g., `auth-login`, `auth-signup`).
-- Always include shared infrastructure specs: `project-structure` (Spec-001), `shared-foundations` (Spec-002). Infra specs do NOT own screens.
+- Sub-spec naming: `[FeatureGroup]-[SubFeature]` (e.g., `auth-login`, `auth-signup`). Sub-spec IDs (Spec-XXX) must NOT renumber. Always keep the parent domain's slug as the prefix for 1:1 alignment across doc sets.
+- Always include shared infrastructure specs: `project-structure` (Spec-001), `shared-foundations` (Spec-002). Infra specs do NOT own screens. **Infra specs first** (project-structure, shared-foundations) in Phase-1.
 - **Max 3 specs per phase.**
 - Phase count follows `project-docs-contract` scaling: 1-2 (small), 2-4 (medium), 4+ (large).
 - Each feature spec MUST list all WF-XXX screens it covers.
 - Every WF-XXX must belong to exactly one feature spec. Orphan screens = Checklist failure.
+- Dependency order: infrastructure before features; module before screen; auth before gated features; all edges point from later to earlier.
 
 ### P5: Generate Per-Domain Roadmap Files
 
@@ -163,7 +136,7 @@ Read `roadmap/_roadmap-skeleton.md` for canonical structure. Every per-domain ro
 | **B. Feature Spec Registry** | Per spec: sub-spec? + phase + depends on + screens + FRs + UCs + flows + sub-spec decomposition |
 | **C. File Breakdown per Spec** | Per spec: per-file path + functions + covers (FR/UC/WF) |
 | **D. Screen → File Cross-Reference** | Per spec: WF → files implementing it |
-| **E. Phase Assignment** | Per spec: phase + entry/exit criteria |
+| **E. Phase Assignment** | Per spec: phase + entry/exit criteria (a feature landing off-priority for NFR/technical reasons documents explicit rationale here) |
 | **F. Cross-Domain Dependencies** | This domain depends on / blocks other domains |
 | **G. Domain-Specific Risks + Mitigation** | Per-risk: likelihood + impact + mitigation + owner + affected specs |
 
@@ -227,7 +200,7 @@ roadmap/0N-[slug]/
 └── ...
 ```
 
-Applied per-domain instead of per-section.
+Sub-spec files keep the `[FeatureGroup]-[SubFeature]` prefix (`roadmap/01-auth-account/01-auth-login.md`, never bare `login.md`). Applied per-domain instead of per-section.
 
 ### P5.5: Build _id-matrix.md
 
@@ -285,86 +258,26 @@ Do NOT copy detailed spec content here — it lives in per-domain files.
    - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
    - `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` (consolidated phase view)
    Self-verify every item before declaring complete.
-2. Fix any items that fail the check
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+2. Run `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` after the checklist self-verify. Non-zero exit = hold: fix each `FAIL <file>:<line> <rule>` item, re-run until exit 0, and append the run to `state.validator_runs`.
+3. Fix any items that fail the check
+4. Confirm per `project-docs-lifecycle` Phase 4 (delivery summary → Approve / Modify / Pause)
 
 **Common failures and fixes**:
 - **Cycle detected**: Reorder phases or split Spec-XXX into 2 specs.
 - **>3 specs/phase**: Move some specs to next phase or split.
 - **Sub-spec depth > 2**: Refactor domain boundaries (per `project-docs-contract` depth limit rule).
 
----
+## State writes
 
-## Sub-Spec Splitting (per-domain)
+- `state.validator_runs`: append the `validate_roadmap.py` run (exit 0 required).
+- `design_direction.status` / `design_direction.confirmed_at`: read-only precondition (must be `"approved"` / non-null before P1).
 
-When a domain's feature spec count grows beyond threshold, split into sub-specs.
+## Checklist
 
-**Triggers**: see `project-docs-contract` §Sub-Spec Splitting (single source of truth; this skill already prereqs contract — no local copy).
+Self-verify every item in all four template `## Checklist` sections (master index, per-domain skeleton, dependency graph, phase summary) before declaring complete. Gate wiring:
 
-**Structure when triggered** (per-domain sub-folder):
-
-```
-roadmap/0N-[slug]/
-├── 00-index.md              # mirror of flat file's §A + §F + §G + scope + index
-├── 01-[sub-feature-1].md    # Spec-XXX for sub-feature 1
-├── 02-[sub-feature-2].md    # Spec-YYY for sub-feature 2
-└── ...
-```
-
-- Sub-spec naming: `[FeatureGroup]-[SubFeature]` (e.g., `auth-login`, `auth-signup`).
-- Always keep the parent domain's slug as the prefix for 1:1 alignment across doc sets.
-- Sub-spec IDs (Spec-XXX) must NOT renumber. `Spec-012` stays `Spec-012` regardless of file.
-
-Applied per-domain, NOT per-section.
-
----
-
-## Phase Constraints
-
-| Project Size | Phases | Max Specs/Phase |
-|--------------|--------|------------------|
-| Small | 1-2 | 3 |
-| Medium | 2-4 | 3 |
-| Large | 4+ | 3 |
-
-**Infra specs first** (project-structure, shared-foundations) in Phase-1.
-
----
-
-## Dependency Rules
-
-1. Infrastructure before features — `shared/` + core modules exist before feature code
-2. Module before screen — data layer before UI layer for any given feature
-3. Auth before gated features — auth spec in Phase-2 before any Phase-3+ feature that requires login
-4. No circular deps — all edges point from later to earlier
-5. Explicit edges — every Spec A → Spec B dependency is declared in `_dependency-graph.md`
-
----
-
-## Roadmap Standards
-
-- **project-structure = directories and files only.** Never include code.
-- Sub-spec splitting: split by sub-feature, NOT by layer. Example: `auth-login`, `auth-signup`, `auth-password-reset` — each is a vertical slice.
-- Max 3 specs per phase.
-- Each phase must state entry criteria, deliverables, exit criteria.
-- Dependencies are explicit edges, not implicit.
-- Every feature spec lists its screens (WF-XXX).
-- Every WF-XXX maps to exactly one feature spec.
-
----
-
-## Validation
-
-Validation is performed by the `## Checklist` section at end of these templates:
-- `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` (master index)
-- `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_roadmap-skeleton.md` (per-domain file)
-- `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_dependency-graph.md` (app-wide graph)
-- `{{IDE_CONFIG_DIR}}doc-templates/roadmap/_phase-summary.md` (consolidated phase view)
-
-Read and self-verify every item in all four before declaring the document set complete.
-Run `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` after the checklist self-verify. Non-zero exit = hold: fix each `FAIL <file>:<line> <rule>` item, re-run until exit 0, and append the run to `state.validator_runs`.
-
----
+- `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` — exit 0 required; fix each `FAIL <file>:<line> <rule>`, re-run, append to `state.validator_runs`
+- `_id-matrix.md` present with Node inventory + Edge table + Coverage snapshot sections, validator exit 0
 
 ## Error Handling
 
@@ -376,39 +289,6 @@ Run `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` after the 
 - **Orphan FR / UC**: add to existing spec or flag as GAP.
 - **Checklist incomplete**: revise, re-run checklist.
 - **Tempted to write a single monolithic roadmap**: STOP. Always write split format from the start.
-
----
-
-## Exceptions
-
-### Exception 1: Project-structure needs code example
-
-Sometimes project-structure needs example code to clarify setup (e.g., `Package.swift` template, `project.yml` snippet). This is the ONLY spec that may contain code — and only as **template scaffolding**, not implementation.
-
-Cite `[project-structure §X]` for the template file path; never include logic code.
-
-### Exception 2: Sub-spec triggered by FR not by FR domain
-
-Sometimes one FR domain has 5 High FRs but the sub-spec rule triggers because of FRs from another domain (cross-domain FRs). Apply sub-spec rule based on:
-- All FRs covered by this domain's specs (per §B)
-
-NOT based on total FRs in the upstream FR domain file. Cross-domain FRs may stay in upstream without triggering sub-spec in roadmap.
-
-### Exception 3: Sub-spec naming with FeatureGroup prefix
-
-When sub-specs are created, naming is `[FeatureGroup]-[SubFeature]` to preserve slug alignment with upstream:
-
-```
-roadmap/01-auth-account/01-auth-login.md      # OK
-roadmap/01-auth-account/login.md             # NOT OK (breaks slug alignment)
-roadmap/01-auth-account/login-feature.md     # NOT OK (no FeatureGroup prefix)
-```
-
-### Exception 4: Phase assignment by NFR or technical constraint
-
-Sometimes a feature needs to land in a different phase than business priority suggests (e.g., security-critical features early, performance-critical features later when infra supports them). Document in per-domain `§E Phase Assignment` with explicit rationale.
-
----
 
 ## Output Contract
 

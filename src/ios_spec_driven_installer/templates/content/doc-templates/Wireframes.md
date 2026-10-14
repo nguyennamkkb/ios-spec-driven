@@ -171,6 +171,7 @@ For agents (`project-docs-flows`, downstream):
   13. `ASCII layout with component references:` — machine-checked
   14. `Component list citing _common-components.md §X.Y:`
   15. `Layout variants (≥1 for Medium/Dense):`
+> Tier relief: Commodity/system screens may merge overload / empty-state / Disabled entries into one line each; Light screens ship one layout. The 4 machine-checked labels (6, 7, 11, 13) are never merged. Narrative screens (welcome/paywall) may use Zone C as Proof under Action.
 - [ ] **[REQUIRED]** 7 States per screen (§E State Matrix): First Visit / Returning / Error / Loading / Empty / Success / Disabled (§5)
 - [ ] **[REQUIRED]** a11y notes cite `_app-wide-patterns.md §X.Y` with DIRECT numbers: touch floor per ladder, contrast 4.5:1 (≤17pt) / 3:1 (≥18pt or bold), Dynamic Type to 200% (§5)
 - [ ] **[REQUIRED]** Entry / Exit points match UC §C entry/exit (§5)

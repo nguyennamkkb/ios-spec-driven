@@ -8,6 +8,12 @@ allowed-tools: Read, Write, Edit, Grep, Glob
 
 > Single owner for the design-direction stage: concept collection, VD production (Adopt/Blend/Derive, tokens, components, motion, UI validation), and state sequencing. The only delegation is the mandatory `mobile-ui-master` call with `mode=ui` — this skill produces tokens and runs the VD-annex checklist itself.
 
+## When to Use
+
+- PRD §5 + Overview (medium/large) are approved
+- Need to produce the stage-3 design direction: concept collection + UI direction + VD annex
+- Ready to allocate VD-XXX IDs and run VD-annex checklist review
+
 ## Objective
 
 Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity + folded perceptuals + rejected archive + UI direction + VD annex) with user selection recorded as `concept_direction` and approvals recorded in `design_direction.*` state keys.
@@ -27,12 +33,6 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 
 Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be referenced when they already exist (e.g. re-entry) but are never required — stage 3 runs before stages 4–7.
 
-## When to Use
-
-- PRD §5 + Overview (medium/large) are approved
-- Need to produce the stage-3 design direction: concept collection + UI direction + VD annex
-- Ready to allocate VD-XXX IDs and run VD-annex checklist review
-
 ## Non-Negotiable Rules
 
 - **UI Design owns VISUAL EXPRESSION** — typography, color, spacing, radius, imagery, surface, depth, iconography, motion, component styling, design tokens.
@@ -43,7 +43,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
   - WF structure (composition, navigation, interaction model)
   - Direction hypothesis (First Glance / Scan / Attention / Counter Hypothesis from Design_Direction)
 - **Visual style does NOT change structural decision.** If UI style needs layout change → loop back to Wireframes (NOT silently modify).
-- **Visual style does NOT introduce new business behavior.** E.g., adding a paywall teaser where FR doesn't require it = fail.
+- **Visual style does NOT introduce new business behavior silently.** E.g., a paywall/value teaser surfacing at entry where FR doesn't require it → record as a Design-Discovered Requirement Candidate (→ user → UC → FR at Stage 6), never ship silently, never fail hard.
 - **Blend mode restrictions:**
   - Max 2 visual axes for secondary preset (out of 9 allowed: COLOR, TYPOGRAPHY, SPACING, SHAPE, SURFACE_DEPTH, IMAGERY, ICONOGRAPHY, MOTION, COMPONENT_STYLING)
   - Forbidden as secondary scope: COMPOSITION, NAVIGATION, INFORMATION_ARCHITECTURE, USER_FLOW, INTERACTION_MODEL, PRODUCT_BEHAVIOR (these belong to EI/WF/FR/UX Flow)
@@ -58,7 +58,7 @@ Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be refe
 - **Normal, empty, and high-density states must express value intentionally.** Do not fill blank space with decorative information or hide required evidence to make a crowded screen look clean.
 - **Stable IDs.** VD-XXX sequential, never renumbered.
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
-- **File safety.** Write only under `specs/[project-name]/`.
+- File safety, Lifecycle phases, and Approve/Modify/Pause mechanics live in `project-docs-lifecycle`; Loop-back Rules, VD ownership, and Blend scope taxonomy live in `project-docs-contract` — not restated here.
 
 **Specification notes:**
 
@@ -75,33 +75,23 @@ Invoke the `project-docs-wireframes` skill (Phase A):
 - name the **gesture vocabulary** per direction: tap/swipe/hold/drag repertoire plus 1–2 signature gestures (e.g., touch-hold confirm, radial-arc select) the direction depends on
 - define **≥1 quantified anti-goal** per direction — a measurable prohibition this direction will not cross (e.g., "no more than 2 font families", "no gradients on primary surfaces"). Counter-example of a non-anti-goal: "modern, minimal, smooth" fits every app and proves nothing; reject it and demand a number or a named ban.
 - write the **Identity Statement** ("chất riêng"): one paragraph + 3 signature elements vs top-3 competitors from PRD research
-- capture folded perceptual contracts per direction: **First Glance** (what dominates at first sight + why) + **Counter Hypothesis** (one genuinely different attention anchor, its impact, why the chosen thesis wins)
-- **allocate `EI-XXX`** in `Design_Direction.md` §2 EI Annex for the selected direction — one row per First Glance anchor, each with its perceptual thesis, Source UC and the VD that realizes it. This is the **only** place `EI-XXX` is minted (`project-docs-contract` ID Schemes); Stage 4 and Stage 5 cite them, never allocate them
+- capture folded perceptual contracts per direction: **First Glance** (what dominates at first sight + why) + **Counter Hypothesis** (one genuinely different attention anchor carrying a different value proposition — not a different position or color; state its impact and why the chosen thesis wins)
+- **allocate `EI-XXX`** in `Design_Direction.md` §2 EI Annex for the selected direction — one row per First Glance anchor, each with its perceptual thesis, Source UC and the VD that realizes it; include ≥1 EI covering the first-run value moment (activation / personalization / paywall-as-entry), or record `no-entry` with reason. This is the **only** place `EI-XXX` is minted (`project-docs-contract` ID Schemes); Stage 4 and Stage 5 cite them, never allocate them
 - persist everything in `Design_Direction.md` §§1–3: concept directions + gesture vocabulary + Identity Statement + First Glance/Counter Hypothesis + rejected-directions archive with reasons
 - completeness-check §§1–3 against the collection checklist (≥3 directions, anti-default-pattern checklist done, Identity Statement present, rejected archive with reasons, research anchors sourced — no scoring, no weights, no hard-fails)
 - present the directions; **user selects the direction**. Write the choice in `Design_Direction.md` §1; the orchestrator records `concept_direction = "Concept-X"` in state (`design_direction.concept_direction`)
 - **prune in the same turn**: move losers to §3 archive (one row each: name + reason rejected + why winner wins), delete their full bodies — §1 keeps ONLY the winner (per concept-sprint §6 post-selection prune)
 - **deepen in the same session** (concept-sprint §6B): write §2A functional orientation (every PRD §5 group → role + binding principle + build order) and §2B arrangement orientation (screen frame + attention law + touch rules). Direction level only — mechanism detail leaks downstream are rejected
-- **style reference if user supplies images** (concept-sprint §6C): persist under `specs/[project-name]/references/`, extract per-screen visual principles into §2 ref block, fence out-of-scope behaviors with PRD citation. Skip silently when no images — never invent
-- set `checklists.design_direction = "complete"`; ask user: **Approve / Modify / Pause** (orchestrator records `"approved"` only on explicit Approve)
+- **style reference if user supplies images** (concept-sprint §6C): persist under `specs/[project-name]/references/`, extract per-screen visual principles into the §2 ref block (binding for §§4–5 UI direction only — MUST NOT alter §§1–3 rules), fence out-of-scope behaviors with PRD citation. Skip silently when no images — never invent
+- set `checklists.design_direction = "complete"`; approval follows `project-docs-lifecycle` Approve / Modify / Pause (orchestrator records `"approved"` only on explicit Approve)
 
 ## Phase B — VD Production
 
 With the approved concept, feed approved `Design_Direction.md` §§1–3 directly into VD production (no inter-skill call). WF / FR / UX Flow are downstream optional inputs: use them when they exist, never require them.
 
-Record the UI design specification at `specs/[project-name]/`:
+Record everything in `Design_Direction.md` — the single container of the visual direction (§§1-3 concept + identity + rejected archive; §4 UI direction; §5 the 12-section visual direction contract; §6 shared conventions + §7 checklist).
 
-```
-Design_Direction.md                        # The single container of the visual direction:
-                                          #   §§1-3 concept + identity + rejected archive
-                                          #   §4  UI direction (strategy + presets)
-                                          #   §5  the 12-section visual direction contract
-                                          #   §6  shared conventions + §7 checklist
-```
-
-**This skill produces an executable UI design specification.**
-
-It does NOT produce the final rendered interface. There is no render pipeline — validation is user approval against the approved direction + VD annex.
+**This skill produces an executable UI design specification.** It does NOT produce the final rendered interface. There is no render pipeline — validation is user approval against the approved direction + VD annex.
 
 **Outputs (delivered to next step):**
 - `VD-XXX` IDs (product-level visual language, recorded in `Design_Direction.md` §5 VD annex; consumed by Roadmap for risk detection)
@@ -109,9 +99,7 @@ It does NOT produce the final rendered interface. There is no render pipeline �
 - Design tokens (Adopt/Blend/Derive strategy)
 - Component specification (states, variants, properties, token references)
 - Per-screen UI specification (composition + token mapping + adaptive + a11y + motion intent)
-- Motion behavior
-- Accessibility mapping
-- Adaptive behavior
+- Motion behavior; Accessibility mapping; Adaptive behavior
 - Creative information composition: per-screen value contract, information budget, container inventory, purposeful whitespace, empty/overload strategy
 - VD-annex checklist result
 
@@ -144,13 +132,9 @@ Inputs:
 Output expected: the 12-section visual direction contract in `Design_Direction.md` §5 + Design tokens + Component realization + UI spec + Motion behavior + A11y mapping + Adaptive behavior + VD-annex checklist result
 ```
 
-### P2: Choose Design Token Strategy
+### P2: Choose Design Token Strategy (Adopt / Blend / Derive)
 
-Three modes:
-
-#### Mode A — Adopt
-
-Use one preset as primary:
+#### Mode A — Adopt: use one preset as primary:
 
 ```json
 {
@@ -174,13 +158,7 @@ Max 2 visual axes for secondary influence:
 }
 ```
 
-**Blend scope restrictions:**
-
-- Allowed axes: `COLOR`, `TYPOGRAPHY`, `SPACING`, `SHAPE`, `SURFACE_DEPTH`, `IMAGERY`, `ICONOGRAPHY`, `MOTION`, `COMPONENT_STYLING` (9 total)
-- Max 2 items in `secondary_scope`
-- Forbidden axes: `COMPOSITION`, `NAVIGATION`, `INFORMATION_ARCHITECTURE`, `USER_FLOW`, `INTERACTION_MODEL`, `PRODUCT_BEHAVIOR` (those are EI/WF/FR/UX Flow territory)
-
-If secondary needs >2 axes → must Derive new VD instead.
+**Blend scope restrictions:** per Non-Negotiable Rules above (max 2 `secondary_scope` axes from the 9 allowed; forbidden axes excluded; >2 axes → must Derive).
 
 #### Mode C — Derive
 
@@ -272,7 +250,7 @@ Review each dimension (no weights, no scores — record complete/revise per dime
 - **C. Suppressed element becomes focal** — peripheral (e.g. upgrade prompt) becomes focal
 - **D. State attention contradicts Experience Intent** — error state must dominate for recovery, but visual keeps hero content winning
 - **E. Container-driven hierarchy obscures value** — repeated/nested decorative boxes flatten unrelated information into equal visual weight
-- **F. Value-density failure** — blank/empty state lacks meaningful value/next action, or overload hides evidence, recovery, or the primary decision
+- **F. Value-density failure** — blank/empty/splash/onboarding state lacks meaningful value/next action, or overload hides evidence, recovery, or the primary decision
 
 ### P7: Record UI Domain Specs (VD Annex)
 
@@ -316,6 +294,8 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 - [ ] **[REQUIRED]** §2A/§2B deepened in the same session (functional roles + bindings for every PRD §5 group; screen frame + attention law + touch rules; no downstream detail leaks)
 - [ ] **[REQUIRED]** style reference folded when user supplied images (persisted files + extracted principles + scope fence); skipped silently otherwise
 - [ ] **[REQUIRED]** §2 EI Annex allocated: every First Glance anchor has an `EI-XXX` row with Source UC + realizing VD (only Stage 3 mints EI; Stage 4/6 cite)
+- [ ] **[REQUIRED]** entry-moment coverage: §1 records entry & first-value moment per direction; EI Annex holds a value/entry EI or a `no-entry` reason
+- [ ] **[REQUIRED]** style reference (if any) binds §§4–5 only — no ref-derived rule in §2/§2A/§2B
 - [ ] **[REQUIRED]** `concept_direction` recorded by the orchestrator only after explicit user choice (skill proposes in §1, never writes state)
 - [ ] §4 strategy ∈ {Adopt, Blend, Derive}; §5 VD annex complete per allocation (incl. token tables)
 - [ ] §6 numbers enforced by pointer; ergonomics inputs referenced (not duplicated)
@@ -324,17 +304,11 @@ Do NOT copy detailed UI content here — it lives in VD annex per-domain records
 - [ ] Template Checklist sections run (`Design_Direction.md` §5 VD annex, incl. the 12-section contract)
 - [ ] State keys written by owner only; no `[TBD]` placeholders
 
+- Cross-screen visual consistency is a VD-annex checklist dimension (moved from wireframes audit — ui concern): Size (same height/width?) · Icon (same SF Symbol or asset?) · Label (same text?) · Color (same semantic color?)
+
 ## Approve
 
-Present the direction + annex, then ask user: **Approve / Modify / Pause**. Only on explicit Approve do the approved-side state writes land.
-
-## Validation
-
-Validation by:
-- **VD-annex checklist** — full review, no scoring
-- **First Glance Preservation checks** — every Core screen verified
-- Cross-screen visual consistency (moved from wireframes audit — ui concern): Size (same height/width?) · Icon (same SF Symbol or asset?) · Label (same text?) · Color (same semantic color?)
-- **Checklist sections** at end of templates
+Follow `project-docs-lifecycle` for Approve / Modify / Pause presentation. Only on explicit Approve do the approved-side state writes land.
 
 ## Error Handling
 

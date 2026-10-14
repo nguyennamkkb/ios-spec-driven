@@ -4,11 +4,22 @@ description: Orchestrate the 8-stage Concept-First project documentation chain (
 allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
-# PREREQUISITES (read in order before starting)
+# Project Docs Workflow
 
-Before executing this workflow, you MUST read these files:
+Sole orchestrator of the 8-stage chain. Stage procedures live in per-doc skills; shared phases live in `project-docs-lifecycle`.
 
-**Templates (one per stage):**
+## When to Use
+
+- `ios-project-docs` delegates a new project doc set (`[project-name]`) or a resume (`[project-name] --continue`) here.
+- All eight stages need creating or updating end-to-end (`Overview.md` may skip iff `size=small` with user confirmation).
+
+## Objective
+
+Orchestrate the full 8-stage documentation chain. Delegate document creation to per-doc skills, validation to the `## Checklist` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`. Enforce chain non-negotiables: PRD owns Product Truth (§5, no WF-XXX); Design Direction owns concept + UI direction + perceptual contracts; wireframes own WF-XXX (no design tokens, allocated at stage 5); UI direction owns VD-XXX + design tokens; Concept Sprint direction selection is a user decision.
+
+## Prerequisites
+
+Read in order before starting. Templates (one per stage):
 
 1. `{{IDE_CONFIG_DIR}}doc-templates/PRD.md` (incl. Product Truth §5)
 2. `{{IDE_CONFIG_DIR}}doc-templates/Overview.md` (medium/large; skipped when small)
@@ -19,7 +30,7 @@ Before executing this workflow, you MUST read these files:
 7. `{{IDE_CONFIG_DIR}}doc-templates/UX_Flows.md` + `{{IDE_CONFIG_DIR}}doc-templates/ux-flows/` folder (split format)
 8. `{{IDE_CONFIG_DIR}}doc-templates/Project_Implementation_Roadmap.md` + `{{IDE_CONFIG_DIR}}doc-templates/roadmap/` folder (split format)
 
-**Per-doc skills (invoke by name, one per stage):**
+Per-doc skills (invoke by name, one per stage):
 
 9. Invoke the `project-docs-prd` skill.
 10. Invoke the `project-docs-feature-screens` skill (Feature Screens at stage 4: function map, `FS-XXX`/`F-XXX`, per-screen files, handoff gate).
@@ -31,7 +42,7 @@ Before executing this workflow, you MUST read these files:
 16. Invoke the `project-docs-lifecycle` skill (4-phase process).
 17. Invoke the `mobile-ui-master` skill (creative composition principles + `mode=review` substance criteria for concept/lowfi/prototype, and `mode=ui` at stage 3 UI direction).
 
-Only after reading all prerequisites, proceed with the workflow below.
+Also required: `specs/[project-name]/` missing OR holding only completed-stage files; user has confirmed project scope and naming. Only after reading all prerequisites, proceed below.
 
 ## Non-Negotiable Rules
 
@@ -55,20 +66,14 @@ Only after reading all prerequisites, proceed with the workflow below.
 - MUST complete the Low-Fi substance checklist after concept rationale is persisted and before UX Direction Gate / WF allocation (no pause)
 - MUST record user approval of the UI direction after stage 3 UI-direction approval and before FR (design_direction approval checkpoint)
 
-### State file management
+## State writes
 
-Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`.
+Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}doc-templates/project-docs-state.json.template`. Schema = `project-docs-state-v5`. Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
 
-**State fields:**
-- `project-docs-prd` creates it on first run (after Q6 Size confirmation in Phase 1.5). Schema = `project-docs-state-v5`.
-- `project-docs-prd` writes `size` (small/medium/large) + `size_confirmed_at` (ISO timestamp) immediately after user picks.
-- `project-docs-feature-screens` writes `checklists.featurescreen = "complete"` after the machine handoff gate passes bare (pre-backfill).
-- `project-docs-wireframes` writes `checklists.wireframes = "complete"` after UX Direction Gate evidence is recorded.
-- `project-docs-design-direction` writes `checklists.design_direction = "complete"` after the VD-annex checklist completes (NOT `status`/`confirmed_at` — User Approval).
-- **Orchestrator** writes `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
-- Each subsequent skill updates `current_step`, `completed_steps`, and `checklists.<doc>` for its document.
+- `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
+- `status = "approved"` + `confirmed_at`, `completed_steps`, and `design_direction.concept_direction` after explicit user direction choice.
 - Validator runs append a record to `validator_runs`.
-- Resume protocol reads this file FIRST before scanning files.
+- Resume protocol reads this file FIRST before scanning files. If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
 
 **State lifecycle:**
 
@@ -89,28 +94,6 @@ paused            ← user says "Pause" → record progress for resume
 `status` and `confirmed_at` are set to `"approved"` + ISO timestamp by the orchestrator ONLY after user "Approve".
 
 Skills NEVER set User Approved state. This separation prevents skills from conflating self-verification with user authorization.
-
-If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
-
-# Project Docs Workflow
-
-## When to Use
-
-- User invokes the `ios-project-docs` skill with `[project-name]` to start a new project doc set
-- User invokes the `ios-project-docs` skill with `[project-name] --continue` to resume an interrupted set
-- All eight project stages need to be created or updated end-to-end (the `Overview.md` file may be skipped if `size=small` with user confirmation)
-
-## Objective
-Orchestrate the full 8-stage documentation chain. Delegate document creation to per-doc skills, validation to the `## Checklist` section at the end of each template, and lifecycle steps to `project-docs-lifecycle`. Enforce chain non-negotiables: PRD owns Product Truth (§5, no WF-XXX); Design Direction owns concept + UI direction + perceptual contracts; wireframes own WF-XXX (no design tokens, allocated at stage 5); UI direction owns VD-XXX + design tokens; Concept Sprint direction selection is a user decision.
-
-## Prerequisites
-
-- `specs/[project-name]/` does not exist OR only contains files for completed stages
-- All doc-templates exist in `{{IDE_CONFIG_DIR}}doc-templates/` (incl. Design_Direction.md; Overview.md skipped iff size=small + user confirm)
-- `mobile-ui-master` available for Screen Value, creative information composition, and `mode=ui` at stage 3 UI direction
-- User has confirmed project scope and naming
-
----
 
 ## Document Chain
 
@@ -138,8 +121,6 @@ Templates live in `{{IDE_CONFIG_DIR}}doc-templates/`.
 
 All output files go to `specs/[project-name]/`.
 
----
-
 ## Workflow
 
 ### Step-by-step execution protocol
@@ -156,40 +137,16 @@ For each step in the chain:
    - **Approve**: proceed to next step
    - **Modify**: revise current document, re-run Checklist
    - **Pause**: stop workflow, record progress for resume
-### Stage 3 evidence collection (doc-artifacts, no renders, no pauses)
 
-**Concept collection — directions before per-screen composition:**
-
-1. Persist every product-level direction in `Design_Direction.md` §§1–3 (directions + rejected archive + Identity Statement).
-2. Completeness-check the doc directions (collection checklist, no scoring); record checks.
-3. Present complete directions; the orchestrator records the user-selected `concept_direction` in state (skill writes `Design_Direction.md` §1 only).
-
-**Low-Fi substance before UX Direction Gate (runs at stage 5):**
-
-1. Persist every concept rationale in the canonical `wireframes/0N-[slug].md §B`.
-2. Apply the Low-Fi substance checklist (wireframes skill). Then run UX Direction Gate and allocate WF-XXX.
-
-**UI-direction approval before FR (stage 6):**
-
-1. After the stage 3 UI-direction checklist completes and the user approves it, verify `Design_Direction.md` §§4–5 (chosen direction + VD annex).
-2. FR (Step 6) records only after UI-direction approval (`design_direction.status = "approved"`, non-null `confirmed_at`) is recorded.
+Stage 3 evidence collection (concept collection → Low-Fi substance → UI-direction approval) and per-step file layout are owned by the per-doc skills (`project-docs-design-direction`, `project-docs-wireframes`) — this workflow only enforces their gates via the Validation table below.
 
 ### Completion
 
-After Roadmap (stage 8) is approved:
-- Display completion summary listing all files created (single files for stages 1-4, master + per-domain for stages 5-8)
-- For each doc set show: master file path, per-domain folder, # of per-domain files, total IDs across all files
-- ID inventory: WF count, FR count, NFR count, BR/AC/AF/TF/SF/ERR/VR counts, VD count, FS count
-- Concept Sprint summary: selected direction (`concept_direction`), Identity Statement signature elements
-- UI Design summary: VD ID, strategy (adopt/blend/derive), primary/secondary preset (if any)
-- Offer next step: the `ios-spec` skill with `<feature-name>` to begin feature-level spec creation
-- Record final status in the project directory
+After Roadmap (stage 8) is approved: display the completion summary (see Output Contract), offer next step (`ios-spec` skill with `<feature-name>`), record final status in the project directory.
 
----
+## Checklist
 
-## Validation
-
-Validation is performed per-step by reading the `## Checklist` section at end of each template file. The check is self-verified by the agent — there is no external skill to invoke.
+Pointer — validation is performed per-step by reading the `## Checklist` section at end of each template file (self-verified by the agent; no external skill to invoke). Stage → gate wiring:
 
 **8-stage validation sources:**
 
@@ -206,8 +163,6 @@ Validation is performed per-step by reading the `## Checklist` section at end of
 | 8 Roadmap | `Checklist` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md`. **Plus the machine roadmap gate**: `python {{IDE_CONFIG_DIR}}scripts/validate_roadmap.py <spec-dir>` — non-zero blocks Stage 8, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
 
 **Note:** `validate_traceability.py` belongs to the execution chain (`execution-implement`, `execution-quality-gates`), not to project-docs — it is never called from this workflow.
-
----
 
 ## Error Handling / Resume
 
@@ -228,7 +183,7 @@ When resuming an interrupted workflow:
    - **Fix**: revise and re-validate the failing document
    - **Recreate**: delete and regenerate from scratch
 
-Never assume a document is complete without Checklist verification.
+Never assume a document is complete without Checklist verification. Between-step advance additionally requires: output file exists, Checklist complete (or `DEFERRED` with a user question), user approval logged with step, mode, and issues found — else hold and report.
 
 ### Mode handling
 
@@ -245,18 +200,6 @@ Never assume a document is complete without Checklist verification.
 - Complete cross-references and traceability
 
 Switch modes when user explicitly requests. Document the active mode at the start of each step.
-
-### Validation verification between steps
-
-Before advancing from step N to step N+1:
-1. Confirm the output file exists at `specs/[project-name]/[DocumentName].md`
-2. Confirm the `## Checklist` for step N is complete (every item checked or `DEFERRED` with a user question)
-3. Confirm user approved the document
-4. Log progress: which step completed, mode used, issues found
-
-If any check fails, hold at the current step and report the issue.
-
----
 
 ## Output Contract
 

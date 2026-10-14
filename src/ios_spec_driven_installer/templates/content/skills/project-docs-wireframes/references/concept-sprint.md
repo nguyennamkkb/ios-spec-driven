@@ -33,6 +33,7 @@ Generate **≥3 concept directions**. Directions must differ in **structure**, n
 For EVERY direction, before persisting, verify:
 
 - [ ] Did NOT start from a standard template (tab bar + list-detail, onboarding carousel, generic dashboard) unless the direction explicitly rejects 2 alternative navigation models with reasons
+- [ ] Every direction describes its entry path: cold start → first value, splash yes/no + why, onboarding yes/no + why (terse no-entry with reason allowed)
 - [ ] Each pattern choice (navigation, composition archetype, primary metaphor) cites the alternative considered and why it lost
 - [ ] No direction is a restyled copy of another direction
 - [ ] No screen inventory was copied from a competitor app — the flow derives from PRD §5 GF-XXX Goal Flows, not from "what apps usually have"
@@ -47,6 +48,7 @@ Each direction must cite:
 - **Research anchor**: ≥1 insight from PRD research (user behavior, market gap, competitor weakness)
 - **Coverage map**: which GF-XXX flows / high-priority UC-XXX (PRD §5) the direction serves best, and which it serves worst
 - **Perceptual alignment**: which direction best realizes the folded First Glance hypotheses
+- **Value-rival Counter**: the Counter Hypothesis must carry a genuinely different value proposition, not a different position or color
 
 A direction with no research anchor is a guess — reject or ground it.
 
@@ -84,6 +86,7 @@ Cannot silently override. The orchestrator records `concept_direction` in state.
 1. Move every non-selected direction into `Design_Direction.md` §3 — one row each: name + reason rejected + why the winner wins (no scores — selection is by user choice, not scoring).
 2. Delete the non-selected directions' full bodies from §1 — after pruning, §1 contains ONLY the selected direction (full detail) + the `Selected:` line. (Exception: a synthesized Concept-D stays only if it IS the selected direction.)
 3. Keep the winner's Identity Statement + perceptual contracts (§2 + §1 winner body); drop the losers' perceptual contracts (their one-line summary lives in §3).
+4. Entry-idea port: a losing direction's entry/splash idea may survive as one §3 archive line; the winner may adopt it only with a citation to that row — never silently.
 
 Rationale: downstream stages read §§1–3 as binding input — stale losing concepts are contradiction fuel. The §3 archive preserves the decision trail without polluting the binding sections. §1 holding >1 full direction after selection = incomplete step.
 
@@ -104,7 +107,7 @@ Table over the PRD §5 feature groups — one row per group:
 
 ### §2B. Arrangement orientation
 
-- **Screen frame**: which screens/regions exist, derived from the concept's navigation model + (if present) the style reference's layout grammar. Name each region's job in one line.
+- **Screen frame**: which screens/regions exist, derived from the concept's navigation model. Name each region's job in one line. (Style-reference layout grammar is NOT a source here — see §6C.)
 - **Attention law (binding)**: strict ordering of what wins attention on a screen (e.g. mascot + headline/CTA > status chip > chart/list). Exceptions named explicitly (paywall/error/crisis may win when present).
 - **Touch rules**: max taps from Home for core actions (log ≤1 tap, repair ≤2 taps...) — checkable at WF review.
 - Rule: NO per-screen sections/fields/actions here — that is Stage 4 FS + Stage 5 WF's job.
@@ -113,10 +116,11 @@ Table over the PRD §5 feature groups — one row per group:
 
 If the user supplies style reference images (screenshots, moodboards, competitor screens):
 
-1. **Persist first**: save each image under `specs/[project-name]/references/` with its original filename; record filename + screen count + what each screen shows in §2 under a **Design reference (user-supplied, binding for UI direction)** block.
+1. **Persist first**: save each image under `specs/[project-name]/references/` with its original filename; record filename + screen count + what each screen shows in §2 under a **Design reference (user-supplied, binding for §§4–5 UI direction only — never §§1–3 rules)** block.
 2. **Extract principles, not pixels**: per reference screen, list the visual grammar learned (stage/card structure, radii, CTA patterns, chart idioms, mascot behavior...) as reusable principles applied to the winner concept.
 3. **Scope fence**: explicitly list what the reference teaches that is OUT of PRD scope and must NOT be copied (foreign IA, foreign tabs, foreign behaviors — cite PRD §12 or the scope section). Copying out-of-scope behavior = contradiction fail.
-4. Fold extracted principles into §2 signature elements + §2A/§2B rules + Derive thesis input. The reference never overrides the concept — it only dresses it.
+Layout/composition patterns from the reference (stage/card structure, CTA patterns, chart idioms) are OUT by default — admissible only with a written reason they fit the winner's navigation model.
+4. Fold extracted principles into §4/§5 candidates only — never into §2/§2A/§2B rules. The reference never overrides the concept — it only dresses it.
 5. If NO reference supplied, skip this section entirely — never invent a reference.
 
 ## Concept Collection Checklist (canonical — completeness only, no scoring)
@@ -128,6 +132,7 @@ A direction is complete when ALL of these hold; otherwise regenerate it:
 - [ ] **[REQUIRED]** Identity Statement: one paragraph + 3 signature elements (visual, interaction, structural) (§4 above)
 - [ ] **[REQUIRED]** Rejected archive: rejected alternatives recorded with reasons
 - [ ] **[REQUIRED]** Research anchors: ≥1 sourced PRD research insight per direction (no fabricated anchors)
+- [ ] **[REQUIRED]** Entry-moment coverage: entry path + splash/onboarding reason described (no-entry with reason allowed)
 ## Integration With Downstream
 
 - **5A per-screen composition**: constrained by the selected direction — compositions may vary per screen but must not contradict the direction's navigation model / mental model

@@ -1,6 +1,7 @@
 # Wireframes — <domain-slug>
 
 > **Per-domain wireframe file.** Copy to `wireframes/NN-<domain-slug>.md` (NN follows the PRD feature-group order), fill every `[..]` slot, delete this notice. Catalog: `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_common-components.md` (read once, cite per component — never redefine inline). App-wide patterns: `{{IDE_CONFIG_DIR}}doc-templates/wireframes/_app-wide-patterns.md`.
+> Post-Gate prune: after §F Approve, shrink §B–§E to one-line archive rows (winner + rejected one-liners + date); §G is the only build source. Never prune before Approve, never delete a section heading.
 
 - **Design System**: [token-name from `Design_Direction.md` §5 VD Annex]
 
@@ -56,6 +57,7 @@
 13. `ASCII layout with component references:` [e.g. `[Component:btnPrimary §X.Y]` under the form]
 14. `Component list citing _common-components.md §X.Y:` [inputs and buttons]
 15. `Layout variants (≥1 for Medium/Dense):` [stacked narrow variant]
+> Tier relief: Commodity/system screens (e.g. launch gate) may merge overload / empty-state / Disabled entries into one line each; Light screens ship one layout (variants required only for Medium/Dense). The 4 machine-checked labels (grouping map, container inventory, VH order, ASCII layout) are never merged.
 - 7 States (First Visit / Returning / Error / Loading / Empty / Success / Disabled): [one line per state]
 - Archetype: [Discovery / Action / Consumption / Management / Social] · Density: [Dense 6+ / Medium 3-5 / Light 1-2]
 - Touch-target row: every tappable sized against the ladder (quick-ref: 44–48 dp/pt, minimum 24px, ideal ~9–10mm); positional thresholds marked lower-confidence where used

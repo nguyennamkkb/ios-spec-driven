@@ -4,11 +4,23 @@ description: Follow the common lifecycle pattern for creating project documentat
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
-# Required Skills & Files
+# Project Docs Lifecycle
 
-Before executing this skill, you MUST read these files:
+Shared 4-phase process for every per-doc skill. Per-doc skills link here; no process detail is restated in per-doc skills.
 
-- (no hard dependencies — this skill is invoked by per-doc skills, not directly)
+## When to Use
+
+- Any per-doc skill (`project-docs-prd`, `project-docs-design-direction`, `project-docs-feature-screens`, `project-docs-wireframes`, `project-docs-fr`, `project-docs-flows`, `project-docs-roadmap`) invokes this for its shared lifecycle.
+- Standalone use is rare — this skill is a process contract, not a content producer.
+
+## Objective
+
+Run the common pattern every per-doc skill follows: Read Context → Create Directory → Write Document → Validate and Confirm. The invoking per-doc skill supplies the doc-type-specific content; this skill supplies the process.
+
+## Prerequisites
+
+- Invoking per-doc skill has loaded its required context — see that skill's Prerequisites.
+- User is available to confirm at Phase 4.
 
 ## Non-Negotiable Rules
 
@@ -28,90 +40,52 @@ Before executing this skill, you MUST read these files:
   - Wireframes → check `doc-templates/Wireframes.md` §Checklist (covers per-domain Checklist; per-domain §A-G defined inline in `project-docs-wireframes/SKILL.md §5.2`)
   - UX Flows → check `doc-templates/UX_Flows.md` + `ux-flows/_ux-flows-skeleton.md` + `ux-flows/_cross-cutting-flows.md` §Checklist
   - Roadmap → check `doc-templates/Project_Implementation_Roadmap.md` + `roadmap/_roadmap-skeleton.md` + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md` §Checklist
-
-# Project Docs Lifecycle
-
-## When to Use
-
-- Any per-doc skill (`project-docs-prd`, `project-docs-fr`, `project-docs-wireframes`, `project-docs-flows`, `project-docs-roadmap`) invokes this for shared lifecycle
-- Standalone use is rare — the lifecycle is meant to be a contract per-doc skills follow
-
-## Objective
-
-Common lifecycle pattern: every per-doc skill follows the same 4-phase process (Read Context → Create Directory → Write Document → Validate and Confirm). Per-doc skills supply the doc-type-specific content; this skill supplies the process.
-
-## Prerequisites
-
-- The invoking per-doc skill has loaded its required context (FR IDs, UC IDs, WF IDs as applicable)
-- The user is available to confirm at Phase 4
-
----
+- Shared ID, traceability, and artifact rules live in `project-docs-contract` — this skill does not restate them.
 
 ## Workflow
 
-### Phase 1: Read Context
+### P1 — Read Context
 
-- Read prerequisite documents listed by the per-doc skill
-- If a prerequisite file does not exist, report the gap and pause
-- Never fabricate content to fill missing prerequisites
-- Cross-reference upstream docs for traceability IDs
+- Read prerequisite documents listed by the per-doc skill.
+- Missing prerequisite file → report the gap and pause; never fabricate content.
+- Cross-reference upstream docs for traceability IDs.
 
-### Phase 2: Create Directory
+### P2 — Create Directory
 
-- Ensure `specs/[project-name]/` exists
-- If the directory is missing, create it
-- If the target file already exists:
-  - Display the existing file path and size
-  - Ask the user: overwrite / merge / skip
-  - Never overwrite without explicit user approval
+- Ensure `specs/[project-name]/` exists; create it when missing.
+- Target file already exists → show path and size, ask overwrite / merge / skip. Never overwrite without explicit approval.
 
-### Phase 3: Write Document
+### P3 — Write Document
 
-- Use the template and structure defined by the per-doc skill
-- Insert content generated from context gathered in Phase 1
-- Preserve section IDs and heading anchors for cross-document links
-- Run the `## Checklist` section at the end of the corresponding template file (see Non-Negotiable Rules for the mapping)
-- If the Checklist reports unchecked **[REQUIRED]** items, resolve them with the user before proceeding
+- Use the template and structure defined by the per-doc skill; preserve section IDs and heading anchors.
+- Run the mapped `## Checklist` (see Non-Negotiable Rules); unchecked **[REQUIRED]** items → resolve with the user before proceeding.
 
-### Phase 4: Validate and Confirm
+### P4 — Validate and Confirm
 
-1. Run the `## Checklist` section at the end of the template file one final time — every item must be self-verified (unchecked = ask user, never invent)
-2. Display a delivery summary to the user:
-   - **File created**: `specs/[project-name]/[DocType].md`
-   - **Sections**: count and list of top-level sections
-   - **Coverage**: key stats (user stories, requirements, screens, etc.)
-   - **Traceability**: upstream document IDs referenced
-3. Ask the user to choose:
-   - **Approve**: document accepted, move to next step
-   - **Modify**: describe changes, loop back to Phase 3
-   - **Pause**: stop here, resume later
+1. Re-run the template `## Checklist` one final time — every item self-verified (unchecked = ask user, never invent).
+2. Display the delivery summary: file created at `specs/[project-name]/[DocType].md`, section count and list, coverage stats, upstream IDs referenced.
+3. Ask the user: **Approve** (accepted, move on) / **Modify** (describe changes, loop back to P3) / **Pause** (stop here, progress recorded for resume).
 
----
+## State writes
 
-## Validation
+This skill owns no state keys. Pause progress is recorded through the orchestrator-owned fields — see `ios-project-docs` §State File and `project-docs-workflow` §State writes.
 
-| Trigger | Validation Source |
-|---------|-------------------|
-| After Phase 3 Write Document | `## Checklist` section at end of corresponding template (see Non-Negotiable Rules) |
-| After Phase 4 re-validate | Same `## Checklist` section |
+## Checklist
 
-An incomplete Checklist holds progression. Resolve unchecked items and re-run before declaring the document ready.
-
----
+Pointer — run the `## Checklist` at the end of the current doc-type template (mapping in Non-Negotiable Rules above). Unchecked **[REQUIRED]** blocks P4 approval; resolve and re-run before declaring the document ready.
 
 ## Error Handling
 
 - **Prerequisite file missing**: report the gap, pause. Do NOT fabricate content.
 - **Target file already exists**: ask user (overwrite / merge / skip). Default to skip.
-- **Checklist incomplete**: list concrete resolve requests, loop back to Phase 3. Do NOT mark ready.
+- **Checklist incomplete**: list concrete resolve requests, loop back to P3. Do NOT mark ready.
 - **User pauses mid-flow**: record progress (current phase, partial output) so the next session can resume.
 - **Invalid doc-type identifier**: stop and check the mapping in Non-Negotiable Rules.
-
----
 
 ## Output Contract
 
 Per invocation, the lifecycle produces:
+
 - File: `specs/[project-name]/[DocType].md`
 - Stable section IDs and heading anchors for cross-document links
 - Delivery summary displayed to user before approval

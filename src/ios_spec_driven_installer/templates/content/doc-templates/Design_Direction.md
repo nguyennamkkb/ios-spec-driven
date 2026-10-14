@@ -14,6 +14,7 @@
 - **Navigation model**: [..]
 - **Mental model**: [..]
 - **Anti-goal (quantified, ≥1 per direction)**: [a measurable prohibition, e.g. "no more than 2 font families" — "modern, minimal, smooth" is not an anti-goal]
+- **Entry & first-value moment**: [cold start → first value ≤N taps/seconds; splash yes/no + why; personalization yes/no + what data it collects]
 - **PRD research anchors + UC coverage**: [..]
 
 ### Concept-B: [name]
@@ -33,7 +34,7 @@
 
 [One paragraph: the product's own character vs the top-3 competitors from PRD research. Binding input for WF composition, UI direction, design validation.]
 
-**Design reference (user-supplied, binding for UI direction — omit this block when no reference supplied):** [ref name] — files under `specs/[project-name]/references/` ([filenames], [N] screens: [what each shows]). Visual principles extracted per screen (applied to the selected concept): [..]. OUT of PRD scope — must NOT copy: [foreign IA/tabs/behaviors + PRD scope citation].
+**Design reference (user-supplied, binding for §§4–5 UI direction only — MUST NOT alter §§1–3 rules; omit this block when no reference supplied):** [ref name] — files under `specs/[project-name]/references/` ([filenames], [N] screens: [what each shows]). Visual principles extracted per screen (applied to the selected concept): [..]. OUT of PRD scope — must NOT copy: [foreign IA/tabs/behaviors + PRD scope citation]. Layout/composition patterns from the reference are OUT by default — admissible only with a written reason they fit the winner's navigation model.
 
 **3 signature elements:**
 1. [..]
@@ -60,6 +61,7 @@
 1. **[Region]** — [job in one line].
 
 **Attention law (binding):** [strict ordering, e.g. mascot + headline/CTA > chip > chart/list]. Exceptions: [paywall/error/crisis may win when present].
+**First-run order:** [splash/onboarding attention order when it differs from normal state; omit only with a no-entry reason].
 
 **Touch rules:** [core action ≤N taps from Home; ...].
 
@@ -76,6 +78,7 @@
 > **The thesis is a perceptual rule, not a screen description.** `The primary daily action dominates its surface` recurs and may be realised by several screens; `…dominates Home` names one screen, so it is that screen's EI and must not be cited elsewhere. A run wrote a Home-specific thesis and cited it on 11 of 26 screens, which made the whole column decorative.
 
 > Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 5 cites `Source EI`. An EI with no downstream screen is legal (it may resolve to a sheet or an inline interaction) — but it must still be listed here so the chain `UC → EI → WF → VD` stays walkable.
+> **Entry-moment coverage:** allocate ≥1 EI whose thesis covers the first-run value moment (activation / personalization / paywall-as-entry), or record `no-entry` with reason when the app needs no onboarding. Example thesis: `first-run value is understood before any account is asked`.
 
 ---
 

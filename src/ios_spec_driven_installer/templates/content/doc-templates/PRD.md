@@ -79,6 +79,7 @@ graph LR
 1. [Key differentiator 1]
 2. [Key differentiator 2]
 3. [Key differentiator 3]
+> Differentiation states value/capability gaps only — no visual treatment prescriptions (colors, tones, layouts); visual differentiation belongs to Design Direction §§1–3.
 
 ---
 
@@ -452,7 +453,7 @@ gantt
 - [ ] **[REQUIRED]** Performance targets numeric (launch time, API response) (§Mobile)
 - [ ] **[REQUIRED]** Offline/sync strategy stated (Yes/No/Partial + approach) (§Mobile)
 - [ ] **[REQUIRED]** Push notifications approach stated (§Mobile)
-- [ ] **[REQUIRED]** Accessibility (VoiceOver, Dynamic Type, color contrast) (§Mobile)
+- [ ] **[REQUIRED]** Accessibility (VoiceOver, Dynamic Type) (§Mobile)
 - [ ] **[REQUIRED]** Privacy baseline (data handling, compliance) (§Mobile)
 - [ ] **[REQUIRED]** App release readiness (test plan, App Store submission checklist) (§Mobile)
 

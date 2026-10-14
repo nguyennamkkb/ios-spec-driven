@@ -72,7 +72,7 @@ FS_OK = """\
 | Element | Visibility | Rationale |
 |---------|------------|-----------|
 | The answer | `IMMEDIATE` | it answers the screen's question |
-| Secondary link | `SECONDARY` | does not compete |
+| Secondary link | `SECONDARY` | stays quiet so the decision stays clear |
 
 **Counter Hypothesis** — the alternative anchor considered.
 
@@ -531,6 +531,69 @@ class HandoffGateTests(unittest.TestCase):
         out = run_gate(self.tmp)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertNotIn("screen-inflation", out.stdout)
+
+    def test_thin_rationale_fails(self):
+        """§8 Rationale must name value, never taste: under five words with
+        no value word is a bare assertion, not evidence."""
+        self.write_fs(FS_OK.replace(
+            "stays quiet so the decision stays clear",
+            "looks clean",
+        ))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("rationale-thin", out.stdout)
+
+    def test_commodity_gate_may_use_single_section(self):
+        """A sub-second auto-advance entry gate is a route table, not a CRUD
+        screen: one §3 section without safe-area notes still passes."""
+        slim = FS_OK.replace("- **Necessity**: focus-task", "- **Necessity**: entry-point")
+        slim = slim.replace(
+            "## §3. Sections + Components\n\n1. **Main** — one control.\n"
+            "   - touch target: ≥44pt\n"
+            "   - safe-area notes: home-indicator clear\n",
+            "## §3. Sections + Components\n\n1. **Gate** — status only.\n"
+            "   - touch target: exception — auto-advance, no control\n",
+        )
+        slim = slim.replace(
+            "| Save | tap | mood picked | spinner | toast | err_mood → retry | `F-001` |",
+            "| Pass gate | process start completes | always | check runs | arrival | err → retry | `F-001` |",
+        )
+        self.write_fs(slim)
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+    def test_narrative_without_proof_fails(self):
+        """Entry-point + no inputs + user-advance means the screen persuades:
+        no value-proof row is decoration, not a screen."""
+        narrative = FS_OK.replace("- **Necessity**: focus-task", "- **Necessity**: entry-point")
+        narrative = narrative.replace(
+            "## §4. Fields (typed)\n\n| Field | Type | Required? | Validation | Error key |\n"
+            "|-------|------|-----------|------------|-----------|\n"
+            "| mood | enum | yes | 1-5 | err_mood |",
+            "## §4. Fields (typed)\n\nn/a — this screen captures no input.",
+        )
+        narrative = narrative.replace(
+            "| Save | tap | mood picked | spinner | toast | err_mood → retry | `F-001` |",
+            "| Continue | tap | always | instant | arrival | none | `F-001` |",
+        )
+        self.write_fs(narrative)
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("narrative-without-proof", out.stdout)
+
+    def test_onboarding_inputs_without_defaults_fail(self):
+        """Onboarding §4 rows must state Required? + default; §5/§9 must
+        state skip behavior. Scoped to onboarding files only."""
+        (self.tmp / "feature-screens" / "01-demo.md").unlink()
+        (self.tmp / "Feature_Screen.md").write_text(
+            "| FS | Screen |\n|---|---|\n| FS-002 | onboarding demo |\n" + INDEX_VOCAB,
+            encoding="utf-8")
+        (self.tmp / "feature-screens" / "02-onboarding-demo.md").write_text(
+            FS_OK.replace("FS-001", "FS-002"), encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("personalization-without-default", out.stdout)
+
 
 
 class HandoffFunctionMapTests(unittest.TestCase):

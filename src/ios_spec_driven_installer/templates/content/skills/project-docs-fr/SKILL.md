@@ -3,48 +3,6 @@ name: project-docs-fr
 description: Generate the split Functional Requirements document set (master index + per-domain files). Derives from FS functions + PRD truth + DD rationale (NOT from layout). Apply Layout Leakage Test on every FR (live batch-audit tool: KEEP/SPLIT/RECLASSIFY/ESCALATE). Reads PRD §5 + Design Direction + Feature Screens (all split format). Use when specifying system behavior from screen functions and product truth before implementation.
 ---
 
-# Required Skills & Files
-
-Before executing this skill, you MUST read these files and invoke these skills:
-
-1. `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` — FR master index template
-2. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` — 7-section domain file skeleton
-3. `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md` — canonical NFR vocabulary
-4. Invoke the `project-docs-lifecycle` skill for Lifecycle (dir setup, file safety, user confirmation).
-5. Invoke the `project-docs-contract` skill for Workflow contract (Layout Leakage Rule, sub-spec rule, ID ownership).
-6. `specs/[project-name]/PRD.md` — PRD (REQUIRED; stop if missing; `Overview.md` §2 provides architecture context for NFR design)
-7. `specs/[project-name]/PRD.md` §5 Product Truth — feature groups, GF flows, ACs (REQUIRED; stop if missing)
-8. `specs/[project-name]/Design_Direction.md` §§1–3 — selected direction + First Glance/Counter Hypothesis (REQUIRED)
-9. `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) — screens + functions with UC trace (REQUIRED; FR derives from FS)
-10. `specs/[project-name]/functional-requirements/_layout-leakage-audit.md` — live batch-audit tool (KEEP/SPLIT/RECLASSIFY/ESCALATE per FR)
-
-## Non-Negotiable Rules
-
-- **Stage-5 wireframe gate must pass before Stage 6 begins.** `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` runs clean on the approved Wireframes (non-zero blocks Stage 6); the run is in `state.validator_runs`. FR never starts on an unaligned WF set.
-- **Approved Wireframes as design evidence ONLY.** Read `specs/[project-name]/Wireframes.md` + `wireframes/` for rationale, traceability, and contradiction detection — behavior source stays PRD/FS (Layout Leakage). NEVER derive behavior from layout.
-- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match the PRD feature-group order and mirror `wireframes/0N-[slug].md` (allocated at the previous stage). Same index.
-- **Read PRD (§5 truth) + Design Direction + FS first.** No FR creation without all three prerequisites. `Overview.md` §2 provides architecture context for NFR design.
-- **Every FR traces to a UC.** Orphan FRs fail the Checklist.
-- **Every FR ideally references relevant EI (experience rationale) and WF (design evidence).** STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
-- **Derive, don't invent.** Every FR field comes from a specific FS function or PRD §5 field. No FR content without PRD/FS source.
-- **Carry forward ACs verbatim.** Do not rewrite PRD §5 acceptance criteria. If untestable, flag — don't fix silently.
-- **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
-- **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
-- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
-- **No placeholders.** TBD, TODO, blank sections fail the Checklist.
-- **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
-- **File safety.** Write only under `specs/[project-name]/`.
-- **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
-- **FR count ≥ FS function count.** Each FS action produces at least one FR. Complex actions produce multiple FRs.
-- **Layout Leakage Test mandatory for every FR.** Before accepting any FR, ask: "If we completely swap the layout, does this FR still hold?" YES → FR valid. NO → presentation decision, move to WF/UI (Layout Leakage Rule).
-- **Design-Discovered Requirement Protocol.** If FS/DD reveals a behavior not in PRD §5: FS → candidate → user review → update PRD §5 → derive FR. **NEVER** create FR directly from Wireframes.
-- **Context-dependent behaviors from FS screen states.** Every High-priority FS's states must become rows in FR §B ter.
-- **Component behaviors from FS multi-screen actions.** Every multi-screen FS action must become rows in FR §B bis.
-- **Sub-spec rule.** Any FR domain with >5 high-priority FRs OR >15 total FRs OR >500 lines must be split into a sub-spec folder.
-- **Always create split format from the start.** Never write a monolithic `Functional_Requirements.md` intermediate.
-
----
-
 # Create Functional Requirements Document Set
 
 ## When to Use
@@ -52,7 +10,6 @@ Before executing this skill, you MUST read these files and invoke these skills:
 - PRD §5 + Design_Direction §§1–3 + Feature_Screen set are complete and approved
 - Wireframes are approved AND the Stage-5 wireframe gate passes (`validate_wireframe.py` clean, run recorded in `state.validator_runs`)
 - Need to specify WHAT the system must do (system behavior, not implementation)
-- This document bridges screen functions (Feature Screens) to technical implementation (Design specs)
 
 ## Objective
 
@@ -68,7 +25,7 @@ functional-requirements/
 └── ...
 ```
 
-Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality attributes.
+Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality attributes. This document bridges screen functions (Feature Screens) to technical implementation (Design specs).
 
 ## Prerequisites
 
@@ -77,8 +34,35 @@ Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality a
 - `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists and is approved
 - `specs/[project-name]/PRD.md` exists (provides NFR design context via `Overview.md` §2)
 - (For iOS apps) `ios-architecture` skill loaded for platform constraints
+- Templates: `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md`, `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md`, `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_nfr-catalog.md`
+- Shared lifecycle (dir setup, file safety, Phase 4 confirm): see `project-docs-lifecycle`
+- Shared contract (Layout Leakage Rule, sub-spec rule, ID ownership): see `project-docs-contract`
 
-Every FR must trace to a UC. Every UC must be covered by at least one FR. This is the central traceability contract — broken traces fail the checklist.
+Every FR must trace to a UC. Every UC must be covered by at least one FR.
+
+## Non-Negotiable Rules
+
+- **Stage-5 wireframe gate must pass before Stage 6 begins.** `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` runs clean on the approved Wireframes (non-zero blocks Stage 6); the run is in `state.validator_runs`. FR never starts on an unaligned WF set.
+- **Approved Wireframes as design evidence ONLY.** Read `specs/[project-name]/Wireframes.md` + `wireframes/` for rationale, traceability, and contradiction detection — behavior source stays PRD/FS (Layout Leakage). NEVER derive behavior from layout.
+- **1:1 slug alignment.** `functional-requirements/0N-[slug].md` slug MUST match the PRD feature-group order and mirror `wireframes/0N-[slug].md` (allocated at the previous stage). Same index.
+- **Read PRD (§5 truth) + Design Direction + FS first.** No FR creation without all three prerequisites. `Overview.md` §2 provides architecture context for NFR design.
+- **Every FR traces to a UC.** Orphan FRs fail the Checklist.
+- **Every FR ideally references relevant EI (experience rationale) and WF (design evidence).** STRONGLY RECOMMENDED but not blocking if absent at FR creation time.
+- **Derive, don't invent.** Every FR field comes from a specific FS function or PRD §5 field.
+- **Carry forward ACs verbatim.** Do not rewrite PRD §5 acceptance criteria. If untestable, flag — don't fix silently.
+- **Measurable NFRs.** Numbers, percentages, milliseconds. No "fast", "secure", "reliable".
+- **NFR citation mandatory.** Every FR's "NFRs Satisfied" cites `_nfr-catalog.md §X.Y`. If you need a new NFR not in catalog, add it to catalog first.
+- **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y`. System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
+- **No placeholders.** TBD, TODO, blank sections fail the Checklist.
+- **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
+- **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
+- **FR count ≥ FS function count.** Each FS action produces at least one FR. Complex actions produce multiple FRs.
+- **Layout Leakage Test mandatory for every FR.** Before accepting any FR, ask: "If we completely swap the layout, does this FR still hold?" YES → FR valid. NO → presentation decision, move to WF/UI (Layout Leakage Rule).
+- **Design-Discovered Requirement Protocol.** If FS/DD reveals a behavior not in PRD §5: FS → candidate → user review → update PRD §5 → derive FR. **NEVER** create FR directly from Wireframes.
+- **Context-dependent behaviors from FS screen states.** Every High-priority FS's states must become rows in FR §B ter.
+- **Component behaviors from FS multi-screen actions.** Every multi-screen FS action must become rows in FR §B bis.
+- **Sub-spec rule.** Any FR domain with >5 high-priority FRs OR >15 total FRs OR >500 lines must be split into a sub-spec folder (see `project-docs-contract` §Sub-Spec Splitting).
+- **Always create split format from the start.** Never write a monolithic `Functional_Requirements.md` intermediate.
 
 ## Workflow
 
@@ -96,7 +80,7 @@ Apply the **selective-read protocol** — for each FR, read only the owning doma
 
 **DO NOT** load every domain file at once. Process them one at a time.
 
-**Existing-FR audit:** if FR already exists, also read `_layout-leakage-audit.md` and apply the KEEP/SPLIT/RECLASSIFY/ESCALATE classification batch.
+**Existing-FR audit:** if FR already exists, also read `functional-requirements/_layout-leakage-audit.md` and apply the KEEP/SPLIT/RECLASSIFY/ESCALATE classification batch (see Layout Leakage Audit below).
 
 ### P1: Create Directory Structure
 
@@ -126,7 +110,7 @@ cp -n {{IDE_CONFIG_DIR}}doc-templates/_actions-catalog.md \
       specs/[project-name]/use-cases/_actions-catalog.md
 ```
 
-If `_nfr-catalog.md` already exists (extended by Tech Lead), do NOT overwrite.
+If `_nfr-catalog.md` already exists (extended by Tech Lead), do NOT overwrite. New NFR / new reaction needed → extend the project catalog first with §X.Y ID + Extension Log note, THEN cite (never invent inline).
 
 ### P3: Select NFRs for This Project
 
@@ -191,11 +175,7 @@ Mismatched slug fails the Checklist.
 
 #### 4.5 Sub-spec rule check
 
-After generating the file, count:
-- Number of High-priority FRs
-- Total FRs
-
-If High > 5 OR Total > 15, **split into sub-spec folder**:
+After generating the file, count High-priority FRs and total FRs. If High > 5 OR Total > 15, **split into sub-spec folder**:
 
 ```
 functional-requirements/0N-[slug]/
@@ -209,7 +189,7 @@ The flat `0N-[slug].md` becomes an index linking to sub-specs. Update `_fr-uc-tr
 
 ### P5: Repeat for All Domains
 
-For each PRD §5 feature group, produce a matching `functional-requirements/0N-*.md`. Same order. Same slugs.
+For each PRD §5 feature group, produce a matching `functional-requirements/0N-*.md`. Same order. Same slugs. Single-domain project: split structure still applies (`Functional_Requirements.md` + `functional-requirements/01-[slug].md` + 3 cross-cutting files).
 
 ### P6: Aggregate Cross-Cutting Matrices
 
@@ -256,26 +236,22 @@ Do NOT copy detailed FR content here — it lives in domain files.
    - `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
    Self-verify every item before declaring complete.
 2. Fix any items that fail the check
-3. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause
+3. Confirm per `project-docs-lifecycle` Phase 4 (delivery summary → Approve / Modify / Pause)
 
----
+## State writes
 
-## Validation
+- `state.validator_runs`: append the `validate_wireframe.py` (P0 gate) and `validate_fr.py` (P8 gate) runs.
 
-Validation is performed by the `## Checklist` section at end of these templates:
-- `{{IDE_CONFIG_DIR}}doc-templates/Functional_Requirements.md` (master index)
-- `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-skeleton.md` (per-domain file)
-- `{{IDE_CONFIG_DIR}}doc-templates/functional-requirements/_fr-uc-traceability.md` (cross-cutting matrix)
+## Checklist
 
-Read and self-verify every item in all three before declaring the document set complete.
+Self-verify every item in all three template `## Checklist` sections (master index, per-domain skeleton, traceability matrix) before declaring complete. Gate wiring:
 
----
+- `python {{IDE_CONFIG_DIR}}scripts/validate_wireframe.py <spec-dir>` — must be clean before Stage 6 begins (run in `state.validator_runs`)
+- `python {{IDE_CONFIG_DIR}}scripts/validate_fr.py specs/[project-name]` — must exit 0 at P8 (re-run until clean)
 
 ## Layout Leakage Audit
 
-Classify each existing FR before writing new ones.
-
-### 4-class classification (batch per-domain)
+Classify each existing FR before writing new ones (4-class, batch per-domain):
 
 | Class | Meaning | Action |
 |---|---|---|
@@ -334,11 +310,9 @@ Pause
 
 NOT per-FR. See contract §Layout Leakage Rule.
 
----
-
 ## Design-Discovered Requirement Protocol
 
-If FS/DD reveals a behavior not present in PRD §5/FR (e.g., comparison view requires simultaneous display for the user to understand differences), follow the protocol (entry P5 item 6, verbatim route):
+If FS/DD reveals a behavior not present in PRD §5/FR, follow the protocol (see contract §Design-Discovered Requirement Protocol; entry route):
 
 ```text
 FS / Design_Direction
@@ -356,19 +330,16 @@ WF → tự tạo FR
 FS → silently modify PRD §5
 ```
 
-Mọi behavior mới phải đi qua PRD §5 trước. Đảm bảo Product Truth không bị silently mở rộng bởi design exploration.
-
-If FR is being created because of a design discovery, document the source: "Discovered during FS/DD/WF work. PRD §5 updated. FR derived from PRD §5."
-
----
+Mọi behavior mới phải đi qua PRD §5 trước. If FR is being created because of a design discovery, document the source: "Discovered during FS/DD/WF work. PRD §5 updated. FR derived from PRD §5."
 
 ## Error Handling
 
 - **Missing PRD §5 Product Truth**: stop. Direct user to complete Stage 1 first. FR requires feature groups + GF flows + ACs (impossible without Product Truth).
 - **Missing Design_Direction §§1–3**: stop. Direct user to complete concept + Identity first.
+- **Missing `Feature_Screen.md` (`FS-XXX`) for an expected domain**: STOP. Do not write `functional-requirements/0N-*.md` without its FS screens. Direct user to complete FS first, then re-run `project-docs-fr`.
 - **Slug mismatch between FS screens and FR**: STOP. Renumber or rename so `functional-requirements/0N-[slug].md` follows PRD §5 group order.
 - **FR with no FS/PRD source**: re-trace or remove. Orphan FRs fail the Checklist.
-- **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to PRD §5 author.
+- **AC rewritten (not verbatim)**: revert. Flag untestable ACs back to PRD §5 author (carry forward verbatim; mark `Testable? = No — escalate to PRD author` in `E. Acceptance Criteria Index`).
 - **NFR without measurable target**: ask user. Reject "fast", "secure", "reliable".
 - **NFR not in catalog**: extend `_nfr-catalog.md` first, then cite. Do not invent patterns.
 - **User-facing error without reaction citation**: add cite to `use-cases/_actions-catalog.md (project copy, seeded by FR P2 §X.Y`.
@@ -376,81 +347,6 @@ If FR is being created because of a design discovery, document the source: "Disc
 - **Sub-spec rule triggered but not applied**: split the domain into sub-spec folder.
 - **Tempted to write a single Functional_Requirements.md**: STOP. Always write the split format from the start — master index + N domain files. Never produce a monolithic intermediate.
 - **Quality gate failure**: revise, re-run gate.
-
----
-
-## Exceptions (handled explicitly)
-
-### Exception 1: New NFR not in catalog
-
-When the project needs a measurable quality attribute not in `_nfr-catalog.md`:
-
-1. **DO NOT** cite an invented pattern.
-2. Add the new NFR to the project's `_nfr-catalog.md` (extending the template) with:
-   - §X.Y ID (next free in category)
-   - Name
-   - Measurement target template
-   - When to use
-3. Justification note in the catalog's "Extension Log" section.
-4. THEN cite it in the FR's "NFRs Satisfied" field.
-
-### Exception 2: New reaction not in `use-cases/_actions-catalog.md (project copy, seeded by FR P2`
-
-When the FR's user-facing error needs a reaction pattern not in the UC actions catalog:
-
-1. **DO NOT** invent a reaction.
-2. Extend `use-cases/_actions-catalog.md (project copy, seeded by FR P2` (the installed copy under `{{IDE_CONFIG_DIR}}doc-templates/`, not the package template) with the new entry.
-3. Justification note in catalog's "Extension Log" section.
-4. THEN cite it in the FR's Error Handling.
-
-This exception exists to prevent the FR skill from drifting from the UC skill. Both must share the same reaction vocabulary.
-
-### Exception 3: Domain too large (sub-spec rule)
-
-Triggered when a single domain file would have:
-- >5 High-priority FRs, OR
-- >15 total FRs
-
-Solution: split into `functional-requirements/0N-[slug]/` folder:
-
-```
-functional-requirements/0N-[slug]/
-├── 00-index.md              # §A + §G + scope + index
-├── 01-[sub-feature-1].md    # FR-XXX to FR-YYY
-├── 02-[sub-feature-2].md    # FR-YYY+1 to FR-YYY+N
-└── ...
-```
-
-The flat `0N-[slug].md` is replaced by the folder. Update `_fr-uc-traceability.md §3` and §7.
-
-Applied per domain instead of per section.
-
-### Exception 4: Single-domain project (Small project)
-
-For a project with only 1 PRD feature group:
-
-- The split structure still applies: `Functional_Requirements.md` + `functional-requirements/01-[slug].md` + 3 cross-cutting files.
-- The master index will only show 1 domain row, but the structure is consistent.
-- Sub-spec rule still applies (if the 1 domain grows too large).
-
-### Exception 5: FS screens missing for an expected domain
-
-If `Feature_Screen.md` (`FS-XXX`) screens are missing for a feature group that should exist:
-
-1. STOP. Do not write `functional-requirements/0N-*.md` without its FS screens.
-2. Direct user to complete P4 first.
-3. Re-run `project-docs-fr` after FS is complete.
-
-### Exception 6: Untestable AC in PRD §5 source
-
-When a PRD §5 AC-XXX.Y is not testable as written (e.g., vague "performs well"):
-
-1. **DO NOT** rewrite the AC in the FR.
-2. Carry forward verbatim.
-3. Add a flag note in the FR's `E. Acceptance Criteria Index` table: `Testable? = No — escalate to PRD author`.
-4. The `gate-fr` will report this; PM resolves by either refining the PRD §5 AC or accepting the gap.
-
----
 
 ## Output Contract
 

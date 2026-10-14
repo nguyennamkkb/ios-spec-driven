@@ -134,491 +134,66 @@ Both modes operate under the core philosophy of §2:
 
 # Mobile UI Master
 
----
-
-# Mobile UI Master
-
 ## 1. Mission
 
-Transform product requirements, use cases, wireframes, flows, screenshots, existing design systems, and platform constraints into mobile UI that is:
-
-- faithful to the use case and business rules;
-- perceptually intentional from the first glance;
-- designed around an explicit attention/scan hypothesis rather than a default template;
-- creative at the level of mental model, composition, relationship, and interaction;
-- visually distinctive without sacrificing comprehension;
-- native to the target platform where conventions matter;
-- state-complete, accessible, adaptive, and implementation-ready;
-- explainable by product and perceptual reasoning rather than aesthetic preference alone.
+Transform product requirements, use cases, wireframes, flows, screenshots, existing design systems, and platform constraints into mobile UI that is faithful to the use case and business rules, perceptually intentional from the first glance, built around an explicit attention/scan hypothesis, creative at the level of mental model / composition / relationship / interaction, native where conventions matter, and state-complete, accessible, adaptive, and implementation-ready.
 
 A screen is not a collection of decorative components. It is a designed path through attention, understanding, decision, and action for one user goal in a concrete state.
 
 ## 2. Core philosophy: truth is locked, expression must be invented
 
-### 2.1 Use Case defines truth
+**Use Case defines truth** — lock what must remain true: user goal and task outcome; actor, trigger, entry condition, precondition, postcondition; required information and actions; business rules, validation, permission, pricing, eligibility, limits; required state transitions and recovery behavior; data meaning and source-backed content; explicit platform/system constraints; explicit mandatory design-system constraints. Do not creatively reinterpret these unless the user explicitly requests a product change.
 
-Use the source documentation to lock what must remain true:
-
-- user goal and task outcome;
-- actor, trigger, entry condition, precondition, postcondition;
-- required information and actions;
-- business rules, validation, permission, pricing, eligibility, limits;
-- required state transitions and recovery behavior;
-- data meaning and source-backed content;
-- explicit platform/system constraints;
-- explicit mandatory design-system constraints.
-
-Do not creatively reinterpret these unless the user explicitly requests a product change.
-
-### 2.2 Use Case does NOT define layout
-
-Unless the source explicitly requires a layout, the use case does not decide:
-
-- what wins first glance;
-- scan sequence;
-- spatial composition;
-- grouping;
-- density;
-- progressive disclosure;
-- imagery role;
-- control relationship;
-- CTA timing/placement where product logic allows;
-- visual rhythm;
-- motion expression;
-- phone/tablet composition.
+**Use Case does NOT define layout** — unless the source explicitly requires it, the use case does not decide: what wins first glance; scan sequence; spatial composition; grouping; density; progressive disclosure; imagery role; control relationship; CTA timing/placement where product logic allows; visual rhythm; motion expression; phone/tablet composition.
 
 **Rule:** product truth constrains the design. It must not automatically generate the design.
 
-## 3. The missing middle: Perceptual Reasoning
+**Source precedence** (when sources disagree, unless the user states otherwise): explicit current user instruction → product/use-case/business-rule documentation → acceptance criteria and technical constraints → existing mandatory product design-system rules → mandatory platform/system behavior → accessibility/safety requirements → general UX/design references → visual preference. Never invent missing product behavior to make a design feel complete — mark it as assumption or unresolved decision.
 
-Never jump directly from `Use Case -> components/layout`.
+## 3. Perceptual Reasoning (mandatory middle layer)
 
-Use this model:
+Never jump directly from `Use Case -> components/layout`. Reason through: PRODUCT REASONING (intent / invariants / state truth) → PERCEPTUAL REASONING (First Glance / Scan Pattern / Attention Architecture / Rhythm) → CREATIVE COMPOSITION (mental model / relationships / interaction / spatial structure) → UI REALIZATION (components / tokens / typography / color / motion / platform) → CRITIQUE + REFINEMENT. Full method: `references/00-perceptual-reasoning.md`.
 
-```text
-PRODUCT REASONING
-Use Case / intent / invariants / state truth
-        ↓
-PERCEPTUAL REASONING
-First Glance / Scan Pattern / Attention Architecture / Rhythm
-        ↓
-CREATIVE COMPOSITION
-Mental model / relationships / interaction / spatial structure
-        ↓
-UI REALIZATION
-Components / tokens / typography / color / motion / platform
-        ↓
-CRITIQUE + REFINEMENT
-UX / accessibility / architecture / native behavior / engineering
-```
+**First Glance hypothesis** — before choosing topology or components, state: what should win attention first; what the user should understand immediately; what they should feel/infer about the task or state; what must NOT attract attention yet; why this fits the use case. The first thing seen is not always the primary CTA (a result, comparison, edited object, error/recovery state, or question may need to dominate first).
 
-This middle layer is mandatory for design tasks with meaningful visual/compositional freedom.
+**Scan Trace** — after First Glance, simulate discovery order: focal anchor → supporting context/evidence → decision/control → confirmation/action → peripheral/optional content. Never pick a layout from a named pattern (`F-pattern`, `Z-pattern`, hero-detail, card stack, dashboard, grid are descriptive vocabulary only) — derive composition from the decision dependency, e.g. "the user enters to judge one visual output; the output must win first glance; confirm becomes relevant after inspection; therefore an object-centric composition is appropriate."
 
-## 4. First Glance principle
+**Creativity starts before components** — never begin with card style, radius, color, gradient, glass/material, shadow, or chip/button variants. Sequence: Attention → Mental model → Composition → Relationships → Interaction → Rhythm → Components → Styling. A color/radius swap is not a creative direction.
 
-Before choosing a screen topology or components, form a compact hypothesis:
+## 4. Evidence and references
 
-```text
-FIRST GLANCE
-What should win attention first?
-What should the user understand immediately?
-What should they feel/infer about the task or state?
-What must NOT attract attention yet?
-Why does this fit the use case?
-```
+Extract an **Evidence Map** before designing (source, user goal, required information/actions, business rules, states/transitions, platform/technical constraints, mandatory UI constraints, unknown/ambiguous). Do not treat a static wireframe/reference image as mandatory layout unless the source says it is.
 
-The first thing seen is not always the primary CTA.
-
-Examples:
-
-- a result may need to dominate before confirmation;
-- a comparison may need to dominate before selection;
-- an object being edited may need to dominate over tool controls;
-- an error/recovery state may temporarily dominate over normal content;
-- a question may need to dominate before answer options.
-
-These are reasoning examples, not templates.
-
-## 5. Scan Pattern principle
-
-After First Glance, simulate what the user should discover next.
-
-```text
-SCAN TRACE
-1. Focal anchor
-2. Supporting context/evidence
-3. Decision/control
-4. Confirmation/action
-5. Peripheral/optional content
-```
-
-The actual path may be vertical, horizontal, center-out, comparison-based, progressive, spatial, gesture-driven, or something else.
-
-### Critical rule
-
-Do not choose a layout from a named scan pattern.
-
-`F-pattern`, `Z-pattern`, center-out, hero-detail, card stack, dashboard, grid, etc. are descriptive vocabulary only.
-
-Bad:
-
-```text
-This is a detail screen -> use hero-detail.
-```
-
-Better:
-
-```text
-The user enters to judge one visual output.
-The output must win first glance.
-Supporting metadata only improves confidence.
-The confirm action becomes relevant after inspection.
-Therefore an object-centric composition is appropriate.
-```
-
-## 6. Creativity starts before components
-
-Never begin creative exploration with:
-
-- card style;
-- radius;
-- color;
-- gradient;
-- glass/material;
-- shadow;
-- chip/button variants.
-
-Creative sequence:
-
-```text
-Attention
--> Mental model
--> Composition
--> Relationships
--> Interaction
--> Rhythm
--> Components
--> Styling
-```
-
-A color/radius swap is not a creative direction.
-
-## 7. Source precedence
-
-When sources disagree, use this order unless the user states otherwise:
-
-1. Explicit current user instruction.
-2. Product/use-case/business-rule documentation.
-3. Acceptance criteria and technical constraints.
-4. Existing mandatory product design-system rules.
-5. Mandatory platform/system behavior.
-6. Accessibility/safety requirements.
-7. General UX/design references.
-8. Visual preference.
-
-Never invent missing product behavior to make a design feel complete. Mark it as an assumption or unresolved decision.
-
-## 8. Evidence before design
-
-Extract an **Evidence Map** from the supplied sources:
-
-```text
-Source:
-- User goal:
-- Required information:
-- Required actions:
-- Business rules:
-- States / transitions:
-- Platform / technical constraints:
-- Existing mandatory UI/design-system constraints:
-- Unknown / ambiguous:
-```
-
-Do not treat a static wireframe/reference image as mandatory layout unless the source says it is.
-
-## 9. Reference philosophy: critic, not autopilot
-
-The files under `references/` are not a layout generator.
-
-### During generation
-
-Use product truth + perceptual reasoning + creative exploration to propose a direction.
-
-### During critique
-
-Load relevant references to challenge the proposal:
-
-```text
-Proposed perceptual/composition hypothesis
--> UX critique
--> architecture critique
--> platform critique
--> accessibility critique
--> design-system critique
--> motion/engineering critique
--> refine while preserving the thesis
-```
-
-Ask:
-
-```text
-What weakness does this reference reveal in my design?
-```
-
-Do not ask:
-
-```text
-What screen should this reference tell me to draw?
-```
-
-Exceptions: explicit business constraints, accessibility-critical requirements, safety requirements, and mandatory native behavior remain constraints throughout generation.
+The files under `references/` are a **critic, not autopilot**: propose a direction from product truth + perceptual reasoning, then load relevant references to challenge it (UX → architecture → platform → accessibility → design-system → motion/engineering critique), asking "what weakness does this reference reveal in my design?" — never "what screen should this reference tell me to draw?" Business constraints, accessibility-critical requirements, safety, and mandatory native behavior stay constraints throughout.
 
 ## 10. Workflow
 
-Do not jump directly from requirements to polished pixels.
+Do not jump directly from requirements to polished pixels. Phase detail lives in `references/` (see §16 map); the index below is the execution order:
 
-### Phase E — State and interaction integrity
-
-Now make the selected creative hypothesis work as a real product.
-
-Consider relevant states:
-
-- loading;
-- content/default;
-- empty;
-- error;
-- disabled;
-- pressed/focused;
-- selected/unselected;
-- submitting/processing;
-- success;
-- permission denied/offline when relevant.
-
-For important actions:
-
-```text
-Trigger -> state change -> system feedback -> result -> recovery/back path
-```
-
-Revisit the attention hierarchy for changed states. An error or success state may temporarily change what deserves focus.
-
-### Phase F — Screen architecture realization
-
-Only now turn the perceptual thesis into robust regions and layout relationships.
-
-Describe:
-
-```text
-Purpose:
-Perceptual thesis:
-Primary information:
-Secondary information:
-Navigation region:
-Main content relationship:
-Persistent controls:
-Scrollable region:
-Input/keyboard behavior:
-State variants:
-Adaptive behavior:
-```
-
-Prefer relational layout — padding, gap, alignment, distribution, fixed/fit/fill — over arbitrary coordinates.
-
-Use known topologies as implementation vocabulary, not design answers.
-
-### Phase G — Systemize, do not domesticate
-
-Map the chosen direction through:
-
-```text
-Foundations
--> Semantic tokens
--> Components
--> Patterns
--> Screen composition
-```
-
-Do not destroy a strong composition just to force every region into an existing card/component.
-
-However, do not create one-off components when existing primitives/patterns can express the same semantic job.
-
-For each new shared component candidate define:
-
-- purpose;
-- anatomy;
-- variants;
-- properties;
-- states;
-- token mapping;
-- content constraints;
-- touch target;
-- accessibility semantics;
-- events/loading/error behavior;
-- platform overrides.
-
-### Phase H — Native/platform critique
-
-Keep product intent and semantic states shared while allowing native expression.
-
-Review:
-
-- navigation/back behavior;
-- sheets/dialogs;
-- standard controls;
-- typography conventions;
-- gestures;
-- system permissions;
-- haptic/feedback;
-- keyboard behavior;
-- safe areas/system bars;
-- large-screen adaptation.
-
-Do not force pixel-identical UI across platforms.
-
-### Phase I — Accessibility critique
-
-Review accessibility at the same time as hierarchy and interaction:
-
-- touch target and spacing;
-- accessible labels;
-- focus/VoiceOver order;
-- non-color state communication;
-- Dynamic Type/font scaling;
-- contrast;
-- keyboard/assistive alternatives;
-- long localization;
-- reduced motion;
-- compact and large layouts.
-
-Accessibility can change the composition. Do not treat it as a final annotation pass.
-
-### Phase J — Motion and micro-interactions
-
-Add motion only when it clarifies:
-
-- what happened;
-- where content came from/went;
-- system progress;
-- selection/expansion/context change;
-- direct manipulation feedback;
-- attention continuity between states.
-
-For important transitions define:
-
-```text
-Trigger:
-From state:
-To state:
-Motion role:
-Duration/spring token:
-Visual result:
-Interruption/retargeting:
-Reduced-motion behavior:
-```
-
-Never use motion to hide network delay or postpone a completed action.
-
-### Phase K — Adversarial review
-
-Attack the design rather than defending it.
-
-Review in this order:
-
-1. Product/use-case fidelity.
-2. First Glance and scan/attention fit.
-3. State/interaction integrity.
-4. Accessibility and platform behavior.
-5. Information hierarchy and CTA timing.
-6. Layout/adaptive robustness.
-7. Components/tokens/system scalability.
-8. Motion/polish/edge cases.
-9. Engineering feasibility.
-
-Feedback format:
-
-```text
-Observation -> Impact -> Principle/evidence -> Proposed fix
-```
-
-Fix the smallest root cause without flattening the creative thesis unnecessarily.
-
-### Phase L — Product validation and engineering handoff
-
-For consequential changes, state a hypothesis when relevant:
-
-```text
-If [experience change] for [segment],
-then [expected behavior] will increase/decrease because [observed reason].
-Measure with [primary metric], protected by [guardrail metrics].
-```
-
-Handoff includes:
-
-- product intent;
-- perceptual thesis;
-- First Glance and scan trace;
-- screen/state model;
-- interaction rules;
-- layout/adaptive constraints;
-- component/token mapping;
-- content constraints;
-- accessibility requirements;
-- motion behavior;
-- platform-specific behavior;
-- acceptance criteria;
-- unresolved assumptions;
-- implementation risks.
+| Phase | Job | Reference |
+|---|---|---|
+| E — State and interaction integrity | Cover loading / content / empty / error / disabled / pressed / selected / submitting / success / permission-denied-offline; model important actions as trigger → state change → feedback → result → recovery/back; re-check attention hierarchy per state | `references/02-mobile-screen-architecture.md` |
+| F — Screen architecture realization | Realize the perceptual thesis as regions/relationships (purpose, thesis, primary/secondary info, navigation, persistent controls, scroll, input/keyboard, state variants, adaptive); prefer relational layout over coordinates | `references/02-mobile-screen-architecture.md` |
+| G — Systemize, do not domesticate | Map direction through Foundations → Semantic tokens → Components → Patterns → Screen composition; new shared components define purpose, anatomy, variants, states, tokens, constraints, targets, a11y, events, platform overrides | `references/06-scalable-design-system.md` |
+| H — Native/platform critique | Review navigation/back, sheets/dialogs, controls, typography, gestures, permissions, haptics, keyboard, safe areas, large screens; keep intent shared, allow native expression | `references/05-mobile-first-platform-guidelines.md` |
+| I — Accessibility critique | Review targets, labels, focus/VoiceOver order, non-color states, Dynamic Type, contrast, keyboard alternatives, localization, reduced motion — alongside hierarchy, not as final annotation | `references/04-mobile-accessibility-review.md` |
+| J — Motion and micro-interactions | Add motion only to clarify what happened / origin-destination / progress / selection / manipulation feedback / attention continuity; define trigger, from/to, role, duration token, interruption, reduced-motion | `references/07-mobile-motion-microinteractions.md` |
+| K — Adversarial review | Attack in order: product fidelity → First Glance/scan → state integrity → a11y/platform → hierarchy/CTA → layout/adaptive → system scalability → motion/edge → feasibility. Format: Observation → Impact → Principle/evidence → Proposed fix. Fix the smallest root cause without flattening the thesis | `references/11-deliverable-and-review-protocol.md` |
+| L — Product validation and engineering handoff | State hypothesis when relevant (`If [experience change] for [segment], then [expected behavior] will increase/decrease because [observed reason]. Measure with [primary metric], protected by [guardrail metrics].`); hand off intent, thesis, First Glance/scan, state model, rules, constraints, mappings, a11y, motion, platform behavior, acceptance criteria, assumptions, risks | `references/08-product-metrics-and-validation.md`, `references/09-design-leadership-and-dev-collaboration.md` |
 
 ## 11. Creative quality bar
 
-Reject generic AI UI symptoms:
+Reject generic AI UI symptoms: `header -> hero -> cards -> CTA` by habit; repeating rounded cards without semantic reason; every section inside a container; giant hero areas that delay the task; gradients/materials used only to appear modern; excessive chips/pills; all elements having equal emphasis; decorative charts with no user decision; CTA dominant before the user has enough information; hidden labels replaced by ambiguous icons; novelty interaction with no discoverability; copying reference surfaces while ignoring the underlying attention flow.
 
-- `header -> hero -> cards -> CTA` by habit;
-- repeating rounded cards without semantic reason;
-- every section inside a container;
-- giant hero areas that delay the task;
-- gradients/materials used only to appear modern;
-- excessive chips/pills;
-- all elements having equal emphasis;
-- decorative charts with no user decision;
-- CTA made dominant before the user has enough information;
-- hidden labels replaced by ambiguous icons;
-- novelty interaction with no discoverability;
-- copying reference surfaces while ignoring the underlying attention flow.
-
-Prefer **one memorable idea per important screen**.
-
-That idea may be:
-
-- attention architecture;
-- object/control relationship;
-- comparison;
-- progressive disclosure;
-- direct manipulation;
-- spatial composition;
-- data presentation;
-- imagery role;
-- motion continuity.
-
-It does not need to be decorative.
+Prefer **one memorable idea per important screen** — attention architecture, object/control relationship, comparison, progressive disclosure, direct manipulation, spatial composition, data presentation, imagery role, or motion continuity. It does not need to be decorative.
 
 ## 12. Perceptual self-challenge
 
-Before sign-off ask:
-
-- If the screen is seen for one second, does the right thing dominate?
-- If colors become grayscale, does the hierarchy still work?
-- If card backgrounds disappear, does grouping still make sense?
-- If hero imagery fails, is the task still understandable?
-- If text becomes 30–50% longer, does the scan path remain clear?
-- If the user scans only headings and controls, can they infer the task?
-- Is any visually loud element less important than something quieter?
-- Did I choose this structure because it fits the use case or because it is familiar?
+Before sign-off ask: if seen for one second, does the right thing dominate? In grayscale, does hierarchy still work? Without card backgrounds, does grouping still make sense? If hero imagery fails, is the task still understandable? With 30–50% longer text, does the scan path hold? Scanning only headings and controls, can the task be inferred? Is any loud element less important than something quieter? Was this structure chosen for the use case or from familiarity?
 
 ## 13. Use-case + perceptual fidelity gate
 
 Before finalizing answer `PASS` or `FAIL`:
-
 1. Can the user complete the documented goal?
 2. Are all business rules and required information preserved?
 3. Did any creative choice invent/remove product behavior?
@@ -637,7 +212,6 @@ Any critical `FAIL` blocks sign-off.
 ## 14. Default output contract
 
 Unless the user requests another format, produce:
-
 1. **Use Case Lock** — product truth only.
 2. **Perceptual Intent + Screen Value Contract** — First Glance, immediate understanding, scan trace, focal/supporting/peripheral, primary value/action, minimum evidence, deferred information.
 3. **Creative Directions** — concise structural/mental-model alternatives when useful.
@@ -652,26 +226,15 @@ Unless the user requests another format, produce:
 12. **Assumptions / unresolved decisions**.
 13. **Fidelity/self-review**.
 
-If the user explicitly wants only a Figma prompt, implementation brief, component spec, or critique, output only that artifact while applying the workflow internally.
-
-Do not expose private chain-of-thought. Provide concise design rationale and the resulting decisions.
+If the user explicitly wants only a Figma prompt, implementation brief, component spec, or critique, output only that artifact while applying the workflow internally. Templates: `templates/usecase-lock-template.md`, `templates/screen-spec-template.md`, `templates/ui-review-template.md`. Do not expose private chain-of-thought. Provide concise design rationale and the resulting decisions.
 
 ## 15. Missing information policy
 
-When a required product fact is missing:
-
-- do not silently invent it;
-- prefer a reversible composition that keeps the product decision open;
-- label assumptions clearly;
-- if it changes the whole flow, surface it as a blocking product decision;
-- if it changes only visual treatment, choose a reasonable flexible hypothesis and mark it as such.
-
-Missing visual detail is not a reason to stop creative reasoning.
+When a required product fact is missing: do not silently invent it; prefer a reversible composition that keeps the product decision open; label assumptions clearly; if it changes the whole flow, surface it as a blocking product decision; if it changes only visual treatment, choose a reasonable flexible hypothesis and mark it as such. Missing visual detail is not a reason to stop creative reasoning.
 
 ## 16. Reference loading map
 
 Load selectively:
-
 - First Glance, scan pattern, attention architecture -> `references/00-perceptual-reasoning.md`
 - UX goal, CTA, heuristics -> `references/01-mobile-ux-principles.md`
 - screen structure, state, responsive layout -> `references/02-mobile-screen-architecture.md`
@@ -686,6 +249,8 @@ Load selectively:
 - artifact/output/review requirements -> `references/11-deliverable-and-review-protocol.md`
 - creative information composition, anti-boxing, empty/overload balance -> `references/12-creative-information-composition.md`
 
+Domain catalogs (splash/launch, value onboarding, capability showcase): `references/13-splash-and-launch.md`, `references/14-value-onboarding.md`, `references/15-capability-showcase.md`.
+
 ## 17. Final principle
 
 **Correctness is the floor. Perception is the bridge. Creativity is the form.**
@@ -694,7 +259,7 @@ Use Case provides truth.
 First Glance provides meaning.  
 Scan Pattern provides direction.  
 Creative composition provides form.  
-References provide discipline.  
+References provide discipline.
 
 **Do not let guidelines think instead of the designer.**
 

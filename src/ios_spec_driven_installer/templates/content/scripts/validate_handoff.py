@@ -48,6 +48,8 @@ ACCEPT = re.compile(r"^\s*\d+\.\s+Given\b", re.M)
 NO_TABBAR = re.compile(r"không tab bar|no tab bar|không có tab bar", re.I)
 CLASSES = ("IMMEDIATE", "CONTEXTUAL", "PROGRESSIVE", "SECONDARY", "RARE")
 CLASS_TOKEN = re.compile(r"^`?(" + "|".join(CLASSES) + r")`?$")
+VALUE_WORD = re.compile(r"\bvalue|task|grant|payoff|comprehension|decision|conver|evidence|motive|retention\b", re.I)
+PROOF_TOKEN = re.compile(r"preview|testimonial|social proof|live demo|interactive demo", re.I)
 # §2..§9 — the sections a screen file is made of, in order.
 SECTIONS = [(f"## §{n}", f"## §{n + 1}") for n in range(2, 10)]
 # The template writes `# Feature Screen — `FS-XXX` [Name]`; runs also emit the
@@ -351,13 +353,55 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fail(f"immediate-x{imm} (at most one IMMEDIATE per screen)")
         if "counter hypothesis" not in s8.lower():
             fail("no-counter-hypothesis (§8 must record one — contract rule 16)")
+        s3 = section(body, "## §3", "## §4")
+        s1 = section(body, "## §1", "## §2")
+        s4 = section(body, "## §4", "## §5")
+        s5 = section(body, "## §5", "## §6")
+        s9 = section(body, "## §9", "## §10")
+        m_nec = NECESSITY.search(s1)
+        entry_point = bool(m_nec) and m_nec.group(1).lower() == "entry-point"
+        no_input = "n/a" in s4.lower()
+        auto_advance = bool(re.search(r"process start|auto-advanc|system dismiss|no user action", s5, re.I))
+        s5rows = [r for r in s5.splitlines() if r.startswith("|") and not set(r) <= set("|- :")]
+        commodity_gate = entry_point and max(0, len(s5rows) - 1) <= 1 and auto_advance
+        # Rationale must name value, never taste — lenient: a real reason is
+        # rarely under five words unless it names the value outright.
+        for c in cells:
+            rationale = c[2] if len(c) > 2 else ""
+            words = re.findall(r"[A-Za-z']+", rationale)
+            if len(words) < 5 and not VALUE_WORD.search(rationale):
+                fail(f"rationale-thin '{rationale[:40]}' (name the user value or task "
+                     "evidence the classification serves — never taste or a bare assertion)")
+                break
+        # Narrative screens (entry-point, no inputs, user-advance) persuade: a
+        # narrative with nothing to prove is decoration. Sub-second
+        # auto-advance gates are exempt — their contract is routing, not proof.
+        if entry_point and no_input and not auto_advance:
+            if not PROOF_TOKEN.search(s3 + s8):
+                fail("narrative-without-proof (§4 n/a + entry-point means this screen "
+                     "persuades: §8 needs one value-proof row — preview/testimonial/count "
+                     "+ why it is evidence, not decoration)")
+        # Onboarding inputs must declare the personalization contract: what is
+        # required, what the default is, where the answer pays off, and what
+        # skipping does. Scoped to onboarding files only — settings/edit
+        # screens answer a different question.
+        s4rows = [r for r in s4.splitlines() if r.startswith("|") and not set(r) <= set("|- :")]
+        if ("onboarding" in f.name.lower() or "onboard" in s1.lower()) and len(s4rows) >= 2 and not no_input:
+            if "default" not in s4.lower():
+                fail("personalization-without-default (§4 onboarding inputs must state "
+                     "Required? + its default)")
+            if "skip" not in (s5 + s9).lower() and "default" not in (s5 + s9).lower():
+                fail("personalization-without-skip (§5/§9 must state skip behavior + "
+                     "skip defaults)")
 
         # §3 items are the composition contract; half a contract is not one.
+        # Commodity entry gates (≤1 action, auto-advance) may use a single gate
+        # section — the triple-exception essay is not a better contract.
         s3 = section(body, "## §3", "## §4")
         items = re.split(r"(?m)^\s*\d+\.\s", s3)[1:]
         bad = [i + 1 for i, it in enumerate(items)
                if "touch target" not in it.lower() or "safe-area" not in it.lower()]
-        if items and bad:
+        if items and bad and not (commodity_gate and len(items) <= 1):
             fail(f"section3-incomplete (item(s) {', '.join(map(str, bad))} lack touch target / "
                  "safe-area notes)")
 
