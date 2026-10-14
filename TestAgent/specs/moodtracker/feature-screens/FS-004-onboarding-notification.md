@@ -1,88 +1,107 @@
 # Feature Screen — `FS-004` Onboarding Notification
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-004`
 - **PRD feature group**: Onboarding
-- **Trace**: `UC-011` (permission asked after first successful check-in), `UC-010` (user-configurable local reminders) **+ `EI-004`** (value before any ask — this prompt arrives only after the sealed first entry proves value)
+- **Trace**: `UC-010` (reminders keep the habit alive) + `UC-011` (permission asked after the first check-in, never before) **+ `EI-005`** (value lands before any ask — the entry just saved is the proof). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-004` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-goal` (the permission decision is its own context with its own timing rule; folding it into the check-in would gate value behind a system prompt)
-- **Wireframe**: `WF-004` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-goal` (system-permission decision deserves its own context: grant-or-defer with consequence, never bundled into a value screen)
+- **Onboarding chain**: OB-6 of 9 (`FS-003` → OB-7 Theme Teaser); carries the first-entry ID as context, never as content
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-003` on first seal (no params); Settings reminder row for re-grant (deep entry, same decision context)
-- **Exit targets**: `FS-005` on either choice (first-run completes into Today); stays on `FS-003` context never (forward-only)
-- **Back behavior**: no back — the seal is already persisted; the decision is allow-or-defer, never revise-the-entry
-- **Route table + time budget**: N/A with reason — not an entry-point screen (entered only post-seal)
+- **Entry points**: `FS-003` post-save (params: first-entry ID, used only to personalize copy — "yesterday's entry" framing)
+- **Exit targets**: Allow → system prompt → `FS-032`; Not now → `FS-032` (reminder stays unset; settable later in `FS-020`)
+- **Back behavior**: Back pops to `FS-003` with the saved entry intact (no duplicate on return)
+- **Route table + time budget**: N/A with reason — mid-funnel screen, not an entry point (chain entry is `FS-002`)
+
+---
 
 ## §3. Sections + Components
 
-1. **Timing rationale** — one line explaining why reminders exist ("one quiet nudge keeps the reel complete"), shown because a bare system prompt converts poorly
-   - touch target: no tappable element in this section
-   - safe-area notes: top-anchored clear of Dynamic Island; two lines max at AX5
-2. **Decision controls** — Allow action plus an equally visible Not-now action; equal visual weight is deliberate (no dark-pattern focus trap per EI-007-adjacent ethics)
-   - touch target: both controls 52pt tall, full-width stacked, inside the thumb zone
-   - safe-area notes: bottom-pinned above the home indicator; no side-by-side layout at 390pt width (stacked for thumb reach)
+1. **Ask framing** — why reminders exist (protecting the entry just saved) + the chosen hour carried forward; one question paired with its evidence, asked at the moment of need after the first check-in rather than before any value, per the Headspace value-before-permission ordering
+   - touch target: none (copy only)
+   - safe-area notes: copy clears Dynamic Island; no overlap with prompt sheet when it appears
+   - imagery: role: illustration | alt-intent: a morning bell beside one painted day-cell holding the just-saved entry, showing the reminder guards today's evidence without promising streaks it cannot keep | source: produced
+2. **Decision actions** — Allow notifications primary + Not now text action kept frictionless; the OS prompt fires only from Allow, never on arrival, so denial can never be accidental
+   - touch target: Allow 52pt height; Not now 44pt min
+   - safe-area notes: actions pinned above home indicator; system sheet overlaps freely (OS chrome)
+
+---
 
 ## §4. Fields (typed)
 
-n/a — the system permission owns its own prompt; this screen collects no app-side input and therefore carries no validation, error keys, or personalization block.
+n/a — the decision is a binary grant recorded by the OS prompt, not an app input (reason: time-of-day was already captured on `FS-031`; this screen asks permission, not data).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Allow reminders | `F-006` | tap Allow | always | system prompt shown by the OS | permission recorded, opens `FS-005` + `[Haptic §3.1 Light]` | system-denied → treated as defer (see next row), never an error |
-| Not now | `F-007` | tap Not now | always | none | opens `FS-005`; reminder stays unset, re-askable from Settings | never fails (local navigation) |
+| Allow notifications | `F-027` | tap Allow → OS system prompt | always | awaiting OS verdict (no spinner; copy holds) | granted → schedule at chosen time → `FS-032`; denied → record deferral → `FS-032` | prompt-undeliverable → treat as deferral (§7) |
+| Not now | `F-027` | tap Not now | always | none | deferral recorded → `FS-032`, reminder unset | n/a — local advance |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — no data loads; the OS prompt appears on demand
-- **content**: rationale + Allow + Not now
-- **empty**: N/A with reason — decision screens have no data to be empty of
-- **error**: system-denied is not an error state — it resolves to the defer path with identical UX
-- **offline**: full function (local notifications need no network)
-- **permission-denied**: this screen IS the pre-permission moment; post-denial re-entry from Settings shows the same content with the OS settings path
+- **loading**: N/A with reason — static ask; the OS verdict arrives as a callback, not a fetch
+- **content**: framing + decision (the resting state)
+- **empty**: N/A with reason — no data surface
+- **error**: prompt-undeliverable → silent deferral path (§7)
+- **offline**: content (identical — permission is OS-local)
+- **permission-denied**: N/A with reason — this screen IS the pre-prompt; denial is handled as deferral, and true OS-denial recovery lives in `FS-020`
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| system-denied | none (silent, by design) | defer path; user can re-grant later from Reminder Config |
+| prompt-undeliverable (OS refuses the prompt call) | none (silent) | treat as deferral → `FS-032`; surfacing lives in `FS-020` on next visit |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Timing rationale | `IMMEDIATE` | It answers the screen's central question — "why should I say yes?" — and a bare prompt without it converts poorly |
-| Allow control | `CONTEXTUAL` | The commitment is relevant only after the rationale is read; pre-read shouting would repeat the dark patterns this product rejects |
-| Not-now control | `SECONDARY` | A guilt-free exit protects trust; equal weight with Allow keeps the decision honest |
+| Ask framing (why + chosen time) | `IMMEDIATE` | the grant decision needs its reason and its evidence co-visible, because unexplained prompts are the top cause of sticky OS-level denial |
+| Allow | `CONTEXTUAL` | offered as the answer once the saved-entry evidence lands, so allowing extends a proven habit rather than gambling on a stranger's ask |
+| Not now | `SECONDARY` | frictionless deferral keeps declining a valid decision, which is what makes a later yes trustworthy |
+**Value proof:** the just-saved entry citation names `F-027` (P1) — framing the ask as protection for today's logged evidence shows reminders serve the reader's own continuity decision, not the app's retention ledger: the proof precedes the permission.
 
-**Counter Hypothesis** — the alternative was triggering the OS prompt with no rationale screen (system prompt immediately after seal). It loses because context-free prompts are denied reflexively, destroying the engagement lever UC-010 depends on; one rationale line earns the opt-in the habit needs.
+**Counter Hypothesis** — Supporting screen (short): firing the OS prompt on arrival (no pre-screen) was on the table; it loses because Headspace and the daylight settings pattern both earn the ask with visible reason first — an unframed prompt denies at the highest rate and the OS remembers denial permanently, while one screen of evidence buys a durable yes.
 
 | | |
 |---|---|
-| Counter hypothesis | Bare OS prompt immediately after seal, no rationale screen |
-| Why it loses | Reflex denial without context; kills the daily-nudge lever retention depends on |
-| Chosen anchor | Timing rationale |
+| Counter hypothesis | Prompt-on-arrival (no framing screen) |
+| Why it loses | Unframed prompts deny most and the OS remembers denial permanently; one screen of earned-reason evidence converts a durable yes the shortcut destroys |
+| Chosen anchor | Ask framing |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given the first entry seals When the ask appears Then the rationale line is shown before any OS prompt
-2. Given the user taps Allow When the OS prompt resolves Then Home Today opens regardless of grant or deny
-3. Given the user taps Not now When the transition completes Then Home Today opens and no reminder is scheduled
-4. Given denial from Settings re-entry When the ask renders Then it offers the OS settings path instead of a second inline prompt
+1. Given arrival from `FS-003` When the screen renders Then framing, Allow, and Not now are visible without scrolling and no OS prompt has fired yet.
+2. Given Allow When tapped Then exactly one OS prompt appears and no second prompt follows either verdict.
+3. Given OS denial When returned Then the chain continues to `FS-032` with deferral recorded and zero blame copy.
+4. Given Not now When tapped Then `FS-032` opens and the reminder remains settable in `FS-020`.
+
+---
 
 ## §10. Checklist
 
@@ -100,7 +119,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -110,10 +129,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

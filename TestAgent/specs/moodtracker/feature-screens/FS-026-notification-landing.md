@@ -1,94 +1,106 @@
 # Feature Screen — `FS-026` Notification Landing
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-026`
 - **PRD feature group**: Engagement & Reminders
-- **Trace**: `UC-010` (reminder deep-link target entering the entry surface), `UC-001` (the landing exists to seal today's mood) **+ `EI-001`** (capture dominates — the landing is capture with zero preamble)
+- **Trace**: `UC-010` (notification arrival routes into the entry sheet) **+ `EI-010`** (transitional moments resolve fast and always name what comes next — the landing names the pending check-in instantly). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-021` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `entry-point` (a cold arrival from outside the app with its own route table and zero-preamble budget; distinct from in-app navigation)
-- **Wireframe**: `WF-026` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `entry-point` (notification-tap route root with its own arrival contract: terminated, background, and foreground arrivals behave differently)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: local notification tap (param: today); widget stamp tap when the app is cold (param: today)
-- **Exit targets**: `FS-005` on seal (landing dissolves into Today); `FS-006` on enrich; `FS-020` on manage link; dismissal returns to the previous app state
-- **Back behavior**: no back stack — the landing is a transient bridge, and closing it lands on Today with the day state intact
-- **Route table + time budget (entry-point screens only)**: notification → stamp surface directly (never via an interstitial); widget → same. Budget: tappable capture ≤1s after app foreground; sealed-to-Today handoff immediate
+- **Entry points**: local notification tap — terminated (params: entry target), background (params: entry target), foreground (params: none — banner only, no route)
+- **Exit targets**: terminated → `FS-001` passthrough → `FS-005` with entry sheet open; background → `FS-005` with entry sheet open; foreground → stay (banner, no nav)
+- **Back behavior**: entry sheet dismisses to `FS-005` Today; no dedicated back stack owned here
+- **Route table + time budget (entry-point screen)**: terminated → sheet open ≤2s; background → sheet open ≤1s; foreground → zero navigation (banner only)
+
+---
 
 ## §3. Sections + Components
 
-1. **Zero-preamble stamp** — the mood anchors open and tappable on arrival; a one-line live preview of the pending day state (today unsealed, streak at stake) proves the nudge's purpose at a glance; minimum evidence is capturability itself, with no headline, greeting, or recap between the tap and the choice
-   - touch target: anchors 44pt minimum; the surface is interactive before any other element paints
-   - safe-area notes: anchors clear the Dynamic Island and home indicator; usable one-handed from a cold start
-2. **Manage link** — quiet path to reminder settings for users who want to change the nudge that brought them; grouped as the footnote of the bridge, never its content
-   - touch target: link row 44pt
-   - safe-area notes: below the stamp surface; reachable without scrolling at 390pt width
-3. **Dismiss control** — closes the bridge to Today without sealing; grouped as the guilt-free exit for accidental taps
-   - touch target: 44pt minimum, visually quiet
-   - safe-area notes: top corner clear of the Dynamic Island; never overlapping anchors
+1. **Arrival resolution** — determines app state (terminated/background/foreground) and opens the matching path; invisible when correct, which is the specification
+   - touch target: no tappables owned here (routing only)
+   - safe-area notes: no surface of its own; target screens own their safe areas
+2. **Entry sheet trigger** — opens Today's entry affordance focused, with the reminder's time context ("your 9pm check-in") over a live preview of today's strip (preview evidence that the tap landed correctly); the sheet belongs to `FS-005`, triggered from here
+   - touch target: sheet entry control ≥44pt (owned by `FS-005` contract)
+   - safe-area notes: sheet respects home indicator per `FS-005` safe-area notes
+
+---
 
 ## §4. Fields (typed)
 
-n/a — stamping is a §5 action; no typed input, no validation, no error keys.
+n/a — arrival routing takes no input (reason: the notification payload carries the target; the user decides inside the entry sheet, not here).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Seal from landing | `F-055` | tap anchor | today unsealed | none | seals, dissolves into `FS-005` + `[Haptic §3.4 Success]` | persist-failed → inline retry on the landing surface |
-| Dismiss landing | `F-056` | tap dismiss | always | none | closes to `FS-005` with the day unsealed | never fails (local navigation) |
-| Manage reminder | `F-043` | tap manage link | always | none | opens `FS-020` | never fails (local navigation) |
+| Resolve terminated arrival | `F-023` | notification tap while terminated | payload has entry target | `FS-001` passthrough ≤2s | `FS-005` with entry sheet open | stale-payload → plain Today (§7) |
+| Resolve background arrival | `F-023` | notification tap while backgrounded | app suspended with state | ≤1s foreground | `FS-005` with entry sheet open | state-lost → plain Today (§7) |
+| Suppress foreground route | `F-023` | notification fires while foreground | always | none | banner only, zero navigation | n/a — intentional non-route |
 
-> Note: `F-043` is primarily claimed by `FS-020`; its cite here covers the manage path from the bridge to the same schedule object.
-
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — the stamp surface paints from bundled options; foreground restore needs no load
-- **content**: stamp + manage link + dismiss (normal bridge)
-- **empty**: N/A with reason — anchors are fixed inventory; the bridge is never data-empty
-- **error**: persist failure retries inline on the landing; the bridge stays until seal or dismiss
-- **offline**: full function (local-first seal)
-- **permission-denied**: N/A with reason — the notification already fired; nothing further is gated
+- **loading**: passthrough shimmer only on terminated arrival (≤2s budget)
+- **content**: N/A with reason — landing owns no surface; `FS-005` content follows
+- **empty**: N/A with reason — routing, not data
+- **error**: stale-payload / state-lost → plain Today (§7); the reminder is never lost, only its shortcut
+- **offline**: routing identical (local notifications need no network)
+- **permission-denied**: N/A with reason — arrival implies past grant; revocation surfaces on `FS-020`
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| persist-failed | UI copy: "Couldn't seal that — try again." | inline retry on the landing; anchor choice kept |
+| stale-payload (target entry deleted since scheduling) | none (silent) | plain `FS-005` Today; the day's check-in proceeds normally |
+| state-lost (backgrounded state evicted) | none (silent) | plain `FS-005` Today; no data at risk (drafts persist) |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Zero-preamble stamp | `IMMEDIATE` | It answers the screen's central question — seal from the notification — and every millisecond of preamble leaks the nudge's intent |
-| Manage link | `SECONDARY` | Schedule changes are deliberate follow-ups, never the reason the bridge exists |
-| Dismiss control | `SECONDARY` | Accidental taps need a guilt-free exit, but prominence would invite abandoning the seal the nudge earned |
+| Entry sheet trigger | `IMMEDIATE` | the pending check-in is the entire reason for the tap — arrival must answer it within the time budget |
+| Arrival resolution | `SECONDARY` | routing correctness is felt as speed, never seen as UI; its only visible trace is meeting the budget |
+| Foreground banner | `SECONDARY` | in-context notice that respects the current task by refusing to navigate away from it |
 
-**Counter Hypothesis** — the alternative was landing on Home first (notification opens Today, user finds the stamp). It loses because every extra glance between nudge and capture loses seals, and the notification's promise ("tap to log") would break on arrival; the bridge must BE the stamp, not lead to it.
+**Counter Hypothesis** — Supporting screen (short): dedicated landing screen (branded interstitial between tap and Today) was on the table; it loses because every millisecond between tap and instrument taxes the habit the reminder exists to serve — the best landing screen is the one the user never sees.
 
 | | |
 |---|---|
-| Counter hypothesis | Land on Home: notification opens Today, user finds the stamp |
-| Why it loses | Extra glances leak seals; the nudge's promise breaks on arrival |
-| Chosen anchor | Zero-preamble stamp |
+| Counter hypothesis | Branded interstitial landing (own surface between tap and Today) |
+| Why it loses | Interstitials tax the exact habit the reminder serves; invisible routing converts better than branded waiting |
+| Chosen anchor | Entry sheet trigger |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given a notification tap When the app foregrounds Then tappable anchors are on screen within 1s with no interstitial
-2. Given a sealed day When the landing is tapped Then it dissolves to Today showing the sealed state, never a second stamp
-3. Given a seal from the landing When it succeeds Then Today shows the ticked streak for that seal
-4. Given dismissal When tapped Then Today opens with the day unsealed and no penalty copy
+1. Given a terminated-state tap When fired Then `FS-005` opens with the entry sheet focused within 2s.
+2. Given a backgrounded tap When fired Then the sheet opens within 1s with prior state intact.
+3. Given a foreground fire When active Then only a banner appears with zero navigation away from the current screen.
+4. Given a stale payload When tapped Then plain Today opens silently and the day's check-in proceeds.
+
+---
 
 ## §10. Checklist
 
@@ -106,7 +118,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -116,10 +128,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

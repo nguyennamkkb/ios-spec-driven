@@ -1,93 +1,111 @@
 # Feature Screen — `FS-024` Apple Health Connect
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-024`
 - **PRD feature group**: Integrations & Widgets
-- **Trace**: `UC-013` (HealthKit sleep/steps/HRV reads + State of Mind writes, Premium) **+ `EI-005`** (granular control is felt as private-by-default — each data type is asked separately, never bundled)
+- **Trace**: `UC-013` (read sleep/steps/HRV + write State of Mind, Premium, granular consent) **+ `EI-008`** (every control exposes its options with the consequence visible — each signal shows what it feeds). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-019` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-goal` (granting health-data access type by type is its own consent goal with review scrutiny; folding it into Settings rows would bundle consent)
-- **Wireframe**: `WF-024` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-goal` (health-data consent context: per-signal grants with stated payoffs, distinct from generic settings)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-012` connect control when a correlation lacks data (param: missing read); `FS-016` Health row (no params); `FS-011` Premium correlation onboarding (param: rack)
-- **Exit targets**: returns to the entry surface with the grant state reflected; denied types route back with the partial-grant state stated
-- **Back behavior**: back abandons nothing (grants apply per-type immediately at the OS level); partial grants are valid end states, never errors
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a consent destination)
+- **Entry points**: `FS-016` health row (no params); `FS-012` missing-signal grant path (params: signal ID highlight); `FS-011` correlation upsell (params: signal ID highlight)
+- **Exit targets**: grant flows → OS Health authorization (terminal per signal); Back → origin with grants applied as decided
+- **Back behavior**: Back pops to origin; granted signals stay granted, denied stay denied (no staging)
+- **Route table + time budget**: N/A with reason — consent destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Data-use promise** — one line per direction (reads feed correlations on-device; writes enrich Health's State of Mind); grouped first because Health consent requires purpose before permission
-   - touch target: promises non-interactive; adjacent grant controls 44pt
-   - safe-area notes: top-anchored below the header; wraps at AX5 without clipping
-2. **Per-type grant rows** — sleep, steps, HRV reads plus State of Mind write, each with its own purpose line and state; grouped per type because bundled consent is the dark pattern this surface exists to refuse
-   - touch target: rows 48pt with full-row grant toggles; denied types show their re-grant path inline
-   - safe-area notes: scrollable middle region; purpose lines never truncate at 390pt width
-3. **Premium scope note** — the line stating Health sync is Premium with the comparison path; grouped last as entitlement truth beside consent
-   - touch target: comparison control 44pt when shown to free users
-   - safe-area notes: above the bottom edge; hidden for active Premium users
+1. **Read signals** — sleep, steps, HRV rows each with payoff line (which correlation card this feeds) and grant state; consequence visible per EI-008
+   - touch target: rows ≥44pt; grant affordances ≥44pt
+   - safe-area notes: payoff lines wrap at AX sizes; rows keep 16pt margins
+2. **Write-back** — State of Mind export toggle with plain explanation (mood leaves this app into Health only with consent, Premium-gated)
+   - touch target: toggle ≥44pt with state label
+   - safe-area notes: sits below reads; explanation never above the decision rows
+3. **Revoke + status** — per-signal revoke plus overall linkage state; revocation effect stated (cards depending on it degrade honestly)
+   - touch target: revoke rows ≥44pt with confirm inline
+   - safe-area notes: revoke confirmations stay clear of home indicator
+
+---
 
 ## §4. Fields (typed)
 
-n/a — grants are §5 OS-level actions; no app-side input, no validation, no error keys.
+n/a — consent is per-signal grant actions contracted in §5 (reason: HealthKit authorization is OS-mediated per signal; no typed input exists).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Authorize HealthKit read | `F-051` | tap grant on a read row | HealthKit available | OS consent flow owned by the system | read live for that type + correlations refresh + `[Haptic §3.1 Light]` | system-denied → row shows denied with re-grant path (partial grants valid) |
-| Authorize State of Mind write | `F-052` | tap grant on the write row | HealthKit available | OS consent flow owned by the system | sealed moods flow to Health + `[Toast §2.1]` | system-denied → row shows denied; reads unaffected |
+| Grant signal read | `F-035` | tap grant on signal row | signal ungranted | OS authorization flow (OS-owned) | signal feeds correlations; row shows granted | grant-refused → limited state (§7) |
+| Toggle State of Mind write | `F-035` | flip write toggle | Premium + write authorized | OS authorization if needed | mood exports to Health on save | write-refused → toggle stays off (§7) |
+| Revoke signal | `F-035` | tap revoke → confirm inline | signal granted | none | signal stops feeding; dependent cards degrade honestly | n/a — local |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — grant states read synchronously; the OS flow owns its own waiting
-- **content**: promise + per-type rows + scope note (normal consent surface)
-- **empty**: N/A with reason — the type set is fixed inventory, never data-empty
-- **error**: N/A with reason — denial is a valid consent outcome with its own row state, never an error
-- **offline**: full function (HealthKit is on-device)
-- **permission-denied**: this surface IS the permission surface — denied types render their re-grant path inline (soft-block per type, never a screen-level block)
+- **loading**: N/A with reason — grant states render from cached authorization synchronously
+- **content**: reads + write-back + revoke (resting state)
+- **empty**: N/A with reason — three signals always listed regardless of state
+- **error**: authorization transport failure → inline retry (§7)
+- **offline**: content (identical — HealthKit is on-device)
+- **permission-denied**: signal-level denial → limited row with payoff preserved as "would feed X" + re-grant path (the honest degraded state, not a block)
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| healthkit-unavailable | UI copy: "Health isn't available on this phone — correlations use tags instead." | tag-based correlations offered as the full alternative |
-| write-conflict | UI copy: "Health already has this day — kept yours, skipped the duplicate." | silent dedupe with the notice; no user decision needed |
+| grant-refused (user denies OS prompt) | UI copy: "Without sleep access, sleep cards stay general." | limited row + persistent re-grant path; correlations degrade, app never walls |
+| write-refused | UI copy: "Mood won't write to Health until allowed." | toggle stays off; re-grant path persists |
+| auth-transport-failed | UI copy: "Health didn't answer — retry?" | inline Retry on row; states unchanged meanwhile |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Data-use promise | `IMMEDIATE` | It answers the screen's central question — what happens to my health data — and purpose must precede every permission |
-| Per-type grant rows | `CONTEXTUAL` | Each type becomes relevant once its purpose is read; a wall of toggles before purpose would bundle consent by fatigue |
-| Premium scope note | `SECONDARY` | Entitlement truth for free users; silent for Premium users who never need it |
-| Denied re-grant paths | `SECONDARY` | Recovery for changed minds; visible exactly where denial happened, nowhere else |
+| Read signals + payoffs | `IMMEDIATE` | the consent decision needs its payoff co-visible — grants without stated use are dark patterns in health data |
+| Write-back toggle | `CONTEXTUAL` | outbound flow appears after inbound grants are understood, as the reciprocal beat |
+| Revoke rows | `SECONDARY` | withdrawal persists quietly; revocation must exist without taxing the granting read |
+| Linkage status | `SECONDARY` | overall state evidence that answers "what flows" at a glance for the privacy-minded |
 
-**Counter Hypothesis** — the alternative was a single "Connect Health" button granting everything at once. It loses because bundled consent violates the granular-control promise, fails review scrutiny for health data, and leaves users unable to revoke one type without killing all; per-type purpose lines are the consent the category demands.
+**Counter Hypothesis** — Supporting screen (short): all-or-nothing connect (one button grants everything) was on the table; it loses because health-data trust is per-signal (sleep yes, HRV not yet) and a bundle forces false refusals — granular consent converts signal by signal while the bundle converts nothing for the cautious.
 
 | | |
 |---|---|
-| Counter hypothesis | Single bundled connect button for all Health data |
-| Why it loses | Bundled consent violates granular control; fails health-data review scrutiny; revocation becomes all-or-nothing |
-| Chosen anchor | Data-use promise |
+| Counter hypothesis | One-button bundle grant (all signals at once) |
+| Why it loses | Trust is per-signal; bundles force false refusals from cautious users who would grant sleep alone |
+| Chosen anchor | Read signals + payoffs |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given the surface opens When rendered Then each data type shows its own purpose line with a separate grant control
-2. Given a partial grant When one type is denied Then the other types stay live with the denied row offering re-grant
-3. Given Health unavailability When opening Then tag-based correlations are offered as the full alternative
-4. Given a free user When viewing the scope note Then the comparison path is one tap away without blocking consent
+1. Given entry When the screen opens Then all three signals show grant state plus the correlation card each feeds.
+2. Given a grant tap When the OS prompt denies Then the row degrades to limited state with a persistent re-grant path and no wall.
+3. Given write toggle When flipped on Premium Then authorization precedes any mood export and refusal leaves the toggle off.
+4. Given revoke When confirmed Then the signal stops feeding and dependent cards degrade honestly with their limited copy.
+
+---
 
 ## §10. Checklist
 
@@ -105,7 +123,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -115,10 +133,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

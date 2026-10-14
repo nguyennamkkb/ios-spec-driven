@@ -1,93 +1,112 @@
 # Feature Screen — `FS-012` Correlation Detail
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-012`
 - **PRD feature group**: Insights & Correlations
-- **Trace**: `UC-008` (correlate mood with sleep, steps, HRV, weather), `UC-013` (HealthKit reads feed correlations) **+ `EI-003`** (depth arrives as earned reward — this is the deep room behind the letter)
+- **Trace**: `UC-008` (mood correlations with sleep, steps, HRV, weather, tags — Premium) **+ `EI-004`** (accumulated history reads as visible evidence beside any pattern it supports). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-009` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `decision-complexity` (one signal's evidence, strength wording, and data-source state needs dedicated space; folding it into the shelf would drown letters in charts)
-- **Wireframe**: `WF-012` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-object` (one signal-correlation entity: its chart, plain-language explanation, strength, and sample size — distinct from the shelf that lists them)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-011` correlation card tap (param: signal id); `FS-010` Trends signal link (param: signal id)
-- **Exit targets**: returns to the entry surface; `FS-024` for Health connect when a signal needs data it lacks
-- **Back behavior**: close returns to the exact shelf or chart position; signal switches replace state in place
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a drill-down destination)
+- **Entry points**: `FS-011` correlation card tap (params: signal ID — sleep/steps/HRV/weather/tags)
+- **Exit targets**: Back → `FS-011` with shelf position retained; Health permission branch → `FS-024` when the signal needs data not yet granted
+- **Back behavior**: pushed from Insights → Back pops to `FS-011`; shelf scroll and expansion state intact
+- **Route table + time budget**: N/A with reason — drill-down destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Signal verdict** — the plain-language finding ("low-sleep days skew heavy") with its strength wording; minimum evidence is one verifiable sentence, never a p-value
-   - touch target: verdict non-interactive; adjacent signal switcher 44pt
-   - safe-area notes: top-anchored below the header; verdict wraps at AX5 without clipping
-2. **Evidence overlay** — mood series against the signal series across the shared dates; grouped as the proof the verdict stands on, explorable point by point
-   - touch target: points 44pt effective via nearest-point snapping; VoiceOver exposes the paired table
-   - safe-area notes: spans the readable width; landscape keeps the overlay shape, never a side table
-3. **Source state row** — which data feeds the signal (HealthKit granted/denied, tags count, weather coverage) with the connect path when data is missing
-   - touch target: connect control 44pt; granted sources show a non-interactive confirmed mark
-   - safe-area notes: above the bottom edge; missing-data copy names exactly what is absent
+1. **Signal claim** — plain-language correlation statement with strength qualifier and sample-size counts in the summary-with-stats manner (canvas_23 dominant-read-plus-counts band as the model; "on 23 comparable days" keeps its shape); claim and chart co-visible, never separated
+   - touch target: signal switcher (if multiple signals) ≥44pt; claim text non-interactive
+   - safe-area notes: claim clears Dynamic Island; strength qualifier never truncated at AX sizes
+2. **Evidence chart** — scatter/overlay of mood vs signal on the overlay model (canvas_14 dynamics-of-mood-and-factors overlay) with a per-signal legend key riding beside the chart (canvas_01 per-dimension keys); honest uncertainty stays in words — weak correlations are labeled weak, never dressed up
+   - touch target: point inspect ≥44pt touch slop; chart legend non-interactive
+   - safe-area notes: chart keeps 16pt margins; axes labels reflow, never clip
+3. **Data provenance** — which Health signals feed this card, their grant state in text labels rather than icon-only marks (canvas_24 locale-proof labeling), and a path to `FS-024` when missing; provenance sits below the evidence, never above the claim
+   - touch target: grant path ≥44pt; provenance rows read-only otherwise
+   - safe-area notes: provenance sits below evidence; never above the claim
+
+---
 
 ## §4. Fields (typed)
 
-n/a — signal choice is a §5 action; no typed input, no validation, no error keys.
+n/a — correlation review takes no input (reason: signals configure upstream on `FS-024`; this screen reads).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Switch signal | `F-025` | tap signal | ≥2 signals available | brief recompute | overlay redraws for the signal | recompute-failed → previous signal kept with inline retry |
-| Open Health connect | `F-026` | tap connect | signal data missing and source is HealthKit | none | opens `FS-024` scoped to the missing read | never fails (local navigation) |
+| Switch signal | `F-016` | tap signal switcher | ≥2 signals available | quick recompute | claim + chart repaint | n/a — local compute |
+| Inspect data point | `F-016` | tap chart point | chart rendered | none | day readout overlay | n/a — local |
+| Grant missing signal | `F-016` | tap grant path | signal ungranted | OS prompt flow | returns with data → repaint | grant-refused → honest limited card (§7) |
+| Return to shelf | `F-016` | tap Back | always | none | pop to `FS-011` | n/a — local |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: skeleton overlay while correlating (local compute, brief)
-- **content**: verdict + overlay + source row (normal signal with data)
-- **empty**: signal with no shared dates shows the overlay scaffold with a "log more to reveal" note (distinguished from failure: data-absent vs compute-failed)
-- **error**: compute failure keeps the verdict area with inline retry; the shelf behind is untouched
-- **offline**: full function (on-device series and engine)
-- **permission-denied**: Health-denied signals show the source row as a connect prompt (soft-block inline, never a screen-level denial)
+- **loading**: recompute skeleton on signal switch
+- **content**: claim + chart + provenance (resting state)
+- **empty**: insufficient comparable days: honest "not enough overlapping days" + logging shortcut (never a fake weak chart)
+- **error**: compute-failed → inline retry (§7)
+- **offline**: content (identical — local series)
+- **permission-denied**: signal-level denial → limited card naming the missing signal + grant path (not a full-screen block)
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| recompute-failed | UI copy: "This signal hiccuped — showing the last one." | inline retry; previous signal preserved |
-| data-absent | UI copy: "Not enough shared days yet — keep logging." | connect path where a source is missing; logging CTA otherwise |
+| compute-failed | UI copy: "This correlation won't compute — retry?" | inline Retry; shelf card keeps last good claim |
+| grant-refused (Health signal denied) | UI copy: "Without sleep data this card stays general." | limited card (mood-only pattern) + persistent grant path; never a wall |
+| thin-sample (<7 overlapping days) | UI copy: "Log a few more days with sleep on." | honest empty variant + shortcut to `FS-005`; no fabricated correlation |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Signal verdict | `IMMEDIATE` | It answers the screen's central question — what this signal means for me — in words a tired user can absorb |
-| Evidence overlay | `CONTEXTUAL` | Proof becomes relevant once the verdict is read; leading with series would demand analysis before understanding |
-| Source state row | `SECONDARY` | Data plumbing matters only when it blocks the verdict; granted sources stay quiet by design |
-| Signal switcher | `SECONDARY` | Comparison across signals is deliberate exploration, used after the first verdict lands |
+| Signal claim + strength | `IMMEDIATE` | the plain answer — how far this signal moves mood — is the single decision this drill-down exists to deliver |
+| Evidence chart | `CONTEXTUAL` | the scatter sits beside the claim it justifies, handing the skeptical reader the evidence at equal reach but second glance |
+| Provenance + grant path | `SECONDARY` | plumbing detail carries the trust task without ever renting the analytical viewport for itself |
+| Signal switcher | `SECONDARY` | lateral movement persists for the comparison task without ever bidding against the current answer |
 
-**Counter Hypothesis** — the alternative was a multi-signal matrix (all correlations as competing mini-charts). It loses because simultaneous signals invite spurious-pattern reading and bury the one finding strong enough to act on; depth must be served one verdict at a time so the user leaves with a conclusion, not a puzzle.
+**Counter Hypothesis** — Supporting screen (short): number-first detail (big coefficient with chart below) was on the table; it loses because a lone coefficient invites over-trust while the overlay disciplines it (canvas_14 mood-and-factors overlay as the disciplining model) — the chart sits beside the claim, and a weak correlation must read weak in words, not hide in a footnote.
 
 | | |
 |---|---|
-| Counter hypothesis | Multi-signal matrix: all correlations as competing mini-charts |
-| Why it loses | Invites spurious-pattern reading; buries the actionable verdict under parallel charts |
-| Chosen anchor | Signal verdict |
+| Counter hypothesis | Coefficient-first detail (r-value dominates, chart below) |
+| Why it loses | Bare coefficients invite over-trust; visible scatter keeps honest weakness legible instead of footnoted |
+| Chosen anchor | Signal claim + chart pair |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given a Premium signal with shared dates When the detail opens Then the plain-language verdict leads with the overlay beneath it
-2. Given the user switches signal When recompute finishes Then verdict and overlay answer to the new signal
-3. Given a Health-denied signal When the detail opens Then the source row offers the connect path inline
-4. Given no shared dates When the detail opens Then the scaffold explains the gap instead of showing a failed chart
+1. Given a sleep card tap When the detail opens Then claim, strength, sample size, and chart render co-visibly.
+2. Given fewer than 7 overlapping days When the detail opens Then the honest thin-sample variant appears with a logging shortcut and no chart.
+3. Given a denied Health signal When the detail opens Then the limited mood-only card appears with a working grant path.
+4. Given Back When tapped Then `FS-011` restores shelf position and expansion state.
+
+---
 
 ## §10. Checklist
 
@@ -105,7 +124,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -115,10 +134,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

@@ -1,95 +1,108 @@
 # Feature Screen — `FS-019` Premium Unlocked Success
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-019`
 - **PRD feature group**: Subscription & Paywall
-- **Trace**: `UC-015` (purchase/restore confirmation and unlock) **+ `EI-007`** (the comparison resolves into confirmed value — success names what the money bought)
+- **Trace**: `UC-015` (purchase confirmation + feature unlock list) **+ `EI-007`** (paywall framed as continuation — this screen is the continuation arriving). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-014` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-goal` (confirming entitlement and orienting to unlocked capabilities is its own celebratory goal, separate from the comparison that preceded it)
-- **Wireframe**: `WF-019` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-goal` (acknowledge a money event and enumerate what changed — a context whose absence breeds "did I pay for nothing" support tickets)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-018` on purchase (param: plan) and on restore (param: restored plan); App Store return link after external management (param: plan)
-- **Exit targets**: `FS-011` on tour (lands at the unlocked correlation rack); entry surface on done with Premium reflected everywhere
-- **Back behavior**: no back into the paywall (purchase is complete; comparison context is closed)
-- **Route table + time budget**: N/A with reason — not an entry-point screen (always follows a transaction)
+- **Entry points**: `FS-018` purchase success route (params: plan, trial end date); `FS-018` restore-found route (params: plan, no trial); `FS-033` trial-start route (params: trial end date)
+- **Exit targets**: Continue → origin or `FS-005` (params: unlock refresh); Explore features → `FS-011` (params: unlocked highlight)
+- **Back behavior**: no Back into the paywall (purchase is terminal); system back backgrounds
+- **Route table + time budget**: N/A with reason — terminal acknowledgement, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Confirmation header** — plan name with the receipt state ("Premium annual — active"); minimum evidence is the entitlement fact, never confetti without facts
-   - touch target: header non-interactive; adjacent done control 44pt
-   - safe-area notes: top-anchored clear of the Dynamic Island; wraps at AX5 without clipping
-2. **Unlock list** — the capabilities now available (correlations, AI narrative, Health sync, exports, themes, widgets) each with its one-line destination; grouped as the orientation the money deserves
-   - touch target: rows 48pt with full-row navigation to each capability
-   - safe-area notes: scrollable middle region; no horizontal overflow at 390pt width
-   - value proof: each row names a verifiable capability with its destination (e.g. "Correlation rack — see what sleep does to your mood"), which is evidence of delivered value rather than decoration
-3. **Continue bar** — tour action plus done; pinned so the user chooses orientation depth explicitly
-   - touch target: tour control 52pt in the thumb zone; done 44pt
-   - safe-area notes: bottom-pinned above the home indicator
+1. **Confirmation** — plan name, trial/billing date, receipt reference; the facts that prevent support tickets, stated once
+   - touch target: rows read-only (no tappables)
+   - safe-area notes: confirmation clears Dynamic Island; dates never truncate at AX sizes
+2. **Unlock list** — what changed: correlations, narrative, Health sync, exports, sync, widgets, themes; each row deep-links to its screen
+   - touch target: rows ≥44pt to their destinations
+   - safe-area notes: list scrolls within margins; seven rows maximum, no pagination
+3. **Continue actions** — Continue primary + Explore features secondary; both leave, neither sells
+   - touch target: Continue 52pt; Explore ≥44pt
+   - safe-area notes: actions pinned above home indicator; reachable one-handed
+
+---
 
 ## §4. Fields (typed)
 
-n/a — confirmation is rendered from the receipt; no input, no validation, no error keys.
+n/a — acknowledgement takes no input (reason: every decision already happened upstream; this screen confirms and routes).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Confirm unlock | `F-041` | screen open | valid receipt | brief receipt verification | unlock list renders + `[Haptic §3.4 Success]` | verify-failed → retry verification with the paywall state preserved |
-| Tour capabilities | `F-042` | tap tour | unlock confirmed | none | opens `FS-011` at the correlation rack | never fails (local navigation) |
-| Done | `F-041` | tap done | unlock confirmed | none | returns to the entry surface with Premium reflected | never fails (local navigation) |
+| Continue | `F-040` | tap Continue | always | entitlement refresh (brief) | origin or `FS-005` with unlocked state | refresh-failed → proceed unlocked anyway (§7) |
+| Explore features | `F-040` | tap Explore | always | none | `FS-011` with unlocked highlight | n/a — local route |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: receipt verification shimmer (brief; store-owned)
-- **content**: header + unlock list + continue bar (normal confirmation)
-- **empty**: N/A with reason — a valid receipt always yields the full list
-- **error**: verification failure retries inline with the paywall context preserved (money taken but unverified is the failure to handle gently)
-- **offline**: verification needs connectivity — offline shows the pending state with retry, never a false confirmation
-- **permission-denied**: N/A with reason — confirmation needs no permission
+- **loading**: entitlement refresh shimmer on arrival (brief; content renders optimistically)
+- **content**: confirmation + unlock list + actions (resting state)
+- **empty**: N/A with reason — acknowledgement always has its facts
+- **error**: refresh-failed → proceed-unlocked path (§7); never a blocking error
+- **offline**: content (identical — purchase verified by store receipt before arrival)
+- **permission-denied**: N/A with reason — acknowledgement requests nothing
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| verify-failed | UI copy: "Confirming your plan — one moment, then retry." | inline retry; paywall context preserved, no double charge path |
-| offline-pending | UI copy: "You're offline — confirmation waits for connection." | pending state with retry; no false confirmation shown |
+| refresh-failed (entitlement cache stale) | none (silent — the store already charged) | proceed as unlocked; refresh retries in background; receipt is the truth, not the cache |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Confirmation header | `IMMEDIATE` | It answers the screen's central question — did my money land — and anxiety about charges outranks celebration |
-| Unlock list (value proof: each row names a verifiable capability with its destination, which is evidence of delivered value rather than decoration) | `CONTEXTUAL` | Orientation becomes relevant once entitlement is certain; leading with features would celebrate before confirming |
-| Continue bar | `CONTEXTUAL` | Depth choice (tour vs done) matters after the list is scanned; both paths must stay equally available |
-| Receipt details | `SECONDARY` | Plan, price, and renewal date for verification visits; present but never louder than confirmation |
+| Confirmation facts | `IMMEDIATE` | after money moves, certainty is the central question — plan, date, and receipt answer it first |
+| Unlock list | `CONTEXTUAL` | the new capabilities attach to the confirmation they result from, as tappable next steps |
+| Continue | `CONTEXTUAL` | leaving is offered once certainty lands, not as the headline |
+| Explore features | `SECONDARY` | guided discovery persists for the curious without taxing the user who just wants Today |
 
-**Counter Hypothesis** — the alternative was a celebration-first screen (confetti, "Welcome to Premium!", feature carousel). It loses because money anxiety ("was I charged right?") dominates post-purchase attention; facts must precede festivity, and the tour converts better when the user trusts the receipt first.
+**Counter Hypothesis** — Supporting screen (short): confetti celebration (delight theater for the purchase) was on the table; it loses because money events want gravity, not confetti — a calm factual screen reads as respectful stewardship while celebration reads as the store congratulating itself.
 
 | | |
 |---|---|
-| Counter hypothesis | Celebration-first: confetti hero with feature carousel |
-| Why it loses | Charge anxiety dominates post-purchase attention; festivity before facts reads as deflection |
-| Chosen anchor | Confirmation header |
+| Counter hypothesis | Celebration theater (confetti + fanfare dominate) |
+| Why it loses | Purchases need gravity and facts; theater spends trust exactly where the relationship is newest |
+| Chosen anchor | Confirmation facts |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given a completed purchase When success opens Then the header names the exact plan with its active state
-2. Given the unlock list When rendered Then every Premium capability appears with its destination
-3. Given a verification failure When it occurs Then retry preserves the paywall context with no double-charge path
-4. Given the tour action When tapped Then Insights opens at the unlocked correlation rack
+1. Given a trial start When the screen opens Then plan, trial end date, and receipt reference render with Continue and Explore visible.
+2. Given unlock rows When tapped Then each routes to its feature screen with unlocked state (correlations to `FS-011`, export to `FS-014`).
+3. Given a stale entitlement cache When arriving Then the screen proceeds as unlocked silently while refresh retries in background.
+4. Given system back When pressed Then the app backgrounds — never back into the paywall.
+
+---
 
 ## §10. Checklist
 
@@ -107,7 +120,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -117,10 +130,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

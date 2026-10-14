@@ -1,92 +1,106 @@
 # Feature Screen — `FS-034` Onboarding Done
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-034`
 - **PRD feature group**: Onboarding
-- **Trace**: `UC-011` (guided path ends in shelf handoff to Today) **+ `EI-004`** (the arrival is value, not asking — trial state only changes which shelf renders)
+- **Trace**: `UC-011` (shelf handoff that ends the guided path in Today) **+ `EI-005`, `EI-001`** (value before ask — the chain kept its promise; the instrument receives the user it was built for). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-027` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-goal` (closing the guided path with the shelf preview and handoff is its own arrival goal, separate from the trial decision that preceded it)
-- **Wireframe**: `WF-034` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `entry-point` (funnel-exit route root: trial, skip, and restore paths converge here before the single handoff to Today)
+- **Onboarding chain**: OB-9 of 9 (Paywall Entry → `FS-005` Today); completion flag set on arrival
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-033` on trial start, decline, or restore (param: trial state); no other entry — Done closes the guided path, never stands alone
-- **Exit targets**: `FS-005` on begin (with the shelf state reflected: trial unlocks the rack preview, free shows the vessel); tabs never (handoff owns the exit)
-- **Back behavior**: no back into the trial (the decision is closed); back into the teaser is disabled — Done is forward-only by design
-- **Route table + time budget**: N/A with reason — not an entry-point screen (entered only at guided-path end)
+- **Entry points**: `FS-033` trial-start / Skip / restore routes (params: entitlement state for the shelf preview)
+- **Exit targets**: Start Tracking → `FS-005` (params: first-run handoff flag for the day-0 coaching variant)
+- **Back behavior**: no Back into the funnel (completion flag set; system back backgrounds)
+- **Route table + time budget (entry-point screen)**: funnel-exit → Start Tracking → Today ≤1s; completion flag write precedes the handoff
+
+---
 
 ## §3. Sections + Components
 
-1. **Hero illustration (3:4)** — a vertical illustration of the shelf filling with dated letters above an open Today; grouped first because arrival should feel like entering a library built for one reader
-   - touch target: non-interactive illustration (one VoiceOver summary element)
-   - safe-area notes: vertical 3:4 field below the headline; scales at AX5 without clipping
-   - imagery: `role: illustration` + `alt-intent: convey a filling letter shelf above an open today screen as the arrival reward`
-2. **Shelf preview** — the actual shelf state (trial: unlocked rack preview; free: vessel with exact count); grouped as the honest inventory of what the path earned
-   - touch target: preview non-interactive here (reading continues in the app, not on this screen)
-   - safe-area notes: below the hero; wraps at 390pt width without overflow
-   - value proof: the trial/free state rendered exactly (rack preview vs vessel count) proves the path ended truthfully — evidence of arrival state, not decoration
-3. **Begin bar** — the single handoff into Today; pinned as the only forward motion left
-   - touch target: full-width control, 52pt tall, inside the thumb zone
-   - safe-area notes: bottom-pinned above the home indicator
+1. **Shelf preview** — what the reader set up (entry saved, reminder state, theme, trial/free state) echoed back line by line in the Headspace recap grammar, each funnel choice returned as acknowledgment; the mirror proving the funnel delivered, without streak pressure or counts that rank the reader
+   - touch target: recap rows read-only (no tappables)
+   - safe-area notes: recap clears Dynamic Island; rows keep 16pt margins
+   - imagery: role: evidence | alt-intent: the recap shelf opening onto a miniature Today preview already holding the reader's choices, proving the destination is personal and ready rather than generic | source: produced
+2. **Handoff action** — Start Tracking primary, the funnel's single door into the habit; one action because the decision is already made, with no secondary offers, no upsell, and no survey competing against it
+   - touch target: Start Tracking 52pt full-width
+   - safe-area notes: pinned above home indicator; sole action in the thumb zone
+
+---
 
 ## §4. Fields (typed)
 
-n/a — arrival is read, not filled; no typed input, no validation, no error keys, no personalization block (all personalization closed upstream).
+n/a — handoff takes no input (reason: every preference resolved upstream; this screen closes the funnel, not extends it).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Begin in Today | `F-072` | tap begin | always | none | opens `FS-005` with shelf state reflected + `[Haptic §3.4 Success]` | never fails (local navigation) |
+| Start Tracking | `F-032` | tap Start Tracking | always | completion flag write (instant) | `FS-005` with day-0 coaching variant | flag-unwritten → retry write, still advance (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — arrival content is bundled/computed locally; nothing loads
-- **content**: hero + shelf preview + begin bar (normal arrival, trial or free variant)
-- **empty**: N/A with reason — both variants always render (vessel is the free variant, never emptiness)
-- **error**: N/A with reason — no fallible operation exists here
-- **offline**: full content (local-first arrival)
-- **permission-denied**: N/A with reason — arrival needs no permission
+- **loading**: N/A with reason — recap renders from session state synchronously
+- **content**: recap + handoff (resting state)
+- **empty**: N/A with reason — recap always has the chain's artifacts (minimum: the default path)
+- **error**: flag-unwritten → retry-then-advance (§7); the handoff never blocks on bookkeeping
+- **offline**: content (identical — nothing fetched)
+- **permission-denied**: N/A with reason — handoff requests nothing
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+Stage-5 wireframes use 7 terms against these 6 FS terms — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| (none — Done performs no fallible operation; Begin is a local handoff) | — | — |
+| flag-unwritten (completion flag write fails) | none (silent — bookkeeping must never block the handoff) | one retry; then advance anyway (funnel re-entry guarded by entry-existence check on `FS-005`) |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Hero illustration | `IMMEDIATE` | It answers the screen's central question — "I arrived somewhere" — with the feeling nine screens of guidance promised |
-| Shelf preview (value proof: trial/free state rendered exactly, which is evidence of truthful arrival rather than decoration) | `CONTEXTUAL` | The inventory lands after the feeling; leading with state rows would itemize an arrival that should first be felt |
-| Begin bar | `CONTEXTUAL` | Forward motion matters once arrival registers; a louder begin would rush the shelf the path earned |
+| Shelf recap | `IMMEDIATE` | the delivered setup is the evidence the funnel kept its promise, and seeing each choice echoed back converts completion effort into starting confidence |
+| Start Tracking | `CONTEXTUAL` | the single door stands beside the recap it continues, one action because the starting decision was made across the nine steps behind it |
 
-**Counter Hypothesis** — the alternative was a checklist recap ("You did: goal ✓, reminder ✓, trial ✓") with Begin. It loses because administrative recaps close processes while arrivals open habits; the shelf preview continues the product's own visual language where a checklist speaks office, and continuity into Today matters more than auditability of setup.
+**Value proof:** the recap-plus-instrument preview names `F-032` (P1) — a personal Today waiting behind the door is evidence for the handoff decision, not decoration: the preview turns nine steps of effort into owned value at the exact moment of entry.
+
+**Counter Hypothesis** — Supporting screen (short): auto-advance handoff (no Done screen, straight into Today after paywall) was on the table; it loses because Headspace closes with a recap rather than a silent drop for the same reason — nine answered questions deserve one beat of acknowledgment, and unacknowledged effort feels like interrogation survived while one recap beat converts setup cost into ownership.
 
 | | |
 |---|---|
-| Counter hypothesis | Checklist recap of setup steps with Begin |
-| Why it loses | Closes a process instead of opening a habit; breaks the product's visual language at the handoff moment |
-| Chosen anchor | Hero illustration |
+| Counter hypothesis | No Done screen (auto-advance straight into Today) |
+| Why it loses | Skipped acknowledgment turns setup effort into survived interrogation; one echoed recap beat converts cost into ownership |
+| Chosen anchor | Shelf recap |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given trial-start entry When Done renders Then hero, rack preview, and Begin are visible without scrolling on a reference phone
-2. Given decline entry When Done renders Then the vessel with the exact count shows instead of the rack, with no penalty copy
-3. Given the Begin tap When confirmed Then Today opens with the shelf state reflected (trial or free)
-4. Given VoiceOver When the hero renders Then it is exposed as one summary element with the preview next in rotor order
+1. Given arrival from `FS-033` by any route When the screen renders Then recap, instrument preview, and Start Tracking are visible without scrolling.
+2. Given Start Tracking When tapped Then `FS-005` opens in its day-0 coaching variant with the completion flag set.
+3. Given a flag-write failure When advancing Then the handoff still proceeds with re-entry guarded downstream.
+4. Given system back When pressed Then the app backgrounds — never back into the funnel.
+
+---
 
 ## §10. Checklist
 
@@ -104,7 +118,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -114,10 +128,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

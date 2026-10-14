@@ -1,92 +1,105 @@
 # Feature Screen — `FS-022` Language Picker
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-022`
 - **PRD feature group**: Settings & Data
-- **Trace**: `UC-016` (language setting), `UC-015 (loc)` (PRD §8 records locale selection under the subscription/localization row) **+ `EI-005`** (locale applies on-device instantly with no account — belonging felt before explanation)
+- **Trace**: `UC-016` (locale selection across 5 launch locales) **+ `EI-008`** (every control exposes its options with the consequence visible — each language previews in its own script). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-017` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-object` (the 5-launch-locale set with per-locale emotion-vocabulary preview is a distinct browsable object, not a settings row)
-- **Wireframe**: `WF-022` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-goal` (comprehension context: choosing the language the whole app thinks in, with restart consequences stated upfront)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
 - **Entry points**: `FS-016` language row (no params)
-- **Exit targets**: returns to `FS-016` on apply with the locale live everywhere
-- **Back behavior**: back applies nothing new (preview reverts to the stored locale); applied locales persist immediately on apply
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a preference destination)
+- **Exit targets**: apply → stay with app re-rendered (restart-free where possible; stated restart when required); Back → `FS-016`
+- **Back behavior**: Back pops to Settings; applied locale persists immediately
+- **Route table + time budget**: N/A with reason — control destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Locale list** — the 5 launch locales with native names plus the device-locale match mark; minimum evidence is seeing your own emotion words in each locale before choosing
-   - touch target: locale rows 48pt with full-row preview tap
-   - safe-area notes: list scrolls below the header; native names never truncate at AX5
-2. **Vocabulary preview** — the 8 mood anchors rendered in the previewed locale; grouped as the belonging proof, since translated emotion words carry the decision a locale name cannot
-   - touch target: preview non-interactive; adjacent apply control 44pt
-   - safe-area notes: below the list; wraps within the readable width at 390pt width
-3. **Apply bar** — apply action with the current-locale state; pinned so the switch is explicit
-   - touch target: full-width control, 52pt tall, inside the thumb zone
-   - safe-area notes: bottom-pinned above the home indicator
+1. **Locale options** — English, Spanish, Portuguese (BR), French, German; each row renders its name in its own script plus the current language's gloss (the consequence: you can read what you pick even before switching)
+   - touch target: option rows ≥44pt; applied marker text-accompanied
+   - safe-area notes: dual-script rows wrap at AX sizes; 16pt margins hold
+2. **Consequence notice** — what re-renders instantly vs what needs restart; emotion-vocabulary note (16–24 localized secondary emotions per locale)
+   - touch target: notice non-interactive; restart affordance (if needed) ≥44pt
+   - safe-area notes: notice sits below options; never above the decision
+
+---
 
 ## §4. Fields (typed)
 
-n/a — locale choice is a §5 selection; no typed input, no validation, no error keys.
+n/a — locale choice is a §5 selection action with instant effect (reason: one-tap apply with immediate revert, same contract shape as theme).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Preview locale | `F-047` | tap locale row | locale bundled | none | anchors render in that locale + `[Haptic §3.0 Selection]` | never fails (bundled data) |
-| Apply locale | `F-048` | tap apply | locale previewed | brief apply | whole app re-renders in the locale + `[Toast §2.1]` | apply-failed → previous locale kept with inline retry |
+| Preview locale | `F-043` | tap option row | always | none | chrome re-renders in locale (reversible) | n/a — local |
+| Apply locale | `F-043` | tap Apply on previewed row | always | brief re-render (or stated restart) | app thinks in the new locale; marker moves | apply-failed → revert (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — locales render from the bundle synchronously; nothing loads
-- **content**: list + vocabulary preview + apply bar (normal browsing)
-- **empty**: N/A with reason — the locale set is fixed inventory, never data-dependent
-- **error**: apply failure keeps the previous locale with inline retry; previews never corrupt state
-- **offline**: full function (locales are bundled)
-- **permission-denied**: N/A with reason — locales need no permission
+- **loading**: re-render shimmer on apply (brief); options render synchronously
+- **content**: options + notice (resting state)
+- **empty**: N/A with reason — 5 locales always ship
+- **error**: apply-failed → automatic revert + inline note (§7)
+- **offline**: content (identical — locales are bundled)
+- **permission-denied**: N/A with reason — language requests nothing
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| apply-failed | UI copy: "Language didn't switch — still on your current one." | inline retry on apply; stored locale untouched |
+| apply-failed (locale bundle unreadable) | UI copy: "That language won't apply — kept yours." | automatic revert to prior locale + inline note |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Vocabulary preview | `IMMEDIATE` | It answers the screen's central question — will tracking feel native to me — with the user's own emotion words as proof |
-| Locale list | `CONTEXTUAL` | The choice set frames the preview, but names alone cannot carry a belonging decision for non-English users |
-| Apply bar | `CONTEXTUAL` | Commitment is relevant once a preview convinces; rushing the switch risks stranding users in an unreadable locale |
-| Current-locale state | `SECONDARY` | Orientation for return visits; quiet confirmation, never competing with discovery |
+| Dual-script options | `IMMEDIATE` | readability in both scripts is the decision — a language you cannot recognize is a choice you cannot make |
+| Apply | `CONTEXTUAL` | commit attaches to the previewed locale once its effect is seen |
+| Consequence notice | `SECONDARY` | restart/vocabulary facts support the decision without preceding it |
+| Applied marker | `SECONDARY` | current-state evidence that answers "what am I in" at a glance |
 
-**Counter Hypothesis** — the alternative was a system-locale mirror (no in-app picker; follow the device). It loses because multilingual users and learners need app-level control the device cannot give, and the PRD's 5-locale promise needs a surface where vocabulary quality is visible; belonging deserves its own object.
+**Counter Hypothesis** — Supporting screen (short): system-locale-only (no in-app picker, follow iOS) was on the table; it loses because bilingual users genuinely keep a second locale for emotional vocabulary (the How We Feel lineage shows words shape tracking) — an in-app picker serves the user whose feelings live in Portuguese while their phone lives in English.
 
 | | |
 |---|---|
-| Counter hypothesis | System mirror: no picker, follow device locale only |
-| Why it loses | Denies app-level control to multilingual users; hides vocabulary quality the launch promise depends on |
-| Chosen anchor | Vocabulary preview |
+| Counter hypothesis | Follow-system-locale only (no in-app picker) |
+| Why it loses | Feelings live in a different language than phones for real bilinguals; vocabulary choice is product value, not redundancy |
+| Chosen anchor | Dual-script options |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given the picker opens When rendered Then each locale shows its native name with the anchors previewable per locale
-2. Given a locale preview When tapped Then the 8 anchors render in that locale without applying it
-3. Given an apply failure When it occurs Then the previous locale stays live with an inline retry
-4. Given a successful apply When complete Then every surface including the reel renders in the new locale
+1. Given entry When the screen opens Then all 5 locales render in own-script plus gloss with the applied marker.
+2. Given a preview tap When applied Then the app re-renders (or stated-restarts) with marker moved and no data touched.
+3. Given a corrupt bundle When applying Then the prior locale restores automatically with an inline note.
+4. Given AX5 text When the screen opens Then dual-script rows wrap with zero truncation.
+
+---
 
 ## §10. Checklist
 
@@ -104,7 +117,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -114,10 +127,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

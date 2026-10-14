@@ -1,92 +1,109 @@
 # Feature Screen — `FS-010` Trends
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-010`
 - **PRD feature group**: History & Calendar
-- **Trace**: `UC-006` (week/month trend charts: average, volatility, streak) **+ `EI-002`** (the pattern reads in one glance — here as aggregated shape, with numerals subordinate)
+- **Trace**: `UC-006` (week/month trend charts: average, volatility, streak) **+ `EI-004`** (accumulated history reads as visible evidence beside any pattern it supports). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-007` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `decision-complexity` (comparing averages, volatility, and streaks across ranges needs dedicated space; folding it into History would drown the reel)
-- **Wireframe**: `WF-010` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-object` (the trajectory entity — average, volatility, streak — with its own range controls and comparisons, distinct from the calendar object)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: tab bar via History area switcher (no params); `FS-008` navigator trends link (param: month); `FS-011` letter "see the shape" link (param: range)
-- **Exit targets**: `FS-008` for the underlying month; tab bar to Today and Insights
-- **Back behavior**: range changes replace state in place (no back-stack spam); leaving and returning restores the last range
-- **Route table + time budget**: N/A with reason — not an entry-point screen (an analysis destination inside History)
+- **Entry points**: `FS-008` Trends affordance (params: range preset from grid scope); `FS-011` insight drill-down (params: metric focus)
+- **Exit targets**: metric tap → `FS-011` scoped to that metric (Premium) or locked teaser; tab bar to `FS-005` / `FS-008` / `FS-011`
+- **Back behavior**: pushed from History/Insights → Back pops to origin with range intact; tab-root arrival → system back backgrounds
+- **Route table + time budget**: N/A with reason — analysis destination reached from review tabs, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Range control** — week/month selector using the reference-derived segmented idiom; grouped first because every chart below answers to the selected range
-   - touch target: segments 44pt tall with full-segment hit areas
-   - safe-area notes: top-anchored clear of the header; fixed across ranges so charts never jump position
-2. **Average and volatility charts** — mood-average line with volatility band and streak readout; minimum evidence is the shape of the period, numerals subordinate per the scoreboard rejection
-   - touch target: data points 44pt effective via nearest-point snapping; charts are explorable by VoiceOver as data tables
-   - safe-area notes: charts span the readable width with edge padding; landscape keeps single-column shape, never a side table
-3. **Streak readout** — current and longest streak with the dates that built them; grouped as the reward tail of the shape, linking back to the reel
-   - touch target: readout row opens the contributing month on 44pt tap
-   - safe-area notes: above the tab bar; never competes with the charts for first glance
+1. **Trajectory charts** — mood average line + volatility band over week/month ranges with the range switch riding beside the charts it re-cuts (canvas_15 and canvas_18 toggle placement) and per-weekday average bars beneath the curve as the weekday read (canvas_14 average-by-day-of-week bars); evidence and claim co-visible per EI-004 on a single-direction five-level scale (canvas_09 craft rule)
+   - touch target: range segments ≥44pt; chart scrub handle ≥44pt
+   - safe-area notes: charts keep 16pt margins; scrub readout never under Dynamic Island
+2. **Streak + distribution summary** — current streak, best streak, and per-anchor counts composed as the motivational caption beneath the curves (canvas_17 STORIES counts as the teaser carrier; canvas_14 goal ring as the commitment object); the caption supports the trajectory decision without ever bidding against it for the opening glance
+   - touch target: summary rows read-only except streak-share affordance ≥44pt
+   - safe-area notes: summary stacks below charts; identical portrait/landscape order
+
+---
 
 ## §4. Fields (typed)
 
-n/a — range selection is a §5 action; no typed input, no validation, no error keys.
+| Field | Type | Required? | Validation | Error key |
+|-------|------|-----------|------------|-----------|
+| range | enum (week / month) | no, default week | — | n/a |
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Switch trend range | `F-022` | tap segment | ≥1 sealed day in the account | brief recompute | charts redraw for the range | recompute-failed → previous range kept with inline retry |
-| Open contributing month | `F-021` | tap streak row | streak exists | none | opens `FS-008` at that month | never fails (local navigation) |
+| Switch range | `F-012` | tap range segment | always | quick recompute skeleton | charts repaint | n/a — local compute |
+| Scrub trajectory | `F-012` | drag scrub handle | chart rendered | none | readout follows finger | n/a — local |
+| Share streak | `F-013` | tap share affordance | streak ≥2 | none | system share sheet | share-unavailable → inline note (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: skeleton charts matching layout while aggregating (local compute, brief)
-- **content**: range control + charts + streak readout (normal period with data)
-- **empty**: fewer than 3 sealed days shows the shape scaffold with a "log to reveal" CTA (filter-empty vs never-created distinguished: never-created names logging, filter-empty names widening the range)
-- **error**: recompute failure keeps the previous range with inline retry; charts never blank
-- **offline**: full function (local aggregation)
-- **permission-denied**: N/A with reason — trends need no permission
+- **loading**: range recompute skeleton (initial render from cache)
+- **content**: charts + summary (resting state)
+- **empty**: fewer than 3 entries: coaching + shortcut to `FS-005` (never bare axes)
+- **error**: compute-failed → inline retry (§7)
+- **offline**: content (identical — all local math)
+- **permission-denied**: N/A with reason — analysis requests nothing
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| recompute-failed | UI copy: "Trends hiccuped — showing the last range." | inline retry; previous range preserved, never a blank chart |
+| compute-failed (corrupt series) | UI copy: "Trends need a moment — retry?" | inline Retry; charts keep last good render meanwhile |
+| share-unavailable (no share targets) | UI copy: "Nothing to share to right now." | inline note; streak itself unaffected |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Average and volatility charts | `IMMEDIATE` | They answer the screen's central question — what shape my period has — and every other element serves them |
-| Range control | `CONTEXTUAL` | The period question precedes the shape, but the control must quiet down once a range is chosen so charts win |
-| Streak readout | `SECONDARY` | Reward tail for the shape; promoting it would repeat the streak-first inversion this concept rejects |
-| Empty CTA | `CONTEXTUAL` | Visible only in the empty state, where logging is the single path to value |
+| Trajectory charts | `IMMEDIATE` | the heading question — where recent weeks are moving — is the analytical decision this destination exists to settle, curve first and numbers as caption |
+| Range switch | `CONTEXTUAL` | week/month framing lives beside the curves it re-cuts, so re-framing the evidence never becomes its own errand |
+| Streak summary | `SECONDARY` | the streak caption returns motivational value for the logging habit without ever splitting the opening glance with the curves |
+| Share streak | `RARE` | social export serves a rare celebration task that must never tax the analytical read of the trajectory |
 
-**Counter Hypothesis** — the alternative was a statistics table first (averages, deviations, counts as rows). It loses because tables demand reading where the Day Reel promises glancing; the shape must win and numerals stay subordinate, with tables available to VoiceOver as the accessible equivalent rather than the visual lead.
+**Counter Hypothesis** — Supporting screen (short): stat-tiles-first (big numbers with charts below) was on the table; it loses because a naked average hides the shape of the weeks behind it (canvas_14 weekday bars exist precisely to show that shape, and the volatility band disciplines the line) — the curve first, the numbers as its caption.
 
 | | |
 |---|---|
-| Counter hypothesis | Statistics table first: averages and deviations as rows |
-| Why it loses | Demands reading where glancing was promised; buries the shape under numerals |
-| Chosen anchor | Average and volatility charts |
+| Counter hypothesis | Stat tiles dominate (numbers first, charts below) |
+| Why it loses | Bare averages hide crash weeks inside calm means; the curve plus its band carries the shape that numbers alone erase |
+| Chosen anchor | Trajectory charts |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given a month of entries When Trends opens Then the average shape and volatility band render for the default range
-2. Given the user switches range When recompute finishes Then all charts answer to the new range with the control position unchanged
-3. Given fewer than 3 sealed days When Trends opens Then the scaffold shows a logging CTA instead of empty charts
-4. Given a recompute failure When it occurs Then the previous range stays visible with an inline retry
+1. Given 30 entries When Trends opens Then average line plus volatility band render for the default week range.
+2. Given month range When selected Then charts recompute without losing the scrub position.
+3. Given fewer than 3 entries When Trends opens Then coaching plus a shortcut to `FS-005` appear instead of bare axes.
+4. Given streak share When tapped with streak ≥2 Then the system share sheet opens with the streak card.
+
+---
 
 ## §10. Checklist
 
@@ -104,7 +121,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -114,10 +131,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

@@ -1,83 +1,99 @@
 # Feature Screen — `FS-001` Splash
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-001`
-- **PRD feature group**: Onboarding
-- **Trace**: `UC-011` (first-run entry) **+ `EI-004`** (first-run value understood before any ask — the splash carries the promise line, never a gate)
+- **PRD feature group**: Logging Core
+- **Trace**: `UC-001` (cold start must land on the check-in path with no delay) **+ `EI-010`** (transitional moments resolve fast and always name what comes next). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-001` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `entry-point` (cold-start arrival context with its own time budget; every other screen assumes the app is already alive)
-- **Wireframe**: `WF-001` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `entry-point` (cold-start route root: first-run → Welcome chain (OB-1), returning → Today, locked → lock gate)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: system cold start (no params); system resume after terminate (returns to last area, splash shows only when launch exceeds the warm threshold)
-- **Exit targets**: `FS-002` on first run; `FS-005` (or `FS-028` on day-zero account) on returning run; lock veil over current area when lock is enabled
-- **Back behavior**: none — splash is not in back history and never reappears on back navigation
-- **Route table + time budget (entry-point screens only)**: first-run → `FS-002`; returning → `FS-005`; lock → veil over last area. Budget: interactive handoff ≤1.5s on iPhone 13-class; brand promise visible without blocking load
+- **Entry points**: OS cold start (no params); notification tap while terminated routes THROUGH here to `FS-026` (payload: entry-sheet target + entry ID)
+- **Exit targets**: first-run → `FS-002`; returning unlocked → `FS-005`; locked → biometric gate (system), then `FS-005`
+- **Back behavior**: none (root; system back exits the app)
+- **Route table + time budget (entry-point screen)**: cold start → interactive content ≤1.5s on iPhone-13-class hardware; locked → gate ≤0.5s after art; terminated-notification → `FS-026` ≤2s
+
+---
 
 ## §3. Sections + Components
 
-1. **Launch gate** — promise line + activity indicator while the store warms; single section because the screen asks nothing and decides nothing
-   - touch target: no tappable element (no user action required); indicator is non-interactive
-   - safe-area notes: centered clear of Dynamic Island and home indicator; identical in portrait and landscape
-   - chrome: tab bar absent (pre-navigation); no footer links
+1. **Launch gate** — brand mark centered + activity indicator; single gate section (Commodity transient screen)
+   - touch target: none (no tappables; system dismiss, no user action)
+   - safe-area notes: art avoids Dynamic Island and home indicator; identical portrait/landscape (no reflow)
+
+---
 
 ## §4. Fields (typed)
 
-n/a — the splash collects no input; there is nothing to type, validate, or skip.
+n/a — launch gate takes no input of any kind.
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Continue when ready | `F-001` | system timer, no user action required | store reachable (always true locally) | indicator while warming | handoff to route-table target + `[Transition §4.3 Fade]` | warm-timeout → stay on indicator, retry silently, never strand the user |
+| Resolve launch route | `F-001` | system launch completion (no user action; system dismiss of gate) | app state readable (first-run flag + lock flag) | gate holds ≤1.5s | route to `FS-002` / `FS-005` / lock gate | state-unreadable → retry once → `FS-005` default (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: the splash IS the loading state; indicator scope is full-screen but non-blocking by construction
-- **content**: promise line + indicator (the only content this screen ever has)
-- **empty**: N/A with reason — a launch gate has no data to be empty of
-- **error**: warm-timeout keeps the indicator with silent retry; no user-facing error copy (nothing the user can fix)
-- **offline**: N/A with reason — launch needs no network (local-first store)
-- **permission-denied**: N/A with reason — no permission is requested here
+- **loading**: the gate IS the loading state (brand + indicator, ≤1.5s)
+- **content**: N/A with reason — gate never rests on content; it resolves to `FS-002`/`FS-005`
+- **empty**: N/A with reason — no data surface
+- **error**: state-unreadable → one silent retry → default route (§7)
+- **offline**: N/A with reason — launch needs no network (local-first per Overview §2)
+- **permission-denied**: N/A with reason — gate requests nothing
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| warm-timeout | none (silent) | silent retry; handoff as soon as the store answers |
+| state-unreadable (first-run/lock flags corrupt) | none (silent; gate never blames the user) | one silent retry → default to `FS-005`; log locally for diagnostics |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Promise line | `IMMEDIATE` | It answers the screen's only question — what this app is for — during the one second the user waits |
-| Activity indicator | `SECONDARY` | Waiting evidence matters, but it must never outshine the promise it waits for |
+| Brand mark | `SECONDARY` | presence without demand keeps launch calm and preserves the time budget for content |
+| Activity indicator | `SECONDARY` | communicates progress during the sub-second wait so a slow device never looks frozen |
 
-**Counter Hypothesis** — Commodity screen: N/A with reason — a launch gate that asks nothing has no rival attention anchor; any second anchor would be decoration by definition.
+**Counter Hypothesis** — N/A plus reason: Commodity launch gate carries no attention decision; brand-then-content order is platform convention, and any alternative anchor (value copy, CTA) would spend the 1.5s budget before first value.
 
 | | |
 |---|---|
-| Counter hypothesis | N/A — no rival anchor exists on a zero-decision gate |
-| Why it loses | — |
-| Chosen anchor | Promise line |
+| Counter hypothesis | N/A — no competing anchor exists on a sub-second gate |
+| Why it loses | n/a |
+| Chosen anchor | Brand mark (sole element; no `IMMEDIATE` claimed) |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given a first-run cold start When the store warms Then the splash hands to Onboarding Welcome without any tap
-2. Given a returning cold start When the store warms Then the splash hands to Home Today on the current day
-3. Given a slow store warm When 1.5s passes Then the indicator persists and handoff still occurs with no user-facing error
+1. Given a cold start on iPhone-13-class hardware When the app launches Then interactive Today or Welcome renders within 1.5s.
+2. Given first-run state When launch resolves Then the gate routes to `FS-002` with no intermediate screen.
+3. Given the app locked in background When relaunching Then the biometric gate appears within 0.5s of the brand mark.
+4. Given a terminated-state notification tap When launching Then `FS-026` receives the entry payload within 2s.
+
+---
 
 ## §10. Checklist
 
@@ -95,7 +111,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -105,10 +121,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

@@ -1,96 +1,115 @@
 # Feature Screen — `FS-017` Data Management
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-017`
 - **PRD feature group**: Settings & Data
-- **Trace**: `UC-016` (delete-all ≤3 taps, export JSON/CSV on-device) **+ `EI-005`** (control is felt as private-by-default — data leaves only by explicit hand)
+- **Trace**: `UC-016` (delete-all ≤3 taps, settings control) **+ `EI-008`, `EI-009`** (consequence-visible controls; destructive decisions demand proportional confirmation). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-012` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-goal` (data portability and destruction is its own goal with its own gravity; folding it into Settings rows would put erasure beside casual toggles)
-- **Wireframe**: `WF-017` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `distinct-object` (the user's data entity — storage used, exportable copy, deletable whole — with operations no other screen owns)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-016` data row (no params); `FS-014` full-range entry for personal-data export (param: full range)
-- **Exit targets**: returns to `FS-016` on done; share sheet on export; app reset to `FS-001` path after confirmed erasure
-- **Back behavior**: back abandons nothing (exports complete independently; erasure requires its own confirm, never inherited)
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a trust destination inside Settings)
+- **Entry points**: `FS-016` data row (no params)
+- **Exit targets**: export → system share sheet (terminal); delete confirmed → `FS-005` empty-day (data gone); Back → `FS-016`
+- **Back behavior**: Back pops to Settings; in-progress typed confirmation abandons without effect
+- **Route table + time budget**: N/A with reason — control destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Storage readout** — local store size with entry count and sync state; minimum evidence is the honest number before any destructive decision
-   - touch target: readout informational; adjacent export control 44pt
-   - safe-area notes: top-anchored below the header; numbers wrap at AX5 without clipping
-2. **Portability controls** — JSON/CSV export with the on-device note; grouped as the "take your data" path that must be easier than deletion
-   - touch target: export controls 48pt with full-row hit areas
-   - safe-area notes: middle region; share handoff owned by the OS after generation
-3. **Erasure zone** — delete-all with typed-token confirm, spatially last and visually separated; grouped apart because destruction must never sit beside casual controls
-   - touch target: erasure entry 48pt; confirm requires typed token plus explicit confirm (no single-tap destruction)
-   - safe-area notes: bottom region with extra separation; confirm step never pre-filled
+1. **Storage summary** — bytes used, entry count, sync state (Premium iCloud or local-only); the consequence context every destructive decision below reads against
+   - touch target: rows read-only (no tappables)
+   - safe-area notes: summary clears Dynamic Island; numbers never truncate at AX sizes
+2. **Export copy** — JSON/CSV one-tap export with size estimate before acting; consequence visible per EI-008
+   - touch target: export row ≥44pt
+   - safe-area notes: estimate line wraps; share sheet is OS chrome
+3. **Delete-all zone** — visually separated danger zone: typed-token confirm (per EI-009), explicit scope list (entries, tags, notes, Health writes revoked), irreversible warning in plain words
+   - touch target: delete arm ≥44pt; token field full-width; confirm ≥44pt and disabled until token matches
+   - safe-area notes: zone sits above home-indicator clearance; keyboard never covers the token field
+
+---
 
 ## §4. Fields (typed)
 
 | Field | Type | Required? | Validation | Error key |
 |-------|------|-----------|------------|-----------|
-| erase-confirm-token | string (literal token shown on screen) | yes — must match exactly to arm erasure | exact match, case-sensitive | token-mismatch |
+| delete-token | string (shown token, e.g. entry-count word) | yes — must match exactly to arm confirm | exact match, case-insensitive | data-token-mismatch |
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Export personal data | `F-036` | tap export | entries exist | progress with cancel past 1s | share sheet with the file + `[Haptic §3.1 Light]` | generate-failed → inline retry; entries untouched |
-| Erase all data | `F-037` | tap erase + token + confirm | token matches | brief wipe confirmation | store wiped, HealthKit revoked, app resets to first-run + `[Haptic §3.3 Heavy]` | wipe-failed → store intact with inline retry; token-mismatch → `[Inline Error §2.3]` under the token field |
+| Export personal copy | `F-045` | tap export row | ≥1 entry exists | brief writing state | system share sheet | write-failed → retry (§7) |
+| Arm delete | `F-044` | tap delete arm | always | none | token field reveals + scope list | n/a — local |
+| Confirm delete-all | `F-044` | tap confirm | token matches exactly | wiping progress (deterministic) | local wipe + HealthKit revoke → `FS-005` empty-day | wipe-interrupted → resume-or-clean (§7) |
+| Abandon delete | `F-044` | tap Back / dismiss | always | none | token discarded, nothing touched | n/a — safe default |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: export/wipe progress with cancel (the only loading states)
-- **content**: readout + portability + erasure zone (normal trust room)
-- **empty**: zero entries shows the readout at zero with export disabled and a logging CTA (erasure hidden — nothing to erase)
-- **error**: generation/wipe failures keep all data with inline retry; the store is never half-wiped (atomic per-entry transaction)
-- **offline**: full function (all operations local)
-- **permission-denied**: N/A with reason — data control needs no permission
+- **loading**: wipe progress with deterministic feedback (never indeterminate)
+- **content**: summary + export + danger zone (resting state)
+- **empty**: zero entries: summary reads zero, export disabled with reason, delete zone hidden (nothing to destroy)
+- **error**: write/wipe failure → inline retry (§7); data never half-presented as gone
+- **offline**: content (identical — all local)
+- **permission-denied**: N/A with reason — data ops request nothing (Health revoke is API-local, not a prompt)
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| token-mismatch | UI copy: "That token doesn't match — check and retry." | inline correction; erasure stays disarmed |
-| generate-failed | UI copy: "Export didn't build — retry." | inline retry; entries untouched |
-| wipe-failed | UI copy: "Wipe didn't complete — nothing was deleted." | inline retry; store verified intact before reporting |
+| write-failed (export copy) | UI copy: "Couldn't write that copy — retry?" | inline Retry; scope intact |
+| data-token-mismatch | UI copy: "That word doesn't match — check and retry." | field keeps focus; attempts never lock the user out |
+| wipe-interrupted (kill mid-wipe) | UI copy: "Delete didn't finish — resume or start over." | resume-from-journal or clean restart; entries never shown as gone until confirmed gone |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Storage readout | `IMMEDIATE` | It answers the screen's central question — what of mine is here — before any portability or destruction decision |
-| Portability controls | `CONTEXTUAL` | Taking data becomes relevant once its extent is known; leading with export would skip the informed part of consent |
-| Erasure zone | `SECONDARY` | Destruction must be findable but spatially and attentionally last; prominence here would invite catastrophe |
-| Token field | `PROGRESSIVE` | The token step appears only inside the erasure flow, where friction is the safety feature, not a cost |
+| Storage summary | `IMMEDIATE` | the consequence context (how much exists) must precede any destructive decision, or the decision is uninformed |
+| Export copy | `CONTEXTUAL` | the safe alternative appears beside the danger it mitigates — back up before you burn |
+| Delete-all zone | `PROGRESSIVE` | revealed deliberately below the fold of attention; destruction is never the first thing seen |
+| Typed token + confirm | `PROGRESSIVE` | friction proportional to irreversibility per EI-009 — the token is the price of certainty |
 
-**Counter Hypothesis** — the alternative was a single "Delete my data" button beside Export (symmetric danger/utility pair). It loses because symmetry equates destruction with portability and a single tap can end years of history; erasure must be a deliberate multi-step descent while export stays one tap, encoding reversibility into the layout itself.
+**Counter Hypothesis** — Core screen: settings-buried delete (one row opening a system alert) was on the table; it loses because alerts are skippable reflexes while a typed token forces comprehension — for irreversible loss, comprehension is the only consent that counts, and the export-beside-delete pairing saves users the alert path would abandon.
 
 | | |
 |---|---|
-| Counter hypothesis | Symmetric pair: Export and Delete as equal sibling buttons |
-| Why it loses | Equates destruction with portability; single-tap erasure risks catastrophic mis-taps |
-| Chosen anchor | Storage readout |
+| Counter hypothesis | Single alert confirm (system dialog, two taps) |
+| Why it loses | Reflex taps are not consent for irreversible loss; typed comprehension plus a visible escape (export) protects better |
+| Chosen anchor | Storage summary + progressive danger zone |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given stored entries When the surface opens Then the readout names exact size and count before any action
-2. Given the export action When it completes Then the share sheet offers the on-device file
-3. Given a mismatched token When confirming erasure Then erasure stays disarmed with an inline correction
-4. Given confirmed erasure When the wipe completes Then the store is empty, HealthKit is revoked, and first-run begins
+1. Given 500 entries When the screen opens Then storage summary, export with size estimate, and the separated danger zone all render.
+2. Given a mismatched token When Confirm tapped Then Confirm stays disarmed with a mismatch message and nothing is touched.
+3. Given a matched token When Confirm tapped Then deterministic wipe progress runs to local wipe plus HealthKit revoke and lands on `FS-005` empty-day.
+4. Given zero entries When the screen opens Then export disables with reason and the danger zone hides entirely.
+5. Given a kill mid-wipe When relaunching Then resume-or-restart recovery appears and no entry reads as gone until confirmed.
+
+---
 
 ## §10. Checklist
 
@@ -108,7 +127,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -118,10 +137,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

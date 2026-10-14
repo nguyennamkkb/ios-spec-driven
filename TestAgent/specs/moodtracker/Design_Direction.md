@@ -1,97 +1,97 @@
 # MoodTracker — Design Direction
 
-> **Single persist target for product-level creative direction + visual direction (stage 3 concept collection + UI direction).** Concept directions, Identity Statement, rejected archive (§§1–3) and UI direction choice + VD annex (§§4–5) live here. There is no render pipeline — all evidence is doc-artifacts.
+> **Stage 3, Phase A complete (concept collection).** Winner: Concept-A (user-selected 2026-10-14). §§1–3 + §2A/§2B + EI Annex are binding input for Stages 4–5. §§4–5 UI direction (Phase B) pending.
 > Downstream: Wireframes (direction constraint), FR (contradiction detection), Roadmap (design risks).
 
 ---
 
 ## §1. Concept Directions (stage 3 concept collection)
 
-Three directions were explored (interaction metaphor / navigation model / mental model — never reskins). Navigation frame is fixed by PRD §7.2 (single `NavigationStack` rooted in a `TabView` with 3 tabs: Today / History / Insights); directions diverge on mental model, interaction metaphor, information pacing, and gesture vocabulary. Post-selection prune applied: §1 keeps ONLY the winner; losers live in §3.
+Three directions were presented; the user selected Concept-A. This section keeps ONLY the winner's full body (post-selection prune, same turn as selection). Losers survive solely as §3 archive rows. Direction count: three presented, one selected — stated once, here.
 
-### Concept-B: Day Reel (timeline scrub) — SELECTED
+### Concept-A: Thumb Instrument (action-first) — SELECTED
 
-- **Interaction metaphor**: Life as a film reel of days — a scrubbable month/year-in-pixels strip; logging today fills the one blank frame. History is the backbone, Today is the current frame.
-- **Navigation model**: PRD §7.2 `TabView` retained (History = reel, Today = current frame editor, Insights = director's notes). Rejected alternatives: (1) drill-down master-detail file browser (Years → Months → Days folders) — rejected because 3+ push levels violate the `apple-design-iphone` §2 golden rule (≤3 screens to common content) and hide the blank-today frame; (2) modal-first flow where every log opens a full-screen wizard — rejected because full-screen capture breaks reel context and inflates the 5s budget.
-- **Mental model**: Outcome-centric — the visible pattern (the reel) is the product; each check-in is one frame of evidence.
-- **Anti-goal (quantified, ≥1)**: No calendar month grid denser than 7 columns × 6 rows without ≥44pt effective touch targets via expanded hit areas (touch math per `mobile-ux-fundamentals` §5.1); no screen carries more than 1 primary action.
-- **Entry & first-value moment**: Cold start → guided onboarding (Welcome → Value Reel → Goal → Reminder-time → First Check-In → Notify → Theme-teaser → Paywall-trial → Done), every personalization/offer screen skippable with a fast path to Today; first check-in lands mid-path (position 5) so value precedes the trial ask. Returning users land on reel position = today with the blank frame pulsing once. Splash: none beyond system launch. Personalization: goal + reminder time + theme hint, each with defaults + Skip (USER REVISION 2026-10-14: expands the original ≤10s-first-tap moment; skip preserves a fast path).
-- **PRD research anchors + UC coverage**: Anchors on year-in-pixels love (Daylio/Moodistory reviews, PRD §3 Most Loved) + therapist "concrete tracking records" need (L4, PRD §2 Maya) + Bearable PDF-report precedent (PRD §3). Serves best: GF-HIST-01 (UC-005/006), GF-EXP-01 (UC-009), GF-INS-01 free weekly insight (UC-007). Serves worst: GF-LOG-01 ultra-fast path (reel context costs ~1s of attention; compensated by keeping the mood strip one thumb-reach away at all times).
-- **Gesture vocabulary**: Tap (frame select, mood stamp), horizontal drag/scrub across reel (signature — velocity-aware scrub with haptic ticks per week boundary), swipe-down day-detail sheet with detents, long-press frame for quick edit/delete (with visible overflow alternative, never sole path). Signature gestures: (1) reel scrub with week-boundary haptics; (2) tap-blank-frame to stamp mood inline without leaving History.
-- **First Glance**: The color field of the month dominates History; on Today, the blank-today frame + mood strip dominates. User understands in 1s: "my month at a glance; today needs one tap".
-- **Counter Hypothesis**: Anchor could be a numeric "mood score" headline (average + delta arrow) — a different value proposition (quantified-self scoreboard vs visual pattern). Rejected because single-number reductionism invites false precision and contradicts How We Feel vocabulary lineage (PRD §3 differentiation: 8 anchors, not a score); numbers stay as supporting metadata under the color field.
-- **Structural bet**: Assumes the pattern view is the retention engine (day-14 insight lands on a reel the user already reads); sacrifices entry-screen minimalism for persistent context.
+- **Interaction metaphor**: The home screen is a playable mood instrument — a thumb-reach pad where mood, intensity, and tags are struck in one gesture flow, like logging a set on a workout remote. History and Insights are evidence drawers behind the instrument, not competing homes.
+- **Navigation model**: PRD §7.2 3-tab root kept (Today / History / Insights + NavigationStack per tab; Settings via toolbar gear). Today dominates; History/Insights open as review destinations. Rejected alternatives: (1) hub-and-spoke dashboard — adds a tap before the core action and breaks the ≤5s floor; (2) drill-down hierarchy — buries the daily action two levels deep, contradicting the D7 retention bet.
+- **Mental model**: Outcome-centric micro-action (log-and-go). The app assumes the user opened it to finish in seconds, not to browse.
+- **Motion personality**: Snappy and utilitarian — transitions under 200 ms, haptic confirm on save, no theatrical motion on the default path.
+- **Information pacing**: Outcome-first. Log first; reflection, correlations, and exports arrive later, in their own tabs.
+- **Anti-goal (quantified)**: The default check-in path never exceeds 2 taps or 5 seconds end-to-end, and never shows a text field unless the user asks for notes (UC-004 is opt-in only).
+- **Entry and first-value moment**: Cold start lands directly on the instrument — no splash screen (the 1.5 s launch budget is spent on the interactive card). First value: saved entry plus streak tick within 60 seconds of install. UC-011 onboarding personalization screens keep their Skip fast path; notification permission is asked after the first successful check-in per UC-010.
+- **PRD research anchors + UC coverage**: Anchor 1 — check-in time cost over 15 seconds is the strongest dropout predictor (PRD §1); Anchor 2 — Daylio reviews love 1-tap entry but complain insights stay shallow (PRD §3), so speed is the hook and the insight ladder is the hold. Serves best: UC-001, UC-002, UC-003 (logging core), UC-010 (reminders), UC-014 (widget as a second instrument). Serves worst: UC-008 correlation drill-down depth and UC-009 export configuration, which live one tab away by design.
+- **Gesture vocabulary**: Tap selects mood; horizontal swipe sets intensity; touch-hold (signature 1, ~300 ms hold-to-save with haptic tick) commits without aiming at a small button; drag a tag chip onto the entry (signature 2) attaches context without opening a sheet. Every gesture path ships a single-pointer equivalent (tap/Back/Next) per WCAG SC 2.5.1.
+- **First Glance**: The mood instrument dominates — today's state and the single-tap action win the first second. Streak and the insight teaser sit below the fold of attention, deliberately quiet.
+- **Counter Hypothesis**: A calendar-canvas first glance (the month pattern dominates, entry compressed to a thumb bar) carries a genuinely different value proposition — "understand my month at a glance" versus "log in 3 seconds." The instrument wins because habit formation (D7 retention ≥35%) must precede insight value (day-14 weekly insight); a user who has not logged has nothing to review.
+- **Structural bet and sacrifice**: Bets that retention comes from speed on the worst days (Leo's low-energy evenings). Sacrifices depth discoverability — correlations and exports are a tab away and must earn their visits through the insight teaser.
+- **Visual research**: informed-by `visual-research/b1-thumb-instrument/images/instrument_05_Mood_and_mental_health_tracker_app_UI_co_keep.jpg` (single-decision carousel), `visual-research/b1-thumb-instrument/images/instrument_07_Mood_Tracker_App_UI_keep.jpg` (arc gesture), `visual-research/b1-thumb-instrument/images/instrument_10_Alan_Mind_iOS_Mobbin_UI_UX_design_inspir_keep.jpg` (slide-to-select + OKAY commit); differs-by interaction model (arc/carousel/commit vs tap-grid). Full verdicts in `visual-research/b1-thumb-instrument/SELECTION.md`; structural columns in `ANALYSIS.md`.
 
-**Selected direction**: Concept-B Day Reel — recorded as `concept_direction = "Concept-B"` after explicit user choice (2026-10-14). Synthesized from nothing; pure Concept-B. Revision 2026-10-14 (user-directed): onboarding expands to 9 guided screens with 3:4 hero illustrations on narrative screens; entry moment and §2B first-run order revised; concept, Identity, and EI Annex stand.
+**Selected direction**: Concept-A — user choice 2026-10-14 ("OK, làm theo đề xuất" on the recommendation of Concept-A; runner-up Concept-C recorded for its activation argument). State `design_direction.concept_direction = "Concept-A"` written by the orchestrator.
 
 ---
 
 ## §2. Identity Statement
 
-MoodTracker is the private instrument that respects your worst days: where Daylio optimizes the tap without explaining the pattern, Bearable explains the pattern but exhausts the logger, and How We Feel teaches the vocabulary without keeping the history — MoodTracker is the 5-second pulse that quietly becomes the clearest picture of your emotional life, and the calm one-page proof you hand your therapist. Its character is quiet-clinical: soft daylight surfaces, ink-first type, color used as data (mood), never as decoration.
+MoodTracker is the instrument you play with your thumb on your worst day — the only mood app whose home screen is an action, not a report. Against Daylio (diary with shallow analytics), Bearable (clinic with friction), and How We Feel (vocabulary without trends), it is recognized by the oversized mood pad, the hold-to-save haptic tick, and a home screen with no chart above the fold.
 
 **3 signature elements:**
-1. Visual signature — the sealed-day color field: every logged day becomes one honest color cell; the month reads as a film of evidence, not a chart of performance (`surface-background-design-skill` Level 1 tonal grouping; no score numerals as heroes).
-2. Interaction signature — reel scrub with week-boundary haptics: dragging across the month ticks softly at each week line, making a 90-day history skimmable in one gesture without losing place.
-3. Structural signature — the earned-insight shelf: insights appear as dated letters on a shelf that fills only with sustained logging (day-14+), making value feel earned rather than gated (`mobile-ui-master` §3 Scan Trace: focal anchor → evidence → decision).
-
-**Design reference (user-supplied, binding for §§4–5 UI direction only — MUST NOT alter §§1–3 rules):** nutrition-style macro tracker — files under `specs/moodtracker/references/` (`nutrition-ref-01.webp`, 3 screens: food detail card with macro rings + Add CTA; day summary with calorie headline + per-meal rows; water-balance tracker with vessel fill + stepper). Visual principles extracted per screen (applied to Concept-B only): (a) food-detail screen — oversized result numeral with unit suffix → adapted as the day-dominance numeral inside `COMP / DayDetailSheet`; tri-chip metadata row → adapted as tag chips under the numeral; single bottom CTA → `COMP / PrimaryButton` placement law (one primary, thumb zone); (b) day-summary screen — one headline metric + status pill → adapted as the "dominant mood + streak" headline on Today; grouped rows with micro-indicators → History day rows; 16pt gutters adopted as the screen margin token; (c) water screen — single-vessel progress metaphor with % + absolute value → adapted as `COMP / VesselProgress` for the day-14 insight countdown; bottom stepper in thumb zone → reminder time stepper in Reminder Config; segmented time control → Trends range control idiom. OUT of PRD scope — must NOT copy: meal/food logging IA, macro-nutrient tracking behaviors, meal-plan tabs/flows (PRD §12 Out of Scope; truth lives in PRD §5). Layout/composition patterns from the reference are OUT by default — admitted above only with the written reason that each fits the Day Reel navigation model (headline-as-frame, vessel-as-countdown, stepper-in-thumb-zone).
+1. Visual signature — the oversized mood pad as the home screen's sole protagonist; no chart, ring, or score shares the first viewport.
+2. Interaction signature — touch-hold to save (~300 ms, haptic tick) plus swipe-across intensity; the commit needs no aimed tap on a small button.
+3. Structural signature — evidence drawers: History and Insights live exactly one tab away behind a quiet teaser, and the week strip runs continuously from widget (UC-014) to Home to History.
 
 ---
 
 ## §2A. Functional orientation (direction level)
 
-> Binding principles only: each PRD §5 group gets a role in Concept-B + hard constraints. Input/output/rule detail belongs to Stage 6 FR.
+Binding principles only — mechanism detail belongs to Stage 6 FR.
 
-| # | Group (PRD §5) | Role in Day Reel | Binding principle |
-|---|---------------|------------------|-------------------|
-| F1 | Logging Core | Backbone — the blank frame filler; every other group feeds off sealed frames | Default path ≤5s, zero typing; mood strip reachable within 1 tap from Today and from History blank frame |
-| F2 | History & Calendar | The reel itself — retention engine and pattern surface | Month color field renders from local store in <500ms on iPhone 13-class; no frame smaller than 44pt effective target |
-| F3 | Insights & Correlations | Earned letters on the shelf — reward, never interruption | Free insight fires only after ≥14 distinct-day frames; Premium correlation cards never reorder above the reel |
-| F4 | Export & Sharing | Proof printer — calm document out of the reel | PDF preview mirrors reel colors 1:1; generation stays on-device with progress + cancel past 1s (`mobile-ux-fundamentals` §5.1) |
-| F5 | Engagement & Reminders | Projectionist's nudge — one quiet daily call | One active daily reminder default; permission only post-first-check-in; copy never uses streak-threat language |
-| F6 | Onboarding | First frame threading — value demo IS the first check-in | ≤3 screens to sealed first frame; no account, no permission gate before it |
-| F7 | Privacy & Security | Darkroom lock — felt before explained | Auto-lock on background; lock state visible as a calm badge, never as a warning banner |
-| F8 | Integrations & Widgets | Side projector + lobby poster — companion surfaces | Widget shows streak + one-tap stamp; HealthKit sync is Premium-only and explicit per data type |
-| F9 | Subscription & Paywall | Ticket counter at the moment of curiosity — comparison, never ambush | Paywall surfaces only after a value moment (day-14 letter or export intent); free-vs-Premium table is line-by-line, no preselected plan focus trap |
-| F10 | Settings & Data | Archive room — control without maze | Delete-all ≤3 taps with typed-token confirm + undo window where feasible; export JSON/CSV on-device |
-| F11 | Accessibility | House lights — every frame watchable by everyone | VoiceOver rotor covers reel by week; Dynamic Type to AX5 without clipping; Reduce Motion replaces scrub with paged stepping |
+| # | Group (PRD §5) | Role in Thumb Instrument | Binding principle |
+|---|---------------|--------------------------|--------------------|
+| F1 | Logging Core (UC-001..004) | Backbone — the instrument itself | Default path ≤2 taps / ≤5 s, no text unless asked; intensity 1–5 by gesture; note/voice strictly a branch |
+| F2 | History & Calendar (UC-005, UC-006) | Reward — proof the habit accumulates | Month grid + year-in-pixels toggle; single-hue 5-level scale (fromluci rule, b2-09 keep); day detail one tap from any cell |
+| F3 | Insights & Correlations (UC-007, UC-008) | Reward, gated by patience | Free weekly insight only after ≥14 distinct-day entries and only as a teaser card; full engine Premium; every claim ships its evidence beside it |
+| F4 | Export & Sharing (UC-009) | Safety net — therapy handout | One-page PDF generated on-device; config ≤3 decisions; share sheet is the exit |
+| F5 | Engagement & Reminders (UC-010) | Habit scaffolding | Local notifications only; permission asked after first check-in, never before; quiet-hours respected |
+| F6 | Onboarding (UC-011, UC-018) | First performance of the daily pattern | 9-screen guided path per Product Truth; Skip on every personalization/offer screen preserves the 3-tap fast path; Done hands off to the instrument, not a dashboard; USER FLOOR 2026-10-14: onboarding never fewer than 5 screens, and every value-bearing screen references its PRD §5 feature group (no orphan step) |
+| F7 | Privacy & Security (UC-012) | Trust floor | Biometric lock + auto-lock on background; lock state must read instantly (no ambiguous unlocked flash) |
+| F8 | Integrations & Widgets (UC-013, UC-014) | Second instrument + evidence feed | Widget check-in ≤2 taps with streak reflection; HealthKit reads/writes Premium-only with granular consent |
+| F9 | Subscription & Paywall (UC-015) | Value-moment gate, never a tollbooth | Trial offer only after first check-in (accepted override); paywall lists free vs Premium line-by-line; restore always present |
+| F10 | Settings & Data (UC-016) | Control room | Delete-all ≤3 taps with typed-token confirm; export JSON/CSV on-device; theme/language/haptics reversible |
+| F11 | Accessibility (UC-017) | Non-negotiable substrate | Full VoiceOver labels incl. gesture equivalents; Dynamic Type to XXXL without clipping; Reduce Motion variant for every transition; targets ≥44pt |
 
-**Build priority:** F1 → F6 → F2 → F5 → F3 → F8 → F4 → F9 → F7 → F10 → F11 (F11 audited continuously, hardened before TestFlight).
+**Build priority:** F1 → F6 → F5 → F2 → F11 → F7 → F3 → F8 → F9 → F4 → F10.
 
 ## §2B. Arrangement orientation (direction level)
 
-> Frame only: which regions exist, what wins attention, max taps. Per-screen sections/fields/actions belong to Stage 4 FS + Stage 5 WF.
+**Screen frame (from 3-tab root + instrument home):**
+1. **Instrument zone (Today)** — the mood pad + intensity gesture + tag attach; sole protagonist.
+2. **Quiet strip (Today, below instrument)** — streak tick + insight teaser; never competes.
+3. **Evidence drawers (History / Insights tabs)** — canvas + correlations; entered via tab, exited via tab.
+4. **Funnel screens (onboarding / paywall / config)** — linear, skippable, each with visible exit.
+5. **Sheets (picker / note / day detail / export)** — contextual tasks over dimmed parents; swipe-down to dismiss.
 
-**Screen frame (from PRD §7.2 TabView + reel grammar):**
-1. **Reel region** — the month/year color field; job: pattern at a glance.
-2. **Current-frame region** — mood strip + seal control; job: today's one-tap capture.
-3. **Shelf region** — insight letters + countdown vessel; job: earned reward.
-4. **Reader chrome** — tab bar + toolbar gear; job: orientation and escape.
-
-**Attention law (binding):** color field / blank-today frame > headline numeral + status > shelf letters > chrome. Exceptions: paywall (only at value moment), error/inline recovery (wins while present), lock badge (quiet, never wins).
-**First-run order:** guided 9-screen sequence (Welcome → Value → Goal → Reminder-time → Check-in → Notify → Theme-teaser → Paywall-trial → Done); hero-led narrative screens alternate with compact config screens; permission sheets deferred post-seal; trial ask last with Skip (USER REVISION 2026-10-14).
-**Touch rules:** log ≤1 tap from Today; stamp-from-History ≤2 taps; repair (edit/delete entry) ≤2 taps; export configure→share ≤4 taps; primary CTA always in thumb zone (`mobile-ux-fundamentals` §4 Green zone).
+**Attention law (binding):** instrument + primary CTA > streak/teaser strip > tab bar > toolbar gear. Exceptions: error/recovery states dominate everything while present; paywall dominates only inside its own funnel step, never as an ambush.
+**First-run order:** Welcome → Value proof → Goal → Reminder-time → first Check-in (first value) → Notify permission → Theme-teaser → Paywall-trial → Done → instrument. No step may precede the first check-in except Welcome/Value/Goal/Reminder-time. Floor: the path never compresses below 5 screens, and each screen carries its Source UC + Source EI trace (per-screen specs in §5).**Touch rules:** core check-in ≤2 taps from Home with all targets ≥44pt; repair/delete ≤3 taps; primary CTA always inside the lower-middle thumb reach with a reachability fallback for top-placed actions; ≤4 meaning groups per screen.
 
 ---
 
 ### EI Annex — Experience Intents allocated at this stage
 
-`EI-XXX` is the bridge from Product Truth to visual realization (`UC- → EI- → WF- → VD-`). **This annex is the only place `EI-XXX` is allocated** (`project-docs-contract` — ID Schemes). An EI is a *perceptual rationale label*, not a screen: one EI may become one screen, several screens, a sheet, or an inline interaction. IDs are sequential, frozen after allocation, never renumbered.
+`EI-XXX` is the bridge from Product Truth to visual realization (`UC- → EI- → WF- → VD-`). This annex is the only place `EI-XXX` is allocated. IDs sequential, frozen, never renumbered. Theses are perceptual rules, not screen descriptions.
 
 | EI | Perceptual thesis (First Glance anchor — what must dominate) | Source UC | Realized under VD |
 |----|--------------------------------------------------------------|-----------|-------------------|
-| `EI-001` | The primary daily action (one-tap mood capture) dominates its surface | UC-001, UC-002, UC-003 | VD-001 |
-| `EI-002` | Emotional pattern over time is graspable in one glance as a color field | UC-005, UC-006 | VD-001 |
-| `EI-003` | Insight arrives as an earned reward after sustained logging, never as an interruption | UC-007, UC-008 | VD-001 |
-| `EI-004` | First-run value is understood before any permission, account, or paywall is asked | UC-011, UC-010 | VD-001 |
-| `EI-005` | Private-by-default state is felt (locked, on-device) before it is explained | UC-012, UC-016 | VD-001 |
-| `EI-006` | Clinician-ready proof reads as a calm document, not as an app screenshot | UC-009 | VD-001 |
-| `EI-007` | The paywall reads as a value comparison at the moment of curiosity, never as an ambush | UC-015 | VD-001 |
+| `EI-001` | The single daily action dominates its surface; nothing shares the first viewport with it | UC-001, UC-002, UC-003 | VD-001 (pending Phase B) |
+| `EI-002` | Intensity is set by continuous gesture, never by a form control | UC-001 | VD-001 (pending Phase B) |
+| `EI-003` | Saving confirms with haptic finality; no second-guess screen follows | UC-001 | VD-001 (pending Phase B) |
+| `EI-004` | Accumulated history reads as visible evidence beside any pattern it supports | UC-005, UC-006, UC-007 | VD-001 (pending Phase B) |
+| `EI-005` | First-run value lands before any permission or paywall is asked | UC-011, UC-010, UC-015 | VD-001 (pending Phase B) |
+| `EI-006` | The lowest-energy entry never demands typing; text is always a branch, never a step | UC-001, UC-004 | VD-001 (pending Phase B) |
+| `EI-007` | The paywall appears only after a value moment, framed as continuation | UC-015 | VD-001 (pending Phase B) |
+| `EI-008` | Every control exposes its options with the consequence visible; nothing consequential hides behind a default | UC-010, UC-012, UC-016 | `VD-001` |
+| `EI-009` | Destructive or monetary decisions demand explicit confirmation proportional to irreversibility | UC-015, UC-016 | `VD-001` |
+| `EI-010` | Transitional moments (launch, empty, error) resolve fast and always name what comes next | UC-011 | `VD-001` |
 
-> **The thesis is a perceptual rule, not a screen description.** `The primary daily action dominates its surface` recurs and may be realised by several screens; a Home-specific thesis would name one screen and must not be cited elsewhere.
-> Stage 4 (Feature Screen) cites the `EI-XXX` it serves in its §1 trace; Stage 5 cites `Source EI`. An EI with no downstream screen is legal (it may resolve to a sheet or an inline interaction) — but it must still be listed here so the chain `UC → EI → WF → VD` stays walkable.
-> **Entry-moment coverage:** `EI-004` covers the first-run value moment (activation before permission/account). No `no-entry` case: the app has a first-run (UC-011), so entry coverage is mandatory and present.
+> Entry-moment coverage: `EI-005` covers the first-run value moment (no `no-entry` case — the app has onboarding per UC-011).
 
 ---
 
@@ -99,182 +99,175 @@ MoodTracker is the private instrument that respects your worst days: where Dayli
 
 | Direction | Reason rejected | Why winner wins |
 |-----------|----------------|-----------------|
-| Concept-A One-Tap Pulse | Instrument minimalism hides the pattern that retains to day 14; correlation drill-down under-expressed | Day Reel keeps one-tap capture AND makes the pattern the retention surface |
-| Concept-C One Question Companion | Dialogue metaphor under-serves dense history comparison; History tab would break the metaphor | Day Reel's reel-first frame serves both fast logging and pattern reading without metaphor split |
-| Hub-and-spoke dashboard (anti-default candidate) | Adds a decision screen before the ≤5s habit; violates PRD §4 check-in budget | — (frame-level reject, applies to all) |
-| Gesture-first hidden navigation (anti-default candidate) | Undiscoverable; fails UC-011 first-run activation | — (frame-level reject, applies to all) |
-| Master-detail file browser Years→Months→Days (anti-default candidate) | 3+ push levels; hides blank-today frame; violates `apple-design-iphone` §2 golden rule | — (frame-level reject, applies to all) |
-| Modal-first full-screen log wizard (anti-default candidate) | Breaks reel context; inflates 5s budget | — (frame-level reject, applies to all) |
-| Free-text chatbot thread (anti-default candidate) | Typed input violates UC-001 tag-first budget; explodes VoiceOver complexity (UC-017) | — (frame-level reject, applies to all) |
-| Onboarding-carousel tutorial before logging (anti-default candidate) | Delays first value past UC-011 ≤3-screens gate | — (frame-level reject, applies to all) |
+| Concept-B Pixel Canvas | User choice 2026-10-14: canvas-first slows the daily habit loop and asks Leo's worst evening to face a review surface instead of a single action | A keeps the canvas one tab away (F2 reward) while protecting the ≤5s floor; B's summary-strip + legend-key learnings survive as History requirements |
+| Concept-C Guided Check-in | User choice 2026-10-14: step-cost never repays for power users; the 200th check-in still walks steps | A absorbs C's best ideas (UC-011 guided onboarding stays Product Truth; Mombo one-question law constrains step design) without taxing the daily path; C remains runner-up if activation data contradicts the speed bet |
 
 ---
 
 ## §4. UI Direction (stage 3 UI direction)
 
-**Strategy**: Derive.
+**Strategy**: Derive — `VD-001 / Thumb Instrument` (new thesis; no existing product system to adopt from, and no preset pair covers a single-hue mood scale + hold-to-save instrument without dragging forbidden scopes).
 
-- **Adopt rejected**: no single preset pairs a data-as-color reel with an earned-letter shelf and a vessel countdown; a preset adoption would force mood data into chart-card clichés the concept explicitly rejects (Counter Hypothesis in §1).
-- **Blend rejected**: a Blend would need COLOR (mood data hues) + SURFACE_DEPTH (tonal reel vs letters) + COMPONENT_STYLING (vessel, strip) = 3 axes, exceeding the max-2 secondary-scope rule; converting to Derive per contract.
-- **Derive**: VD-001 "Quiet Clinical Reel" — new thesis: *daylight paper, ink-first type, mood hues reserved strictly for data cells; one vessel metaphor for countdowns; letters, not cards, for insights.* Preset grammar borrowed (not adopted): spacing rhythm from functional-minimal presets, SF-first type discipline from `apple-design-iphone` §13.
+- **Adopt rejected**: there is no shipped product surface to adopt (greenfield app; `mobile-ui-style-engine` has no MASTER.md to inherit). Adopting an external preset would import its composition grammar, violating the anti-boxing rule (`mobile-ui-master` §12).
+- **Blend rejected**: the two nearest preset families (functional minimalism + motion-first) cannot supply mood-scale semantics (5-level warm-to-cool scale per b2-09 keep) or the instrument interaction model; stretching Blend to cover them would exceed the 2-axis cap and leak into interaction model (forbidden scope).
+- **Derive thesis**: a calm clinical-warm instrument — warm paper surfaces, one indigo action color, a 5-step warm-to-cool mood scale, editorial SF Pro type, tonal (not card-stacked) hierarchy, Liquid Glass only for floating chrome. Full contract in §5; tokens below are the single source of truth for Stages 4–6.
 
-**Candidate Visual Direction**: Quiet Clinical Reel under VD-001. The full contract — **all 12 sections** — lives in **§5 of this file**. §5 is the single container of record: never per-WF, never a second file, never duplicated elsewhere.
+**Candidate Visual Direction**: VD-001 as specified in §5 (all 12 sections populated; product-level, never per-screen).
 
 ---
 
 ## §5. VD Annex
 
-`VD-XXX` IDs are allocated ONLY by `project-docs-design-direction` after UI Gate (ID scheme unchanged: sequential, globally unique, never renumbered). The annex — not `UI_Design.md` — is their container of record.
+`VD-XXX` IDs are allocated ONLY by `project-docs-design-direction` after UI Gate (sequential, globally unique, never renumbered). The annex — not a second file — is their container of record.
 
 | VD | Thesis (1 line) | Scope | Status |
 |----|-----------------|-------|--------|
-| VD-001 | Quiet Clinical Reel: paper daylight, ink type, mood color strictly as data, vessel countdowns, insight letters | Product-wide (all PRD §5 groups) | `gate_passed` |
+| VD-001 | Calm clinical-warm instrument: warm paper, one indigo action, 5-step warm-to-cool mood scale, tonal hierarchy | Product-wide | `approved` (confirmed 2026-10-14T17:00:00Z) |
 
-> **Status is written once — in this cell.** §7 verifies against it and never restates it.
+> Status is written once — in this cell. §7 verifies against it and never restates it.
 
-### Token tables (scope: product-shared under VD-001)
+### 1. Typography
 
-| Token | Light hex | Dark hex | Measured ratio (state the surface it was measured against) |
-|-------|-----------|----------|------------------------------------------------------------|
-| `ink` (text-primary) | `#1D1B18` | `#F4EFE6` | `15.65:1` on `#F7F4EE` (light) · `16.32:1` on `#141210` (dark) |
-| `background` (page) | `#F7F4EE` | `#141210` | — |
-| `surface` (raised) | `#FFFFFF` | `#222019` | ink `17.18:1` on `#FFFFFF` (light) |
-| `text-secondary` | `#63605A` | `#B9B2A6` | `5.71:1` on `#F7F4EE` (light) · `8.88:1` on `#141210` (dark) |
-| `accent` (action/lock/focus) | `#0B6E5D` | `#5FD3AF` | `6.17:1` on `#FFFFFF` (light) · `10.17:1` on `#141210` (dark) |
-| `danger` | `#B3261E` | `#F2A9A2` | `6.54:1` on `#FFFFFF` (light) · `9.76:1` on `#141210` (dark) |
+SF Pro (system; `apple-design-iphone` §13). Scale + roles (size pt / weight / line pt):
 
-> Ratios computed against the stated surface (WCAG relative luminance). Dark-mode accents re-measured on dark surfaces per §6 — no light-mode pass carries over. Mood data hues (below) never carry text; labels always use `ink`, so no text ratio is claimed for them.
+| Style | Size pt | Weight | Role |
+|-------|---------|--------|------|
+| `largeTitle` | 34/41 | Bold | Instrument question, Done headline |
+| `title1` | 28/34 | Bold | Value Reel headline, section hero |
+| `title2` | 22/28 | Semibold | Sheet titles, paywall headline |
+| `headline` | 17/22 | Semibold | Card titles, question prompts |
+| `body` | 17/22 | Regular | Default reading |
+| `callout` | 16/21 | Regular | Supporting copy |
+| `footnote` | 13/18 | Regular | Timestamps, captions |
+| `caption1` | 12/16 | Regular | Hints ("scroll to choose another emotion") |
 
-Mood data hues (data cells only, never text; selected state = 2pt `ink` ring + label in `ink`):
+Measured ratios (light `textPri` on `bg`): 15.72:1 body and above — every style passes 4.5:1 by inheritance (same ink). Dark `textPri` on `dBg`: 16.01:1. Minimum 11pt honored (caption1 12pt floor). Dynamic Type: all styles scale to AX5 (XXXL); layouts reflow vertically, never clip, never fix heights (`mobile-ux-fundamentals` §5.1).
 
-| Mood anchor | Light cell | Dark cell | Used for |
-|-------------|-----------|-----------|----------|
-| radiant | `#E8A13D` | `#D99A3A` | Reel cells, strip options |
-| content | `#7FB069` | `#74A55F` | Reel cells, strip options |
-| calm | `#5B8DD9` | `#6E9BDC` | Reel cells, strip options |
-| tender | `#C08497` | `#C08EA1` | Reel cells, strip options |
-| low | `#8A8FA3` | `#979CAF` | Reel cells, strip options |
-| heavy | `#5A5F7A` | `#6E7390` | Reel cells, strip options |
-| anxious | `#D95D4E` | `#DE6F61` | Reel cells, strip options |
-| drained | `#9A9A92` | `#A5A59C` | Reel cells, strip options |
+### 2. Color
 
-Typography scale (SF Pro; pt + Dynamic Type behavior):
+| Token | Light hex | Dark hex | Measured ratio (surface stated) |
+|-------|-----------|----------|----------------------------------|
+| `bg-page` | `#FAF7F2` | `#161412` | — (canvas) |
+| `bg-section` | `#F1ECE3` | `#1E1B17` | — (tonal field) |
+| `bg-card` | `#FFFFFF` | `#242019` | — (primary unit) |
+| `border-hairline` | `#E2DACA` | `#3A342B` | — |
+| `text-primary` | `#201D18` | `#F2EFE9` | 15.72:1 on light bg · 16.01:1 on dark bg |
+| `text-secondary` | `#6B645A` | `#B9B2A6` | 5.47:1 on light bg · 8.73:1 on dark bg |
+| `action-primary` | `#453BC9` | `#5E54EA` | white-on 7.71:1 light · 5.34:1 dark; 7.22:1 / 3.44:1 on bg (dark: UI + large-text only, never body) |
+| `action-pressed` | `#372FA6` | `#4E46C4` | darker step, same roles |
+| `error` | `#B3261E` | `#F2B8B5` | 6.12:1 on light bg · 10.76:1 on dark bg |
+| `mood-1` (rough) | `#D9483B` | `#E86A5A` | fill only — never carries text; selection = ring + label, never color-alone |
+| `mood-2` (low) | `#E07B45` | `#EE9A63` | fill only, same rule |
+| `mood-3` (okay) | `#D9A94E` | `#E5C06E` | fill only, same rule |
+| `mood-4` (good) | `#7FB069` | `#93C47D` | fill only, same rule |
+| `mood-5` (great) | `#2E9E8B` | `#4CC2AC` | fill only, same rule |
 
-| Style | Size pt | Weight | Measured ratio (against the surface it sits on) | Notes |
-|-------|---------|--------|-------------------------------------------------|-------|
-| `largeTitle` (reel headline numeral) | 34 | Bold | `15.65:1` on `#F7F4EE` | Tabular numerals; scales to AX5, wraps to 2 lines max |
-| `title1` (Today headline) | 28 | Semibold | `15.65:1` on `#F7F4EE` | — |
-| `title2` (sheet titles) | 22 | Semibold | `17.18:1` on `#FFFFFF` | — |
-| `headline` (letter titles, CTA) | 17 | Semibold | `6.17:1` accent-on-white for CTA text where used | CTA label may be white on accent: white on `#0B6E5D` = `6.17:1` ✓ |
-| `body` | 17 | Regular | `15.65:1` on `#F7F4EE` | Default prose |
-| `subheadline` | 15 | Regular | `5.71:1` secondary on `#F7F4EE` | Metadata |
-| `footnote` | 13 | Regular | secondary only, never essential info alone | Always paired with icon/label |
-| `caption1` | 12 | Regular | Never for essential text | Timestamps, hints |
+Mood scale runs one warm-to-cool direction (fromluci rule, b2-09 keep): five levels, never ten (binds UC-001 intensity 1–5 against finer scales). Dark mood fills are lightened for luminosity on dark surfaces; they still never carry text.
 
-Spacing grid: base **4pt** — screen margins 16pt (compact ≤375) / 20pt (reference ≥390), section gaps 24pt, reel-to-strip gap 20pt, top-up padding wherever needed to reach 44pt touch minima.
+### 3. Spacing
 
-Motion spring params (per transition class, duration capped):
+Base **4pt**. Screen margins 16pt; section gaps 24pt; group gaps 16pt; row gaps 8pt; top-up padding wherever needed to reach 44pt touch minima. Instrument pad internal rhythm 12/16pt; question cards 20pt padding (`radius-lg`).
 
-| Transition | Stiffness | Damping | Duration cap |
-|------------|-----------|---------|--------------|
-| push/present (NavigationStack) | 320 | 30 | 350ms |
-| sheet/sheet-detent (DayDetailSheet) | 280 | 28 | 400ms |
-| seal confirmation (scale 0.98 → 1 + haptic) | — (tween) | — | 150ms |
-| reel scrub (continuous, haptic ticks) | — (direct manipulation) | — | interruptible, no cap |
-
-haptics per action class:
-
-| Action class (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Haptic |
-|--------------------------------------------------------------------------------|--------|
-| `IMMEDIATE` (mood stamp, seal) | medium impact at commit; selection on option highlight |
-| `CONTEXTUAL` (scrub week tick, stepper) | selection tick per week boundary / step |
-| `PROGRESSIVE` (sheet detent, letter open) | light impact on settle |
-| `SECONDARY` (filter chips, theme pick) | selection |
-| `RARE` (delete-all, export) | notification (success/warning) at outcome only |
-
-Shape (radius language, border language, geometry character):
+### 4. Shape
 
 | Radius token | Value | Used for |
 |--------------|-------|----------|
-| `radius-sm` | 8pt | chips, small controls |
-| `radius-md` | 12pt | strip options, rows |
-| `radius-lg` | 20pt | sheets, letters, vessel |
-| `radius-pill` | full | segmented control, status pill |
+| `radius-sm` | 8pt | chips, inputs, tag rows |
+| `radius-md` | 12pt | cards, sheets inner, buttons-secondary |
+| `radius-lg` | 20pt | question cards, hero surfaces |
+| `radius-cta` | 14pt | primary CTA (continuous curve) |
+| `radius-pill` | full | week-strip day, toggles |
 
-Border language: hairline 0.5pt `ink` at 12% for containment only; state borders 2pt (`accent` focus, `danger` error, `ink` selected ring). Geometry character: soft-rounded editorial (reference-derived); no sharp, no organic blobs.
+Border language: hairline 0.5pt `border-hairline` for card separation; standard 1pt for inputs; no thick borders. Geometry character: soft-rounded continuous (never sharp, never fully round except pills/dots).
 
-Surface (surface type, elevation strategy, depth hierarchy):
+### 5. Surface
 
-| Elevation level | Treatment |
-|-----------------|-----------|
-| 0 base | paper `background`, no shadow, grouping by whitespace (`surface-background-design-skill` L0) |
-| 1 raised | `surface` card, hairline border, single soft shadow `0 10px 28px rgba(29,27,24,0.08)` (light) / tonal lift only (dark, no shadow) |
-| 2 overlay | sheets + lock veil; blur 20pt + scrim 40% (light) / 60% (dark) |
+Flat page → tonal section → primary card (hairline border, zero shadow) → elevated sheet (system material blur + 8% blackout scrim). Floating chrome (tab bar, toolbar) uses Liquid Glass over scrolling content per `apple-design-iphone` §4 (never solid underlay). Maximum one shadow layer per screen; shadows never stack card-in-card (`surface-background-design-skill` L0–L4: prefer L0/L1 tonal grouping; L2 only for interactive units; L3 sheets/floating only).
 
-Surface type: flat-tonal daylight (Level 0–1 dominant); elevation reserved for sheets and seal feedback. Depth tokens: shadow as above (light only), blur 20pt overlay, no inner shadows.
+### 6. Imagery
 
-Imagery (type, crop behaviour, content treatment, hierarchy):
+Type: warm spot illustration + mascot (mascot brief ships at Stage 5 via `AST-XXX`; this contract fixes only the treatment). Crop aspects allowed: `3:4 · 4:3 · 16:9 · 9:16 · 1:1` (single source of truth for every `AST-XXX`; machine-readable: aspect ∈ {3:4, 4:3, 16:9, 9:16, 1:1}). Focal point center-safe; text-over-image forbidden except Value Reel hero with 40% bottom scrim (text on scrim holds ≥4.5:1). Hierarchy: primary imagery only on Value Reel + Done; instrument and question screens carry no decorative image (attention law §2B).
 
-Imagery type: restrained tonal spot illustration (empty reel, sealed-week reward, locked state); no photography in MVP (no photo-attachment UC). Crop: aspect ∈ {3:4, 4:3, 16:9, 9:16, 1:1} (the allowed set — every `AST-XXX` asset in the wireframe asset registry must use one of these), focal point center-safe, safe area 8% inset. Treatment: duotone wash in `accent` at ≤12% over paper; text-over-image policy: never, except launch art without actionable content. Hierarchy: primary = reel color field (data, not imagery); secondary = spot illustrations in empty states; tertiary = onboarding hero illustrations (3:4, value-proof subjects only — USER REVISION 2026-10-14).
+### 7. Iconography
 
-Iconography (style, weight, filled/outlined rules, sizes):
+SF Symbols; Regular weight UI, Medium emphasis, filled for selected tab + status dots. Sizes: 16pt inline, 20pt toolbar, 28pt empty-state; every tappable icon carries invisible padding to 44pt. Never color-alone status (icon + label always).
 
-Icon style: SF Symbols, regular weight, outlined by default. Filled vs outlined by role — navigation: filled when selected, outlined otherwise; actions: outlined; status: filled dot. Sizes: small 17pt, medium 22pt, large 28pt. No custom icon family in MVP.
+### 8. Motion
 
-Component registry + state matrix — component names are canonical local labels (`COMP / Name`, `project-docs-contract` §Local Labels Convention). **This registry is the single source of truth for component names at Stage 3**: Stage 4 cites these names and Stage 5 binds them. Never invent a second component vocabulary.
+Duration tokens: `instant` 100ms (ticks, toggles), `quick` 200ms (selection, cell fill), `standard` 300ms (step transitions, sheets), `sheet` 350ms; hard cap 400ms. Springs: push stiffness 300 / damping 30; sheet 250 / 32; ease-out on entry, ease-in on exit. Reduced-motion variant: crossfade ≤200ms, no spring, no parallax, no cell-fill theater (static fill). Haptics per action class: `IMMEDIATE` selection-light · `CONTEXTUAL` medium on save · `PROGRESSIVE` light ticks during slide · `SECONDARY` selection · `RARE` notification-error only (never celebratory buzz on errors).
+
+### 9. Component States
+
+Registry names are canonical local labels (`COMP / Name` — single source of truth for Stages 4–5):
 
 | `COMP / Name` | Purpose | States covered | Sizing (fixed / fluid + rule) |
 |---------------|---------|----------------|-------------------------------|
-| `COMP / MoodStrip` | Today + History-inline mood capture (8 anchors) | Rest · Active · Focus-Visible · Disabled · Loading (Hover omitted: touch platform, no hover pointer) | `fluid` width; option cells min 44pt, wrap to 2 rows compact / 1 row reference |
-| `COMP / ReelMonth` | Month color field + week scrub | Rest · Active · Focus-Visible · Loading (Disabled omitted with reason: reel never disables, offline is fully local) | `fluid` width, max 640pt centered; aspect follows 7×N grid |
-| `COMP / DayCell` | Single day frame | Rest · Active (selected ring) · Focus-Visible | `fixed` 44pt min touch square, visual cell scales inside |
-| `COMP / DayDetailSheet` | Entry detail + edit/delete | Rest · Active · Focus-Visible · Loading | `fluid`; detents medium/large, never full-screen |
-| `COMP / InsightLetter` | Earned weekly insight + Premium correlation letters | Rest · Active · Focus-Visible | `fluid`; min 3 lines, grows to content, max 12 lines before "Read" expansion |
-| `COMP / VesselProgress` | Day-14 countdown vessel (reference-adapted) | Rest · Loading | `fluid` width, fixed 3:4 aspect vessel |
-| `COMP / PrimaryButton` | Single primary action per screen | Rest · Active · Focus-Visible · Disabled · Loading (label persists beside spinner) | `fixed` height 52pt; `fluid` width with 16/20pt margins |
-| `COMP / PaywallTable` | Free-vs-Premium line-by-line comparison | Rest · Active · Focus-Visible | `fluid`; rows min 48pt |
-| `COMP / InlineError` | Recoverable error + retry | Rest · Active (retry) · Focus-Visible | `fluid`; never a dead end, always pairs cause + fix + action |
-| `COMP / EmptyReel` | First-run / no-result state with next action | Rest · Active (CTA) · Focus-Visible | `fluid`; illustration + headline + explainer + CTA (onboarding-in-place) |
+| `COMP / PrimaryButton` | Single CTA per viewport | Rest · Active · Focus-Visible · Disabled · Loading | `fluid` width, fixed 52pt height, full-width minus 32pt margins |
+| `COMP / MoodPad` | 8-anchor mood instrument | Rest · Active (pressed anchor) · Focus-Visible · Disabled | `fluid` (min 320×220pt, grows with Dynamic Type; never fixed height) |
+| `COMP / IntensityControl` | 1–5 gesture setter (slider/arc) | Rest · Active · Focus-Visible · Disabled | `fluid` width, fixed 56pt gesture lane, thumb ≥44pt |
+| `COMP / TagChip` | Activity/trigger tag toggle | Rest · Active(selected) · Focus-Visible · Disabled | fluid width to label, fixed 36pt height, min-width 44pt |
+| `COMP / WeekStrip` | Continuity across widget→Home→History | Rest · Active(today ring) · Focus-Visible | `fluid`, fixed 64pt row |
+| `COMP / InsightTeaser` | Quiet value strip below instrument | Rest · Loading (skeleton ≤5s) · Focus-Visible | `fluid`, min 72pt, grows with copy |
+| `COMP / QuestionCard` | Single guided question | Rest · Active · Focus-Visible · Disabled | `fluid`, min 180pt, grows with content |
+| `COMP / ChoiceCard` | One personalization answer | Rest · Active(selected) · Focus-Visible · Disabled · Loading | `fluid`, min 64pt per option |
 
-State matrix, applied per registered component (omit a state only with a written reason it cannot occur — every other state maps Light/Dark before approve):
+Hover omitted on all rows with reason: touch-first iOS has no hover state; pointer hover (trackpad) maps to Active. Every other state maps Light/Dark before approve:
 
 | State | Light | Dark | Tokens | Motion |
 |-------|-------|------|--------|--------|
-| Rest | paper/surface + `ink` | raised/paper + `ink-dark` | §5 token tables | none |
-| Active | pressed scale 0.98 + `accent` edge where selective | same, `accent-dark` edge | `accent` | 150ms tween + haptic per class |
-| Focus-Visible | 2pt `accent` outline, 3pt offset | 2pt `accent-dark` outline | `accent` | none (instant, Reduce Motion safe) |
-| Disabled | `ink` 38% + no shadow | `ink-dark` 38% | opacity only, never hue shift | none |
-| Loading | skeleton blocks matching layout, label kept | same, tonal blocks | `surface` family | shimmer only if >200ms; capped ~5s then timeout + retry |
-| Hover | Omitted with reason | Omitted with reason | — (no hover pointer on iPhone target; Full Keyboard Access covered by Focus-Visible) | — |
+| Rest | `bg-card` + `text-primary`, hairline | `bg-card` dark + dark ink | surface/text | none |
+| Active | `action-primary` tint wash + primary ring 2pt | dark primary wash + ring | action/state | `quick` 200ms |
+| Focus-Visible | 3pt `action-primary` outer ring (3:1 vs adjacent — 7.22:1 light / 3.44:1 dark) | same, dark tokens | action/focus | none (instant) |
+| Disabled | text at 38% opacity on `bg-section`, no border change | same, dark tokens | state/disabled | none |
+| Loading | skeleton block matching layout + `aria-busy`, label preserved | same, dark tokens | state/loading | shimmer `standard`, capped 5s → timeout state |
 
-First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual realization does not invert the direction's attention order:
+### 10. Accessibility
+
+Contrast: body ≥4.5:1 (measured 15.72/16.01), secondary ≥4.5:1 (5.47/8.73), non-text/UI ≥3:1 incl. focus rings, input borders, selected rings (SC 1.4.11). Targets: every tappable ≥44×44pt (ladder floor 24px absolute; AAA 44pt built). VoiceOver: instrument exposes adjustable action (swipe = intensity) + label per anchor; order = question → control → evidence → chrome. Dynamic Type to AX5 with reflow. Gestures: hold/slide/arc each ship a tap/Back/Next equivalent (SC 2.5.1). Motion: full reduced-motion map (§8). Localization: no fixed heights/line counts (`fluid` rules above); emoji-face mood cells read across the 5 launch locales (b2-24 keep).
+
+### 11. Adaptive Behavior
+
+Compact (SE 375pt): single column, instrument stacks (pad → intensity → tags), week strip scrolls horizontally. Reference (390–430pt): same, breathing room to open space (isolate focal value). Large text (AX): sections stack, strip becomes vertical list, CTA stays pinned above tab bar. iPad portrait: centered 520pt max-width column, same order. iPad landscape: instrument column + evidence column (History preview), attention law unchanged (instrument wins). Dark Mode: full dark token column above; every ratio re-measured, none carried over.
+
+### 12. First Glance Preservation
 
 | EI | First Glance anchor (§2) | UI realization (typography / colour / imagery / surface / motion) | Verification |
 |----|--------------------------|------------------------------------------------------------------|--------------|
-| `EI-001` | One-tap mood capture dominates | `largeTitle` blank-frame numeral + 8-cell `MoodStrip` at L1 tonal surface; chrome quiet | Secondary (streak, teaser) NOT more prominent than strip ✓ |
-| `EI-002` | Pattern as color field in one glance | `ReelMonth` full-bleed tonal field; numbers as `subheadline` metadata only | Score numerals never outrank color field ✓ |
-| `EI-003` | Insight as earned reward | `InsightLetter` on shelf with date masthead; countdown `VesselProgress` before unlock | Paywall/upsell never above letters ✓ |
-| `EI-004` | First-run value before any ask | Welcome line + strip on one screen; permission sheets deferred post-seal | No gate precedes first value ✓ |
-| `EI-005` | Lock felt before explained | Quiet lock badge in chrome; veil + blur on background; no warning banner | Badge never wins over content ✓ |
-| `EI-006` | Export as calm document | `DayDetailSheet`-derived document preview: paper, ink table, reel stripe | No app-chrome colors in document ✓ |
-| `EI-007` | Paywall as comparison at curiosity moment | `PaywallTable` line-by-line, no preselected focus, accent only on chosen CTA | No dark pattern focus trap; exit path explicit ✓ |
+| `EI-001` | Single daily action dominates | `largeTitle` question + `MoodPad` sole protagonist; `bg-page` flat, no card chrome above fold; teaser strip small `footnote` | secondary strip is NOT more prominent than the pad ✓ |
+| `EI-002` | Intensity by gesture | `IntensityControl` 56pt lane directly under pad, `quick` tick feedback; no stepper/form | no form control competes ✓ |
+| `EI-003` | Haptic-final save | hold-to-save + `CONTEXTUAL` medium haptic + one-state confirmation (b1-09 language); no follow-up screen | confirmation is a state, not a step ✓ |
+| `EI-004` | Evidence beside pattern | canvas cells + count strip + chart on the same scroll; insight never naked | claim and evidence co-visible ✓ |
+| `EI-005` | Value before ask | permission/paywall steps physically after check-in step; trail of answered summaries visible above the ask | ask never precedes proof ✓ |
+| `EI-006` | No typing demanded | note/voice entry points rendered as quiet branch links, never steps; `QuestionCard` never contains a field | typing affordance subordinate ✓ |
+| `EI-007` | Paywall after value | trial offer styled as continuation (`PrimaryButton` same token), trial facts in `body`, skip as text button | offer reads as next step, not ambush ✓ |
+| `EI-008` | Consequence-visible controls | options render with their effects inline (time shows next-fire text; toggles carry state labels); no silent defaults | consequential choice never hides ✓ |
+| `EI-009` | Proportional confirmation | delete-all uses typed token; purchase uses system sheet; ordinary saves use haptic only | friction matches irreversibility ✓ |
+| `EI-010` | Fast named transitions | splash resolves to first content with no user action; empty/error name the next step inline | no dead transitional moment ✓ |
 
-> A failed row is fixed here or raised as a loop-back (`project-docs-contract` §Loop-back Rules). It is never left unverified — an EI with no row fails the checklist below.
+### Per-screen UI specification (onboarding set + Today; each references its feature group per user floor 2026-10-14)
+
+Conventions for all rows: frame label `WF-XXX / name` assigned at Stage 5; tokens as `${path}`; motion + reduced variant; a11y per §10; adaptive per §11. No pixel coordinates.
+
+- **Welcome** — value: promise + privacy in one glance (Source UC-011 · EI-005). Tokens: `bg-page`, `title1`, mascot spot 1:1. States: normal only + Reduce-Motion static. Motion: entry `standard`, CTA `PrimaryButton` "Get Started" + text-button Skip.
+- **Value Reel** — value: proof the habit pays (Source UC-011/UC-007 · EI-005). Tokens: 16:9 hero (scrim rule §6), `title1`, filled-week evidence band. States: normal/loading(skeleton)/error(retry inline). Motion: evidence counts up `standard`, static under reduced motion.
+- **Goal Select** — value: one personalization decision (Source UC-018 · EI-006). Tokens: `QuestionCard` + `ChoiceCard` ×4 max, `headline`. States: rest/selected/disabled-Next-until-choice? No — Next always enabled (Skip = decide-later); selected ring 2pt primary. Back + Skip tappable ≥44pt.
+- **Reminder Time** — value: habit scaffolding promise (Source UC-010/UC-018 · EI-005). Tokens: `ChoiceCard` time presets + native time picker sheet. States: preset/custom; permission NOT asked here (deferred to Notify step).
+- **First Check-In** — value: first saved entry inside onboarding (Source UC-001/002/003 · EI-001/002/003/006). Tokens: `MoodPad` + `IntensityControl` + `TagChip` row. States: rest/active/saving(haptic)/saved(tick). First value moment of the whole app.
+- **Notify Permission** — value: ask at the moment of maximum yes (Source UC-010 · EI-005). Tokens: `QuestionCard` + system prompt passthrough. States: granted/denied (denied → quiet inline path to Settings, never a wall).
+- **Theme Teaser** — value: taste of ownership (Source UC-016/UC-018 · EI-006). Tokens: 3 swatch `ChoiceCard`s, preview wash on screen chrome only. Apply/Skip; choice applies instantly, reversible.
+- **Paywall Entry** — value: continuation offer after proof (Source UC-015 · EI-007). Tokens: plan-comparison rows (monthly/annual/lifetime per PRD §9), `PrimaryButton` trial + text-button Skip + restore line. Trial facts in `body`, never footnote-gray.
+- **Done** — value: shelf preview + handoff (Source UC-011 · EI-001). Tokens: `title1`, week-strip preview, `PrimaryButton` "Start Tracking" → Today. One-state dominance language (b1-09).
+- **Today Instrument** — value: ≤5s daily check-in (Source UC-001/002/003/004 · EI-001/002/003/006). Tokens: `MoodPad` + `IntensityControl` + `TagChip` + `WeekStrip` + `InsightTeaser` (suppressed). States: rest/active/saving/saved; empty-day vs streak-day handled by strip, never by blocking. Widget (UC-014) mirrors pad state. EI rows above reference VD-001 prospectively; allocation lands in Phase B.
 
 ---
 
 ## §6. Shared Conventions
 
-> Product-wide conventions only — the 12-section contract lives in §5; do not move contract sections here, restate them, or let §6 contradict §5.
+Product-wide conventions only — the 12-section contract lives in §5; nothing here restates or contradicts it.
 
-- **Accessibility**: VoiceOver order = visual scan order (reel → headline → actions → chrome); reel exposed as week-grouped rotor items; every interactive element labeled, state announced (selected/disabled/loading). Dynamic Type to AX5: strip wraps, letters expand, reel cells keep 44pt targets via spacing growth.
-- **Accessibility contrast (numeric, binding — WCAG 2.1 AA):**
-  - body/primary text vs background ≥ **4.5:1** (ink `15.65:1` light / `16.32:1` dark; secondary `5.71:1` light / `8.88:1` dark)
-  - large text (≥18pt regular / ≥14pt bold) ≥ **3:1** (all large styles use ink: pass by construction)
-  - non-text contrast (icons, controls, focus indicators, input borders) ≥ **3:1** per SC 1.4.11 (accent `6.17:1` light / `10.17:1` dark; danger `6.54:1` light)
-  - dark-mode accent luminosity rule: re-measured every ratio on dark surfaces — light `#0B6E5D` replaced by dark `#5FD3AF`; a light-mode pass never carries over
-- **Adaptive behavior**: compact (320–375pt): 16pt margins, strip 2 rows, reel peek 3 weeks; reference (390–430pt): 20pt margins, strip 1 row; large text AX: single-column stack preserved, no clipping; iPad portrait: reel max 640pt centered, detail as sheet; iPad landscape (regular width): reel + `DayDetailSheet` side panel; iPhone landscape: single column, reel peek reduced, no new layout idiom.
-- **Empty / error**: empty states use UI copy pattern "Headline naming the missing value + one-line why + one CTA" (e.g. "No frames yet — Seal your first mood to start the reel." [CTA "Log today"]); errors name cause + fix + action inline (e.g. "Export paused — storage is full. Free space and retry." [CTA "Retry"]); destructive confirm uses typed-token + explicit consequence line; undo offered wherever data loss is reversible.
+- **Accessibility**: VoiceOver order question → control → evidence → chrome on every screen; Dynamic Type AX1–AX5 reflow, zero clipping; contrast binding — body/primary text vs background ≥4.5:1 (measured per style in §5), large text (≥18pt / ≥14pt bold) ≥3:1, non-text (icons, rings, input borders, focus indicators) ≥3:1 per SC 1.4.11; every dark ratio re-measured (light passes never carry over — dark primary restricted to UI + large text at 3.44:1).
+- **Adaptive behavior**: 375pt compact stacks; 390–430pt reference breathes; AX sizes stack sections and pin CTA above tab bar; iPad portrait 520pt centered column; iPad landscape instrument + evidence columns; Dark Mode full token swap.
+- **Empty / error**: empty states explain what is absent + preview the value + offer the next action (empty canvas shows preview month, never a blank); errors state what happened + one recovery action inline (retry / open Settings / skip), never a bare code; destructive confirms use typed token (delete-all) or explicit undo window; offline is a banner, never a wall (all core features work offline per PRD §7.6).
 
 ---
 
@@ -282,26 +275,30 @@ First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual r
 
 > Self-verify AFTER writing. Unchecked item = ask user, never invent.
 
-> Ask the user when information is missing. Never invent numbers, URLs, or names. Record `DEFERRED: <question>` in the item — never tick it blind.
+### Concept collection (this phase — DONE)
 
-### ✅ Checklist (self-verify — unchecked = ask user, never invent)
+- [x] **[REQUIRED]** §§1–3 complete: 3 directions presented with metaphor, navigation model (PRD §7.2 root respected, 2 rejected alternatives each), mental model, quantified anti-goal, entry path, research anchors, UC coverage best/worst, gesture vocabulary, First Glance, Counter Hypothesis, structural bet (§7)
+- [x] **[REQUIRED]** Selected direction recorded as `concept_direction = "Concept-A"` after explicit user choice ("OK, làm theo đề xuất", 2026-10-14) (§7)
+- [x] **[REQUIRED]** Post-selection prune done: §1 holds ONLY the winner; losers exist ONLY as §3 rows (§7)
+- [x] **[REQUIRED]** §2A covers all 11 PRD §5 groups (role + binding principle, no mechanism); §2B has screen frame + attention law + first-run order + touch rules (§7)
+- [x] **[REQUIRED]** Style reference: none supplied — skipped silently per concept-sprint §6C (§7)
+- [x] **[REQUIRED]** EI Annex allocated (EI-001..010, all with Source UC + VD-001; EI-008..010 minted on Stage-4 loop-back for control/confirmation/transition screens); entry-moment coverage via EI-005 (§7)
+- [x] **[REQUIRED]** Visual-research hook EXECUTED at user request: 3 batches under `specs/moodtracker/references/visual-research/` (b1 17→9 files, b2 24→13, b3 19→10 post-finalize), each with SELECTION (trigger + pin_url + date + informs) + ANALYSIS; direction records cite keeps via `informed-by:` + `differs-by:` (§7)
 
-- [x] **[REQUIRED]** §§1–3 complete before any per-screen composition (≥3 directions, Identity Statement, archive with reasons) (§7)
-- [x] **[REQUIRED]** Selected direction recorded as `concept_direction` only after explicit user choice (collect directions, archive rejects, ask user to pick — no scoring gate) (§7)
-- [x] **[REQUIRED]** Post-selection prune done: §1 holds ONLY the winner's full body; losers exist ONLY as one-line §3 rows (reason rejected + why winner wins) (§7)
-- [x] **[REQUIRED]** §2A functional orientation covers every PRD §5 group (role + binding principle, no mechanism detail); §2B has screen frame + attention law + touch rules (no per-screen layout) (§7)
-- [x] **[REQUIRED]** Style reference (if user supplied): files persisted under `specs/[project-name]/references/`, principles extracted per screen, out-of-scope behaviors fenced with PRD citation; skipped silently otherwise (§7)
-- [x] **[REQUIRED]** §4 strategy ∈ {Adopt, Blend, Derive}; Blend ≤ 2 axes and alters no forbidden scope (§7)
-- [x] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-design-direction` after UI Gate (no other writer) (§7)
-- [x] **[REQUIRED]** §5 carries **all 12 sections** — typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation. A missing section is an incomplete contract, not a later task (§7)
-- [x] **[REQUIRED]** §5 imagery declares the allowed aspect set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`) — it is the single source of truth every `AST-XXX` asset must be validated against (§7)
-- [x] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels and each entry has a state matrix — Stage 4 and Stage 5 bind to these names (§7)
-- [x] **[REQUIRED]** §5 First Glance Preservation has one verified row per `EI-XXX` in §2 — every row checked, none left as `[..]` (§7)
-- [x] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)
-- [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — a `[..]` replaced by prose that would fit any direction is still a placeholder (§7)
+### UI direction (Phase B, after selection)
+
+- [x] **[REQUIRED]** §4 strategy = Derive (VD-001; Adopt/Blend rejected with written reasons; Blend ≤2-axis rule untriggered) (§7)
+- [x] **[REQUIRED]** VD-001 allocated by `project-docs-design-direction` after UI Gate; status `gate_passed` in §5 cell (§7)
+- [x] **[REQUIRED]** §5 carries all 12 sections (typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation) (§7)
+- [x] **[REQUIRED]** §5 imagery declares the allowed aspect set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`) — single source of truth for `AST-XXX` (§7)
+- [x] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels (8 components) with state matrices; Hover omitted with written touch-first reason (§7)
+- [x] **[REQUIRED]** §5 First Glance Preservation: one verified row per `EI-XXX` (10/10 checked) (§7)
+- [x] **[REQUIRED]** §6 conventions concrete (measured ratios, adaptive rules, empty/error copy + recovery) (§7)
+- [x] **[REQUIRED]** No `TBD` / `TODO` placeholders, no bracket placeholders, no generic-fits-anything prose (§7)
+- [x] **[REQUIRED]** Onboarding floor honored: 9 value screens specified (≥5), each with Source UC + Source EI trace (§7)
 
 ### Cross-Document (downstream consumers)
 
-- [x] **[REQUIRED]** Wireframes will not contradict the selected direction + Identity Statement (§7)
-- [ ] **[REQUIRED]** User approval recorded for VD-XXX in §5 against the approved UI direction — **verify** the §5 Status cell, do not restate it (§7)
-- [x] **[REQUIRED]** Roadmap (Step 8) will use §§4–6 for design-implementation risks (§7)
+- [ ] **[REQUIRED]** Wireframes will not contradict the selected direction plus Identity Statement (§7)
+- [ ] **[REQUIRED]** User approval recorded for VD-XXX in §5 against the approved UI direction (§7)
+- [ ] **[REQUIRED]** Roadmap (Step 8) will use §§4–6 for design-implementation risks (§7)

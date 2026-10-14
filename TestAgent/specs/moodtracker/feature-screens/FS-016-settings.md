@@ -1,93 +1,113 @@
 # Feature Screen — `FS-016` Settings
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-016`
 - **PRD feature group**: Settings & Data
-- **Trace**: `UC-016` (settings, theme, language, haptics), `UC-012` (lock toggle surface), `UC-017` (Dynamic Type and accessibility controls live here) **+ `EI-005`** (control is felt as private-by-default — every row here acts on-device)
+- **Trace**: `UC-016` (settings control: theme, language, haptics), `UC-017` (assistive-tech settings surface) **+ `EI-008`** (every control exposes its options with the consequence visible). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-011` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `top-level-area` (the control room reached from the toolbar gear on Today and History; an independently accessed destination)
-- **Wireframe**: `WF-016` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `top-level-area` (independently accessed control destination reached from two tabs' toolbars, with its own sub-destinations)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: toolbar gear on `FS-005` and `FS-008` (no params); `FS-004` re-grant path lands on the reminder row (param: row id)
-- **Exit targets**: `FS-017` data row; `FS-020` reminder row; `FS-021` theme row; `FS-022` language row; `FS-023` lock row; `FS-018` subscription row; back to the entry surface
-- **Back behavior**: back returns to the exact entry surface; toggles apply immediately with no save step, so back never loses state
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a control destination)
+- **Entry points**: toolbar gear on `FS-005` and `FS-008` (no params); denied-permission recovery routes from `FS-004`/`FS-005`/`FS-024` (params: highlight row)
+- **Exit targets**: rows → `FS-017` / `FS-018` / `FS-020` / `FS-021` / `FS-022` / `FS-023` / `FS-024` / `FS-025`; about row → version/build sheet (inline expansion)
+- **Back behavior**: pushed destinations pop back here with scroll position retained; tab-root arrival backgrounds on system back
+- **Route table + time budget**: N/A with reason — control destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Account-free identity row** — sync state (local-only vs iCloud Premium) with the subscription row beneath; grouped because identity and entitlement explain each other
-   - touch target: rows 48pt tall with full-row navigation
-   - safe-area notes: top-anchored below the header; rows reflow at AX5 without clipping
-2. **Preference rows** — reminders, theme, language, haptics, lock, each opening its dedicated surface; grouped as one-tap doors, never inline editors (complex controls deserve their own surfaces)
-   - touch target: rows 48pt; the lock toggle 44pt with its label always visible (never placeholder-only)
-   - safe-area notes: scrollable middle region; no horizontal overflow at 390pt width
-3. **Data and trust rows** — data management, export, privacy policy, delete path entry; grouped last as the irreversible-adjacent zone with extra spacing
-   - touch target: rows 48pt; nothing destructive fires from this surface directly
-   - safe-area notes: above the bottom edge; destructive-adjacent rows carry explicit consequence labels
+1. **Account + subscription row group** — Premium state, restore entry, receipt status; consequence-visible per EI-008 (what plan, what renews, what restores)
+   - touch target: rows ≥44pt; restore ≥44pt
+   - safe-area notes: group clears Dynamic Island; rows keep 16pt margins
+2. **Preferences group** — theme, language, haptics, notification rows with current-value subtitles (the consequence, visible without opening)
+   - touch target: rows ≥44pt; subtitles non-interactive
+   - safe-area notes: subtitles never truncate at AX sizes (wrap, don't clip)
+3. **Data + privacy group** — data management, export, health, lock rows; destructive-adjacent rows carry consequence subtitles (storage used, lock state)
+   - touch target: rows ≥44pt; data row ≥44pt to `FS-017`
+   - safe-area notes: group sits above tab-bar clearance; no overlap at 390pt width
+4. **Support group** — help, contact, about/version expansion; diagnostics toggle with plain-language effect line
+   - touch target: rows ≥44pt; toggle ≥44pt with state label
+   - safe-area notes: expansion grows scroll; version sheet dismisses to retained position
+
+---
 
 ## §4. Fields (typed)
 
-n/a — preferences here are toggles and navigation rows owned by §5 actions and dedicated surfaces; no direct text input, no validation, no error keys on this surface.
+n/a — Settings rows route to dedicated screens; the only inline control (diagnostics toggle) is contracted as a §5 action (reason: one toggle does not make a form, and duplicating it here plus its owner screen would split the contract).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Change a preference | `F-034` | tap row / flip toggle | always | none (applies immediately) | value applies + persists + `[Haptic §3.1 Light]` | persist-failed → toggle reverts with inline notice |
-| Toggle privacy lock | `F-035` | flip lock toggle | biometrics available, else PIN fallback offered | brief enrollment check | lock state applies immediately | enroll-failed → toggle reverts with the fallback path offered |
+| Open destination row | `F-041` | tap row | always | none | route to destination with highlight passthrough | n/a — local route |
+| Toggle diagnostics | `F-041` | flip toggle | always | none | state persists + effect line updates | persist-failed → revert + note (§7) |
+| Highlight recovery row | `F-046` | arrival with highlight param | param names a valid row | none | row flashes once then rests | unknown-row → ignore param (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — preferences read from the local store synchronously; nothing loads
-- **content**: identity + preference + trust rows (normal control room)
-- **empty**: N/A with reason — the row set is fixed inventory, never data-dependent
-- **error**: persist failure reverts the toggle with an inline notice; enrollment failure offers the fallback path
-- **offline**: full function (all preferences are local)
-- **permission-denied**: N/A with reason — rows that need permissions route to their owning surfaces' soft-block states
+- **loading**: N/A with reason — rows render from cached prefs synchronously
+- **content**: grouped rows with live subtitles (resting state)
+- **empty**: N/A with reason — control surface, never data-dependent
+- **error**: persist-failed → inline note on toggle (§7)
+- **offline**: content (identical — all prefs local)
+- **permission-denied**: N/A with reason — this screen requests nothing (grant screens own their denials)
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| persist-failed | UI copy: "That setting didn't stick — retry." | inline revert + retry on the row; value never silently wrong |
-| enroll-failed | UI copy: "Biometrics didn't enroll — use passcode instead?" | fallback path offered inline; lock stays off until enrolled |
+| persist-failed (diagnostics toggle won't stick) | UI copy: "That setting didn't stick." | revert toggle + inline note; retry on next flip |
+| unknown-highlight-row (bad deeplink param) | none (silent) | ignore param, render normally |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Preference rows | `IMMEDIATE` | They answer the screen's central question — what can I change — and the control room fails if doors are hard to find |
-| Account-free identity row | `SECONDARY` | Sync state matters at purchase and device-change moments, not during daily control visits |
-| Data and trust rows | `SECONDARY` | Irreversible-adjacent destinations must be findable but never prominent enough to invite mis-taps |
-| Subscription row | `CONTEXTUAL` | Entitlement becomes relevant when a locked feature was just met; otherwise it stays a quiet door |
+| Current-value subtitles | `IMMEDIATE` | the consequence-visible rule means a settings screen answers "what is on" before offering "change it" |
+| Destination rows | `CONTEXTUAL` | change paths attach to the values they modify, grouped by account/preferences/data/support |
+| Diagnostics toggle | `RARE` | support tooling rarely matters and must never tax the everyday scan |
+| About expansion | `RARE` | version trivia surfaces on demand, never by default |
 
-**Counter Hypothesis** — the alternative was inline editors (all preferences expanded on one long page). It loses because inline expansion mixes trivial toggles with complex surfaces (reminder times, locales), producing a page that is both overwhelming and shallow; doors keep each decision at the depth its complexity deserves.
+**Counter Hypothesis** — Supporting screen (short): search-first settings (search bar dominating a flat list) was on the table; it loses because 20-odd rows in four stable groups are learned once and scanned forever — search optimizes for hundreds of rows the app will never have, and hides the consequence subtitles that are this screen's whole value.
 
 | | |
 |---|---|
-| Counter hypothesis | Inline editors: every preference expanded on one page |
-| Why it loses | Mixes trivial and complex decisions at one depth; overwhelming yet shallow |
-| Chosen anchor | Preference rows |
+| Counter hypothesis | Search bar dominates (flat searchable list) |
+| Why it loses | Four stable groups are learned once; search would hide the current-value subtitles that carry this screen's decisions |
+| Chosen anchor | Current-value subtitles |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given any entry surface When Settings opens Then every preference row navigates to its dedicated surface
-2. Given the lock toggle When flipped on with biometrics available Then the lock applies immediately without a save step
-3. Given a persist failure When toggling Then the toggle reverts with an inline notice and the stored value stays correct
-4. Given VoiceOver When navigating rows Then each row announces its name, value, and destination action
+1. Given any arrival When Settings renders Then every row shows its current value as a subtitle without opening anything.
+2. Given a recovery arrival with highlight param When opening Then the named row flashes once and scroll settles on it.
+3. Given the diagnostics flip When persistence fails Then the toggle reverts with an inline note and no error screen.
+4. Given AX5 text When Settings renders Then subtitles wrap fully with zero truncation or overlap at 390pt width.
+
+---
 
 ## §10. Checklist
 
@@ -105,7 +125,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -115,10 +135,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

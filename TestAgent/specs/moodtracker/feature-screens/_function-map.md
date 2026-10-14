@@ -6,78 +6,52 @@
 
 | F-ID | Name (verb+object, never a UI control) | UCs | Type | GoalCrit 1-5 | UserVal 1-5 | Freq 1-5 | Aha 1-5 | DepUnlock 1-5 | Biz 0-5 | Friction 1-5 | Priority P0-P3 | Evidence (PRD/INFERRED/RECOMMENDED) | Depends on (F-IDs) | Screen (FS-XXX + role Primary/Secondary/Supporting) |
 |------|----------------------------------------|-----|------|--------------|-------------|----------|-------|---------------|---------|--------------|----------------|-------------------------------------|--------------------|-----------------------------------------------------|
-| `F-001` | Display launch promise | `UC-011` | System | 2 | 2 | 5 | 1 | 1 | 0 | 1 | P2 | PRD | — | `FS-001` Primary |
-| `F-002` | Start guided first run | `UC-011` | Core | 5 | 5 | 2 | 4 | 3 | 0 | 1 | P0 | PRD | — | `FS-002` Primary |
-| `F-003` | Skip onboarding | `UC-011` | Configure | 3 | 3 | 2 | 1 | 1 | 0 | 1 | P1 | PRD | — | `FS-002` Secondary |
-| `F-004` | Capture first mood | `UC-001`, `UC-002`, `UC-011` | Input | 5 | 5 | 2 | 5 | 3 | 0 | 1 | P0 | PRD | — | `FS-003` Primary |
-| `F-005` | Seal first entry | `UC-001`, `UC-011` | Core | 5 | 5 | 2 | 4 | 4 | 0 | 1 | P0 | PRD | `F-004` | `FS-003` Primary |
-| `F-006` | Grant reminder permission | `UC-010`, `UC-011` | Configure | 4 | 4 | 1 | 2 | 2 | 0 | 2 | P0 | PRD | `F-005` | `FS-004` Primary |
-| `F-007` | Defer permission | `UC-010` | Configure | 2 | 3 | 1 | 1 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-004` Secondary |
-| `F-008` | Seal daily mood | `UC-001` | Core | 5 | 5 | 5 | 4 | 4 | 0 | 1 | P0 | PRD | — | `FS-005` Primary |
-| `F-009` | Compose enriched entry | `UC-002`, `UC-003` | Input | 5 | 4 | 4 | 3 | 2 | 0 | 2 | P0 | PRD | — | `FS-006` Primary |
-| `F-010` | Seal enriched entry | `UC-001` | Core | 5 | 5 | 4 | 3 | 3 | 0 | 1 | P0 | PRD | `F-009` | `FS-006` Primary |
-| `F-011` | Review today's entry | `UC-001` | Browse | 3 | 4 | 4 | 2 | 1 | 0 | 1 | P1 | PRD | `F-008` | `FS-005` Secondary |
-| `F-012` | Open earned insight | `UC-007` | Browse | 3 | 4 | 3 | 5 | 2 | 0 | 1 | P1 | PRD | — | `FS-005` Secondary |
-| `F-013` | Attach note to entry | `UC-004` | Input | 3 | 4 | 2 | 2 | 1 | 0 | 2 | P1 | PRD | — | `FS-007` Primary |
-| `F-014` | Discard note draft | `UC-004` | Recovery | 2 | 3 | 1 | 1 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-007` Secondary |
-| `F-015` | Scrub reel by week | `UC-005` | Browse | 5 | 5 | 4 | 4 | 2 | 0 | 1 | P0 | PRD | — | `FS-008` Primary |
-| `F-016` | Open day detail | `UC-005` | Browse | 5 | 4 | 4 | 3 | 3 | 0 | 1 | P0 | PRD | — | `FS-008` Primary |
-| `F-017` | Stamp blank frame | `UC-001` | Core | 4 | 5 | 3 | 3 | 2 | 0 | 1 | P0 | PRD | — | `FS-008` Secondary |
-| `F-018` | Review day entry | `UC-005` | Review | 4 | 4 | 3 | 2 | 2 | 0 | 1 | P0 | PRD | — | `FS-009` Primary |
-| `F-019` | Amend entry | `UC-005` | Manage | 3 | 4 | 2 | 1 | 1 | 0 | 2 | P1 | PRD | — | `FS-009` Secondary |
-| `F-020` | Remove entry | `UC-005` | Manage | 3 | 3 | 1 | 1 | 1 | 0 | 2 | P1 | INFERRED | — | `FS-009` Secondary |
-| `F-021` | Review trend charts | `UC-006` | Review | 4 | 4 | 3 | 3 | 2 | 0 | 1 | P0 | PRD | — | `FS-010` Primary |
-| `F-022` | Switch trend range | `UC-006` | Configure | 3 | 3 | 3 | 1 | 1 | 0 | 1 | P1 | PRD | — | `FS-010` Secondary |
-| `F-023` | Read earned letter | `UC-007` | Review | 5 | 5 | 3 | 5 | 3 | 0 | 1 | P0 | PRD | — | `FS-011` Primary |
-| `F-024` | Open correlation letter | `UC-008` | Review | 4 | 4 | 2 | 4 | 3 | 0 | 2 | P1 | PRD | — | `FS-011` Secondary |
-| `F-025` | Inspect signal correlation | `UC-008` | Review | 4 | 4 | 2 | 3 | 2 | 0 | 2 | P1 | PRD | — | `FS-012` Primary |
-| `F-026` | Open Health connect | `UC-013` | Configure | 3 | 3 | 1 | 2 | 3 | 0 | 2 | P1 | PRD | — | `FS-012` Secondary |
-| `F-027` | Track unlock progress | `UC-007` | Browse | 4 | 4 | 3 | 4 | 1 | 0 | 1 | P0 | PRD | — | `FS-013` Primary |
-| `F-028` | Preview locked letter | `UC-007` | Browse | 2 | 3 | 2 | 3 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-013` Secondary |
-| `F-029` | Resume logging run | `UC-001` | Core | 4 | 4 | 2 | 2 | 2 | 0 | 1 | P0 | PRD | — | `FS-013` Secondary |
-| `F-030` | Configure export | `UC-009` | Configure | 4 | 4 | 1 | 2 | 2 | 0 | 2 | P1 | PRD | — | `FS-014` Primary |
-| `F-031` | Generate export file | `UC-009` | Transform | 4 | 5 | 1 | 3 | 2 | 2 | 2 | P1 | PRD | `F-030` | `FS-014` Primary |
-| `F-032` | Review clinician preview | `UC-009` | Review | 4 | 4 | 1 | 3 | 1 | 0 | 1 | P1 | PRD | `F-031` | `FS-015` Primary |
-| `F-033` | Share export | `UC-009` | Share | 4 | 5 | 1 | 2 | 1 | 0 | 1 | P1 | PRD | `F-032` | `FS-015` Primary |
-| `F-034` | Adjust app settings | `UC-016` | Configure | 4 | 4 | 2 | 1 | 1 | 0 | 1 | P0 | PRD | — | `FS-016` Primary |
-| `F-035` | Toggle privacy lock | `UC-012` | Configure | 4 | 4 | 2 | 2 | 2 | 0 | 1 | P1 | PRD | — | `FS-016` Secondary |
-| `F-036` | Export personal data | `UC-016` | Share | 4 | 4 | 1 | 2 | 1 | 0 | 1 | P0 | PRD | — | `FS-017` Primary |
-| `F-037` | Erase all data | `UC-016` | Manage | 4 | 5 | 1 | 1 | 1 | 0 | 3 | P0 | PRD | — | `FS-017` Primary |
-| `F-038` | Compare plans | `UC-015` | Review | 5 | 4 | 1 | 3 | 3 | 4 | 1 | P0 | PRD | — | `FS-018` Primary |
-| `F-039` | Purchase premium | `UC-015` | Transform | 5 | 4 | 1 | 2 | 4 | 5 | 2 | P0 | PRD | `F-038` | `FS-018` Primary |
-| `F-040` | Restore purchase | `UC-015` | Recovery | 4 | 4 | 1 | 1 | 2 | 3 | 1 | P1 | PRD | — | `FS-018` Secondary |
-| `F-041` | Confirm premium unlock | `UC-015` | Core | 3 | 4 | 1 | 4 | 1 | 2 | 1 | P1 | PRD | `F-039` | `FS-019` Primary |
-| `F-042` | Tour unlocked capabilities | `UC-015` | Browse | 2 | 3 | 1 | 3 | 1 | 1 | 1 | P2 | INFERRED | `F-041` | `FS-019` Secondary |
-| `F-043` | Schedule reminder | `UC-010` | Configure | 4 | 4 | 2 | 2 | 2 | 0 | 2 | P0 | PRD | — | `FS-020` Primary |
-| `F-044` | Set quiet hours | `UC-010` | Configure | 3 | 3 | 1 | 1 | 1 | 0 | 2 | P1 | PRD | — | `FS-020` Secondary |
-| `F-045` | Preview theme | `UC-016` | Review | 2 | 3 | 1 | 2 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-021` Primary |
-| `F-046` | Apply theme | `UC-016` | Configure | 2 | 3 | 1 | 1 | 1 | 0 | 1 | P2 | INFERRED | `F-045` | `FS-021` Primary |
-| `F-047` | Preview locale | `UC-016`, `UC-015` | Review | 2 | 3 | 1 | 2 | 1 | 0 | 1 | P2 | PRD | — | `FS-022` Primary |
-| `F-048` | Apply locale | `UC-016` | Configure | 3 | 3 | 1 | 1 | 1 | 0 | 1 | P1 | PRD | `F-047` | `FS-022` Primary |
-| `F-049` | Enable biometric lock | `UC-012` | Configure | 4 | 4 | 1 | 2 | 2 | 0 | 2 | P1 | PRD | — | `FS-023` Primary |
-| `F-050` | Disable lock | `UC-012` | Configure | 2 | 3 | 1 | 1 | 1 | 0 | 2 | P2 | INFERRED | — | `FS-023` Secondary |
-| `F-051` | Authorize HealthKit read | `UC-013` | Configure | 4 | 3 | 1 | 2 | 3 | 0 | 2 | P1 | PRD | — | `FS-024` Primary |
-| `F-052` | Authorize State of Mind write | `UC-013` | Configure | 3 | 3 | 1 | 2 | 2 | 0 | 2 | P1 | PRD | — | `FS-024` Secondary |
-| `F-053` | Preview widget | `UC-014` | Review | 2 | 3 | 1 | 2 | 1 | 0 | 1 | P2 | PRD | — | `FS-025` Primary |
-| `F-054` | Confirm widget choice | `UC-014` | Configure | 3 | 3 | 1 | 1 | 1 | 0 | 1 | P1 | PRD | `F-053` | `FS-025` Primary |
-| `F-055` | Resume from reminder | `UC-010` | Core | 4 | 4 | 2 | 3 | 2 | 0 | 1 | P0 | PRD | — | `FS-026` Primary |
-| `F-056` | Dismiss landing | `UC-010` | Recovery | 2 | 3 | 2 | 1 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-026` Secondary |
-| `F-057` | Retry failed operation | `UC-005`, `UC-009` | Recovery | 4 | 4 | 2 | 1 | 1 | 0 | 1 | P1 | INFERRED | — | `FS-027` Primary |
-| `F-058` | Read offline content | `UC-005` | Browse | 3 | 3 | 2 | 1 | 1 | 0 | 1 | P1 | INFERRED | — | `FS-027` Secondary |
-| `F-059` | Log day-zero mood | `UC-001` | Core | 5 | 5 | 1 | 5 | 3 | 0 | 1 | P0 | PRD | — | `FS-028` Primary |
-| `F-060` | Preview sample reel | `UC-005` | Browse | 2 | 3 | 1 | 3 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-028` Secondary |
-| `F-061` | Abandon enrichment | `UC-002`, `UC-003` | Recovery | 2 | 3 | 2 | 1 | 1 | 0 | 1 | P2 | INFERRED | — | `FS-006` Secondary |
-| `F-062` | Absorb value proof | `UC-011` | Browse | 4 | 5 | 1 | 5 | 2 | 0 | 1 | P0 | PRD | — | `FS-029` Primary |
-| `F-063` | Continue to personalization | `UC-011` | Core | 3 | 4 | 1 | 2 | 2 | 0 | 1 | P1 | PRD | `F-062` | `FS-029` Secondary |
-| `F-064` | Choose goal | `UC-018` | Configure | 4 | 4 | 1 | 3 | 3 | 0 | 1 | P0 | PRD | — | `FS-030` Primary |
-| `F-065` | Skip goal | `UC-018` | Configure | 2 | 3 | 1 | 1 | 1 | 0 | 1 | P2 | PRD | — | `FS-030` Secondary |
-| `F-066` | Set reminder time (onboarding) | `UC-010`, `UC-018` | Configure | 4 | 4 | 1 | 3 | 3 | 0 | 2 | P0 | PRD | — | `FS-031` Primary |
-| `F-067` | Skip reminder time | `UC-010` | Configure | 2 | 3 | 1 | 1 | 1 | 0 | 1 | P2 | PRD | — | `FS-031` Secondary |
-| `F-068` | Preview theme teaser | `UC-016` | Review | 3 | 4 | 1 | 4 | 1 | 1 | 1 | P1 | PRD | — | `FS-032` Primary |
-| `F-069` | Decide theme teaser | `UC-016` | Configure | 3 | 3 | 1 | 2 | 1 | 0 | 1 | P2 | PRD | `F-068` | `FS-032` Primary |
-| `F-070` | Start trial from onboarding | `UC-015` | Transform | 4 | 4 | 1 | 3 | 3 | 5 | 2 | P0 | PRD | — | `FS-033` Primary |
-| `F-071` | Decline trial | `UC-015` | Recovery | 3 | 4 | 1 | 1 | 1 | 2 | 1 | P1 | PRD | — | `FS-033` Secondary |
-| `F-072` | Complete onboarding | `UC-011` | Core | 4 | 5 | 1 | 4 | 2 | 0 | 1 | P0 | PRD | — | `FS-034` Primary |
+| `F-001` | Log current mood | `UC-001` | Core | 5 | 5 | 5 | 4 | 5 | 0 | 1 | P0 | PRD | — | `FS-005` Primary, `FS-003` Supporting |
+| `F-002` | Rate mood intensity | `UC-001` | Input | 5 | 4 | 5 | 3 | 4 | 0 | 2 | P0 | PRD | `F-001` | `FS-005` Primary, `FS-003` Supporting |
+| `F-003` | Name secondary emotions | `UC-002` | Input | 4 | 4 | 4 | 3 | 3 | 0 | 2 | P0 | PRD | `F-001` | `FS-005` Primary, `FS-003` Supporting |
+| `F-004` | Attach activity tags | `UC-003` | Input | 4 | 4 | 4 | 4 | 4 | 0 | 2 | P0 | PRD | `F-001` | `FS-005` Primary, `FS-003` Supporting |
+| `F-005` | Dictate voice note | `UC-004` | Input | 3 | 3 | 2 | 2 | 1 | 0 | 3 | P1 | PRD | `F-001` | `FS-005` Secondary |
+| `F-006` | Write text note | `UC-004` | Input | 3 | 3 | 2 | 2 | 1 | 0 | 3 | P1 | PRD | `F-001` | `FS-005` Secondary |
+| `F-007` | Browse month calendar | `UC-005` | Browse | 4 | 5 | 4 | 3 | 3 | 0 | 1 | P0 | PRD | `F-001` | `FS-008` Primary |
+| `F-008` | Review year-in-pixels | `UC-005` | Review | 4 | 5 | 3 | 4 | 2 | 0 | 1 | P0 | PRD | `F-007` | `FS-008` Primary |
+| `F-009` | Inspect day detail | `UC-005` | Review | 3 | 4 | 3 | 2 | 1 | 0 | 1 | P1 | PRD | `F-007` | `FS-008` Secondary |
+| `F-010` | Edit past entry | `UC-005` | Manage | 3 | 3 | 2 | 1 | 1 | 0 | 2 | P1 | PRD | `F-009` | `FS-008` Secondary |
+| `F-011` | Delete single entry | `UC-005` | Manage | 3 | 3 | 1 | 1 | 1 | 0 | 3 | P1 | PRD | `F-009` | `FS-008` Secondary |
+| `F-012` | Read trend charts | `UC-006` | Review | 4 | 4 | 3 | 4 | 3 | 0 | 1 | P0 | PRD | `F-001` | `FS-010` Primary |
+| `F-013` | Track streak | `UC-006` | Review | 3 | 4 | 4 | 3 | 2 | 0 | 1 | P1 | PRD | `F-001` | `FS-005` Secondary, `FS-010` Supporting |
+| `F-014` | Receive free weekly insight | `UC-007` | Review | 4 | 5 | 2 | 5 | 4 | 2 | 1 | P0 | PRD | `F-001` | `FS-011` Primary, `FS-013` Supporting |
+| `F-015` | Unlock premium correlations | `UC-008` | Review | 3 | 4 | 2 | 5 | 4 | 5 | 2 | P1 | PRD | `F-014` | `FS-011` Primary |
+| `F-016` | Drill into signal correlation | `UC-008` | Review | 3 | 3 | 2 | 4 | 2 | 4 | 2 | P2 | PRD | `F-015` | `FS-012` Primary |
+| `F-017` | Read AI why-narrative | `UC-007` | Transform | 3 | 4 | 1 | 5 | 2 | 4 | 2 | P1 | PRD | `F-015` | `FS-011` Secondary |
+| `F-018` | Configure export range and format | `UC-009` | Configure | 3 | 3 | 1 | 2 | 2 | 3 | 2 | P1 | PRD | `F-007` | `FS-014` Primary |
+| `F-019` | Generate therapist PDF | `UC-009` | Transform | 3 | 5 | 1 | 4 | 3 | 4 | 2 | P1 | PRD | `F-018` | `FS-014` Primary |
+| `F-020` | Export entries as CSV and JSON | `UC-009` | Share | 3 | 3 | 1 | 2 | 1 | 2 | 2 | P1 | PRD | `F-018` | `FS-014` Primary |
+| `F-021` | Schedule daily reminder | `UC-010` | Configure | 4 | 4 | 1 | 3 | 5 | 0 | 2 | P0 | PRD | — | `FS-020` Primary, `FS-031` Supporting |
+| `F-022` | Respect quiet hours | `UC-010` | Configure | 2 | 3 | 1 | 1 | 1 | 0 | 2 | P2 | PRD | `F-021` | `FS-020` Secondary |
+| `F-023` | Arrive via notification deeplink | `UC-010` | System | 3 | 3 | 3 | 2 | 3 | 0 | 1 | P1 | PRD | `F-021` | `FS-026` Primary |
+| `F-024` | Grasp product value | `UC-011` | Support | 4 | 4 | 1 | 4 | 5 | 0 | 1 | P0 | PRD | — | `FS-002` Primary, `FS-029` Supporting |
+| `F-025` | Preview filled-week evidence | `UC-011` | Review | 4 | 4 | 1 | 5 | 4 | 0 | 1 | P0 | PRD | `F-024` | `FS-029` Primary |
+| `F-026` | Complete guided first check-in | `UC-011` | Core | 5 | 5 | 1 | 5 | 5 | 0 | 2 | P0 | PRD | `F-024` | `FS-003` Primary |
+| `F-027` | Grant notification permission | `UC-010`, `UC-011` | Configure | 3 | 3 | 1 | 2 | 4 | 0 | 2 | P1 | PRD | `F-026` | `FS-004` Primary |
+| `F-028` | Express goal preference | `UC-018` | Input | 3 | 3 | 1 | 3 | 3 | 0 | 1 | P1 | PRD | — | `FS-030` Primary |
+| `F-029` | Choose reminder time | `UC-018`, `UC-010` | Input | 3 | 4 | 1 | 3 | 4 | 0 | 1 | P1 | PRD | `F-028` | `FS-031` Primary |
+| `F-030` | Preview app theme | `UC-018`, `UC-016` | Review | 2 | 3 | 1 | 3 | 1 | 0 | 1 | P1 | PRD | `F-028` | `FS-032` Primary |
+| `F-031` | Evaluate premium trial | `UC-015` | Review | 4 | 4 | 1 | 4 | 3 | 5 | 2 | P0 | PRD | `F-026` | `FS-033` Primary, `FS-018` Supporting |
+| `F-032` | Finish onboarding handoff | `UC-011` | Support | 3 | 3 | 1 | 2 | 4 | 0 | 1 | P1 | PRD | `F-026` | `FS-034` Primary |
+| `F-033` | Lock app with biometrics | `UC-012` | System | 3 | 4 | 2 | 2 | 2 | 0 | 2 | P1 | PRD | — | `FS-023` Primary |
+| `F-034` | Auto-lock on background | `UC-012` | System | 3 | 3 | 5 | 1 | 1 | 0 | 1 | P1 | PRD | `F-033` | `FS-023` Secondary |
+| `F-035` | Sync Apple Health signals | `UC-013` | Manage | 3 | 3 | 2 | 3 | 4 | 3 | 3 | P1 | PRD | — | `FS-024` Primary |
+| `F-036` | Check in from home-screen widget | `UC-014` | Core | 4 | 5 | 5 | 3 | 4 | 0 | 1 | P0 | PRD | `F-001` | `FS-025` Primary |
+| `F-037` | View streak on widget | `UC-014` | Review | 2 | 3 | 4 | 2 | 1 | 0 | 1 | P2 | PRD | `F-036` | `FS-025` Secondary |
+| `F-038` | Purchase premium plan | `UC-015` | Manage | 4 | 4 | 1 | 3 | 5 | 5 | 3 | P0 | PRD | `F-031` | `FS-018` Primary |
+| `F-039` | Restore past purchases | `UC-015` | Recovery | 4 | 3 | 1 | 1 | 4 | 4 | 1 | P0 | PRD | `F-038` | `FS-018` Secondary, `FS-033` Supporting |
+| `F-040` | Confirm premium unlock | `UC-015` | Support | 3 | 3 | 1 | 3 | 2 | 3 | 1 | P1 | PRD | `F-038` | `FS-019` Primary |
+| `F-041` | Adjust app settings | `UC-016` | Configure | 3 | 3 | 2 | 1 | 2 | 0 | 1 | P1 | PRD | — | `FS-016` Primary |
+| `F-042` | Switch app theme | `UC-016` | Configure | 2 | 3 | 1 | 2 | 1 | 0 | 1 | P2 | PRD | `F-041` | `FS-021` Primary |
+| `F-043` | Switch app language | `UC-016` | Configure | 2 | 3 | 1 | 2 | 1 | 0 | 2 | P2 | PRD | `F-041` | `FS-022` Primary |
+| `F-044` | Delete all local data | `UC-016` | Manage | 4 | 4 | 1 | 1 | 1 | 0 | 4 | P0 | PRD | — | `FS-017` Primary |
+| `F-045` | Export personal data copy | `UC-016` | Share | 3 | 3 | 1 | 2 | 1 | 0 | 2 | P1 | PRD | — | `FS-017` Secondary |
+| `F-046` | Use app with assistive technology | `UC-017` | Support | 4 | 4 | 5 | 1 | 1 | 0 | 1 | P0 | PRD | — | `FS-005` Supporting, `FS-016` Supporting |
 
 - **Name** is a user-observable capability/outcome (`verb + object`); a button, spinner, card, or animation is never a function.
 - **Type** is exactly one of `Core` / `Input` / `Browse` / `Configure` / `Transform` / `Review` / `Manage` / `Share` / `Recovery` / `Support` / `System`.
@@ -86,19 +60,16 @@
 
 ## Audit 1 — Duplicates
 
-- The daily-seal family (seal daily mood on Home, seal enriched entry in the picker, stamp blank frame in History, seal first entry in onboarding, resume logging run on the empty-insight screen, log day-zero mood on Empty Home, resume from reminder on the landing) is marked CONTEXTUAL_DUPLICATE, not merged: each carries a different entry intent and object state (first vs daily vs inline vs returning), and merging them would hide the per-screen enabled-conditions Stage 6 needs.
-- Compare plans vs preview theme vs preview locale is VARIANT (same comparison shape, different entitlement objects) — kept separate because entitlements gate different premium capabilities.
-- No exact DUPLICATE remains.
+- `CONTEXTUAL_DUPLICATE` merged at P0F: mood-picker sheet content (PRD §8 #6) into `FS-005` (same check-in session; inline instrument per Concept-A); note composer (#7) into `FS-005` (UC-004 branch of the same session); day detail (#9) into `FS-008` (same calendar object context); PDF preview (#15) into `FS-014` (same export session: configure → preview → share); reusable error component (#27) specified inline per screen (§6/§7), never a context; empty home (#28) merged into `FS-005` as the day-0 state. No `DUPLICATE` (identical intent) and no `VARIANT` remain.
 
 ## Audit 2 — Missing (trigger → input → decision → action → result → confirm → next)
 
-- Walked per goal: added defer-permission, discard-note-draft, remove-entry, dismiss-landing, disable-lock, and retry/read-offline recovery functions that the PRD implies but never names. Confirm steps are covered by seal functions; resume steps by restore-purchase and resume-from-reminder.
+- Walked per goal: logging chain gains confirm via haptic-save (`F-001` result state, no screen); history chain gains `F-010`/`F-011` repair functions; export chain gains `F-018` configure before transform; paywall chain gains `F-039` recovery and `F-040` confirm; reminder chain gains `F-022` quiet-hours and `F-023` arrival; onboarding chain gains `F-032` handoff close. No absent link remains.
 
 ## Audit 3 — Coverage (every UC maps to ≥1 function, or explicit NOT MAPPED)
 
-- UC-001 through UC-016 each map to at least one function above.
-- UC-017 (Accessibility): NOT MAPPED as a function — accessibility is a cross-cutting constraint honored in every screen file (§3 touch targets, §6 states, VoiceOver order), not a user-observable capability with its own trigger chain.
+- UC-001 → `F-001`, `F-002`; UC-002 → `F-003`; UC-003 → `F-004`; UC-004 → `F-005`, `F-006`; UC-005 → `F-007`..`F-011`; UC-006 → `F-012`, `F-013`; UC-007 → `F-014`, `F-017`; UC-008 → `F-015`, `F-016`; UC-009 → `F-018`..`F-020`; UC-010 → `F-021`..`F-023`, `F-027`, `F-029`; UC-011 → `F-024`..`F-027`, `F-032`; UC-012 → `F-033`, `F-034`; UC-013 → `F-035`; UC-014 → `F-036`, `F-037`; UC-015 → `F-031`, `F-038`..`F-040`; UC-016 → `F-030`, `F-041`..`F-045`; UC-017 → `F-046`; UC-018 → `F-028`..`F-030`. Zero NOT MAPPED.
 
 ## Audit 4 — Overload flags
 
-- No screen flagged OVERLOADED: each screen carries one primary goal; History pairs browsing with inline stamping but both serve the same reel object in one task session, so no mental-model switch occurs. Paywall pairs comparison with purchase/restore, which share one decision context.
+- No `OVERLOADED` screen: `FS-005` carries instrument + strip + teaser under one primary goal (daily check-in) with the strip/teaser classified `SECONDARY`; `FS-011` carries teaser + unlock + narrative under one goal (understand this week); export and paywall funnels split configure/review/confirm across their natural steps without competing primaries. Function count alone is not the test — no screen fails the 7 P0F checks.

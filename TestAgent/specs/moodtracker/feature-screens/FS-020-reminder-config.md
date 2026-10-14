@@ -1,98 +1,120 @@
 # Feature Screen — `FS-020` Reminder Config
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-020`
 - **PRD feature group**: Engagement & Reminders
-- **Trace**: `UC-010` (local reminders at user-chosen times, quiet hours, Do Not Disturb) **+ `EI-004`** (the nudge is configured after value, and its copy must never threaten — value before ask, extended to configuration)
+- **Trace**: `UC-010` (user-chosen times, quiet hours, local-only notifications) **+ `EI-008`** (every control exposes its options with the consequence visible — each time shows its next-fire consequence). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-015` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `focus-task` (time, days, and quiet-hours configuration with the permission state needs a focused surface; folding it into Settings rows would compress scheduling into toggles)
-- **Wireframe**: `WF-020` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `focus-task` (time/day/quiet-hours decisions with next-fire consequences need undivided focus — misconfiguration silently kills the habit)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-016` reminder row (no params); `FS-004` re-grant path (param: pending); `FS-026` landing manage link (param: none)
-- **Exit targets**: returns to the entry surface on save; OS settings on permission-denied guidance
-- **Back behavior**: back with unsaved changes keeps the last saved schedule (edits apply on save, never live); back with no changes returns directly
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a configuration destination)
+- **Entry points**: `FS-016` notification row (no params); `FS-004` deferral recovery affordance (params: highlight time row); `FS-031` review-time link (params: preset carry)
+- **Exit targets**: Save → `FS-016` (or origin); disable-all → confirm inline → stay with unset state; Back → origin with drafts applied on Save only
+- **Back behavior**: Back without Save abandons drafts (times stay as they were); explicit Save commits
+- **Route table + time budget**: N/A with reason — control destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Time and days picker** — reminder time with the reference-derived bottom stepper idiom plus active weekdays; minimum evidence is the exact sentence ("Daily at 21:30, Mon–Fri") the schedule speaks
-   - touch target: stepper and day chips 44pt minimum; time control 44pt tall
-   - safe-area notes: top-anchored below the header; stepper sits in the thumb zone per the reference grammar
-2. **Quiet-hours row** — Do Not Disturb window with its on/off control; grouped as the respect-half of the nudge contract
-   - touch target: toggle 44pt with its window label always visible
-   - safe-area notes: middle region; window control reflows at AX5 without clipping
-3. **Permission state line** — granted/denied state with the re-grant path; grouped as the honesty footer so denial is never silent
-   - touch target: re-grant control 44pt when shown
-   - safe-area notes: above the bottom edge; denied copy names the OS path exactly
+1. **Reminder times** — up to 3 daily times with per-day toggles; each row shows next-fire text (the consequence, per EI-008)
+   - touch target: time rows ≥44pt; day toggles ≥44pt; add/remove ≥44pt
+   - safe-area notes: rows keep 16pt margins; next-fire text wraps at AX sizes
+2. **Quiet hours** — do-not-disturb window that suppresses all reminders; shows effective coverage ("reminders can fire 7:00–22:00")
+   - touch target: window pickers ≥44pt; enable toggle ≥44pt with state label
+   - safe-area notes: pickers clear home indicator; coverage line never truncates
+3. **Permission state** — current OS authorization with grant path when denied; the honest state of the whole feature
+   - touch target: grant path ≥44pt; test-send ≥44pt
+   - safe-area notes: sits at the bottom; test notification fires once, never loops
+
+---
 
 ## §4. Fields (typed)
 
 | Field | Type | Required? | Validation | Error key |
 |-------|------|-----------|------------|-----------|
-| reminder-time | ISO8601 time (HH:MM) | yes — defaults to 21:30 | valid time; must fall outside quiet hours | time-in-quiet-hours |
-| active-days | set of enum (Mon..Sun) | yes — defaults to daily | at least one day selected | no-days-selected |
-| quiet-start / quiet-end | ISO8601 time pair | no — defaults to 22:00/07:00 when enabled | end must differ from start | quiet-invalid |
+| reminder-time | ISO8601 time (HH:MM, up to 3) | no, default 21:00 (single) | valid time; duplicates collapse | reminder-time |
+| active-days | set of enum (Mon..Sun) | no, default daily | non-empty while enabled | reminder-days |
+| quiet-start / quiet-end | ISO8601 times | no, default unset (off) | end ≠ start when enabled | reminder-quiet |
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Save schedule | `F-043` | tap save | time valid + ≥1 day | brief schedule commit | schedule live, returns + `[Toast §2.1]` + `[Haptic §3.1 Light]` | validation-failed → `[Inline Error §2.3]` under the offending control |
-| Set quiet hours | `F-044` | toggle + window change | window valid | none | quiet window applies with the schedule | quiet-invalid → inline correction; schedule kept |
+| Add / remove time | `F-021` | tap add / swipe-delete row | <3 times for add | none | schedule list updates + next-fire recalcs | over-limit → hint (§7) |
+| Toggle day | `F-021` | tap day toggle | ≥1 day stays active while enabled | none | next-fire recalcs | last-day-off → refuse + hint (§7) |
+| Set quiet hours | `F-022` | pick window / flip enable | end ≠ start | none | coverage line updates | invalid-window → clamp (§7) |
+| Save schedule | `F-021` | tap Save | ≥1 time with ≥1 day, or all-disabled | brief commit | origin with confirmation toast | commit-failed → retry (§7) |
+| Send test | `F-021` | tap test-send | permission granted | single fire | one test notification | permission-lost → grant path (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: N/A with reason — schedule reads synchronously from the local store; nothing loads
-- **content**: picker + quiet-hours + permission line (normal configuration)
-- **empty**: N/A with reason — defaults always render a complete sentence; no-schedule is expressed as the toggle-off state, not emptiness
-- **error**: validation failures correct inline under the offending control; the last saved schedule is never disturbed
-- **offline**: full function (local notifications need no network)
-- **permission-denied**: denied state shows the honesty footer with the OS settings path (soft-block inline, never a dead end)
+- **loading**: N/A with reason — schedule renders from cached prefs synchronously
+- **content**: times + quiet hours + permission state (resting state)
+- **empty**: all-disabled: honest unset state with one-tap re-enable preset (never a bare toggle)
+- **error**: commit-failed → inline retry on Save (§7)
+- **offline**: content (identical — local notifications need no network)
+- **permission-denied**: OS-denied → grant path + what-breaks explanation (reminders silently never fire); test-send hidden until granted
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| time-in-quiet-hours | UI copy: "That time falls in quiet hours — pick another or shrink the window." | inline correction; save disabled until resolved |
-| no-days-selected | UI copy: "Pick at least one day for the nudge." | inline correction on the day row |
-| quiet-invalid | UI copy: "Quiet hours need a start and a different end." | inline correction; schedule preserved |
+| commit-failed | UI copy: "Schedule didn't save — retry?" | inline Retry on Save; drafts intact |
+| over-limit time (>3) | UI copy: "Three reminders is plenty — drop one?" | refuse 4th; existing three kept |
+| last-day-off refused | UI copy: "Keep at least one day on." | refuse toggle; schedule unchanged |
+| invalid-window (start = end) | UI copy: "That window is empty — pick different ends." | clamp + hint; no error state |
+| permission-lost (revoked in OS) | UI copy: "Notifications got switched off — re-enable?" | grant path to OS settings; schedule preserved for return |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Time and days picker | `IMMEDIATE` | It answers the screen's central question — when does the nudge come — and the spoken schedule sentence is the contract |
-| Quiet-hours row | `CONTEXTUAL` | Respect becomes relevant once a time exists; leading with quiet hours would configure restraint before intent |
-| Permission state line | `SECONDARY` | Denial handling matters only when denied; granted state stays a quiet confirmation |
-| Save control | `CONTEXTUAL` | Commitment is relevant once the sentence reads right; live-apply would fire notifications mid-edit |
+| Reminder times + next-fire | `IMMEDIATE` | the schedule with its consequences is the central question — when will the app speak |
+| Quiet hours | `CONTEXTUAL` | suppression appears attached to the schedule it bounds, after times are understood |
+| Save | `CONTEXTUAL` | commit offered once the schedule reads valid; drafts never auto-commit silently |
+| Permission state + test | `SECONDARY` | plumbing visibility that matters on failure days, not on configuration days |
 
-**Counter Hypothesis** — the alternative was live-apply controls (every change fires immediately, no save). It loses because mid-edit states would schedule and reschedule notifications while the user is still deciding, producing stray nudges; explicit save keeps the spoken sentence and the live schedule identical.
+**Counter Hypothesis** — Supporting screen (short): smart-defaults-only (one time, no configuration surface) was on the table; it loses because chronotypes differ genuinely (Leo's nights vs Maya's mornings) and a wrong default at 8am for a night owl trains the user to ignore every ping — configurability here protects attention rather than spending it.
 
 | | |
 |---|---|
-| Counter hypothesis | Live-apply: every change schedules immediately, no save |
-| Why it loses | Mid-edit states fire stray nudges; the live schedule diverges from the sentence being composed |
-| Chosen anchor | Time and days picker |
+| Counter hypothesis | Single smart default (no configuration surface) |
+| Why it loses | Chronotypes genuinely differ; a wrong default trains users to ignore pings, killing the retention lever |
+| Chosen anchor | Reminder times + next-fire |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given the config opens When rendered Then the spoken schedule sentence matches the stored schedule exactly
-2. Given a time inside quiet hours When saving Then save disables with an inline correction under the time control
-3. Given denied permission When the surface opens Then the honesty footer names the OS settings path
-4. Given a valid edit When saved Then the notification fires at the new time with quiet hours respected
+1. Given two times set When the screen opens Then each row shows its next-fire text and quiet-hours coverage reads correctly.
+2. Given a fourth time When added Then the over-limit hint appears and the three existing times stay untouched.
+3. Given OS-denied permission When the screen opens Then the grant path plus what-breaks explanation render and test-send hides.
+4. Given Save with drafts When tapped Then the schedule commits with a confirmation toast and origin restores.
+5. Given all-disabled When the screen opens Then the honest unset state offers one-tap re-enable, never a bare toggle.
+
+---
 
 ## §10. Checklist
 
@@ -110,7 +132,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -120,10 +142,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

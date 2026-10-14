@@ -1,93 +1,113 @@
 # Feature Screen — `FS-023` Privacy Lock Setup
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-023`
 - **PRD feature group**: Privacy & Security
-- **Trace**: `UC-012` (Face ID/Touch ID lock with background auto-lock) **+ `EI-005`** (the locked state is felt before it is explained — this surface is where the feeling is switched on)
+- **Trace**: `UC-012` (Face ID/Touch ID lock + auto-lock on background) **+ `EI-008`** (every control exposes its options with the consequence visible — lock states preview their effect). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-018` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `distinct-goal` (enrolling biometrics and choosing lock behavior is its own trust goal with fallback paths; folding it into Settings rows would compress enrollment into a toggle)
-- **Wireframe**: `WF-023` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `focus-task` (biometric enrollment plus verification plus auto-lock timing is a trust ceremony needing focus — interruption here breeds doubt)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: `FS-016` lock row (no params); first-background OS prompt suggesting lock after a week of use (param: suggestion)
-- **Exit targets**: returns to `FS-016` on done with the lock state reflected; stays for fallback enrollment when biometrics fail
-- **Back behavior**: back abandons enrollment without changing the stored lock state; an enabled lock is never disabled by backing out
-- **Route table + time budget**: N/A with reason — not an entry-point screen (a trust destination)
+- **Entry points**: `FS-016` privacy row (no params); first-lock nudge from `FS-005` overflow (params: none, once only)
+- **Exit targets**: enable/verify → `FS-016` with lock-state subtitle updated; Back → `FS-016` (incomplete setup abandons cleanly)
+- **Back behavior**: Back pops to Settings; half-enrolled biometrics discard without effect
+- **Route table + time budget**: N/A with reason — trust destination, not a gated entry point
+
+---
 
 ## §3. Sections + Components
 
-1. **Lock promise** — one line naming what the lock protects ("your journal opens only for you") with the background auto-lock note; grouped as the reason before the mechanism
-   - touch target: promise non-interactive; adjacent enable control 44pt
-   - safe-area notes: top-anchored below the header; wraps at AX5 without clipping
-2. **Method enrollment** — biometric method with the passcode fallback path; grouped as the mechanism with its escape hatch visible from the start
-   - touch target: enroll control 52pt in the thumb zone; fallback control 44pt, never hidden behind failure
-   - safe-area notes: middle region; fallback reachable without scrolling at 390pt width
-3. **Behavior row** — auto-lock timing and unlockGrace choices; grouped as the tuning users set once and forget
-   - touch target: rows 48pt with full-row selection
-   - safe-area notes: above the bottom edge; choices reflow at AX5 without clipping
+1. **Lock switch + method** — app-lock toggle, biometric method row (Face ID/Touch ID per device), fallback behavior note when biometrics unavailable
+   - touch target: toggle and rows ≥44pt with state labels
+   - safe-area notes: rows keep 16pt margins; method note wraps at AX sizes
+2. **Verification test** — lock-now trial that backgrounds the app and demands unlock on return; the consequence previewed, not described
+   - touch target: test-lock ≥44pt; return unlock is OS chrome
+   - safe-area notes: test state survives home-indicator area; no content trapped behind the lock gate
+3. **Auto-lock timing** — immediate / 1 min / 5 min options with effect lines (battery vs exposure trade stated per option)
+   - touch target: option rows ≥44pt
+   - safe-area notes: options stack vertically; effect lines never truncate
+
+---
 
 ## §4. Fields (typed)
 
-n/a — enrollment is a §5 biometric action, not typed input; the passcode fallback is owned by the OS with no app-side field.
+n/a — lock setup is toggles, enrollment ceremony, and timing choices contracted in §5 (reason: no typed secret exists; biometrics enroll via OS ceremony).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Enable biometric lock | `F-049` | tap enable | biometrics enrolled on device, or fallback chosen | brief enrollment check | lock live with auto-lock + `[Haptic §3.4 Success]` | enroll-failed → fallback path offered inline, lock stays off |
-| Disable lock | `F-050` | tap disable + confirm | lock currently on | none | lock off immediately, stated plainly | never fails (local state) |
+| Toggle app lock | `F-033` | flip toggle | device has passcode/biometrics path | none | lock armed + subtitle updates | no-biometrics → fallback path (§7) |
+| Enroll biometric | `F-033` | OS ceremony from toggle | biometric available | OS ceremony (OS-owned) | method bound | enroll-failed → retry ceremony (§7) |
+| Test lock now | `F-033` | tap test-lock | lock armed | app backgrounds (OS transition) | unlock demanded on return | n/a — OS-owned |
+| Set auto-lock delay | `F-034` | tap timing option | lock armed | none | delay persists | n/a — local |
+| Disable lock | `F-033` | flip toggle off | lock armed | authenticate once (confirm identity) | lock disarmed | auth-failed → stays armed (§7) |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: enrollment check shimmer (brief; OS-owned timing)
-- **content**: promise + enrollment + behavior rows (normal setup)
-- **empty**: N/A with reason — the method set is device-determined inventory, never data-empty
-- **error**: enrollment failure offers the fallback inline; the stored lock state never ends up ambiguous
-- **offline**: full function (lock is device-local)
-- **permission-denied**: biometric-denied IS the enrollment error path — fallback offered on this surface, never a dead end
+- **loading**: N/A with reason — ceremony states are OS-owned; app rows render synchronously
+- **content**: switch + verification + timing (resting state)
+- **empty**: N/A with reason — control surface, never data-dependent
+- **error**: enroll/auth failure → inline retry (§7); lock state never ambiguous (armed or not, shown)
+- **offline**: content (identical — device-local)
+- **permission-denied**: biometric-unavailable → fallback to device-passcode path with plain explanation (not a block)
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| enroll-failed | UI copy: "Face ID didn't enroll — use passcode instead?" | fallback path inline; retry enrollment offered beside it |
-| method-unavailable | UI copy: "This phone has no biometrics — passcode lock is ready." | passcode path as the full alternative |
+| no-biometrics (device lacks hardware) | UI copy: "This device has no Face ID — use device passcode instead?" | fallback path offered inline; never a dead end |
+| enroll-failed (OS ceremony fails) | UI copy: "That didn't enroll — try again?" | inline Retry ceremony; toggle stays off until success |
+| auth-failed (disable attempt fails auth) | UI copy: "Couldn't confirm it's you — lock stays on." | fail-secure: stays armed; retry available |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Lock promise | `IMMEDIATE` | It answers the screen's central question — what does this protect — and trust enrollment fails without the reason first |
-| Method enrollment | `CONTEXTUAL` | The mechanism becomes relevant once the promise convinces; leading with biometrics would demand before justifying |
-| Behavior row | `SECONDARY` | Timing tuning is set-once detail for users who want it; most users accept the default and must not trip over it |
-| Disable control | `RARE` | Destruction-adjacent by nature (removes protection); present for control, quiet by design |
+| Lock switch + method | `IMMEDIATE` | the arming decision is the central question — everything else explains or verifies it |
+| Verification test | `CONTEXTUAL` | proof appears attached to the armed state it validates, after arming |
+| Auto-lock timing | `SECONDARY` | delay tuning supports the lock without competing with the arming decision |
+| Fallback path | `PROGRESSIVE` | reveals only when hardware is absent, so capable devices never see remedial UI |
 
-**Counter Hypothesis** — the alternative was a bare toggle with no promise and no fallback (on/off in one row). It loses because unexplained locks get disabled at the first inconvenience and failed enrollments strand users with no path; trust features need their reason and their escape hatch on the same surface.
+**Counter Hypothesis** — Supporting screen (short): one-tap lock (single toggle, no verification, default timing) was on the table; it loses because security users verify — an untested lock breeds the exact anxiety it should cure, and the 10-second test converts doubt into the trust the privacy promise (PRD §1) is built on.
 
 | | |
 |---|---|
-| Counter hypothesis | Bare toggle: on/off row, no promise, no fallback |
-| Why it loses | Unexplained protection gets disabled; failed enrollment strands users with no path |
-| Chosen anchor | Lock promise |
+| Counter hypothesis | One-tap lock (toggle only, no test, silent defaults) |
+| Why it loses | Unverified security breeds doubt; the test converts the promise into felt certainty |
+| Chosen anchor | Lock switch + method |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given the setup opens When rendered Then the promise line precedes any enrollment control
-2. Given successful enrollment When confirmed Then background auto-lock is live with the state reflected in Settings
-3. Given failed enrollment When it occurs Then the passcode fallback appears inline with retry beside it
-4. Given an enabled lock When disabling Then confirmation precedes the change and the off state is stated plainly
+1. Given entry When the screen opens Then switch, method, test, and timing render with current states labeled.
+2. Given test-lock When tapped armed Then the app backgrounds and demands unlock on return.
+3. Given a biometric-less device When the screen opens Then the passcode fallback path appears inline with plain explanation.
+4. Given a failed disable-auth When attempted Then the lock stays armed with a fail-secure message.
+
+---
 
 ## §10. Checklist
 
@@ -105,7 +125,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -115,10 +135,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

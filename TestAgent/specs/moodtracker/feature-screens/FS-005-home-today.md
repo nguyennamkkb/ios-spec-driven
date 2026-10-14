@@ -1,95 +1,129 @@
 # Feature Screen — `FS-005` Home Today
 
-> **Per-screen build contract (Step 4).** Says *what goes where + how it behaves* — never visual tokens (those live in `Design_Direction.md` §§4–5).
+> Per-screen build contract (Step 4). Says what goes where + how it behaves — never visual tokens.
+
+---
 
 ## §1. Identity + Trace
 
 - **ID**: `FS-005`
 - **PRD feature group**: Logging Core
-- **Trace**: `UC-001` (≤5s single-tap log), `UC-006` (week/month trend teaser), `UC-007` (free weekly insight teaser) **+ `EI-001`** (the daily capture action dominates its surface)
+- **Trace**: `UC-001`, `UC-002`, `UC-003`, `UC-004` (the daily check-in with intensity, emotions, tags, optional note), `UC-006` (streak), `UC-017` (assistive-tech access to the core habit) **+ `EI-001`, `EI-002`, `EI-003`, `EI-006`** (single action dominates; intensity by gesture; haptic-final save; no typing demanded). `WF-XXX` / `FR-XXX` links attach at their stages, not here.
+- **Wireframe**: `WF-005` (back-filled Stage 5 — two-phase trace phase 2; allocated in `wireframes/`)
 - **Status**: Draft
-- **Necessity**: `persistent-state` (the daily destination users return to; holds today's seal state, streak, and teaser across sessions)
-- **Wireframe**: `WF-005` (Stage-5 back-fill; Step-5 sole-exception write into feature-screens)
+- **Necessity**: `persistent-state` (the daily return surface: today's entry state persists and re-renders across launches, widget taps, and notification arrivals)
 
-> two-phase trace rule: phase 1 records UC trace only — NO `WF-XXX`/`FR-XXX` links. Back-fill receptacle: links are written into §1 by the wireframe stage (Step 5).
+---
 
 ## §2. Entry / Exit
 
-- **Entry points**: tab bar Today tab (no params); `FS-002` Skip path; `FS-004` either choice; `FS-026` on resume (lands with the entry surface open); widget tap (deep entry to the stamp surface)
-- **Exit targets**: tab bar to `FS-008` History and `FS-011` Insights; toolbar gear to `FS-016` Settings; `FS-006` for enriched capture
-- **Back behavior**: tab root — back does nothing (already root); sheet dismissals return here with state intact
-- **Route table + time budget**: N/A with reason — not an entry-point screen (first-run routing lands here but the screen itself is a persistent destination)
+- **Entry points**: tab bar Today tab (root); `FS-026` notification landing (params: entry-sheet target); `FS-025` widget tap (params: preset mood or blank); `FS-034` onboarding handoff (first-run only); `FS-002` Skip fast path (empty-day state)
+- **Exit targets**: tab bar to `FS-008` / `FS-011`; toolbar gear to `FS-016`; day-tap on week strip scrolls strip (no nav)
+- **Back behavior**: tab root — system back backgrounds; no pop stack owned here
+- **Route table + time budget**: N/A with reason — persistent tab destination, not a gated entry point (cold-start budget lives on `FS-001`)
+
+---
 
 ## §3. Sections + Components
 
-1. **Mood stamp surface** — the 8-anchor one-tap capture with intensity quick-set; minimum evidence is today's seal state (sealed vs open), dominant carrier is the anchor row per the Day Reel attention law
-   - touch target: anchors 44pt minimum; seal control 52pt tall in the thumb zone
-   - safe-area notes: surface sits above the tab bar with thumb clearance; reflows at AX5 without horizontal overflow at 390pt width
-2. **Streak and week strip** — current streak count plus a 7-frame mini reel linking to full History; grouped as confirmation feedback, never as the dominant anchor (Counter Hypothesis from §1: streak-first rejected)
-   - touch target: strip frames 44pt; streak count non-interactive
-   - safe-area notes: below the stamp surface; horizontally scrollable with visible edge affordance
-3. **Insight teaser** — free weekly letter preview or day-14 countdown vessel when locked; grouped here because the value moment must be visible where the habit lives
-   - touch target: teaser opens on 44pt row tap
-   - safe-area notes: above the tab bar; collapses to the vessel alone when no letter exists
+1. **Anchor pad (the single decision)** — 8 anchors as one horizontally reachable group; the chosen anchor enlarges with its label while neighbors peek to signal more without a dense grid (see `visual-research/b1-thumb-instrument/ANALYSIS.md`: instrument_05 carousel single-decision; against instrument_12 grid density)
+   - touch target: anchors ≥44pt; selected anchor keeps the same ≥44pt hit area when enlarged
+   - safe-area notes: pad starts below Dynamic Island; peeking neighbors never cause horizontal overflow at 390pt width
+2. **Intensity + tag adjustment** — intensity lane coupled with the tag row as one subordinate adjustment group beneath the decision; levels are set together in one scan for the chosen anchor, then a single save closes the task. Note branch (text/voice) stays a quiet link off this group, never a step (see `visual-research/b1-thumb-instrument/ANALYSIS.md`: instrument_15 intensity-per-anchor scan collapsed to one anchor; instrument_07 commit nested inside the gesture surface)
+   - touch target: intensity lane 56pt with ≥44pt thumb; chips 36pt height / 44pt min-width
+   - safe-area notes: full-width lane keeps 16pt margins at 390pt width; tag row wraps instead of scrolling under the home indicator
+3. **Today strip** — week strip (continuity from widget) + streak tick; quiet evidence docked below the decision that the habit accumulates, never a driver of it (see `visual-research/b1-thumb-instrument/ANALYSIS.md`: instrument_07 week context; instrument_09 docked evidence card)
+   - touch target: day cells ≥44pt; strip scrolls horizontally with visible affordance
+   - safe-area notes: strip never under home indicator; horizontal scroll region announced to VoiceOver
+4. **Insight teaser** — single teaser card (free weekly insight when unlocked, locked-countdown otherwise); deliberately subordinate, visible but never bidding against the first-second decision (see `visual-research/b1-thumb-instrument/ANALYSIS.md`: instrument_05 deferred bottom cards)
+   - touch target: whole card one 44pt+ target to `FS-011`
+   - safe-area notes: teaser clears tab bar; skeleton variant reserves identical layout while computing
+5. **Chrome** — tab bar (Today/History/Insights) + toolbar gear to Settings; persistent, never re-decided here
+   - touch target: tab targets ≥44pt; gear ≥44pt
+   - safe-area notes: chrome respects home indicator; content scrolls beneath floating chrome
+
+---
 
 ## §4. Fields (typed)
 
-n/a — capture happens via §5 selection actions; no typed input, no validation, no error keys on this screen.
+n/a — Today takes no typed input (reason: EI-006; text/voice notes attach via the §5 branch actions, and typing never blocks the save path).
+
+---
 
 ## §5. Actions
 
 | Action | Function | Trigger | Enabled condition | Loading | Success | Failure mapping |
 |--------|----------|---------|-------------------|---------|---------|-----------------|
-| Stamp today's mood | `F-008` | tap anchor | today unsealed | none | seals entry, streak ticks + `[Haptic §3.4 Success]` + `[Toast §2.1]` | persist-failed → inline retry on the stamp surface |
-| Open enriched capture | `F-009` | tap enrich control | always | none | opens `FS-006` with today preselected | never fails (local navigation) |
-| Open insight letter | `F-012` | tap teaser | letter unlocked | none | opens `FS-011` at the letter | never fails (local navigation) |
-| Review today's entry | `F-011` | tap sealed state | today sealed | none | opens `FS-009` for today | never fails (local navigation) |
+| Select mood anchor | `F-001` | tap / swipe across pad | always | none | highlight + tick | n/a — local |
+| Set intensity | `F-002` | slide lane / arc drag | mood selected (middle default) | none | label + fill update | n/a — local |
+| Name secondary emotions | `F-003` | tap up to 3 secondary | mood selected | none | chips toggle | over-limit refuse (§7) |
+| Attach tags | `F-004` | tap / drag chips | mood selected | none | chips toggle | n/a — local |
+| Save check-in | `F-001` | tap Save / hold-to-save | mood selected | brief saving + haptic | streak tick + teaser refresh, stay on Today | save-failed → inline retry (§7) |
+| Attach text note | `F-006` | tap branch link → inline field | entry exists (saved or draft) | none | note saved with entry | note-too-long → trim guidance (§7) |
+| Dictate voice note | `F-005` | hold microphone chip | entry exists; microphone granted | recording indicator | transcription attached on release | mic-denied → text fallback (§7) |
+| Open day in strip | `F-013` | tap day cell | day has entry | none | strip highlights; detail preview inline | n/a — local |
 
-> FR links attach at function stage — never written here.
+---
 
 ## §6. Screen States
 
-- **loading**: skeleton over the stamp surface only (brief local read); streak and teaser hold previous values, never blank
-- **content**: stamp surface + streak strip + teaser (normal sealed/unsealed day)
-- **empty**: day-zero variant defers to `FS-028` (this screen never renders empty itself)
-- **error**: persist-failed shows inline retry on the stamp surface; selections are preserved
-- **offline**: full function (local-first; nothing on this screen needs the network)
-- **permission-denied**: N/A with reason — no permission gates this screen's content
+- **loading**: cold render skeleton for teaser only (pad renders instantly from cache); skeleton capped, identical layout
+- **content**: instrument + strip + teaser (resting state, logged or unlogged today)
+- **empty**: day-0 state — instrument + value preview + first-tap coaching (merged PRD §8 #28; no separate screen)
+- **error**: save-failed → inline retry on Save row, selections intact (§7)
+- **offline**: content (identical — local-first; cloud narrative queued, never blocking)
+- **permission-denied**: microphone denied → voice chip swaps to text link with one-tap Settings path (the only permission surface here)
 
 ### §6.1 WF State Crosswalk
 
-Pointer only — full bridge lives in the per-screen template §6.1: `loading`→`Loading`, `content`→`Success`, `empty`→`Empty`, `error`→`Error`, `offline`→`Error` (network), `permission-denied`→`Disabled`.
+WF (Stage 5) uses 7 terms against this section's 6 — bridge at the master index §6.1.
+
+---
 
 ## §7. Error Mapping
 
 | Failure (function failure) | User message | Recovery (retry / cancel / redirect) |
 |----------------------------|--------------|--------------------------------------|
-| persist-failed | UI copy: "Couldn't seal that — try again." | inline retry on the stamp surface; anchor selection preserved |
+| save-failed | UI copy: "Couldn't save that — try again." | inline Retry; selections intact; 2nd failure offers keep-draft-and-continue |
+| emotion-over-limit | UI copy: "Three extras is plenty — drop one?" | refuse 4th toggle; prior three kept |
+| note-too-long | UI copy: "That note runs long — trim to save." | inline counter + trim; entry itself already safe |
+| mic-denied | UI copy: "Microphone is off — type instead?" | one-tap text field swap + Settings deeplink |
+
+---
 
 ## §8. Function Visibility Matrix (per-screen)
 
 | Element | Visibility (`IMMEDIATE` / `CONTEXTUAL` / `PROGRESSIVE` / `SECONDARY` / `RARE`) | Rationale |
 |---------|--------------------------------------------------------------------------------|-----------|
-| Mood stamp surface | `IMMEDIATE` | It answers the screen's central question — today's feeling — within the 5s budget the whole habit depends on |
-| Streak and week strip | `SECONDARY` | Confirmation feedback that rewards the seal; promoting it would punish low-energy days, which the vision forbids |
-| Insight teaser | `CONTEXTUAL` | Curiosity becomes relevant after the seal; before that it competes with the capture the user came for |
-| Settings gear | `SECONDARY` | Infrequent destination reached deliberately; chrome-quiet by the arrangement law |
-| Tab bar | `SECONDARY` | Persistent orientation chrome; stable and never shouting over content |
+| Anchor pad (single decision) | `IMMEDIATE` | carries the day's check-in decision so returning users finish the task inside the 5-second retention budget |
+| Intensity + tag adjustment | `CONTEXTUAL` | refines the chosen anchor only after it exists, keeping adjustment effort subordinate to the mood decision |
+| Week strip + streak | `SECONDARY` | habit continuity evidence that encourages return visits without taxing the first second of task attention |
+| Insight teaser | `SECONDARY` | deferred value discovery that earns its tap after logging instead of bidding against the check-in decision |
+| Note branch link | `RARE` | typing demand stays out of reach for low-energy users unless they deliberately seek the note task |
+| Toolbar gear | `SECONDARY` | settings passage persists on the habit surface without spending decision attention that belongs to logging |
 
-**Counter Hypothesis** — the alternative was a streak-dominant header (flame + count as the hero). It loses because streak-first framing shames missed days and contradicts the "open on your worst days" product truth; the seal action must win, the streak merely confirms.
+**Assistive path:** every gesture above exposes an equivalent action for `F-046` (adjustable intensity, labeled anchors, Back/Next equivalents), so assistive tech completes the same 5-second task.
+
+**Counter Hypothesis** — Core screen: a dashboard home (streak ring + charts + diary cards sharing the viewport) was genuinely on the table — the category defaults to it and the scout's densest board shows why it tempts; it loses because equal-weight panels split the opening second three ways and the median check-in time behind D7 retention pays for every competing panel — Trends and History one tab away keep the depth while the pad keeps the speed.
 
 | | |
 |---|---|
-| Counter hypothesis | Streak-dominant header: flame and count as the hero anchor |
-| Why it loses | Shames low-energy days and inverts the capture-first attention law; retention comes from ease, not pressure |
-| Chosen anchor | Mood stamp surface |
+| Counter hypothesis | Dashboard home (ring + charts + cards share first viewport) |
+| Why it loses | Equal-weight panels split the opening second three ways so median check-in time pays for each; depth one tab away survives, shared-viewport speed does not |
+| Chosen anchor | Anchor pad (single decision) |
+
+---
 
 ## §9. Acceptance (3–6 Given/When/Then — checked by `scripts/validate_handoff.py`)
 
-1. Given today is unsealed When the user taps a mood anchor Then the entry seals in ≤5s end-to-end with streak feedback
-2. Given today is sealed When Home renders Then the sealed state shows with review access and no second seal control
-3. Given a letter unlocks When Home renders Then the teaser row opens Insights at that letter
-4. Given persistence fails When stamping Then the selection is preserved and an inline retry appears on the stamp surface
+1. Given an unlogged day When Today renders Then the pad answers a single mood tap with highlight plus tick and no other section demands attention first.
+2. Given mood plus intensity plus tags When Save fires Then persistence, streak tick, and teaser refresh complete within the 5-second end-to-end budget.
+3. Given VoiceOver When completing check-in Then adjustable intensity, labeled anchors, and the same save path finish the identical task.
+4. Given microphone denied When holding the voice chip Then a text field swaps in with a Settings path and the entry stays intact.
+5. Given day-0 state When Today renders Then instrument plus value preview plus coaching appear with no dead blank.
+6. Given a widget tap with preset mood When Today opens Then the anchor arrives pre-selected and one Save completes the entry.
+
+---
 
 ## §10. Checklist
 
@@ -107,7 +141,7 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** The machine handoff gate ran clean: `python .agents/scripts/validate_handoff.py <spec-dir>` reports 0 failures, and the run is in `state.validator_runs` (§10)
 - [x] **[REQUIRED]** Mobile ergonomics: touch targets ≥44pt each; primary CTA inside the thumb zone; no overflow at 390pt width — these baseline numbers are owned by `skills/ios-project-docs/SKILL.md` QC, **not** by Stage 3; never re-attribute them to `Design_Direction.md` (§10)
 - [x] **[REQUIRED]** Every §3 section carries both `touch target` and `safe-area notes` (§10)
-- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state`) + `alt-intent` — no aspect, prompt, or style here (Stage 5 owns the asset spec) (§10)
+- [x] **[REQUIRED]** Any §3 section whose minimum evidence / dominant carrier is an image carries an `imagery` sub-line: `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) — no aspect, prompt, or style here (Stage 5 owns the asset spec). `source: produced` obliges a Stage-5 `AST-XXX` row; a missing `source` reads as `produced` (§10)
 - [x] **[REQUIRED]** `FS-NNN` matches this screen's position in PRD §8, or `Feature_Screen.md` records it as `deferred` with the reason (§10)
 - [x] **[REQUIRED]** §1 names the PRD §5 feature group this screen belongs to (§10)
 - [x] **[REQUIRED]** §1 cites the `EI-XXX` whose perceptual thesis actually describes this screen (§10)
@@ -117,10 +151,13 @@ Pointer only — full bridge lives in the per-screen template §6.1: `loading`�
 - [x] **[REQUIRED]** No VD tokens, colors, fonts, spacing values, or motion curves anywhere (§10)
 - [x] **[REQUIRED]** Acceptance: 3–6 hand-checkable Given/When/Then (§10)
 - [x] **[REQUIRED]** No `[TBD]` / `[TODO]` placeholders anywhere, and no bracket placeholder left or paraphrased — `[..]`, `[name]`, `[N]pt` filled with a sentence that would fit any screen is still a placeholder (§10)
-- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted UI copy is the only exception and is marked as such (§10)
+- [x] **[REQUIRED]** Written in English — prose, headings, table cells, checklist lines; quoted user-facing copy is the only exception and is marked as such (§10)
 - [x] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [x] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [x] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [x] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [x] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [x] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 
