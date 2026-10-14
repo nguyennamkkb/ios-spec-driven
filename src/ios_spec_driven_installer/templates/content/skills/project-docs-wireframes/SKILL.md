@@ -18,6 +18,7 @@ Wireframes.md                              # Master index (≤200 dòng)
 wireframes/
 ├── _common-components.md                  # Cross-screen component catalog (copied from template)
 ├── _app-wide-patterns.md                  # App-wide patterns (copied from template)
+├── _asset-registry.md                     # App-wide image briefs, `AST-XXX` (copied from template)
 ├── NN-[slug].md                           # Per-screen wireframes 1:1 with FS-NNN-[slug].md (NN = WF = FS number; functional-requirements/ mirrors it at Stage 6; follows inline §A-G from this skill §5.2)
 └── ...
 ```
@@ -31,11 +32,15 @@ wireframes/
 - Per-screen structural spec (composition + interaction + navigation + states)
 - Per-screen information budget, grouping map, container inventory/justification, open-space role, and empty/overload strategy
 - Cross-screen component consistency
+- Asset registry `AST-XXX` — image briefs (aspect ∈ the DD §5 set, produce-ready prompt, alt/decorative, variants, delivery)
 
 ## Prerequisites
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/Wireframes.md` — Wireframes master index template (read first)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-components.md` — cross-screen component catalog
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
+- `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_asset-registry.md` — app-wide image briefs; `AST-XXX` is minted here only
+- `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_prompt-authoring.md` — how to compose each image-brief prompt + negative (anatomy + rules)
+- `generating-oneshot-image-prompts` — one-shot prompt craft: 6-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
@@ -54,7 +59,7 @@ wireframes/
 Shared rules (file location, file safety, user confirmation, chain/ID ownership, split format) → `project-docs-lifecycle` + `project-docs-contract`, never restated here.
 
 1. **Restate direction intent.** Read the selected direction + First Glance + Counter Hypothesis from `Design_Direction.md` §§1–3. Restate First Glance + Scan Trace before drawing. NO Design System selection here.
-2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at stage 3 UI direction. Design token files are NOT loaded at this step.
+2. **Design token/preset is NOT selected in Wireframes.** Visual style selection happens at stage 3 UI direction. Design token files are NOT loaded at this step. **Sole exception — asset briefs:** composing `_asset-registry.md` prompts reads `Design_Direction.md §5 imagery` only (imagery type, crop/aspect, treatment, hierarchy); no other token is read and wireframe composition stays token-blind.
 3. **WF-XXX IDs allocated here ONLY.** No other skill allocates WF-XXX — not upstream (PRD, Design Direction), not downstream (UI Design).
 4. **Wireframes own STRUCTURAL DESIGN decisions.** Composition, interaction model, hierarchy, disclosure, content relationship, navigation, mental model.
 5. **No silent override of the selected direction's First Glance.** If wireframe cannot realize the perceptual thesis, record the conflict in the Design Direction record and ask the user — do NOT silently modify the direction.
@@ -78,6 +83,7 @@ Shared rules (file location, file safety, user confirmation, chain/ID ownership,
 23. **Prototype by screen importance.** Core screens prototype the top two checked Low-Fi directions; Supporting screens prototype the winner only when interaction is non-trivial/contextual/state-heavy/progressive/gesture-based; Commodity screens normally skip with justification.
 24. **Prototype remains neutral and pre-FR.** It may reorganize where/when/how functions appear but must not invent required behavior, business rules, permissions, or outcomes.
 25. **Phase A Concept Sprint is owned by `project-docs-design-direction`.** This skill consumes its approved output (`Design_Direction.md` §§1–3 + `concept_direction`), never produces it. Per-screen composition must not contradict the selected direction.
+26. **Every image carrier has an asset-registry row.** `AST-XXX` is minted **here only**, and this stage is the **terminal owner** of image briefs — there is **no other stage** (no "UI application" step) that writes prompts. An **image carrier** is any FS `§3 imagery:` sub-line with `source: produced` (a missing `source` reads as `produced`), whether or not the per-screen file draws a placeholder for it; each maps to exactly one row in `_asset-registry.md`, and every drawn `NN-[slug].md §C`/`§D` image slot cites its `AST-XXX`. `aspect` ∈ the `Design_Direction.md` §5 imagery set; every row carries `alt` text or the literal `decorative` and cites `Design_Direction.md §5 imagery`. The registry is a text doc-artifact, never a render.
 
 ## Workflow
 ### Step 4 lives elsewhere — NOT in this skill
@@ -103,7 +109,7 @@ Rules:
 - **WF → FS:** every `WF-XXX` names its `Owner FS-XXX` (`FS-\d{3}` matching exactly one `feature-screens/FS-NNN-*.md` file) and cites `Source UC` + `Source EI` + `Owner F-XXX`. A WF with no FS file is invented structure — STOP. Two WFs sharing one `FS-XXX` or one screen name is a broken bijection — STOP.
 - **FS → WF:** every FS index screen MUST have WF coverage (except `deferred` rows, which the gate skips). A screen with no WF is a dropped screen — STOP and close the gap (merge/split recorded, never silent).
 - **DD → WF:** the selected concept direction + Identity Statement choose the archetype; First Glance / Counter Hypothesis choose what wins attention at hierarchy #1; the FS Function Visibility Matrix (`IMMEDIATE` … `RARE`) drives the WF display tiers.
-- **FORBIDDEN inputs:** `Design_Direction.md` §§4–5 (VD tokens — neutrality holds) and anything under `functional-requirements/` (does not exist yet at this stage). Loading either is a STOP.
+- **FORBIDDEN inputs:** `Design_Direction.md` §§4–5 (VD tokens — neutrality holds) and anything under `functional-requirements/` (does not exist yet at this stage). Loading either is a STOP. **Sole exception:** the asset-brief step reads **`Design_Direction.md §5 imagery` only** to write prompts; any other part of §§4–5 is still a STOP.
 - **No §B composition without the trace table.** A composition step that cannot point at its trace row does not start.
 
 ### P1: Generate Divergent Composition Concepts
@@ -139,9 +145,9 @@ For each screen, generate divergent composition concepts — concepts differ in 
 ### P2: Read Context (Selective per Domain)
 **Selective-read rule**: for each per-screen wireframe file you generate, read **only** the matching FS file plus the shared inputs below:
 1. `Feature_Screen.md` master index (the FULL screen list — coverage is checked against this, never against memory) + every `feature-screens/FS-NNN-[slug].md` in this domain (sections, fields, actions, states, §8 Visibility Matrix, §1 trace) + frozen `feature-screens/_function-map.md` (frozen `F-XXX` behind every §5 action — minted by `project-docs-feature-screens` P0, never here)
-2. `Design_Direction.md` §§1–3 + §2 EI Annex (selected direction, First Glance, Counter Hypothesis, Identity, EI theses). **Do NOT read §§4–5** — VD tokens stay unread at this stage (neutrality holds); loading them is a STOP.
+2. `Design_Direction.md` §§1–3 + §2 EI Annex (selected direction, First Glance, Counter Hypothesis, Identity, EI theses). **Do NOT read §§4–5** — VD tokens stay unread at this stage (neutrality holds); loading them is a STOP. **Sole exception:** when composing asset-brief prompts, read **`§5 imagery` only** (see `_prompt-authoring.md`).
 3. `PRD.md` §5 Product Truth (feature groups, GF flows, ACs)
-**Cache once** (do not re-read for every domain): `wireframes/_common-components.md`, `wireframes/_app-wide-patterns.md`, `skills/project-docs-contract/references/_actions-catalog.md`.
+**Cache once** (do not re-read for every domain): `wireframes/_common-components.md`, `wireframes/_app-wide-patterns.md`, `wireframes/_asset-registry.md`, `skills/project-docs-contract/references/_actions-catalog.md`.
 
 ### P3: Create Directory Structure
 ```bash
@@ -154,10 +160,14 @@ cp -n {{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-compon
       specs/[project-name]/wireframes/_common-components.md
 cp -n {{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md \
       specs/[project-name]/wireframes/_app-wide-patterns.md
+cp -n {{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_asset-registry.md \
+      specs/[project-name]/wireframes/_asset-registry.md
 ```
 
 ### P5: Generate Per-Screen Wireframe Files
 For each FS screen (in PRD §8 order; `functional-requirements/` mirrors this per-screen order at Stage 6): ASCII layout uses pattern names from `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md §6` (customized via design tokens at UI Design step).
+
+**Image carriers + briefs.** Mint `AST-XXX` here — this stage is the terminal owner; **no other stage** writes prompts. For **every** FS `§3 imagery:` sub-line with `source: produced` (the strict default when `source` is absent), add exactly one row to `wireframes/_asset-registry.md`; when a composition also draws the image, cite its `AST-XXX` in the slot. Compose the `prompt` and `negative` per `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_prompt-authoring.md` (which defers the phrasing craft to `generating-oneshot-image-prompts`), with `aspect` from the DD §5 set and `style source` = `Design_Direction.md §5 imagery`. Keep `prompt` all-affirmative; exclusions go in the `negative` column. The registry is the single place prompts live.
 #### 5.1 Determine file path
 ```
 slug = the FS file slug from feature-screens/FS-NNN-[slug].md (reuse verbatim, never re-slug)

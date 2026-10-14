@@ -188,6 +188,46 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
     return tmp
 
 
+ASSET_HDR = (
+    "| Asset | placed-on | screen | role | aspect | prompt | negative | "
+    "style source | alt | variants | delivery | status |\n"
+    "|-------|-----------|--------|------|--------|--------|----------|"
+    "--------------|-----|----------|----------|--------|\n"
+)
+ASSET_ROW = (
+    "| AST-001 | WF-002 §C hero | FS-002 | evidence | 16:9 | Prompt text | "
+    "no text, no logo | Design_Direction.md §5 imagery | "
+    "Illustration of a login hero | light, dark | SVG | planned |\n"
+)
+
+
+def asset_spec(tmp: Path, *, cite: bool = True, row: str = ASSET_ROW,
+               registry: bool = True) -> Path:
+    """`minimal_spec` plus an image slot cite and (optionally) an asset registry."""
+    minimal_spec(tmp)
+    dom = tmp / "wireframes" / "01-demo.md"
+    body = dom.read_text(encoding="utf-8")
+    if cite:
+        body += "\nImage slot: AST-001 (§C hero).\n"
+    dom.write_text(body, encoding="utf-8")
+    if registry:
+        (tmp / "wireframes" / "_asset-registry.md").write_text(
+            "# Asset Registry\n\n## Registry\n\n" + ASSET_HDR + row,
+            encoding="utf-8",
+        )
+    return tmp
+
+
+def fs_imagery(tmp: Path, line: str = None) -> Path:
+    """Append an `imagery:` sub-line to the FS-002 fixture."""
+    line = line or ("   - imagery: `role: evidence` + `alt-intent: x` "
+                    "+ `source: produced`")
+    p = tmp / "feature-screens" / "FS-002-login.md"
+    p.write_text(p.read_text(encoding="utf-8") + "\n" + line + "\n",
+                 encoding="utf-8")
+    return tmp
+
+
 class WireframeGateContractTests(unittest.TestCase):
     def test_gate_script_exists_and_executable(self):
         self.assertTrue(GATE.is_file())
@@ -689,6 +729,157 @@ class WireframeUpgradeProseContractTests(unittest.TestCase):
         self.assertIn("`fixed`", components)
         self.assertIn("`fluid`", components)
         self.assertIn("120pt", components)
+
+
+class AssetRegistryGateTests(unittest.TestCase):
+    """AST-XXX image briefs: the registry ↔ domain-body link is machine-checked."""
+
+    def test_clean_spec_without_assets_passes(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(minimal_spec(Path(tmp)))
+        self.assertEqual(0, out.returncode, out.stdout)
+
+    def test_asset_cited_and_registered_passes(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(Path(tmp)))
+        self.assertEqual(0, out.returncode, out.stdout)
+
+    def test_missing_registry_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(Path(tmp), registry=False))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-registry-missing", out.stdout)
+
+    def test_orphan_cite_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            # registry has only an app-wide row; AST-001 is cited but unregistered
+            row = ("| AST-002 | app-wide | — | illustration | 16:9 | P | none | "
+                   "Design_Direction.md §5 imagery | decorative | light | "
+                   "SVG | planned |\n")
+            out = run_gate(asset_spec(Path(tmp), row=row))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-orphan", out.stdout)
+
+    def test_uncited_row_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(Path(tmp), cite=False))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-missing-row", out.stdout)
+
+    def test_invalid_aspect_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(Path(tmp),
+                                      row=ASSET_ROW.replace("16:9", "5:4")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-aspect-invalid", out.stdout)
+
+    def test_missing_alt_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("| Illustration of a login hero |", "|  |"),
+            ))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-alt", out.stdout)
+
+    def test_missing_prompt_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("| Prompt text |", "|  |"),
+            ))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-prompt", out.stdout)
+
+    def test_missing_negative_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("| no text, no logo |", "|  |"),
+            ))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-negative", out.stdout)
+
+    def test_missing_style_source_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("Design_Direction.md §5 imagery",
+                                      "Design_Direction.md imagery"),
+            ))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-style-source", out.stdout)
+
+    def test_fenced_example_is_not_parsed_as_data(self):
+        """The shipped template's only AST-001 lives inside a fence — it must not
+        satisfy a cite (and must not itself be flagged as an uncited row)."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            t = Path(tmp)
+            asset_spec(t, cite=True, registry=False)
+            (t / "wireframes" / "_asset-registry.md").write_text(
+                read("skills/project-docs-wireframes/references/_asset-registry.md"),
+                encoding="utf-8",
+            )
+            out = run_gate(t)
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-orphan", out.stdout)
+        self.assertNotIn("asset-missing-row", out.stdout)
+
+    def test_prompt_authoring_rule_ships_and_is_referenced(self):
+        rule = (CONTENT / "skills" / "project-docs-wireframes" / "references"
+                / "_prompt-authoring.md")
+        self.assertTrue(rule.exists(), "prompt-authoring rule must ship")
+        skill = read("skills/project-docs-wireframes/SKILL.md")
+        self.assertIn("_prompt-authoring.md", skill)
+        self.assertIn("prompt-authoring anatomy",
+                      read("skills/project-docs-wireframes/references/_asset-registry.md"))
+
+    # --- FS image carrier -> AST row (the former blind spot) ----------------
+    def test_fs_produced_carrier_without_row_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            t = Path(tmp)
+            row = ("| AST-002 | app-wide | — | illustration | 1:1 | P | none | "
+                   "Design_Direction.md §5 imagery | decorative | light | "
+                   "SVG | planned |\n")
+            asset_spec(t, cite=False, row=row)
+            fs_imagery(t)
+            out = run_gate(t)
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-carrier-unbriefed", out.stdout)
+
+    def test_fs_produced_carrier_with_matching_row_passes(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            t = Path(tmp)
+            asset_spec(t)          # AST-001, screen FS-002, role evidence, cited
+            fs_imagery(t)
+            out = run_gate(t)
+        self.assertEqual(0, out.returncode, out.stdout)
+
+    def test_fs_in_app_carrier_needs_no_row(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            t = Path(tmp)
+            asset_spec(t, cite=False, registry=False)
+            fs_imagery(t, "   - imagery: `role: evidence` + `alt-intent: x` "
+                          "+ `source: in-app`")
+            out = run_gate(t)
+        self.assertEqual(0, out.returncode, out.stdout)
+
+    def test_fs_missing_source_reads_as_produced(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            t = Path(tmp)
+            asset_spec(t, cite=False, registry=False)
+            fs_imagery(t, "   - imagery: `role: evidence` + `alt-intent: x`")
+            out = run_gate(t)
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-carrier-unbriefed", out.stdout)
+
+    # --- master checklist parity -------------------------------------------
+    def test_source_flag_documented(self):
+        fs = read("skills/project-docs-feature-screens/references/Feature_Screen.md")
+        self.assertIn("`source` (`produced` / `in-app`)", fs)
+        self.assertIn("asset-carrier-unbriefed",
+                      read("skills/project-docs-wireframes/references/_asset-registry.md"))
+
 
 if __name__ == "__main__":
     unittest.main()
