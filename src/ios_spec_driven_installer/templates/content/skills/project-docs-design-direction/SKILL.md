@@ -28,6 +28,13 @@ Produce approved `Design_Direction.md` §§1–5 (concept directions + Identity 
 7. Invoke the `mobile-ui-master` skill with **`mode=ui`** for UI Realization + Design Critic + Adversarial Review.
 8. `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — value density, anti-boxing, container justification
 
+**Design knowledge libraries (read during stage 3; the mandatory `mobile-ui-master` `mode=ui` call still orchestrates).** The target platform is read from PRD §7.1 `Devices` (default iPhone → `apple-design-iphone`).
+
+9. `apple-design-<device>` (default `apple-design-iphone`) — platform Design Principles (§2), Component Library (§5), and Design System token rules (§13): type / spacing / radius / elevation / motion tokens come from here.
+10. `mobile-ux-fundamentals` — the numeric baseline the tokens must satisfy: target sizes and safe spacing (§5.1), hierarchy (§2), state lifecycle idle/loading/empty/error/offline (§6), feedback/timing and thumb-zone ergonomics (§4).
+11. `mobile-ui-style-engine` — Design DNA extraction → `MASTER.md`: the token source that keeps the chosen direction consistent with the existing product style (style lock / anti-drift).
+12. `surface-background-design-skill` — Surface model + depth/elevation/radius tokens (Surface Decision Matrix L0–L4) for the §4/§5 surface and depth decisions.
+
 **Citation rule for external references.** When the generated document cites any of the above, cite it by **skill name + section** (`mobile-ui-master §12`), never by relative path (`references/12-….md`). A relative path does not resolve from the skill writing the document, and a reader of the generated doc cannot follow it.
 
 Downstream inputs are optional only: Wireframes / FR / UX Flow specs may be referenced when they already exist (e.g. re-entry) but are never required — stage 3 runs before stages 4–7.

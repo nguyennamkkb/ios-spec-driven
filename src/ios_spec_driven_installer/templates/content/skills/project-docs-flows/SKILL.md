@@ -36,6 +36,7 @@ Source of truth is `wireframes/` (per-screen layouts) and `PRD.md` §5 (feature 
 - `specs/[project-name]/Design_Direction.md` §§1–3 exists (state attention shifts)
 - Templates: `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/UX_Flows.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_ux-flows-skeleton.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_cross-cutting-flows.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-flows/references/_app-wide-patterns.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md`
 - `ios-ui-ux` skill loaded for the 12 enhancement pattern specs
+- `mobile-ux-fundamentals` — UX patterns (§7) and state lifecycle idle/loading/empty/error/offline for flow paths (success / error / recovery), plus presentation surfaces for interruption / cancel / back
 - Shared lifecycle + contract (slug alignment, sub-spec): see `project-docs-lifecycle`, `project-docs-contract`
 
 ## Non-Negotiable Rules

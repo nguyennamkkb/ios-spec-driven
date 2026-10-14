@@ -233,6 +233,29 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertIn("Local Labels Convention", contract)
         self.assertIn("No new ID prefix", contract)
 
+    def test_design_knowledge_libraries_are_shipped(self):
+        """Stages 3–5 name design knowledge libraries (`apple-design-*`,
+        `*-ux-fundamentals`, `mobile-ui-style-engine`, `surface-background-design-skill`).
+        Each named library must ship a SKILL.md, or the step points at nothing."""
+        for name in (
+            "apple-design-iphone", "apple-design-ipad", "apple-design-watch",
+            "apple-design-widget", "apple-design-iphone-duo",
+            "mobile-ux-fundamentals", "tablet-ux-fundamentals",
+            "wearable-ux-fundamentals", "widget-ux-fundamentals",
+            "foldable-ux-fundamentals", "mobile-ui-style-engine",
+            "surface-background-design-skill",
+        ):
+            with self.subTest(skill=name):
+                self.assertTrue(
+                    (CONTENT / "skills" / name / "SKILL.md").exists(),
+                    f"missing design knowledge library skill: {name}",
+                )
+        # Stage 3 wires the libraries in; that parity is the point of this test.
+        dd = read("skills/project-docs-design-direction/SKILL.md")
+        for name in ("mobile-ux-fundamentals", "mobile-ui-style-engine",
+                     "surface-background-design-skill"):
+            self.assertIn(name, dd)
+
     def test_wireframe_step_does_not_force_visual_tokens_or_card_stack(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
 

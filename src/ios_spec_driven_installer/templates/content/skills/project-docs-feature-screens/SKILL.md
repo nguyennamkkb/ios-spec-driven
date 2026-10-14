@@ -38,6 +38,7 @@ feature-screens/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_function-map.md` — function-map seed (P0 inventory table + audits)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
+- `mobile-ux-fundamentals` — screen hierarchy (§2), component + interaction-state anatomy (§5), presentation surfaces (sheet/dialog/snackbar/banner), and state lifecycle idle/loading/empty/error/offline (§6) — justify §3 sections, §6 states, and §8 visibility with these, not taste
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
 - `project-docs-contract` — Workflow contract: slug alignment + sub-spec rule + ID ownership (invoke)
 - `specs/[project-name]/PRD.md` — REQUIRED: Product Truth §5 (Source UC refs + feature groups) + §8 screen inventory + §7 navigation model

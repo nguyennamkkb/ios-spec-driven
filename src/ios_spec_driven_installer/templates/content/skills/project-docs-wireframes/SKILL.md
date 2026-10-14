@@ -43,6 +43,8 @@ wireframes/
 - `ios-components` — SwiftUI component implementation patterns (invoke)
 - `ios-ui-ux` — UI/UX design principles (invoke)
 - `mobile-ui-master` — creative composition principles + target-specific `mode=review` evidence checks (invoke)
+- `apple-design-<device>` (default `apple-design-iphone`, set by PRD §7.1 `Devices`) — platform navigation/layout conventions (§3–§4), component library (§5), and ergonomics (§9) used to review each wireframe (invoke)
+- `mobile-ux-fundamentals` — numeric evidence for the gate: target sizes / thumb zone (§4–§5.1), state lifecycle (§6), accessibility (§9) — cite numbers, not taste (invoke)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A reference; production owned by `project-docs-design-direction`)
 - `{{IDE_CONFIG_DIR}}skills/mobile-ui-master/references/12-creative-information-composition.md` — Screen Value Contract, information budget, container justification
 - `specs/[project-name]/PRD.md` — REQUIRED (Product Truth §5 + Overview context)

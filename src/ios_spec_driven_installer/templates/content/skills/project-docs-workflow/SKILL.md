@@ -40,6 +40,7 @@ Per-doc skills (invoke by name, one per stage):
 15. Invoke the `project-docs-contract` skill (sub-spec rule + slug alignment + ID ownership).
 16. Invoke the `project-docs-lifecycle` skill (4-phase process).
 17. Invoke the `mobile-ui-master` skill (creative composition principles + `mode=review` substance criteria for concept/lowfi/prototype, and `mode=ui` at stage 3 UI direction).
+18. Read the design knowledge libraries for stages 3–5, selected by the target platform in PRD §7.1 `Devices` (default iPhone): `apple-design-iphone` (default) · `apple-design-ipad` + `tablet-ux-fundamentals` · `apple-design-watch` + `wearable-ux-fundamentals` · `apple-design-widget` + `widget-ux-fundamentals` · `apple-design-iphone-duo` + `foldable-ux-fundamentals`; plus `mobile-ux-fundamentals` (all platforms) and, for stage-3 tokens, `mobile-ui-style-engine` + `surface-background-design-skill`.
 
 Also required: `specs/[project-name]/` missing OR holding only completed-stage files; user has confirmed project scope and naming. Only after reading all prerequisites, proceed below.
 
