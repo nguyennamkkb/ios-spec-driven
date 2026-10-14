@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `onboarding-min-6`, `onboarding-needs-cites`, `onboarding-hero-missing`
   (`validate_wireframe.py`, blocks Stage 6). New tests in
   `tests/test_onboarding_contract.py`.
+- **Visual-research parasite (`pinterest-scout` × Steps 3–5).** New shared
+  contract `project-docs-contract/references/_visual-research.md`: pipeline
+  batches live under `specs/[project]/references/visual-research/` (the
+  skill also documents this pipeline mode; scripts unchanged — all take
+  paths as args). Pixels feed Stage 3 only (concept anchors + §6C style
+  input); Stages 4–5 read the ANALYSIS structural columns
+  (grouping/tiers/counter-hypothesis/divergence proof). New presence-
+  conditional checks in all three stage gates: `visual-ref-no-manifest`,
+  `visual-ref-dangling`. New tests in
+  `tests/test_visual_research_contract.py`. Opt-in with recorded trigger;
+  no daemon → `DEFERRED`, never blocking; existing specs pass untouched.
 
 ### Changed
 

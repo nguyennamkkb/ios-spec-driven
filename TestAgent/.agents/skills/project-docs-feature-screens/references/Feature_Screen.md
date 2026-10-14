@@ -31,6 +31,8 @@
 
 Ordered sections with per-section components (composition + grouping justification only, no styling). **Every section carries `touch target` and `safe-area notes`**; a section without them is not yet specified. A section whose **minimum evidence / dominant carrier is an image** also carries an `imagery` sub-line — `role` (`evidence` / `illustration` / `empty-state` / `brand`) + `alt-intent` + `source` (`produced` / `in-app`) only (aspect, prompt and style belong to the Stage-5 asset registry). `source: produced` declares an image asset the project must create (Stage 5 mints its `AST-XXX` row and prompt); `source: in-app` is a visual composed from live data and needs no asset. A missing `source` is read as `produced`. A run kept `touch target` in 26/26 files and `safe-area notes` in 3. Commodity/transient screens (e.g. launch gate) may use a single gate section + one `chrome` line for brand/footer instead of one section per chrome element.
 
+> **Onboarding hero (mandatory for onboarding screens):** every onboarding screen's §3 carries ≥1 `imagery` hero sub-line with `role: evidence` (the hero carries the screen's value argument — the hero-as-evidence carve-out) or `illustration`, plus a per-screen `alt-intent` and `source: produced` (a missing `source` reads as `produced`). Stage 5 mints one `AST-XXX` row per hero and the wireframe cites it. Full contract: `references/_onboarding.md` §2 Rule 2.
+
 1. **[Section 1]** — [components, order, why grouped]
    - touch target: [smallest tappable element + measured pt, sized against the WF touch ladder in `wireframes/` (quick-ref ≥44pt lives there — no hard floor is set here) or exception + rationale]
    - safe-area notes: [notch / Dynamic Island / home-indicator overlaps, landscape behavior]
@@ -96,6 +98,8 @@ Exactly one active at a time: `loading` | `content` | `empty` | `error` | `offli
 
 Classify every action/element on THIS screen — **one row per element**. The Visibility cell holds exactly one class token and nothing else: a single row packing several classes into the Element cell is not a matrix, and neither a reader nor the gate can count it.
 > **Narrative screens (no §4 input, e.g. welcome/paywall) record one value-proof row first:** [preview/testimonial/count element + why it is evidence, not decoration]. Non-narrative screens omit this row.
+
+> **Onboarding value-proof:** every onboarding screen's §8 value-proof row names exactly one `F-XXX` with Priority `P0`/`P1` in the frozen function map, plus why the proof is evidence for that function and not decoration. Full contract: `references/_onboarding.md` §2 Rule 3.
 > **Rationale cites value, never taste.** Every Rationale cell names the user value or task evidence the classification serves — never a styling preference or a bare assertion.
 
 
@@ -160,6 +164,9 @@ Classify every action/element on THIS screen — **one row per element**. The Vi
 - [ ] **[REQUIRED]** Entry-point screens: §2 route table + time budget recorded, or N/A with reason for non-entry screens (§10)
 - [ ] **[REQUIRED]** Narrative screens (no §4 input): §8 value-proof row + §9 no-scroll acceptance recorded, or N/A with reason for non-narrative screens (§10)
 - [ ] **[REQUIRED]** Onboarding configurable inputs: §4 personalization block (Required? + default + downstream payoff + skip behavior) complete, or N/A with reason for non-onboarding screens (§10)
+- [ ] **[REQUIRED]** Onboarding set scale: zero onboarding screens beside a concept no-entry record, or ≥6 distinctly named ones with PRD §8 positions — a 1-to-5-screen onboarding is a carousel, not a contract (see `references/_onboarding.md` §2 Rule 1) (§10)
+- [ ] **[REQUIRED]** Every onboarding screen carries a §3 hero `imagery` sub-line (`role` evidence/illustration + per-screen `alt-intent` + `source: produced`) (§10)
+- [ ] **[REQUIRED]** Every onboarding screen's §8 value-proof row names one `P0`/`P1` `F-XXX` from the frozen function map and states why it is evidence for that function (§10)
 
 ### Cross-Document (downstream consumers)
 

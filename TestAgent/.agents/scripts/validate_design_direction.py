@@ -30,6 +30,7 @@ from pathlib import Path
 
 EI = re.compile(r"\bEI-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
+VISREF = re.compile(r"visual-research/[A-Za-z0-9_.\-/]+")
 CONCEPT = re.compile(r"^###\s*Concept-([A-Z])", re.M)
 H2 = re.compile(r"^##(?!#)")
 H3 = re.compile(r"^#{1,4}\s")
@@ -175,6 +176,15 @@ def main(spec: Path) -> int:
             fails.append(f"Design_Direction.md {eid} ei-names-screen (thesis "
                          f"names '{hit}' — an EI is a perceptual rule, not a "
                          "screen description)")
+    # --- visual-research cites resolve to manifest keeps ----------------------
+    # Presence-conditional: a direction record without cites skips both checks.
+    for cite in sorted(set(VISREF.findall("\n".join(s1 + s3)))):
+        clean = cite.rstrip("`.,;)\"'")
+        batch = clean.split("visual-research/", 1)[1].split("/")[0]
+        if not (spec / "references" / "visual-research" / batch / "SELECTION.md").exists():
+            fails.append(f"Design_Direction.md visual-ref-no-manifest ({clean} cited but references/visual-research/{batch}/SELECTION.md is missing — see references/_visual-research.md §3)")
+        elif not (spec / "references" / clean).exists():
+            fails.append(f"Design_Direction.md visual-ref-dangling ({clean} cited but absent under references/ — every visual cite resolves or it is invention)")
 
     # --- the gate must have run: its own record is the only proof ------------
     # (Recorded by the orchestrator after a clean run; the script itself never

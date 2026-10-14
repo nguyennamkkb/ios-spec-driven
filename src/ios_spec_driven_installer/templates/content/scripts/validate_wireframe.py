@@ -531,6 +531,7 @@ def main(spec: Path, allow_backfill: bool) -> int:
     # never a render.
     ASSET = re.compile(r"\bAST-\d{3}\b")
     AST_ID = re.compile(r"^AST-\d{3}$")
+    VISREF = re.compile(r"visual-research/[A-Za-z0-9_.\-/]+")
 
     cited_assets: dict = {}
     for path in domain_files:
@@ -686,6 +687,20 @@ def main(spec: Path, allow_backfill: bool) -> int:
         for wid in sorted(ob_ids):
             if not re.search(r"\bAST-\d{3}\b", hero_scope.get(wid, "")):
                 fails.append(f"Wireframes.md {wid} onboarding-hero-missing (no AST-XXX hero slot in this screen's scope — every onboarding screen carries a hero image brief, see references/_onboarding.md §2 Rule 2)")
+    # --- visual-research cites resolve to manifest keeps ----------------------
+    # Presence-conditional: domain bodies without cites skip both checks.
+    for path in domain_files:
+        try:
+            dtext = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for cite in sorted(set(VISREF.findall(dtext))):
+            clean = cite.rstrip("`.,;)\"'")
+            batch = clean.split("visual-research/", 1)[1].split("/")[0]
+            if not (spec / "references" / "visual-research" / batch / "SELECTION.md").exists():
+                fails.append(f"{path.name} visual-ref-no-manifest ({clean} cited but references/visual-research/{batch}/SELECTION.md is missing — see references/_visual-research.md §3)")
+            elif not (spec / "references" / clean).exists():
+                fails.append(f"{path.name} visual-ref-dangling ({clean} cited but absent under references/ — every visual cite resolves or it is invention)")
     # --- Stage-5 back-fill must have landed in FS §1 -----------------------------
     # (written by allocation; deferred screens expect none. §1 is located the
     # same way the handoff gate locates numbered sections.)

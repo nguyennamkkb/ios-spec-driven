@@ -39,6 +39,8 @@ wireframes/
 - `.agents/skills/project-docs-wireframes/references/_common-components.md` — cross-screen component catalog
 - `.agents/skills/project-docs-wireframes/references/_app-wide-patterns.md` — a11y / responsive / dark mode / Figma
 - `.agents/skills/project-docs-wireframes/references/_asset-registry.md` — app-wide image briefs; `AST-XXX` is minted here only
+- `.agents/skills/project-docs-feature-screens/references/_onboarding.md` — onboarding-set contract (FS-owned; read when the FS index holds onboarding screens — §§2/4 bind P0/P5/P7/P10)
+- `.agents/skills/project-docs-contract/references/_visual-research.md` — visual-research contract (FS-shared; read when the stage-5 hook triggers — ANALYSIS axes only, never pixels)
 - `.agents/skills/project-docs-wireframes/references/_prompt-authoring.md` — how to compose each image-brief prompt + negative (anatomy + rules)
 - `generating-oneshot-image-prompts` — one-shot prompt craft: 6-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
@@ -134,6 +136,7 @@ For each screen, generate divergent composition concepts — concepts differ in 
 - "card vs list vs grid" as the only difference
 - "rounded vs sharp corners"
 **Carrier-vs-style carve-out:** hero-as-evidence (product preview, social proof, live count as the dominant information carrier) is NOT style-only even when it looks visual — `illustration vs preview vs photo` is a carrier decision when the element carries the value argument. Decoration without an evidence job is still forbidden.
+- **Visual-research hook (opt-in, P1/§B).** Every divergent concept records `informed-by:` (manifest keep file) + `differs-by:` (one structural axis from the list above); a concept with no differs-by is a reskin and fails the divergence quota. Pixel-blind holds: cite ANALYSIS axes, never open reference pixels (contract `_visual-research.md` fence 2).
 **Concept count by screen importance**:
 | Importance | Min concepts |
 |---|---|
@@ -383,6 +386,8 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - **Low-Fi + Functional Prototype evidence review** — target-specific evidence complete and reviewed
 - **UX Direction Gate** (P6) — all EI reviewed and decided
 - **Machine wireframe gate (Stage 5 → Stage 6)** — run `python .agents/scripts/validate_wireframe.py <spec-dir>` BARE (pre-FR-backfill) after allocation + FS back-fill. Non-zero blocks Stage 6; the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Re-runs AFTER Stage 6 back-filled FR cites into the `FR (back-fill)` column must pass `--allow-backfill`.
+- **Onboarding set** — `references/_onboarding.md` §§2 + 4 (6 distinct screens, hero slots + `AST-XXX`, first-class cites); the gate enforces `onboarding-min-6`, `onboarding-needs-cites`, `onboarding-hero-missing`.
+- **Visual-research cites** — `references/_visual-research.md` §4 (informed-by + differs-by per concept); the gate enforces `visual-ref-no-manifest` / `visual-ref-dangling`.
 
 ## Error Handling
 - **No direction intent from Design_Direction**: stop. Direct user to complete concept + Identity + First Glance/Counter Hypothesis first.

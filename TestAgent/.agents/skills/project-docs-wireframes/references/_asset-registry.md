@@ -13,6 +13,7 @@
 5. **Accessibility is mandatory.** Every row carries either concrete `alt` text or the literal `decorative` (hidden from assistive tech — see the accessibility rules in `_app-wide-patterns.md`).
 6. **Role comes from Stage 4.** `role` (`evidence` / `illustration` / `empty-state`) must match the owning screen's `imagery` sub-line in its `FS-XXX` §3.
 7. **Every image carrier has a row.** Every FS `§3 imagery:` sub-line with `source: produced` (a missing `source` reads as `produced`) MUST have exactly one registry row, and every image slot drawn in a per-screen file (`NN-[slug].md §C` / `§D`) MUST cite its `AST-XXX`. Machine-checked by the wireframe gate (`asset-carrier-unbriefed`, `asset-missing-row`, `asset-orphan`, `asset-aspect-invalid`, `asset-no-alt`, `asset-no-prompt`, `asset-no-negative`, `asset-no-style-source`).
+8. **Onboarding heroes carry the value argument.** An onboarding hero uses `role: evidence` when the image carries the screen's value proof (preferred — the hero-as-evidence carve-out), else `illustration`; `placed-on` names the onboarding `WF-XXX §G hero` scope. Contract: `skills/project-docs-feature-screens/references/_onboarding.md` §4.
 
 ## Registry
 

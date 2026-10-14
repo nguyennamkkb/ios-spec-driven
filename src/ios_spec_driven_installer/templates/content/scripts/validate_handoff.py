@@ -32,6 +32,7 @@ RANGE = re.compile(r"UC-\d{3}\s*(?:to|–|—|-|~)\s*UC-\d{3}", re.I)
 EI = re.compile(r"\bEI-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
 FORWARD = re.compile(r"\bWF-\d{3}\b|\bFR-\d{3}\b|wireframes/")
+VISREF = re.compile(r"visual-research/[A-Za-z0-9_.\-/]+")
 F = re.compile(r"\bF-\d{3}\b")
 FSS = re.compile(r"\bFS-\d{3}\b")
 PUSH_WORD = re.compile(r"\bpush(?:ed|es)?\b(?!\s+notifications?\b)", re.I)
@@ -403,6 +404,13 @@ def main(spec: Path, allow_backfill: bool) -> int:
                 fail("onboarding-hero-missing (§3 carries no hero `imagery:` sub-line with role evidence/illustration — every onboarding screen proves its value moment with a hero image, see references/_onboarding.md §2 Rule 2)")
             if not [c for c in F.findall(matrix) if f_prio.get(c, "") in ("P0", "P1")]:
                 fail("onboarding-value-proof (§8 value-proof names no P0/P1 F-XXX from the frozen function map — every onboarding screen proves one high-value function, see references/_onboarding.md §2 Rule 3)")
+        for cite in sorted(set(VISREF.findall(body))):
+            clean = cite.rstrip("`.,;)\"'")
+            batch = clean.split("visual-research/", 1)[1].split("/")[0]
+            if not (spec / "references" / "visual-research" / batch / "SELECTION.md").exists():
+                fail(f"visual-ref-no-manifest ({clean} cited but references/visual-research/{batch}/SELECTION.md is missing — see references/_visual-research.md §3)")
+            elif not (spec / "references" / clean).exists():
+                fail(f"visual-ref-dangling ({clean} cited but absent under references/ — every visual cite resolves or it is invention)")
 
         # §3 items are the composition contract; half a contract is not one.
         # Commodity entry gates (≤1 action, auto-advance) may use a single gate
