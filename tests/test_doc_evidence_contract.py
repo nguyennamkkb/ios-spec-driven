@@ -122,13 +122,15 @@ class DocEvidenceContractTests(unittest.TestCase):
             text = read(relative)
             self.assertNotIn("skills/project-docs-prd/references/Project" + "_Overview.md", text)
 
-    def test_lowfi_substance_check_persists_concepts_before_review(self):
+    def test_single_composition_contract_holds_no_alternatives(self):
         wireframes = read("skills/project-docs-wireframes/SKILL.md")
 
-        self.assertIn("canonical evidence", wireframes)
-        self.assertIn("before the Low-Fi substance check", wireframes)
-        self.assertIn("holds comparison and WF allocation", wireframes)
+        self.assertIn("One composition per screen, no alternatives", wireframes)
+        self.assertIn("Compose directly into §B", wireframes)
+        self.assertIn("Do NOT allocate WF-XXX", wireframes)
         self.assertIn("Design_Direction.md", wireframes)
+        self.assertNotIn("Divergent Composition Concepts", wireframes)
+        self.assertNotIn("Concept-A", wireframes)
         self.assertNotIn("/" + _PEN + "-ui", wireframes)
         self.assertNotIn(_PEN_CAP + "_Manifest", wireframes)
 

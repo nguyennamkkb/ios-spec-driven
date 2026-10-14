@@ -33,6 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Stage-5 wireframes go single-composition (no alternatives).** Each
+  screen gets exactly ONE composition — the best reading of Stage 3 + PRD
+  + platform numbers — with a slim interaction walkthrough (task path +
+  state sequence + Visibility Matrix, depth by importance) and one-line
+  verification notes (Remove-30% + Power User). The UX Direction Gate now
+  verifies (Approve / Revise) instead of selecting; `differs-by:` and the
+  prototype-sprint machinery are retired. §A–§G letters are unchanged;
+  post-gate prune now keeps the §B rationale and archives only §C–§E.
+  `tests/test_functional_prototype_sprint_contract.py` deleted, replaced
+  by a single-composition assertion in
+  `tests/test_doc_evidence_contract.py`; gate fixtures renamed to the new
+  section titles. Old multi-concept specs still pass the machine gate
+  (letters + §G labels unchanged) — new runs follow the single shape.
+
 - **System-row cap 3 → 8.** `Wireframes.md` §3 now shows Splash + 6
   onboarding (`WF-002`–`WF-007`, distinct names) + Paywall; onboarding rows
   are first-class (Owner FS + Source UC/EI/F cites, exempt from nothing)

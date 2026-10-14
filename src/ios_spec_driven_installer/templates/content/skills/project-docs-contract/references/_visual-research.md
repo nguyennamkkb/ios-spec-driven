@@ -75,13 +75,13 @@ Batch folder `references/visual-research/bN-<slug>/` holds:
 | 3 P1 | Keeps feed the §6C style-reference mechanism | manifest keeps | per-screen principles fenced to §§4–5; source type `Pinterest keep <file>, <pin_url>, collected <date>` |
 | 4 P0 | ANALYSIS function-distribution informs Necessity/merge-split thinking | ANALYSIS structural columns | thinking record only — map rows still derive from PRD §5 |
 | 4 P1/P4 | §3 grouping, §8 tier rationale, Counter Hypothesis, hero carrier cite ANALYSIS rows | ANALYSIS rows | canonical cites in screen files |
-| 5 P1/§B | Each concept records `informed-by:` (keep file) + `differs-by:` (structural axis) | ANALYSIS axes | divergence proof in §B; prototype stays pixel-blind |
+| 5 P1/§B | The single composition records `informed-by:` (keep file + ANALYSIS row); no `differs-by:` (nothing to differ from) | ANALYSIS axes | grounding proof in §B; composition stays pixel-blind |
 
 ## 5. Per-stage cite placement (the only legal spots)
 
 - DD direction record (§1/§3 bodies): `` informed-by: `visual-research/…` ``.
 - FS §3/§8 prose: `` see `visual-research/…` (ANALYSIS row …) ``.
-- WF §B concept + scope: `` informed-by: `visual-research/…` / differs-by: <axis> ``.
+- WF §B composition: `` informed-by: `visual-research/…` (ANALYSIS row …) ``.
 - Anywhere else (Evidence Table, FR derivation, registry style source,
   state file) — not a cite, and the stage's own bans already cover it.
 

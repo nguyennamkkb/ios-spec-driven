@@ -82,13 +82,13 @@ DOMAIN = """\
 ## §A. Domain + Sources
 Source UC-001, EI-001, F-001.
 
-## §B. Divergent Composition Concepts
-Concept A/B/C for Login.
+## §B. Composition
+The one composition for Login.
 
-## §C. Low-Fi Structural Evidence
+## §C. Composition Check
 Checked.
 
-## §D. Functional Prototype Sprint
+## §D. Interaction Walkthrough
 State sequences with touch targets.
 
 ## §E. State Matrix
@@ -682,13 +682,13 @@ class WireframeGateContractTests(unittest.TestCase):
                 "## §A. Domain + Sources\n"
                 "Source UC-001, EI-001, F-001.\n"
                 "\n"
-                "## §B. Divergent Composition Concepts\n"
-                "Concept A/B/C for Login.\n"
+                "## §B. Composition\n"
+                "The one composition for Login.\n"
                 "\n"
-                "## §C. Low-Fi Structural Evidence\n"
+                "## §C. Composition Check\n"
                 "Checked.\n"
                 "\n"
-                "## §D. Functional Prototype Sprint\n"
+                "## §D. Interaction Walkthrough\n"
                 "State sequences with touch targets.\n"
                 "\n"
                 "## §E. State Matrix\n"

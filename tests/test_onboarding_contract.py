@@ -316,9 +316,9 @@ def wireframe_spec(tmp: Path, *, n_ob: int = 6, hero: bool = True,
     (tmp / "wireframes" / "00-system.md").write_text(
         "# 00 — System\n\nTouch targets sized per ladder.\n\n"
         "## §A. Domain + Sources\nSystem entry.\n\n"
-        "## §B. Divergent Composition Concepts\nConcepts.\n\n"
-        "## §C. Low-Fi Structural Evidence\nChecked.\n\n"
-        "## §D. Functional Prototype Sprint\nSequences.\n\n"
+        "## §B. Composition\nThe one composition.\n\n"
+        "## §C. Composition Check\nChecked.\n\n"
+        "## §D. Interaction Walkthrough\nSequences.\n\n"
         "## §E. State Matrix\nFirst Visit, Returning, Error, Loading, Empty, "
         "Success, Disabled.\n\n"
         "## §F. UX Direction Gate\nApproved.\n\n"

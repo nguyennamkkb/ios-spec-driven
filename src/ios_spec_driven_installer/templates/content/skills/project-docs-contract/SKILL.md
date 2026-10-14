@@ -73,7 +73,7 @@ Step 5:  Wireframes.md                       (master index ≤200 dòng)
             + wireframes/0N-[slug].md           (slug 1:1 với functional-requirements/)
             + wireframes/_common-components.md
             + wireframes/_app-wide-patterns.md
-        5A-5D: Divergent concepts + Functional Prototype Sprint + UX Direction Gate + WF allocation
+        5A-5D: Single composition + Interaction Walkthrough + UX Direction Gate verification + WF allocation
 Step 6:  Functional_Requirements.md              (master index ≤200 dòng)
         + functional-requirements/0N-[slug].md  (slug 1:1 với wireframes/)
         + functional-requirements/_nfr-catalog.md
