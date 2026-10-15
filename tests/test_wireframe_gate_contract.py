@@ -156,7 +156,27 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
     batch = tmp / "references" / "visual-research" / "b1-demo"
     (batch / "images").mkdir(parents=True, exist_ok=True)
     (batch / "SELECTION.md").write_text(
-        "# Selection\n\ntrigger: demo fixture\n", encoding="utf-8")
+        "# Selection\n\ntrigger: demo fixture\n\n"
+        "| file | pin_url | collected | informs | verdict |\n"
+        "|------|---------|-----------|---------|---------|\n"
+        "| images/m01_keep.jpg | https://www.pinterest.com/pin/1/ | "
+        "2026-10-14 | b1-direction-A | KEEP |\n",
+        encoding="utf-8")
+    (batch / "ANALYSIS.md").write_text(
+        "## KEEP 01 \u2014 images/m01_keep.jpg \u2014 https://www.pinterest.com/pin/1/ \u2014 collected 2026-10-14\n"
+        "Archetype: feed\n"
+        "Layout: header / hero-ratio balanced / list over grid / CTA below hero / tab nav\n"
+        "Hierarchy: H1-scale large / steady title rhythm / high CTA contrast / balanced density\n"
+        "DNA: warm neutrals / 17-13-11 type scale / rounded-xl shapes / soft surface depth / outline icons / tight imagery crop / still motion feel\n"
+        "ValueCarrier: streak proof row + CTA copy observed\n"
+        "Steal (<=3, structural): hero-ratio; section order; CTA placement\n"
+        "Avoid (<=2, incl. dark-pattern / container-debt): streak-anxiety copy; nested-card debt\n"
+        "Informs: b1-direction-A\n"
+        "\n## GROUPING \u2014 2-4 groups\n"
+        '- Group A "calm ledger": members 01 \u2014 thesis reads calm at a glance \u2014 fits Concept-A because quiet hero hierarchy\n'
+        '- Group B "warm coach": members 01 \u2014 thesis reads encouraging \u2014 fits Concept-B because proof-led carrier\n'
+        "Verdict: Group A chosen, carries hero-ratio + CTA placement; Group B archived \u2014 encouraging tone fights calm thesis\n",
+        encoding="utf-8")
     (batch / "images" / "m01_keep.jpg").write_text("x", encoding="utf-8")
     rows = WF_ROWS.format(fr_cell="(deferred to Stage 6)")
     if broken == "uncovered":

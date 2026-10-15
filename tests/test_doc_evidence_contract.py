@@ -214,7 +214,7 @@ class DocEvidenceContractTests(unittest.TestCase):
         master = read("skills/mobile-ui-master/SKILL.md")
 
         self.assertFalse(renderer_dir.exists())
-        self.assertIn("Invocation Contract (v1.7.0)", master)
+        self.assertIn("Invocation Contract (v1.8.0)", master)
         self.assertIn("two explicit modes", master)
         self.assertNotIn("Low-Fi Evidence Gate", master)
         self.assertNotIn("18.6 Concept Gate", master)
@@ -320,6 +320,38 @@ class CoverMatrixContractTests(unittest.TestCase):
 
         self.assertIn("back-fills FS", command)
         self.assertIn("corresponding", command)
+    def test_master_routing_matrix_is_mandatory(self):
+        master = read("skills/mobile-ui-master/SKILL.md")
+
+        self.assertIn("## 16. Reference routing (MANDATORY", master)
+        for row in ("| ui | splash", "| ui | onboarding",
+                    "| ui | showcase/capability", "| ui | standard",
+                    "| review | concept", "| review | lowfi/prototype",
+                    "| review | highfi"):
+            with self.subTest(row=row):
+                self.assertIn(row, master)
+        self.assertIn("FORBIDDEN", master)
+
+    def test_master_forbidden_files_closed_per_target(self):
+        master = read("skills/mobile-ui-master/SKILL.md")
+
+        self.assertIn("FORBIDDEN in all `ui` rows: 08, 09, 11", master)
+        self.assertIn("FORBIDDEN in `concept`/`lowfi`/`prototype` rows", master)
+
+    def test_long_reference_has_toc_and_domain_headers(self):
+        from pathlib import Path as _Path
+
+        for ref in ("10-creative-direction-protocol.md",):
+            text = (_Path(CONTENT) / "skills" / "mobile-ui-master"
+                    / "references" / ref).read_text(encoding="utf-8")
+            self.assertIn("## Contents", text)
+        for ref in ("13-splash-and-launch.md", "14-value-onboarding.md",
+                    "15-capability-showcase.md"):
+            text = (_Path(CONTENT) / "skills" / "mobile-ui-master"
+                    / "references" / ref).read_text(encoding="utf-8")
+            self.assertIn("Load this file ONLY when", text)
+            self.assertIn("Do NOT load when", text)
+
 
 
 if __name__ == "__main__":

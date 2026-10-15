@@ -26,9 +26,10 @@ across 8 categories, scrapped). The layout rule:
 
 ### Pipeline mode (invoked from project-docs Step 3/4/5)
 
-The standalone home above stays for direct use. When a project-docs skill
-invokes this skill, the batch home moves under the project so gates can
-resolve cites:
+The standalone home above stays for direct use. The project-docs Stage-3
+visual hook always invokes this skill in pipeline mode; the batch home
+moves under the project so gates can resolve cites:
+- Brief rule for pipeline mode: build `SEARCH-BRIEF.md` from the already-read PRD §5 + mobile libraries (DD P0) — never brief blind; a query without product + platform knowledge searches wrong.
 
 - Home: `specs/[project]/references/visual-research/bN-<slug>/` (same
   inside layout: `SEARCH-PLAN.md`, `_pool_qN/`, `candidates.json`,
@@ -92,6 +93,27 @@ one-line reason. Suggested rubric order: (1) brief fit of the hero visual,
 (>20KB at 736x), (5) dedupe (same pin_id or same content → keep one).
 Always propose YOUR shortlist first (gợi ý lựa chọn) — the user confirms or
 overrides before anything is deleted.
+**3b. Style-card** — for every `*_keep`/`*_maybe` file, append one block to `<batchdir>/ANALYSIS.md` (offline, pixels stay in this batch):
+```markdown
+## KEEP <nn> — <file> — <pin_url> — collected <date>
+Archetype: <onboarding / paywall / feed / detail / ... — one of mobile-ui-style-engine Phase 3>
+Layout: <header / hero-ratio / section-order / list-vs-grid / CTA-placement / nav>
+Hierarchy: <H1-scale / title-rhythm / CTA-contrast / density airy-balanced-dense>
+DNA: <color-roles / type-scale / shape-family / surface-depth / icon-language / imagery-crop / motion-feel>
+ValueCarrier: <mechanism + CTA copy observed>
+Steal (<=3, structural): <...>
+Avoid (<=2, incl. dark-pattern / container-debt): <...>
+Informs: <b1-direction-X | b2-§8-tier/hero | b3-grouping>
+```
+Rules: taxonomy by style-engine names, never invent axes; describe how-it-reads, never mint F/FR/UC (fence 3); pins never become tokens (fence 4).
+
+**3c. Grouping** — closing block of the same `ANALYSIS.md`:
+```markdown
+## GROUPING — 2-4 groups
+- Group <L> "<name>": members <nn,nn> — thesis <one line> — fits <direction/screen> because <reason>
+Verdict: <chosen group + what is taken; archived groups + one-line reject reason>
+```
+No verdict == grouping-missing. Batch slugs: `b1-concept-*` (Stage 3), `b2-onboarding-value-*` + `b3-functional-pattern-*` (Stage 4). Stage 5 reuses groups only, never scouts.
 
 **4. Finalize** — only after the user chốt the group. Apply the verdicts with
 `pinterest_finalize.py`: it renames survivors with `_keep` / `_maybe`
@@ -106,7 +128,7 @@ python3 scripts/pinterest_finalize.py <batchdir>/candidates.json --images <batch
 
 **5. Cleanup** — after chốt, delete the working files: `candidates.json`,
 `SEARCH-PLAN.md`, `downloads.json`. Keep: `images/` (`*_keep/_maybe` +
-`contact_sheet.png`), `SELECTION.md`, brief/synthesis docs.
+`contact_sheet.png`), `SELECTION.md`, `ANALYSIS.md`, brief/synthesis docs.
 
 **5. Report** — folder path, keep/maybe/drop counts, top picks. (Commit only
 when the user explicitly asks.)

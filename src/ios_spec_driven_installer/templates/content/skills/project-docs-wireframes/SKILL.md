@@ -45,7 +45,7 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
 - `project-docs-contract` — Workflow contract: slug alignment + sub-spec rule + ID ownership (invoke)
-- `mobile-ui-master` — creative composition principles + target-specific `mode=review` evidence checks (invoke)
+- `mobile-ui-master` — creative composition principles + target-specific `mode=review` evidence checks (invoke with: mode=review + target=<lowfi|prototype>; MUST-load per master §16 `review` row — 06/10/13/14/15 stay closed)
 - `apple-design-<device>` (default `apple-design-iphone`, set by PRD §7.1 `Devices`) — platform navigation/layout conventions (§3–§4), component library (§5), and ergonomics (§9) used to review each wireframe (invoke)
 - `mobile-ux-fundamentals` — numeric evidence for the gate: target sizes / thumb zone (§4–§5.1), state lifecycle (§6), accessibility (§9) — cite numbers, not taste (invoke)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/concept-sprint.md` — Product Concept Sprint protocol (Phase A reference; production owned by `project-docs-design-direction`)
@@ -132,6 +132,7 @@ For each screen, compose exactly ONE composition — the best structural reading
 **Style-only is forbidden:** "blue vs glass vs gradient", "card vs list vs grid" as the only difference, "rounded vs sharp corners" are never composition decisions.
 **Carrier-vs-style carve-out:** hero-as-evidence (product preview, social proof, live count as the dominant information carrier) is NOT style-only even when it looks visual — `illustration vs preview vs photo` is a carrier decision when the element carries the value argument. Decoration without an evidence job is still forbidden.
 - **Visual-research hook (required, P1/§B).** The single composition records `informed-by:` (manifest keep file + ANALYSIS row that grounds the structural choice). No `differs-by:` — there is nothing to differ from. Pixel-blind holds: cite ANALYSIS axes, never open reference pixels (contract `_visual-research.md` fence 2).
+- Record `informed-by:` + `b{1,3}-…` batch path per contract §5 (ANALYSIS group Gx) — b1 + b3 groups; b2 stays Stage-4 FS scope; pixel-blind restated — cite ANALYSIS axes, never open reference pixels; new scout → STOP. Stage 5 reuses batches only, never runs a new scout.
 - **Grounding rule:** every structural choice names its source — Stage-3 direction (First Glance / Identity / EI thesis), PRD §5, or a platform reference with a number (mobile-ux-fundamentals, Apple HIG). A choice with no source is taste — rewrite it.
 
 ### P2: Read Context (Selective per Domain)
@@ -172,7 +173,7 @@ Every per-screen wireframe file MUST follow the canonical §A-G structure define
 | Section | Required content |
 |---------|------------------|
 | **A. Domain + Sources** | Domain scope, Source UC (PRD §5) + Source FS, First Glance, Scan Trace, Screen Value Contract, entry/exit |
-| **B. Composition** | The ONE composition: structural choices (composition, interaction, hierarchy, disclosure, navigation, mental model) each grounded in Stage-3 direction / PRD / platform number + `informed-by:` — NOT visual styling, NO alternatives |
+| **B. Composition** | The ONE composition: structural choices (composition, interaction, hierarchy, disclosure, navigation, mental model) each grounded in Stage-3 direction / PRD / platform number + `informed-by:` + `b1-… / b3-…` batch path per contract §5 (ANALYSIS group Gx) — NOT visual styling, NO alternatives; structural gates fail `visual-analysis-missing` / `visual-grouping-missing` / `visual-informs-missing` append-only |
 | **C. Composition Check** | Fidelity verification of the single composition (direction First Glance holds · neutrality · EI/UC fidelity · research numbers applied); no WF allocation |
 | **D. Interaction Walkthrough** | Task path (taps/gestures + recovery, single-pointer equivalents), state sequence, Function Visibility Matrix, function placement/disclosure; no new behavior |
 | **E. Verification Notes** | Remove-30% result + Power User result, one line each |

@@ -30,6 +30,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`visual-ref-no-manifest`, `visual-ref-dangling`). New tests in
   `tests/test_visual_research_contract.py`; existing gate fixtures now carry
   a demo batch.
+- **Visual-research 3-batch + STYLE-CARD + GROUPING (REQUIRED, append-only).**
+  Every batch now ships `SELECTION.md` with a non-empty `informs:` cell per
+  KEEP/MAYBE row plus `ANALYSIS.md` with one STYLE-CARD per keep
+  (Archetype/Layout/Hierarchy/DNA/ValueCarrier/Steal/Avoid/Informs) and a
+  closing `GROUPING` block (2–4 groups + `Verdict:`). Batch slugs:
+  `b1-concept-*` (Stage 3) + `b2-onboarding-value-*` +
+  `b3-functional-pattern-*` (Stage 4); Stage 5 reuses groups only, never
+  scouts. Three new structural fails across all three stage gates:
+  `visual-analysis-missing`, `visual-grouping-missing`,
+  `visual-informs-missing` (`validate_design_direction.py` A1–A3,
+  `validate_handoff.py` H1–H3, `validate_wireframe.py` W1–W3). Existing
+  strings (`visual-research-missing`, `visual-ref-no-manifest`,
+  `visual-ref-dangling`, `no-state`, `gate-not-recorded`), BARE /
+  `--allow-backfill`, `validator_runs`, and state schema are untouched. New
+  tests in `tests/test_visual_research_contract.py` (plan §3.5); gate
+  fixtures backfilled to the new shape.
 
 ### Changed
 
@@ -61,6 +77,16 @@ Either complete the set to 6 (PRD §8 positions + EI theses + P0/P1
 functions + heroes, see `_onboarding.md`) or record a concept-approved
 no-entry onboarding and hold zero onboarding screens — never rename screens
 to dodge the detector.
+
+### Migration — existing specs with old-shape visual batches
+
+Old-shape batches (`SELECTION.md` + keeps, no cards/grouping) fail the three
+new structural checks on the next gate re-run by design — never silently
+grandfathered. Backfill in place, no re-scrape required when keeps already
+resolve: keep existing keep files, append one STYLE-CARD per keep to
+`ANALYSIS.md`, close it with a `GROUPING` block (2–4 groups + `Verdict:`),
+fill the `informs:` column in `SELECTION.md`, then re-run the stage
+validator.
 
 ## [3.0.1] - 2026-10-14
 

@@ -73,6 +73,162 @@ def annex_lines(lines: list) -> list:
     return lines[start + 1 : end]
 
 
+_VR_KEEP_CARD = re.compile(r"^#{1,4}\s*KEEP\s+\d+\s*[-—–:|]\s*(\S+)", re.M)
+_VR_GROUPING = re.compile(r"^#{1,4}\s*GROUPING\b", re.M | re.I)
+_VR_GROUP_LINE = re.compile(r"^\s*(?:[-*]|\d+\.)\s*Group\s+([A-Za-z0-9]+)\b", re.M | re.I)
+_VR_VERDICT = re.compile(r"^[>\s\-*]*Verdict\*?\*?\s*:(.*)$", re.M | re.I)
+_VR_INFORMS = re.compile(r"informs\s*:(.*)", re.I)
+_VR_SEP = re.compile(r"^:?-+:?$")
+_VR_IMG_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
+_VR_PLACEHOLDER = frozenset({"", "...", "…", "..", "XXX", "[..]", "[...]", "—", "-", "–", "TBD", "TODO", "n/a"})
+
+
+def check_visual_style_cards(batch_dir: Path, keeps: list[str]) -> list[str]:
+    """One STYLE-CARD per keep (blueprint §3.3)."""
+    label = batch_dir.name
+    analysis = batch_dir / "ANALYSIS.md"
+    if not analysis.is_file():
+        return [f"visual-analysis-missing ({label}/ANALYSIS.md is missing — "
+                "every keep needs exactly one STYLE-CARD, see "
+                "references/_visual-research.md §4)"]
+    try:
+        text = analysis.read_text(encoding="utf-8")
+    except OSError:
+        return [f"visual-analysis-missing ({label}/ANALYSIS.md is unreadable — "
+                "every keep needs exactly one STYLE-CARD)"]
+    counts: dict[str, int] = {}
+    for m in _VR_KEEP_CARD.finditer(text):
+        stem = Path(m.group(1).strip("`'\"").rstrip(",;)")).stem.lower()
+        counts[stem] = counts.get(stem, 0) + 1
+    for keep in sorted({Path(k).stem.lower() for k in keeps}):
+        if counts.get(keep, 0) != 1:
+            return [f"visual-analysis-missing ({label}: keep '{keep}' has "
+                    f"{counts.get(keep, 0)} STYLE-CARD(s) in ANALYSIS.md — "
+                    "exactly one card per keep, see "
+                    "references/_visual-research.md §4)"]
+    return []
+
+
+def check_visual_grouping(batch_dir: Path) -> list[str]:
+    """GROUPING block with 2-4 groups + Verdict (blueprint §3.3)."""
+    label = batch_dir.name
+    analysis = batch_dir / "ANALYSIS.md"
+    if not analysis.is_file():
+        return [f"visual-grouping-missing ({label}/ANALYSIS.md is missing — "
+                "the closing GROUPING block with 2-4 groups + Verdict is "
+                "required, see references/_visual-research.md §4)"]
+    try:
+        text = analysis.read_text(encoding="utf-8")
+    except OSError:
+        return [f"visual-grouping-missing ({label}/ANALYSIS.md is unreadable — "
+                "the GROUPING block + Verdict is required)"]
+    g = _VR_GROUPING.search(text)
+    if not g:
+        return [f"visual-grouping-missing ({label}/ANALYSIS.md has no GROUPING "
+                "heading — close ANALYSIS.md with 2-4 groups + Verdict, see "
+                "references/_visual-research.md §4)"]
+    tail = text[g.start():]
+    labels = {m.group(1).lower() for m in _VR_GROUP_LINE.finditer(tail)}
+    if not 2 <= len(labels) <= 4:
+        return [f"visual-grouping-missing ({label}: GROUPING names "
+                f"{len(labels)} group(s) — 2-4 groups by thesis, see "
+                "references/_visual-research.md §4)"]
+    v = _VR_VERDICT.search(tail)
+    verdict = v.group(1).strip() if v else ""
+    if verdict.strip("`'\" -—–:|").lower() in _VR_PLACEHOLDER:
+        return [f"visual-grouping-missing ({label}: GROUPING has no Verdict "
+                "line — a verdict naming the chosen group is mandatory, see "
+                "references/_visual-research.md §4)"]
+    low = verdict.lower()
+    if "group" not in low and not any(lab in low for lab in labels):
+        return [f"visual-grouping-missing ({label}: Verdict names no group — "
+                "state the chosen group and what is taken, see "
+                "references/_visual-research.md §4)"]
+    return []
+
+
+def check_visual_informs(selection_path: Path) -> list[str]:
+    """Every KEEP/MAYBE row carries a non-empty informs cell (blueprint §3.3).
+
+    Columns are matched by header NAME (file/pin_url/collected/informs/verdict),
+    never by position. Header-less fixtures (trigger only, no table) hold zero
+    KEEP rows and pass vacuously. Legacy tables without an informs column fall
+    back to an inline `informs:` cell scan.
+    """
+    try:
+        text = selection_path.read_text(encoding="utf-8")
+    except OSError:
+        return [f"visual-informs-missing ({selection_path.parent.name}/"
+                "SELECTION.md is unreadable — every KEEP/MAYBE row needs "
+                "a non-empty `informs` cell)"]
+    rows: list[list[str]] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if not cells or all(
+                _VR_SEP.fullmatch(c.strip("` ")) or not c for c in cells):
+            continue
+        rows.append(cells)
+    if not rows:
+        return []
+
+    def _head(c: str) -> str:
+        return c.strip("` *_").lower().rstrip(":")
+
+    header_idx = next((i for i, r in enumerate(rows)
+                       if "verdict" in [_head(c) for c in r]), -1)
+    if header_idx < 0:
+        return []
+    heads = [_head(c) for c in rows[header_idx]]
+    v_idx = heads.index("verdict")
+    i_idx = heads.index("informs") if "informs" in heads else -1
+    bad: list[str] = []
+    for cells in rows[header_idx + 1:]:
+        if v_idx >= len(cells):
+            continue
+        verdict = cells[v_idx].strip("` *").upper()
+        if verdict not in ("KEEP", "MAYBE"):
+            continue
+        val = ""
+        if 0 <= i_idx < len(cells):
+            val = cells[i_idx].strip().strip("`\"' -—–:|").strip()
+        if not val or val.lower() in _VR_PLACEHOLDER:
+            hit = next((c for c in cells if _VR_INFORMS.search(c)), "")
+            m = _VR_INFORMS.search(hit)
+            val2 = (m.group(1) if m else "").strip().strip("`\"' -—–:|").strip()
+            if not val2 or val2.lower() in _VR_PLACEHOLDER:
+                bad.append(cells[0].strip("` *") or "?")
+    if bad:
+        return [f"visual-informs-missing ({selection_path.parent.name}/"
+                f"SELECTION.md: KEEP/MAYBE row(s) "
+                f"{', '.join(sorted(set(bad))[:3])} carry no `informs` value "
+                "— every KEEP/MAYBE row states what it informs, see "
+                "references/_visual-research.md §4)"]
+    return []
+
+
+def run_visual_structure_checks(spec_dir: Path) -> list[str]:
+    """Per-batch structural gates: cards + grouping + informs (blueprint §3.3)."""
+    vr_dir = spec_dir / "references" / "visual-research"
+    batches = sorted(p.parent for p in vr_dir.glob("*/SELECTION.md")) \
+        if vr_dir.is_dir() else []
+    if not batches:
+        return ["visual-research-missing (no references/visual-research batch "
+                "— the Stage-3 visual hook always runs, see "
+                "references/_visual-research.md fence 6)"]
+    out: list[str] = []
+    for batch in batches:
+        keeps: list[str] = []
+        for pat in ("*_keep.*", "*_maybe.*"):
+            keeps.extend(p.name for p in batch.rglob(pat)
+                         if p.is_file() and p.suffix.lower() in _VR_IMG_SUFFIXES)
+        out.extend(check_visual_style_cards(batch, keeps))
+        out.extend(check_visual_grouping(batch))
+        out.extend(check_visual_informs(batch / "SELECTION.md"))
+    return list(dict.fromkeys(out))
+
 def main(spec: Path) -> int:
     fails: list[str] = []
 
@@ -197,6 +353,13 @@ def main(spec: Path) -> int:
                 break
     if not vr_ok:
         fails.append("Design_Direction.md visual-research-missing (no references/visual-research batch with SELECTION.md + ≥1 keep image — the Stage-3 visual hook always runs, see references/_visual-research.md fence 6)")
+
+    # --- visual structure: cards + grouping + informs (3-batch upgrade) ----
+    # Append-only: the presence check above is untouched. Guarded by vr_ok so
+    # the zero-batch case keeps its single existing failure line (blueprint
+    # §3.3 run_visual_structure_checks step 2 still covers direct calls).
+    if vr_ok:
+        fails.extend(run_visual_structure_checks(spec))
 
     # --- the gate must have run: its own record is the only proof ------------
     # (Recorded by the orchestrator after a clean run; the script itself never

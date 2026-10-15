@@ -1,4 +1,14 @@
 # Creative Direction Protocol
+> Load this file ONLY when: diverging concepts (Stage 3 Phase A) or `mode=review` target `highfi` with a written divergence reason. Closed in all other rows (§16).
+> Key sections: invariants vs variables; divergence/convergence; direction card.
+
+## Contents
+- Purpose + Core model — when divergence starts
+- Creative boundary (Invariants / Variables) — what can move
+- Non-negotiable rules (MUST / MUST NOT) — hard fences
+- Creative thesis + Divergence protocol + Direction card — producing directions
+- Personality levers + Stress-test + Convergence — choosing the winner
+- Originality, Reference-as-critic, Anti-patterns, Rationale, Validation, Output — finishing
 
 ## Purpose
 

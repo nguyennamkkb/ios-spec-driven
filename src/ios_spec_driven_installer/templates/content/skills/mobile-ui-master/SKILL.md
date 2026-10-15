@@ -3,7 +3,7 @@ name: mobile-ui-master
 description: Senior mobile UI/UX design skill with two explicit modes — mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth.
 ---
 
-## 0. Invocation Contract (v1.7.0)
+## 0. Invocation Contract (v1.8.0)
 
 This skill is invoked in **two explicit modes** by the project-docs workflow. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
 
@@ -232,24 +232,21 @@ If the user explicitly wants only a Figma prompt, implementation brief, componen
 
 When a required product fact is missing: do not silently invent it; prefer a reversible composition that keeps the product decision open; label assumptions clearly; if it changes the whole flow, surface it as a blocking product decision; if it changes only visual treatment, choose a reasonable flexible hypothesis and mark it as such. Missing visual detail is not a reason to stop creative reasoning.
 
-## 16. Reference loading map
+## 16. Reference routing (MANDATORY — read only listed files for your mode+target)
 
-Load selectively:
-- First Glance, scan pattern, attention architecture -> `references/00-perceptual-reasoning.md`
-- UX goal, CTA, heuristics -> `references/01-mobile-ux-principles.md`
-- screen structure, state, responsive layout -> `references/02-mobile-screen-architecture.md`
-- palette, semantic color, contrast -> `references/03-mobile-color-system.md`
-- accessibility and UI review -> `references/04-mobile-accessibility-review.md`
-- mobile-first, iOS/Android behavior -> `references/05-mobile-first-platform-guidelines.md`
-- tokens, components, scalable design system -> `references/06-scalable-design-system.md`
-- motion and micro-interactions -> `references/07-mobile-motion-microinteractions.md`
-- product hypothesis, metrics, validation -> `references/08-product-metrics-and-validation.md`
-- stakeholder argument, engineering collaboration -> `references/09-design-leadership-and-dev-collaboration.md`
-- creative divergence/convergence -> `references/10-creative-direction-protocol.md`
-- artifact/output/review requirements -> `references/11-deliverable-and-review-protocol.md`
-- creative information composition, anti-boxing, empty/overload balance -> `references/12-creative-information-composition.md`
+Why this table exists: opening all 16 references dilutes judgment — the agent starts quoting systems instead of designing. Declare `mode` + `target` in the invocation line first, then open ONLY the MUST-load row. Opening a FORBIDDEN file is drift.
 
-Domain catalogs (splash/launch, value onboarding, capability showcase): `references/13-splash-and-launch.md`, `references/14-value-onboarding.md`, `references/15-capability-showcase.md`.
+| Mode | Target | MUST-load (in order) | FORBIDDEN (do not open) |
+|---|---|---|---|
+| ui | splash | 00, 05, 12, 13, 03, 07 | 08, 09, 10, 11, 14, 15 |
+| ui | onboarding | 00, 05, 12, 14, 03, 07 | 08, 09, 10, 11, 13, 15 |
+| ui | showcase/capability | 00, 05, 12, 15, 03, 07 | 08, 09, 10, 11, 13, 14 |
+| ui | standard | 00, 02, 03, 04, 05, 06, 07, 12 | 08, 09, 10, 11, 13, 14, 15 |
+| review | concept | 00, 11, 12 | 02, 03, 06, 07, 10, 13, 14, 15 |
+| review | lowfi/prototype | 00, 04, 05, 11, 12 | 02, 03, 06, 07, 10, 13, 14, 15 |
+| review | highfi | 00, 04, 05, 11, 12 + relevant VD/WF sections | 10 (open only with a written divergence reason) |
+
+File numbers shorthand for `references/<NN>-*.md`. 04 (accessibility) is non-negotiable in ui-standard and every review target. No declared target → default to the narrowest row (`review` + `concept`), never to reading everything.
 
 ## 17. Final principle
 
@@ -267,21 +264,24 @@ References provide discipline.
 
 ## 19. Cross-mode references
 
-When invoked in `mode=ui`, this skill MUST load:
+When invoked in `mode=ui`, this skill MUST load the §16 `ui` row matching the declared archetype (`splash` → +13, `onboarding` → +14, `showcase/capability` → +15, `standard` → +02/06 +04). Base in every row:
 - `references/00-perceptual-reasoning.md` (to verify EI thesis preserved)
-- `references/04-mobile-accessibility-review.md`
 - `references/05-mobile-first-platform-guidelines.md`
 - `references/12-creative-information-composition.md` for information budget, container justification, and empty/overload strategy
+- `references/04-mobile-accessibility-review.md` (required in `standard`; recommended in archetype rows)
+- FORBIDDEN in all `ui` rows: 08, 09, 11 (metrics/leadership/deliverable belong to review or out of scope) — plus the per-row domain exclusions in §16.
 
 If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Concept Gate / Wireframe Gate instead.
 
 **`mode=review` references:**
 
-When invoked in `mode=review`, this skill MUST load:
+When invoked in `mode=review`, this skill MUST load the §16 `review` row matching the declared target. Base in every row:
 - `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against EI)
-- `references/04-mobile-accessibility-review.md` (Accessibility Reality Check)
-- `references/05-mobile-first-platform-guidelines.md` (Platform Fit check)
 - `references/12-creative-information-composition.md` (screen value, anti-boxing, and density audit)
+- `references/11-deliverable-and-review-protocol.md` (review protocol for the target)
+- `references/04-mobile-accessibility-review.md` (Accessibility Reality Check; all review targets)
+- `references/05-mobile-first-platform-guidelines.md` (Platform Fit check; lowfi/prototype/highfi rows)
+- FORBIDDEN in `concept`/`lowfi`/`prototype` rows: 02, 03, 06, 07, 10, 13, 14, 15 (tokens/systems/divergence catalogs stay closed until highfi).
 
 `mode=review` MUST also receive:
 - Persisted doc-artifacts under review (no renders; validation is checklist + user approval)

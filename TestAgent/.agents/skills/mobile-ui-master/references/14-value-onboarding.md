@@ -1,4 +1,7 @@
 # Value Onboarding — Narrative, Personalization, and Permission Priming
+> Load this file ONLY when: `mode=ui` target `onboarding` (§16 ui-onboarding row).
+> Do NOT load when: splash/showcase/standard screens, or `mode=review` concept/lowfi/prototype (review reads the persisted FS §8 evidence instead).
+> Key sections: one-outcome-per-moment; narrative vs demo vs seeded content; permission priming order.
 
 ## Purpose
 

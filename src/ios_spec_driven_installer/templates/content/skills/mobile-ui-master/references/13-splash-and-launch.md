@@ -1,4 +1,7 @@
 # Splash and Launch
+> Load this file ONLY when: `mode=ui` target `splash` (§16 ui-splash row).
+> Do NOT load when: onboarding/showcase/standard screens, or any `mode=review` target except highfi with a launch surface in scope.
+> Key sections: launch-vs-splash-vs-entry separation; cold-start budget; failure fallback.
 
 ## Purpose
 

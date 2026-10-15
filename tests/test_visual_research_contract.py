@@ -45,20 +45,82 @@ STATE3 = ('{"validator_runs": [{"stage": 3, '
           '"script": "validate_design_direction.py", "result": "pass"}]}')
 
 
-def manifest(tmp: Path, *, with_file: bool = True) -> Path:
-    """Write the batch manifest, optionally with the cited keep file."""
-    batch = tmp / "references" / "visual-research" / "b1-ob"
-    shutil.rmtree(batch, ignore_errors=True)
-    (batch / "images").mkdir(parents=True, exist_ok=True)
-    (batch / "SELECTION.md").write_text(
+PIN_URL = "https://www.pinterest.com/pin/1/"
+KEEP_FILE = "images/m01_keep.jpg"
+
+
+def selection_md(*, informs: str) -> str:
+    """SELECTION.md new shape: every KEEP/MAYBE row carries `informs:`."""
+    return (
         "# Selection\n\ntrigger: onboarding hero study\n\n"
         "| file | pin_url | collected | informs | verdict |\n"
         "|------|---------|-----------|---------|---------|\n"
-        "| images/m01_keep.jpg | https://www.pinterest.com/pin/1/ | "
-        "2026-10-14 | stage 4 / OB-1 hero | KEEP |\n",
+        f"| {KEEP_FILE} | {PIN_URL} | 2026-10-14 | {informs} | KEEP |\n"
+    )
+
+
+def analysis_md(*, informs: str, with_cards: bool = True,
+                with_grouping: bool = True) -> str:
+    """ANALYSIS.md new shape: one STYLE-CARD per keep + GROUPING + Verdict."""
+    card = (
+        f"## KEEP 01 \u2014 {KEEP_FILE} \u2014 {PIN_URL} \u2014 collected 2026-10-14\n"
+        "Archetype: feed\n"
+        "Layout: header / hero-ratio balanced / list over grid / CTA below hero / tab nav\n"
+        "Hierarchy: H1-scale large / steady title rhythm / high CTA contrast / balanced density\n"
+        "DNA: warm neutrals / 17-13-11 type scale / rounded-xl shapes / soft surface depth / outline icons / tight imagery crop / still motion feel\n"
+        "ValueCarrier: streak proof row + CTA copy observed\n"
+        "Steal (<=3, structural): hero-ratio; section order; CTA placement\n"
+        "Avoid (<=2, incl. dark-pattern / container-debt): streak-anxiety copy; nested-card debt\n"
+        f"Informs: {informs}\n"
+    )
+    grouping = (
+        "## GROUPING \u2014 2-4 groups\n"
+        '- Group A "calm ledger": members 01 \u2014 thesis reads calm at a glance \u2014 fits Concept-A because quiet hero hierarchy\n'
+        '- Group B "warm coach": members 01 \u2014 thesis reads encouraging \u2014 fits Concept-B because proof-led carrier\n'
+        "Verdict: Group A chosen, carries hero-ratio + CTA placement; Group B archived \u2014 encouraging tone fights calm thesis\n"
+    )
+    parts = []
+    if with_cards:
+        parts.append(card)
+    if with_grouping:
+        parts.append(grouping)
+    return "\n".join(parts)
+
+
+def write_batch(batch: Path, *, informs: str, trigger: str = "onboarding hero study",
+                with_file: bool = True, with_cards: bool = True,
+                with_grouping: bool = True) -> None:
+    """Write one new-shape batch dir (SELECTION + ANALYSIS + keep file)."""
+    shutil.rmtree(batch, ignore_errors=True)
+    (batch / "images").mkdir(parents=True, exist_ok=True)
+    (batch / "SELECTION.md").write_text(
+        selection_md(informs=informs).replace(
+            "trigger: onboarding hero study", f"trigger: {trigger}"),
+        encoding="utf-8")
+    (batch / "ANALYSIS.md").write_text(
+        analysis_md(informs=informs, with_cards=with_cards,
+                    with_grouping=with_grouping),
         encoding="utf-8")
     if with_file:
-        (batch / "images" / "m01_keep.jpg").write_text("fake-bytes", encoding="utf-8")
+        (batch / KEEP_FILE).write_text("fake-bytes", encoding="utf-8")
+
+
+def three_batches(tmp: Path) -> Path:
+    """b1/b2/b3 batches in full new shape (plan \u00a73.5 pass fixture)."""
+    base = tmp / "references" / "visual-research"
+    write_batch(base / "b1-concept-demo", informs="b1-direction-A",
+                trigger="stage-3 concept anchors")
+    write_batch(base / "b2-onboarding-value-demo", informs="b2-\u00a78-tier+hero",
+                trigger="stage-4 value carriers")
+    write_batch(base / "b3-functional-pattern-demo", informs="b3-grouping",
+                trigger="stage-4 composition grammar")
+    return tmp
+
+
+def manifest(tmp: Path, *, with_file: bool = True) -> Path:
+    """Write the batch manifest, optionally with the cited keep file."""
+    write_batch(tmp / "references" / "visual-research" / "b1-ob",
+                informs="stage 4 / OB-1 hero", with_file=with_file)
     return tmp
 
 
@@ -348,6 +410,81 @@ class VisualDesignDirectionTests(unittest.TestCase):
             manifest(spec, with_file=True)
             out = run_gate(DGATE, spec)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+
+# Builders × gates: every structural test below runs all three stage gates.
+SPEC_GATES = (
+    (handoff_spec, HGATE, "vr-handoff-"),
+    (wireframe_spec, WGATE, "vr-wf-"),
+    (dd_spec, DGATE, "vr-dd-"),
+)
+
+
+class VisualStructureTests(unittest.TestCase):
+    """Plan §3.5: STYLE-CARD + GROUPING + `informs:` structural gates."""
+
+    def test_analysis_missing_fails_gate(self):
+        for build, gate, prefix in SPEC_GATES:
+            with tempfile.TemporaryDirectory(prefix=prefix) as t:
+                spec = build(Path(t))
+                batch = next(
+                    b for b in (spec / "references" / "visual-research").glob("b*")
+                    if (b / "SELECTION.md").is_file())
+                (batch / "ANALYSIS.md").write_text(
+                    analysis_md(informs="stage 4 / OB-1 hero",
+                                with_cards=False, with_grouping=True),
+                    encoding="utf-8")
+                out = run_gate(gate, spec)
+                self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+                self.assertIn("visual-analysis-missing", out.stdout)
+                self.assertNotIn("visual-grouping-missing", out.stdout)
+                self.assertNotIn("visual-informs-missing", out.stdout)
+
+    def test_grouping_missing_fails_gate(self):
+        for build, gate, prefix in SPEC_GATES:
+            with tempfile.TemporaryDirectory(prefix=prefix) as t:
+                spec = build(Path(t))
+                batch = next(
+                    b for b in (spec / "references" / "visual-research").glob("b*")
+                    if (b / "SELECTION.md").is_file())
+                (batch / "ANALYSIS.md").write_text(
+                    analysis_md(informs="stage 4 / OB-1 hero",
+                                with_cards=True, with_grouping=False),
+                    encoding="utf-8")
+                out = run_gate(gate, spec)
+                self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+                self.assertIn("visual-grouping-missing", out.stdout)
+                self.assertNotIn("visual-analysis-missing", out.stdout)
+                self.assertNotIn("visual-informs-missing", out.stdout)
+
+    def test_informs_missing_fails_gate(self):
+        for build, gate, prefix in SPEC_GATES:
+            with tempfile.TemporaryDirectory(prefix=prefix) as t:
+                spec = build(Path(t))
+                batch = next(
+                    b for b in (spec / "references" / "visual-research").glob("b*")
+                    if (b / "SELECTION.md").is_file())
+                (batch / "SELECTION.md").write_text(
+                    selection_md(informs=""), encoding="utf-8")
+                out = run_gate(gate, spec)
+                self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+                self.assertIn("visual-informs-missing", out.stdout)
+                self.assertNotIn("visual-analysis-missing", out.stdout)
+                self.assertNotIn("visual-grouping-missing", out.stdout)
+
+    def test_three_batch_shapes_pass(self):
+        for build, gate, prefix in SPEC_GATES:
+            with tempfile.TemporaryDirectory(prefix=prefix) as t:
+                spec = three_batches(build(Path(t)))
+                out = run_gate(gate, spec)
+                self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+    def test_contract_names_new_fail_strings(self):
+        ref = (CONTENT / "skills" / "project-docs-contract" / "references"
+               / "_visual-research.md").read_text(encoding="utf-8")
+        for fail in ("visual-analysis-missing", "visual-grouping-missing",
+                     "visual-informs-missing"):
+            self.assertIn(fail, ref)
 
 
 class VisualWiringTests(unittest.TestCase):

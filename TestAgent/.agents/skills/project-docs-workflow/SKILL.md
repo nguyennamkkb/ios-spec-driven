@@ -33,7 +33,7 @@ Per-doc skills (invoke by name, one per stage):
 
 9. Invoke the `project-docs-prd` skill.
 10. Invoke the `project-docs-feature-screens` skill (Feature Screens at stage 4: function map, `FS-XXX`/`F-XXX`, per-screen files, handoff gate).
-11. Invoke the `project-docs-wireframes` skill (wireframes at stage 5: divergent concepts, prototype sprint, UX Direction Gate, WF allocation, FS back-fill).
+11. Invoke the `project-docs-wireframes` skill (wireframes at stage 5: one best composition per screen, interaction walkthrough, UX Direction Gate verification, WF allocation, FS back-fill).
 12. Invoke the `project-docs-fr` skill.
 13. Invoke the `project-docs-flows` skill.
 14. Invoke the `project-docs-roadmap` skill.

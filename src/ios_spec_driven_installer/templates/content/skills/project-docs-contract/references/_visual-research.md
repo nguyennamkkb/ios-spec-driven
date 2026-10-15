@@ -60,10 +60,7 @@ Batch folder `references/visual-research/bN-<slug>/` holds:
   collected date + `informs:` (stage/screen/concept it serves) + one-line
   verdict reason. Missing file with cites present fails
   `visual-ref-no-manifest`.
-- `ANALYSIS.md` — one section per keep: visible functions + their
-  on-screen tiers, composition/disclosure/navigation axes, steal-vs-avoid,
-  and (for wireframe concepts) the `differs-by` axis it enables. Skill
-  prose requires it; gates do not parse it.
+- `ANALYSIS.md` (*) — one STYLE-CARD section per keep/maybe (Archetype/Layout/Hierarchy/DNA/ValueCarrier/Steal/Avoid/Informs) plus one closing `GROUPING` block (2-4 groups + `Verdict:`). Missing card → `visual-analysis-missing`; missing grouping/verdict → `visual-grouping-missing`. Batch slugs: `b1-concept-*` (Stage 3), `b2-onboarding-value-*` + `b3-functional-pattern-*` (Stage 4). Stage 5 reuses groups only, never scouts.
 - `images/*_keep.jpg` (+ `_maybe`) (*) — every cited file exists on disk
   or the cite fails `visual-ref-dangling`.
 
@@ -71,17 +68,17 @@ Batch folder `references/visual-research/bN-<slug>/` holds:
 
 | Step | Hook | Reads | Writes |
 |---|---|---|---|
-| 3 Phase A | After P0 knowledge (PRD §5 + mobile libs) and before drafting, required batch per anticipated direction cluster (metaphor/mood → drafted directions + Identity + anti-default alternatives) | PRD §5 + mobile libs + this file | batch dir + SELECTION + ANALYSIS; `informs:` lines; direction record cites |
+| 3 Phase A | After P0 knowledge (PRD §5 + mobile libs) and before drafting, required `b1-concept-*` batch per anticipated direction cluster (metaphor/mood → drafted directions + Identity + anti-default alternatives) | PRD §5 + mobile libs + this file | batch dir + SELECTION + ANALYSIS (cards + GROUPING); `informs:` lines; direction record cites `informed-by: visual-research/b1-… (ANALYSIS group Gx)` |
 | 3 P1 | Keeps feed the §6C style-reference mechanism | manifest keeps | per-screen principles fenced to §§4–5; source type `Pinterest keep <file>, <pin_url>, collected <date>` |
-| 4 P0 | ANALYSIS function-distribution informs Necessity/merge-split thinking | ANALYSIS structural columns | thinking record only — map rows still derive from PRD §5 |
-| 4 P1/P4 | §3 grouping, §8 tier rationale, Counter Hypothesis, hero carrier cite ANALYSIS rows | ANALYSIS rows | canonical cites in screen files |
-| 5 P1/§B | The single composition records `informed-by:` (keep file + ANALYSIS row); no `differs-by:` (nothing to differ from) | ANALYSIS axes | grounding proof in §B; composition stays pixel-blind |
+| 4 P0 | `b2-onboarding-value-*` ANALYSIS groups inform Necessity/hero/tier thinking | ANALYSIS groups | thinking record only — map rows still derive from PRD §5 |
+| 4 P1/P4 | `b2` groups → §8 tier rationale + hero carrier; `b3-functional-pattern-*` groups → §3 grouping + Counter Hypothesis | ANALYSIS groups | canonical cites `see visual-research/b2-… (ANALYSIS group Gx)` / `see visual-research/b3-… (ANALYSIS group Gx)` in screen files |
+| 5 P1/§B | The single composition records `informed-by: visual-research/b{1,3}-… (ANALYSIS group Gx)`; no `differs-by:` (nothing to differ from). Stage 5 never scouts — new images loop back to Stage 3/4 | ANALYSIS groups | grounding proof in §B; composition stays pixel-blind |
 
 ## 5. Per-stage cite placement (the only legal spots)
 
-- DD direction record (§1/§3 bodies): `` informed-by: `visual-research/…` ``.
-- FS §3/§8 prose: `` see `visual-research/…` (ANALYSIS row …) ``.
-- WF §B composition: `` informed-by: `visual-research/…` (ANALYSIS row …) ``.
+- DD direction record (§1/§3 bodies): `` informed-by: `visual-research/b1-…` (ANALYSIS group Gx) ``.
+- FS §3/§8 prose: `` see `visual-research/b2-…` (ANALYSIS group Gx) `` for tiers/hero, `` see `visual-research/b3-…` (ANALYSIS group Gx) `` for grouping/Counter.
+- WF §B composition: `` informed-by: `visual-research/b{1,3}-…` (ANALYSIS group Gx) ``.
 - Anywhere else (Evidence Table, FR derivation, registry style source,
   state file) — not a cite, and the stage's own bans already cover it.
 
@@ -92,3 +89,6 @@ Batch folder `references/visual-research/bN-<slug>/` holds:
 - [ ] **[REQUIRED]** Every cited keep/maybe file exists under `references/` (`visual-ref-dangling`, all three stage gates).
 - [ ] **[REQUIRED]** No stage mints behavior from images (fence 3 — enforced by existing derive/ban checks, restated here so the exemption is explicit: there is none).
 - [ ] **[REQUIRED]** No registry row cites a scout file as style source (fence 4 — enforced by existing `asset-no-style-source`).
+- [ ] **[REQUIRED]** Every keep/maybe file has one STYLE-CARD section in that batch `ANALYSIS.md` (`visual-analysis-missing`, all three stage gates).
+- [ ] **[REQUIRED]** Every batch `ANALYSIS.md` closes with a `GROUPING` block (2-4 groups + `Verdict:`) (`visual-grouping-missing`, all three stage gates).
+- [ ] **[REQUIRED]** Every keep/maybe row in `SELECTION.md` carries a non-empty `informs:` cell (`visual-informs-missing`, all three stage gates).

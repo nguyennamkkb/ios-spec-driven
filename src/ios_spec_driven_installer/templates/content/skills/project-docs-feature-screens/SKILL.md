@@ -78,6 +78,7 @@ Shared rules (file location, file safety, user confirmation, chain/ID ownership)
 8. **Assign + freeze.** Fill each row's `Screen` (`FS-XXX` + role); every non-obvious assignment gets a one-sentence rationale. A function repeats on two screens only with a contextual reason (different intent/object/stage/frequency); otherwise consolidate. Then freeze: downstream stages cite `F-XXX`, never re-mint or renumber.
 - **Onboarding value cover.** When the PRD §8 inventory holds onboarding screens, the map holds ≥1 `P0`/`P1` function per onboarding screen (see `references/_onboarding.md` §2 Rule 3) — the value each screen will prove.
 - **Visual-research hook (required, P0).** `ANALYSIS.md` function-distribution informs Necessity/merge-split thinking only — it never creates, deletes, or reprioritizes functions; map rows still derive from PRD §5. The manifest always exists (required Stage-3 output); a missing one fails the gate before P1 (see `_visual-research.md` fence 3/6).
+- b2-… batch informs Necessity/hero/tier thinking; b3-… batch informs §3 grouping/Counter (b1-concept batch stays Stage-3 scope, never feeds the map).
 
 Per-screen FS files MUST cite this map: every §5 action carries exactly one `F-XXX`; every §1 carries exactly one closed-list `Necessity` reason (see `skills/project-docs-feature-screens/references/Feature_Screen.md`).
 
@@ -93,6 +94,7 @@ For each screen in the PRD §8 inventory:
 4. **Verify the screen can exist as its own context** via the P0 Necessity Test (exactly one strongest reason recorded in §1). A screen §8 lists but this stage defers is recorded as `deferred` in `Feature_Screen.md` with the reason; a screen this stage adds that §8 does not list is a §8 gap — fix §8 first.
 - **Onboarding screens** follow `references/_onboarding.md` §3 on top of the above (hero imagery, value-proof, personalization) — the six read as one first-run argument, each proving one `P0`/`P1` function.
 - **Visual-research cites.** §3 grouping, §8 tier rationale, Counter Hypothesis, and hero carrier choice may cite `visual-research/…` ANALYSIS rows as structural precedent; every cite resolves under `references/` or the gate fires `visual-ref-dangling`.
+- Cite form: see `visual-research/b2-… (ANALYSIS group Gx)` and `visual-research/b3-… (ANALYSIS group Gx)` (b1-… stays Stage-3 scope); map rows still derive PRD §5.
 
 ### P2: Read Context (Selective per Screen)
 
@@ -162,6 +164,7 @@ A `Feature_Screen.md` containing screens inline is a monolithic document — no 
 2. **Run the machine handoff gate BARE (pre-backfill)**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>`. Non-zero exit blocks Stage 5. Any `WF-XXX`/`FR-XXX` cite fails here — phase 1 records UC trace only. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
 2b. **Onboarding sets** additionally satisfy `references/_onboarding.md` §§2–3; the gate enforces `onboarding-min-6`, `onboarding-hero-missing`, `onboarding-value-proof`.
 2c. **Visual-research cites** resolve to manifest keeps or the gate fires `visual-ref-no-manifest` / `visual-ref-dangling` (see `_visual-research.md` §6).
+2d. Structural visual checks are append-only: the gate additionally fails `visual-analysis-missing` / `visual-grouping-missing` / `visual-informs-missing`; existing `visual-research-missing`, BARE/`--allow-backfill`, `validator_runs`, `no-state`/`gate-not-recorded` semantics unchanged.
 3. Fix any items that fail the check.
 4. Update state file: `checklists.featurescreen = "complete"`, `completed_steps` includes 4.
 5. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause.
