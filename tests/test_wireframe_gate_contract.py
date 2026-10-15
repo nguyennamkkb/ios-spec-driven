@@ -124,7 +124,7 @@ FS2 = """\
 
 STATE5 = (
     '{"validator_runs":[{"stage":5,"script":"validate_wireframe.py",'
-    '"result":"pass"}]}'
+    '"result":"pass","engine":"test","run-id":"validate_wireframe.py-t1"}]}'
 )
 
 
@@ -629,7 +629,8 @@ class WireframeGateContractTests(unittest.TestCase):
             (spec / ".project-docs-state.json").write_text(
                 json.dumps({"validator_runs": [
                     {"stage": 5, "script": "validate_wireframe.py",
-                     "result": "pass"},
+                     "result": "pass", "engine": "test",
+                     "run-id": "validate_wireframe.py-t2"},
                 ]}),
                 encoding="utf-8",
             )

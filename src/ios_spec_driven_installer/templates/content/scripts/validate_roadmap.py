@@ -102,10 +102,15 @@ def check_gate_record(spec: Path, stage: int = 8) -> list[str]:
     """The roadmap state contract — same semantics as the WF gate.
     Step 1: state_path = spec / ".project-docs-state.json". Step 2: missing
     → ["no-state …"] (fail-closed: no record, no pass). Step 3: parse JSON,
-    take "validator_runs"; parse/OSError → []. Step 4: pass iff a run has
-    stage == 8, script == "validate_roadmap.py", result == "pass". Step 5:
-    else ["gate-not-recorded …"]. Step 6: never write state — a gate that
-    marks its own homework is not a gate."""
+    take "validator_runs"; parse/OSError → []. Step 4: pass iff a well-formed run
+    has stage == 8, script == "validate_roadmap.py", result == "pass" with
+    non-empty engine + run-id (bootstrap protocol: first run on a clean set still
+    reports gate-not-recorded — the agent appends a pass entry ONLY when content
+    checks are clean, then re-runs to exit 0; see `project-docs-workflow`
+    §State writes). Step 5: a stage-8 record that is not a well-formed pass
+    → ["record-incomplete …"] (hand-written records without provenance do not
+    count); no stage-8 record at all → ["gate-not-recorded …"]. Step 6: never
+    write state — a gate that marks its own homework is not a gate."""
     state_path = spec / ".project-docs-state.json"
     if not state_path.exists():
         return ["no-state (.project-docs-state.json is missing — the gate "
@@ -115,12 +120,22 @@ def check_gate_record(spec: Path, stage: int = 8) -> list[str]:
             encoding="utf-8")).get("validator_runs") or []
     except (json.JSONDecodeError, OSError):
         runs = []
-    if not any(r.get("stage") == stage and
-               r.get("script") == "validate_roadmap.py" and
-               r.get("result") == "pass" for r in runs):
-        return ["gate-not-recorded (state.validator_runs has no "
-                "validate_roadmap.py stage-8 pass)"]
-    return []
+    staged = [r for r in runs
+              if r.get("stage") == stage
+              and r.get("script") == "validate_roadmap.py"]
+    good = [r for r in staged
+            if r.get("result") == "pass"
+            and isinstance(r.get("engine"), str) and r["engine"].strip()
+            and isinstance(r.get("run-id"), str) and r["run-id"].strip()]
+    if good:
+        return []
+    if staged:
+        return ["record-incomplete (state.validator_runs has a "
+                "validate_roadmap.py stage-8 record but no well-formed pass: "
+                "need result=pass + non-empty engine + non-empty run-id — "
+                "hand-written records without provenance do not count)"]
+    return ["gate-not-recorded (state.validator_runs has no "
+            "validate_roadmap.py stage-8 pass)"]
 
 
 def main(spec: Path) -> int:

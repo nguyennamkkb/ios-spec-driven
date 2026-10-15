@@ -161,10 +161,10 @@ A `Feature_Screen.md` containing screens inline is a monolithic document — no 
 1. **Run Checklist sections** at end of:
    - `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/Feature_Screen.md` (§§1–10 per screen + cross-document items)
    Self-verify every item before declaring complete.
-2. **Run the machine handoff gate BARE (pre-backfill)**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>`. Non-zero exit blocks Stage 5. Any `WF-XXX`/`FR-XXX` cite fails here — phase 1 records UC trace only. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
+2. **Run the machine handoff gate BARE (pre-backfill)**: `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>`. Non-zero exit blocks Stage 5. Any `WF-XXX`/`FR-XXX` cite fails here — phase 1 records UC trace only. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"], "engine": "<engine-id>", "run-id": "<unique-per-run>"}` (`engine` + `run-id` non-empty, REQUIRED — the gate fails `record-incomplete` without them). A checklist item ticked in prose is not a gate; this is. Bootstrap: the first run on a clean set still reports `gate-not-recorded` (expected) — fix content first, append the pass entry ONLY when it is the sole remaining failure, re-run to exit 0 (full protocol: `project-docs-workflow` §State writes).
 2b. **Onboarding sets** additionally satisfy `references/_onboarding.md` §§2–3; the gate enforces `onboarding-min-6`, `onboarding-hero-missing`, `onboarding-value-proof`.
 2c. **Visual-research cites** resolve to manifest keeps or the gate fires `visual-ref-no-manifest` / `visual-ref-dangling` (see `_visual-research.md` §6).
-2d. Structural visual checks are append-only: the gate additionally fails `visual-analysis-missing` / `visual-grouping-missing` / `visual-informs-missing`; existing `visual-research-missing`, BARE/`--allow-backfill`, `validator_runs`, `no-state`/`gate-not-recorded` semantics unchanged.
+2d. Structural visual checks are append-only: the gate additionally fails `visual-analysis-missing` / `visual-grouping-missing` / `visual-informs-missing`; existing `visual-research-missing`, BARE/`--allow-backfill`, `no-state`/`gate-not-recorded` semantics unchanged. Record provenance (`engine` + `run-id`, `record-incomplete`) and the bootstrap protocol apply — see `project-docs-workflow` §State writes.
 3. Fix any items that fail the check.
 4. Update state file: `checklists.featurescreen = "complete"`, `completed_steps` includes 4.
 5. Follow `project-docs-lifecycle` Phase 4: present delivery summary, ask user to approve, modify, or pause.
@@ -176,14 +176,14 @@ Owned keys (this skill writes ONLY these):
 
 - `checklists.featurescreen = "complete"`
 - `completed_steps` includes 4
-- `state.validator_runs` += `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": [...]}` (one entry per gate run; see P5)
+- `state.validator_runs` += `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": [...], "engine": "<engine-id>", "run-id": "<unique-per-run>"}` (one entry per gate run; `engine` + `run-id` non-empty REQUIRED; see P5 bootstrap)
 
 ## Checklist
 
 Validation by (pointer — item texts live in the template; gate commands stay here):
 
 - **Checklist sections** at end of `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/Feature_Screen.md` (per-screen §§1–10 + cross-document items) — self-verify every item before declaring complete.
-- **Machine handoff gate (Stage 4 → Stage 5)** — after Stage 4 is complete, run `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` BARE (pre-backfill: any WF/FR cite fails). Non-zero exit blocks Stage 5. The run is appended to `state.validator_runs` as `{"stage": 4, "script": "validate_handoff.py", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"]}`. A checklist item ticked in prose is not a gate; this is.
+- **Machine handoff gate (Stage 4 → Stage 5)** — after Stage 4 is complete, run `python {{IDE_CONFIG_DIR}}scripts/validate_handoff.py <spec-dir>` BARE (pre-backfill: any WF/FR cite fails). Non-zero exit blocks Stage 5. The run is appended to `state.validator_runs` (with `engine` + `run-id`; gate fails `record-incomplete` without them). First clean run still reports `gate-not-recorded` — append the pass entry ONLY when it is the sole remaining failure, re-run to exit 0 (`project-docs-workflow` §State writes). A checklist ticked in prose is not a gate; this is.
 
 ## Error Handling
 

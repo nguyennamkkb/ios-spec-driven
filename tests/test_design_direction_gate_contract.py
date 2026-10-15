@@ -112,7 +112,8 @@ def minimal_dd(tmp: Path, *, broken: str = "") -> Path:
         (tmp / ".project-docs-state.json").write_text(
             json.dumps({"validator_runs": [
                 {"stage": 3, "script": "validate_design_direction.py",
-                 "result": "pass"},
+                 "result": "pass", "engine": "test",
+                 "run-id": "validate_design_direction.py-t1"},
             ]}),
             encoding="utf-8",
         )

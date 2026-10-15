@@ -235,6 +235,10 @@ class Installer:
         # Ensure parent dir exists (skills/<name>/references/ subfolder case)
         target_file.parent.mkdir(parents=True, exist_ok=True)
         target_file.write_text(content, encoding="utf-8")
+        # Transformed copies are rewritten via write_text, which creates
+        # mode 644 — carry the source mode over so executable scripts
+        # (e.g. validate_*.py with +x) stay executable after install.
+        shutil.copymode(source_file, target_file)
 
     def _copy_content(self):
         """Copy shared content to target directory"""
@@ -258,10 +262,12 @@ class Installer:
                 # preserved.
                 for skill_file in skill_dir.rglob("*"):
                     # Skip dotfiles anywhere in the path (.DS_Store,
-                    # .gitkeep, macOS metadata) — they have no value to
-                    # the skill and just bloat the install.
+                    # .gitkeep, macOS metadata) and __pycache__ bytecode —
+                    # they have no value to the skill and just bloat the
+                    # install. (Running a skill script from source creates
+                    # __pycache__ under templates/, which must never ship.)
                     if any(
-                        part.startswith(".")
+                        part.startswith(".") or part == "__pycache__"
                         for part in skill_file.relative_to(skill_dir).parts
                     ):
                         continue
@@ -431,7 +437,7 @@ class Installer:
                         if not skill_file.is_file():
                             continue
                         if any(
-                            part.startswith(".")
+                            part.startswith(".") or part == "__pycache__"
                             for part in skill_file.relative_to(skill_dir).parts
                         ):
                             continue
@@ -440,11 +446,13 @@ class Installer:
                             f"{config_prefix}/skills/{skill_dir.name}/{rel}"
                         )
 
-        # Doc templates: every templates/content/doc-templates/**/*.md
-        # (the execution-flow templates; recurses into subdirectories)
+        # Doc templates: every templates/content/doc-templates/**/*.md AND
+        # **/*.json.template (mirrors _copy_content, which ships both).
         templates_dir = self.content_dir / "doc-templates"
         if templates_dir.exists():
-            for tmpl in sorted(templates_dir.rglob("*.md")):
+            doc_files = list(sorted(templates_dir.rglob("*.md"))) + \
+                list(sorted(templates_dir.rglob("*.json.template")))
+            for tmpl in doc_files:
                 relative = tmpl.relative_to(templates_dir)
                 required.append(f"{config_prefix}/doc-templates/{relative.as_posix()}")
 
@@ -462,6 +470,15 @@ class Installer:
             for f in sorted(shared_dir.iterdir()):
                 if f.is_file():
                     required.append(f"{config_prefix}/shared/{f.name}")
+
+        # Hooks: every file in templates/content/hooks/ (mirrors
+        # _copy_content — without this, validate() passes even when hooks/
+        # is deleted).
+        hooks_dir = self.content_dir / "hooks"
+        if hooks_dir.exists():
+            for hook in sorted(hooks_dir.iterdir()):
+                if hook.is_file():
+                    required.append(f"{config_prefix}/hooks/{hook.name}")
 
         # Commands manifest retired (option B): no
         # templates/content/commands/*.md ships anymore; the ios-*

@@ -38,6 +38,36 @@ class DocEvidenceContractTests(unittest.TestCase):
         self.assertNotIn("experience", state)
         self.assertNotIn("visual_direction", state)
 
+    def test_overview_lives_in_exactly_one_chain_row(self):
+        """Overview is a Stage-2-only artifact: the workflow chain table must
+        not also claim it at Stage 1 (contract Document Sequence + entry
+        skill Step table both list it once)."""
+        workflow = read("skills/project-docs-workflow/SKILL.md")
+        lines = workflow.splitlines()
+        header = next(i for i, line in enumerate(lines)
+                      if line.startswith("| Stage | Document | Per-doc skill |"))
+        rows = []
+        for line in lines[header + 1:]:
+            if not line.startswith("|"):
+                break
+            if line.startswith("|------"):
+                continue
+            rows.append(line)
+        stage1 = [r for r in rows if r.startswith("| 1 ")]
+        stage2 = [r for r in rows if r.startswith("| 2 ")]
+        self.assertEqual(len(stage1), 1)
+        self.assertEqual(len(stage2), 1)
+        self.assertNotIn("Overview", stage1[0])
+        self.assertIn("Overview", stage2[0])
+    def test_state_lifecycle_has_no_generated_state(self):
+        """Two-key protocol: checklists pending→complete (skill),
+        status pending→approved (orchestrator). No `generated` state exists —
+        the only allowed mention is the disclaimer saying so."""
+        workflow = read("skills/project-docs-workflow/SKILL.md")
+        hits = [line for line in workflow.splitlines() if "generated" in line]
+        self.assertEqual(len(hits), 1)
+        self.assertIn("there is no `generated` state", hits[0])
+
     def test_project_docs_skill_step3_uses_doc_artifacts_only(self):
         command = read("skills/ios-project-docs/SKILL.md")
 

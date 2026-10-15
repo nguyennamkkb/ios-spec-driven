@@ -53,9 +53,9 @@ CHECKLIST = "\n".join(
 )
 
 STATE4 = ('{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
-          '"result": "pass"}]}')
+          '"result": "pass", "engine": "test", "run-id": "validate_handoff.py-t1"}]}')
 STATE5 = ('{"validator_runs": [{"stage": 5, "script": "validate_wireframe.py", '
-          '"result": "pass"}]}')
+          '"result": "pass", "engine": "test", "run-id": "validate_wireframe.py-t1"}]}')
 
 
 def fs_ob(n: int, *, hero: bool = True, proof_prio: str | None = None) -> str:

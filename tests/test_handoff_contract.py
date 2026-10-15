@@ -188,7 +188,8 @@ class HandoffGateTests(unittest.TestCase):
             FUNCTION_MAP_OK, encoding="utf-8")
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
-            '"result": "pass"}]}', encoding="utf-8")
+            '"result": "pass", "engine": "test", "run-id": "validate_handoff.py-t1"}]}',
+            encoding="utf-8")
         add_batch(self.tmp)
 
     def tearDown(self):
@@ -429,9 +430,25 @@ class HandoffGateTests(unittest.TestCase):
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": null}', encoding="utf-8")
         self.assertIn("gate-not-recorded", run_gate(self.tmp).stdout)
+        # Tightened contract: stage-only records no longer count — the gate
+        # demands its own script name (plus provenance below).
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": [{"stage": 4, "result": "pass"}]}', encoding="utf-8")
-        self.assertNotIn("gate-not-recorded", run_gate(self.tmp).stdout)
+        self.assertIn("gate-not-recorded", run_gate(self.tmp).stdout)
+
+    def test_record_without_provenance_fails_incomplete(self):
+        """`engine` + `run-id` are mandatory: a hand-written pass without
+        provenance fails `record-incomplete`, never counts as a pass."""
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
+            '"result": "pass"}]}', encoding="utf-8")
+        out = run_gate(self.tmp)
+        self.assertIn("record-incomplete", out.stdout)
+        self.assertEqual(out.returncode, 1)
+        (self.tmp / ".project-docs-state.json").write_text(
+            '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
+            '"result": "pass", "engine": "", "run-id": "x"}]}', encoding="utf-8")
+        self.assertIn("record-incomplete", run_gate(self.tmp).stdout)
 
     def test_missing_state_file_fails_closed(self):
         """No state file means no record: the gate fails closed instead of
@@ -658,7 +675,8 @@ class HandoffFunctionMapTests(unittest.TestCase):
             FUNCTION_MAP_OK, encoding="utf-8")
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
-            '"result": "pass"}]}', encoding="utf-8")
+            '"result": "pass", "engine": "test", "run-id": "validate_handoff.py-t2"}]}',
+            encoding="utf-8")
         add_batch(self.tmp)
 
     def tearDown(self):

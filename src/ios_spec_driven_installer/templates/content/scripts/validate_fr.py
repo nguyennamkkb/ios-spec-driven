@@ -186,10 +186,14 @@ def main(spec: Path) -> int:
                          "AC-XXX.Y lines — FR acceptance criteria are DERIVED from EARS "
                          "checkboxes + FS Given/When/Then, not carried forward verbatim)")
 
-    # --- the gate must have run: its own record is the only proof ------------
-    # (Recorded by the orchestrator after a clean run; the script itself never
-    # writes state — a gate that marks its own homework is not a gate. A
-    # missing state file fails closed: no record, no pass.)
+    # The gate must have run: its own record in the state file is the only proof.
+    # (Appended by the skill/orchestrator after a run — see the bootstrap protocol
+    # in `project-docs-workflow` §State writes: the first run on a clean set still
+    # reports `gate-not-recorded`; the agent appends a pass entry ONLY when the
+    # content checks are clean, then re-runs to exit 0. The script itself never
+    # writes state — a gate that marks its own homework is not a gate. A well-formed
+    # pass carries non-empty `engine` + `run-id` — hand-written records without
+    # provenance fail `record-incomplete`, never count as a pass.)
     state_path = spec / ".project-docs-state.json"
     if not state_path.exists():
         fails.append("no-state (.project-docs-state.json is missing — the gate "
@@ -200,8 +204,20 @@ def main(spec: Path) -> int:
                 encoding="utf-8")).get("validator_runs") or []
         except (json.JSONDecodeError, OSError):
             runs = []
-        if not any(r.get("stage") == 6 and r.get("result") == "pass" for r in runs):
-            fails.append("gate-not-recorded (state.validator_runs has no stage-6 pass)")
+        staged = [r for r in runs
+                  if r.get("stage") == 6 and r.get("script") == "validate_fr.py"]
+        good = [r for r in staged
+                if r.get("result") == "pass"
+                and isinstance(r.get("engine"), str) and r["engine"].strip()
+                and isinstance(r.get("run-id"), str) and r["run-id"].strip()]
+        if not good:
+            if staged:
+                fails.append("record-incomplete (state.validator_runs has a "
+                             "validate_fr.py stage-6 record but no well-formed pass: "
+                             "need result=pass + non-empty engine + non-empty run-id — "
+                             "hand-written records without provenance do not count)")
+            else:
+                fails.append("gate-not-recorded (state.validator_runs has no stage-6 pass)")
 
     for line in fails:
         print(line)

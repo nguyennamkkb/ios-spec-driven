@@ -204,6 +204,7 @@ NOTICE / MICRO                         STANDARD / FULL
            _state/tasklog.md, canonical              compact refreshed, canonical [DONE]
            [DONE] callback to Lead                   callback to Lead
 ```
+`STANDARD`/`FULL` MUST NOT append to `_state/tasklog.md` — scoped to NOTICE/MICRO by header and `update_state.sh note`; the answer file + taskctl callback are the STANDARD/FULL record.
 
 ### Script Execution (the normal path — one command):
 ```bash

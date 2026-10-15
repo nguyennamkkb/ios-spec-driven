@@ -38,11 +38,12 @@ def run_gate(gate: Path, spec: Path, *extra: str) -> subprocess.CompletedProcess
 
 CITE = "`visual-research/b1-ob/images/m01_keep.jpg`"
 STATE4 = ('{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
-          '"result": "pass"}]}')
+          '"result": "pass", "engine": "test", "run-id": "validate_handoff.py-t1"}]}')
 STATE5 = ('{"validator_runs": [{"stage": 5, "script": "validate_wireframe.py", '
-          '"result": "pass"}]}')
+          '"result": "pass", "engine": "test", "run-id": "validate_wireframe.py-t1"}]}')
 STATE3 = ('{"validator_runs": [{"stage": 3, '
-          '"script": "validate_design_direction.py", "result": "pass"}]}')
+          '"script": "validate_design_direction.py", "result": "pass", '
+          '"engine": "test", "run-id": "validate_design_direction.py-t1"}]}')
 
 
 PIN_URL = "https://www.pinterest.com/pin/1/"

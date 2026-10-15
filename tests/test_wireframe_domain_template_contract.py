@@ -22,7 +22,7 @@ SKILL = CONTENT / "skills" / "project-docs-wireframes" / "SKILL.md"
 GATE = CONTENT / "scripts" / "validate_wireframe.py"
 STATE5 = (
     '{"validator_runs":[{"stage":5,"script":"validate_wireframe.py",'
-    '"result":"pass"}]}'
+    '"result":"pass","engine":"test","run-id":"validate_wireframe.py-t1"}]}'
 )
 
 

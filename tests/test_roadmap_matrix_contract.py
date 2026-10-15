@@ -115,7 +115,8 @@ class RoadmapMatrixTests(unittest.TestCase):
         (self.tmp / "roadmap").mkdir()
         (self.tmp / ".project-docs-state.json").write_text(
             '{"validator_runs": [{"stage": 8, '
-            '"script": "validate_roadmap.py", "result": "pass"}]}',
+            '"script": "validate_roadmap.py", "result": "pass", '
+            '"engine": "test", "run-id": "validate_roadmap.py-t1"}]}',
             encoding="utf-8")
 
     def write_matrix(self, nodes=BASE_NODES, edges=BASE_EDGES):

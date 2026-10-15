@@ -82,7 +82,7 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
         )
     (tmp / ".project-docs-state.json").write_text(
         '{"validator_runs": [{"stage": 6, "script": "validate_fr.py", '
-        '"result": "pass"}]}',
+        '"result": "pass", "engine": "test", "run-id": "validate_fr.py-t1"}]}',
         encoding="utf-8",
     )
     return tmp
@@ -169,7 +169,8 @@ class FrGateContractTests(unittest.TestCase):
             spec = minimal_spec(Path(tmp))
             (spec / ".project-docs-state.json").write_text(
                 json.dumps({"validator_runs": [
-                    {"stage": 6, "script": "validate_fr.py", "result": "pass"},
+                    {"stage": 6, "script": "validate_fr.py", "result": "pass",
+                     "engine": "test", "run-id": "validate_fr.py-t2"},
                 ]}),
                 encoding="utf-8",
             )
