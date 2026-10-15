@@ -4,59 +4,76 @@ description: Generates production-ready, one-shot AI image prompts optimized for
 ---
 
 # Purpose
-Transform brief user concepts into **One-Shot Image Generation Prompts** with high visual precision and strict spatial composition tailored to five standard aspect ratios (`1:1`, `3:4`, `4:3`, `16:9`, `9:16`). Ensure the image generator produces the exact intended framing on the first run without requiring iterative fixing.
+Transform brief user concepts into **One-Shot Image Generation Prompts** with strict medium consistency, exact color control, and tailored spatial composition across five standard aspect ratios (`1:1`, `3:4`, `4:3`, `16:9`, `9:16`). Ensure the image generator produces the exact intended framing and style on the first run without token contradiction.
 
 # Gotchas
-1. **Aspect Ratio Blindness:** Never simply append `--ar 16:9` or `--ar 9:16` at the end of a prompt without adjusting the spatial composition phrasing. Failing to adapt the camera framing causes cropped heads in widescreen (`16:9`) or awkward empty headroom in vertical (`9:16`) formats.
-2. **Keyword Soup:** Eliminate filler buzzwords (*"8k, ultra HD, masterpiece, best quality, trending on ArtStation, hyper-realistic"*). Modern diffusion and transformer models (Flux, Midjourney v6+, Imagen 3) respond to physical optical specifications (lens focal length, aperture, surface micro-textures, lighting direction), not vague superlatives.
-3. **Flat Depth of Field:** Always specify foreground, mid-ground, and background separation so the subject does not blend into a flat backdrop.
-4. **Inline Negative Phrasing:** Never write negative constraints like *"no text, no blur, no extra limbs"* inside the main positive prompt, as models attend to the nouns and accidentally render them. Convert inline negatives into affirmative physical states (*"clean unbranded surface, tack-sharp focus"*) and place exclusions in the dedicated Negative Prompt block.
+1. **Medium Cross-Contamination (CRITICAL):** Never mix 3D/photographic tokens (*lens focal length, f-stop aperture, shallow depth of field, foreground-to-background layering, realistic surface patina/grain, screen glow, environmental portrait, documentary perspective*) into a **2D Flat Vector / UI Illustration** prompt. Doing so breaks flat rendering and causes unwanted 3D shading or photorealistic artifacts.
+2. **Aspect Ratio Blindness:** Never simply append `--ar 16:9` or `--ar 9:16` without adjusting spatial composition phrasing. Always use the medium-appropriate framing directives from Step 2.
+3. **Inline Negative Phrasing (Zero-"No" Rule):** Never write negative words (*"no", "not", "without", "nothing", "never", "empty of"*) inside the main positive prompt (e.g., never write *"no gradient, no horizon line, nothing placed"*). Diffusion and transformer models attend to the negated nouns and render them anyway. Express all constraints as affirmative states (*"solid uniform flat fill, seamless background"*) and isolate all exclusions inside the Negative Prompt block.
+4. **UI Context Leakage:** When generating illustrations or assets meant to be placed inside a mobile or web app, NEVER mention `"mobile app screen"`, `"UI background"`, or `"website layout"` inside the prompt unless an actual device mockup frame is desired. Models will hallucinate phone bezels, status bars, and buttons. Describe only the visual canvas itself.
+5. **Color Drift & Abstract Prose:**
+   - Never rely solely on vague color names (*"warm cream", "near-black"*) when assets must share a consistent palette or match a UI background. Always pair semantic color descriptions with explicit Hex codes (e.g., `solid uniform warm cream background #FAF6F0`, `charcoal black ink #1A1918`).
+   - Eliminate abstract emotional adjectives (*"trustworthy, even-handed, quiet, deliberate"*) and filler buzzwords (*"8k, masterpiece, best quality, trending on ArtStation"*). Every token must describe a visible physical or geometric property.
 
 # Inputs
-- **Core Subject:** The main entity, scene, or product requested by the user.
-- **Target Aspect Ratio:** One or more of `1:1`, `3:4`, `4:3`, `16:9`, `9:16` (Default to `1:1` primary + quick variants for all other four ratios if unspecified).
-- **Visual Style (Optional):** Default to *Cinematic Editorial Photography* for realistic subjects or *High-End Digital Concept Art* for illustrative subjects when not specified.
+- **Core Subject:** The main entity, scene, or graphic concept requested by the user.
+- **Medium Mode:**
+  - **Mode A (Photography / 3D / Cinematic):** Realistic photography, studio still-life, macro, or 3D renders.
+  - **Mode B (2D Flat Vector / UI Spot Illustration):** Flat vector graphics, minimalist icons, spot illustrations, and editorial line art.
+- **Target Aspect Ratio:** `1:1`, `3:4`, `4:3`, `16:9`, or `9:16` (Default to `1:1` primary + quick variants if unspecified).
+- **Color Palette / Hex Tokens (Optional):** Specific Hex codes for background, primary ink/stroke, and accent colors (Default to natural palette for Mode A, or specify cohesive Hex tokens if part of a multi-asset series).
 
 # Procedure
 
-## Step 1: Apply Aspect Ratio Composition Rules
-Select and inject the exact spatial framing directives corresponding to the target aspect ratio:
+## Step 1: Select the Medium Track
+Determine whether the target image belongs to **Mode A (Photography / 3D)** or **Mode B (2D Flat Vector / Illustration)**. All subsequent layers MUST strictly follow the selected track.
+- *Engineering Flag:* If the requested asset is purely basic geometric primitives (e.g., a blank rounded rectangle border or an exact $N \times M$ mathematical grid with zero organic illustration), include a brief note recommending native code/Figma rendering alongside the AI prompt.
 
-| Aspect Ratio | Spatial Geometry | Mandatory Composition & Framing Directives |
+## Step 2: Apply Aspect Ratio Composition Rules (Medium-Specific)
+Select and inject the spatial framing directives matching BOTH the target aspect ratio and the selected Medium Mode:
+
+| Aspect Ratio | Mode A: Photography / 3D Directives | Mode B: 2D Flat Vector / UI Illustration Directives |
 | :--- | :--- | :--- |
-| **`1:1`** (Square) | Central equilibrium, direct focus | `Centered composition`, `symmetrical framing`, `tight medium shot`, `radial balance`, `clean negative space around the perimeter`. |
-| **`3:4`** (Classic Vertical) | Editorial portrait, product showcase | `Vertical portrait framing`, `rule of thirds`, `three-quarter body or vertical studio shot`, `shallow depth of field`, `layered foreground-to-background`. |
-| **`4:3`** (Classic Horizontal) | Documentary, street & lifestyle scene | `Classic horizontal framing`, `environmental portrait`, `balanced mid-ground subject`, `natural documentary perspective`, `35mm lens field of view`. |
-| **`16:9`** (Widescreen) | Cinematic panorama, hero banner | `Cinematic widescreen panorama`, `off-center subject placement (rule of thirds)`, `expansive horizontal environment`, `horizontal leading lines`, `anamorphic wide-angle lens feel`. |
-| **`9:16`** (Tall Vertical) | Mobile story, poster, towering scale | `Tall vertical composition`, `strong vertical leading lines`, `low-angle or high-angle perspective`, `full-body framing with generous headroom and foreground depth`. |
+| **`1:1`** (Square) | `Centered symmetrical composition`, `tight medium or macro shot`, `radial balance`, `clean perimeter negative space`, `shot on 50mm f/4 lens`. | `Centered 2D composition`, `symmetrical geometric balance`, `single focal graphic centered in frame`, `generous uniform negative space around the perimeter`. |
+| **`3:4`** (Vertical) | `Vertical portrait framing`, `rule of thirds placement`, `shallow depth of field`, `layered foreground-to-background separation`, `shot on 85mm f/2 lens`. | `Vertical 3:4 layout`, `upper-third or centered vertical graphic alignment`, `clean flat 2D hierarchy`, `generous top and bottom margins`. |
+| **`4:3`** (Horizontal) | `Classic horizontal framing`, `balanced mid-ground subject`, `natural studio or documentary perspective`, `shot on 35mm lens`. | `Horizontal 4:3 layout`, `balanced side-by-side or centered 2D graphic arrangement`, `wide even left-and-right margins`, `strictly flat orthographic 2D plane`. |
+| **`16:9`** (Widescreen) | `Cinematic widescreen framing`, `off-center rule of thirds subject`, `expansive horizontal environment`, `horizontal leading lines`, `24mm wide-angle lens`. | `Widescreen 16:9 horizontal composition`, `asymmetric rule-of-thirds 2D layout`, `clean horizontal flow with expansive negative space`. |
+| **`9:16`** (Tall Vertical) | `Tall vertical composition`, `strong vertical leading lines`, `full-body or vertical studio framing with generous headroom and foreground depth`. | `Tall 9:16 vertical composition`, `vertically stacked 2D geometric arrangement`, `generous upper and lower negative space for UI overlay`. |
 
-## Step 2: Assemble the 6-Layer One-Shot Formula
-Construct the prompt as a cohesive English paragraph ordered strictly from highest to lowest token priority:
+## Step 3: Assemble the 5-Layer One-Shot Formula
+Construct the prompt as a single cohesive, affirmative English paragraph ordered from highest to lowest token priority:
 
-> **`[1. Medium & Style]` + `[2. Subject & Micro-Details]` + `[3. Action & Pose]` + `[4. Aspect-Ratio Composition & Camera]` + `[5. Environment & Depth]` + `[6. Lighting, Color & Atmosphere]`**
+> **`[1. Medium & Canvas]` + `[2. Subject & Geometry/Details]` + `[3. State & Arrangement]` + `[4. Aspect-Ratio Framing]` + `[5. Color Palette & Lighting/Fill]`**
 
-1. **Layer 1 (Medium & Style):** Define the artistic or photographic medium upfront (e.g., *Commercial studio product photography*, *Editorial fashion portrait*, *3D isometric render in Octane*).
-2. **Layer 2 (Subject & Micro-Details):** Specify tactile surface textures and physical imperfections (e.g., *condensation droplets on matte aluminum*, *fine skin pores*, *weathered brushed brass*).
-3. **Layer 3 (Action & Pose):** Define dynamic movement or posture to prevent stiff generation (e.g., *captured mid-stride*, *glancing over the shoulder*, *suspended in mid-air*).
-4. **Layer 4 (Aspect-Ratio Composition & Camera):** Insert the spatial directives from **Step 1** paired with matching optical gear (e.g., *Shot on 85mm f/1.4 lens* for `3:4` portraits; *24mm f/2.8 wide-angle lens* for `16:9` landscapes).
-5. **Layer 5 (Environment & Depth):** Establish foreground elements, mid-ground context, and background bokeh (e.g., *soft out-of-focus foliage in the foreground, misty Brutalist concrete courtyard in the background*).
-6. **Layer 6 (Lighting, Color & Atmosphere):** Specify light source direction, quality, and color grading (e.g., *warm golden-hour rim lighting, soft diffused key light, volumetric haze, muted Kodachrome color palette*).
+### Track A: Photography / 3D Formula
+1. **Layer 1 (Medium & Canvas):** Define the exact photographic style (e.g., *Overhead flat lay studio macro photography*, *Restrained studio still-life photograph*).
+2. **Layer 2 (Subject & Micro-Details):** Specify physical materials and tactile textures (e.g., *blank handmade cotton paper sheet with subtle laid-paper grain and soft deckle edges*).
+3. **Layer 3 (State & Arrangement):** Describe physical placement and stillness or motion (e.g., *resting flat with a clean vertical gap between the journal and envelope*).
+4. **Layer 4 (Aspect-Ratio Framing & Optics):** Insert **Mode A** directives from Step 2 (including focal length and depth of field).
+5. **Layer 5 (Lighting & Color Palette):** Specify light direction, shadow softness, and tonal palette with Hex anchors if required (e.g., *soft diffused top-left studio daylight, monochromatic warm cream palette #FAF6F0 with gentle natural edge falloff*).
 
-## Step 3: Handle Typography (If Requested)
-If the user requests text inside the image:
-- Enclose the exact string in double quotes: `featuring the exact text "YOUR TEXT"`.
-- Specify font style, material, and placement relative to the aspect ratio's negative space (e.g., *bold minimalist sans-serif typography cleanly integrated into the upper negative space of the 9:16 vertical frame*).
+### Track B: 2D Flat Vector / UI Illustration Formula
+1. **Layer 1 (Medium & Canvas):** Define the 2D graphic medium and solid background color with Hex code (e.g., *Minimalist 2D flat vector spot illustration on a solid uniform warm cream background #FAF6F0*).
+2. **Layer 2 (Subject & Crisp Geometry):** Describe simplified 2D shapes, line weights, and crisp vector edges without 3D textures (e.g., *a single small vintage bell in flat muted ochre brass #C5A059 with a clean charcoal black #1A1918 clapper line and one single thin curved sound-wave arc above*).
+3. **Layer 3 (State & Arrangement):** Specify 2D alignment, spacing, and proportions (e.g., *perfectly centered and upright with crisp geometric precision*).
+4. **Layer 4 (Aspect-Ratio Framing):** Insert **Mode B** directives from Step 2 (strictly 2D layout and margin geometry — NO camera lenses or depth-of-field terms).
+5. **Layer 5 (Color & Fill Rules):** State exact Hex color assignments and affirmative flat-fill rules (e.g., *strictly two-tone palette using warm cream #FAF6F0 and charcoal black #1A1918, uniform flat unshaded solid fills throughout with crisp vector edges*).
 
-## Step 4: Validation Loop
-Verify the drafted prompt against this checklist before outputting. If any check fails, revise the prompt immediately:
-- [ ] Does Layer 4 explicitly include spatial framing keywords matching the target aspect ratio (`1:1`, `3:4`, `4:3`, `16:9`, or `9:16`)?
-- [ ] Are all junk buzzwords (*8k, masterpiece, best quality*) removed and replaced with optical/physical descriptors?
-- [ ] Are negative constraints isolated into the Negative Prompt block rather than mixed into the main prompt?
-- [ ] Is the main prompt written in fluent, descriptive English?
+## Step 4: Handle Typography (If Requested)
+- If text is required: Enclose the exact string in double quotes (`featuring the exact text "YOUR TEXT"`) and specify font style, color Hex, and placement.
+- If text must NOT appear: Do not mention text in the positive prompt; place `text, letters, numbers, typography, watermark, signature` in the Negative Prompt block.
+
+## Step 5: Validation Loop
+Verify the drafted prompt against this checklist before outputting. Revise immediately if any check fails:
+- [ ] **Zero Medium Contamination:** If Mode B (2D Vector), are all camera lenses (`35mm`, `50mm`), depth terms (`foreground-to-background`, `shallow depth of field`, `environmental portrait`), lighting glow, and realistic aging textures (`patina`, `grain`) completely absent?
+- [ ] **Zero Inline Negatives:** Is the positive prompt 100% free of words like `"no"`, `"not"`, `"without"`, `"nothing"`, `"unrung"`, or `"empty of"`?
+- [ ] **Zero UI Context Leakage:** Are phrases like `"mobile app screen"` or `"app background"` removed from the positive prompt?
+- [ ] **Explicit Color Anchors:** Are semantic color names paired with consistent Hex codes (e.g., `#FAF6F0`, `#1A1918`) when consistency across assets is required?
+- [ ] **Zero Abstract Filler:** Are non-visual emotional words (*"trustworthy, quiet, deliberate"*) and junk buzzwords (*"8k, masterpiece"*) stripped out?
 
 # Output Format
 Always return the final response using this exact template:
 
-### 🎯 Primary One-Shot Prompt (`[Selected Aspect Ratio]`)
+### 🎯 Primary One-Shot Prompt (`[Selected Aspect Ratio]` — `[Mode A: Photography | Mode B: 2D Flat Vector]`)
 ```text
-[Complete 6-Layer English Prompt + --ar X:Y parameter at the end]
+[Complete 5-Layer Affirmative English Prompt] --ar [X:Y]
