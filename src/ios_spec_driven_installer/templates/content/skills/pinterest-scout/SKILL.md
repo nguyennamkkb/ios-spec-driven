@@ -1,6 +1,6 @@
 ---
 name: pinterest-scout
-description: "Scout, review, download and rename images from Pinterest (pinterest.com) via Kimi WebBridge. Use whenever the user wants Pinterest images for a topic — reference boards, onboarding inspiration, hero illustrations, UI screens, moodboards — even if they don't say 'Pinterest' explicitly (e.g. 'find reference images', 'tìm ảnh tham chiếu', 'tìm phong cách onboarding'). Handles the full loop from brief and multi-query pool to shortlist, download with clean names, and keep/maybe finalize."
+description: "Scout, review, download and rename images from Pinterest (pinterest.com) via Kimi WebBridge. Use whenever the user wants Pinterest images for a topic — reference boards, onboarding inspiration, hero illustrations, UI screens, moodboards — even if they don't say 'Pinterest' explicitly (e.g. 'find reference images', 'find onboarding styles', 'moodboard for a fintech paywall'). Handles the full loop from brief and multi-query pool to shortlist, download with clean names, and keep/maybe finalize."
 ---
 
 # Pinterest Image Scout
@@ -47,13 +47,13 @@ moves under the project so gates can resolve cites:
 
 ```markdown
 # SEARCH-BRIEF: <goal>
-## 1. Muốn tìm cái gì
+## 1. What to find
 <visual + value it must express>
 ## 2. Queries
 | # | Query | Limit |
-## 3. Tiêu chí chọn (theo thứ tự)
+## 3. Selection criteria (in order)
 1. ...
-## 4. Quy ước file
+## 4. File conventions
 ```
 
 ## Workflow (5 phases, in order)
@@ -91,7 +91,7 @@ write `<batchdir>/SELECTION.md`: one row per file with KEEP / MAYBE / DROP +
 one-line reason. Suggested rubric order: (1) brief fit of the hero visual,
 (2) correct screen/pin type, (3) no watermark or ad overlay, (4) resolution
 (>20KB at 736x), (5) dedupe (same pin_id or same content → keep one).
-Always propose YOUR shortlist first (gợi ý lựa chọn) — the user confirms or
+Always propose YOUR shortlist first — the user confirms or
 overrides before anything is deleted.
 **3b. Style-card** — for every `*_keep`/`*_maybe` file, append one block to `<batchdir>/ANALYSIS.md` (offline, pixels stay in this batch):
 ```markdown
@@ -115,7 +115,7 @@ Verdict: <chosen group + what is taken; archived groups + one-line reject reason
 ```
 No verdict == grouping-missing. Batch slugs: `b1-concept-*` (Stage 3), `b2-onboarding-value-*` + `b3-functional-pattern-*` (Stage 4). Stage 5 reuses groups only, never scouts.
 
-**4. Finalize** — only after the user chốt the group. Apply the verdicts with
+**4. Finalize** — only after the user locks in the group. Apply the verdicts with
 `pinterest_finalize.py`: it renames survivors with `_keep` / `_maybe`
 suffixes, deletes DROPs, and regenerates `contact_sheet.png` + `downloads.json`
 (with a `verdict` field per file). To swap a pick later, download the
@@ -126,7 +126,7 @@ python3 scripts/pinterest_finalize.py <batchdir>/candidates.json --images <batch
   --keep 2,3,4 --maybe 5,7 --drop-rest
 ```
 
-**5. Cleanup** — after chốt, delete the working files: `candidates.json`,
+**5. Cleanup** — after lock-in, delete the working files: `candidates.json`,
 `SEARCH-PLAN.md`, `downloads.json`. Keep: `images/` (`*_keep/_maybe` +
 `contact_sheet.png`), `SELECTION.md`, `ANALYSIS.md`, brief/synthesis docs.
 
