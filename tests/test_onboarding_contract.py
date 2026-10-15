@@ -279,12 +279,28 @@ Component list citing _common-components.md §3.1: hero slot and buttons.
 Layout variants (≥1 for Medium/Dense): stacked narrow variant.
 """
 
-ASSET_HDR = (
-    "| Asset | placed-on | screen | role | aspect | prompt | negative | "
-    "style source | alt | variants | delivery | status |\n"
-    "|-------|-----------|--------|------|--------|--------|----------|"
-    "--------------|-----|----------|----------|--------|\n"
-)
+def asset_block(n: int, wid: str, fsid: str, ob: int) -> str:
+    return (
+        f"## AST-{n:03d} — OB-{ob} hero\n"
+        f"placed-on: {wid} §G hero\n"
+        f"screen: {fsid}\n"
+        "role: evidence\n"
+        "aspect: 16:9\n"
+        "placement: aspect-lock 300×403, file 896×1200 (3:4)\n"
+        "blend: tone-match #F5EFE4\n"
+        "prompt:\n"
+        f"Flat vector hero for OB-{ob} value proof\n"
+        "\n"
+        "negative:\n"
+        "text, logo, watermark\n"
+        "\n"
+        "style source: Design_Direction.md §5 imagery\n"
+        f"alt: OB-{ob} hero showing value\n"
+        "variants: light, dark\n"
+        "delivery: SVG\n"
+        "status: planned\n"
+    )
+
 
 
 def wf_rows(n_ob: int = 6) -> str:
@@ -326,12 +342,7 @@ def wireframe_spec(tmp: Path, *, n_ob: int = 6, hero: bool = True,
         scope = f"**Screen**: `{wid}`\n\n**G. Approved {name}**\n\n" + G_BLOCK
         if 2 <= n < last and hero:
             scope += f"Image slot: AST-{n:03d} (§G hero).\n"
-            reg_rows += (
-                f"| AST-{n:03d} | {wid} §G hero | {fsid} | evidence | 16:9 | "
-                f"Flat vector hero for OB-{n - 1} value proof | text, logo, "
-                "watermark | Design_Direction.md §5 imagery | "
-                f"OB-{n - 1} hero showing value | light, dark | SVG | planned |\n"
-            )
+            reg_rows += asset_block(n, wid, fsid, n - 1) + "\n"
         scopes += scope + "\n"
     (tmp / "wireframes" / "00-system.md").write_text(
         "# 00 — System\n\nTouch targets sized per ladder.\n\n"
@@ -345,7 +356,7 @@ def wireframe_spec(tmp: Path, *, n_ob: int = 6, hero: bool = True,
         "## §G. Approved Wireframes\n" + scopes,
         encoding="utf-8")
     (tmp / "wireframes" / "_asset-registry.md").write_text(
-        "# Asset Registry\n\n## Registry\n\n" + ASSET_HDR + reg_rows,
+        "# Asset Registry\n\n## Registry\n\n" + reg_rows,
         encoding="utf-8")
     (tmp / "feature-screens" / "_function-map.md").write_text(
         "| F-ID | Name | UCs | Screen |\n"

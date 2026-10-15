@@ -213,16 +213,47 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
     return tmp
 
 
-ASSET_HDR = (
-    "| Asset | placed-on | screen | role | aspect | prompt | negative | "
-    "style source | alt | variants | delivery | status |\n"
-    "|-------|-----------|--------|------|--------|--------|----------|"
-    "--------------|-----|----------|----------|--------|\n"
-)
+ASSET_HDR = "## AST-001 — Login hero\n"
 ASSET_ROW = (
-    "| AST-001 | WF-002 §C hero | FS-002 | evidence | 16:9 | Prompt text | "
-    "no text, no logo | Design_Direction.md §5 imagery | "
-    "Illustration of a login hero | light, dark | SVG | planned |\n"
+    "placed-on: WF-002 §C hero\n"
+    "screen: FS-002\n"
+    "role: evidence\n"
+    "aspect: 16:9\n"
+    "placement: aspect-lock 300×403, file 896×1200 (3:4)\n"
+    "blend: tone-match #F5EFE4\n"
+    "\n"
+    "prompt:\n"
+    "Prompt text\n"
+    "\n"
+    "negative:\n"
+    "no text, no logo\n"
+    "\n"
+    "style source: Design_Direction.md §5 imagery\n"
+    "alt: Illustration of a login hero\n"
+    "variants: light, dark\n"
+    "delivery: SVG\n"
+    "status: planned\n"
+)
+
+ASSET_ROW_APPWIDE = (
+    "placed-on: app-wide\n"
+    "screen: —\n"
+    "role: illustration\n"
+    "aspect: 16:9\n"
+    "placement: aspect-lock 300×403, file 896×1200 (3:4)\n"
+    "blend: tone-match #F5EFE4\n"
+    "\n"
+    "prompt:\n"
+    "P\n"
+    "\n"
+    "negative:\n"
+    "none\n"
+    "\n"
+    "style source: Design_Direction.md §5 imagery\n"
+    "alt: decorative\n"
+    "variants: light\n"
+    "delivery: SVG\n"
+    "status: planned\n"
 )
 
 
@@ -236,8 +267,11 @@ def asset_spec(tmp: Path, *, cite: bool = True, row: str = ASSET_ROW,
         body += "\nImage slot: AST-001 (§C hero).\n"
     dom.write_text(body, encoding="utf-8")
     if registry:
+        hdr = "## AST-002 — Shared\n" if "AST-002" in row else ASSET_HDR
+        if "AST-002" in row and not row.startswith("##"):
+            row = "## AST-002 — Shared\n" + ASSET_ROW_APPWIDE
         (tmp / "wireframes" / "_asset-registry.md").write_text(
-            "# Asset Registry\n\n## Registry\n\n" + ASSET_HDR + row,
+            "# Asset Registry\n\n## Registry\n\n" + hdr + row,
             encoding="utf-8",
         )
     return tmp
@@ -779,11 +813,9 @@ class AssetRegistryGateTests(unittest.TestCase):
 
     def test_orphan_cite_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
-            # registry has only an app-wide row; AST-001 is cited but unregistered
-            row = ("| AST-002 | app-wide | — | illustration | 16:9 | P | none | "
-                   "Design_Direction.md §5 imagery | decorative | light | "
-                   "SVG | planned |\n")
-            out = run_gate(asset_spec(Path(tmp), row=row))
+            # registry has only an app-wide block; AST-001 is cited but unregistered
+            out = run_gate(asset_spec(Path(tmp), row="## AST-002 — Shared\n"
+                                      + ASSET_ROW_APPWIDE))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-orphan", out.stdout)
 
@@ -804,7 +836,8 @@ class AssetRegistryGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(asset_spec(
                 Path(tmp),
-                row=ASSET_ROW.replace("| Illustration of a login hero |", "|  |"),
+                row=ASSET_ROW.replace("alt: Illustration of a login hero",
+                                      "alt: "),
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-alt", out.stdout)
@@ -813,7 +846,7 @@ class AssetRegistryGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(asset_spec(
                 Path(tmp),
-                row=ASSET_ROW.replace("| Prompt text |", "|  |"),
+                row=ASSET_ROW.replace("prompt:\nPrompt text", "prompt:\n"),
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-prompt", out.stdout)
@@ -822,7 +855,8 @@ class AssetRegistryGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(asset_spec(
                 Path(tmp),
-                row=ASSET_ROW.replace("| no text, no logo |", "|  |"),
+                row=ASSET_ROW.replace("negative:\nno text, no logo",
+                                      "negative:\n"),
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-negative", out.stdout)
@@ -836,6 +870,26 @@ class AssetRegistryGateTests(unittest.TestCase):
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-style-source", out.stdout)
+
+    def test_missing_placement_fails(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("placement: aspect-lock 300×403, "
+                                      "file 896×1200 (3:4)\n", ""),
+            ))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-placement", out.stdout)
+
+    def test_legacy_pipe_table_fails_placement(self):
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            row = ("| AST-001 | WF-002 §C hero | FS-002 | evidence | 16:9 | "
+                   "Prompt text | no text, no logo | Design_Direction.md "
+                   "§5 imagery | Illustration of a login hero | light, dark "
+                   "| SVG | planned |\n")
+            out = run_gate(asset_spec(Path(tmp), row=row))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-placement", out.stdout)
 
     def test_fenced_example_is_not_parsed_as_data(self):
         """The shipped template's only AST-001 lives inside a fence — it must not
@@ -865,10 +919,8 @@ class AssetRegistryGateTests(unittest.TestCase):
     def test_fs_produced_carrier_without_row_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             t = Path(tmp)
-            row = ("| AST-002 | app-wide | — | illustration | 1:1 | P | none | "
-                   "Design_Direction.md §5 imagery | decorative | light | "
-                   "SVG | planned |\n")
-            asset_spec(t, cite=False, row=row)
+            asset_spec(t, cite=False,
+                       row="## AST-002 — Shared\n" + ASSET_ROW_APPWIDE)
             fs_imagery(t)
             out = run_gate(t)
         self.assertNotEqual(0, out.returncode)

@@ -196,7 +196,7 @@ For agents (`project-docs-flows`, downstream):
 - [ ] **[REQUIRED]** Every component reference uses `${token.path}` from chosen design system (NO hardcoded hex like `#87CEEB`) (§5)
 - [ ] **[REQUIRED]** Every component cites `_common-components.md §X.Y` (no inline redefinition) (§5)
 - [ ] **[REQUIRED]** Every a11y note cites `_app-wide-patterns.md §X.Y` (§5)
-- [ ] **[REQUIRED]** Every image slot in `wireframes/NN-[slug].md §C`/`§D` has exactly one row in `_asset-registry.md`; `aspect` ∈ the DD §5 set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`); every row carries `alt` text or `decorative` and cites `Design_Direction.md §5 imagery` (§5)
+- [ ] **[REQUIRED]** Every image slot in `wireframes/NN-[slug].md §C`/`§D` has exactly one `## AST-XXX` block in `_asset-registry.md`; `aspect` ∈ the DD §5 set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`); every block carries `alt` text or `decorative` and cites `Design_Direction.md §5 imagery` (§5)
 - [ ] **[REQUIRED]** Every `_asset-registry.md` `prompt` follows the prompt-authoring anatomy in skill `project-docs-wireframes` (subject · composition · style mirroring DD §5 · aspect · variants · avoid); no taste words, no baked-in text (§5)
 - [ ] **[REQUIRED]** Every onboarding screen draws a hero slot citing its `AST-XXX` (role evidence/illustration, aspect ∈ the DD §5 set) — see `skills/project-docs-feature-screens/references/_onboarding.md` §4 (§5)
 - [ ] **[REQUIRED]** NO invented patterns (only base catalog or Extension Log entries) (§5)

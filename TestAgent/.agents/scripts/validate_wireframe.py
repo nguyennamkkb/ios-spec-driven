@@ -774,16 +774,59 @@ def main(spec: Path, allow_backfill: bool) -> int:
                                  "aspect": cell(i_asp).strip("` "),
                                  "alt": cell(i_alt).strip("` "),
                                  "style": cell(i_sty)})
+    if registry.exists():
+        text = registry.read_text(encoding="utf-8")
+        in_fence2 = False
+        cur: dict = {}
+        multi: str = ""
+
+        def flush() -> None:
+            if cur.get("id"):
+                reg_rows.append({
+                    "id": cur.get("id", ""),
+                    "placed": cur.get("placed-on", cur.get("placed", "")),
+                    "screen": cur.get("screen", ""),
+                    "role": cur.get("role", "").lower(),
+                    "prompt": cur.get("prompt", ""),
+                    "negative": cur.get("negative", ""),
+                    "aspect": cur.get("aspect", ""),
+                    "alt": cur.get("alt", ""),
+                    "placement": cur.get("placement", ""),
+                    "blend": cur.get("blend", ""),
+                    "style": cur.get("style source", cur.get("style", ""))})
+
+        for ln in text.splitlines():
+            if ln.lstrip().startswith("```"):
+                in_fence2 = not in_fence2
+                continue
+            if in_fence2:
+                continue
+            m = re.match(r"^##\s+(AST-\d{3})\b", ln.strip())
+            if m:
+                flush()
+                cur, multi = {"id": m.group(1)}, ""
+                continue
+            if not cur:
+                continue
+            fm = re.match(r"^([A-Za-z][A-Za-z \-]*):(.*)$", ln.strip())
+            if fm and not ln.startswith((" ", "\t")):
+                multi = fm.group(1).strip().lower()
+                val = fm.group(2).strip().strip("` ")
+                cur[multi] = val
+            elif multi and ln.strip():
+                cur[multi] = (cur.get(multi, "") + " "
+                              + ln.strip()).strip()
+        flush()
 
     reg_ids = {r["id"] for r in reg_rows}
     for aid, fname in sorted(cited_assets.items()):
         if aid not in reg_ids:
             fails.append(f"{fname} {aid} asset-orphan (§C/§D cites an image "
-                         "asset with no row in wireframes/_asset-registry.md)")
+                         "asset with no block in wireframes/_asset-registry.md)")
     for r in reg_rows:
         if r["id"] not in cited_assets and "app-wide" not in r["placed"].lower():
             fails.append(f"wireframes/_asset-registry.md {r['id']} "
-                         "asset-missing-row (row is cited by no domain body "
+                         "asset-missing-row (block is cited by no domain body "
                          "and is not `app-wide`)")
         if r["aspect"] not in allowed:
             fails.append(f"wireframes/_asset-registry.md {r['id']} "
@@ -805,6 +848,10 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append(f"wireframes/_asset-registry.md {r['id']} "
                          "asset-no-style-source (row does not cite "
                          "Design_Direction.md §5 imagery)")
+        if not r.get("placement"):
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-no-placement (block has no placement math — "
+                         "cover-crop or aspect-lock with file dimensions)")
 
     # --- FS image carriers (`source: produced`) must be briefed ---------------
     # A §3 `imagery:` sub-line with `source: produced` (the strict default when
