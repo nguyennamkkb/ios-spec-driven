@@ -229,7 +229,7 @@ Do NOT copy detailed FR content here — it lives in domain files.
 
 ### P8: Checklist and Confirmation
 
-0. **Run the machine gate first** — `python .agents/scripts/validate_fr.py specs/[project-name]` must exit 0. A non-zero exit means the set is not done: fix every printed line, re-run until clean. The Checklist below certifies judgment; the script certifies structure. Never declare complete on Checklist alone.
+0. **Run the machine gate first** — `python .agents/scripts/validate_fr.py specs/[project-name]` must exit 0. A non-zero exit means the set is not done: fix every printed line, re-run until clean. The Checklist below certifies judgment; the script certifies structure. Never declare complete on Checklist alone. Bootstrap: the first run on a clean set still reports `gate-not-recorded` (expected) — append the pass entry (with `engine` + `run-id`, REQUIRED) ONLY when it is the sole remaining failure, re-run to exit 0 (full protocol: `project-docs-workflow` §State writes).
 1. **Run Checklist sections** at end of:
    - `.agents/skills/project-docs-fr/references/Functional_Requirements.md` (master index)
    - `.agents/skills/project-docs-fr/references/_fr-skeleton.md` (per-domain file)
@@ -240,14 +240,14 @@ Do NOT copy detailed FR content here — it lives in domain files.
 
 ## State writes
 
-- `state.validator_runs`: append the `validate_wireframe.py` (P0 gate) and `validate_fr.py` (P8 gate) runs.
+- `state.validator_runs`: append the `validate_wireframe.py` (P0 gate) and `validate_fr.py` (P8 gate) runs as `{"stage": <5|6>, "script": "<validate_*.py>", "at": <ISO8601>, "result": "pass|fail", "failures": [...], "engine": "<engine-id>", "run-id": "<unique-per-run>"}` (`engine` + `run-id` non-empty REQUIRED; bootstrap protocol: `project-docs-workflow` §State writes).
 
 ## Checklist
 
 Self-verify every item in all three template `## Checklist` sections (master index, per-domain skeleton, traceability matrix) before declaring complete. Gate wiring:
 
-- `python .agents/scripts/validate_wireframe.py <spec-dir>` — must be clean before Stage 6 begins (run in `state.validator_runs`)
-- `python .agents/scripts/validate_fr.py specs/[project-name]` — must exit 0 at P8 (re-run until clean)
+- `python .agents/scripts/validate_wireframe.py <spec-dir>` — must be clean before Stage 6 begins (run in `state.validator_runs`, with `engine` + `run-id`)
+- `python .agents/scripts/validate_fr.py specs/[project-name]` — must exit 0 at P8 (re-run until clean; first clean run still reports `gate-not-recorded` — append the pass entry ONLY when it is the sole remaining failure, re-run to exit 0)
 
 ## Layout Leakage Audit
 

@@ -450,7 +450,7 @@ Scale document depth to project size (adjust by domain complexity, not just feat
 > **Flows metric scope:** "Per-Screen Nav Flows" above targets detailed screen-to-screen navigation flows (per-template §3); the `project-docs-flows` skill's "High-Level Journeys" count (2-3 / 3-5 / 5+ for Small/Medium/Large) is a separate metric, not a duplicate.
 
 ## State writes
-This skill writes no state keys. Stage skills write `checklists.<doc>` after self-verify; the orchestrator writes `status`/`confirmed_at` only after user Approve; validator runs append `validator_runs` (see `project-docs-workflow` §State file management).
+This skill writes no state keys. Stage skills write `checklists.<doc>` after self-verify; the orchestrator writes `status`/`confirmed_at` only after user Approve; validator runs append `validator_runs` with mandatory `engine` + `run-id` (entry schema + gate bootstrap protocol: see `project-docs-workflow` §State writes).
 
 ## Checklist
 Each document must complete its Checklist (the `## Checklist` section at end of its template; doc-type → template mapping lives in `project-docs-lifecycle` Non-Negotiable Rules — do not duplicate checks here) before the next document starts. Checks cascade: unchecked **[REQUIRED]** items hold all steps after N until the user resolves them.
@@ -477,7 +477,7 @@ Rules:
 - If a downstream doc reveals an upstream gap, fix the upstream doc first, then regenerate downstream.
 
 ## Resume Protocol
-Shared pause/resume mechanics live in `project-docs-lifecycle` §Error Handling; state-first resume order lives in `project-docs-workflow` §State file management. Contract-level resume: scan `specs/[project-name]/` for existing files, re-run each file's template `## Checklist`, skip creation only for passing files (never overwrite a passing file without user confirmation), and continue from the first incomplete step.
+Shared pause/resume mechanics live in `project-docs-lifecycle` §Error Handling; state-first resume order lives in `project-docs-workflow` §State writes. Contract-level resume: scan `specs/[project-name]/` for existing files, re-run each file's template `## Checklist`, skip creation only for passing files (never overwrite a passing file without user confirmation), and continue from the first incomplete step.
 
 ## Error Handling
 - **Chain violation** (skip, out-of-order stage, monolithic stage 4/5+ doc): stop, request user confirmation or split; do not auto-advance.

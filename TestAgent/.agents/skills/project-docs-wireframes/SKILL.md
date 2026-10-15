@@ -331,7 +331,7 @@ Do NOT copy detailed wireframe content here — it lives in per-screen files.
 ## State writes
 - `checklists.wireframes = "complete"`
 - `completed_steps` includes 5
-- `state.validator_runs` += Stage-5 wireframe gate run (one entry per run; see Checklist)
+- `state.validator_runs` += Stage-5 wireframe gate run `{"stage": 5, "script": "validate_wireframe.py", "at": <ISO8601>, "result": "pass|fail", "failures": [...], "engine": "<engine-id>", "run-id": "<unique-per-run>"}` (one entry per run; `engine` + `run-id` non-empty REQUIRED; see Checklist bootstrap)
 - `concept_direction` is read-only here (owned by `project-docs-design-direction`); this skill never writes it
 
 ## Checklist
@@ -340,7 +340,7 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - **Machine handoff gate (Stage 4 → Stage 5)** is owned by `project-docs-feature-screens` — it runs BARE (pre-backfill) at Stage 4 and blocks Stage 5 on non-zero exit. This skill consumes its passing output; re-runs AFTER this skill's Step-5 WF back-fill must pass `--allow-backfill`.
 - **Composition check + walkthrough review** — single composition verified complete and reviewed
 - **UX Direction Gate** (P6) — all EI reviewed and decided
-- **Machine wireframe gate (Stage 5 → Stage 6)** — run `python .agents/scripts/validate_wireframe.py <spec-dir>` BARE (pre-FR-backfill) after allocation + FS back-fill. Non-zero blocks Stage 6; the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. Re-runs AFTER Stage 6 back-filled FR cites into the `FR (back-fill)` column must pass `--allow-backfill`.
+- **Machine wireframe gate (Stage 5 → Stage 6)** — run `python .agents/scripts/validate_wireframe.py <spec-dir>` BARE (pre-FR-backfill) after allocation + FS back-fill. Non-zero blocks Stage 6; the run is appended to `state.validator_runs` (with `engine` + `run-id`; gate fails `record-incomplete` without them). First clean run still reports `gate-not-recorded` — append the pass entry ONLY when it is the sole remaining failure, re-run to exit 0 (`project-docs-workflow` §State writes). A checklist ticked in prose is not a gate; this is. Re-runs AFTER Stage 6 back-filled FR cites into the `FR (back-fill)` column must pass `--allow-backfill`.
 - **Onboarding set** — `references/_onboarding.md` §§2 + 4 (6 distinct screens, hero slots + `AST-XXX`, first-class cites); the gate enforces `onboarding-min-6`, `onboarding-needs-cites`, `onboarding-hero-missing`.
 - **Visual-research cites** — `references/_visual-research.md` §4 (`informed-by:` on the single composition); the gate enforces `visual-ref-no-manifest` / `visual-ref-dangling`.
 

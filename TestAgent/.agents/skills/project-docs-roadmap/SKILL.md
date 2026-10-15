@@ -258,7 +258,7 @@ Do NOT copy detailed spec content here — it lives in per-domain files.
    - `.agents/skills/project-docs-roadmap/references/_dependency-graph.md` (app-wide graph)
    - `.agents/skills/project-docs-roadmap/references/_phase-summary.md` (consolidated phase view)
    Self-verify every item before declaring complete.
-2. Run `python .agents/scripts/validate_roadmap.py <spec-dir>` after the checklist self-verify. Non-zero exit = hold: fix each `FAIL <file>:<line> <rule>` item, re-run until exit 0, and append the run to `state.validator_runs`.
+2. Run `python .agents/scripts/validate_roadmap.py <spec-dir>` after the checklist self-verify. Non-zero exit = hold: fix each `FAIL <file>:<line> <rule>` item, re-run until exit 0, and append the run to `state.validator_runs` as `{"stage": 8, "script": "validate_roadmap.py", "at": <ISO8601>, "result": "pass|fail", "failures": [...], "engine": "<engine-id>", "run-id": "<unique-per-run>"}` (`engine` + `run-id` non-empty, REQUIRED — the gate fails `record-incomplete` without them). Bootstrap: the first run on a clean set still reports `gate-not-recorded` (expected) — append the pass entry ONLY when it is the sole remaining failure, re-run to exit 0 (full protocol: `project-docs-workflow` §State writes).
 3. Fix any items that fail the check
 4. Confirm per `project-docs-lifecycle` Phase 4 (delivery summary → Approve / Modify / Pause)
 
@@ -269,14 +269,14 @@ Do NOT copy detailed spec content here — it lives in per-domain files.
 
 ## State writes
 
-- `state.validator_runs`: append the `validate_roadmap.py` run (exit 0 required).
+- `state.validator_runs`: append the `validate_roadmap.py` run (exit 0 required; entry carries non-empty `engine` + `run-id`, else the gate fails `record-incomplete`).
 - `design_direction.status` / `design_direction.confirmed_at`: read-only precondition (must be `"approved"` / non-null before P1).
 
 ## Checklist
 
 Self-verify every item in all four template `## Checklist` sections (master index, per-domain skeleton, dependency graph, phase summary) before declaring complete. Gate wiring:
 
-- `python .agents/scripts/validate_roadmap.py <spec-dir>` — exit 0 required; fix each `FAIL <file>:<line> <rule>`, re-run, append to `state.validator_runs`
+- `python .agents/scripts/validate_roadmap.py <spec-dir>` — exit 0 required; fix each `FAIL <file>:<line> <rule>`, re-run, append to `state.validator_runs` (with `engine` + `run-id`). First clean run still reports `gate-not-recorded` — append the pass entry ONLY when it is the sole remaining failure, re-run to exit 0 (`project-docs-workflow` §State writes).
 - `_id-matrix.md` present with Node inventory + Edge table + Coverage snapshot sections, validator exit 0
 
 ## Error Handling

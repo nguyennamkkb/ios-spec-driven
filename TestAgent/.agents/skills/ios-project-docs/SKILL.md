@@ -75,18 +75,16 @@ Stores:
 - `featurescreen.{status, confirmed_at}`
 - `current_step`, `completed_steps`, `checklists`
 
-### State ownership
+### State ownership (two-key protocol — there is no `generated` state)
 
 **Per-doc skills own:**
-- `status = "complete"` via `checklists.<doc>`
-- `checklists.<step> = "complete"`
+- `checklists.<step> = "complete"` (after Checklist self-verify)
+- one `validator_runs` entry per gate run at stages 3, 4, 5, 6, 8 — full schema `{"stage", "script", "at", "result", "failures", "engine", "run-id"}` with non-empty `engine` + `run-id` (see `project-docs-workflow` §State writes for the schema + gate bootstrap protocol)
 
 **Orchestrator owns:**
-- `status = "approved"`
-- `confirmed_at`
+- `status = "approved"` + `confirmed_at` (ONLY after user "Approve")
 - `completed_steps`
 - `design_direction.concept_direction` after explicit user direction choice
-
 ---
 
 ## Delegate (no procedure here)

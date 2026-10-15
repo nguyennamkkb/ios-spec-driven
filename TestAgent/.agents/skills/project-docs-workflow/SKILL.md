@@ -73,7 +73,7 @@ Each step produces a **master index** + **per-domain files** (split format from 
 **8-stage chain:**
 | Stage | Document | Per-doc skill | Checklist | Depends on | Template + folder |
 |------|----------|--------------|-------------|-----------|---------------------|
-| 1 | PRD.md + Overview.md (medium/large) | project-docs-prd | checklist-prd | none | PRD.md + Overview.md |
+| 1 | PRD.md incl. Product Truth §5 + state init | project-docs-prd | checklist-prd | none | PRD.md |
 | 2 | Overview.md (medium/large) | project-docs-prd | overview Checklist | PRD | Overview.md |
 | 3 | Design_Direction.md §§1–5 | project-docs-design-direction (concept collection + VD production) | checklist-concept, checklist-ui | PRD, Overview | Design_Direction.md |
 | 4 | `Feature_Screen.md` (master index) + `feature-screens/FS-NNN-[slug].md` (one per screen) | project-docs-feature-screens | checklist-fs | PRD, Overview, Design Direction | Feature_Screen.md |
@@ -121,22 +121,29 @@ Every project MUST have `.project-docs-state.json` at root, mirroring the templa
 
 - `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
 - `status = "approved"` + `confirmed_at`, `completed_steps`, and `design_direction.concept_direction` after explicit user direction choice.
-- Validator runs append a record to `validator_runs`.
 - Resume protocol reads this file FIRST before scanning files. If the state file is missing on resume, default `size = "medium"` (backward compat for old projects).
 
-**State lifecycle:**
+**`validator_runs` entry schema (mandatory fields — every gate enforces them):**
+
+- `{"stage": <3|4|5|6|8>, "script": "<validate_*.py>", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"], "engine": "<agent-engine-id>", "run-id": "<unique-per-run>"}`
+- `engine` names the engine that executed the gate run (e.g. `pi`, `opencode`, `codex` — free string, never empty). `run-id` is unique per gate execution (recommended `<script>-<ISO8601>-<4-hex>`). Both are REQUIRED: a stage record without non-empty `engine` + `run-id` fails the gate with `record-incomplete` — hand-written records without provenance never count as a pass, no matter what `result` they claim.
+- **Which stages write:** stages 3 (design-direction), 4 (handoff), 5 (wireframe), 6 (FR), 8 (roadmap) append one entry per gate run, pass or fail. Stages 1, 2, 7 run checklist-only and MUST NOT append `validator_runs` entries.
+
+**Gate bootstrap protocol (all five machine gates — read before the first run at any gated stage):**
+
+1. Run the gate. The first run on a clean set ALWAYS reports `gate-not-recorded`, because the pass record it demands does not exist yet. This is expected — it is not a content failure and has no fixable artifact.
+2. Fix every content failure first. Re-run until the ONLY remaining failure is `gate-not-recorded`.
+3. ONLY then, append a pass entry (with `engine` + `run-id`) attesting the content checks are clean. This entry is the agent's/orchestrator's certification, not the gate's — the gate never writes state and never passes itself (a gate that marks its own homework is not a gate).
+4. Re-run the gate: it MUST exit 0 now. If it does not, the set regressed — go back to step 2. Never advance on a non-zero gate exit.
+5. NEVER append a pass entry while content failures remain, and NEVER invent `engine`/`run-id` for a run that did not happen.
+
+**State lifecycle (two-key protocol — there is no `generated` state):**
 
 ```text
-pending
-  ↓ (skill produces artifact)
-generated
-  ↓ (skill self-verifies via Checklist)
-complete
-  ↓ (orchestrator presents summary to user)
-approved           ← user says "Approve"
-  (or)
-modified          ← user says "Modify" → loop back to skill
-paused            ← user says "Pause" → record progress for resume
+checklists.<doc>:  pending → complete        (skill, after Checklist self-verify)
+*.status:          pending → approved         (orchestrator, ONLY after user "Approve")
+user "Modify" → loop back to skill (status stays un-approved; checklists re-verify)
+user "Pause"  → record progress for resume (status stays un-approved)
 ```
 
 `checklists.<doc>` is set to `"complete"` by the skill after self-verify.
@@ -160,7 +167,9 @@ Pointer — validation is performed per-step by reading the `## Checklist` secti
 | 6 Functional Reqs | `Checklist` in `Functional_Requirements.md` master + `functional-requirements/_fr-skeleton.md` per-domain + `functional-requirements/_fr-uc-traceability.md` cross-cutting. **Plus Layout Leakage items** (contract §Layout Leakage Rule). **Plus the machine FR gate**: `python .agents/scripts/validate_fr.py <spec-dir>` — non-zero blocks Stage 7, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
 | 7 UX Flows | `Checklist` in `UX_Flows.md` master + `ux-flows/_ux-flows-skeleton.md` per-domain + `ux-flows/_cross-cutting-flows.md` cross-cutting. **Checklist only — no machine gate**: Stage 7 ships on checklist + review, and no script gates it. |
 | **Stage 3 UI direction** | `Checklist` in `Design_Direction.md` §§4–5 + VD annex. **Plus VD-annex checklist** called by `project-docs-design-direction`. First Glance Preservation checks. |
-| 8 Roadmap | `Checklist` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md`. **Plus the machine roadmap gate**: `python .agents/scripts/validate_roadmap.py <spec-dir>` — non-zero blocks Stage 8, and the run is appended to `state.validator_runs`. A checklist ticked in prose is not a gate; this is. |
+| 8 Roadmap | `Checklist` in `Project_Implementation_Roadmap.md` master + `roadmap/_roadmap-skeleton.md` per-domain + `roadmap/_dependency-graph.md` + `roadmap/_phase-summary.md`. **Plus the machine roadmap gate**: `python .agents/scripts/validate_roadmap.py <spec-dir>` — non-zero blocks completion, and the run is appended to `state.validator_runs` (entry schema + bootstrap protocol: see §State writes). A checklist ticked in prose is not a gate; this is. |
+
+**Gate bootstrap (all five machine gates):** the first run on a clean set always reports `gate-not-recorded` — expected, not a content failure. Fix content first, then append the pass entry (with `engine` + `run-id`, per the schema above) ONLY when it is the sole remaining failure, and re-run to exit 0. Full protocol: see §State writes.
 
 **Note:** `validate_traceability.py` belongs to the execution chain (`execution-implement`, `execution-quality-gates`), not to project-docs — it is never called from this workflow.
 
@@ -213,4 +222,4 @@ After Roadmap (stage 8) is approved, present:
 - **Next-step recommendation**: the `ios-spec` skill with `<feature-name>` for first feature
 - **Final status recorded** in project directory
 
-The `.project-docs-state.json` file ends in final state with all `checklists.*` = "approved" and `completed_steps` containing all 8 stage numbers.
+The `.project-docs-state.json` file ends in final state with all `checklists.*` = "complete", `design_direction.status` / `featurescreen.status` = "approved" with `confirmed_at` set, and `completed_steps` containing all 8 stage numbers.
