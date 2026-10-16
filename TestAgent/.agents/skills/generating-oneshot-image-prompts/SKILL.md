@@ -1,79 +1,147 @@
 ---
 name: generating-oneshot-image-prompts
-description: Generates production-ready, one-shot AI image prompts optimized for 1:1, 3:4, 4:3, 16:9, and 9:16 aspect ratios. Use when the user asks to write an image prompt, create visual art/photography prompts, design marketing visuals, or optimize prompts for Midjourney, Flux, DALL-E, Stable Diffusion, or Imagen. Do NOT trigger on CSS layout, front-end image resizing, or Python image processing code requests.
+description: Generates ONE copy-paste-ready AI image prompt (any language in, English prompt out) for GPT Image, Gemini/Nano Banana, Midjourney, Flux or SD, including from style reference images. Use when the user asks to write an image prompt or describes an image they want. Do NOT trigger on CSS layout, front-end image resizing, or Python image processing code.
 ---
 
 # Purpose
-Transform brief user concepts into **One-Shot Image Generation Prompts** with strict medium consistency, exact color control, and tailored spatial composition across five standard aspect ratios (`1:1`, `3:4`, `4:3`, `16:9`, `9:16`). Ensure the image generator produces the exact intended framing and style on the first run without token contradiction.
+Turn a brief user concept (often Vietnamese), optionally with style reference images, into exactly ONE image prompt that can be pasted straight into the user's image tool and produce the intended image on the first run: right subject, right style, right framing, and the canvas used efficiently.
+
+# Output contract (non-negotiable)
+1. Exactly ONE code block containing the complete prompt. Nothing else inside it: no headings outside the prompt, no "Prompt:" label, no alternatives, no separate negative block.
+2. Below the block, at most 2-3 short lines in the user's language: assumptions (tool, ratio, style, fill), one tweak tip, and for series work which part to keep fixed.
+3. No variants unless the user explicitly asks.
+4. Do not ask questions by default; infer. Ask ONE question only if a wrong guess makes the image useless (missing exact text to print, etc.).
+5. When the user says the result is "too basic / not creative / not like the reference", change the STYLE layer substantially (technique, palette, concept), not just adjectives.
 
 # Gotchas
-1. **Medium Cross-Contamination (CRITICAL):** Never mix 3D/photographic tokens (*lens focal length, f-stop aperture, shallow depth of field, foreground-to-background layering, realistic surface patina/grain, screen glow, environmental portrait, documentary perspective*) into a **2D Flat Vector / UI Illustration** prompt. Doing so breaks flat rendering and causes unwanted 3D shading or photorealistic artifacts.
-2. **Aspect Ratio Blindness:** Never simply append `--ar 16:9` or `--ar 9:16` without adjusting spatial composition phrasing. Always use the medium-appropriate framing directives from Step 2.
-3. **Inline Negative Phrasing (Zero-"No" Rule):** Never write negative words (*"no", "not", "without", "nothing", "never", "empty of"*) inside the main positive prompt (e.g., never write *"no gradient, no horizon line, nothing placed"*). Diffusion and transformer models attend to the negated nouns and render them anyway. Express all constraints as affirmative states (*"solid uniform flat fill, seamless background"*) and isolate all exclusions inside the Negative Prompt block.
-4. **UI Context Leakage:** When generating illustrations or assets meant to be placed inside a mobile or web app, NEVER mention `"mobile app screen"`, `"UI background"`, or `"website layout"` inside the prompt unless an actual device mockup frame is desired. Models will hallucinate phone bezels, status bars, and buttons. Describe only the visual canvas itself.
-5. **Color Drift & Abstract Prose:**
-   - Never rely solely on vague color names (*"warm cream", "near-black"*) when assets must share a consistent palette or match a UI background. Always pair semantic color descriptions with explicit Hex codes (e.g., `solid uniform warm cream background #FAF6F0`, `charcoal black ink #1A1918`).
-   - Eliminate abstract emotional adjectives (*"trustworthy, even-handed, quiet, deliberate"*) and filler buzzwords (*"8k, masterpiece, best quality, trending on ArtStation"*). Every token must describe a visible physical or geometric property.
+1. **Aspect ratio blindness:** a ratio parameter alone is not enough; adapt composition wording to the ratio (Step 3).
+2. **Shrinking subject:** words like "vignette", "spot illustration floating on white", "generous white space", "compact", "small scene", "minimal composition" make models shrink content to ~50-60% of the canvas. Never use them unless the user wants empty space. Always state fill explicitly (Step 4).
+3. **Tool-specific syntax:** `--ar`, `--s`, `--no` work ONLY in Midjourney. Otherwise write `Aspect ratio: X:Y.` as a sentence.
+4. **Keyword soup:** no filler (8k, masterpiece, best quality, trending on ArtStation, hyper-realistic). Use concrete physical/visual descriptors. For realism, the single word "photorealistic" works.
+5. **Negatives depend on the tool:**
+   - GPT Image / Gemini / Nano Banana / Ideogram: prefer affirmative states, then ONE short closing exclusion line inside the block ("No text, no logos, no watermark.").
+   - Midjourney: `--no a, b`.
+   - SD / Flux with a negative field: block stays affirmative; suggested negatives go in the note line.
+6. **Wrong default style:** do not force cinematic photography onto UI illustrations, logos, infographics, icons or stickers.
+7. **Camera gear is a look:** at most one lens hint, only for photographic looks.
+8. **Generic = boring:** "friendly character with floating app cards" produces stock-looking art. Give the character a concrete identity (age vibe, hairstyle, outfit detail), a specific action, and one memorable visual idea.
 
-# Inputs
-- **Core Subject:** The main entity, scene, or graphic concept requested by the user.
-- **Medium Mode:**
-  - **Mode A (Photography / 3D / Cinematic):** Realistic photography, studio still-life, macro, or 3D renders.
-  - **Mode B (2D Flat Vector / UI Spot Illustration):** Flat vector graphics, minimalist icons, spot illustrations, and editorial line art.
-- **Target Aspect Ratio:** `1:1`, `3:4`, `4:3`, `16:9`, or `9:16` (Default to `1:1` primary + quick variants if unspecified).
-- **Color Palette / Hex Tokens (Optional):** Specific Hex codes for background, primary ink/stroke, and accent colors (Default to natural palette for Mode A, or specify cohesive Hex tokens if part of a multi-asset series).
+# Step 1: Extract the need and fill defaults
+Slots: PURPOSE/PLATFORM, SUBJECT, ACTION/POSE/GAZE, SETTING, STYLE/MEDIUM, STYLE REFERENCE (if any), COMPOSITION, FILL, LIGHTING/MOOD, COLOR (hex if given), TEXT IN IMAGE, RATIO, CONSTRAINTS, TOOL.
 
-# Procedure
+| Purpose | Default style | Ratio | Default fill |
+|---|---|---|---|
+| App onboarding / empty state / spot illustration | clean semi-flat vector, thin outlines + flat fills, limited palette, white bg | 1:1 (or 4:3 if the slot is wide) | 90-95% |
+| Icon / sticker / logo | flat vector, simple silhouette | 1:1 | 85-90% (logo 70-80%, needs breathing room) |
+| Product / e-commerce | commercial studio product photography | 1:1 | product 75-85%, full frame used by surface + backdrop |
+| Facebook/Instagram feed | photorealistic or bold graphic | 4:5 | full bleed |
+| Story / Reels / TikTok | bold, high contrast | 9:16 | full bleed, key content in central safe zone |
+| YouTube thumbnail / web hero / slide | punchy photo or graphic | 16:9 | full bleed, subject 40-55% on one third |
+| Poster / flyer | graphic layout or editorial photo | 3:4 | full bleed, reserved text zone stated |
+| Infographic | clean flat design, every label listed | 3:4 | 90-95% |
+| No purpose given | cinematic editorial photo (real subjects) / high-end concept art (fantasy) | 1:1 | full bleed |
 
-## Step 1: Select the Medium Track
-Determine whether the target image belongs to **Mode A (Photography / 3D)** or **Mode B (2D Flat Vector / Illustration)**. All subsequent layers MUST strictly follow the selected track.
-- *Engineering Flag:* If the requested asset is purely basic geometric primitives (e.g., a blank rounded rectangle border or an exact $N \times M$ mathematical grid with zero organic illustration), include a brief note recommending native code/Figma rendering alongside the AI prompt.
+Tool default: unknown = natural-language format (works in GPT Image, Gemini, Flux, Ideogram, Seedream).
 
-## Step 2: Apply Aspect Ratio Composition Rules (Medium-Specific)
-Select and inject the spatial framing directives matching BOTH the target aspect ratio and the selected Medium Mode:
+# Step 2: Style reference images (when the user provides them)
+Reference images can arrive two ways; handle both.
 
-| Aspect Ratio | Mode A: Photography / 3D Directives | Mode B: 2D Flat Vector / UI Illustration Directives |
-| :--- | :--- | :--- |
-| **`1:1`** (Square) | `Centered symmetrical composition`, `tight medium or macro shot`, `radial balance`, `clean perimeter negative space`, `shot on 50mm f/4 lens`. | `Centered 2D composition`, `symmetrical geometric balance`, `single focal graphic centered in frame`, `generous uniform negative space around the perimeter`. |
-| **`3:4`** (Vertical) | `Vertical portrait framing`, `rule of thirds placement`, `shallow depth of field`, `layered foreground-to-background separation`, `shot on 85mm f/2 lens`. | `Vertical 3:4 layout`, `upper-third or centered vertical graphic alignment`, `clean flat 2D hierarchy`, `generous top and bottom margins`. |
-| **`4:3`** (Horizontal) | `Classic horizontal framing`, `balanced mid-ground subject`, `natural studio or documentary perspective`, `shot on 35mm lens`. | `Horizontal 4:3 layout`, `balanced side-by-side or centered 2D graphic arrangement`, `wide even left-and-right margins`, `strictly flat orthographic 2D plane`. |
-| **`16:9`** (Widescreen) | `Cinematic widescreen framing`, `off-center rule of thirds subject`, `expansive horizontal environment`, `horizontal leading lines`, `24mm wide-angle lens`. | `Widescreen 16:9 horizontal composition`, `asymmetric rule-of-thirds 2D layout`, `clean horizontal flow with expansive negative space`. |
-| **`9:16`** (Tall Vertical) | `Tall vertical composition`, `strong vertical leading lines`, `full-body or vertical studio framing with generous headroom and foreground depth`. | `Tall 9:16 vertical composition`, `vertically stacked 2D geometric arrangement`, `generous upper and lower negative space for UI overlay`. |
+**A. Images shared with Claude in chat.** Analyze them and translate the style into text, because the image tool may never see them. Build a "Style DNA" covering:
+- Medium & technique (semi-flat vector, gouache, 3D clay, isometric, line art...)
+- Line work: outline presence, weight, color (e.g. thin dark-navy strokes, mixed with unoutlined shapes)
+- Fills & shading: flat / soft gradient / grain / cel shading, highlight style
+- Palette: 3-5 colors with approximate hex, plus the role of each (dominant, accent, background)
+- Character design: proportions (small head, elongated limbs), face detail level, clothing simplicity
+- Background treatment: pure white, blob shape, circle, gradient, scenery detail level
+- Detail density & decorative motifs (dots, sparkles, dashed lines, tiny clouds)
+- Composition & FILL: measure how much of the frame the artwork occupies in the reference and match it unless the user asked otherwise
+- Mood
 
-## Step 3: Assemble the 5-Layer One-Shot Formula
-Construct the prompt as a single cohesive, affirmative English paragraph ordered from highest to lowest token priority:
+When several references are given, extract only the shared traits and state the palette choice explicitly if they differ.
+Describe the style in generic terms; never name a brand, the app in the reference, or a living artist, and never copy the reference's logos, text or exact subject.
 
-> **`[1. Medium & Canvas]` + `[2. Subject & Geometry/Details]` + `[3. State & Arrangement]` + `[4. Aspect-Ratio Framing]` + `[5. Color Palette & Lighting/Fill]`**
+**B. The user will attach the reference in the image tool.** Still write the Style DNA in text (it makes the prompt robust), and add near the start:
+`Use the attached image only as a style reference: match its line work, color palette, shading, character proportions and level of detail. Do not copy its subject, layout, text or logos.`
+With multiple attachments: `Image 1: style reference. Image 2: character reference...` and say what each controls.
+If it is unclear whether they will attach it, write the text-only version and mention in the note which line to add if they attach the image.
 
-### Track A: Photography / 3D Formula
-1. **Layer 1 (Medium & Canvas):** Define the exact photographic style (e.g., *Overhead flat lay studio macro photography*, *Restrained studio still-life photograph*).
-2. **Layer 2 (Subject & Micro-Details):** Specify physical materials and tactile textures (e.g., *blank handmade cotton paper sheet with subtle laid-paper grain and soft deckle edges*).
-3. **Layer 3 (State & Arrangement):** Describe physical placement and stillness or motion (e.g., *resting flat with a clean vertical gap between the journal and envelope*).
-4. **Layer 4 (Aspect-Ratio Framing & Optics):** Insert **Mode A** directives from Step 2 (including focal length and depth of field).
-5. **Layer 5 (Lighting & Color Palette):** Specify light direction, shadow softness, and tonal palette with Hex anchors if required (e.g., *soft diffused top-left studio daylight, monochromatic warm cream palette #FAF6F0 with gentle natural edge falloff*).
+**Series consistency:** put the Style DNA in a fixed `Style:` paragraph that the user reuses verbatim for every screen; only the `Subject:` line changes. Say this in the note.
 
-### Track B: 2D Flat Vector / UI Illustration Formula
-1. **Layer 1 (Medium & Canvas):** Define the 2D graphic medium and solid background color with Hex code (e.g., *Minimalist 2D flat vector spot illustration on a solid uniform warm cream background #FAF6F0*).
-2. **Layer 2 (Subject & Crisp Geometry):** Describe simplified 2D shapes, line weights, and crisp vector edges without 3D textures (e.g., *a single small vintage bell in flat muted ochre brass #C5A059 with a clean charcoal black #1A1918 clapper line and one single thin curved sound-wave arc above*).
-3. **Layer 3 (State & Arrangement):** Specify 2D alignment, spacing, and proportions (e.g., *perfectly centered and upright with crisp geometric precision*).
-4. **Layer 4 (Aspect-Ratio Framing):** Insert **Mode B** directives from Step 2 (strictly 2D layout and margin geometry — NO camera lenses or depth-of-field terms).
-5. **Layer 5 (Color & Fill Rules):** State exact Hex color assignments and affirmative flat-fill rules (e.g., *strictly two-tone palette using warm cream #FAF6F0 and charcoal black #1A1918, uniform flat unshaded solid fills throughout with crisp vector edges*).
+# Step 3: Aspect ratio composition rules
+| Ratio | Geometry | Composition directives |
+|---|---|---|
+| **1:1** | Central equilibrium | centered composition, balanced radial arrangement, content spread toward all four sides |
+| **4:5 / 3:4** | Editorial portrait, product showcase | vertical framing, rule of thirds, three-quarter body or vertical studio shot, layered foreground-to-background |
+| **4:3** | Documentary, lifestyle, wide UI slot | classic horizontal framing, environmental scene, balanced mid-ground subject |
+| **16:9** | Cinematic panorama, hero banner | widescreen, subject on a third, environment fills the rest (not blank), horizontal leading lines, copy area on the opposite side if needed |
+| **9:16** | Mobile story, towering scale | tall vertical composition, vertical leading lines, low/high angle, full-body framing, essential content inside the central safe zone (top/bottom ~15%) |
 
-## Step 4: Handle Typography (If Requested)
-- If text is required: Enclose the exact string in double quotes (`featuring the exact text "YOUR TEXT"`) and specify font style, color Hex, and placement.
-- If text must NOT appear: Do not mention text in the positive prompt; place `text, letters, numbers, typography, watermark, signature` in the Negative Prompt block.
+# Step 4: Fill & margin control (always include)
+Models follow percentages only loosely, so combine three anchors:
+1. **Framing phrase:** "tightly zoomed-in, edge-to-edge composition" (or "full-bleed" for photos/posters).
+2. **Percentage:** "the artwork fills about 90-95% of the canvas width and height, leaving only a thin margin of about 3-5%".
+3. **Edge anchors:** name which elements touch which edges, e.g. "the top of the pin sits near the top edge, the feet near the bottom edge, buildings extend to the left and right edges". Add "No large empty areas anywhere in the frame."
 
-## Step 5: Validation Loop
-Verify the drafted prompt against this checklist before outputting. Revise immediately if any check fails:
-- [ ] **Zero Medium Contamination:** If Mode B (2D Vector), are all camera lenses (`35mm`, `50mm`), depth terms (`foreground-to-background`, `shallow depth of field`, `environmental portrait`), lighting glow, and realistic aging textures (`patina`, `grain`) completely absent?
-- [ ] **Zero Inline Negatives:** Is the positive prompt 100% free of words like `"no"`, `"not"`, `"without"`, `"nothing"`, `"unrung"`, or `"empty of"`?
-- [ ] **Zero UI Context Leakage:** Are phrases like `"mobile app screen"` or `"app background"` removed from the positive prompt?
-- [ ] **Explicit Color Anchors:** Are semantic color names paired with consistent Hex codes (e.g., `#FAF6F0`, `#1A1918`) when consistency across assets is required?
-- [ ] **Zero Abstract Filler:** Are non-visual emotional words (*"trustworthy, quiet, deliberate"*) and junk buzzwords (*"8k, masterpiece"*) stripped out?
+- Background shape (blob/circle) should stretch almost to the edges or be slightly cropped by them.
+- For reserved text areas (poster, banner): state the zone and size instead ("the left 35% is a calm, uncluttered area for headline text; the subject and scene fill the remaining 65%").
+- For logos keep 70-80% with even padding, stated explicitly.
+- Tweak tip for the note: if still too small, use "fills 95-98%, the background shape is slightly cropped by the edges".
+
+# Step 5: Assemble the prompt (fluent English, priority order)
+`[1 Medium & style + purpose] + [2 Subject & details] + [3 Action, pose, gaze] + [4 Composition, fill & camera] + [5 Environment & depth] + [6 Lighting, color, mood]`
+
+1. First sentence = medium/style + purpose ("A clean semi-flat vector illustration for a mobile app onboarding screen..."). Never open with "Please generate".
+2. Subject with concrete identity and textures/details.
+3. Action and gaze; for people add body framing ("full body visible, feet included").
+4. Step 3 + Step 4 directives (+ one lens hint only for photos).
+5. Foreground / mid-ground / background layers (for flat UI art: background shape + small motifs).
+6. Light, palette (hex if known), mood.
+
+Use short labeled lines for complex prompts: `Style:` / `Subject:` / `Framing:` / `Text:` / final exclusions / `Aspect ratio:`. Labeled lines are mandatory when a style reference or series is involved. Midjourney: always one paragraph.
+
+# Step 6: Typography (if requested)
+- Exact string in double quotes, original language: `Text (exact, verbatim): "Cà phê muối - 29K"`; for Vietnamese add `with Vietnamese diacritics rendered correctly`; add `Render this text exactly once.`
+- Font style, color, size, placement inside the reserved zone.
+- Spell uncommon brand names letter by letter.
+- UI illustrations (onboarding, empty states): default NO text; titles live in the app UI.
+- Midjourney is weak at text: few words only, or suggest GPT Image / Nano Banana in the note.
+
+# Step 7: Special modes
+- **Editing an attached image:** "Change only X. Keep everything else exactly the same: face, identity, pose, background, lighting, framing, colors."
+- **Same character across images:** fixed character block reused verbatim + "same character, do not redesign"; suggest attaching the first result as character reference.
+- **Originality:** no copyrighted characters, real brands the user doesn't own, or real identifiable people in misleading/sexual contexts; offer an original alternative. Logos and mascots get "original, non-infringing design".
+
+# Step 8: Tool formatting (end of block)
+- **Unknown / GPT Image / Gemini / Flux / Ideogram:** final lines `No text, no letters, no logos, no watermark.` (adapt) then `Aspect ratio: X:Y.`
+- **Midjourney V7:** one paragraph, parameters last, nothing after: `--ar X:Y --s N` (0-250 faithful, 300-1000 artistic) `[--no a, b] [--raw] [--sref URL if the user provides a hosted reference]`. No `::` multi-prompts.
+- **SD / SDXL:** comma-separated descriptive phrases, subject first; negatives in the note line.
+
+# Step 9: Validation loop (revise before output if any fails)
+- [ ] Exactly one code block, pasteable as-is into the target tool?
+- [ ] Style + purpose in the first sentence?
+- [ ] Composition matches the ratio?
+- [ ] Fill stated with all three anchors (framing phrase, %, edge anchors) and no shrinking words (Gotcha 2)?
+- [ ] If references given: Style DNA covers technique, lines, fills, palette, proportions, background, density, fill; no brand/artist names; attach-line handled?
+- [ ] Character/subject specific, not generic?
+- [ ] Ratio syntax right for the tool; negatives handled per Gotcha 5?
+- [ ] In-image text verbatim with placement, or explicitly no text?
 
 # Output Format
-Always return the final response using this exact template:
 
-### 🎯 Primary One-Shot Prompt (`[Selected Aspect Ratio]` — `[Mode A: Photography | Mode B: 2D Flat Vector]`)
 ```text
-[Complete 5-Layer Affirmative English Prompt] --ar [X:Y]
+[Complete prompt formatted for the target tool]
+```
+[2-3 short lines in the user's language: assumptions, tweak tip, what to keep fixed for a series / line to add if attaching the reference]
+
+# Example (style reference shared in chat: teal semi-flat onboarding illustrations)
+
+```text
+A clean semi-flat vector illustration for a mobile app onboarding screen.
+Style: modern product onboarding art with crisp thin dark-navy outlines combined with flat color fills, minimal soft shading, no gradients or textures. Limited monochrome teal palette: deep teal #1F7A72, mint #A8E6CF, pale aqua #DFF5F0, charcoal #2B2D33 accents, on a pure white background. Slim stylized characters with small heads, elongated limbs and simple facial features. Light decorative motifs: tiny dots, small line-art clouds, dashed route lines.
+Subject: a young woman with a messy bun, mint T-shirt and deep-teal trousers walks confidently while looking at her smartphone; a large teal location pin floats above her hand. Behind her, line-art city buildings and simple round trees with pale aqua fills sit on a large soft mint blob shape, with a dashed route curving across the ground.
+Framing: tightly zoomed-in, edge-to-edge composition. The artwork fills about 90-95% of the canvas width and height with only a thin white margin of 3-5%. The mint blob stretches almost to all four edges; the top of the pin sits near the top edge, her feet near the bottom edge, buildings and trees extend to the left and right edges. No large empty areas anywhere in the frame.
+Mood: calm, friendly, trustworthy, polished.
+No text, no letters, no logos, no watermark.
+Aspect ratio: 1:1.
+```
+Giữ nguyên dòng Style và Framing cho cả bộ, chỉ thay dòng Subject cho từng màn. Nếu đính kèm ảnh mẫu vào công cụ, thêm câu "Use the attached image only as a style reference..." ngay sau dòng đầu. Ảnh còn thụt thì tăng lên 95-98%.

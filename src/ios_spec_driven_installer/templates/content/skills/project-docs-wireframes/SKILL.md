@@ -40,7 +40,7 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_onboarding.md` — onboarding-set contract (FS-owned; read when the FS index holds onboarding screens — §§2/4 bind P0/P5/P7/P10)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_visual-research.md` — visual-research contract (FS-shared; read at stage 5 — manifest required as Stage-3 output; ANALYSIS axes only, never pixels)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_prompt-authoring.md` — how to compose each image-brief prompt + negative (anatomy + rules)
-- `generating-oneshot-image-prompts` — one-shot prompt craft: 5-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
+- `generating-oneshot-image-prompts` — one-shot prompt craft: 9-step procedure, per-aspect framing, output contract (invoke; its default medium is overridden by `Design_Direction.md` §5)
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
