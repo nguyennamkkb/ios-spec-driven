@@ -10,7 +10,8 @@ heading-only domain file, missing state coverage, a missing back-fill, a
 missing stage-5 gate record, an onboarding set with fewer than 6 screens or
 missing hero slots, or an image asset (AST-XXX) whose registry row
 is missing, uncited, mis-aspect-ratioed, alt-less, prompt-less, or styled
-without citing Design_Direction.md §5.
+without citing Design_Direction.md §5 and opening its prompt with the §5
+Style lock block (`asset-style-drift`).
 
 Run:   python3 scripts/validate_wireframe.py <spec-dir> [--allow-backfill]
 Exit:  0 clean · 1 failures, printed as "<file> <WF-id> <check>"
@@ -33,10 +34,11 @@ file or it dangles; a domain file either carries its §A–§G body or it
 is an empty shell.
 """
 
-import json
 import re
 import sys
 from pathlib import Path
+
+from _gate_state import record_failures
 
 WF = re.compile(r"\bWF-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
@@ -729,6 +731,20 @@ def main(spec: Path, allow_backfill: bool) -> int:
     m = re.search(r"aspect\s*∈\s*\{([^}]*)\}", dd_text)
     allowed = ({c.strip() for c in re.split(r"[,·]", m.group(1)) if c.strip()}
                if m else set()) or {"3:4", "4:3", "16:9", "9:16", "1:1"}
+    # D1: the DD §5 Style lock block — every prompt opens with it verbatim.
+    lock = re.search(r"\*\*Style lock block\*\*.*?```text\n(.*?)```",
+                     dd_text, re.S)
+    style_lock = re.sub(r"\s+", " ", lock.group(1)).strip() if lock else ""
+    # D2: the palette values the DD declared. A prompt may only carry these
+    # (an invented hex is style drift) and must state a background at all.
+    DD_HEX = set(re.findall(r"#[0-9A-Fa-f]{6}\b", dd_text))
+    PROMPT_HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
+    INLINE_NEGATIVE = re.compile(r"\b(?:no|not|without|never)\b", re.I)
+    UI_WORD = re.compile(r"\b(?:screen|button|navbar|headline|label|caption)\b",
+                         re.I)
+    # A UI word may only appear bound to a textless shape (lesson 1).
+    UI_BOUND = re.compile(r"(?:shape|bars|blocks|silhouette|redacted)", re.I)
+    BLEND = re.compile(r"^(?:edge-to-edge|tone-match #[0-9A-Fa-f]{6})$")
 
     reg_rows: list = []
     if registry.exists():
@@ -839,6 +855,48 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append(f"wireframes/_asset-registry.md {r['id']} "
                          "asset-no-prompt (row has no produce-ready prompt — "
                          "see the prompt-authoring anatomy)")
+        elif not style_lock:
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-style-drift (Design_Direction.md §5 carries no "
+                         "Style lock block — declare the 3–5 literal style "
+                         "lines there, then open the prompt with them)")
+        elif style_lock not in re.sub(r"\s+", " ", r["prompt"]):
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-style-drift (prompt does not carry the "
+                         "Design_Direction.md §5 Style lock block verbatim — "
+                         "the block opens every prompt)")
+        if r["prompt"] and r["prompt"] != "[..]":
+            prompt_hex = set(PROMPT_HEX.findall(r["prompt"]))
+            if not prompt_hex:
+                fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                             "asset-prompt-no-background (prompt states no "
+                             "background colour — write the concrete #hex "
+                             "the DD §5 palette declares)")
+            bad_neg = INLINE_NEGATIVE.search(r["prompt"])
+            if bad_neg:
+                fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                             f"asset-inline-negative ({bad_neg.group(0)!r} in "
+                             "the prompt — exclusions belong in the `negative` "
+                             "field; the prompt stays all-affirmative)")
+            for uw in UI_WORD.finditer(r["prompt"]):
+                tail = r["prompt"][uw.end():uw.end() + 40]
+                if not UI_BOUND.search(tail):
+                    fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                                 f"asset-ui-leak ({uw.group(0)!r} names UI "
+                                 "in the prompt — bind it to a textless "
+                                 "shape or drop the word)")
+                    break
+        blend = r.get("blend", "").strip()
+        if not BLEND.match(blend):
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         "asset-no-blend (blend must be `edge-to-edge` or "
+                         "`tone-match #hex` — background blend is a "
+                         "pre-decision)")
+        elif blend.startswith("tone-match") and blend.split()[-1] not in DD_HEX:
+            fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                         f"asset-blend-drift (tone-match {blend.split()[-1]} "
+                         "is not a Design_Direction.md §5 tone — the app "
+                         "background is immutable, an image never drags it)")
         if not r["negative"] or r["negative"] == "[..]":
             fails.append(f"wireframes/_asset-registry.md {r['id']} "
                          "asset-no-negative (row has no negative prompt — "
@@ -852,6 +910,47 @@ def main(spec: Path, allow_backfill: bool) -> int:
             fails.append(f"wireframes/_asset-registry.md {r['id']} "
                          "asset-no-placement (block has no placement math — "
                          "cover-crop or aspect-lock with file dimensions)")
+        else:
+            placement = r["placement"].strip()
+            kind_m = re.match(r"^(cover-crop|aspect-lock)\b", placement)
+            dims = [tuple(int(n) for n in pair)
+                    for pair in re.findall(r"(\d+)\s*×\s*(\d+)", placement)]
+            aspect = r["aspect"]
+            dims_m = re.fullmatch(r"(\d+):(\d+)", aspect)
+            ratio = (int(dims_m.group(2)) / int(dims_m.group(1))
+                     if dims_m else 0)  # slot_h = slot_w × ratio
+            variants = r.get("variants", "")
+            factor = 2 if ("@2x" in variants and "@3x" not in variants) else 3
+
+            def mismatch(why: str) -> None:
+                fails.append(f"wireframes/_asset-registry.md {r['id']} "
+                             f"asset-placement-mismatch ({why})")
+
+            if not kind_m or len(dims) < 2 or not ratio:
+                mismatch("placement must be `cover-crop <file W>×<file H> → "
+                         "<slot W>×<slot H>` or `aspect-lock <slot W>×<slot H>, "
+                         "file <file W>×<file H>` — measure the file first")
+            elif kind_m.group(1) == "aspect-lock":
+                (slot_w, slot_h), (file_w, file_h) = dims[0], dims[1]
+                if abs(slot_h - slot_w * ratio) > 0.02 * slot_w * ratio:
+                    mismatch(f"slot {slot_w}×{slot_h} is not {aspect} "
+                             f"(slot_h = slot_w × {aspect} = "
+                             f"{round(slot_w * ratio)})")
+                if abs(file_h - file_w * ratio) > 0.02 * file_w * ratio:
+                    mismatch(f"file {file_w}×{file_h} is not {aspect}")
+                elif file_w < slot_w * factor:
+                    fails.append(
+                        f"wireframes/_asset-registry.md {r['id']} "
+                        f"asset-under-resolution (file {file_w}×{file_h} < "
+                        f"{factor}× slot {slot_w} — content slots ship at "
+                        f"@{factor}x)")
+            else:
+                (file_w, file_h), (slot_w, slot_h) = dims[0], dims[1]
+                scale = slot_h / file_h if file_h else 0
+                if file_w * scale < slot_w * 0.98:
+                    mismatch(f"cover-crop {file_w}×{file_h} scaled to "
+                             f"{slot_h:.0f}pt covers {file_w * scale:.0f}pt "
+                             f"< slot {slot_w}pt — it leaves bands")
 
     # --- FS image carriers (`source: produced`) must be briefed ---------------
     # A §3 `imagery:` sub-line with `source: produced` (the strict default when
@@ -948,40 +1047,10 @@ def main(spec: Path, allow_backfill: bool) -> int:
                                  "never landed)")
 
     # --- the gate must have run: its own record is the only proof ------------
-    # (Appended by the skill/orchestrator after a run — see the bootstrap protocol
-    # in `project-docs-workflow` §State writes: the first run on a clean set still
-    # reports `gate-not-recorded`; the agent appends a pass entry ONLY when the
-    # content checks are clean, then re-runs to exit 0. The script itself never
-    # writes state — a gate that marks its own homework is not a gate. A
-    # missing state file fails closed: no record, no pass. A well-formed pass
-    # carries non-empty `engine` + `run-id` — hand-written records without
-    # provenance fail `record-incomplete`, never count as a pass.)
-    state_path = spec / ".project-docs-state.json"
-    if not state_path.exists():
-        fails.append("no-state (.project-docs-state.json is missing — the gate "
-                     "is fail-closed: no record, no pass)")
-    else:
-        try:
-            runs = json.loads(state_path.read_text(
-                encoding="utf-8")).get("validator_runs") or []
-        except (json.JSONDecodeError, OSError):
-            runs = []
-        staged = [r for r in runs
-                  if r.get("stage") == 5
-                  and r.get("script") == "validate_wireframe.py"]
-        good = [r for r in staged
-                if r.get("result") == "pass"
-                and isinstance(r.get("engine"), str) and r["engine"].strip()
-                and isinstance(r.get("run-id"), str) and r["run-id"].strip()]
-        if not good:
-            if staged:
-                fails.append("record-incomplete (state.validator_runs has a "
-                             "validate_wireframe.py stage-5 record but no well-formed pass: "
-                             "need result=pass + non-empty engine + non-empty run-id — "
-                             "hand-written records without provenance do not count)")
-            else:
-                fails.append("gate-not-recorded (state.validator_runs has no "
-                             "validate_wireframe.py stage-5 pass)")
+    # (Protocol: `project-docs-workflow` §State writes. The shared contract —
+    # state shape, record hinge, issued run-id — lives in `_gate_state.py`.)
+    fails.extend(record_failures(spec, 5, "validate_wireframe.py",
+                                 content_clean=not fails))
 
     return report()
 

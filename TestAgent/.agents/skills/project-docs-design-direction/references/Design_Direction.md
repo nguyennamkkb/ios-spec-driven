@@ -167,6 +167,17 @@ Imagery (type, crop behaviour, content treatment, hierarchy):
 
 Imagery type: [photography / illustration / generated / mixed]. Crop: aspect ∈ {3:4, 4:3, 16:9, 9:16, 1:1} (the allowed set — every `AST-XXX` asset in the wireframe asset registry must use one of these), focal point [..], safe area [..]. Treatment: filters [..], overlays [..], text-over-image policy [..]. Hierarchy: primary [size + position], secondary [..], tertiary [..].
 
+**Style lock block** — 3–5 literal lines, and every `AST-XXX` `prompt:` opens with them *verbatim* (the Stage-5 gate fails `asset-style-drift` when it does not). Affirmative wording only: a prompt never contains `no` / `not` / `without` / `never`, so state prohibitions as what IS there and keep exclusions in the registry `negative` field. Concrete values only — never `on-brand`, `app palette`, or a reference to this section.
+
+```text
+[medium + treatment — e.g. Flat vector spot illustration, restrained duotone]
+[palette, name + #hex per colour — e.g. warm paper #F5EFE4; muted clay #C4744E; sage #8AA08A]
+[surface rule — e.g. uniform flat solid fills, crisp vector edges, single flat plane]
+[canvas rule — e.g. flat paper surface, uniform tonal field]
+```
+
+**Background policy (fixed).** The app background is immutable: `blend: tone-match <hex>` in an asset block MUST name a hex already declared here — an image never drags the screen tone with it. An image whose background differs from the app tone takes `blend: edge-to-edge` instead. Cut-out/alpha delivery is out of contract; every asset ships its own full background.
+
 Iconography (style, weight, filled/outlined rules, sizes):
 
 Icon style: [filled / outlined / duotone / mixed]; weight [light / regular / medium / semibold / bold]. Filled vs outlined by role — navigation [..], actions [..], status [..]. Sizes: small [N]pt, medium [N]pt, large [N]pt.
@@ -229,6 +240,8 @@ First Glance Preservation — for **every** `EI-XXX` in §2, verify the visual r
 - [ ] **[REQUIRED]** Every `VD-XXX` in §5 allocated by `project-docs-design-direction` after UI Gate (no other writer) (§7)
 - [ ] **[REQUIRED]** §5 carries **all 12 sections** — typography · colour · spacing · shape · surface · imagery · iconography · motion · component states · accessibility · adaptive behaviour · First Glance preservation. A missing section is an incomplete contract, not a later task (§7)
 - [ ] **[REQUIRED]** §5 imagery declares the allowed aspect set (`3:4 · 4:3 · 16:9 · 9:16 · 1:1`) — it is the single source of truth every `AST-XXX` asset must be validated against (§7)
+- [ ] **[REQUIRED]** §5 imagery carries a `Style lock block` (3–5 literal lines: medium + treatment, palette with #hex, surface rule, canvas rule; affirmative wording) — every `AST-XXX` prompt opens with it verbatim, and the wireframe gate fails `asset-style-drift` without it (§7)
+- [ ] **[REQUIRED]** §5 imagery declares the immutable app background tone (`blend: tone-match <hex>` in the asset registry may only name a hex from here) and the cut-out/alpha policy (out of contract: every asset ships its own full background) (§7)
 - [ ] **[REQUIRED]** §5 component registry uses canonical `COMP / Name` labels and each entry has a state matrix — Stage 4 and Stage 5 bind to these names (§7)
 - [ ] **[REQUIRED]** §5 First Glance Preservation has one verified row per `EI-XXX` in §2 — every row checked, none left as `[..]` (§7)
 - [ ] **[REQUIRED]** §6 conventions concrete (no "follow platform guidelines" hand-waving) (§7)

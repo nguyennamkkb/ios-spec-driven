@@ -21,10 +21,11 @@ hex and its surface, so it can be recomputed. A direction that names its own
 numbers is the one place a gate can hold it to them.
 """
 
-import json
 import re
 import sys
 from pathlib import Path
+
+from _gate_state import record_failures
 
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 # An EI thesis that names one screen is that screen's, not a reusable category.
@@ -716,38 +717,10 @@ def main(spec: Path, allow_backfill: bool) -> int:
                              f"({len(gone)} template item(s) dropped)")
 
     # The gate must have run: its own record in the state file is the only proof.
-    # (Appended by the skill/orchestrator after a run — see the bootstrap protocol
-    # in `project-docs-workflow` §State writes: the first run on a clean set still
-    # reports `gate-not-recorded`; the agent appends a pass entry ONLY when the
-    # content checks are clean, then re-runs to exit 0. The script itself never
-    # writes state — a gate that marks its own homework is not a gate. A
-    # missing state file fails closed: no record, no pass. A well-formed pass
-    # carries non-empty `engine` + `run-id` — hand-written records without
-    # provenance fail `record-incomplete`, never count as a pass.)
-    state_path = spec / ".project-docs-state.json"
-    if not state_path.exists():
-        fails.append("no-state (.project-docs-state.json is missing — the gate "
-                     "is fail-closed: no record, no pass)")
-    else:
-        try:
-            runs = json.loads(state_path.read_text(
-                encoding="utf-8")).get("validator_runs") or []
-        except (json.JSONDecodeError, OSError):
-            runs = []
-        staged = [r for r in runs
-                  if r.get("stage") == 4 and r.get("script") == "validate_handoff.py"]
-        good = [r for r in staged
-                if r.get("result") == "pass"
-                and isinstance(r.get("engine"), str) and r["engine"].strip()
-                and isinstance(r.get("run-id"), str) and r["run-id"].strip()]
-        if not good:
-            if staged:
-                fails.append("record-incomplete (state.validator_runs has a "
-                             "validate_handoff.py stage-4 record but no well-formed pass: "
-                             "need result=pass + non-empty engine + non-empty run-id — "
-                             "hand-written records without provenance do not count)")
-            else:
-                fails.append("gate-not-recorded (state.validator_runs has no stage-4 pass)")
+    # (Protocol: `project-docs-workflow` §State writes. The shared contract —
+    # state shape, record hinge, issued run-id — lives in `_gate_state.py`.)
+    fails.extend(record_failures(spec, 4, "validate_handoff.py",
+                                 content_clean=not fails))
 
     for line in fails:
         print(line)

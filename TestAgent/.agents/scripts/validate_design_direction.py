@@ -23,10 +23,11 @@ screen name either appears in a thesis that must stay screen-agnostic or
 it does not.
 """
 
-import json
 import re
 import sys
 from pathlib import Path
+
+from _gate_state import record_failures
 
 EI = re.compile(r"\bEI-\d{3}\b")
 UC = re.compile(r"\bUC-\d{3}\b")
@@ -362,40 +363,10 @@ def main(spec: Path) -> int:
         fails.extend(run_visual_structure_checks(spec))
 
     # --- the gate must have run: its own record is the only proof ------------
-    # (Appended by the skill/orchestrator after a run — see the bootstrap protocol
-    # in `project-docs-workflow` §State writes: the first run on a clean set still
-    # reports `gate-not-recorded`; the agent appends a pass entry ONLY when the
-    # content checks are clean, then re-runs to exit 0. The script itself never
-    # writes state — a gate that marks its own homework is not a gate. A
-    # missing state file fails closed: no record, no pass. A well-formed pass
-    # carries non-empty `engine` + `run-id` — hand-written records without
-    # provenance fail `record-incomplete`, never count as a pass.)
-    state_path = spec / ".project-docs-state.json"
-    if not state_path.exists():
-        fails.append("no-state (.project-docs-state.json is missing — the gate "
-                     "is fail-closed: no record, no pass)")
-    else:
-        try:
-            runs = json.loads(state_path.read_text(
-                encoding="utf-8")).get("validator_runs") or []
-        except (json.JSONDecodeError, OSError):
-            runs = []
-        staged = [r for r in runs
-                  if r.get("stage") == 3
-                  and r.get("script") == "validate_design_direction.py"]
-        good = [r for r in staged
-                if r.get("result") == "pass"
-                and isinstance(r.get("engine"), str) and r["engine"].strip()
-                and isinstance(r.get("run-id"), str) and r["run-id"].strip()]
-        if not good:
-            if staged:
-                fails.append("record-incomplete (state.validator_runs has a "
-                             "validate_design_direction.py stage-3 record but no well-formed pass: "
-                             "need result=pass + non-empty engine + non-empty run-id — "
-                             "hand-written records without provenance do not count)")
-            else:
-                fails.append("gate-not-recorded (state.validator_runs has no "
-                             "validate_design_direction.py stage-3 pass)")
+    # (Protocol: `project-docs-workflow` §State writes. The shared contract —
+    # state shape, record hinge, issued run-id — lives in `_gate_state.py`.)
+    fails.extend(record_failures(spec, 3, "validate_design_direction.py",
+                                 content_clean=not fails))
 
     return report()
 
