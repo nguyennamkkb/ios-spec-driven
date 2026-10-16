@@ -209,11 +209,7 @@ Required behavior:
 
 ## 11) Traceability and Validation
 
-Run:
-
-```bash
-python {{IDE_CONFIG_DIR}}scripts/validate_traceability.py [feature-name]
-```
+Run the traceability gate owned by `execution-quality-gates` §Gate 3.
 
 Validation must ensure:
 - AC references exist

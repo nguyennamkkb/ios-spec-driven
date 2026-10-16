@@ -117,7 +117,7 @@ After Roadmap (stage 8) is approved: display the completion summary (see Output 
 
 ## State writes
 
-Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/project-docs-state.json.template`. Schema = `project-docs-state-v5`. Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
+Every project MUST have `.project-docs-state.json` at root, mirroring the template at `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/project-docs-state.json.template`. Schema = `project-docs-state-v5`. **State shape is checked first, fail-closed:** a state file that is not a JSON object, or that declares another `$schema_version`, fails every gate with `state-schema-unknown`. A file *without* `$schema_version` is a pre-v5 spec and stays valid — migrating it is opt-in: add `"$schema_version": "project-docs-state-v5"` (no key renames). Per-doc skill keys (`checklists.<doc>`, size, `concept_direction` payload) are owned by per-doc skills — see `ios-project-docs` §State File. The orchestrator owns:
 
 - `status = "approved"` + `confirmed_at = <ISO>` for `design_direction` and `featurescreen` AFTER user explicitly says "Approve". Skills never set User Approved state.
 - `status = "approved"` + `confirmed_at`, `completed_steps`, and `design_direction.concept_direction` after explicit user direction choice.
@@ -126,14 +126,14 @@ Every project MUST have `.project-docs-state.json` at root, mirroring the templa
 **`validator_runs` entry schema (mandatory fields — every gate enforces them):**
 
 - `{"stage": <3|4|5|6|8>, "script": "<validate_*.py>", "at": <ISO8601>, "result": "pass|fail", "failures": ["<file>:<line> <check>"], "engine": "<agent-engine-id>", "run-id": "<unique-per-run>"}`
-- `engine` names the engine that executed the gate run (e.g. `pi`, `opencode`, `codex` — free string, never empty). `run-id` is unique per gate execution (recommended `<script>-<ISO8601>-<4-hex>`). Both are REQUIRED: a stage record without non-empty `engine` + `run-id` fails the gate with `record-incomplete` — hand-written records without provenance never count as a pass, no matter what `result` they claim.
+- `engine` names the engine that executed the gate run (e.g. `pi`, `opencode`, `codex` — free string, never empty). The gate itself issues the `run-id`: on a content-clean run it prints `run-id: <script>-<12-hex>` (hash of script + `at` + gated content) together with the `at` it used, and an honest runner copies both verbatim. A record that carries `at` must carry exactly that run-id — a fabricated or stale id fails `record-incomplete`, so a pass cannot be moved to content it never ran on. Absent `engine`/`run-id`, or a record with neither a matching issued id nor the legacy free-form shape (no `at`), likewise fails `record-incomplete`.
 - **Which stages write:** stages 3 (design-direction), 4 (handoff), 5 (wireframe), 6 (FR), 8 (roadmap) append one entry per gate run, pass or fail. Stages 1, 2, 7 run checklist-only and MUST NOT append `validator_runs` entries.
 
 **Gate bootstrap protocol (all five machine gates — read before the first run at any gated stage):**
 
-1. Run the gate. The first run on a clean set ALWAYS reports `gate-not-recorded`, because the pass record it demands does not exist yet. This is expected — it is not a content failure and has no fixable artifact.
+1. Run the gate. The first run on a clean set ALWAYS reports `gate-not-recorded`, because the pass record it demands does not exist yet. This is expected — it is not a content failure and has no fixable artifact. On a clean set it also prints the `run-id:` and `at:` it issued.
 2. Fix every content failure first. Re-run until the ONLY remaining failure is `gate-not-recorded`.
-3. ONLY then, append a pass entry (with `engine` + `run-id`) attesting the content checks are clean. This entry is the agent's/orchestrator's certification, not the gate's — the gate never writes state and never passes itself (a gate that marks its own homework is not a gate).
+3. ONLY then, append a pass entry attesting the content checks are clean: `engine` (never empty) plus the printed `run-id` and `at` copied verbatim. This entry is the agent's/orchestrator's certification, not the gate's — the gate never writes state and never passes itself (a gate that marks its own homework is not a gate).
 4. Re-run the gate: it MUST exit 0 now. If it does not, the set regressed — go back to step 2. Never advance on a non-zero gate exit.
 5. NEVER append a pass entry while content failures remain, and NEVER invent `engine`/`run-id` for a run that did not happen.
 
@@ -171,7 +171,7 @@ Pointer — validation is performed per-step by reading the `## Checklist` secti
 
 **Gate bootstrap (all five machine gates):** the first run on a clean set always reports `gate-not-recorded` — expected, not a content failure. Fix content first, then append the pass entry (with `engine` + `run-id`, per the schema above) ONLY when it is the sole remaining failure, and re-run to exit 0. Full protocol: see §State writes.
 
-**Note:** `validate_traceability.py` belongs to the execution chain (`execution-implement`, `execution-quality-gates`), not to project-docs — it is never called from this workflow.
+**Note:** `validate_traceability.py` belongs to the execution chain — single owner `execution-quality-gates` §Gate 3 (run at phase completion per `execution-implement`) — not to project-docs; it is never called from this workflow.
 
 ## Error Handling / Resume
 

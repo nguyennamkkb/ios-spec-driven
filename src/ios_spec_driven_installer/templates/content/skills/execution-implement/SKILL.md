@@ -106,7 +106,7 @@ When all tasks in a phase are `done`:
 1. `discover_projs`
 2. `list_schemes`
 3. `build_sim` for selected scheme (Debug)
-4. `python {{IDE_CONFIG_DIR}}scripts/validate_traceability.py [feature-name]`
+4. Traceability gate (Gate 3 of `execution-quality-gates` — that skill is its single owner; the command is defined there, not here)
 5. AC coverage check (manual validation against requirements.md + design.md)
 
 **Simulator-first policy:**

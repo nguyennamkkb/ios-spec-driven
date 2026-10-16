@@ -49,6 +49,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Gate state contract now has one home** (`scripts/_gate_state.py`, shared
+  by all five machine gates). Shape is checked first, fail-closed: a
+  `.project-docs-state.json` that is not an object, or that declares a
+  `$schema_version` other than `project-docs-state-v5`, fails with
+  `state-schema-unknown` (see the migration note below).
+- **Gate records against self-declaration.** A content-clean gate run prints
+  the `run-id` it issued (sha256 of script + `at` + gated content, 12 hex) and
+  the `at` it used; a pass record carrying `at` must match that id, so a
+  fabricated or stale pass (content moved since the run) fails
+  `record-incomplete` instead of counting. Legacy free-form records written
+  without `at` stay valid, so existing specs keep gating.
+- **`validate_traceability.py` has a single owner** — `execution-quality-gates`
+  §Gate 3. `execution-implement` and `dev-spec-driven` point at it instead of
+  restating the command (pinned by `tests/test_traceability_owner_contract.py`).
+
 - **Stage-5 wireframes go single-composition (no alternatives).** Each
   screen gets exactly ONE composition — the best reading of Stage 3 + PRD
   + platform numbers — with a slim interaction walkthrough (task path +
@@ -87,6 +102,15 @@ resolve: keep existing keep files, append one STYLE-CARD per keep to
 `ANALYSIS.md`, close it with a `GROUPING` block (2–4 groups + `Verdict:`),
 fill the `informs:` column in `SELECTION.md`, then re-run the stage
 validator.
+
+### Migration — gate state records
+
+Old specs keep working untouched: a state file with no `$schema_version` stays
+valid, and pre-run-id pass records (free-form `run-id`, no `at`) still count.
+Opting in is a two-line change per spec: add
+`"$schema_version": "project-docs-state-v5"` to `.project-docs-state.json`,
+and from then on append the `run-id:` + `at:` a clean gate run prints instead
+of writing a pass record by hand.
 
 ## [3.0.1] - 2026-10-14
 
