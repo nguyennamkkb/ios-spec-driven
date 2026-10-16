@@ -64,6 +64,13 @@ Run the common pattern every per-doc skill follows: Read Context → Create Dire
 1. Re-run the template `## Checklist` one final time — every item self-verified (unchecked = ask user, never invent).
 2. Display the delivery summary: file created at `specs/[project-name]/[DocType].md`, section count and list, coverage stats, upstream IDs referenced.
 3. Ask the user: **Approve** (accepted, move on) / **Modify** (describe changes, loop back to P3) / **Pause** (stop here, progress recorded for resume).
+4. **On Approve — strip the self-verify Checklist block from the output file.** The Checklist is authoring material: it lives in the template and must not travel into the approved spec. Delete that block — the section whose heading contains `Checklist`, from that heading to the end of the file or to the next `##` heading (keep whatever follows it) — and replace it with one line carrying the approval date:
+
+   `Verified: <YYYY-MM-DD> — self-checklist passed, stripped on approval`
+
+   **Only an approved output is stripped.** Approval is the user's, recorded in the state: `design_direction.status` / `featurescreen.status = "approved"` **with `confirmed_at` set** for those two doc types (the two-key protocol — `checklists.<doc> = "complete"` alone is the skill's self-verify, not the user's approval), and `checklists.<doc> = "complete"` for the doc types that have no status key (`prd`, `overview`, `fr`, `wireframes`, `flows`, `roadmap`) — see `project-docs-workflow` §State writes. A document still `pending` in the state keeps its Checklist, even when its own `checklists.<doc>` is already complete; strip it at the approval that follows.
+
+   Applies to every per-doc output under `specs/[project-name]/`: the master files (`PRD.md`, `Overview.md`, `Design_Direction.md`, `Feature_Screen.md`, `Wireframes.md`, `Functional_Requirements.md`, `UX_Flows.md`, `Project_Implementation_Roadmap.md`) and every per-domain file in `feature-screens/`, `wireframes/`, `functional-requirements/`, `ux-flows/`, `roadmap/`. The template keeps its Checklist — only the approved output drops it. Nothing else in the file changes: the strip deletes that one block and adds that one line.
 
 ## State writes
 

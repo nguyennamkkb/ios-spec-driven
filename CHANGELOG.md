@@ -78,6 +78,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   definition-of-ready checklist (10 lines) and the post-generate measurement
   checklist (delivered W×H and background hex measured before
   `status: placed`).
+- **Approved spec outputs drop their self-verify Checklist tail.**
+  `project-docs-lifecycle` P4 strips that block from every approved file under
+  `specs/[project-name]/` — masters and per-domain files — from its `## …Checklist`
+  heading to the end of the file or the next `##` heading (whatever followed it
+  survives), and replaces it with one line:
+  `Verified: <date> — self-checklist passed, stripped on approval`. Doc templates
+  keep their Checklist (it is the authoring artifact); nothing else in the output
+  file changes. `validate_handoff.py` honours that marker for Feature Screen
+  outputs: an approved, stripped `feature-screens/*.md` still passes (the §10
+  anchor is restored for the section and acceptance checks, and the dropped-item
+  check is skipped by the marker) — a stripped file without the marker fails as
+  before. Pinned by `tests/test_approved_spec_checklist_strip_contract.py`
+  (old wording `Checklist (self-verify …)` and `Self-verify AFTER writing`).
 - **Per-screen wireframe depth by tier.** The §A line declares
   `Tier: core | support | commodity` (absent reads as `core`): core keeps the
   full composition + walkthrough, support condenses the walkthrough, commodity

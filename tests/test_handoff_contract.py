@@ -205,6 +205,33 @@ class HandoffGateTests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("0 failure(s)", out.stdout)
 
+    def test_stripped_checklist_with_p4_marker_passes(self):
+        """P4 strip on approval: the marker line certifies the checklist ran
+        clean, so an approved FS file without its §10 block is not a
+        dropped-item failure."""
+        text = (self.tmp / "feature-screens" / "01-demo.md").read_text(
+            encoding="utf-8")
+        start = next(i for i, line in enumerate(text.splitlines(keepends=True))
+                     if line.startswith("## §10"))
+        self.write_fs("".join(text.splitlines(keepends=True)[:start])
+                      + "Verified: 2026-10-16 — self-checklist passed, "
+                        "stripped on approval\n")
+        out = run_gate(self.tmp)
+        self.assertNotIn("checklist-item-missing", out.stdout)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+    def test_stripped_checklist_without_marker_still_fails(self):
+        """No marker, no credit: a file that dropped its §10 block is failed
+        as before (only the P4 approval marker opens the exemption)."""
+        text = (self.tmp / "feature-screens" / "01-demo.md").read_text(
+            encoding="utf-8")
+        start = next(i for i, line in enumerate(text.splitlines(keepends=True))
+                     if line.startswith("## §10"))
+        self.write_fs("".join(text.splitlines(keepends=True)[:start]))
+        out = run_gate(self.tmp)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("checklist-item-missing", out.stdout)
+
     def test_fs_index_missing_offline_fails_vocab(self):
         """WP1 acceptance 4: an index §6 without `offline` fails fs-state-vocab."""
         (self.tmp / "Feature_Screen.md").write_text(

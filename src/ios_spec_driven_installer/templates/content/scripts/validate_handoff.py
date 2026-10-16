@@ -95,7 +95,15 @@ def screens(fs_dir: Path):
         marks = list(HEAD.finditer(text))
         for i, m in enumerate(marks):
             end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
-            yield f, m.group(1), text[m.start():end]
+            block = text[m.start():end]
+            if STRIP_MARKER.search(block):
+                # P4 strip on approval removed this screen's §10 checklist
+                # block. §10 is the template's contract anchor (section
+                # presence + the §9 acceptance slice end), so an approved
+                # screen reads as if §10 were still there and empty; the
+                # dropped-items check is skipped by the same marker.
+                block += "\n## §10. Checklist (stripped on approval)\n"
+            yield f, m.group(1), block
 
 
 def section(block: str, start: str, end: str) -> str:
@@ -211,6 +219,11 @@ def _signature(item: str) -> str:
 
 
 CHECKLIST_ITEM = re.compile(r"^- \[[ x]\] \*\*\[REQUIRED\]\*\* (.+)$", re.M)
+# `project-docs-lifecycle` P4 strips an approved output's checklist block and
+# leaves this one line (date = approval date). The marker certifies the
+# checklist ran clean before the strip, so a stripped file is not a
+# dropped-item failure — every other check still runs on it.
+STRIP_MARKER = re.compile(r"^Verified: \d{4}-\d{2}-\d{2} — self-checklist passed, stripped on approval\s*$", re.M)
 
 
 def required_items(text: str):
@@ -710,6 +723,8 @@ def main(spec: Path, allow_backfill: bool) -> int:
     else:
         wanted = [_signature(i) for i in required_items(template.read_text(encoding="utf-8"))]
         for f, sid, body in found:
+            if STRIP_MARKER.search(body):
+                continue
             have = body[body.find("## §10"):] if "## §10" in body else body
             gone = [w for w in wanted if w and w not in have]
             if gone:
