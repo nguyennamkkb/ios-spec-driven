@@ -57,6 +57,22 @@ STATE4 = ('{"validator_runs": [{"stage": 4, "script": "validate_handoff.py", '
 STATE5 = ('{"validator_runs": [{"stage": 5, "script": "validate_wireframe.py", '
           '"result": "pass", "engine": "test", "run-id": "validate_wireframe.py-t1"}]}')
 
+# DD §5 Style lock block (D1): every asset prompt opens with this text verbatim.
+STYLE_LOCK = (
+    "Flat vector spot illustration, restrained duotone; warm paper #F5EFE4; "
+    "muted clay #C4744E and sage #8AA08A fills; uniform flat solid fills, "
+    "crisp vector edges, single flat plane"
+)
+DD_STAGE5 = (
+    "# Design Direction\n"
+    "`EI-001` realizes first-run value under `VD-001`.\n\n"
+    "## §5. Visual Design\n"
+    "Imagery type: illustration. Crop: aspect ∈ {3:4, 4:3, 16:9, 9:16, 1:1}, "
+    "focal point centred, safe area 8%. App background tone #F5EFE4.\n\n"
+    "**Style lock block**\n\n"
+    "```text\n" + STYLE_LOCK + "\n```\n"
+)
+
 
 def fs_ob(n: int, *, hero: bool = True, proof_prio: str | None = None) -> str:
     """One onboarding FS file (1-based N). `proof_prio` overrides the proof's
@@ -286,10 +302,10 @@ def asset_block(n: int, wid: str, fsid: str, ob: int) -> str:
         f"screen: {fsid}\n"
         "role: evidence\n"
         "aspect: 16:9\n"
-        "placement: aspect-lock 300×403, file 896×1200 (3:4)\n"
+        "placement: aspect-lock 300×169, file 900×507 (16:9)\n"
         "blend: tone-match #F5EFE4\n"
-        "prompt:\n"
-        f"Flat vector hero for OB-{ob} value proof\n"
+        "prompt:\n" + STYLE_LOCK + "\n"
+        f"flat hero for OB-{ob} value proof; static; horizontal 16:9 framing\n"
         "\n"
         "negative:\n"
         "text, logo, watermark\n"
@@ -371,9 +387,7 @@ def wireframe_spec(tmp: Path, *, n_ob: int = 6, hero: bool = True,
         WF_MASTER.format(rows=rows), encoding="utf-8")
     (tmp / "PRD.md").write_text(
         "## 5. Product Truth\n| G1 | UC-001 | GF-001 | FR |\n", encoding="utf-8")
-    (tmp / "Design_Direction.md").write_text(
-        "# Design Direction\n`EI-001` realizes first-run value under `VD-001`.\n",
-        encoding="utf-8")
+    (tmp / "Design_Direction.md").write_text(DD_STAGE5, encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE5, encoding="utf-8")
     batch = tmp / "references" / "visual-research" / "b1-demo"
     (batch / "images").mkdir(parents=True, exist_ok=True)

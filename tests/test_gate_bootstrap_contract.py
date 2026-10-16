@@ -169,10 +169,7 @@ class GateBootstrapTests(unittest.TestCase):
             for payload in ('{"$schema_version": "project-docs-state-v4", '
                             '"validator_runs": []}',
                             '[]',
-                            'not json',
-                            '{"validator_runs": {"oops": 1}}',
-                            '{"validator_runs": "oops"}',
-                            '{"validator_runs": [1]}'):
+                            'not json'):
                 with self.subTest(gate=script, payload=payload[:24]), \
                         tempfile.TemporaryDirectory(prefix="bootstrap-") as tmp:
                     spec = Path(tmp)
@@ -182,6 +179,28 @@ class GateBootstrapTests(unittest.TestCase):
                     code, out = run_gate(script, spec)
                     self.assertEqual(code, 1)
                     self.assertIn("state-schema-unknown", out)
+
+    def test_non_list_validator_runs_fails_by_shape(self):
+        """A `validator_runs` that is not a list of records is refused by name
+        (`state-schema-unknown` with the offending kind), never by a
+        traceback — `{"validator_runs": {"oops": 1}}` used to crash the gate."""
+        cases = (
+            ('{"validator_runs": {"oops": 1}}', "dict"),
+            ('{"validator_runs": "oops"}', "str"),
+            ('{"validator_runs": [1]}', "non-object entries"),
+        )
+        for stage, script in GATES:
+            for payload, kind in cases:
+                with self.subTest(gate=script, kind=kind), \
+                        tempfile.TemporaryDirectory(prefix="bootstrap-") as tmp:
+                    spec = Path(tmp)
+                    prime(spec, script)
+                    (spec / ".project-docs-state.json").write_text(
+                        payload, encoding="utf-8")
+                    code, out = run_gate(script, spec)
+                    self.assertEqual(code, 1)
+                    self.assertIn("state-schema-unknown", out)
+                    self.assertIn(kind, out)
 
     def test_state_without_schema_version_still_gates(self):
         """Backward compat: a pre-v5 spec carries no `$schema_version` and

@@ -40,7 +40,7 @@ wireframes/
 - `{{IDE_CONFIG_DIR}}skills/project-docs-feature-screens/references/_onboarding.md` — onboarding-set contract (FS-owned; read when the FS index holds onboarding screens — §§2/4 bind P0/P5/P7/P10)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_visual-research.md` — visual-research contract (FS-shared; read at stage 5 — manifest required as Stage-3 output; ANALYSIS axes only, never pixels)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_prompt-authoring.md` — how to compose each image-brief prompt + negative (anatomy + rules)
-- `generating-oneshot-image-prompts` — one-shot prompt craft: 6-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
+- `generating-oneshot-image-prompts` — one-shot prompt craft: 5-layer formula, per-aspect framing, isolated negative block (invoke; its default medium is overridden by `Design_Direction.md` §5)
 - Per-screen structure reference: inline §A-G in §5.2 below (skeleton merged into this skill)
 - `{{IDE_CONFIG_DIR}}skills/project-docs-contract/references/_actions-catalog.md` — reaction vocabulary (for citing UI feedback)
 - `project-docs-lifecycle` — Lifecycle: dir setup, file safety, user confirmation (invoke)
@@ -133,7 +133,7 @@ For each screen, compose exactly ONE composition — the best structural reading
 **Carrier-vs-style carve-out:** hero-as-evidence (product preview, social proof, live count as the dominant information carrier) is NOT style-only even when it looks visual — `illustration vs preview vs photo` is a carrier decision when the element carries the value argument. Decoration without an evidence job is still forbidden.
 - **Visual-research hook (required, P1/§B).** The single composition records `informed-by:` (manifest keep file + ANALYSIS row that grounds the structural choice). No `differs-by:` — there is nothing to differ from. Pixel-blind holds: cite ANALYSIS axes, never open reference pixels (contract `_visual-research.md` fence 2).
 - Record `informed-by:` + `b{1,3}-…` batch path per contract §5 (ANALYSIS group Gx) — b1 + b3 groups; b2 stays Stage-4 FS scope; pixel-blind restated — cite ANALYSIS axes, never open reference pixels; new scout → STOP. Stage 5 reuses batches only, never runs a new scout.
-- **Image sizing rule (measure first, place second):** every `§C`/`§D` image slot states cover-vs-fit + the numbers BEFORE placing — texture/background → COVER + crop sides + bleed through safe area (`cover-crop <file W>×<file H> → <slot W>×844`, FIT forbidden); content image → `slot_h = slot_w × aspect`, shrink width to fit the 844 budget, never fix the slot then crop (`aspect-lock <slot W>×<slot H>, file <W>×<H>`). Measure the real file dimensions first, compute, then advise — never advise `full-bleed`/`full-width` without math. Background blend is decided here too: `edge-to-edge` or `tone-match <hex>` — a floating image background on a different screen tone with neither is a fail (sticker edge). Review order: size first, position second.
+- **Image sizing rule (measure first, place second):** every `§C`/`§D` image slot states cover-vs-fit + the numbers BEFORE placing — texture/background → COVER + crop sides + bleed through safe area (`cover-crop <file W>×<file H> → <slot W>×<slot H>`, FIT forbidden); content image → `slot_h = slot_w × aspect`, shrink width to fit the slot budget, never fix the slot then crop (`aspect-lock <slot W>×<slot H>, file <W>×<H>`, file at @3x — `@2x` in `variants` relaxes it). Measure the real file dimensions first, compute, then advise — never advise `full-bleed`/`full-width` without math (gate `asset-placement-mismatch` / `asset-under-resolution`). Background blend is decided here too: `edge-to-edge` or `tone-match <hex>` (`<hex>` ∈ DD §5 — the app background is immutable; gate `asset-no-blend` / `asset-blend-drift`) — a floating image background on a different screen tone with neither is a fail (sticker edge). Review order: size first, position second.
 
 ### P2: Read Context (Selective per Domain)
 **Selective-read rule**: for each per-screen wireframe file you generate, read **only** the matching FS file plus the shared inputs below:
@@ -174,11 +174,23 @@ Every per-screen wireframe file MUST follow the canonical §A-G structure define
 |---------|------------------|
 | **A. Domain + Sources** | Domain scope, Source UC (PRD §5) + Source FS, First Glance, Scan Trace, Screen Value Contract, entry/exit |
 | **B. Composition** | The ONE composition: structural choices (composition, interaction, hierarchy, disclosure, navigation, mental model) each grounded in Stage-3 direction / PRD / platform number + `informed-by:` + `b1-… / b3-…` batch path per contract §5 (ANALYSIS group Gx) — NOT visual styling, NO alternatives; structural gates fail `visual-analysis-missing` / `visual-grouping-missing` / `visual-informs-missing` append-only |
-| **C. Composition Check** | Fidelity verification of the single composition (direction First Glance holds · neutrality · EI/UC fidelity · research numbers applied); no WF allocation |
+| **C. Composition Check & UX Direction Gate** | Fidelity verification of the single composition + the single **Approve / Revise** record (every decision citing its research law). The merged record: §F carries the pointer, never a second decision |
 | **D. Interaction Walkthrough** | Task path (taps/gestures + recovery, single-pointer equivalents), state sequence, Function Visibility Matrix, function placement/disclosure; no new behavior |
 | **E. Verification Notes** | Remove-30% result + Power User result, one line each |
-| **F. UX Direction Gate** | Verification gate over the single composition (Approve / Revise, each decision citing its research law); user feedback returns as Revise via lifecycle Modify, never as selection |
+| **F. UX Direction Gate** | Pointer: the Approve / Revise decision is recorded once, in §C (one record, one home). No override block, no selection |
 | **G. Approved Wireframes** | Post-decision WF allocation: the 15-item canonical required-output block per screen (see §5.4), each item on its own labeled English line. Main-Frame-Single-Path: the main canvas draws the Happy Path only — Error/Empty states are described through the State Matrix, never cloned into new screen drawings. |
+
+**Depth by tier.** A screen's tier is declared on its §A line (`Tier: core | support | commodity`; absent reads as `core`). **Tier changes depth only** — every tier keeps all §A–§G headings, the 15-item §G required-output block and the 7 state words, because the machine contract is tier-blind (a condensed screen still sizes its touch targets and names every state).
+
+| Tier | §A | §B | §D | §E |
+|------|----|----|----|----|
+| **core** | full: scope + sources + First Glance + Scan Trace + Screen Value Contract + entry/exit | the one composition, every choice grounded | full walkthrough: matrix + state sequence + task path + placement | Remove-30% + Power User, one line each |
+| **support** | one line: scope + Source UC / Source FS | one paragraph | task path + matrix rows; state sequence on one line | one line |
+| **commodity** | one line + `cite native: <platform pattern>` | one line | one line: path + placement | one line |
+
+A commodity screen (launch gate, permission interstitial, system-sheet passthrough) cites the native pattern it adopts instead of inventing a bespoke walkthrough — the citation IS the design record. A support screen condenses the walkthrough; it never drops the task path. Depth goes down with the tier, never the required outputs.
+
+**Tier is not a discount.** `commodity` is limited to the enumerated cases above (system-sheet passthrough, launch gate, permission interstitial); any other screen claiming it needs an explicit reviewer confirmation recorded in §C, and when in doubt the screen is `core`. A tier never relaxes a required output — it only shortens the prose.
 
 #### 5.3 Slug alignment check (mandatory)
 Before writing:
@@ -242,25 +254,27 @@ UX Direction Gate verifies the single composition:
 - Composition check (§C).
 - Walkthrough (§D: matrix + state sequence + task path).
 - Verification notes (§E).
-**UX Direction Gate decision (judgment, no weighted rubric):** record one decision per screen:
+**UX Direction Gate decision (judgment, no weighted rubric): record one decision per screen — ONCE, in §C (the merged check + gate record; §F carries the pointer). Each decision cites its research law:
 - **Approve**: check complete AND every decision cites its research law (Fitts/Hick/Cowan/Doherty/Gestalt/WCAG/Apple HIG/Material — a record that says only "judgment" is incomplete); allocate WF-XXX.
 - **Revise**: check incomplete or fidelity floor missed (see below); rework the composition, regenerate. Cannot proceed without a recorded approve decision. User feedback arrives as Revise via lifecycle Modify — there is no selection to override, so no override block.
 An attractive composition with weak fidelity or function composition must be rejected. Use-case fidelity is the floor.
 **Reject and revise when:** the composition's value cannot be stated, several primary decisions compete without sequence, required walkthrough is deferred past the decision, repeated/nested decorative containers replace hierarchy, the normal/empty state has no meaningful value or next action, density hides the focal task/recovery, a function appears outside its required context without justification, a required task becomes unreachable, progress/recovery breaks, product behavior is invented, Remove 30% or Power User note is absent, or function-placement decisions were made outside §D.
 **Do NOT allocate WF-XXX** until the walkthrough is complete and the UX Direction Gate decision is recorded.
-**Gray-area warning — hidden FR (human judgment, never regex).** A sentence can look purely presentational while smuggling a business rule, and no linter catches it — e.g. *"nếu tổng giỏ > $50, hiện icon FreeShip"*: a UI conditional on a monetary threshold IS a business rule, so it must travel the Design-Discovered path (candidate → user review → UC → FR), never ship as layout text. When a §F review spots one, escalate it instead of drawing around it.
-**§F is the UX Direction Gate.** It records a judgment decision with evidence — it is not a "handoff slot" system and mints no slot IDs. Any proposal involving slot codes or handoff-slot vocabulary does not belong here.
+**Gray-area warning — hidden FR (human judgment, never regex).** A sentence can look purely presentational while smuggling a business rule, and no linter catches it — e.g. *"nếu tổng giỏ > $50, hiện icon FreeShip"*: a UI conditional on a monetary threshold IS a business rule, so it must travel the Design-Discovered path (candidate → user review → UC → FR), never ship as layout text. When the §C review spots one, escalate it instead of drawing around it.
+**§F is the UX Direction Gate pointer.** The judgment decision is recorded in §C with its evidence — it is not a "handoff slot" system and mints no slot IDs. Any proposal involving slot codes or handoff-slot vocabulary does not belong here.
 #### 6.5 Post-Gate prune (mandatory before P7)
-After §F records Approve, prune §C–§E in each per-screen file to one-line archives. Keep all §A–§G headings (gate + contract tests require them); §B keeps the composition rationale (it IS the design record) and only §G carries full build content.
+After §C records Approve, prune §C–§E in each per-screen file to one-line archives. Keep all §A–§G headings (gate + contract tests require them); §B keeps the composition rationale (it IS the design record) and only §G carries full build content.
 ```markdown
-## §C. Composition Check
-- Composition verified (First Glance holds · neutrality · EI/UC fidelity · numbers applied). No WF allocation here.
+## §C. Composition Check & UX Direction Gate
+- Composition verified (First Glance holds · neutrality · EI/UC fidelity · numbers applied); Approve — cited law. No WF allocation here.
 ## §D. Interaction Walkthrough
 - Matrix + state sequence + task path retained in §G. No new behavior invented.
 ## §E. Verification Notes
-- Approved §F; Remove 30% + Power User results summarized in one line each.
+- Approved (§C); Remove 30% + Power User results summarized in one line each.
+## §F. UX Direction Gate
+- Decision recorded in §C.
 ```
-Rules: prune NEVER before §F Approve; NEVER delete a section heading; NEVER rewrite §B/§G during prune; record prune date on the §C line.
+Rules: prune NEVER before §C records Approve; NEVER delete a section heading; NEVER rewrite §B/§G during prune; record prune date on the §C line.
 
 ### P7: Allocate WF-XXX IDs
 After the UX Direction Gate decision is recorded, allocate WF-XXX IDs:
@@ -372,7 +386,7 @@ Validation by (pointer — item texts live in the template; gate commands stay h
 - Every a11y / responsive / dark mode cites `_app-wide-patterns.md §X.Y` with direct numbers (touch floor, 4.5:1 / 3:1, Dynamic Type 200%)
 
 ## Appendix: Research-Backed Layout Numbers
-Apply in §B–§G; cite the law in the §F Gate record. Every number below is a requirement, not inspiration. Each cites its EXTERNAL source — no repo-local reference may appear here. Where the corpus records UNKNOWN, this skill records UNKNOWN: never invent a threshold.
+Apply in §B–§G; cite the law in the §C Gate record. Every number below is a requirement, not inspiration. Each cites its EXTERNAL source — no repo-local reference may appear here. Where the corpus records UNKNOWN, this skill records UNKNOWN: never invent a threshold.
 ### Touch target ladder (apply the smallest applicable floor, then position)
 1. **Absolute floor: every tappable ≥ 24×24 CSS px.** A smaller visual is legal ONLY with spacing equal to a Ø24px circle that does not intersect another target. 5 exceptions: Spacing, Equivalent, Inline, User-Agent Control, Essential (WCAG 2.2 SC 2.5.8, Level AA). Best practice: reach 24px even when spacing suffices.
 2. **Important/frequent controls: 44×44 CSS px** (WCAG 2.2 SC 2.5.5, Level AAA). Keep a priority list of which controls need AAA (frequency × irreversibility); do NOT force 44px on everything.
@@ -399,7 +413,7 @@ Apply in §B–§G; cite the law in the §F Gate record. Every number below is a
 20. **Dynamic Type to 200% (watchOS 140%); use system colors** (auto-adapt to Increase Contrast / Dark Mode). Layout Variants for Medium/Dense screens MUST cover 200%.
 21. **Look up pattern libraries before inventing** (Neil, Mobile Design Pattern Gallery); **run review checklists** (Lidwell, Universal Principles of Design, 125); **apply Fitts/Hick/Miller/Jakob directly** (Yablonski, Laws of UX). A composition that is a reskin of a default pattern with no structural grounding fails the composition check.
 22. **Ethical retention: Hook-style loops are allowed, but manipulative patterns are banned** — nagging, streak-anxiety, toxic-positivity, false-hierarchy (screened by the FR dark-pattern screen at Stage 6). WF never draws a manipulative pattern even when it would lift retention (Eyal, Hooked).
-23. **Every mobile trade-off ships with its research rationale** (Greever): the §F Gate record cites the LAW behind each decision, not just "judgment".
+23. **Every mobile trade-off ships with its research rationale** (Greever): the §C Gate record cites the LAW behind each decision, not just "judgment".
 24. **Every gesture path needs a single-pointer equivalent (WCAG SC 2.5.1, Level A).** Any function operable by a path-based or multipoint gesture (swipe, pinch, long-press-drag) MUST also be operable by single-pointer activation (tap/click, button, key) — unless the gesture itself is essential (no alternative input can achieve it). Swipe carousels, swipe-to-delete, and pinch-zoom are NOT essential: ship Next/Prev buttons, an explicit Delete control, and zoom controls. This rule is enforced by human review of the §D Task Path, never by machine regex — the word "swipe" also appears in legitimate single-pointer contexts (e.g. "swipe to reveal, tap to confirm"), so a regex would false-positive.
 ### UNKNOWN — do not invent
 - Tablet/iPad-specific thumb zones; foldables; landscape reach; left-hand mirror beyond the 67/33 split; per-interaction timing beyond the Doherty 400ms mark; per-posture size/placement thresholds (holds are observed at 49/36/15 but no per-posture thresholds exist; reach charts are approximate per person, device, and grip). **Where a number is UNKNOWN, record UNKNOWN and take the conservative floor above.**

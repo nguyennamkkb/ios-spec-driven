@@ -1,7 +1,7 @@
 # Wireframes — <domain-slug>
 
 > **Per-domain wireframe file.** Copy to `wireframes/NN-<domain-slug>.md` (NN follows the PRD feature-group order), fill every `[..]` slot, delete this notice. Catalog: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_common-components.md` (read once, cite per component — never redefine inline). App-wide patterns: `{{IDE_CONFIG_DIR}}skills/project-docs-wireframes/references/_app-wide-patterns.md`.
-> Post-Gate prune: after §F Approve, shrink §B–§E to one-line archive rows (winner + rejected one-liners + date); §G is the only build source. Never prune before Approve, never delete a section heading.
+> Post-Gate prune: after §C records Approve, shrink §B–§E to one-line archive rows (composition rationale + date); §G is the only build source. Never prune before Approve, never delete a section heading.
 
 - **Design System**: [token-name from `Design_Direction.md` §5 VD Annex]
 
@@ -9,34 +9,33 @@
 
 ## §A. Domain + Sources
 
-- Domain scope: [what this domain covers, in one sentence]
+- Domain scope: [what this domain covers, in one sentence] · Tier: [core | support | commodity] (absent reads as `core`; depth by tier — `project-docs-wireframes` §5.2)
 - Source UC: `UC-XXX` (PRD §5) · Source FS: `FS-XXX` · First Glance: [the 3-second read] · Scan Trace: [eye path in words]
 - Screen Value Contract: [the value every screen in this domain delivers]
 - Entry: [how users arrive] / Exit: [where they go next]
 
-## §B. Divergent Composition Concepts
+## §B. Composition
 
-- Per screen: Concept A/B/C on the STRUCTURAL axes (composition · interaction model · hierarchy · disclosure · content relationship · information carrier · value pacing · navigation · mental model) — never visual styling.
-- [Screen 1]: A [..] / B [..] / C [..]
+- The ONE composition per screen: the structural choices (composition · interaction · hierarchy · disclosure · content relationship · information carrier · value pacing · navigation · mental model), each grounded in the Stage-3 direction / PRD / platform number, plus `informed-by:` and the `b1-… / b3-…` batch path (ANALYSIS group Gx). No alternatives, no visual styling.
+- [Screen 1]: [the composition in one line]
 
-## §C. Low-Fi Structural Evidence
+## §C. Composition Check & UX Direction Gate
 
-- Substance check per concept (distinctness · neutrality · EI/UC fidelity) and the candidate selection input. No WF allocation here.
-- Winner: [concept + why, in one line]
+- Fidelity check of the single composition: direction First Glance holds · neutrality · EI/UC fidelity · research numbers applied. No WF allocation here.
+- **Decision**: [Approve / Revise] — [the research law behind each decision: Fitts / Hick / Cowan / Doherty / Gestalt / WCAG / Apple HIG / Material — never "judgment" alone]
 
-## §D. Functional Prototype Sprint
+## §D. Interaction Walkthrough
 
-- Candidates: [..] · Function Visibility Matrix: [..] · state sequences with touch targets: [..]
-- Function placement / disclosure / task path / risks: [..] · prototype evidence: [..]
+- Task path (taps/gestures + recovery, single-pointer equivalents): [..] · Function Visibility Matrix: [..] · state sequence with touch targets: [..]
+- Function placement / disclosure / risks: [..]
 
-## §E. Prototype Comparison
+## §E. Verification Notes
 
-- Per-candidate critique: [..] · Remove 30%: [what was cut] · Power User: [what survives compression]
-- Comparison table + recommendation: [..]
+- Remove 30%: [what was cut, what regressed] · Power User: [what survives compression]
 
 ## §F. UX Direction Gate
 
-- Judgment gate: rationale + Low-Fi + Functional Prototype evidence; user override if applicable: [decision + evidence, never "judgment" alone]
+- Decision recorded once in §C (pointer only — no second decision, no override block).
 
 ## §G. Approved Wireframes
 

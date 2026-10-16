@@ -63,6 +63,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`validate_traceability.py` has a single owner** — `execution-quality-gates`
   §Gate 3. `execution-implement` and `dev-spec-driven` point at it instead of
   restating the command (pinned by `tests/test_traceability_owner_contract.py`).
+- **Asset briefs are machine-checked, fail-closed.** `Design_Direction.md` §5
+  now carries a `Style lock block` (3–5 literal lines) that every `AST-XXX`
+  prompt must open with verbatim (`asset-style-drift`); the prompt must state a
+  background `#hex` from that palette (`asset-prompt-no-background`), stay
+  affirmative (`asset-inline-negative`), avoid bare UI nouns (`asset-ui-leak`),
+  and the
+  block needs a `blend:` of `edge-to-edge` / `tone-match <hex>` where the hex
+  must be a DD §5 tone (`asset-no-blend`, `asset-blend-drift` — the app
+  background is immutable). Placement is typed and its math checked:
+  `cover-crop` must cover the slot, `aspect-lock` must agree with the declared
+  `aspect` and ship at `@3x` (`asset-placement-mismatch`,
+  `asset-under-resolution`). `_prompt-authoring.md` gained a
+  definition-of-ready checklist (10 lines) and the post-generate measurement
+  checklist (delivered W×H and background hex measured before
+  `status: placed`).
+- **Per-screen wireframe depth by tier.** The §A line declares
+  `Tier: core | support | commodity` (absent reads as `core`): core keeps the
+  full composition + walkthrough, support condenses the walkthrough, commodity
+  cites the native pattern on one line. Every tier keeps all §A–§G headings,
+  the 15-item §G required-output block, the 7 states and its touch targets;
+  the composition check and the UX Direction Gate decision are now ONE record
+  in §C (§F points at it). Doc drift in `_prompt-authoring.md` /
+  `_asset-registry.md` fixed (5-layer formula, Step 2 / Step 5 cross-refs,
+  AST-001 / AST-002 examples).
 
 - **Stage-5 wireframes go single-composition (no alternatives).** Each
   screen gets exactly ONE composition — the best reading of Stage 3 + PRD
@@ -101,6 +125,18 @@ grandfathered. Backfill in place, no re-scrape required when keeps already
 resolve: keep existing keep files, append one STYLE-CARD per keep to
 `ANALYSIS.md`, close it with a `GROUPING` block (2–4 groups + `Verdict:`),
 fill the `informs:` column in `SELECTION.md`, then re-run the stage
+validator.
+
+### Migration — asset briefs (expected red)
+
+A spec that re-runs the Stage-5 wireframe gate fails `asset-style-drift` until
+`Design_Direction.md` §5 gains its `Style lock block` and every `AST-XXX` prompt
+opens with that block verbatim — fail-closed by design, never grandfathered.
+The other new codes fire with it: a missing `blend`, a hex the DD §5 does not
+declare, a `no` / `not` / `without` / `never` in the prompt, a bare UI noun,
+placement math that disagrees with the declared `aspect`, or a content file
+below `@3x`. Backfill in place: paste the block into DD §5, prefix each prompt
+with it, type the placement numbers and the blend, then re-run the stage
 validator.
 
 ### Migration — gate state records

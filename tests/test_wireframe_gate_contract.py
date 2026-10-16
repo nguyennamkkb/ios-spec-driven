@@ -100,6 +100,34 @@ Approved.
 """ + G_BLOCK + """WF-001, WF-002.
 """
 
+# D4: a commodity screen keeps every required output (all §A–§G headings, the
+# §G labels, the 7 states, its touch targets) at much less depth.
+DOMAIN_COMMODITY = """\
+# 01 — Demo
+
+## §A. Domain + Sources
+Tier: commodity. Demo scope. cite native: UIAlertController permission interstitial. Source UC-001, EI-001, F-001.
+
+## §B. Composition
+One system alert, two actions.
+
+## §C. Composition Check & UX Direction Gate
+Checked; Approve — Hick's law (two actions, one decision).
+
+## §D. Interaction Walkthrough
+Present → choose → dismiss; source picker beside the copy; touch targets 44pt.
+
+## §E. Verification Notes
+Remove 30%: the copy stays. Power User: no repeat path.
+
+## §F. UX Direction Gate
+Decision recorded in §C.
+
+## §G. Approved Wireframes
+""" + G_BLOCK + """States: First Visit / Returning / Error / Loading / Empty / Success / Disabled.
+WF-001, WF-002.
+"""
+
 FS1 = """\
 # FS-001 Splash
 
@@ -127,6 +155,23 @@ STATE5 = (
     '"result":"pass","engine":"test","run-id":"validate_wireframe.py-t1"}]}'
 )
 
+# DD §5 Style lock block (D1): every asset prompt opens with this text verbatim.
+STYLE_LOCK = (
+    "Flat vector spot illustration, restrained duotone; warm paper #F5EFE4; "
+    "muted clay #C4744E and sage #8AA08A fills; uniform flat solid fills, "
+    "crisp vector edges, single flat plane"
+)
+
+DD_TEXT = (
+    "# Design Direction\n"
+    "`EI-001` realizes calm under `VD-001`.\n\n"
+    "## §5. Visual Design\n"
+    "Imagery type: illustration. Crop: aspect ∈ {3:4, 4:3, 16:9, 9:16, 1:1}, "
+    "focal point centred, safe area 8%. App background tone #F5EFE4.\n\n"
+    "**Style lock block**\n\n"
+    "```text\n" + STYLE_LOCK + "\n```\n"
+)
+
 
 def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
     """Build a tiny spec dir. `broken` selects one failure to inject."""
@@ -148,10 +193,7 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
         "## 5. Product Truth\n| G1 | UC-001 | GF-001 | FR |\n",
         encoding="utf-8",
     )
-    (tmp / "Design_Direction.md").write_text(
-        "# Design Direction\n`EI-001` realizes calm under `VD-001`.\n",
-        encoding="utf-8",
-    )
+    (tmp / "Design_Direction.md").write_text(DD_TEXT, encoding="utf-8")
     (tmp / ".project-docs-state.json").write_text(STATE5, encoding="utf-8")
     batch = tmp / "references" / "visual-research" / "b1-demo"
     (batch / "images").mkdir(parents=True, exist_ok=True)
@@ -214,19 +256,25 @@ def minimal_spec(tmp: Path, *, broken: str = "") -> Path:
 
 
 ASSET_HDR = "## AST-001 — Login hero\n"
+ASSET_PROMPT = (
+    "prompt:\n" + STYLE_LOCK + "\n"
+    "seven rounded-square tiles stacked in one row, clearly separate raised\n"
+    "objects with visible edge shadows; static; horizontal 16:9 framing\n"
+)
+ASSET_NEGATIVE = "negative:\ntext, letters, logo, watermark\n"
+ASSET_PLACEMENT = "placement: aspect-lock 300×169, file 900×507 (16:9)\n"
+
 ASSET_ROW = (
     "placed-on: WF-002 §C hero\n"
     "screen: FS-002\n"
     "role: evidence\n"
     "aspect: 16:9\n"
-    "placement: aspect-lock 300×403, file 896×1200 (3:4)\n"
+    + ASSET_PLACEMENT +
     "blend: tone-match #F5EFE4\n"
     "\n"
-    "prompt:\n"
-    "Prompt text\n"
+    + ASSET_PROMPT +
     "\n"
-    "negative:\n"
-    "no text, no logo\n"
+    + ASSET_NEGATIVE +
     "\n"
     "style source: Design_Direction.md §5 imagery\n"
     "alt: Illustration of a login hero\n"
@@ -240,14 +288,14 @@ ASSET_ROW_APPWIDE = (
     "screen: —\n"
     "role: illustration\n"
     "aspect: 16:9\n"
-    "placement: aspect-lock 300×403, file 896×1200 (3:4)\n"
+    "placement: aspect-lock 300×169, file 900×507 (16:9)\n"
     "blend: tone-match #F5EFE4\n"
     "\n"
-    "prompt:\n"
-    "P\n"
+    "prompt:\n" + STYLE_LOCK + "\n"
+    "one shared brand mark, flat fills; static; horizontal 16:9 framing\n"
     "\n"
     "negative:\n"
-    "none\n"
+    "text, letters, logo\n"
     "\n"
     "style source: Design_Direction.md §5 imagery\n"
     "alt: decorative\n"
@@ -796,6 +844,17 @@ class WireframeUpgradeProseContractTests(unittest.TestCase):
 class AssetRegistryGateTests(unittest.TestCase):
     """AST-XXX image briefs: the registry ↔ domain-body link is machine-checked."""
 
+    def test_commodity_tier_condensed_screen_passes(self):
+        """D4 — depth by tier: a commodity screen condensed to one-line
+        sections still clears every required output (headings, §G labels,
+        7 states, touch targets)."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = minimal_spec(Path(tmp))
+            (spec / "wireframes" / "01-demo.md").write_text(
+                DOMAIN_COMMODITY, encoding="utf-8")
+            out = run_gate(spec)
+        self.assertEqual(0, out.returncode, out.stdout)
+
     def test_clean_spec_without_assets_passes(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(minimal_spec(Path(tmp)))
@@ -847,7 +906,7 @@ class AssetRegistryGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(asset_spec(
                 Path(tmp),
-                row=ASSET_ROW.replace("prompt:\nPrompt text", "prompt:\n"),
+                row=ASSET_ROW.replace(ASSET_PROMPT, "prompt:\n"),
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-prompt", out.stdout)
@@ -856,11 +915,89 @@ class AssetRegistryGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(asset_spec(
                 Path(tmp),
-                row=ASSET_ROW.replace("negative:\nno text, no logo",
-                                      "negative:\n"),
+                row=ASSET_ROW.replace(ASSET_NEGATIVE, "negative:\n"),
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-negative", out.stdout)
+
+    def test_prompt_without_style_lock_fails(self):
+        """D1 — style drift: the prompt must carry the DD §5 Style lock block."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(Path(tmp),
+                                      row=ASSET_ROW.replace(STYLE_LOCK, "")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-style-drift", out.stdout)
+
+    def test_dd_without_style_lock_fails(self):
+        """D1 — the lock is declared in DD §5; a spec that never declared it
+        fails closed instead of silently passing every prompt."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            spec = asset_spec(Path(tmp))
+            (spec / "Design_Direction.md").write_text(
+                "# Design Direction\n`EI-001` realizes calm under `VD-001`.\n",
+                encoding="utf-8")
+            out = run_gate(spec)
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-style-drift", out.stdout)
+
+    def test_prompt_without_background_hex_fails(self):
+        """D2 — the prompt must state a background: a hexless prompt fails
+        (and drifts off the DD §5 style lock with it)."""
+        hexless = (ASSET_ROW.replace("#F5EFE4", "warm paper")
+                   .replace("#C4744E", "clay").replace("#8AA08A", "sage"))
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(Path(tmp), row=hexless))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-prompt-no-background", out.stdout)
+
+    def test_inline_negative_in_prompt_fails(self):
+        """D2 — exclusions live in `negative`; the prompt stays affirmative."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp), row=ASSET_ROW.replace(
+                    ASSET_NEGATIVE, "without watermark marks\n" + ASSET_NEGATIVE)))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-inline-negative", out.stdout)
+
+    def test_ui_word_in_prompt_fails(self):
+        """D2 — a UI word in the prompt hallucinates UI chrome."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp), row=ASSET_ROW.replace(
+                    ASSET_NEGATIVE, "a button row beneath\n" + ASSET_NEGATIVE)))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-ui-leak", out.stdout)
+
+    def test_ui_word_bound_to_textless_shape_passes(self):
+        """D2 — the lesson-1 escape hatch: bound to a textless shape, not a
+        bare UI noun, the word is legal."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp), row=ASSET_ROW.replace(
+                    ASSET_NEGATIVE,
+                    "a headline shape rendered as solid bars beneath\n"
+                    + ASSET_NEGATIVE)))
+        self.assertEqual(0, out.returncode, out.stdout)
+
+    def test_missing_blend_fails(self):
+        """D2 — background blend is a pre-decision, never a post-fix."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("blend: tone-match #F5EFE4\n", "")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-no-blend", out.stdout)
+
+    def test_blend_tone_match_outside_dd_fails(self):
+        """D2 — the app background is immutable: tone-match may only name a
+        DD §5 tone, never drag the screen tone onto a drifted image."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace("blend: tone-match #F5EFE4",
+                                      "blend: tone-match #123456")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-blend-drift", out.stdout)
 
     def test_missing_style_source_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
@@ -872,12 +1009,67 @@ class AssetRegistryGateTests(unittest.TestCase):
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-style-source", out.stdout)
 
+    def test_placement_math_mismatch_fails(self):
+        """D3 — slot/file and the declared aspect must agree: the old
+        `aspect: 16:9` + 3:4 placement row is caught."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace(
+                    ASSET_PLACEMENT,
+                    "placement: aspect-lock 300×403, file 896×1200 (3:4)\n")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-placement-mismatch", out.stdout)
+
+    def test_untyped_placement_fails(self):
+        """D3 — `full-bleed` without numbers is not a placement."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace(ASSET_PLACEMENT,
+                                      "placement: full-bleed\n")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-placement-mismatch", out.stdout)
+
+    def test_under_resolution_fails(self):
+        """D3 — content slots ship at @3x: a 2× file fails."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace(
+                    ASSET_PLACEMENT,
+                    "placement: aspect-lock 300×169, file 600×338 (16:9)\n")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-under-resolution", out.stdout)
+
+    def test_cover_crop_that_leaves_bands_fails(self):
+        """D3 — a cover-crop whose scaled width cannot cover the slot fails."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace(
+                    ASSET_PLACEMENT,
+                    "placement: cover-crop 300×844 → 390×844, scale 1.0\n")))
+        self.assertNotEqual(0, out.returncode)
+        self.assertIn("asset-placement-mismatch", out.stdout)
+
+    def test_cover_crop_with_math_passes(self):
+        """D3 — the documented texture/background path stays legal: a file that
+        covers the slot after cropping needs no @3x rule."""
+        with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
+            out = run_gate(asset_spec(
+                Path(tmp),
+                row=ASSET_ROW.replace(
+                    ASSET_PLACEMENT,
+                    "placement: cover-crop 1024×1024 → 390×844, "
+                    "scale 844/1024 = 0.82, crop 227pt per side\n")))
+        self.assertEqual(0, out.returncode, out.stdout)
+
     def test_missing_placement_fails(self):
         with tempfile.TemporaryDirectory(prefix="wf-gate-") as tmp:
             out = run_gate(asset_spec(
                 Path(tmp),
-                row=ASSET_ROW.replace("placement: aspect-lock 300×403, "
-                                      "file 896×1200 (3:4)\n", ""),
+                row=ASSET_ROW.replace(ASSET_PLACEMENT, ""),
             ))
         self.assertNotEqual(0, out.returncode)
         self.assertIn("asset-no-placement", out.stdout)
