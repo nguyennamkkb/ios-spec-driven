@@ -100,8 +100,9 @@ def main():
         m = re.search(r"_(\d{2})_", os.path.basename(p))
         idx = int(m.group(1)) if m else -1
         it = by_idx.get(idx, {})
-        verdict = "keep" if p.endswith("_keep" + os.path.splitext(p)[1]) else (
-            "maybe" if "_maybe" in p else "ungraded")
+        stem = os.path.splitext(os.path.basename(p))[0]
+        verdict = "keep" if stem.endswith("_keep") else (
+            "maybe" if stem.endswith("_maybe") else "ungraded")
         records.append({"index": idx, "pin_id": it.get("pin_id", ""),
                         "verdict": verdict, "file": os.path.abspath(p),
                         "bytes": os.path.getsize(p), "url": it.get("image_url", "")})

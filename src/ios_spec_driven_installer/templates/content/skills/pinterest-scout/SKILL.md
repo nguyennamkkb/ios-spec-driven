@@ -24,6 +24,13 @@ across 8 categories, scrapped). The layout rule:
   `SELECTION.md` all live INSIDE the batch folder. Nothing mixed across
   batches. Delete `_pool_qN/` once merged (they are reproducible intermediates).
 
+**Home when a skill calls you.** The `ios-design-direction` skill runs this
+skill as its mandatory first step and passes the home: the brief goes to
+`spec/references/visual-research/SEARCH-BRIEF.md` and each batch to
+`spec/references/visual-research/bN-direction-<slug>/` (same inside layout).
+All four scripts take paths as arguments, so pass those folders as
+`--outdir` / `--images`. Standalone use keeps `<topic>/research-screen/`.
+
 ```markdown
 # SEARCH-BRIEF: <goal>
 ## 1. What to find
@@ -35,11 +42,16 @@ across 8 categories, scrapped). The layout rule:
 ## 4. File conventions
 ```
 
-## Workflow (5 phases, in order)
+## Workflow (in order)
 
-**0. Brief** — write `<topic>/research-screen/SEARCH-BRIEF.md` per template above.
+**Pre-flight** — `~/.kimi-webbridge/bin/kimi-webbridge status` must report
+`running: true` and `extension_connected: true`. If not, stop and ask the user
+to start the daemon / open the browser with the extension. There is no
+fallback: do not substitute images from memory or from another source.
 
-**1. Pool** — create `<topic>/research-screen/batchN-<slug>/`, write its `SEARCH-PLAN.md`,
+**0. Brief** — write `SEARCH-BRIEF.md` in the home (see above) per the template above.
+
+**1. Pool** — create the batch folder in the home, write its `SEARCH-PLAN.md`,
 then run `pinterest_scout.py` once per query (≥2 synonym queries) into
 `<batchdir>/_pool_qN/`. Merge with `pinterest_merge.py` (dedupes by pin_id,
 keeps first occurrence, re-indexes), delete `_pool_qN/` (reproducible
@@ -66,8 +78,8 @@ segment is load-bearing — `pinterest_finalize.py` maps verdicts to files by
 
 **3. Review** — Read `<batchdir>/images/contact_sheet.png` (grid is file-sorted,
 so cell order matches `ls`). Judge every image against the brief's criteria and
-write `<batchdir>/SELECTION.md`: one row per file with KEEP / MAYBE / DROP +
-one-line reason. Suggested rubric order: (1) brief fit of the hero visual,
+write `<batchdir>/SELECTION.md`: one row per file with KEEP / MAYBE / DROP,
+`pin_url`, collected date and a one-line reason. Suggested rubric order: (1) brief fit of the hero visual,
 (2) correct screen/pin type, (3) no watermark or ad overlay, (4) resolution
 (>20KB at 736x), (5) dedupe (same pin_id or same content → keep one).
 Always propose YOUR shortlist first — the user confirms or
@@ -75,7 +87,7 @@ overrides before anything is deleted.
 **3b. Style-card** — for every `*_keep`/`*_maybe` file, append one block to `<batchdir>/ANALYSIS.md` (offline, pixels stay in this batch):
 ```markdown
 ## KEEP <nn> — <file> — <pin_url> — collected <date>
-Archetype: <onboarding / paywall / feed / detail / ... — one of mobile-ui-style-engine Phase 3>
+Archetype: <onboarding / paywall / feed / detail / ... — one of the screen archetypes in the `ios-design-direction` style vocabulary>
 Layout: <header / hero-ratio / section-order / list-vs-grid / CTA-placement / nav>
 Hierarchy: <H1-scale / title-rhythm / CTA-contrast / density airy-balanced-dense>
 DNA: <color-roles / type-scale / shape-family / surface-depth / icon-language / imagery-crop / motion-feel>
@@ -84,7 +96,7 @@ Steal (<=3, structural): <...>
 Avoid (<=2, incl. dark-pattern / container-debt): <...>
 Informs: <what this keep feeds: a direction, a screen, a pattern>
 ```
-Rules: taxonomy by style-engine names, never invent axes; describe how-it-reads, never turn a pin into a requirement or a design token.
+Rules: use the style-vocabulary names, never invent axes; describe how-it-reads, never turn a pin into a requirement or a design token.
 
 **3c. Grouping** — closing block of the same `ANALYSIS.md`:
 ```markdown
@@ -92,7 +104,7 @@ Rules: taxonomy by style-engine names, never invent axes; describe how-it-reads,
 - Group <L> "<name>": members <nn,nn> — thesis <one line> — fits <direction/screen> because <reason>
 Verdict: <chosen group + what is taken; archived groups + one-line reject reason>
 ```
-No verdict == grouping-missing.
+Without a `Verdict:` line the batch is unfinished — `ios-trace` rejects a cited batch that has no verdict.
 
 **4. Finalize** — only after the user locks in the group. Apply the verdicts with
 `pinterest_finalize.py`: it renames survivors with `_keep` / `_maybe`
@@ -109,7 +121,7 @@ python3 scripts/pinterest_finalize.py <batchdir>/candidates.json --images <batch
 `SEARCH-PLAN.md`, `downloads.json`. Keep: `images/` (`*_keep/_maybe` +
 `contact_sheet.png`), `SELECTION.md`, `ANALYSIS.md`, brief/synthesis docs.
 
-**5. Report** — folder path, keep/maybe/drop counts, top picks. (Commit only
+**6. Report** — folder path, keep/maybe/drop counts, top picks. (Commit only
 when the user explicitly asks.)
 
 ## Prerequisites
