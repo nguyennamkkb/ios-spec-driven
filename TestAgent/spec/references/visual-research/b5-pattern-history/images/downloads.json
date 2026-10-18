@@ -1,0 +1,111 @@
+{
+  "created_at": "2026-10-18T16:40:21.039095",
+  "source_manifest": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/candidates.json",
+  "count": 13,
+  "files": [
+    {
+      "index": 2,
+      "pin_id": "880313058431511884",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_02_Mood_Tracker_keep.jpg",
+      "bytes": 53464,
+      "url": "https://i.pinimg.com/736x/53/c3/8b/53c38b8198a29546d8895e54f98b5f3a.jpg"
+    },
+    {
+      "index": 5,
+      "pin_id": "1091560028450790460",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_05_1091560028450790460_keep.jpg",
+      "bytes": 66365,
+      "url": "https://i.pinimg.com/736x/7b/82/49/7b8249027c7a52060a0ed7cd61991a2c.jpg"
+    },
+    {
+      "index": 8,
+      "pin_id": "622974561004068590",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_08_A_tall_NERVA_mobile_interface_showing_a__keep.jpg",
+      "bytes": 53346,
+      "url": "https://i.pinimg.com/736x/04/99/03/049903f3c0ba3a529055ee51f6ed5ce2.jpg"
+    },
+    {
+      "index": 10,
+      "pin_id": "1118370519986162892",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_10_1118370519986162892_keep.jpg",
+      "bytes": 31117,
+      "url": "https://i.pinimg.com/736x/f3/fd/91/f3fd91f9b3c94ecd4a26cbe3f7e895dd.jpg"
+    },
+    {
+      "index": 13,
+      "pin_id": "1114852082783995902",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_13_アイデア_Ui_デザイン_レイアウトデザイン_メモアプリ_keep.jpg",
+      "bytes": 31333,
+      "url": "https://i.pinimg.com/736x/2c/87/30/2c8730ae97f517ae35da16acf5bea1c9.jpg"
+    },
+    {
+      "index": 14,
+      "pin_id": "333829391151639282",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_14_333829391151639282_keep.jpg",
+      "bytes": 34568,
+      "url": "https://i.pinimg.com/736x/a4/4e/bf/a44ebf661b6ad49c95db491e37bbd0ab.jpg"
+    },
+    {
+      "index": 18,
+      "pin_id": "251920172899651186",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_18_251920172899651186_maybe.jpg",
+      "bytes": 38021,
+      "url": "https://i.pinimg.com/736x/8b/8b/ee/8b8bee9d9e9de4625b03854bbc6ea3c2.jpg"
+    },
+    {
+      "index": 25,
+      "pin_id": "918875130229162700",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_25_Digital_Minimalist_maybe.jpg",
+      "bytes": 67030,
+      "url": "https://i.pinimg.com/736x/13/ea/47/13ea4751895aed37277e60557ec20a18.jpg"
+    },
+    {
+      "index": 27,
+      "pin_id": "526499012697982076",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_27_Visual_Planner_for_Every_Neurotype_Tiimo_keep.jpg",
+      "bytes": 76113,
+      "url": "https://i.pinimg.com/736x/a1/4b/dd/a14bdd8e22953323c1fd754016f39922.jpg"
+    },
+    {
+      "index": 28,
+      "pin_id": "729160995948143454",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_28_729160995948143454_keep.jpg",
+      "bytes": 42866,
+      "url": "https://i.pinimg.com/736x/bc/5d/9d/bc5d9da49df8416959f12d25147b7b1c.jpg"
+    },
+    {
+      "index": 34,
+      "pin_id": "1114640976551077454",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_34_Task_Management_App_UI_Calendar_View_Dai_maybe.jpg",
+      "bytes": 49670,
+      "url": "https://i.pinimg.com/736x/41/3b/56/413b56ad7ab054735de675da9db8435e.jpg"
+    },
+    {
+      "index": 35,
+      "pin_id": "1130966525272890821",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_35_1130966525272890821_keep.jpg",
+      "bytes": 28941,
+      "url": "https://i.pinimg.com/736x/9b/fe/be/9bfebee5808362d6d2283445c4a76f27.jpg"
+    },
+    {
+      "index": 43,
+      "pin_id": "622974561004134011",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b5-pattern-history/images/b5_43_A_white_card_titled_Last_7_days_with_sev_keep.jpg",
+      "bytes": 8848,
+      "url": "https://i.pinimg.com/736x/cd/8d/a3/cd8da398003fc1b41d2c605f4b545eec.jpg"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "skill_name": "ios-screens",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The mood tracker PRD and design direction are approved. Work out the screens for the app.",
+      "expected_output": "Only spec/03-screens/_inventory.md is created (inventory + F→SCR matrix, Other targets says 'iPhone only.' when targets is just iphone), every Must/Should F has an SCR, then the agent stops for inventory approval; no detailed screen files are written yet.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The screen inventory looks good, go ahead and write up each screen in detail.",
+      "expected_output": "One file per SCR following the template, SCR.B blocks trace F, a comparison table of 2 options, delight moments traced to DD, no words for position/size/colour; scan reports no errors in 03-screens.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md",
+        "spec/03-screens/_inventory.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The history screen should also get a share-to-Instagram button, just add it in.",
+      "expected_output": "If the PRD has no sharing F: the agent does not add a block, writes a CR into spec/00-change-requests.md and explains the PRD must be approved first.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/03-screens/SCR-04-mood-history.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The PRD has an NFR that requires asking for notification permission to send the evening check-in reminder. Build the screen inventory, and don't forget the first-launch experience.",
+      "expected_output": "_inventory.md has the Splash and onboarding section first: an onboarding style chosen with a reason, ≤5 steps, skippable, a step explaining the notification permission, Launch screen and Returning users lines; the onboarding SCRs carry Kind, sit on the iPhone surface and have numbers lower than every main screen; the launch screen is not an SCR.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The PRD declares targets: iphone, widget, with F-06 'Today's mood at a glance' marked Target: widget. Build the screen inventory including the widget.",
+      "expected_output": "The agent invokes the apple-design-widget skill (besides apple-design-iphone and mobile-ux-fundamentals). _inventory.md numbers iPhone screens first, then at least one SCR with Surface: widget (one SCR per widget kind) that F-06 maps to in the F→SCR matrix; the Other targets section lists the widget with its supported families, refresh needs and the iPhone screen each tap deep-links to; no Kind: splash/onboarding on the widget; no surface outside the declared targets.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Inventory is approved. Write the screen files for the habit app.",
+      "expected_output": "Before each SCR file the agent re-reads the Direction brief; for every screen it first reuses step-2 keeps and, where missing, checks the daemon and runs pinterest-scout into spec/references/visual-research/bN-pattern-<slug>/ with functional cards (Serves, Job pattern, Blocks, Interaction, States shown, Steal, Avoid, Fits direction); each SCR has First Glance and value contract, a Pattern research table with an informed-by cite, options drawn from fitting patterns, and a ## Direction check citing the governing DDs, anti-goals and motifs; built_from lists 02-design-direction; trace.py scan --layer 03 shows no [visual-research] or [direction] error.",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/_inventory.md"
+      ]
+    }
+  ]
+}

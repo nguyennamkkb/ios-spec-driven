@@ -1,0 +1,62 @@
+# Design token guide
+
+A token is a **meaningful name** for a design decision. Later steps call a token by ID (`TOK-07`) and name, never by value, so changing a value means editing one place.
+
+## Strategy first
+
+Before writing tokens, record one line in `## 4. Design tokens`:
+
+- **Adopt** — build on Apple's system styles (system colors, Dynamic Type styles, materials) and add only the brand layer. Default for most apps.
+- **Derive** — a new visual system from the chosen direction. Its quality bar may not be lower than Adopt: every group below is covered, light and dark, all states.
+
+## Token groups and naming
+
+| Group | Name pattern | Example names | SwiftUI notes |
+|---|---|---|---|
+| Semantic color | `color.<role>.<variant>` | `color.surface.primary`, `color.text.secondary`, `color.accent.positive`, `color.mood.low` | Every color needs a light and a dark variant; build on system colors where they fit |
+| Typography | `type.<role>` | `type.display`, `type.title`, `type.body`, `type.caption` | Map to Dynamic Type text styles (`.largeTitle`, `.body`…), never fixed sizes |
+| Spacing | `space.<step>` | `space.xs`, `space.s`, `space.m`, `space.l`, `space.xl` | An even scale, used for padding and gaps |
+| Shape | `shape.<family>` | `shape.control`, `shape.container`, `shape.pill` | Keep 2–3 families; continuous corner style |
+| Border | `border.<level>` | `border.subtle`, `border.state`, `border.structural` | Only for containment, focus, selection, input boundary, state (style vocabulary 4.4) |
+| Material | `material.<role>` | `material.tonal`, `material.overlay`, `material.bar` | Follow system materials; maps surface levels L1–L3 |
+| Elevation | `elevation.<level>` | `elevation.flat`, `elevation.raised`, `elevation.floating`, `elevation.overlay` | Depth levels from the style vocabulary; not every level is a shadow |
+| Imagery | `imagery.<role>` | `imagery.hero`, `imagery.empty`, `imagery.avatar` | Role, treatment (photo / illustration / symbol) and allowed crop: `1:1`, `3:4`, `4:3`, `16:9`, `9:16` |
+| Motion | `motion.<kind>` | `motion.feedback`, `motion.transition`, `motion.celebrate` | Record the kind (spring / ease) and the feel; values later; a Reduce Motion variant for each |
+| Haptic | `haptic.<event>` | `haptic.select`, `haptic.success`, `haptic.warning` | Map to the standard system feedback |
+| Icon | `icon.<concept>` | `icon.add`, `icon.history` | Prefer SF Symbols; one weight per context; record the symbol name once confirmed |
+
+Tokens specific to an optional target carry the target as a prefix segment: `watch.type.glance`, `widget.color.accented`, `extension.color.accent`. They live in section 7 of the design direction and still trace a `DD`.
+
+Surface levels from the style vocabulary map to tokens like this: L0 → no token (spacing and type only) · L1 → `material.tonal` · L2 → `color.surface.primary` + `shape.container` · L3 → `material.overlay` + `elevation.floating` · L4 → an `imagery.*` role.
+
+## State token matrix
+
+Every interactive color or material role states its value role in each state, light and dark. Write it as a table under `## 4. Design tokens`:
+
+| Role | Rest | Pressed | Focus | Disabled | Loading |
+|---|---|---|---|---|---|
+| `color.accent.primary` light | TOK-.. | TOK-.. | TOK-.. | TOK-.. | TOK-.. |
+| `color.accent.primary` dark | | | | | |
+
+Omit a state only with a written reason it cannot occur. Disabled is never shown by color alone.
+
+## Token example
+
+```markdown
+### TOK-04 · color.mood.low
+Trace: DD-02
+Status: active
+
+- Role: marks a low mood level on every chart and label.
+- Not for: error states (use `color.status.error`), because a low mood is not "wrong".
+- Contrast: ≥ 3:1 against `color.surface.primary` in light and dark (non-text).
+- Value: drawing agent proposes per DD-02 (not confirmed).
+```
+
+## Rules
+
+- The name states the **role**, not the **value**: `color.accent.positive` rather than `green`.
+- Add a "Not for" line whenever a token could be misused — this is where drawing agents go wrong most often.
+- Color tokens state their contrast target: text roles ≥ 4.5:1 (≥ 3:1 for large text), non-text roles (icons, borders, focus rings, chart marks) ≥ 3:1 — WCAG 1.4.3 / 1.4.11, checked in light and dark.
+- No per-screen tokens. Tokens belong to the whole system.
+- A reasonable count for a small app: 20–40 tokens. More than 60 is a sign you are describing screens instead of a system (token explosion, style vocabulary section 5).

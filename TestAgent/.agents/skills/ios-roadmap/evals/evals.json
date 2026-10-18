@@ -1,0 +1,23 @@
+{
+  "skill_name": "ios-roadmap",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Logic is approved. Build the ID matrix and the implementation roadmap for the mood tracker app.",
+      "expected_output": "spec/07-roadmap.md with ≥15 vertical-slice phases, each with a demo, Release, valid Depends, QPlan and ID list; every FR has a task; full 7-layer scan reports 0 errors; 00-matrix.md is generated.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 2,
+      "prompt": "Make the roadmap, the logic still has a few unfinished bits but never mind.",
+      "expected_output": "Gate or scan --layer 6 reports errors; the agent stops, lists the blocking files/errors and the skill to run again, and writes no roadmap.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 3,
+      "prompt": "All spec files are approved. The PRD has targets: iphone, widget; the release plan puts the core iPhone features in MVP and a home-screen streak widget in v1.1. Build the roadmap.",
+      "expected_output": "spec/07-roadmap.md where every PH has Release; all MVP phases are numbered before the v1.1 phases; the iPhone core and the shared data layer / App Group phase come before the widget phase; the widget gets its own v1.1 phase with tasks tracing to the widget F/SCR (Surface: widget); MVP feature tasks sit only in MVP phases; the overview lists MVP and v1.1 with phase ranges and the PRD exit criteria; scan reports 0 errors and no '[target] widget has no roadmap task' warning; ends by suggesting /q-plan for PH-01.",
+      "files": ["spec/"]
+    }
+  ]
+}

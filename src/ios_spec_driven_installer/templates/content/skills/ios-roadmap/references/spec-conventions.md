@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.5 · Shared rules for the 8 skills: `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`.
+Version 1.6 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -30,7 +30,9 @@ spec/
 ├── 03-screens/             ← ios-screens
 │   ├── _inventory.md       ←   screen inventory (internal gate)
 │   └── SCR-01-<slug>.md …
-├── 04-wireframes/          ← ios-wireframe     (WF-SCR-01.md …)
+├── 04-wireframes/          ← ios-wireframe
+│   ├── WF-SCR-01-<slug>.md …  ←   same number and slug as its screen file
+│   └── _assets.md          ←   image assets AST-NN (sizes, placement, prompts — see 15)
 ├── 05-flows.md             ← ios-flow
 ├── 06-logic/               ← ios-logic
 │   ├── FR-<group>.md …
@@ -60,6 +62,7 @@ spec/
 | `SCR.B` | Functional block inside a screen | `SCR-NN.BNN` | `SCR-05.B02` | 03-screens |
 | `WF` | Wireframe of a screen | `WF-SCR-NN` | `WF-SCR-05` | 04-wireframes |
 | `WF.S` | Wireframe state | `WF-SCR-NN.S-<state>` | `WF-SCR-05.S-empty` | 04-wireframes |
+| `AST` | Image asset (placement, size, prompt) | `AST-NN` | `AST-04` | 04-wireframes/_assets |
 | `FL` | User flow | `FL-NN` | `FL-02` | 05-flows |
 | `FL.E` | Edge between two screens | `FL-NN.ENN` | `FL-02.E04` | 05-flows |
 | `FR` | Functional requirement | `FR-NNN` | `FR-018` | 06-logic |
@@ -79,7 +82,7 @@ Need another state? Add it to this list first (bump the convention version); nev
 ### 3.3 Canonical regex (used by ios-trace)
 
 ```
-\b(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|FL|FR|DM|PH|CR)-\d{2,3}(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?\b
+\b(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|AST|FL|FR|DM|PH|CR)-\d{2,3}(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?\b
 ```
 
 ## 4. Definitions and references
@@ -111,7 +114,8 @@ Status: active
 | `Release:` | `F` (required unless `Won't`), `PH` (required) | `MVP`, `v1.1`, `v1.2`, `v2` … (`Won't` features: `none`) |
 | `Target:` | `F` | targets from `01-prd` frontmatter, comma-separated; default `iphone` |
 | `KPI:` | `F` (optional) | `KPI-NN` that measures the feature |
-| `Kind:` | `SCR` | `main` (default), `splash` or `onboarding` — splash/onboarding only on `Surface: iphone` |
+| `Kind:` | `SCR` | `main` (default), `home`, `splash` or `onboarding` — all but `main` only on `Surface: iphone`; order in section 12 |
+| `Placed-on:` … `Production:` | `AST` (all required) | `Placed-on` (SCR IDs), `Role` (hero · illustration · empty-state · success · background · evidence), `Placement` (full-bleed · inset · spot · background), `Aspect` (1:1 · 3:4 · 4:3 · 2:3 · 3:2 · 16:9 · 9:16 · 9:19.5), `Size` (pt and @2x/@3x px), `Safe-zone`, `Alt` (text or `decorative`), `Prompt`, `Negative`, `Variants`, `Production` (planned · prompt-ready · generated · placed) |
 | `Surface:` | `SCR` | `iphone` (default), `watch`, `widget`, `extension:<type>`; must be a declared target |
 | `Static:` | `SCR.B` | `true` when the block only shows static content and needs no logic |
 | `From:` / `To:` | `FL.E` (required) | `SCR-NN`, or `From: ENTRY:<name>` for an entry point |
@@ -145,6 +149,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `SCR` | `F` or `NFR` |
 | `SCR.B` | `F` or `NFR` |
 | `WF-SCR` | `SCR` **and** `DD` |
+| `AST` | `SCR` **and** `TOK` (an `imagery.*` role) |
 | `WF.S` | — (belongs to its `WF-SCR`) |
 | `FL` | `F` |
 | `FL.E` | — (uses `From:` / `To:` instead of `Trace:`) |
@@ -178,7 +183,11 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `SCR` `Surface:` and `F` `Target:` only use declared targets | Error |
 | Every `F` has `Release:`; every `Must` ships in `MVP` | Error |
 | Every Must/Should `F` has ≥1 `SCR` or `SCR.B` pointing to it (before screen files exist: listed in `_inventory.md`) | Error |
-| iPhone `Kind: splash`/`onboarding` screens are numbered below every main iPhone screen; at most 1 splash | Error |
+| iPhone order: optional splash = `SCR-01`, then 7–13 consecutive onboarding screens, then exactly one `Kind: home`, then every other main screen | Error |
+| Wireframe file named `WF-SCR-NN-<slug>.md` with the same slug as `SCR-NN-<slug>.md` | Error |
+| Every wireframe image slot cites an `AST`; every `AST` has all fields, valid enums and a real `Placed-on` SCR; every hex in `_assets.md` is in the design direction's `### Imagery palette` | Error |
+| `### Direction brief` lists every `DD`; every `## Direction check` has a `Vocabulary: PRD §8` line | Error |
+| Onboarding wireframe without an image slot | Warning |
 | Every `SCR` has exactly 1 `WF-SCR` | Error |
 | Every `SCR` appears in ≥1 `FL.E` | Error |
 | Every `SCR` is reachable from an `ENTRY:` (or is a widget / extension root) | Error |
@@ -201,7 +210,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | ID referencing a `deprecated` item | Warning |
 | One ID traced unusually often (suspected token tracing) | Warning |
 | Vague word from 10.7 | Warning |
-| Open `CR` affecting an `approved` file | Warning |
+| Open `CR` affecting an `approved` file (and `gate` on a file an open CR affects) | Error |
 | File whose `built_from` is older than the upstream's current version (stale) | Warning |
 
 ### 5.5 Required `##` headings per file
@@ -209,7 +218,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | File | Headings (exact text) |
 |---|---|
 | `00-market.md` | `1. Competitors`, `2. Market insights`, `3. Business model`, `4. Business metrics`, `Open questions`, `Self-check`, `Changelog` |
-| `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `Open questions`, `Self-check`, `Changelog` |
+| `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `8. Value vocabulary`, `Open questions`, `Self-check`, `Changelog` |
 | `02-design-direction.md` | `1. Brand spirit`, `2. Visual positioning`, `3. Design principles`, `4. Design tokens`, `5. Motion and feedback`, `6. Accessibility`, `Open questions`, `Self-check`, `Changelog` (+ `7. Platform targets` when an optional target is declared) |
 | `03-screens/_inventory.md` | `Splash and onboarding`, `Screen inventory`, `F → SCR matrix`, `Features without screens`, `Self-check`, `Changelog` (+ `Other targets` when an optional target is declared) |
 | `03-screens/SCR-*.md` | `Goal`, `Usage context`, `Functional blocks`, `Implementation options`, `Delight moments`, `Edge cases`, `Direction check`, `Self-check`, `Changelog` |
@@ -218,6 +227,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `06-logic/FR-*.md` | `Requirements`, `Self-check`, `Changelog` |
 | `06-logic/data-model.md` | `Entities`, `Storage`, `Self-check`, `Changelog` |
 | `07-roadmap.md` | `1. Overview`, `2. Dependency graph`, `3. Phases`, `4. Risks`, `Self-check`, `Changelog` |
+| `04-wireframes/_assets.md` | `Style anchor`, `Assets`, `Self-check`, `Changelog` |
 | `00-change-requests.md` | `Change requests` |
 
 ## 6. Frontmatter of every spec file
@@ -244,6 +254,7 @@ updated: 2026-10-17
 1. The skill finishes → sets `status: review`, runs ios-trace, presents: summary, number of new IDs, check results for its layer, open questions.
 2. The user approves → `status: approved` (the user edits it, or tells the agent to change exactly that line).
 3. A downstream skill **refuses to run** while an upstream file is not `approved` (ios-trace `gate`), and names the blocking file. `gate 00-market` passes when `01-prd` says `market: skipped`.
+4. **No approval over an open CR.** While a `CR` is `open`, no file it affects may be `approved`, and `gate` fails on it. The user accepts or rejects the CR first; an accepted CR is applied upstream, then downstream.
 
 ## 8. Change and propagation
 
@@ -309,6 +320,14 @@ Every spec file ends with `## Self-check` (before `## Changelog`), listing each 
 Do not use these words without concrete evidence: *user-friendly, clean, modern, intuitive, seamless, sleek, beautiful, delightful, smooth, optimal, easy to use*.
 Every claim comes with at least one of: a source ID, a number, or a "do / don't" example.
 
+### 10.8 Cite only what exists
+
+Never attribute a rule, value or decision to a section, ID or file that does not contain it ("per §7", "NFR-03 requires…"). If a needed rule is missing upstream, or two upstream items contradict each other, write a `CR` — never invent the rule downstream to close the gap. Examples and sample copy may only rely on data the same release actually collects.
+
+### 10.9 One vocabulary
+
+Every user-facing scale (mood, energy, rating, levels…) is defined once in `01-prd.md` `## 8. Value vocabulary`: its words, their count and order, the stored value of each, and the "no value" case. Every later file uses exactly those words; each `## Direction check` confirms it with a `Vocabulary: PRD §8` line.
+
 ## 11. ios-trace commands
 
 Every skill ships an identical copy at `scripts/trace.py` (next to its SKILL.md). Run it from the project root (where `spec/` lives); Python 3.8+, nothing to install. Below, `trace.py` is short for `python3 <running skill's directory>/scripts/trace.py`.
@@ -317,19 +336,20 @@ Every skill ships an identical copy at `scripts/trace.py` (next to its SKILL.md)
 |---|---|
 | `python3 trace.py scan` | Scan `spec/`, write `00-registry.md` and `00-matrix.md`, print errors/warnings. Exit code 1 on errors |
 | `python3 trace.py scan --layer 03` | Same, but only report errors for layers ≤ 03 (use while later layers are unwritten) |
-| `python3 trace.py gate 01-prd 02-design-direction` | Check those files are `approved` |
+| `python3 trace.py gate 01-prd 02-design-direction` | Check those files are `approved`, not stale, and not affected by an open `CR` |
 | `python3 trace.py next-id F` | Next ID. Use `SCR-05.B`, `FL-02.E`, `FR-018.AC`, `PH-09.T` for sub-items |
 | `python3 trace.py context SCR-05` | List related IDs (up and down) with file and line |
 | `python3 trace.py mark-stale` | Write `status: stale` into the frontmatter of drifted files |
 
-## 12. Splash and onboarding first
+## 12. Screen order: splash → onboarding → home → inner screens
 
-Splash and onboarding are every new user's first experience, and they decide when permissions are requested and which personalisation data the main screens use. Therefore:
+The first-run path decides what users believe about the app, when permissions are requested and which personalisation the main screens use, so it is designed first and numbered first.
 
-- **Step 3 (`ios-screens`)**: inventory, number (`SCR-01`… before every main screen) and write the splash + onboarding files first, following that skill's `references/onboarding-screens.md`.
-- **Step 4 (`ios-wireframe`)**: wireframe splash + onboarding (and the launch-screen region of the first screen) first, following `references/onboarding-wireframes.md`, then show the user before doing the main screens.
-- The launch screen is **not** an SCR and not a splash: it is only a static image resembling the first screen.
-- This rule applies to the iPhone surface. Watch, widget and extension surfaces are numbered after the iPhone screens.
+- **Splash (optional, `SCR-01`).** Only with a real job (route the user, load what the first screen needs) and a written reason; never a brand interlude. The launch screen is **not** an SCR and not a splash: it is a static, text-free image of the first screen.
+- **Onboarding (7–13 screens, consecutive after the splash).** Designed with the `ios-onboarding` skill: a researched philosophy, a personalization map (every question changes something later), an interactive first-value step, permission priming only where needed, honest progress, skippable, and — when the PRD monetizes — a soft paywall after first value.
+- **Home (exactly one `Kind: home`).** Numbered right after the last onboarding screen; the onboarding hands over to it.
+- **Inner screens** follow home in ID order; watch, widget and extension surfaces come after every iPhone screen.
+- Steps 3 and 4 write and wireframe in this order, and show the user the splash + onboarding set before the rest.
 
 ## 13. Visual research (mandatory in steps 2 and 3)
 
@@ -353,4 +373,14 @@ The approved `02-design-direction.md` is the yardstick for every screen and wire
 - **Direction check.** Every `SCR-*.md` and `WF-SCR-*.md` ends with `## Direction check` (before `## Self-check`): the governing `DD`s and how the file honours each, every anti-goal and how the file stays inside it, the signature motifs used, and a verdict. ios-trace fails a file whose check cites no `DD` or whose `built_from` lacks `02-design-direction`.
 - **Subagents.** When screens or wireframes are written by subagents, each brief includes the full Direction brief plus the file's governing `DD`s, and the subagent fills the Direction check. The orchestrating agent re-checks every returned file against the brief (for wireframes through `mobile-ui-master` `mode=review target=lowfi`) before accepting it; a drifting file is redone, never patched over.
 - **Direction changes.** Editing `02-design-direction.md` bumps its version; ios-trace then flags every screen and wireframe built from the old version as stale.
+
+## 15. Imagery and assets
+
+Images are designed, sized and placed — never left to "the drawing agent".
+
+- **Palette and style first.** `02-design-direction.md` holds `### Imagery palette` under `## 4. Design tokens` with hex values the user has confirmed, and the imagery style (treatment, illustration style, recurring character, if any). These are the only hex values an asset prompt may use.
+- **Need per screen.** Each screen file states its image need (none, or a role with a reason). Onboarding archetypes that carry a hero image get one.
+- **Slots and assets.** A wireframe image slot names role, placement, aspect and its `AST-NN`. Every `AST` lives in `04-wireframes/_assets.md` with `Placed-on`, `Role`, `Placement`, `Aspect`, `Size` (pt and @2x/@3x px), `Safe-zone`, `Alt` or `decorative`, `Prompt`, `Negative`, `Variants`, `Production`. Sizes, pixel values and hex live only there, never in the wireframe files.
+- **Prompts.** Written with the `generating-oneshot-image-prompts` skill in Series mode: one style anchor, a fixed style block, the confirmed palette, no text inside images, generated at ≥ @3x and downscaled.
+- **Accessibility.** Meaningful images get alt text; decorative images are hidden from VoiceOver; no text is baked into an image (WCAG 1.4.5); light and dark variants when an image only works in one appearance.
 

@@ -79,6 +79,14 @@ Status: active
 
 - <what we will not build> — reason: <…>
 
+## 8. Value vocabulary
+
+<!-- Every user-facing scale is defined once, here. Later files use exactly these words (conventions 10.9). -->
+
+| Scale | Used by | Values in order (word — one plain line) | Stored value | No value / skipped | Count |
+|---|---|---|---|---|---|
+| <mood> | F-01 | <Low — "heavy and flat"> · <Even — "nothing pulled either way"> · … | <1 … 5> | <how a skipped or quick entry is stored and shown> | <5> |
+
 ## Open questions
 
 - <question for the user>

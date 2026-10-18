@@ -1,0 +1,95 @@
+{
+  "created_at": "2026-10-18T16:40:21.341456",
+  "source_manifest": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/candidates.json",
+  "count": 11,
+  "files": [
+    {
+      "index": 2,
+      "pin_id": "1055179387718032617",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_02_The_inline_widget_is_probably_the_most_m_keep.jpg",
+      "bytes": 40297,
+      "url": "https://i.pinimg.com/736x/fc/36/8b/fc368b259b7c33d333a0f1d20b2cb156.jpg"
+    },
+    {
+      "index": 3,
+      "pin_id": "4594023538294902528",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_03_Iphone_wallpaper_widget_pack_phone_wallp_keep.jpg",
+      "bytes": 62322,
+      "url": "https://i.pinimg.com/736x/26/f4/07/26f407ad00f11d92c0c0dfed3120ebcd.jpg"
+    },
+    {
+      "index": 4,
+      "pin_id": "637822366008184094",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_04_637822366008184094_maybe.jpg",
+      "bytes": 40422,
+      "url": "https://i.pinimg.com/736x/45/8f/78/458f78357cdee38daa4e5ef9fccb64b1.jpg"
+    },
+    {
+      "index": 11,
+      "pin_id": "4608730614543549504",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_11_4608730614543549504_keep.jpg",
+      "bytes": 42705,
+      "url": "https://i.pinimg.com/736x/bf/ae/e8/bfaee8726b97fcbf6d874adfdc8e4e7d.jpg"
+    },
+    {
+      "index": 17,
+      "pin_id": "574279390008644509",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_17_Best_Practices_for_Using_Live_Activities_keep.jpg",
+      "bytes": 17301,
+      "url": "https://i.pinimg.com/736x/80/0f/dd/800fddd905df81e93a0411fc1a22f122.jpg"
+    },
+    {
+      "index": 21,
+      "pin_id": "911908624531431872",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_21_911908624531431872_keep.jpg",
+      "bytes": 32753,
+      "url": "https://i.pinimg.com/736x/82/a5/bc/82a5bc69a58692786c2eed2ab672241a.jpg"
+    },
+    {
+      "index": 24,
+      "pin_id": "1083326885406140271",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_24_CaWat_WatchOS_Design_Your_App_keep.jpg",
+      "bytes": 75000,
+      "url": "https://i.pinimg.com/736x/4b/b9/af/4bb9af67bef1d7356a31d09225a5d253.jpg"
+    },
+    {
+      "index": 26,
+      "pin_id": "28288303898760489",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_26_Apple_Watch_OS_-_UI_Screens_maybe.jpg",
+      "bytes": 52340,
+      "url": "https://i.pinimg.com/736x/75/56/c7/7556c7e53a3a1c1bb95874e69b843c15.jpg"
+    },
+    {
+      "index": 30,
+      "pin_id": "106749453660222470",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_30_106749453660222470_keep.jpg",
+      "bytes": 20763,
+      "url": "https://i.pinimg.com/736x/ce/9e/3e/ce9e3eca3d708a6115ef97eebc3b3602.jpg"
+    },
+    {
+      "index": 36,
+      "pin_id": "873909502683770204",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_36_873909502683770204_keep.jpg",
+      "bytes": 20537,
+      "url": "https://i.pinimg.com/736x/8b/e8/29/8be8297531cf68e305deeef3727597ff.jpg"
+    },
+    {
+      "index": 40,
+      "pin_id": "1137440449694621458",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b7-pattern-targets/images/b7_40_Regarder_Minimal_2_Watch_Face_maybe.jpg",
+      "bytes": 19851,
+      "url": "https://i.pinimg.com/736x/96/0e/a4/960ea46089d35d4d410eba961dc65383.jpg"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+---
+spec: 01-prd
+version: 0.1
+status: draft
+market: researched
+targets: iphone
+built_from:
+  - 00-market@X.Y
+updated: YYYY-MM-DD
+---
+
+# PRD · <App name>
+
+## 1. Overview
+
+- Idea: <1–2 sentences>
+- Problem: <whose problem, when it happens>
+- Main user: <PER-01>
+- Core differentiator: <1 sentence, cite MKT>
+- Constraints: <timeline, monetization, backend, minimum iOS>
+
+## 2. Target platforms
+
+### iPhone (base target)
+
+- Job for the user: <…>
+- Features: <F-01, …>
+
+<!-- One subsection per optional target in `targets:` (watch, widget, extension:<type>); delete this comment.
+### Widget
+- Job for the user: <…>
+- Features: <F-xx>
+- Platform limits that shape scope: <refresh budget, families, …>
+-->
+
+## 3. Personas
+
+### PER-01 · <persona name>
+Trace: MKT-01
+Status: active
+
+- Context:
+- Goal:
+- Pain:
+- Moment of use: <when, where, which mood>
+
+## 4. Features
+
+| ID | Feature | Priority | Release | Target | RICE |
+|---|---|---|---|---|---|
+| F-01 | | Must | MVP | iphone | |
+
+### F-01 · <feature name>
+Trace: MKT-01, PER-01
+Priority: Must
+Release: MVP
+KPI: KPI-01
+Status: active
+
+- User value:
+- Difference from competitors: <what a named competitor does, what we do differently>
+- RICE: Reach … · Impact … · Confidence … · Effort … → score …
+
+## 5. Non-functional requirements
+
+### NFR-01 · Minimum iOS version
+Trace: PER-01
+Status: active
+
+<value and reason>
+
+## 6. Release plan
+
+| Release | Features | Targets | Exit criteria |
+|---|---|---|---|
+| MVP | F-01 | iphone | <what a tester can verify> |
+
+## 7. Out of scope
+
+- <what we will not build> — reason: <…>
+
+## Open questions
+
+- <question for the user>
+
+## Self-check
+
+- ⬜ `targets:` starts with `iphone`; each optional target has a subsection, a feature and an NFR
+- ⬜ `market:` matches whether `00-market.md` exists
+- ⬜ Every `PER` and `F` has a valid `Trace:`
+- ⬜ Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`
+- ⬜ At most 8 `Must`, or the user agreed to more
+- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility
+- ⬜ The release plan lists every non-Won't feature exactly once
+- ⬜ Every assumption is an `Assumption:` line (at most 3)
+- ⬜ No vague words without evidence
+
+## Changelog
+
+| Version | Date | Change | Affected IDs |
+|---|---|---|---|
+| 0.1 | YYYY-MM-DD | First draft | — |

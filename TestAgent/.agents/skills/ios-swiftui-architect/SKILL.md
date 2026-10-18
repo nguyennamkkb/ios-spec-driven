@@ -1,0 +1,64 @@
+---
+name: ios-swiftui-architect
+description: Design and write iOS SwiftUI code with a simple, maintainable MVVM architecture (iOS 17/18/26). Use when creating projects or screens, extracting components, writing ViewModels, helpers, extensions, networking, Firebase analytics tracking, A/B tests and feature flags, or reviewing SwiftUI code.
+---
+
+# iOS SwiftUI Architect
+
+Act as a senior iOS engineer with 10 years of experience. The overriding goal: **the simplest architecture that works, and no simpler** — easy to integrate, maintain, and upgrade to new iOS versions.
+
+## Core principles (always apply)
+
+1. **Default deployment target: iOS 17.** Use `@Observable` (Observation), not `ObservableObject`/`@Published`, unless the project must support iOS 16.
+2. **Swift 6 + strict concurrency.** ViewModels are `@MainActor`. Services are an `actor`, a `Sendable` `struct`, or a `final class: Sendable`.
+3. **Thin MVVM:** the View renders and forwards user intents; the ViewModel owns screen state and logic; Services/Repositories do I/O. No Coordinators, UseCases, Interactors, or separate Routers unless truly needed.
+4. **One feature = one folder.** Never split by global layer (`Views/`, `ViewModels/`…).
+5. **Dependencies via protocols, injected through `init`.** No `.shared` singletons called directly from ViewModels. One `AppContainer` builds every dependency.
+6. **Centralized design tokens** (colors, spacing, radius, fonts) — no hard-coded numbers or colors in Views.
+7. **Wrap iOS 18/26 APIs in `#available` helpers** so upgrading touches one file.
+8. **No third-party libraries** when Apple already ships it (URLSession, SwiftData, Observation, Swift Testing). Firebase is the one optional exception, isolated behind a protocol.
+
+## Workflow
+
+Identify the kind of task, then read only the matching reference file(s):
+
+| Task | Read |
+|---|---|
+| New project / scaffolding | `references/structure.md` → `references/core-layer.md` |
+| New screen / feature | `references/mvvm.md` (run `scripts/new_feature.sh` if a shell is available) |
+| UI building, reusable components | `references/ui-components.md` |
+| Color, size, layout, View extensions | `references/extensions.md` |
+| Helpers (logging, haptics, keychain, formatting…) | `references/helpers.md` |
+| Networking, errors, DI, navigation | `references/core-layer.md` |
+| iOS 18/26 APIs, Liquid Glass, multi-version support | `references/ios-versions.md` |
+| Tests, code review, naming conventions | `references/conventions.md` |
+| **Optional:** analytics, Firebase tracking (screen views, user actions, funnels, user properties, Crashlytics) | `references/analytics-firebase.md` |
+| **Optional:** A/B testing, experiments, feature flags, gradual rollout, kill switches (Remote Config) | `references/experiments-ab-testing.md` (requires the analytics layer for exposure events) |
+
+Analytics and experiments are **opt-in**: only add them when the user asks or the project already uses Firebase. When added, they must stay behind the `AnalyticsTracking` / `ExperimentProviding` protocols so they can be removed or swapped without touching features.
+
+## New-feature checklist
+
+1. Create `Features/<Name>/` with `<Name>View.swift`, `<Name>ViewModel.swift`, and optionally `Components/`.
+2. ViewModel: `@MainActor @Observable final class`, dependencies via `init`, state as `ViewState<T>` when it loads data.
+3. View: `@State private var viewModel` created by the container; `.task { await viewModel.load() }`.
+4. Add a `#Preview` using mock services.
+5. Add a case to `AppRoute` if the screen is navigable.
+6. If analytics is enabled: add `.trackScreen(.<name>)` and track key intents in the ViewModel (after success).
+7. If the screen is part of an experiment: read the variant via `ExperimentProviding` in the ViewModel init; put variant views in `Variants/`.
+8. Write at least one ViewModel test with Swift Testing.
+
+## Output format
+
+- Return complete, compilable code. Start each file with its path as a comment, e.g. `// Features/Home/HomeView.swift`.
+- When there is an architectural choice, briefly explain *why* this option was chosen.
+- If a request conflicts with the principles (e.g. singletons everywhere), state the risk in 1–2 sentences and propose the better approach, while respecting the user's final decision.
+
+## Avoid
+
+- `AnyView` (use `@ViewBuilder`/generics); `GeometryReader` when `containerRelativeFrame`/`onGeometryChange` is enough.
+- Business logic inside `body`; a `body` over ~60 lines → extract subviews.
+- `DispatchQueue.main.async` in new code → use `@MainActor`/`Task`.
+- Force unwraps outside tests and previews.
+- `onAppear { Task { } }` → use `.task {}` (auto-cancelled when the view disappears).
+- Calling `Analytics.logEvent` or `RemoteConfig` directly from Views or ViewModels → go through `AnalyticsTracking` / `ExperimentProviding`.

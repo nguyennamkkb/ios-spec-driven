@@ -1,0 +1,87 @@
+{
+  "created_at": "2026-10-18T16:40:21.185456",
+  "source_manifest": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/candidates.json",
+  "count": 10,
+  "files": [
+    {
+      "index": 1,
+      "pin_id": "361765782577284830",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_01_361765782577284830_keep.jpg",
+      "bytes": 44306,
+      "url": "https://i.pinimg.com/736x/43/8e/1f/438e1f168825e756c6a19e93ff103e83.jpg"
+    },
+    {
+      "index": 10,
+      "pin_id": "1000080661001276850",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_10_PodFinder-_Onboarding_Screens_for_WorkPo_keep.jpg",
+      "bytes": 78401,
+      "url": "https://i.pinimg.com/736x/59/4b/66/594b668674bc812bcebcfea8f91f13f4.jpg"
+    },
+    {
+      "index": 12,
+      "pin_id": "1110770695652482045",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_12_This_Airlearn_onboarding_animation_uses__keep.jpg",
+      "bytes": 29037,
+      "url": "https://i.pinimg.com/736x/06/04/21/060421c4e426a5531b7f9d1c9505ddc2.jpg"
+    },
+    {
+      "index": 13,
+      "pin_id": "820288519643775669",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_13_App_permission_screen_maybe.jpg",
+      "bytes": 43516,
+      "url": "https://i.pinimg.com/736x/a1/7f/de/a17fdef538d937fc3281a9a6b1209f54.jpg"
+    },
+    {
+      "index": 15,
+      "pin_id": "574279390008644153",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_15_Tiimo_keep.jpg",
+      "bytes": 71745,
+      "url": "https://i.pinimg.com/736x/a8/76/54/a87654a15abaf7affc5d1f4aaf8de356.jpg"
+    },
+    {
+      "index": 16,
+      "pin_id": "103019910222682285",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_16_103019910222682285_keep.jpg",
+      "bytes": 89930,
+      "url": "https://i.pinimg.com/736x/1b/55/94/1b5594c32781ae885d60ea5db859b28b.jpg"
+    },
+    {
+      "index": 24,
+      "pin_id": "528328600030267894",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_24_App_Location_And_Contact_Permissions_scr_keep.jpg",
+      "bytes": 22990,
+      "url": "https://i.pinimg.com/736x/e1/ad/89/e1ad8978def9d5b6aa42f909503e9f49.jpg"
+    },
+    {
+      "index": 25,
+      "pin_id": "599823244171215780",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_25_Fitness_App_Paywall_UI_Wellness_Subscrip_keep.jpg",
+      "bytes": 35155,
+      "url": "https://i.pinimg.com/736x/d4/bc/3b/d4bc3b2d047092d09f6a8231189f679b.jpg"
+    },
+    {
+      "index": 27,
+      "pin_id": "1027454102508811992",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_27_Paywall_Subscription_UI_from_Loóna_iOS_A_keep.jpg",
+      "bytes": 50106,
+      "url": "https://i.pinimg.com/736x/d3/7d/76/d37d76963637bf7a059a4f99baf866d4.jpg"
+    },
+    {
+      "index": 31,
+      "pin_id": "918875130229162700",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b6-pattern-onboarding-paywall/images/b6_31_Digital_Minimalist_maybe.jpg",
+      "bytes": 67030,
+      "url": "https://i.pinimg.com/736x/13/ea/47/13ea4751895aed37277e60557ec20a18.jpg"
+    }
+  ]
+}

@@ -48,7 +48,13 @@ def heads(*names):
     return "".join(f"\n## {n}\n\nText.\n" for n in names)
 
 
-DIRECTION_CHECK = "\n## Direction check\n\n| DD | How this file honours it |\n|---|---|\n| DD-01 | one tap |\n"
+DIRECTION_CHECK = ("\n## Direction check\n\n| DD | How this file honours it |\n|---|---|\n| DD-01 | one tap |\n"
+                   "\n- Vocabulary: PRD §8 words only\n")
+
+N_ONB = 7  # onboarding screens SCR-01..SCR-07; home is SCR-08, the widget SCR-09
+HOME, WIDGET = "03-screens/SCR-08-home.md", "03-screens/SCR-09-widget.md"
+WF_HOME, WF_WIDGET = "04-wireframes/WF-SCR-08-home.md", "04-wireframes/WF-SCR-09-widget.md"
+PATTERN_CITE = "informed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n"
 
 
 def phases(n_mvp=13, n_later=2):
@@ -62,54 +68,91 @@ def phases(n_mvp=13, n_later=2):
     return "\n".join(out)
 
 
-def build(market=True):
+def screen(n, slug, head_fields, block):
+    sid = f"SCR-{n:02d}"
+    return (f"03-screens/{sid}-{slug}.md",
+            fm(f"03-screens/{sid}-{slug}", ["01-prd", "02-design-direction"]) +
+            f"# {sid} · {slug}\n{head_fields}" + heads("Goal", "Usage context") +
+            f"\n## Functional blocks\n\n### {sid}.B01 · Block\n{block}" +
+            "\n## Implementation options\n\n" + PATTERN_CITE +
+            heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail())
+
+
+def wireframe(n, slug, state, slots):
+    wid = f"WF-SCR-{n:02d}"
+    return (f"04-wireframes/{wid}-{slug}.md",
+            fm(f"04-wireframes/{wid}-{slug}", ["02-design-direction"]) + f"# {wid} · Wireframe\nTrace: SCR-{n:02d}, DD-01\n"
+            + heads("References", "Layout regions") + f"\n## Content slots\n\n{slots}\n"
+            + heads("Interactions") + f"\n## States\n\n### {wid}.S-{state} · State\n"
+            + heads("Adaptivity") + DIRECTION_CHECK + tail())
+
+
+def build(market=True, n_onb=N_ONB):
     prd_fm = fm("01-prd").replace("updated:", f"market: {'researched' if market else 'skipped'}\n"
                                                "targets: iphone, widget\nupdated:")
     per_trace = "Trace: MKT-01\n" if market else ""
     f1_trace = "MKT-01, PER-01" if market else "PER-01"
     kpi = "KPI: KPI-01\n" if market else ""
+    home_n, widget_n = n_onb + 1, n_onb + 2
+    onb_edges = "".join(
+        f"\n#### FL-03.E{i:02d} · Step {i}\nFrom: {'ENTRY:first-launch' if i == 1 else f'SCR-{i - 1:02d}'}\n"
+        f"To: SCR-{i:02d}\nNav: {'replace' if i == 1 else 'push'}\n" for i in range(1, n_onb + 2))
     files = {
         "01-prd.md": prd_fm + "# PRD\n" + heads("1. Overview", "2. Target platforms") +
         f"\n## 3. Personas\n\n### PER-01 · Busy parent\n{per_trace}Status: active\n"
         f"\n## 4. Features\n\n### F-01 · Quick log\nTrace: {f1_trace}\nPriority: Must\nRelease: MVP\n{kpi}"
         "\n### F-02 · Glance widget\nTrace: PER-01\nPriority: Should\nRelease: v1.1\nTarget: widget\n"
         "\n## 5. Non-functional requirements\n\n### NFR-01 · Minimum iOS\nTrace: PER-01\n" +
-        heads("6. Release plan", "7. Out of scope", "Open questions") + tail(),
+        heads("6. Release plan", "7. Out of scope", "8. Value vocabulary", "Open questions") + tail(),
         "02-design-direction.md": fm("02-design-direction", ["01-prd"]) + "# DD\n" +
         heads("1. Brand spirit") + "\n## 2. Visual positioning\n\n"
-        "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n" +
+        "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n"
+        "\n### Direction brief\n\n- Principles: DD-01 speed wins — removing a step beats adding information\n" +
         "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\n"
-        "\n## 4. Design tokens\n\n### TOK-01 · color.surface.calm\nTrace: DD-01\n" +
+        "\n## 4. Design tokens\n\n### TOK-01 · color.surface.calm\nTrace: DD-01\n"
+        "\n### Imagery palette\n\n- ground #FAF6F0 · ink #1A1918 (confirmed by the user 2026-10-18)\n" +
         heads("5. Motion and feedback", "6. Accessibility", "7. Platform targets", "Open questions") + tail(),
         "03-screens/_inventory.md": fm("03-screens/_inventory", ["01-prd"]) + "# Inventory\n" +
         heads("Splash and onboarding", "Screen inventory") +
-        "\n## F → SCR matrix\n\n| SCR-01 | F-01 |\n| SCR-02 | F-02 |\n" +
+        f"\n## F → SCR matrix\n\n| SCR-{home_n:02d} | F-01 |\n| SCR-{widget_n:02d} | F-02 |\n" +
         heads("Features without screens", "Other targets") + tail(),
-        "03-screens/SCR-01-home.md": fm("03-screens/SCR-01-home", ["01-prd", "02-design-direction"]) +
-        "# SCR-01 · Home\nTrace: F-01\n" + heads("Goal", "Usage context") +
-        "\n## Functional blocks\n\n### SCR-01.B01 · Log button\nTrace: F-01\n" +
-        "\n## Implementation options\n\ninformed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n" +
-        heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail(),
-        "03-screens/SCR-02-widget.md": fm("03-screens/SCR-02-widget", ["01-prd", "02-design-direction"]) +
-        "# SCR-02 · Today widget\nTrace: F-02\nSurface: widget\n" + heads("Goal", "Usage context") +
-        "\n## Functional blocks\n\n### SCR-02.B01 · Today count\nTrace: F-02\n" +
-        "\n## Implementation options\n\ninformed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n" +
-        heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail(),
         "05-flows.md": fm("05-flows", ["01-prd"]) + "# Flows\n" +
         heads("1. Entry points", "2. Navigation structure") +
-        "\n## 3. Flows\n\n### FL-01 · Daily log\nTrace: F-01\n\n#### FL-01.E01 · Open app\n"
-        "From: ENTRY:launch\nTo: SCR-01\nNav: tab\n"
-        "\n### FL-02 · Widget tap\nTrace: F-02\n\n#### FL-02.E01 · Tap widget\nFrom: SCR-02\nTo: SCR-01\nNav: open-app\n" +
+        f"\n## 3. Flows\n\n### FL-01 · Daily log\nTrace: F-01\n\n#### FL-01.E01 · Open app\n"
+        f"From: ENTRY:launch\nTo: SCR-{home_n:02d}\nNav: tab\n"
+        f"\n### FL-02 · Widget tap\nTrace: F-02\n\n#### FL-02.E01 · Tap widget\nFrom: SCR-{widget_n:02d}\n"
+        f"To: SCR-{home_n:02d}\nNav: open-app\n"
+        f"\n### FL-03 · First launch\nTrace: F-01\n{onb_edges}" +
         heads("4. Overall map") + tail(),
         "06-logic/FR-core.md": fm("06-logic/FR-core", ["01-prd"]) + "# FR\n"
-        "\n## Requirements\n\n### FR-001 · Save entry\nTrace: SCR-01.B01\n\n#### FR-001.AC1 · Saved\n"
-        "\n### FR-002 · Widget count\nTrace: SCR-02.B01\n\n#### FR-002.AC1 · Count\n" + tail(),
+        f"\n## Requirements\n\n### FR-001 · Save entry\nTrace: SCR-{home_n:02d}.B01\n\n#### FR-001.AC1 · Saved\n"
+        f"\n### FR-002 · Widget count\nTrace: SCR-{widget_n:02d}.B01\n\n#### FR-002.AC1 · Count\n" + tail(),
         "06-logic/data-model.md": fm("06-logic/data-model", ["01-prd"]) + "# Data\n"
         "\n## Entities\n\n### DM-01 · Entry\nTrace: FR-001\n" + heads("Storage") + tail(),
         "07-roadmap.md": fm("07-roadmap", ["01-prd"]) + "# Roadmap\n" +
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
+        "04-wireframes/_assets.md": fm("04-wireframes/_assets", ["02-design-direction"]) + "# Assets\n" +
+        "\n## Style anchor\n\nFlat vector, ground #FAF6F0, ink #1A1918.\n"
+        "\n## Assets\n\n### AST-01 · Welcome hero\nTrace: SCR-01, TOK-01\nPlaced-on: SCR-01\nRole: hero\n"
+        "Placement: full-bleed\nAspect: 9:19.5\nSize: 402 × 874 pt · @2x 804 × 1748 px · @3x 1206 × 2622 px\n"
+        "Safe-zone: subject in the middle third; top 62 pt and bottom 34 pt clear\nAlt: decorative\n"
+        "Prompt: Minimalist 2D flat vector scene on a solid ground #FAF6F0 with ink #1A1918\n"
+        "Negative: text, letters, logos\nVariants: light, dark\nProduction: prompt-ready\n" + tail(),
     }
+    for i in range(1, n_onb + 1):
+        rel, text = screen(i, f"onboarding-{i}", "Trace: F-01\nKind: onboarding\n", "Trace: F-01\nStatic: true\n")
+        files[rel] = text
+        rel, text = wireframe(i, f"onboarding-{i}", "default",
+                              "- **hero** · image · AST-01 · full-bleed · 9:19.5" if i == 1 else "- **hero** · image · AST-01 · reused")
+        files[rel] = text
+    rel, text = screen(home_n, "home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
+    files[rel] = text
+    rel, text = screen(widget_n, "widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n")
+    files[rel] = text
+    for n, slug, state in ((home_n, "home", "default"), (widget_n, "widget", "placeholder")):
+        rel, text = wireframe(n, slug, state, "Uses TOK-01.")
+        files[rel] = text
     pr = "references/visual-research/b2-pattern-log/"
     files[pr + "SELECTION.md"] = ("# Selection\n\n| File | Verdict | pin_url | Collected | Reason |\n|---|---|---|---|---|\n"
                                   "| log_01_a.jpg | KEEP | https://pinterest.com/pin/2 | 2026-10-18 | one-tap log |\n")
@@ -121,12 +164,6 @@ def build(market=True):
     files[vr + "ANALYSIS.md"] = ("# Analysis\n\n## KEEP 01 — calm_01_a.jpg — https://pinterest.com/pin/1 — collected 2026-10-18\n"
                                  "Archetype: tracker\n\n## GROUPING — 2-4 groups\n"
                                  "- Group G1 \"Quiet\": members 01 — thesis calm\nVerdict: G1 chosen\n")
-    for n, state in ((1, "default"), (2, "placeholder")):
-        files[f"04-wireframes/WF-SCR-0{n}.md"] = (
-            fm(f"04-wireframes/WF-SCR-0{n}", ["02-design-direction"]) + f"# WF-SCR-0{n} · Wireframe\nTrace: SCR-0{n}, DD-01\n"
-            + heads("References", "Layout regions") + "\n## Content slots\n\nUses TOK-01.\n"
-            + heads("Interactions") + f"\n## States\n\n### WF-SCR-0{n}.S-{state} · State\n"
-            + heads("Adaptivity") + DIRECTION_CHECK + tail())
     if market:
         files["00-market.md"] = (
             fm("00-market") + "# Market\n" + heads("1. Competitors") +
@@ -190,12 +227,12 @@ class TraceScan(unittest.TestCase):
 
     def test_optional_target_needs_a_surface(self):
         files = build()
-        files["03-screens/SCR-02-widget.md"] = files["03-screens/SCR-02-widget.md"].replace("Surface: widget\n", "")
+        files[WIDGET] = files[WIDGET].replace("Surface: widget\n", "")
         self.assert_error(files, "no SCR has Surface: widget")
 
     def test_surface_must_be_declared(self):
         files = build()
-        files["03-screens/SCR-02-widget.md"] = files["03-screens/SCR-02-widget.md"].replace(
+        files[WIDGET] = files[WIDGET].replace(
             "Surface: widget", "Surface: watch")
         self.assert_error(files, "Surface 'watch' is not declared")
 
@@ -227,7 +264,7 @@ class TraceScan(unittest.TestCase):
 
     def test_splash_only_on_iphone(self):
         files = build()
-        files["03-screens/SCR-02-widget.md"] = files["03-screens/SCR-02-widget.md"].replace(
+        files[WIDGET] = files[WIDGET].replace(
             "Surface: widget", "Surface: widget\nKind: splash")
         self.assert_error(files, "only allowed on Surface: iphone")
 
@@ -257,27 +294,92 @@ class TraceScan(unittest.TestCase):
 
     def test_screen_must_cite_pattern_research(self):
         files = build()
-        key = "03-screens/SCR-01-home.md"
+        key = HOME
         files[key] = files[key].replace("informed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n", "")
         self.assert_error(files, "run the pattern research")
 
     def test_screen_needs_direction_check(self):
         files = build()
-        key = "03-screens/SCR-01-home.md"
+        key = HOME
         files[key] = files[key].replace("## Direction check", "## Notes")
         self.assert_error(files, "missing heading ## Direction check")
 
     def test_direction_check_must_cite_a_dd(self):
         files = build()
-        key = "04-wireframes/WF-SCR-01.md"
+        key = WF_HOME
         files[key] = files[key].replace("| DD-01 | one tap |", "| — | one tap |")
         self.assert_error(files, "Direction check cites no DD")
 
     def test_built_from_must_list_design_direction(self):
         files = build()
-        key = "04-wireframes/WF-SCR-02.md"
+        key = WF_WIDGET
         files[key] = files[key].replace("  - 02-design-direction@1.0\n", "")
         self.assert_error(files, "built_from must list 02-design-direction")
+
+    def test_open_cr_on_approved_file_is_an_error(self):
+        files = build()
+        files["00-change-requests.md"] = ("# Change requests\n\n## Change requests\n\n### CR-01 · Fix F-01\n"
+                                          "Raised-by: ios-screens\nAffects: F-01\nStatus: open\n")
+        self.assert_error(files, "[CR] CR-01 is open and affects F-01")
+
+    def test_gate_fails_on_open_cr(self):
+        files = build()
+        files["00-change-requests.md"] = ("# Change requests\n\n## Change requests\n\n### CR-01 · Fix F-01\n"
+                                          "Raised-by: ios-screens\nAffects: F-01\nStatus: open\n")
+        res = self.scan(files, "gate", "01-prd")
+        self.assertEqual(1, res.returncode, res.stdout)
+        self.assertIn("must accept or reject it first", res.stdout)
+
+    def test_onboarding_needs_seven_to_thirteen_screens(self):
+        self.assert_error(build(n_onb=6), "6 onboarding screens")
+        self.assert_error(build(n_onb=14), "14 onboarding screens")
+        self.assert_clean(build(n_onb=13))
+
+    def test_home_is_required(self):
+        files = build()
+        files[HOME] = files[HOME].replace("Kind: home", "Kind: main")
+        self.assert_error(files, "no iPhone screen has Kind: home")
+
+    def test_main_screen_before_home_fails(self):
+        files = build()
+        key = "03-screens/SCR-07-onboarding-7.md"
+        files[key] = files[key].replace("Kind: onboarding", "Kind: main")
+        self.assert_error(files, "SCR-07 is numbered before home")
+
+    def test_wireframe_file_mirrors_screen_slug(self):
+        files = build()
+        files["04-wireframes/WF-SCR-08.md"] = files.pop(WF_HOME).replace(
+            "spec: 04-wireframes/WF-SCR-08-home", "spec: 04-wireframes/WF-SCR-08")
+        self.assert_error(files, "rename to 04-wireframes/WF-SCR-08-home.md")
+
+    def test_image_slot_needs_an_asset(self):
+        files = build()
+        key = "04-wireframes/WF-SCR-01-onboarding-1.md"
+        files[key] = files[key].replace("· image · AST-01 ·", "· image ·")
+        self.assert_error(files, "image slot without an AST-NN")
+
+    def test_asset_needs_every_field(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace("Safe-zone: subject in the middle third; top 62 pt and bottom 34 pt clear\n", "")
+        self.assert_error(files, "AST-01 is missing Safe-zone")
+
+    def test_asset_hex_must_come_from_the_palette(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace("with ink #1A1918", "with ink #123456")
+        self.assert_error(files, "outside the confirmed Imagery palette: #123456")
+
+    def test_direction_brief_names_every_dd(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "- Principles: DD-01 speed wins", "- Principles: speed wins")
+        self.assert_error(files, "Direction brief misses DD-01")
+
+    def test_direction_check_needs_vocabulary_line(self):
+        files = build()
+        files[HOME] = files[HOME].replace("- Vocabulary: PRD §8 words only\n", "")
+        self.assert_error(files, "has no 'Vocabulary: PRD §8' line")
 
     def test_reference_files_are_not_spec_files(self):
         res = self.scan(build())
@@ -315,6 +417,7 @@ class ShippedSpecSkills(unittest.TestCase):
             "fr": "ios-logic/assets/FR.template.md",
             "datamodel": "ios-logic/assets/data-model.template.md",
             "roadmap": "ios-roadmap/assets/07-roadmap.template.md",
+            "assets": "ios-wireframe/assets/_assets.template.md",
             "cr": "ios-trace/assets/00-change-requests.template.md",
         }
         for kind, rel in templates.items():

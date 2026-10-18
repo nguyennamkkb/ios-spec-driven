@@ -1,0 +1,119 @@
+{
+  "created_at": "2026-10-18T16:29:05.025708",
+  "source_manifest": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/candidates.json",
+  "count": 14,
+  "files": [
+    {
+      "index": 1,
+      "pin_id": "1100074646502397330",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_01_Journal_App_UI_Design_Retro_Typewriter_V_keep.jpg",
+      "bytes": 38749,
+      "url": "https://i.pinimg.com/736x/67/40/ad/6740ad23a58cf62c3bc541226e4400fe.jpg"
+    },
+    {
+      "index": 4,
+      "pin_id": "1052997956606989200",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_04_1052997956606989200_keep.jpg",
+      "bytes": 47126,
+      "url": "https://i.pinimg.com/736x/0f/f6/20/0ff620cf179ed6826898cf38278c90b0.jpg"
+    },
+    {
+      "index": 6,
+      "pin_id": "1146166174354263211",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_06_One-page_daily_journal_app_-_mood_habits_keep.jpg",
+      "bytes": 73765,
+      "url": "https://i.pinimg.com/736x/e2/16/d3/e216d36018e581b2e9f5af326adf008d.jpg"
+    },
+    {
+      "index": 9,
+      "pin_id": "720857484149862177",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_09_Balbee_keep.jpg",
+      "bytes": 25329,
+      "url": "https://i.pinimg.com/736x/b3/7f/61/b37f61174db75deb8676cdb1bf598480.jpg"
+    },
+    {
+      "index": 12,
+      "pin_id": "413064597090339928",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_12_5_Minute_Journal_iOS_Mood_Selection_Okay_maybe.jpg",
+      "bytes": 41388,
+      "url": "https://i.pinimg.com/736x/b9/c4/a0/b9c4a0642b798b9d3bfc07cd259226a9.jpg"
+    },
+    {
+      "index": 14,
+      "pin_id": "713328028525514709",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_14_713328028525514709_keep.jpg",
+      "bytes": 30460,
+      "url": "https://i.pinimg.com/736x/21/ed/ac/21edac4ae89b54992d38a9be95d7d807.jpg"
+    },
+    {
+      "index": 16,
+      "pin_id": "1136384918500902038",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_16_User_Profile_App_Design_keep.jpg",
+      "bytes": 35658,
+      "url": "https://i.pinimg.com/736x/90/0e/90/900e90ad0a54476475e9c574cae36764.jpg"
+    },
+    {
+      "index": 19,
+      "pin_id": "526499012697982076",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_19_Visual_Planner_for_Every_Neurotype_Tiimo_keep.jpg",
+      "bytes": 76113,
+      "url": "https://i.pinimg.com/736x/a1/4b/dd/a14bdd8e22953323c1fd754016f39922.jpg"
+    },
+    {
+      "index": 27,
+      "pin_id": "363454632442535985",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_27_Being_Positive_-_Mindfulness_App_keep.jpg",
+      "bytes": 40346,
+      "url": "https://i.pinimg.com/736x/83/79/1e/83791eb71a1a99cb4d053eabb3c985dd.jpg"
+    },
+    {
+      "index": 28,
+      "pin_id": "720435271685763040",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_28_Best_App_For_Mental_Health_It_feels_like_maybe.jpg",
+      "bytes": 36622,
+      "url": "https://i.pinimg.com/736x/76/c2/37/76c2377bb91d4c6abb157b1eaeac8fd0.jpg"
+    },
+    {
+      "index": 32,
+      "pin_id": "526499012706594338",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_32_526499012706594338_keep.jpg",
+      "bytes": 34739,
+      "url": "https://i.pinimg.com/736x/10/a2/6c/10a26c1bccacc165716044aba3a3096f.jpg"
+    },
+    {
+      "index": 34,
+      "pin_id": "1114852082788619168",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_34_Diseño_de_interfaz_de_usuario_Diseño_de__keep.jpg",
+      "bytes": 53933,
+      "url": "https://i.pinimg.com/736x/1e/29/22/1e292209d219108b6c80e0188c55da63.jpg"
+    },
+    {
+      "index": 37,
+      "pin_id": "1083326885398942930",
+      "verdict": "keep",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_37_Mobile_App_UI_Design_Inspiration_for_202_keep.jpg",
+      "bytes": 39669,
+      "url": "https://i.pinimg.com/736x/9b/79/cf/9b79cfcafb2ec91e6a39f070f5c324cf.jpg"
+    },
+    {
+      "index": 41,
+      "pin_id": "753227106455859505",
+      "verdict": "maybe",
+      "file": "/Volumes/Hub/dev/claude-code-skill/TestAgent/spec/references/visual-research/b2-direction-warm-ritual/images/b2_41_aesthetic_theme_1_2_81_maybe.jpg",
+      "bytes": 58004,
+      "url": "https://i.pinimg.com/736x/e3/93/2d/e3932dd673a252c97ebe3674687de4db.jpg"
+    }
+  ]
+}

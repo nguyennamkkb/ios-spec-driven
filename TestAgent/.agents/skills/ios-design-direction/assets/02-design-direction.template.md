@@ -1,0 +1,184 @@
+---
+spec: 02-design-direction
+version: 0.1
+status: draft
+built_from:
+  - 01-prd@X.Y
+  - 00-market@X.Y
+updated: YYYY-MM-DD
+---
+
+<!-- Drop the `00-market@X.Y` line when 01-prd says `market: skipped`; delete this comment. -->
+
+# Design Direction · <App name>
+
+## 1. Brand spirit
+
+| Quality | Not | Serves |
+|---|---|---|
+| <calm> | <dull> | PER-01 |
+
+## 2. Visual positioning
+
+### Visual research
+
+| Batch | Queries | Keeps | GROUPING verdict |
+|---|---|---|---|
+| `references/visual-research/b1-direction-<slug>/` | <q1>, <q2> | <n> | <group chosen + thesis> |
+
+### Competitors
+
+| Competitor | Visual language | Weakness we answer (from reviews) | Gap |
+|---|---|---|---|
+| | | <cite MKT, or `Assumption:` when market is skipped> | |
+
+### Chosen direction
+
+**Chosen direction:** <name> — chosen by the user on YYYY-MM-DD. Reason: <user's why>
+
+#### Direction <letter> · <name that describes the idea>
+informed-by: references/visual-research/b1-direction-<slug>/ANALYSIS.md#G1
+
+- Mental model:
+- Gesture vocabulary (signature gestures):
+- Information pacing:
+- Motion personality:
+- Navigation bet:
+- Entry path (cold start → first value):
+- Structural bet (assumes / sacrifices):
+- Anti-goal(s): <measurable prohibition>
+- Personality levers: density … · geometry … · contrast … · typography … · imagery … · whitespace … · layering … · motion …
+- Fits best: PER-.. · Serves best / worst: F-.. / F-..
+- On other targets:
+
+### Identity Statement
+
+<One paragraph: with the logo hidden, what is unlike any competitor?>
+
+1. Visual signature:
+2. Interaction signature:
+3. Structural signature:
+
+### Direction brief
+
+<!-- Fill last, after DD and TOK. Downstream steps and subagents re-read this block before every screen and wireframe. Keep it ≤ 20 lines. -->
+
+- Direction: <name> — <one line>
+- Signatures: visual <…> · interaction <…> · structural <…>
+- Principles: DD-01 <arbitration sentence> · DD-02 <…>
+- Anti-goals: <measurable prohibitions>
+- Motifs: <signature motifs>
+- Tokens: <TOK names by group>
+
+### Directions archive
+
+| Direction | Why rejected | Why the winner wins |
+|---|---|---|
+| <name> | | |
+
+## 3. Design principles
+
+### DD-01 · <principle name>
+Trace: PER-01
+Status: active
+
+**Arbitration:** When … competes with …, … wins.
+
+- Do: <concrete example>
+- Don't: <concrete example>
+
+## 4. Design tokens
+
+Strategy: <Adopt — system styles + brand layer | Derive — new system>
+
+### Color
+
+### TOK-01 · color.surface.primary
+Trace: DD-01
+Status: active
+
+- Role:
+- Not for:
+- Contrast: <≥ 4.5:1 text | ≥ 3:1 non-text> against <TOK> in light and dark
+- Value: drawing agent proposes per DD-01 (not confirmed)
+
+### Typography
+
+### Spacing, shape and border
+
+### Material and elevation
+
+### Imagery
+
+### Motion and haptics
+
+### Icons
+
+### State token matrix
+
+| Role | Rest | Pressed | Focus | Disabled | Loading |
+|---|---|---|---|---|---|
+| <color.accent.primary> light | | | | | |
+| <color.accent.primary> dark | | | | | |
+
+## 5. Motion and feedback
+
+- When things move:
+- When things stay still:
+- Motion kinds: <motion.feedback, motion.transition, motion.celebrate TOKs>
+- Haptics per action: <reference haptic TOKs>
+- With Reduce Motion on:
+
+## 6. Accessibility
+
+- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text ≥ 3:1 — checked in light, dark and Increase Contrast
+- Touch targets: ≥ 44 × 44 pt
+- Dynamic Type: supported up to <…>; at the largest sizes <what reflows>
+- Reduce Motion / Reduce Transparency: <fallbacks>
+- Color is never the only carrier of meaning: <how>
+- VoiceOver: <labelling principle>
+
+## 7. Platform targets
+
+<!-- Fill only when 01-prd `targets:` declares optional targets: one subsection per target.
+Delete this section's body and write `iPhone only.` when targets is just iphone — the heading itself stays. -->
+
+### <Watch | Widget | Extension: type>
+
+- DDs that apply: DD-01, …
+- DDs overridden: DD-0x — <how and why on this target>
+
+### TOK-NN · <watch.type.glance>
+Trace: DD-0x
+Status: active
+
+- Role:
+- Not for:
+- Value: drawing agent proposes per DD-0x (not confirmed)
+
+## Open questions
+
+-
+
+## Self-check
+
+- ⬜ Visual research ran first: ≥ 1 finished batch (KEEP rows + GROUPING verdict) is cited with `informed-by:`
+- ⬜ ≥ 3 structurally different directions were proposed, each with a structural bet, ≥ 1 quantified anti-goal and a research cite
+- ⬜ The user chose the direction (recorded with their reason); losers are in the archive; only the winner's card remains
+- ⬜ The Identity Statement has three signatures (visual, interaction, structural)
+- ⬜ The Direction brief lists the direction, signatures, every DD with its arbitration sentence, the anti-goals, motifs and TOK names
+- ⬜ Visual positioning cites MKT / competitor weaknesses, or is marked `Assumption:` when market is skipped
+- ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
+- ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
+- ⬜ No concrete value the user has not confirmed
+- ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
+- ⬜ No specific screen is described
+- ⬜ No vague words without evidence
+- ⬜ (optional targets only) Each optional target has a subsection stating which DDs apply or are overridden
+- ⬜ (optional targets only) Every target-specific `TOK` traces a DD; watch/widget tokens cover small-size legibility and tinted/accented rendering
+
+## Changelog
+
+| Version | Date | Change | Affected IDs |
+|---|---|---|---|
+| 0.1 | YYYY-MM-DD | First draft | — |
