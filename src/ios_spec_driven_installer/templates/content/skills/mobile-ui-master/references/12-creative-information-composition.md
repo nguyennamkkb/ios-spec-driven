@@ -116,7 +116,7 @@ These are prompts for reasoning, not layout presets. Supporting UI should remain
 ### Wireframe / structural realization
 
 - Commit the information budget, grouping map, container justifications, open-space role, and overload strategy.
-- Show the relationships in ASCII without visual tokens or default card wrappers.
+- State the relationships in prose ("the total sits above the list because the decision depends on it") — no ASCII drawings, visual tokens or default card wrappers.
 - Stress-test normal, empty, loading, error, returning, and power-user density.
 
 ### `mode=ui`

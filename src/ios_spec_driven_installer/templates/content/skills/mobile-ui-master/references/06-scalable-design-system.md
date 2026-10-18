@@ -128,8 +128,7 @@ Semantic token mapping:
 Events:
 Loading/error behavior:
 Accessibility semantics:
-iOS override:
-Android override:
+Platform override (iPad / watch / widget):
 Owner:
 Version / status:
 ```

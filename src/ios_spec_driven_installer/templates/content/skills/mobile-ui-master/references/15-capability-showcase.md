@@ -1,5 +1,5 @@
 # Capability Showcase as Value Proof
-> Load this file ONLY when: `mode=ui` target `showcase/capability` (§16 ui-showcase row) or highfi review with a capability surface in scope.
+> Load this file ONLY when: `mode=ui` target `showcase/capability` (§11 ui-showcase row) or highfi review with a capability surface in scope.
 > Do NOT load when: splash/onboarding/standard screens, or `mode=review` concept/lowfi/prototype.
 > Key sections: capability-as-evidence test; moment relevance; critique guidance (advisory, never a gate).
 

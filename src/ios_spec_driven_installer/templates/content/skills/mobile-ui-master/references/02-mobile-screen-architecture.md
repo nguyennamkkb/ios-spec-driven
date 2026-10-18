@@ -247,5 +247,3 @@ Layout risks:
 ## Sources
 
 - [Apple HIG — Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
-- [Android — Build adaptive apps](https://developer.android.com/develop/adaptive-apps)
-- [Android — Compose layout basics](https://developer.android.com/develop/ui/compose/layouts/basics)

@@ -63,7 +63,7 @@ May differ to match platform expectations:
 - permission/system flows;
 - large-screen navigation.
 
-Do not force iOS and Android to be pixel-identical if doing so weakens native behavior.
+Do not force iPhone, iPad, watch and widget surfaces to be pixel-identical if doing so weakens native behavior.
 
 ## Non-negotiable rules
 
@@ -114,21 +114,7 @@ Use native iOS conventions where they fit the documented task:
 - system gestures without conflict;
 - platform-appropriate feedback/haptics when useful.
 
-Do not copy Android component appearance or navigation behavior merely to maintain visual parity.
-
-## Android expression guide
-
-Use native Android conventions where they fit the documented task:
-
-- predictable system/app back behavior;
-- platform-appropriate top-level and modal patterns;
-- standard control semantics and feedback;
-- system bar/inset handling;
-- font scaling and accessibility semantics;
-- gesture/system navigation compatibility;
-- platform-appropriate material/elevation/motion when relevant to the product system.
-
-Do not copy iOS navigation or control behavior merely to maintain visual parity.
+Do not copy another platform's component appearance or navigation behavior merely to maintain visual parity.
 
 ## Gesture decision framework
 
@@ -190,7 +176,7 @@ Not every task requires every case, but excluded cases should be intentional.
 - desktop toolbar shrunk into a phone header;
 - bottom controls colliding with home/system gesture regions;
 - custom swipe that conflicts with system back/navigation;
-- identical iOS/Android screenshots with non-native behavior;
+- the same layout forced onto iPhone, iPad, watch and widget surfaces with non-native behavior;
 - tablet UI with giant full-width phone buttons;
 - controls placed at visually convenient but ergonomically poor positions with no task reason;
 - system permission requested without surrounding context when the product flow requires explanation;
@@ -207,7 +193,7 @@ Not every task requires every case, but excluded cases should be intentional.
 - [ ] Compact phone remains usable.
 - [ ] Tablet/large-window layout is intentionally recomposed where useful.
 - [ ] Text scaling, theme, long copy, and failure states are reviewed.
-- [ ] Cross-platform consistency is semantic rather than forced pixel equality.
+- [ ] Consistency across Apple surfaces (iPhone, iPad, watch, widgets) is semantic rather than forced pixel equality.
 
 ## Expected agent output
 
@@ -217,7 +203,6 @@ When platform adaptation matters, return:
 Shared product invariants:
 Target platforms/form factors:
 iOS mapping:
-Android mapping:
 Navigation/back differences:
 Modal/sheet differences:
 Control differences:
@@ -239,4 +224,3 @@ Platform-specific risks:
 
 - [Apple HIG — Gestures](https://developer.apple.com/design/human-interface-guidelines/gestures)
 - [Apple HIG — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
-- [Android — Build adaptive apps](https://developer.android.com/develop/adaptive-apps)

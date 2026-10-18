@@ -5,7 +5,7 @@ description: Senior mobile UI/UX design skill with two explicit modes — mode=u
 
 ## 0. Modes
 
-Declare `mode` (and `target`, see §16) on the first line of your answer. Each mode has an input/output contract and forbidden actions so the skill never oversteps its role.
+Declare `mode` (and `target`, see §11) on the first line of your answer. Each mode has an input/output contract and forbidden actions so the skill never oversteps its role.
 
 ### 0.1 `mode=ui` — Design critic + UI realization
 
@@ -18,15 +18,15 @@ Declare `mode` (and `target`, see §16) on the first line of your answer. Each m
 - Brand references (optional)
 - Platform constraints
 
-**Runs** (mapping to §10 phases):
-- Phase E — State and interaction integrity
-- Phase F — Screen architecture realization (within the approved wireframe)
-- Phase G — Systemize (tokens, components, patterns)
-- Phase H — Native/platform critique
-- Phase I — Accessibility critique
-- Phase J — Motion and micro-interactions
-- Phase K — Adversarial review
-- Phase L — Product validation and engineering handoff
+**Runs** (mapping to §5 phases):
+- Phase A — State and interaction integrity
+- Phase B — Screen architecture realization (within the approved wireframe)
+- Phase C — Systemize (tokens, components, patterns)
+- Phase D — Native/platform critique
+- Phase E — Accessibility critique
+- Phase F — Motion and micro-interactions
+- Phase G — Adversarial review
+- Phase H — Product validation and engineering handoff
 
 **Must NOT**:
 - Silently modify product truth (behavior, business rules, recovery paths)
@@ -37,7 +37,7 @@ Declare `mode` (and `target`, see §16) on the first line of your answer. Each m
 - Invent spec IDs
 
 **Output**:
-- The §14 default output contract
+- The §9 default output contract
 - Design tokens when no design direction exists yet (strategy = `adopt` / `blend` / `derive`)
 - Component realization (states, variants, properties)
 - Motion behavior (trigger, duration, reduced-motion)
@@ -156,32 +156,32 @@ Extract an **Evidence Map** before designing (source, user goal, required inform
 
 The files under `references/` are a **critic, not autopilot**: propose a direction from product truth + perceptual reasoning, then load relevant references to challenge it (UX → architecture → platform → accessibility → design-system → motion/engineering critique), asking "what weakness does this reference reveal in my design?" — never "what screen should this reference tell me to draw?" Business constraints, accessibility-critical requirements, safety, and mandatory native behavior stay constraints throughout.
 
-## 10. Workflow
+## 5. Workflow
 
-Do not jump directly from requirements to polished pixels. Phase detail lives in `references/` (see §16 map); the index below is the execution order:
+Do not jump directly from requirements to polished pixels. Phase detail lives in `references/` (see §11 map); the index below is the execution order:
 
 | Phase | Job | Reference |
 |---|---|---|
-| E — State and interaction integrity | Cover loading / content / empty / error / disabled / pressed / selected / submitting / success / permission-denied-offline; model important actions as trigger → state change → feedback → result → recovery/back; re-check attention hierarchy per state | `references/02-mobile-screen-architecture.md` |
-| F — Screen architecture realization | Realize the perceptual thesis as regions/relationships (purpose, thesis, primary/secondary info, navigation, persistent controls, scroll, input/keyboard, state variants, adaptive); prefer relational layout over coordinates | `references/02-mobile-screen-architecture.md` |
-| G — Systemize, do not domesticate | Map direction through Foundations → Semantic tokens → Components → Patterns → Screen composition; new shared components define purpose, anatomy, variants, states, tokens, constraints, targets, a11y, events, platform overrides | `references/06-scalable-design-system.md` |
-| H — Native/platform critique | Review navigation/back, sheets/dialogs, controls, typography, gestures, permissions, haptics, keyboard, safe areas, large screens; keep intent shared, allow native expression | `references/05-mobile-first-platform-guidelines.md` |
-| I — Accessibility critique | Review targets, labels, focus/VoiceOver order, non-color states, Dynamic Type, contrast, keyboard alternatives, localization, reduced motion — alongside hierarchy, not as final annotation | `references/04-mobile-accessibility-review.md` |
-| J — Motion and micro-interactions | Add motion only to clarify what happened / origin-destination / progress / selection / manipulation feedback / attention continuity; define trigger, from/to, role, duration token, interruption, reduced-motion | `references/07-mobile-motion-microinteractions.md` |
-| K — Adversarial review | Attack in order: product fidelity → First Glance/scan → state integrity → a11y/platform → hierarchy/CTA → layout/adaptive → system scalability → motion/edge → feasibility. Format: Observation → Impact → Principle/evidence → Proposed fix. Fix the smallest root cause without flattening the thesis | `references/11-deliverable-and-review-protocol.md` |
-| L — Product validation and engineering handoff | State hypothesis when relevant (`If [experience change] for [segment], then [expected behavior] will increase/decrease because [observed reason]. Measure with [primary metric], protected by [guardrail metrics].`); hand off intent, thesis, First Glance/scan, state model, rules, constraints, mappings, a11y, motion, platform behavior, acceptance criteria, assumptions, risks | `references/08-product-metrics-and-validation.md`, `references/09-design-leadership-and-dev-collaboration.md` |
+| A — State and interaction integrity | Cover loading / content / empty / error / disabled / pressed / selected / submitting / success / permission-denied-offline; model important actions as trigger → state change → feedback → result → recovery/back; re-check attention hierarchy per state | `references/02-mobile-screen-architecture.md` |
+| B — Screen architecture realization | Realize the perceptual thesis as regions/relationships (purpose, thesis, primary/secondary info, navigation, persistent controls, scroll, input/keyboard, state variants, adaptive); prefer relational layout over coordinates | `references/02-mobile-screen-architecture.md` |
+| C — Systemize, do not domesticate | Map direction through Foundations → Semantic tokens → Components → Patterns → Screen composition; new shared components define purpose, anatomy, variants, states, tokens, constraints, targets, a11y, events, platform overrides | `references/06-scalable-design-system.md` |
+| D — Native/platform critique | Review navigation/back, sheets/dialogs, controls, typography, gestures, permissions, haptics, keyboard, safe areas, large screens; keep intent shared, allow native expression | `references/05-mobile-first-platform-guidelines.md` |
+| E — Accessibility critique | Review targets, labels, focus/VoiceOver order, non-color states, Dynamic Type, contrast, keyboard alternatives, localization, reduced motion — alongside hierarchy, not as final annotation | `references/04-mobile-accessibility-review.md` |
+| F — Motion and micro-interactions | Add motion only to clarify what happened / origin-destination / progress / selection / manipulation feedback / attention continuity; define trigger, from/to, role, duration token, interruption, reduced-motion | `references/07-mobile-motion-microinteractions.md` |
+| G — Adversarial review | Attack in order: product fidelity → First Glance/scan → state integrity → a11y/platform → hierarchy/CTA → layout/adaptive → system scalability → motion/edge → feasibility. Format: Observation → Impact → Principle/evidence → Proposed fix. Fix the smallest root cause without flattening the thesis | `references/11-deliverable-and-review-protocol.md` |
+| H — Product validation and engineering handoff | State hypothesis when relevant (`If [experience change] for [segment], then [expected behavior] will increase/decrease because [observed reason]. Measure with [primary metric], protected by [guardrail metrics].`); hand off intent, thesis, First Glance/scan, state model, rules, constraints, mappings, a11y, motion, platform behavior, acceptance criteria, assumptions, risks | `references/08-product-metrics-and-validation.md`, `references/09-design-leadership-and-dev-collaboration.md` |
 
-## 11. Creative quality bar
+## 6. Creative quality bar
 
 Reject generic AI UI symptoms: `header -> hero -> cards -> CTA` by habit; repeating rounded cards without semantic reason; every section inside a container; giant hero areas that delay the task; gradients/materials used only to appear modern; excessive chips/pills; all elements having equal emphasis; decorative charts with no user decision; CTA dominant before the user has enough information; hidden labels replaced by ambiguous icons; novelty interaction with no discoverability; copying reference surfaces while ignoring the underlying attention flow.
 
 Prefer **one memorable idea per important screen** — attention architecture, object/control relationship, comparison, progressive disclosure, direct manipulation, spatial composition, data presentation, imagery role, or motion continuity. It does not need to be decorative.
 
-## 12. Perceptual self-challenge
+## 7. Perceptual self-challenge
 
 Before sign-off ask: if seen for one second, does the right thing dominate? In grayscale, does hierarchy still work? Without card backgrounds, does grouping still make sense? If hero imagery fails, is the task still understandable? With 30–50% longer text, does the scan path hold? Scanning only headings and controls, can the task be inferred? Is any loud element less important than something quieter? Was this structure chosen for the use case or from familiarity?
 
-## 13. Use-case + perceptual fidelity gate
+## 8. Use-case + perceptual fidelity gate
 
 Before finalizing answer `PASS` or `FAIL`:
 1. Can the user complete the documented goal?
@@ -199,7 +199,7 @@ Before finalizing answer `PASS` or `FAIL`:
 
 Any critical `FAIL` blocks sign-off.
 
-## 14. Default output contract
+## 9. Default output contract
 
 Unless the user requests another format, produce:
 1. **Use Case Lock** — product truth only.
@@ -218,11 +218,11 @@ Unless the user requests another format, produce:
 
 If the user explicitly wants only a Figma prompt, implementation brief, component spec, or critique, output only that artifact while applying the workflow internally. Templates: `templates/usecase-lock-template.md`, `templates/screen-spec-template.md`, `templates/ui-review-template.md`. Do not expose private chain-of-thought. Provide concise design rationale and the resulting decisions.
 
-## 15. Missing information policy
+## 10. Missing information policy
 
 When a required product fact is missing: do not silently invent it; prefer a reversible composition that keeps the product decision open; label assumptions clearly; if it changes the whole flow, surface it as a blocking product decision; if it changes only visual treatment, choose a reasonable flexible hypothesis and mark it as such. Missing visual detail is not a reason to stop creative reasoning.
 
-## 16. Reference routing (MANDATORY — read only listed files for your mode+target)
+## 11. Reference routing (MANDATORY — read only listed files for your mode+target)
 
 Why this table exists: opening all 16 references dilutes judgment — the agent starts quoting systems instead of designing. Declare `mode` + `target` in the invocation line first, then open ONLY the MUST-load row. Opening a FORBIDDEN file is drift.
 
@@ -238,7 +238,7 @@ Why this table exists: opening all 16 references dilutes judgment — the agent 
 
 File numbers shorthand for `references/<NN>-*.md`. 04 (accessibility) is non-negotiable in ui-standard and every review target. No declared target → default to the narrowest row (`review` + `concept`), never to reading everything.
 
-## 17. Final principle
+## 12. Final principle
 
 **Correctness is the floor. Perception is the bridge. Creativity is the form.**
 
@@ -252,20 +252,20 @@ References provide discipline.
 
 ---
 
-## 19. Cross-mode references
+## 13. Cross-mode references
 
-When invoked in `mode=ui`, this skill MUST load the §16 `ui` row matching the declared archetype (`splash` → +13, `onboarding` → +14, `showcase/capability` → +15, `standard` → +02/06 +04). Base in every row:
+When invoked in `mode=ui`, this skill MUST load the §11 `ui` row matching the declared archetype (`splash` → +13, `onboarding` → +14, `showcase/capability` → +15, `standard` → +02/06 +04). Base in every row:
 - `references/00-perceptual-reasoning.md` (to verify the First Glance thesis is preserved)
 - `references/05-mobile-first-platform-guidelines.md`
 - `references/12-creative-information-composition.md` for information budget, container justification, and empty/overload strategy
 - `references/04-mobile-accessibility-review.md` (required in `standard`; recommended in archetype rows)
-- FORBIDDEN in all `ui` rows: 08, 09, 11 (metrics/leadership/deliverable belong to review or out of scope) — plus the per-row domain exclusions in §16.
+- FORBIDDEN in all `ui` rows: 08, 09, 11 (metrics/leadership/deliverable belong to review or out of scope) — plus the per-row domain exclusions in §11.
 
 If `mode=ui` discovers the First Glance thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently changing the thesis or the wireframe — send it back to the design direction or wireframe instead.
 
 **`mode=review` references:**
 
-When invoked in `mode=review`, this skill MUST load the §16 `review` row matching the declared target. Base in every row:
+When invoked in `mode=review`, this skill MUST load the §11 `review` row matching the declared target. Base in every row:
 - `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against the intended thesis)
 - `references/12-creative-information-composition.md` (screen value, anti-boxing, and density audit)
 - `references/11-deliverable-and-review-protocol.md` (review protocol for the target)

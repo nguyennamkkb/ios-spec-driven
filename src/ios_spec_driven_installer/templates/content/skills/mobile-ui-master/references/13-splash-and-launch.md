@@ -1,5 +1,5 @@
 # Splash and Launch
-> Load this file ONLY when: `mode=ui` target `splash` (§16 ui-splash row).
+> Load this file ONLY when: `mode=ui` target `splash` (§11 ui-splash row).
 > Do NOT load when: onboarding/showcase/standard screens, or any `mode=review` target except highfi with a launch surface in scope.
 > Key sections: launch-vs-splash-vs-entry separation; cold-start budget; failure fallback.
 
@@ -187,5 +187,3 @@ at entry screens.
 ## Sources
 
 - [Apple HIG — Launching](https://developer.apple.com/design/human-interface-guidelines/launching)
-- [Android — Splash screens](https://developer.android.com/develop/ui/views/launch/splash-screen)
-- [Android — App startup](https://developer.android.com/topic/performance/appstart)

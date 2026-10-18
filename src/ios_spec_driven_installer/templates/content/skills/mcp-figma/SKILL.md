@@ -33,9 +33,9 @@ Required token scopes:
 
 ## 2) URL and Target Resolution
 
-Support both:
-- file URL: `figma.com/file/{fileKey}/{name}`
-- node URL: `figma.com/file/{fileKey}/{name}?node-id={nodeId}`
+Support all of:
+- file URL: `figma.com/file/{fileKey}/{name}` or `figma.com/design/{fileKey}/{name}`
+- node URL: the same with `?node-id={nodeId}` (`17405-106467` in the URL → `17405:106467` for the API)
 
 Flow:
 1. parse `fileKey`
@@ -53,11 +53,12 @@ Flow:
    - typography styles
    - color roles (surface/text/action/error/success)
    - component variants and states
-3. Map extracted tokens to local style files under `{{IDE_CONFIG_DIR}}shared/Styles/`.
-   - `AppColors.swift` for color roles
-   - `AppFonts.swift` for typography scale/weights
-   - `AppSpacing.swift` for spacing rhythm
-   - If any file is missing, create it in `shared/Styles` before coding
+3. Map extracted tokens into the app's design-system token files, the layout `ios-swiftui-architect` uses:
+   - `DesignSystem/Tokens/AppColor.swift` for color roles
+   - `DesignSystem/Tokens/AppFont.swift` for typography scale/weights
+   - `DesignSystem/Tokens/AppMetrics.swift` for spacing, radius and sizes
+   - If a file is missing, create it there before coding
+   - When the project has `spec/02-design-direction.md`, name each token after its `TOK` role (`color.surface.primary` → `AppColor.surfacePrimary`) and record which `TOK` it realises; a Figma value that matches no `TOK` is a deviation to report, not a new token.
 4. Record reusable components and missing variants.
 
 Style persistence rules:
@@ -105,7 +106,7 @@ Before coding, produce a short report:
 ## Figma Analysis Summary
 - Target screens: [list]
 - Tokens mapped: [list]
-- Style files updated: [list under {{IDE_CONFIG_DIR}}shared/Styles/]
+- Token files updated: [list under DesignSystem/Tokens/]
 - Reusable components: [list]
 - Missing states: [list]
 - Accessibility risks: [list]

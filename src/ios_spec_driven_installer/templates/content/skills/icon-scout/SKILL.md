@@ -8,7 +8,7 @@ description: Find, evaluate, and download visual assets (illustrations, icons, 3
 Turn a plain-language visual need ("I need 4 hero images for a mood-tracker app") into a
 curated folder of downloaded `.webp` files, by driving the user's logged-in browser.
 
-**Companion skill:** this skill is a client of **`kimi-webbridge`** (the browser driver).
+**Browser driver:** this skill drives the Kimi WebBridge daemon (`~/.kimi-webbridge/bin/kimi-webbridge`).
 If browser control isn't working, fix that first (daemon running + extension connected).
 
 ---
@@ -19,8 +19,8 @@ If browser control isn't working, fix that first (daemon running + extension con
 ~/.kimi-webbridge/bin/kimi-webbridge status
 ```
 
-Needs `"running":true` **and** `"extension_connected":true`. If not, load the
-`kimi-webbridge` skill / run `~/.kimi-webbridge/bin/kimi-webbridge start`.
+Needs `"running":true` **and** `"extension_connected":true`. If not, run
+`~/.kimi-webbridge/bin/kimi-webbridge start` and open the browser with the extension.
 Also required on the host: `curl`, `jq`, and `python3` with Pillow (for the review sheet and
 the `alpha-check` transparency step).
 
@@ -73,7 +73,7 @@ scripts/iconscout.sh search "<query>" --type <type> [--free] --out work/<name>.c
 ```
 
 The JSON is `{url, title, count, cards:[{id,title,src,video,href,kind,webp}]}`.
-- `views on the browser tab` are reused via `find_tab` (no tab spam).
+- An existing IconScout tab is reused (`find_tab`) instead of opening a new tab each time.
 - `kind` is `free` or `premium`. `webp` is the ready-to-download URL.
 - `video` is set only for Lottie cards (mp4 preview; `src`/`webp` empty).
 

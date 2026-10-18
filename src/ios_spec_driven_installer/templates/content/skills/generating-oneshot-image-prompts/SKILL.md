@@ -74,6 +74,22 @@ Verify the drafted prompt against this checklist before outputting. Revise immed
 # Output Format
 Always return the final response using this exact template:
 
-### 🎯 Primary One-Shot Prompt (`[Selected Aspect Ratio]` — `[Mode A: Photography | Mode B: 2D Flat Vector]`)
+### Primary One-Shot Prompt (`[Selected Aspect Ratio]` — `[Mode A: Photography | Mode B: 2D Flat Vector]`)
 ```text
 [Complete 5-Layer Affirmative English Prompt] --ar [X:Y]
+```
+
+### Negative Prompt
+```text
+[Comma-separated exclusions only — every "no/without" idea from the request lives here, never in the positive prompt]
+```
+
+### Aspect-Ratio Variants (only when the user did not fix one ratio)
+For each other requested ratio, repeat the prompt with Layer 4 swapped for that ratio's directives from Step 2 (same medium track, same Hex anchors):
+```text
+[Variant prompt] --ar [X:Y]
+```
+
+### Notes
+- Engineering flag from Step 1, when it applies (render natively instead of generating).
+- Validation checklist from Step 5: all items passed.

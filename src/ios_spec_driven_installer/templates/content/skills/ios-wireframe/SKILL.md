@@ -67,10 +67,11 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
 
 ## End of step (gate)
 
-1. Set every file to `status: review` (never set `approved` yourself).
-2. Run `python3 SKILL_DIR/scripts/trace.py scan`. Fix every `[wireframe-forbidden]` error. Review the `[coverage] DD/TOK-NN is not used by any wireframe` warnings: an unused token may be superfluous, or a screen may be missing a principle.
-3. Present: a table (WF, surface, region count, state count, governing DD), the hierarchy decisions worth discussing, open questions, scan result.
-4. Stop. Ask the user to approve. Only when they agree set `status: approved` and name the next step: `ios-flow`.
+1. Review before presenting: invoke the `mobile-ui-master` skill with `mode=review target=lowfi` on the wireframes (first on the splash + onboarding set, then on the rest). Fix every BLOCKER and HIGH finding inside this layer; a finding that sits upstream becomes a `CR`.
+2. Set every file to `status: review` (never set `approved` yourself).
+3. Run `python3 SKILL_DIR/scripts/trace.py scan`. Fix every `[wireframe-forbidden]` error. Review the `[coverage] DD/TOK-NN is not used by any wireframe` warnings: an unused token may be superfluous, or a screen may be missing a principle.
+4. Present: a table (WF, surface, region count, state count, governing DD), the hierarchy decisions worth discussing, open questions, scan result.
+5. Stop. Ask the user to approve. Only when they agree set `status: approved` and name the next step: `ios-flow`.
 
 ## Common traps
 

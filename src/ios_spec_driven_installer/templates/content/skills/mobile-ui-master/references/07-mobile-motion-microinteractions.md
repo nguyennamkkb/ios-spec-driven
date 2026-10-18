@@ -154,5 +154,4 @@ Animations intentionally omitted:
 ## Sources
 
 - [Material 3 — Motion physics system](https://m3.material.io/styles/motion/overview)
-- [Android — Animation modifiers and composables](https://developer.android.com/develop/ui/compose/animation/introduction)
 - [Apple HIG — Gestures](https://developer.apple.com/design/human-interface-guidelines/gestures)

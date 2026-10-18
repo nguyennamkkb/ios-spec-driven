@@ -22,6 +22,7 @@ A "screen" here is any user-facing surface: an iPhone screen, a watch screen, a 
    - When `targets:` includes `watch`: invoke the `apple-design-watch` skill.
    - When `targets:` includes `widget`: invoke the `apple-design-widget` skill.
    Use them for platform rules and patterns only; this skill still decides the file format.
+6. UI/UX expertise for first-run screens: for every `Kind: splash` / `Kind: onboarding` screen, and for any block that showcases a system capability (widget, Live Activity, notification, Siri), invoke the `mobile-ui-master` skill with `mode=ui` and target `splash`, `onboarding` or `showcase`. Carry its decisions into the SCR file — gate vs splash, one value + proof per onboarding page, quiz inputs with defaults and Skip, at-use permission timing, the seeded first state — and drop any layout, component or value it proposes (layout belongs to `ios-wireframe`, values to `02-design-direction`).
 
 ## Process
 

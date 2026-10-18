@@ -21,8 +21,9 @@ spec/
 ├── 00-change-requests.md   ← every skill (upstream change proposals, see 10.2)
 ├── 00-market.md            ← ios-prd step A (optional: market research + business)
 ├── references/             ← research material, not spec files (ios-trace skips it)
-│   └── visual-research/    ←   ios-design-direction via pinterest-scout (mandatory, see 13)
-│       └── bN-<slug>/      ←     SEARCH-BRIEF.md, SELECTION.md, ANALYSIS.md, images/
+│   ├── visual-research/    ←   ios-design-direction via pinterest-scout (mandatory, see 13)
+│   │   └── bN-<slug>/      ←     SEARCH-BRIEF.md, SELECTION.md, ANALYSIS.md, images/
+│   └── figma/<slug>/       ←   figma-layout-scout design-vs-code reports (optional)
 ├── 01-prd.md               ← ios-prd step B
 ├── 02-design-direction.md  ← ios-design-direction
 ├── 03-screens/             ← ios-screens

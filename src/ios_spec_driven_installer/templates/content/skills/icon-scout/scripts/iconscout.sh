@@ -38,7 +38,7 @@ need_daemon() {
 goto() { # goto <url>
   local url="$1" found
   found="$(api find_tab "$(jq -n --arg u "$url" '{url:$u}')")" || true
-  if echo "$found" | grep -q '"success":true'; then
+  if echo "$found" | jq -e '(.ok == true) or (.success == true)' >/dev/null 2>&1; then
     api navigate "$(jq -n --arg u "$url" '{url:$u,newTab:false}')" >/dev/null
   else
     api navigate "$(jq -n --arg u "$url" '{url:$u,newTab:true,group_title:"IconScout"}')" >/dev/null
@@ -80,7 +80,7 @@ cmd_search() {
   local js resp
   js="$(cat "$EXTRACT_JS")"
   resp="$(api evaluate "$(jq -n --arg c "$js" '{code:$c}')")"
-  echo "$resp" | jq -e '.ok == true' >/dev/null || die "extract failed: $resp"
+  echo "$resp" | jq -e '((.ok == true) or (.success == true)) and (.data.value != null)' >/dev/null || die "extract failed: $resp"
   mkdir -p "$(dirname "$out")"
   echo "$resp" | jq -r '.data.value' > "$out"
   local n

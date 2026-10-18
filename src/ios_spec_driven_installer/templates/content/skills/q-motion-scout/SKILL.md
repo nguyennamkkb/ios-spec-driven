@@ -1,11 +1,11 @@
 ---
 name: q-motion-scout
-description: Analyze a SwiftUI screen to decide where animation belongs, its purpose and transition pattern, before handing off to the animation skill. Use when /q-motion-scout is called.
+description: Analyze a SwiftUI screen to decide where animation belongs, its purpose and transition pattern, before handing off to the `swiftui-animation` skill. Use when /q-motion-scout is called.
 ---
 
 # Q Motion Scout — Analyze before animating
 
-READ-ONLY. Do not modify code. Output a short analysis that the animation skill uses as input.
+READ-ONLY. Do not modify code. Output a short analysis that the `swiftui-animation` skill uses as input.
 Write the report in the language the user is using in the conversation.
 
 ## Input
@@ -79,8 +79,8 @@ If no label fits → mark "None". Never add motion for its own sake.
 ## Reduce Motion & risks
 - ...
 
-## Handoff to animation skill
-- Motion tokens needed: quick / standard / emphasized
+## Handoff to swiftui-animation
+- Motion tokens: reuse the `motion.*` TOKs from `spec/02-design-direction.md` when it exists (`motion.feedback`, `motion.transition`, `motion.celebrate`); otherwise name the role needed
 - ViewModifiers to create: ...
 - Implementation order: High priority first
 ```
@@ -88,5 +88,5 @@ If no label fits → mark "None". Never add motion for its own sake.
 ## Rules
 - Priority: High = feedback & orientation on the main flow; Low = decorative.
 - Aim for ~5–7 animations per screen max; more → flag what to cut.
-- Do not specify numeric values (duration, damping); leave them to the animation skill and the project's motion tokens.
-- End with one line: "Ready to hand off to the animation skill?"
+- Do not specify numeric values (duration, damping); leave them to the `swiftui-animation` skill and the project's motion tokens.
+- End with one line: "Ready to hand off to the swiftui-animation skill?"

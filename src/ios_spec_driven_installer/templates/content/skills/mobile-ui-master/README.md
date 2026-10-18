@@ -62,7 +62,7 @@ Invoke `mobile-ui-master` for:
 - Figma design briefs;
 - mobile UI critique;
 - design-system-aware composition;
-- iOS/Android adaptation;
+- adaptation across iPhone, iPad, watch and widget surfaces;
 - implementation handoff.
 
 See `examples/test-prompt.md` for a smoke test focused on First Glance and Scan Pattern reasoning.
