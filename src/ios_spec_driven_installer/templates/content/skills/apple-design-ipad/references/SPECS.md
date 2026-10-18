@@ -1,8 +1,8 @@
-# Thông số thiết kế — tổng hợp
+# Design specs — consolidated
 
-Trích từ 15 nguồn đã đọc. Dùng làm token/kiểm tra trong lúc thiết kế.
+Distilled from 15 sources read. Use as tokens/checks while designing.
 
-| # | Thông số | Nguồn |
+| # | Spec | Source |
 |---|---|---|
 | 1 | In general, it works well to add about 12 points of padding around elements that include a bezel; for elements without a bezel, it works well to add about 24 points of padding around the element’s visible edges. | Pointing devices / Apple Developer Docum |
 | 2 | By default, a window measures 1280x720 pt. | Windows / Apple Developer Documentation |

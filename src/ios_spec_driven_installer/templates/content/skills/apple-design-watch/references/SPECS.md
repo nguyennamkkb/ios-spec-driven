@@ -1,8 +1,8 @@
-# Thông số thiết kế — tổng hợp
+# Design specs — consolidated
 
-Trích từ 21 nguồn đã đọc. Dùng làm token/kiểm tra trong lúc thiết kế.
+Extracted from 21 sources read. Use as tokens/checks during design.
 
-| # | Thông số | Nguồn |
+| # | Spec | Source |
 |---|---|---|
 | 1 | 42x42 pt (84x84 px @2x) | Complications / Apple Developer Document |
 | 2 | 44.5x44.5 pt (89x89 px @2x) | Complications / Apple Developer Document |

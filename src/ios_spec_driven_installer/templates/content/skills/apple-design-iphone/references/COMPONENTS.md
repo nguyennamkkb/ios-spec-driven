@@ -1,14 +1,14 @@
-# Tri thức theo từng phần — apple-design-iphone
+# Knowledge by section — apple-design-iphone
 
-Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ trang HIG tương ứng trong `research/01-mobile-design/notes/` (đọc qua trình duyệt thật).
+Each entry is a UI section/concept distilled from the matching HIG page in `research/01-mobile-design/notes/` (read in a real browser).
 
 ## Button
 
-**Mục đích:** A button initiates an instantaneous action.
+**Purpose:** A button initiates an instantaneous action.
 
-**Cấu trúc:** Buttons | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Buttons | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Always include a press state for a custom button.
 - Keep the number of prominent buttons to one or two per view.
 - Use style — not size — to visually distinguish the preferred choice among multiple options.
@@ -22,13 +22,13 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use the following locations for guidance.
 - Use a help button within a view, not in the window frame.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid applying a similar color to button labels and content layer backgrounds.
 - Avoid using labels to introduce square buttons.
 - Avoid displaying text that introduces a help button.
 - Avoid creating a custom button that uses a white background fill and black text or icons.
 
-**Thông số:**
+**Specs:**
 - If your buttons measure 60 pts or larger, add 4 pts of padding around them to keep the hover effect from overlapping.
 
 **Accessibility:**
@@ -40,11 +40,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Text & Typography
 
-**Mục đích:** Your typographic choices can help you display legible text, convey an information hierarchy, communicate important content, and express your brand or style.
+**Purpose:** Your typographic choices can help you display legible text, convey an information hierarchy, communicate important content, and express your brand or style.
 
-**Cấu trúc:** Typography | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Typography | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Use font sizes that most people can read easily.
 - Keep in mind that font weight can also impact how easy text is to read.
 - Minimize the number of typefaces you use, even in a highly customized interface.
@@ -58,10 +58,10 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Maintain a consistent information hierarchy regardless of the current font size.
 - Use the variants listed below to achieve a look that’s consistent with other apps on the platform.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid truncating text in scrollable regions unless people can open a separate view to read the rest of the content.
 
-**Thông số:**
+**Specs:**
 - Point size based on image resolution of 144 ppi for @2x and 216 ppi for @3x designs.
 - Point size based on image resolution of 144 ppi for @2x designs.
 - Point size based on image resolution of 72 ppi for @1x and 144 ppi for @2x designs.
@@ -75,11 +75,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Toolbar
 
-**Mục đích:** A toolbar provides convenient access to frequently used commands, controls, navigation, and search.
+**Purpose:** A toolbar provides convenient access to frequently used commands, controls, navigation, and search.
 
-**Cấu trúc:** Toolbars | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Toolbars | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Choose items deliberately to avoid overcrowding.
 - Add a More menu to contain additional actions.
 - Prioritize less important actions for inclusion in the More menu.
@@ -93,7 +93,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Make sure the meaning of each control is clear.
 - Prefer simple, recognizable symbols for items instead of text, except for actions like edit that aren’t well-represented by symbols.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid applying a similar color to toolbar item labels and content layer backgrounds.
 - Avoid creating a vertical toolbar.
 - Avoid using a pull-down menu in a toolbar.
@@ -104,11 +104,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Tab bar
 
-**Mục đích:** A tab bar lets people navigate between top-level sections of your app.
+**Purpose:** A tab bar lets people navigate between top-level sections of your app.
 
-**Cấu trúc:** Tab bars | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Tab bars | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Use a tab bar to support navigation, not to provide actions.
 - Make sure the tab bar is visible when people navigate to different sections of your app.
 - Use the appropriate number of tabs required to help people navigate your app.
@@ -120,25 +120,25 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Choose a font for tab items, including a different font for the selected item
 - Add button icons, like settings and search
 
-**Nên tránh:**
+**Avoid:**
 - Avoid applying a similar color to tab labels and content layer backgrounds.
 
-**Thông số:**
+**Specs:**
 - The height of a tab bar is 68 points, and its top edge is 46 points from the top of the screen; you can’t change either of these values.
 
 ## Navigation & search
 
-**Mục đích:** To submit feedback on documentation, visit Feedback Assistant.
+**Purpose:** To submit feedback on documentation, visit Feedback Assistant.
 
-**Cấu trúc:** Navigation and search | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Navigation and search | Apple Developer Documentation · research image
 
 ## List & table
 
-**Mục đích:** Lists and tables present data in one or more columns of rows.
+**Purpose:** Lists and tables present data in one or more columns of rows.
 
-**Cấu trúc:** Lists and tables | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Lists and tables | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Prefer displaying text in a list or table.
 - Let people edit a table when it makes sense.
 - Provide appropriate feedback when people select a list item.
@@ -151,7 +151,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Consider using alternating row colors in a multicolumn table.
 - Use an outline view instead of a table view to present hierarchical data.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid adding an index to a table that displays controls — like disclosure indicators — in the trailing ends of its rows.
 
 **Accessibility:**
@@ -160,17 +160,17 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Menu & action
 
-**Mục đích:** To submit feedback on documentation, visit Feedback Assistant.
+**Purpose:** To submit feedback on documentation, visit Feedback Assistant.
 
-**Cấu trúc:** Menus and actions | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Menus and actions | Apple Developer Documentation · research image
 
 ## Modality
 
-**Mục đích:** Modality is a design technique that presents content in a separate, dedicated mode that prevents interaction with the parent view and requires an explicit action to dismiss.
+**Purpose:** Modality is a design technique that presents content in a separate, dedicated mode that prevents interaction with the parent view and requires an explicit action to dismiss.
 
-**Cấu trúc:** Modality | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Modality | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Ensure that people receive critical information and, if necessary, act on it
 - Provide options that let people confirm or modify their most recent action
 - Give people an immersive experience or help them concentrate on a complex task
@@ -186,11 +186,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Search
 
-**Mục đích:** People use various search techniques to find content on their device, within an app, and within a document or file.
+**Purpose:** People use various search techniques to find content on their device, within an app, and within a document or file.
 
-**Cấu trúc:** Searching | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Searching | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Aim to make your app’s content searchable through a single location.
 - Use a descriptive placeholder text, a scope bar, or a title to help reinforce what someone is currently searching.
 - Provide suggestions to make searching easier.
@@ -201,11 +201,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Onboarding
 
-**Mục đích:** Onboarding can help people get a quick start using your app or game.
+**Purpose:** Onboarding can help people get a quick start using your app or game.
 
-**Cấu trúc:** Onboarding | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Onboarding | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Consider providing a collection of context-specific tips instead of a single onboarding flow.
 - Keep onboarding content focused on the experience you provide.
 - Aim to display your splash screen just long enough for people to absorb the information at a glance without feeling that it’s delaying their experience.
@@ -214,7 +214,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Provide reasonable default settings so most people can immediately start interacting with your app or game without performing additional configuration.
 - Prefer letting people experience your app or game before prompting them for ratings or purchases.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid displaying licensing details within your onboarding flow.
 
 **Accessibility:**
@@ -222,16 +222,16 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Feedback
 
-**Mục đích:** Feedback helps people know what’s happening, discover what they can do next, understand the results of actions, and avoid mistakes.
+**Purpose:** Feedback helps people know what’s happening, discover what they can do next, understand the results of actions, and avoid mistakes.
 
-**Cấu trúc:** Feedback | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Feedback | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Consider integrating status feedback into your interface.
 - Use alerts to deliver critical — and ideally actionable — information.
 - Show people when a command can’t be carried out and help them understand why.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid displaying an indeterminate progress indicator — such as a loading indicator — in a watchOS app.
 
 **Accessibility:**
@@ -241,22 +241,22 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Loading
 
-**Mục đích:** The best content-loading experience finishes before people become aware of it.
+**Purpose:** The best content-loading experience finishes before people become aware of it.
 
-**Cấu trúc:** Loading | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Loading | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Let people do other things in your app or game while they wait for content to load.
 - Consider using the Background Assets framework to schedule asset downloads — like game level packs, 3D character models, and textures — to occur immediately after installation, during updates, or at other nondisruptive times.
 - Consider designing a more engaging experience by using custom animations and elements that match the style of your game.
 
 ## Settings
 
-**Mục đích:** People expect apps and games to just work, but they also appreciate having ways to customize the experience to fit their needs.
+**Purpose:** People expect apps and games to just work, but they also appreciate having ways to customize the experience to fit their needs.
 
-**Cấu trúc:** Settings | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Settings | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Aim to provide default settings that give the best experience to the largest number of people.
 - Minimize the number of settings you offer.
 - Make settings available in ways people expect.
@@ -265,7 +265,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Include a settings item in the App menu.
 - Update the window’s title to reflect the currently visible pane.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid using settings to ask for setup information you can get in other ways.
 - Avoid adding settings buttons to a window’s toolbar, because doing so decreases the space available for essential commands that people use frequently.
 
@@ -275,40 +275,40 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Text entry
 
-**Mục đích:** When you need information from people, design ways that make it easy for them to provide it without making mistakes.
+**Purpose:** When you need information from people, design ways that make it easy for them to provide it without making mistakes.
 
-**Cấu trúc:** Entering data | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Entering data | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Use a secure text-entry field when appropriate.
 - Always ask people to enter their password or use biometric or keychain authentication.
 - Consider using an expansion tooltip to show the full version of clipped or truncated text in a field.
 
-**Nên tránh:**
+**Avoid:**
 - Never prepopulate a password field.
 
 ## Undo & redo
 
-**Mục đích:** Undo and redo gives people easy ways to reverse many types of actions, which can also help people explore and experiment safely as they learn a new interface or task.
+**Purpose:** Undo and redo gives people easy ways to reverse many types of actions, which can also help people explore and experiment safely as they learn a new interface or task.
 
-**Cấu trúc:** Undo and redo | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Undo and redo | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Consider giving people the option to revert multiple changes at once.
 - Provide undo and redo buttons only when necessary.
 - Place undo and redo commands in the Edit menu and support the standard keyboard shortcuts.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid placing unnecessary limits on the number of times people can undo or redo.
 - Avoid redefining standard gestures for undo and redo.
 
 ## Color
 
-**Mục đích:** Judicious use of color can enhance communication, evoke your brand, provide visual continuity, communicate status and feedback, and help people understand information.
+**Purpose:** Judicious use of color can enhance communication, evoke your brand, provide visual continuity, communicate status and feedback, and help people understand information.
 
-**Cấu trúc:** Color | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Color | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Use color consistently throughout your interface, especially when you use it to help communicate information like status or interactivity.
 - Test your app’s color scheme under a variety of lighting conditions.
 - Test tvOS apps on multiple brands of HD and 4K TVs, and with different display settings.
@@ -322,7 +322,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Consider choosing a limited color palette that coordinates with your app logo.
 - Use color sparingly, especially on glass.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid using the same color to mean different things.
 - Avoid relying solely on color to differentiate between objects, indicate interactivity, or communicate essential information.
 - Avoid using colors that make it hard to perceive content in your app.
@@ -339,11 +339,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Dark Mode
 
-**Mục đích:** Dark Mode is a systemwide appearance setting that uses a dark color palette to provide a comfortable viewing experience tailored for low-light environments.
+**Purpose:** Dark Mode is a systemwide appearance setting that uses a dark color palette to provide a comfortable viewing experience tailored for low-light environments.
 
-**Cấu trúc:** Dark Mode | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Dark Mode | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Ensure that your app looks good in both appearance modes.
 - Test your content to make sure that it remains comfortably legible in both appearance modes.
 - Design separate interface icons for the light and dark appearances if necessary.
@@ -354,7 +354,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use system views to draw text fields and text views.
 - Include some transparency in custom component backgrounds when appropriate.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid offering an app-specific appearance setting.
 - Avoid using hard-coded color values or colors that don’t adapt.
 
@@ -367,11 +367,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Materials
 
-**Mục đích:** A material is a visual effect that creates a sense of depth, layering, and hierarchy between foreground and background elements.
+**Purpose:** A material is a visual effect that creates a sense of depth, layering, and hierarchy between foreground and background elements.
 
-**Cấu trúc:** Materials | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Materials | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Use the regular variant when background content might create legibility issues, or when components have a significant amount of text, such as alerts, sidebars, or popovers.
 - Use this variant for components that float above media backgrounds — such as photos and videos — to create a more immersive content experience.
 - Use standard materials and effects — such as blur, vibrancy, and blending modes — to convey a sense of structure in the content beneath Liquid Glass.
@@ -385,11 +385,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use UIVibrancyEffectStyle.secondaryLabel for descriptive text like footnotes and subtitles.
 - Use UIVibrancyEffectStyle.tertiaryLabel for inactive elements, and only when text doesn’t need high legibility.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid selecting a material or effect based on the apparent color it imparts to your interface, because system settings can change its appearance and behavior.
 - Avoid removing or replacing material backgrounds for modal sheets when they’re provided by default.
 
-**Thông số:**
+**Specs:**
 - If the underlying content is bright, consider adding a dark dimming layer of 35% opacity.
 
 **Accessibility:**
@@ -401,11 +401,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Motion
 
-**Mục đích:** Beautiful, fluid motions bring the interface to life, conveying status, providing feedback and instruction, and enriching the visual experience of your app or game.
+**Purpose:** Beautiful, fluid motions bring the interface to life, conveying status, providing feedback and instruction, and enriching the visual experience of your app or game.
 
-**Cấu trúc:** Motion | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Motion | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Add motion purposefully, supporting the experience without overshadowing it.
 - Strive for realistic feedback motion that follows people’s gestures and expectations.
 - Aim for brevity and precision in feedback animations.
@@ -416,10 +416,10 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Consider giving people a stationary frame of reference.
 - Design considerations for vision and motion
 
-**Nên tránh:**
+**Avoid:**
 - Avoid showing objects that oscillate in a sustained way.
 
-**Thông số:**
+**Specs:**
 - In particular, you want to avoid showing an oscillation that has a frequency of around 0.2 Hz because people can be very sensitive to this frequency.
 
 **Accessibility:**
@@ -429,27 +429,27 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Layout
 
-**Mục đích:** - Layout là **cấu trúc** giúp người dùng hiểu nội dung ngay khi mở app; quan hệ quen thuộc giữa
+**Purpose:** - Layout is the **structure** that helps people understand content the moment they open the app; familiar relationships between
 
-**Cấu trúc:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
+**Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 
-**Thông số:**
-- - Tôn trọng safe area: inset nội dung chính **60 pt** trên/dưới, **80 pt** hai bên.
-- - Khoảng cách control: tâm các nút cách nhau **≥ 60 pt**.
+**Specs:**
+- Respect the safe area: inset main content **60 pt** top/bottom, **80 pt** on the sides.
+- Control spacing: button centers **≥ 60 pt** apart.
 
 **Accessibility:**
-- - Hỗ trợ **Dynamic Type**: view cạnh nhau có thể phải xếp dọc, hàng bảng cao lên để chữ không bị cắt.
-- - Thay đổi cỡ chữ (Dynamic Type)
-- - **Dynamic Type**: hàng ngang có thể phải stack dọc; row container cao lên; row 1 dòng có thể thành nhiều dòng.
-- - [ ] Bật Dynamic Type và test ở cỡ chữ lớn nhất.
+- Support **Dynamic Type**: side-by-side views may need to stack vertically, table rows grow taller so text isn't clipped.
+- Text-size changes (Dynamic Type)
+- **Dynamic Type**: horizontal rows may need to stack vertically; row containers grow taller; 1-line rows can become multi-line.
+- [ ] Turn on Dynamic Type and test at the largest text size.
 
 ## Accessibility
 
-**Mục đích:** Accessible user interfaces empower everyone to have a great experience with your app or game.
+**Purpose:** Accessible user interfaces empower everyone to have a great experience with your app or game.
 
-**Cấu trúc:** Accessibility | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Accessibility | Apple Developer Documentation · research image
 
-**Nguyên tắc:**
+**Principles:**
 - Make sure people can adjust the size of your text or icons to make them more legible, visible, and comfortable to read.
 - Use recommended defaults for custom type sizes.
 - Consider increasing the font size when using a thin weight.
@@ -463,12 +463,12 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Let people use the keyboard alone to navigate and interact with your app.
 - Ensure that people can navigate your interface using easy-to-remember and consistent interactions.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid overriding system-defined keyboard shortcuts and evaluate your app to ensure it works well with Full Keyboard Access.
 - Avoid autoplaying audio and video content without also providing controls to start and stop it.
 - Avoid anchoring content to the wearer’s head, which may make them feel stuck and confined, and also prevent them from using assistive technologies like Pointer Control.
 
-**Thông số:**
+**Specs:**
 - In general, it works well to add about 12 points of padding around elements that include a bezel.
 - For elements without a bezel, about 24 points of padding works well around the element’s visible edges.
 

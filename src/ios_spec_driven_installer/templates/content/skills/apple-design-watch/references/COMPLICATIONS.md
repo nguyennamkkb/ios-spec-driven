@@ -1,68 +1,68 @@
-# Complications & mặt đồng hồ — watchOS
+# Complications & watch faces — watchOS
 
-> Đúc kết từ HIG *Complications*, *Watch faces* + WWDC23 *Build widgets for the Smart Stack*,
+> Synthesized from HIG *Complications*, *Watch faces* + WWDC23 *Build widgets for the Smart Stack*,
 > WWDC25 *What's new in watchOS 26*.
-> Ảnh: `assets/complications-intro.png`, `assets/complication-*.png`, `assets/gauge-*.png`, `assets/watch-face.png`.
+> Images: `assets/complications-intro.png`, `assets/complication-*.png`, `assets/gauge-*.png`, `assets/watch-face.png`.
 
-## 1. Vị trí & vai trò
+## 1. Position & role
 
-Complication là **điểm vào chính** của app trên cổ tay: người dùng **liếc mặt đồng hồ**, không mở app.
-Mục tiêu: **một thông tin, đọc trong 1–3 giây**.
+Complications are the app's **primary entry point** on the wrist: users **glance at the watch face** instead of opening the app.
+Goal: **one data point, read in 1–3 seconds**.
 
-Ảnh `assets/complications-intro.png` cho thấy các **slot** quanh mặt đồng hồ: *Top Left (Earth)*,
-*Date*, *Middle (Your Schedule — dạng chữ: giờ + tiêu đề + phụ đề)*, *Bottom Left (Activity rings)*,
+Image `assets/complications-intro.png` shows the **slots** around the watch face: *Top Left (Earth)*,
+*Date*, *Middle (Your Schedule — text style: time + title + subtitle)*, *Bottom Left (Activity rings)*,
 *Bottom Middle (Compass — dial)*, *Bottom Right (Temperature — gauge 72, range 64/88)*.
-⇒ **Thiết kế theo slot**, không theo "màn hình".
+⇒ **Design per slot**, not per "screen".
 
 ## 2. Families (WatchKit/WidgetKit)
 
-| Family | Hình dạng | Dùng cho | Ghi chú |
+| Family | Shape | Use for | Notes |
 |---|---|---|---|
-| `accessoryCircular` | tròn nhỏ | 1 số/1 trạng thái, gauge, icon | Nội dung phải nằm trong **vùng an toàn của bezel** |
-| `accessoryRectangular` | chữ nhật ngang | 2–3 dòng (giờ + tiêu đề + phụ đề) | **Cũng là dạng dùng trong Smart Stack** |
-| `accessoryInline` | 1 dòng | câu ngắn/ký hiệu + text | Chỉ một dòng, dễ bị cắt |
-| `accessoryCorner` | góc | 1 giá trị ở góc | Gắn với mặt đồng hồ cụ thể |
-| *(graphic) circular stack / image / text* | tròn lớn | stack icon+text, ảnh, gauge | Ảnh `complication-circular-stack-text.png`: "AAPL" + "121.96" |
+| `accessoryCircular` | small round | 1 number/1 state, gauge, icon | Content must stay inside the **bezel safe area** |
+| `accessoryRectangular` | horizontal rectangle | 2–3 lines (time + title + subtitle) | **Also the shape used in the Smart Stack** |
+| `accessoryInline` | 1 line | short phrase/symbol + text | Single line, easily clipped |
+| `accessoryCorner` | corner | 1 value in the corner | Tied to specific watch faces |
+| *(graphic) circular stack / image / text* | large round | icon+text stack, image, gauge | Image `complication-circular-stack-text.png`: "AAPL" + "121.96" |
 
-> **Hỗ trợ càng nhiều family càng tốt**; có thể tạo **nhiều biến thể cho mỗi family**.
+> **Support as many families as makes sense**; you can ship **multiple variants per family**.
 
-## 3. Gauge — chọn theo dữ liệu
+## 3. Gauges — pick by data
 
-| Kiểu | Khi dùng | Ảnh |
+| Type | Use when | Image |
 |---|---|---|
-| **Closed gauge** | Giá trị có tỉ lệ 0–100% / có điểm kết thúc | `assets/gauge-closed-text.png` |
-| **Open gauge + range** | Giá trị có **khoảng** (min/max hợp lý) | `assets/gauge-open-range-text.png` — số lớn ở giữa ("72"), nhãn range dưới ("55 76"), mark chỉ vị trí |
+| **Closed gauge** | Value is a 0–100% proportion / has an endpoint | `assets/gauge-closed-text.png` |
+| **Open gauge + range** | Value has a **range** (sensible min/max) | `assets/gauge-open-range-text.png` — large number in the middle ("72"), range labels below ("55 76"), marker for the current position |
 
-- Ring/gauge **chọn theo loại dữ liệu**, không theo thẩm mỹ.
-- Màu gradient/cung **mã hoá vùng** (xanh→vàng→cam) ⇒ vẫn phải đọc được khi mất màu (tinted).
+- Pick ring/gauge **by data type**, not aesthetics.
+- Gradient/arc color **encodes zones** (blue→yellow→orange) ⇒ must stay readable when color is lost (tinted).
 
-## 4. Rendering theo mặt đồng hồ (tinted)
+## 4. Per-face rendering (tinted)
 
-- `widgetAccentable()` — nội dung sẽ **tint theo màu mặt đồng hồ**.
+- `widgetAccentable()` — content **tints to match the watch face**.
 - `widgetAccentedRenderingMode(...)`:
-  - `nil` = không áp dụng (như chưa gọi)
-  - `primary` = tô màu nội dung chính (thường thành trắng)
-  - `accent` = tô theo **màu accent của mặt đồng hồ** (trên watch, accent = màu mặt)
-  - `desaturated` = làm bạc màu ảnh
-- Ảnh phải **trông tốt ở tinted mode** — kiểm tra cả 3 chế độ.
+  - `nil` = not applied (as if never called)
+  - `primary` = tints the primary content (usually white)
+  - `accent` = tints with the **face's accent color** (on watch, accent = face color)
+  - `desaturated` = desaturates images
+- Images must **look good in tinted mode** — verify all 3 modes.
 
-## 5. Nền
+## 5. Backgrounds
 
-- `containerBackground(for: .widget)` — **chỉ dùng trong Smart Stack**, KHÔNG hiện trên mặt đồng hồ.
-- Trên mặt đồng hồ: nền do hệ thống/mặt quyết định ⇒ thiết kế **trong suốt/tương phản**, không giả định nền riêng.
+- `containerBackground(for: .widget)` — **only in the Smart Stack**, NEVER on the watch face.
+- On the watch face: the background is decided by the system/face ⇒ design **transparent/high-contrast**, never assume your own background.
 
-## 6. Layout & giới hạn
+## 6. Layout & limits
 
-- **Dial view:** tối đa **4 corner controls** mà không che nội dung chính.
-- Chữ trong family tròn phải nằm gọn **trong vùng an toàn của bezel** (`assets/bezel-circular-text.png`).
-- Complication chỉ có **một ý**; nhiều số liệu ⇒ tách family khác hoặc dùng relevant widget (nhiều card).
+- **Dial view:** max **4 corner controls** without covering primary content.
+- Text in round families must fit **inside the bezel safe area** (`assets/bezel-circular-text.png`).
+- A complication carries **one idea**; multiple metrics ⇒ split into another family or use a relevant widget (multiple cards).
 
-## 7. Checklist complication
+## 7. Complication checklist
 
-- [ ] Hỗ trợ **mọi family** hợp lý; mỗi family có biến thể.
-- [ ] Một thông tin/1 family; đọc được trong 1–3 giây.
-- [ ] Tinted mode OK (`widgetAccentable`, kiểm `primary`/`accent`/`desaturated`).
-- [ ] Không truyền tải chỉ bằng màu (gauge/ring vẫn đọc được khi mất màu).
-- [ ] Chữ gọn trong bezel; không cắt ở family tròn/inline.
-- [ ] Nền: `containerBackground` chỉ cho Smart Stack; mặt đồng hồ trong suốt.
-- [ ] Dữ liệu **mới**, có trạng thái stale/placeholder.
+- [ ] Support **every applicable family**; variants for each.
+- [ ] One data point per family; readable in 1–3 seconds.
+- [ ] Tinted mode OK (`widgetAccentable`, verified `primary`/`accent`/`desaturated`).
+- [ ] Never color-only (gauge/ring stays readable without color).
+- [ ] Text fits the bezel; no clipping in round/inline families.
+- [ ] Backgrounds: `containerBackground` for Smart Stack only; transparent on the face.
+- [ ] Data is **fresh**, with stale/placeholder states.

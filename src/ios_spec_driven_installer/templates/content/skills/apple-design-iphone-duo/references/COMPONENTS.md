@@ -1,14 +1,14 @@
-# Tri thức theo từng phần — apple-design-iphone-duo
+# Section-by-section knowledge — apple-design-iphone-duo
 
-Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ trang HIG tương ứng trong `research/05-iphone-duo/notes/` (đọc qua trình duyệt thật).
+Each entry is an interface section/concept distilled from the corresponding HIG page in `research/05-iphone-duo/notes/` (read via a real browser).
 
 ## Adaptive layout & poses
 
-**Mục đích:** Introduces the fundamental concepts of designing for iPhone Duo, including device poses, dynamic layouts across dual displays, and toolbars and tab bars on the vertical axis.
+**Purpose:** Introduces the fundamental concepts of designing for iPhone Duo, including device poses, dynamic layouts across dual displays, and toolbars and tab bars on the vertical axis.
 
-**Cấu trúc:** Designing for iPhone Duo | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Designing for iPhone Duo | Apple Developer Documentation · Research screenshot
 
-**Nguyên tắc:**
+**Principles:**
 - Use size classes, layout margins, and safe area insets to lay out controls and content.
 - Keep functionality and the state of elements the same between displays.
 - Maintain your app’s information hierarchy, but show an additional level of hierarchy on the larger inner display if it makes sense for your content.
@@ -22,33 +22,33 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Consider an arrangement view when your layout already resembles one.
 - Keep navigation outside of arrangement views.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid fixed widths and display-specific dependencies.
 - Avoid extreme layout changes as people fold the device.
 
-**Thông số:**
+**Specs:**
 - A compact width layout for the outer display and a regular width layout for the inner display give you the fundamentals for every pose.
 
 **Accessibility:**
 - In navigation-focused experiences, move toolbar items into the overflow menu so the tab bar and primary destinations remain accessible.
 
-## Specs phần cứng
+## Hardware specs
 
-**Mục đích:** Chọn quốc gia hoặc khu vực khác để xem nội dung dành riêng cho vị trí của bạn và mua sắm trực tuyến.
+**Purpose:** Choose a different country or region to see content for your location and shop online.
 
-**Cấu trúc:** iPhone Duo - Technical Specifications - Apple · Anh nghien cuu
+**Structure:** iPhone Duo - Technical Specifications - Apple · Research screenshot
 
-**Nguyên tắc:**
+**Principles:**
 - Support for display of multiple languages and characters simultaneously
 - Take 8MP still photos while recording 4K video
 - Use the Wallet app to apply for, manage, and use Apple Card
 - Use of these features is subject to the Apple Intelligence Terms and Conditions.
 - Use of an eSIM requires a carrier that supports eSIM and a wireless service plan.
 
-**Nên tránh:**
+**Avoid:**
 - Do not attempt to charge a wet iPhone; refer to the user guide for cleaning and drying instructions.
 
-**Thông số:**
+**Specs:**
 - 1878‑by‑2670-pixel resolution at 430 ppi
 - 1398‑by‑2034-pixel resolution at 460 ppi
 - ProMotion technology with adaptive refresh rates up to 120Hz
@@ -62,13 +62,13 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - 2,000,000:1 contrast ratio (typical)
 - Built-in accessibility features supporting vision, mobility, hearing, speech, and cognitive needs help you get the most out of your iPhone — in the ways that work best for you.
 
-## Trang sản phẩm
+## Product page
 
-**Mục đích:** Chọn quốc gia hoặc khu vực khác để xem nội dung dành riêng cho vị trí của bạn và mua sắm trực tuyến.
+**Purpose:** Choose a different country or region to see content for your location and shop online.
 
-**Cấu trúc:** iPhone Duo - Apple · Anh nghien cuu
+**Structure:** iPhone Duo - Apple · Research screenshot
 
-**Nguyên tắc:**
+**Principles:**
 - Use StandBy just about anywhere, even when you aren’t charging iPhone Duo.
 - Include the people around you in group calls with Duo FaceTime.
 - Use Smart Take so you can be part of the moment, not stuck photographing it.
@@ -79,10 +79,10 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use of these features is subject to the Apple Intelligence Terms and Conditions.
 - Use of an eSIM requires a carrier that supports eSIM and a wireless service plan.
 
-**Nên tránh:**
+**Avoid:**
 - Do not attempt to charge a wet iPhone; refer to the user guide for cleaning and drying instructions.
 
-**Thông số:**
+**Specs:**
 - 50% larger display than iPhone 18 Pro Max
 - 2x optical-quality zoom.
 - 20% faster 6‑core CPU

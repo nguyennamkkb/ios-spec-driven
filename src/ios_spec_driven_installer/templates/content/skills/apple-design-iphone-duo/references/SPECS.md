@@ -1,8 +1,8 @@
-# Thông số thiết kế — tổng hợp
+# Design specs — consolidated
 
-Trích từ 11 nguồn đã đọc. Dùng làm token/kiểm tra trong lúc thiết kế.
+Distilled from 11 sources read. Use as tokens/checks while designing.
 
-| # | Thông số | Nguồn |
+| # | Spec | Source |
 |---|---|---|
 | 1 | 1878‑by‑2670-pixel resolution at 430 ppi | iPhone Duo - Technical Specifications -  |
 | 2 | 1398‑by‑2034-pixel resolution at 460 ppi | iPhone Duo - Technical Specifications -  |

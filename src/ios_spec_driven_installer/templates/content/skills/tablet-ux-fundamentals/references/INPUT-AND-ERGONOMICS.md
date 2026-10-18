@@ -1,49 +1,49 @@
-# Input & ergonomics trên tablet
+# Input & ergonomics on tablets
 
-> Nguồn: Apple (pointer mới, Pencil, keyboard, menu bar), Material large screens, WCAG 2.5.x.
+> Sources: Apple (new pointer, Pencil, keyboard, menu bar), Material large screens, WCAG 2.5.x.
 
-## 1. Vì sao khác phone
+## 1. Why tablets differ from phones
 
-- Tablet thường được **cầm hai bên** hoặc **đặt trên bàn** ⇒ reachability **khác** phone (không phải đáy màn).
-- Người dùng có thể dùng **đồng thời**: ngón tay + chuột/trackpad + bàn phím + bút.
+- Tablets are typically **held on both sides** or **resting on a desk** ⇒ reachability is **different** from phones (not the screen bottom).
+- Users may use **several inputs at once**: fingers + mouse/trackpad + keyboard + stylus.
 
 ## 2. Pointer
 
-- Con trỏ **chính xác 1:1**, **không magnetize/rubber-band** (Apple iPadOS 26).
-- **Hover chỉ để dự đoán** — đổi hình theo ngữ cảnh (link, resize, drop, text…).
-- **Highlight** thay đổi theo control (vd. liquid-glass platter) để chỉ rõ nút sắp bấm.
-- ⚠️ **Không dùng hover làm cách duy nhất** để lộ chức năng.
+- Cursor is **precise 1:1**, with **no magnetize/rubber-band** (Apple iPadOS 26).
+- **Hover is for prediction only** — shape changes by context (link, resize, drop, text…).
+- **Highlight** changes per control (e.g. liquid-glass platter) to show which button is about to be pressed.
+- ⚠️ **Never use hover as the only way** to reveal functionality.
 
 ## 3. Keyboard
 
-- **Full keyboard access:** Tab tới mọi phần tử; focus ring rõ.
-- **Shortcut chuẩn** + **menu** tương đương cho mọi hành động chính.
-- Menu (menu bar): sắp theo **tần suất**, nhóm, submenu; **không ẩn item** (dim khi không khả dụng).
-- Bàn phím ảo **không được che** field đang nhập.
+- **Full keyboard access:** Tab reaches every element; visible focus ring.
+- **Standard shortcuts** + an equivalent **menu** for every primary action.
+- Menus (menu bar): ordered by **frequency**, grouped, with submenus; **never hide items** (dim when unavailable).
+- The on-screen keyboard **must not cover** the field being edited.
 
 ## 4. Stylus
 
-- **Nét tức thời**, không trễ; hỗ trợ **lực** (độ dày/đậm), **azimuth** (hướng), **altitude** (góc).
-- **Hover preview** để xem trước (không kích hoạt).
-- **Double-tap** cho hành động **dễ undo**.
-- Viết tay (Scribble) cho nhập liệu; mọi hành động bút có thay thế bằng tay/phím.
+- **Instant strokes**, no lag; supports **pressure** (width/weight), **azimuth** (direction), **altitude** (angle).
+- **Hover preview** to preview (never activates).
+- **Double-tap** for an action that's **easy to undo**.
+- Handwriting (Scribble) for input; every stylus action has a finger/keyboard alternative.
 
 ## 5. Drag & drop
 
-- Cho phép kéo **giữa app**; drop zone rõ; spring-loading để mở.
-- **Luôn có alternative:** menu "Move to…", nút mũi tên, chọn nhiều + hành động lô (WCAG 2.5.7).
+- Allow dragging **between apps**; clear drop zones; spring-loading to open.
+- **Always an alternative:** "Move to…" menu, arrow buttons, multi-select + batch actions (WCAG 2.5.7).
 
 ## 6. Ergonomics & a11y
 
-- **Target** ≥ 44×44 pt / 48 dp — kể cả ô bảng, item sidebar.
-- **Text scaling** lớn ⇒ bảng/cột tái bố cục.
-- **RTL** đảo pane/nav đúng.
-- **Reduce Motion/Transparency** được tôn trọng (thanh vẫn đọc được).
+- **Targets** ≥ 44×44 pt / 48 dp — including table cells and sidebar items.
+- Large **text scaling** ⇒ tables/columns re-lay out.
+- **RTL** mirrors panes/nav correctly.
+- **Reduce Motion/Transparency** is respected (bars stay legible).
 
 ## 7. Checklist
 
-- [ ] Hover không bắt buộc cho chức năng nào.
-- [ ] Toàn bộ thao tác được bằng bàn phím; shortcut + menu tồn tại.
-- [ ] Stylus: lực/azimuth/altitude/hover/double-tap; có alternative.
-- [ ] Drag&drop có alternative không kéo.
-- [ ] Target ≥ 44/48; text scale lớn không vỡ; RTL đúng.
+- [ ] Hover is not required for any function.
+- [ ] Everything is operable by keyboard; shortcuts + menus exist.
+- [ ] Stylus: pressure/azimuth/altitude/hover/double-tap; an alternative exists.
+- [ ] Drag & drop has a non-drag alternative.
+- [ ] Targets ≥ 44/48; large text scale doesn't break; RTL correct.

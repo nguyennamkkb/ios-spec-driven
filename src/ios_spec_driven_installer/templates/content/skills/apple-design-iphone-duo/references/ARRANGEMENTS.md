@@ -1,76 +1,76 @@
 # Arrangements — iPhone Duo
 
-> Đúc kết từ HIG *Designing for iPhone Duo* (mục Arrangement views) +
+> Distilled from HIG *Designing for iPhone Duo* (Arrangement views section) +
 > Tech Talk *Strike a pose with adaptive layouts on iPhone Duo*.
-> Ảnh: `assets/arrangement-split.png`, `assets/arrangement-overlay.png`.
+> Images: `assets/arrangement-split.png`, `assets/arrangement-overlay.png`.
 
-## 1. Định nghĩa
+## 1. Definition
 
-**Arrangement view** = container bố cục nằm *giữa* container điều hướng và container nội dung.
-Nó giữ **hai view**: `primary` + `secondary`, và **tự tổ chức** theo display size, orientation và
+An **arrangement view** = a layout container sitting *between* the navigation container and the content.
+It holds **two views**: `primary` + `secondary`, and **self-organizes** by display size, orientation, and
 reserved regions.
 
-> Mô hình tư duy: hàm **inputs → outputs**.
-> **Inputs:** horizontal/vertical size class · tỉ lệ width/height · có division region active hay không.
-> **Outputs:** có hiển thị view không · nếu có thì **frame** là gì.
+> Mental model: a function **inputs → outputs**.
+> **Inputs:** horizontal/vertical size class · width/height ratio · whether a division region is active.
+> **Outputs:** whether a view shows at all · and if so, what its **frame** is.
 
-## 2. Hai kiểu arrangement
+## 2. The two arrangement kinds
 
 ### 2.1 Split arrangement (`assets/arrangement-split.png`)
-- **Chia** diện tích giữa primary và secondary.
-- Mặc định: **chia ngang** khi vùng **rộng hơn cao**; **chia dọc** khi **cao hơn rộng**.
-- Có thể **giới hạn trục** (`axes`): nếu không thể chia theo trục **chính**, arrangement chọn
-  **chỉ hiển thị một view** (thường là primary).
-- Ảnh: primary (tím) nửa trái, secondary (xanh) nửa phải, divider dọc.
+- **Divides** the area between primary and secondary.
+- Default: **splits horizontally** when the region is **wider than tall**; **splits vertically** when **taller than wide**.
+- May **constrain the axis** (`axes`): if it cannot split along the **primary** axis, the arrangement shows
+  **only one view** (usually the primary).
+- Image: primary (purple) left half, secondary (blue) right half, vertical divider.
 
 ### 2.2 Overlay arrangement (`assets/arrangement-overlay.png`)
-- **Xếp lớp** primary lên secondary.
-- Khi máy **gập một phần**: hai view **tự tách ra hai bên** (tận dụng 2 vùng của màn gập).
-- Khi bình thường: primary **nằm trên** secondary (ảnh: primary là thẻ bo tròn ở đáy, secondary
-  phủ toàn màn).
-- Có thể **collapse secondary** khi không muốn nó xuất hiện.
-- `overlayArrangementZIndex` (environment) cho biết lớp của primary — dùng để đổi giữa bản
-  **collapsed / expanded** khi người dùng gập/mở.
+- **Layers** primary over secondary.
+- When the device is **partially folded**: the two views **separate to opposite sides** (using the 2 folded regions).
+- Normally: primary sits **on top of** secondary (image: primary is a rounded card at the bottom, secondary
+  fills the whole display).
+- May **collapse the secondary** when it shouldn't appear.
+- `overlayArrangementZIndex` (environment) reports primary's layer — use it to switch between
+  **collapsed / expanded** forms as the user folds/unfolds.
 
-## 3. Khi nào dùng gì
+## 3. When to use which
 
 ```
-Layout hiện tại là HStack / VStack (cạnh nhau / trên-dưới)   -> split arrangement
-Layout hiện tại là ZStack (chồng lớp)                        -> overlay arrangement
-Quan hệ foreground / background rõ ràng                     -> overlay
-   (vd. Accessibility Reader: control ở foreground, nội dung đọc ở background;
-    nội dung có thể bị che một phần vì vẫn cuộn được)
-Quan hệ main–detail rõ ràng                                  -> split
-   (vd. Podcasts: transcript là chi tiết của podcast đang phát; KHÔNG được che nhau)
-Cần expanding/collapsing + điều hướng đầy đủ                 -> NavigationSplitView, không phải Arrangement
+Current layout is HStack / VStack (side-by-side / stacked)   -> split arrangement
+Current layout is ZStack (layered)                           -> overlay arrangement
+Clear foreground / background relationship                   -> overlay
+   (e.g. Accessibility Reader: controls in the foreground, reading content in the background;
+    content may be partly covered since it still scrolls)
+Clear main–detail relationship                               -> split
+   (e.g. Podcasts: the transcript is a detail of the playing podcast; they must NEVER cover each other)
+Needs expanding/collapsing + full navigation                 -> NavigationSplitView, not Arrangement
 ```
 
-Quy tắc chọn: **bám pattern có sẵn của app**; chỉ khi không có pattern để dựa thì mới quyết định
-theo quan hệ foreground/background (overlay) hay main–detail (split).
+Selection rule: **follow the app's existing pattern**; only when no pattern applies should you decide
+by foreground/background (overlay) vs main–detail (split) relationship.
 
-## 4. Cấm kỵ
+## 4. Prohibitions
 
-- ❌ **Đặt container điều hướng bên trong ArrangementView** (ArrangementView **không** cung cấp hạ
-  tầng điều hướng). Đặt `NavigationSplitView`/`NavigationStack` **bọc ngoài** arrangement.
-- ❌ **Đặt ArrangementView bên trong `List` / `ScrollView`** — bản chất view cuộn không phù hợp làm
-  cha của một container bố cục động.
+- ❌ **Don't place a navigation container inside an ArrangementView** (ArrangementView provides no
+  navigation infrastructure). Wrap `NavigationSplitView`/`NavigationStack` **outside** the arrangement.
+- ❌ **Don't place an ArrangementView inside a `List` / `ScrollView`** — a scrolling view is inherently unfit as
+  the parent of a dynamic layout container.
 
 ## 5. API
 
-| Việc | SwiftUI | UIKit |
+| Task | SwiftUI | UIKit |
 |---|---|---|
 | Container | `ArrangementView` | `UIArrangementViewController` |
-| Đặt primary/secondary | tham số khởi tạo | `primaryViewController`, `secondaryViewController` |
-| Chọn kiểu | `arrangementViewStyle` (mặc định `.split`) | `updateArrangement(...)` |
-| Giới hạn trục | `.axes(...)` trên split style | `UISplitArrangement` với trục tương ứng |
-| Collapse secondary | có | có |
-| Lớp overlay | `overlayArrangementZIndex` | `stateForViewPlacement(...)` → `zIndex` |
+| Set primary/secondary | init parameters | `primaryViewController`, `secondaryViewController` |
+| Pick the kind | `arrangementViewStyle` (default `.split`) | `updateArrangement(...)` |
+| Constrain the axis | `.axes(...)` on the split style | `UISplitArrangement` with the matching axis |
+| Collapse secondary | supported | supported |
+| Overlay layer | `overlayArrangementZIndex` | `stateForViewPlacement(...)` → `zIndex` |
 
-## 6. Checklist arrangement
+## 6. Arrangement checklist
 
-- [ ] Có thật sự cần arrangement, hay component hệ thống đã đủ?
-- [ ] Split: xác định **trục** đúng; kiểm tra trường hợp "không chia được" (chỉ còn 1 view).
-- [ ] Overlay: kiểm tra hành vi **gập một phần** (2 bên) và **bình thường** (chồng lớp).
-- [ ] Navigation nằm **ngoài**; arrangement **không** nằm trong List/ScrollView.
-- [ ] Nội dung quan trọng **không bao giờ bị che** khi dùng split.
-- [ ] Overlay: nội dung bị che một phần vẫn **cuộn tiếp được**.
+- [ ] Is an arrangement really needed, or is a system component enough?
+- [ ] Split: pick the right **axis**; verify the "cannot split" case (only 1 view left).
+- [ ] Overlay: verify **partially folded** behavior (2 sides) and **normal** behavior (layered).
+- [ ] Navigation sits **outside**; the arrangement is **not** inside a List/ScrollView.
+- [ ] Important content is **never covered** when using split.
+- [ ] Overlay: partly covered content must still **scroll**.

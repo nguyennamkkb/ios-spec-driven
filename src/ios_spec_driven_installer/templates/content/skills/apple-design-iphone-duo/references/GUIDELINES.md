@@ -1,18 +1,18 @@
-# Từ điển HIG — apple-design-iphone-duo
+# HIG dictionary — apple-design-iphone-duo
 
-Đúc kết **5 trang Apple Human Interface Guidelines** trong `research/05-iphone-duo/notes/`. Bản tổng hợp, không nguyên văn.
+Distilled from **5 Apple Human Interface Guidelines pages** in `research/05-iphone-duo/notes/`. A synthesis, not verbatim.
 
 ## iPhone Duo - Technical Specifications - Apple
 `spec` · https://www.apple.com/iphone-duo/specs/
-- **Cấu trúc:** iPhone Duo - Technical Specifications - Apple · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** iPhone Duo - Technical Specifications - Apple · Research screenshot
+- **Takeaways:**
   - Support for display of multiple languages and characters simultaneously
   - Take 8MP still photos while recording 4K video
   - Use the Wallet app to apply for, manage, and use Apple Card
   - Do not attempt to charge a wet iPhone; refer to the user guide for cleaning and drying instructions.
   - Use of these features is subject to the Apple Intelligence Terms and Conditions.
   - Use of an eSIM requires a carrier that supports eSIM and a wireless service plan.
-- **Thông số:**
+- **Specs:**
   - 1878‑by‑2670-pixel resolution at 430 ppi
   - 1398‑by‑2034-pixel resolution at 460 ppi
   - ProMotion technology with adaptive refresh rates up to 120Hz
@@ -24,8 +24,8 @@
 
 ## iPhone Duo - Apple
 `product` · https://www.apple.com/iphone-duo/
-- **Cấu trúc:** iPhone Duo - Apple · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** iPhone Duo - Apple · Research screenshot
+- **Takeaways:**
   - Use StandBy just about anywhere, even when you aren’t charging iPhone Duo.
   - Include the people around you in group calls with Duo FaceTime.
   - Use Smart Take so you can be part of the moment, not stuck photographing it.
@@ -36,7 +36,7 @@
   - Use of these features is subject to the Apple Intelligence Terms and Conditions.
   - Do not attempt to charge a wet iPhone; refer to the user guide for cleaning and drying instructions.
   - Use of an eSIM requires a carrier that supports eSIM and a wireless service plan.
-- **Thông số:**
+- **Specs:**
   - 50% larger display than iPhone 18 Pro Max
   - 2x optical-quality zoom.
   - 20% faster 6‑core CPU
@@ -48,12 +48,12 @@
 
 ## Get Ready for iPhone Duo - Apple Developer
 `product` · https://developer.apple.com/iphone-duo/
-- **Cấu trúc:** Get Ready for iPhone Duo - Apple Developer · Anh nghien cuu
+- **Structure:** Get Ready for iPhone Duo - Apple Developer · Research screenshot
 
 ## Designing for iPhone Duo | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo
-- **Cấu trúc:** Designing for iPhone Duo | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Designing for iPhone Duo | Apple Developer Documentation · Research screenshot
+- **Takeaways:**
   - Use size classes, layout margins, and safe area insets to lay out controls and content.
   - Avoid fixed widths and display-specific dependencies.
   - Keep functionality and the state of elements the same between displays.
@@ -64,9 +64,9 @@
   - Prefer changing the aspect ratio over letterboxing or pillarboxing in games; if you can’t avoid letterboxing or pillarboxing, add artwork to the padding area to help the experience feel full screen.
   - Adapt your layout when the device folds.
   - Prefer a layout container that adapts automatically, like the split view in Notes that adjusts the width of each pane to stay clearly visible as the device folds.
-- **Thông số:**
+- **Specs:**
   - A compact width layout for the outer display and a regular width layout for the inner display give you the fundamentals for every pose.
 
 ## Foldable UX — postures, continuity, hinge
 `web` · https://developer.android.com/develop/adaptive-apps/guides/foldables/learn-about-foldables
-- **Cấu trúc:** Foldable (Android) — đối chiếu với iPhone Duo · Postures (tư thế) · Continuity (bắt buộc) · Multitasking & multi-instance · Checklist
+- **Structure:** Foldable (Android) — compared against iPhone Duo · Postures · Continuity (required) · Multitasking & multi-instance · Checklist

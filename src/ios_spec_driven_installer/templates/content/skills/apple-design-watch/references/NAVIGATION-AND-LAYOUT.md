@@ -1,58 +1,58 @@
-# Điều hướng, layout & vật liệu — watchOS
+# Navigation, Layout & Materials — watchOS
 
-> Đúc kết từ WWDC23 *Design and build apps for watchOS 10* (Jennifer Patton & Matthew Koonce)
+> Distilled from WWDC23 *Design and build apps for watchOS 10* (Jennifer Patton & Matthew Koonce)
 > + HIG *Designing for watchOS*.
 
-## 1. Nguyên tắc: "Apple Watch Moment"
+## 1. The principle: "Apple Watch Moment"
 
-- Câu hỏi trung tâm: **"10 giây chú ý của người dùng — tôi hiển thị thông tin gì?"**
-- **Brief & focused:** bỏ tab/level thừa; ví dụ News trên watch chỉ còn **5 tin hàng đầu**, feed **stack dọc + mở rộng inline**.
-- **Đưa dữ liệu hữu hạn lên trước** (Heart Rate: số liệu ngắn gọn rồi mới tới animation toàn màn).
-- **Digital Crown là trục tương tác chính** (cuộn, phân trang, chỉnh chính xác) **nhưng luôn có touch thay thế**.
-- Bắt đầu thiết kế từ câu hỏi: **widget nào là tốt nhất cho Smart Stack**, rồi mới kiến trúc app quanh nó.
+- Core question: **"10 seconds of user attention — what information do I show?"**
+- **Brief & focused:** drop extra tabs/levels; e.g. News on watch keeps only the **top 5 stories**, with a **vertical stack + inline expansion** feed.
+- **Finite data first** (Heart Rate: concise numbers before the full-screen animation).
+- **The Digital Crown is the primary interaction axis** (scroll, paging, precise adjustment) **but always provide a touch alternative**.
+- Start design from: **which widget is best for the Smart Stack**, then architect the app around it.
 
-## 2. Ba mô hình điều hướng
+## 2. Three navigation models
 
-| Mô hình | Khi dùng | Quy tắc |
+| Model | Use when | Rules |
 |---|---|---|
-| **NavigationSplitView** | Có **source list + detail** (thời tiết, cổ phiếu) | Source list **gấp dưới** detail, mở bằng 1 tap; **khởi tạo selection** để mở thẳng detail (dùng location/recency/frequency); detail rõ tới mức **không cần title**; source list không cần title/nút đóng ⇒ thanh ngắn, xem được nhiều dữ liệu so sánh |
-| **TabView** | 2–5 vùng **ngang cấp**, cuộn dọc | `verticalPage`; **một tab giãn theo nội dung** (localization/chữ lớn); animation theo **selection** + `matchedGeometryEffect` (vd. Activity rings thu vào toolbar); `List` bên trong tự mở rộng |
-| **NavigationStack** | Phân cấp sâu | **Large title ở view đầu**, không dùng ở view con có back; animation push mới nhấn mạnh view được chọn |
+| **NavigationSplitView** | Has a **source list + detail** (weather, stocks) | Source list **folds under** detail, opened with 1 tap; **seed the selection** to open straight into detail (use location/recency/frequency); detail clear enough to need **no title**; source list needs no title/close button ⇒ short bar, more comparable data visible |
+| **TabView** | 2–5 **peer** regions, vertical scrolling | `verticalPage`; **one tab stretches with content** (localization/large text); animation driven by **selection** + `matchedGeometryEffect` (e.g. Activity rings collapsing into the toolbar); inner `List` expands on its own |
+| **NavigationStack** | Deep hierarchy | **Large title on the first view**, never on child views with a back button; the new push animation emphasizes the selected view |
 
-**Chọn mô hình để đạt "Apple Watch Moment" với ít tương tác nhất.**
+**Pick the model that reaches the "Apple Watch Moment" with the fewest interactions.**
 
-## 3. Ba layout nền (grid hệ thống)
+## 3. Three base layouts (system grid)
 
-Grid dựng từ **độ cong màn hình** (có trong **Apple Design Resources**), tự thích ứng mọi kích cỡ.
+Grid built from the **screen curvature** (found in **Apple Design Resources**), adapting to every size.
 
-| Layout | Dùng cho | Ghi chú |
+| Layout | For | Notes |
 |---|---|---|
-| **Dial-based** | Thông tin dày, liếc nhanh | Full-screen color/imagery; tối đa **4 corner controls**; dùng `scenePadding` để đúng inset |
-| **Infographic** | Chart/graph + khối text + metric | Kết hợp dữ liệu trực quan với con số |
-| **List** | Duyệt/tìm mục | Cuộn dọc; row gọn |
+| **Dial-based** | Dense info, quick glances | Full-screen color/imagery; up to **4 corner controls**; use `scenePadding` for correct insets |
+| **Infographic** | Chart/graph + text blocks + metrics | Pair visual data with numbers |
+| **List** | Browse/search items | Vertical scrolling; compact rows |
 
-## 4. Thanh & control
+## 4. Bars & controls
 
-- `topBarLeading` / `topBarTrailing` — **đồng hồ tự dịch ra giữa** khi thêm nút góc phải.
-- Nút hành động chính đặt ở **bottom bar** (vd. Now Playing: play/pause); dùng `controlSize` để làm nút **lớn/nổi bật**.
-- SwiftUI dùng **cùng grid** ⇒ **không cần padding thủ công**.
+- `topBarLeading` / `topBarTrailing` — **the clock shifts to center** when a corner button is added.
+- Primary action buttons go in the **bottom bar** (e.g. Now Playing: play/pause); use `controlSize` for **large/emphasized** buttons.
+- SwiftUI uses the **same grid** ⇒ **no manual padding needed**.
 
-## 5. Màu & vật liệu
+## 5. Color & materials
 
-- **4 mức material nền full-screen:** `ultraThin` · `thin` · `regular` · `thick`.
-- **Full-screen background gradient** tint theo accent — dùng để **đặt tông** và **phân biệt tab** (Move/Exercise/Stand).
-- **Màu truyền tin:** solar gradient (World Clock), đổi màu khi trạng thái đổi (Timer: đen → cam khi xong).
-- **Vibrant fill** cho control/platter cell + **vibrant text**: primary · secondary · tertiary · quaternary.
-- Presentation dùng **full-screen thin material** (thấy mờ nền phía sau ⇒ biết mình đang ở đâu).
-- **Navigation bar variable blur** khi cuộn.
-- `containerBackground` cho nền full-screen của view.
+- **4 full-screen background material levels:** `ultraThin` · `thin` · `regular` · `thick`.
+- **Full-screen background gradients** tinted by accent — used to **set the tone** and **distinguish tabs** (Move/Exercise/Stand).
+- **Color signals:** solar gradient (World Clock), color shifts on state change (Timer: black → orange when done).
+- **Vibrant fill** for control/platter cells + **vibrant text**: primary · secondary · tertiary · quaternary.
+- Presentations use **full-screen thin material** (seeing the blurred background ⇒ knowing where you are).
+- **Variable-blur navigation bar** when scrolling.
+- `containerBackground` for full-screen view backgrounds.
 
-## 6. Checklist điều hướng/layout
+## 6. Navigation/layout checklist
 
-- [ ] Trả lời được "Apple Watch Moment" trong **10 giây**.
-- [ ] Chọn đúng 1 trong 3 mô hình điều hướng; ≤ 2–3 tầng.
-- [ ] Chọn đúng 1 trong 3 layout nền; dùng grid/`scenePadding` thay vì tự đặt padding.
-- [ ] Crown là trục chính **và** có touch thay thế.
-- [ ] Material/vibrant text đúng thứ bậc; nền dùng `containerBackground`.
-- [ ] Toolbar placements đúng; đồng hồ không bị che.
-- [ ] Chữ lớn/localization ⇒ tab giãn, không cắt.
+- [ ] Answers the "Apple Watch Moment" within **10 seconds**.
+- [ ] Exactly 1 of the 3 navigation models picked; ≤ 2–3 levels.
+- [ ] Exactly 1 of the 3 base layouts picked; grid/`scenePadding` instead of hand-placed padding.
+- [ ] Crown is primary **and** a touch alternative exists.
+- [ ] Materials/vibrant text follow the hierarchy; backgrounds use `containerBackground`.
+- [ ] Toolbar placements correct; the clock stays visible.
+- [ ] Large text/localization ⇒ tabs stretch, never clip.

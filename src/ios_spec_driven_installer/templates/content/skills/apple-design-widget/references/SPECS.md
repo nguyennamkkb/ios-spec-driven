@@ -1,8 +1,8 @@
-# Thông số thiết kế — tổng hợp
+# Design Specs — Consolidated
 
-Trích từ 10 nguồn đã đọc. Dùng làm token/kiểm tra trong lúc thiết kế.
+Extracted from 10 sources read. Use as tokens/checks while designing.
 
-| # | Thông số | Nguồn |
+| # | Spec | Source |
 |---|---|---|
 | 1 | When someone taps it, it transitions to the Lock Screen presentation, scaled up by 2x to fill the screen. | Live Activities / Apple Developer Docume |
 | 2 | The standard layout margin for Live Activities on the Lock Screen is 14 points. | Live Activities / Apple Developer Docume |
@@ -12,7 +12,7 @@ Trích từ 10 nguồn đã đọc. Dùng làm token/kiểm tra trong lúc thi�
 | 6 | In general, display text using fonts at 11 points or larger. | Widgets / Apple Developer Documentation |
 | 7 | Text in a font that’s smaller than 11 points can be too hard for many people to read. | Widgets / Apple Developer Documentation |
 | 8 | Size in mm (scaled to 100%) | Widgets / Apple Developer Documentation |
-| 9 | - Ước lượng theo lưới ô: 1 ô ≈ **40 dp**, n ô ≈ **70×n − 30 dp**; khai `minWidth/minHeight` thận trọng | Glanceable widgets — Android/Material |
+| 9 | - Grid estimate: 1 cell ≈ **40 dp**, n cells ≈ **70×n − 30 dp**; declare `minWidth/minHeight` conservatively | Glanceable widgets — Android/Material |
 | 10 | 8:30Each template size can be resized using the corner affordance, scaling from 75% to 125% while still preserving your layout. | Design widgets for visionOS - WWDC25 - V |
 | 11 | 15:56Second, the happy hours tend to happen around the same time. | What’s new in widgets - WWDC25 - Videos  |
 | 12 | Avoid including content past 340 points in height, which will require scrolling and introduce unexpected friction. | Design interactive snippets - WWDC25 - V |

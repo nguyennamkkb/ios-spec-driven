@@ -12,72 +12,72 @@ metadata:
 
 # Wearable UX Fundamentals — Senior Skill
 
-> **Tham chiếu:** [GLANCEABILITY](references/GLANCEABILITY.md) · [MICRO-INTERACTION](references/MICRO-INTERACTION.md) · [EVIDENCE](references/EVIDENCE.md)
-> Nền tảng chung; Apple-specific: skill `apple-design-watch`.
+> **References:** [GLANCEABILITY](references/GLANCEABILITY.md) · [MICRO-INTERACTION](references/MICRO-INTERACTION.md) · [EVIDENCE](references/EVIDENCE.md)
+> Shared foundation; Apple-specific: skill `apple-design-watch`.
 
 ## 1. Platform Mindset
 
-- Watch là thiết bị **đeo trên người**, **liếc trong 1–3 giây**, tay có thể đang bận.
-- Ngữ cảnh: đi lại, tập luyện, họp, nấu ăn; ngoài trời; **thường không rảnh tay**; đôi khi **không có mạng**.
-- Mục tiêu: **glanceable interaction** — thông tin trước, hành động sau, thoát ngay.
-- Ràng buộc gốc: màn rất nhỏ (bo tròn), pin/runtime chặt, không gõ phím, nhập liệu kém.
-- Hệ quả: **1 màn = 1 ý**; ≤ 2 tầng; chữ tối thiểu; **haptics** là kênh chính; thiết kế cho **offline**.
+- The watch is a **body-worn** device, **glanced at in 1–3 seconds**, often while hands are busy.
+- Context: walking, exercising, meetings, cooking; outdoors; **frequently hands-free**; sometimes **offline**.
+- Goal: **glanceable interaction** — information first, action second, exit immediately.
+- Root constraints: very small (rounded) screen, tight battery/runtime budgets, no keyboard, poor text entry.
+- Consequences: **1 screen = 1 idea**; ≤ 2 levels; minimal text; **haptics** as a primary channel; design for **offline**.
 
 ## 2. Design Principles
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| Tập trung **1–2 tác vụ** | Bê app phone thu nhỏ | Mỏi tay, không glance được |
-| Xong trong **vài giây** | Form/wizard nhiều bước | Tương tác cực ngắn |
-| **≤ 2 tầng** điều hướng; ưu tiên inline | Cây sâu | Không quay lại được |
-| Chữ to, **ít chữ**, nhãn ngắn | Đoạn văn, bảng dày | Đọc lướt trên màn nhỏ |
-| **Haptics đúng ngữ nghĩa** | Rung vô cớ/liên tục | Mất giá trị tín hiệu |
-| Cử chỉ/crown **có touch thay thế** | Bắt buộc một cách nhập | A11y & khả năng khác nhau |
-| Nội dung **theo ngữ cảnh** (giờ/địa điểm/hoạt động) | Nội dung tĩnh | Watch luôn bên người |
-| Thiết kế **offline-first** | Giả định luôn có mạng | Đi rừng/đi biển |
-| Bắt đầu từ **complication/tile** | Bắt mở app rồi tìm | Mặt đồng hồ là màn hình chính |
+| Focus on **1–2 tasks** | Shrink a phone app down | Arm fatigue, can't glance |
+| Finish in **seconds** | Multi-step forms/wizards | Interactions are extremely short |
+| **≤ 2 levels** of navigation; prefer inline | Deep trees | Users can't find their way back |
+| Large type, **little text**, short labels | Paragraphs, dense tables | Skim-reading on a tiny screen |
+| **Semantically correct haptics** | Gratuitous/continuous vibration | Destroys signal value |
+| Gesture/crown input **with touch alternatives** | A single mandatory input method | A11y & differing abilities |
+| **Contextual** content (time/place/activity) | Static content | The watch is always on the person |
+| Design **offline-first** | Assume always online | Hiking/sailing trips |
+| Start from **complications/tiles** | Force users to open the app then search | The watch face is the home screen |
 
-**Quy tắc vàng:** *Nếu mô tả màn hình watch cần hơn một câu, nó quá phức tạp.*
+**Golden rule:** *If describing a watch screen takes more than one sentence, it is too complex.*
 
 ## 3. Information Architecture
 
-| Cấu trúc | Dùng khi |
+| Structure | Use when |
 |---|---|
-| **Complication / Tile** | 1 dữ liệu glanceable; điểm vào chính |
-| **Notification** | Cập nhật ngoài app, hành động nhanh |
-| **Vertical page / scroll** | Vài khối ngắn, cuộn dọc |
-| **Hierarchy ≤ 2 tầng** | Chi tiết ngắn |
-| **Modal/full-screen** | Tác vụ ngắn, tập trung |
+| **Complication / Tile** | 1 glanceable datum; primary entry point |
+| **Notification** | Out-of-app updates, quick actions |
+| **Vertical page / scroll** | A few short blocks, vertical scroll |
+| **Hierarchy ≤ 2 levels** | Short details |
+| **Modal/full-screen** | Short, focused task |
 
-Không có tab bar kiểu phone; điều hướng = **surface → app → ≤ 2 tầng**.
+No phone-style tab bar; navigation = **surface → app → ≤ 2 levels**.
 
 ## 4. Layout Rules
 
-- **Một hướng cuộn** (dọc) — tránh trộn dọc + ngang (trừ media).
-- **Hiện giờ** ở đầu app (không để trong dialog/picker).
-- **Primary action ở trên/nổi** để dễ thấy; **entry point có icon + label**.
-- **Nhãn ngắn ≤ 3 từ**; chữ tối thiểu ~**11 pt** cho phụ.
-- **Vùng an toàn của bezel**: chữ/glyph không sát cạnh cong.
-- **Always-On/dim:** giữ nội dung chính, làm mờ phần phụ, tránh thay đổi gây phân tán.
-- **Scrollbar/position indicator** khi cả màn cuộn (Wear) — giúp định vị.
+- **One scroll direction** (vertical) — avoid mixing vertical + horizontal (except media).
+- **Show the time** at the top of the app (never inside dialogs/pickers).
+- **Primary action on top/floating** for visibility; **entry points get icon + label**.
+- **Labels ≤ 3 words**; secondary text at least ~**11 pt**.
+- **Bezel safe area**: keep text/glyphs away from curved edges.
+- **Always-On/dim:** keep primary content, dim secondary content, avoid distracting changes.
+- **Scrollbar/position indicator** when the whole screen scrolls (Wear) — helps orientation.
 
 ## 5. Component Library
 
-| Component | Purpose | Lưu ý |
+| Component | Purpose | Notes |
 |---|---|---|
-| **Complication/Tile** | Dữ liệu glanceable | 1 ý; hỗ trợ mọi family/tile size; tinted |
-| **Notification** | Cập nhật + hành động | short look → long look; alert có chọn lọc |
-| **List (ngắn)** | Chọn nhanh | ≤ 5–7 mục; nhóm rõ |
-| **Gauge/Ring** | Tiến trình/dữ liệu | Closed = tỉ lệ; open + range = khoảng |
-| **Button** | Hành động | ≤ 2–3 control/hàng; target đủ lớn |
-| **Crown/Rotary** | Cuộn/chỉnh | Có haptic + touch thay thế |
-| **Haptics** | Phản hồi | Đúng kiểu, đúng lúc |
-| **Empty/Loading/Error** | Trạng thái | Ngắn, có lối thoát, có bản offline |
+| **Complication/Tile** | Glanceable data | 1 idea; support every family/tile size; tinted |
+| **Notification** | Updates + actions | short look → long look; selective alerts |
+| **List (short)** | Quick selection | ≤ 5–7 items; clear grouping |
+| **Gauge/Ring** | Progress/data | Closed = ratio; open + range = interval |
+| **Button** | Action | ≤ 2–3 controls/row; large enough targets |
+| **Crown/Rotary** | Scroll/adjust | With haptics + touch alternative |
+| **Haptics** | Feedback | Right type, right moment |
+| **Empty/Loading/Error** | States | Short, with an exit, with an offline variant |
 
 ## 6. Screen Inventory
 
 Surface (complication/tile) · App home · List/picker · Detail · Active session (workout/timer) ·
-Notification · Settings (mỏng) · Permission · Offline/Empty/Error.
+Notification · Settings (thin) · Permission · Offline/Empty/Error.
 
 ## 7. UX Patterns
 
@@ -85,93 +85,93 @@ Glance · Notify · Quick-action · Track · Timer · Remote · Confirm · Sugge
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Touch** | Target ≥ 44 pt (Wear: ~48 dp); tránh cạnh cong |
-| **Crown/Rotary** | Trục chính để cuộn/chỉnh; haptic nhẹ khi qua mốc; **luôn có touch thay thế** |
-| **Button phụ (Action/Side)** | Chức năng cốt lõi; nhãn ≤ 3 từ |
-| **Gestures** | Cử chỉ hệ thống; không tự chế cử chỉ ẩn |
-| **Voice** | Dictation/Siri thay bàn phím |
-| **Haptics** | Kênh phản hồi chính; phân biệt kiểu rung theo ngữ nghĩa |
-| **Keyboard** | Tránh; nếu buộc ⇒ dictation/Scribble |
+| **Touch** | Targets ≥ 44 pt (Wear: ~48 dp); avoid curved edges |
+| **Crown/Rotary** | Primary axis for scrolling/adjusting; light haptic at detents; **always provide a touch alternative** |
+| **Secondary button (Action/Side)** | Core function; label ≤ 3 words |
+| **Gestures** | System gestures only; never invent hidden gestures |
+| **Voice** | Dictation/Siri instead of keyboard |
+| **Haptics** | Primary feedback channel; distinct vibration types per meaning |
+| **Keyboard** | Avoid; if forced ⇒ dictation/Scribble |
 
 ## 9. Accessibility
 
-- **VoiceOver/screen reader:** mọi phần tử có label/value; complication đọc được giá trị.
-- **Text scaling** lớn ⇒ giảm lượng nội dung, không cắt chữ.
-- **Contrast** đạt; **không chỉ màu** để truyền tin.
-- **Reduce Motion/Transparency**; Always-On không phân tán.
-- **Haptics** bổ trợ, không phải kênh duy nhất.
+- **VoiceOver/screen reader:** every element has a label/value; complications read their value aloud.
+- Large **text scaling** ⇒ reduce content volume, never clip text.
+- **Contrast** passes; **never color alone** to convey information.
+- **Reduce Motion/Transparency**; Always-On stays non-distracting.
+- **Haptics** as a supplement, never the only channel.
 - **Checklist:** [ ] label · [ ] text scale · [ ] contrast · [ ] reduce motion ·
-  [ ] không cần crown · [ ] mọi hành động có alternative.
+  [ ] no crown required · [ ] every action has an alternative.
 
 ## 10. Performance Rules
 
-- **Pin & runtime:** công việc nền nhẹ; không giữ session vô ích; tôn trọng watchdog.
-- **Ngân sách cập nhật:** widget/complication ~15–20 phút khi đang dùng; Live Activity có budget riêng.
-- **Không jank** khi dữ liệu realtime (workout).
-- **Không quá tải nhận thức:** 1 màn = 1 ý; ≤ 3 dòng.
-- **Không phân cấp sâu**; **không animation nặng**.
-- **First launch/offline:** có nội dung ngay; phần còn lại tải nền; trạng thái offline rõ.
+- **Battery & runtime:** light background work; never hold sessions open idly; respect the watchdog.
+- **Update budget:** widgets/complications ~15–20 minutes while in use; Live Activities have their own budget.
+- **No jank** with realtime data (workouts).
+- **No cognitive overload:** 1 screen = 1 idea; ≤ 3 lines.
+- **No deep hierarchy**; **no heavy animation**.
+- **First launch/offline:** content immediately; the rest loads in the background; offline state is explicit.
 
 ## 11. Senior Review Checklist
 
-- [ ] Hiểu màn hình trong **≤ 3 giây**.
-- [ ] Từ surface tới hành động **≤ 2 bước**; luôn thoát được.
-- [ ] 1–2 tác vụ; không form/bàn phím.
-- [ ] Haptics đúng ngữ nghĩa; có biểu diễn thị giác.
-- [ ] Mọi kích cỡ màn hình & nhiều đời máy.
-- [ ] Always-On dim đúng.
-- [ ] Offline có nội dung; loading/empty/error ngắn, có lối thoát.
-- [ ] Nội dung theo ngữ cảnh (giờ/địa điểm/hoạt động).
-- [ ] A11y: label, text scale, contrast, không cần crown.
+- [ ] Screen understood in **≤ 3 seconds**.
+- [ ] From surface to action in **≤ 2 steps**; always escapable.
+- [ ] 1–2 tasks; no forms/keyboards.
+- [ ] Semantically correct haptics; with a visual representation.
+- [ ] All screen sizes & multiple device generations.
+- [ ] Always-On dims correctly.
+- [ ] Offline has content; loading/empty/error states are short, with an exit.
+- [ ] Contextual content (time/place/activity).
+- [ ] A11y: labels, text scale, contrast, no crown required.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Mistake | Why it fails |
 |---|---|
-| Bê app phone vào watch | Không glance được, mỏi tay |
-| Form/nhập liệu/bàn phím | Watch không phải thiết bị nhập |
-| Điều hướng sâu | Người dùng bỏ cuộc |
-| Nội dung dày, chữ dài | Không đọc kịp |
-| Haptics vô nghĩa | Khó chịu, mất tín hiệu |
-| Phụ thuộc crown/rotary | Không dùng được với a11y |
-| Giả định có mạng | Trắng màn/treo spinner ngoài vùng phủ |
-| Không dùng surface (complication/tile) | Mất điểm vào chính |
-| Cập nhật liên tục | Tốn pin, vượt ngân sách |
+| Porting a phone app to the watch | Can't glance, arm fatigue |
+| Forms/text entry/keyboards | The watch is not an input device |
+| Deep navigation | Users give up |
+| Dense content, long text | Can't be read in time |
+| Meaningless haptics | Annoying, signal loss |
+| Depending on crown/rotary | Unusable with a11y needs |
+| Assuming connectivity | Blank screens/hung spinners outside coverage |
+| Not using surfaces (complications/tiles) | Loses the primary entry point |
+| Continuous updates | Drains battery, exceeds budgets |
 
 ## 13. Design System Rules
 
-| Hạng mục | Quy định |
+| Category | Rule |
 |---|---|
-| **Typography** | Chữ to; text phụ ≥ 11 pt; nhãn ≤ 3 từ |
-| **Spacing** | Nhịp 4/8; 2–3 control/hàng; khoảng cách rộng |
+| **Typography** | Large type; secondary text ≥ 11 pt; labels ≤ 3 words |
+| **Spacing** | 4/8 rhythm; 2–3 controls/row; generous spacing |
 | **Target** | ≥ 44 pt (Apple) / ~48 dp (Wear) |
-| **Shape** | Tôn trọng màn tròn + bezel |
-| **Elevation** | Gần như không shadow; tương phản + material |
-| **Motion** | Rất ngắn; tôn trọng Reduce Motion |
-| **Color** | Semantic; đọc được ở dim/tinted; không chỉ màu |
-| **Adaptivity** | Mọi cỡ màn (40–49 mm / nhiều đời máy) |
+| **Shape** | Respect the round screen + bezel |
+| **Elevation** | Almost no shadows; contrast + material |
+| **Motion** | Very short; respect Reduce Motion |
+| **Color** | Semantic; legible in dim/tinted; never color alone |
+| **Adaptivity** | All screen sizes (40–49 mm / many generations) |
 
 ## 14. AI Decision Framework
 
 ```
 IF wearable
 THEN
-  Goal      = glanceable interaction (1–3 giây)
-  Layout    = 1 ý/màn; chữ to; 1 hướng cuộn; ≤ 3 dòng
-  Nav       = surface → app → ≤ 2 tầng
-  Ưu tiên   = 1) Thông tin  2) Hành động  3) Thoát
-  Input     = touch + crown/rotary (+touch thay thế) + dictation + haptics
-  Bắt buộc  = offline OK · haptics có nghĩa · dim/Always-On đúng · mọi cỡ màn
-  Tránh     = form · bàn phím · nhiều bước · dày chữ · điều hướng sâu
+  Goal      = glanceable interaction (1–3 seconds)
+  Layout    = 1 idea/screen; large type; 1 scroll direction; ≤ 3 lines
+  Nav       = surface → app → ≤ 2 levels
+  Priority  = 1) Information  2) Action  3) Exit
+  Input     = touch + crown/rotary (+touch alternative) + dictation + haptics
+  Required  = offline OK · meaningful haptics · correct dim/Always-On · all screen sizes
+  Avoid     = forms · keyboards · multi-step flows · dense text · deep navigation
 
-IF tác vụ cần nhập nhiều text   THEN đẩy sang phone (hoặc dictation tối giản)
-IF phiên dài (workout)          THEN metric + dim + kết thúc rõ
-IF cần thông tin liếc           THEN surface (complication/tile), không mở app
-IF cần đúng ngữ cảnh            THEN relevance (giờ/địa điểm/hoạt động)
-IF muốn hành động nhanh         THEN 1 tap trên surface/notification + haptics
-IF luồng > 2 bước               THEN rút gọn hoặc chuyển sang phone
+IF task needs heavy text entry   THEN push to phone (or minimal dictation)
+IF long session (workout)        THEN metrics + dim + clear ending
+IF glanceable info needed        THEN surface (complication/tile), don't open app
+IF context matters               THEN relevance (time/place/activity)
+IF quick action wanted           THEN 1 tap on surface/notification + haptics
+IF flow > 2 steps                THEN shorten or move to phone
 ```
 
-**Nguồn:** `research/03-watchos/`, `research/07-mobile-ux/` · [EVIDENCE.md](references/EVIDENCE.md).
+**Sources:** `research/03-watchos/`, `research/07-mobile-ux/` · [EVIDENCE.md](references/EVIDENCE.md).

@@ -1,27 +1,27 @@
-# Tri thức từ ảnh — iPad (phân tích sâu)
+# Image knowledge — iPad (in-depth analysis)
 
-Phân tích trực tiếp ảnh trong `assets/` (đã xem) + đối chiếu HIG/WWDC.
+Direct analysis of the images in `assets/` (viewed) cross-checked against HIG/WWDC.
 
-| Ảnh | Tri thức |
+| Image | Knowledge |
 |---|---|
-| `assets/split-view-horizontal.png` | Split ngang: **2 pane + divider**, pane dẫn hẹp hơn; nội dung chạy sát safe area (iPad tận dụng gần hết bề mặt). ⇒ iPad là **không gian đa pane**, không phải iPhone phóng to. |
-| `assets/split-view-multiple.png` | Nhiều pane cùng tồn tại; mỗi pane vai trò riêng; collapse không mất ngữ cảnh. |
-| `assets/sidebar-intro.png` | Sidebar = cột dẫn **thu gọn được**, điều hướng cấp cao; thay tab bar khi `regular width`. |
-| `assets/popover-attached.png` | Popover **gắn** nguồn bằng arrow ⇒ quan hệ nhân–quả rõ; đóng khi tap ngoài. |
-| `assets/popover-detached.png` | Popover **tách rời** = panel **inspector/thuộc tính** (tên, thời gian, người tham gia) ⇒ popover chứa **form ngắn**, không luồng dài. |
-| `assets/padding-without-bezel.png` | Phần tử **không bezel** ("Button" chữ): padding **24 pt** mỗi bên. |
-| `assets/padding-with-bezel.png` | Phần tử **có bezel** (nút tròn): padding ~**12 pt** quanh bezel. |
-| `assets/padding-glyph.png` | Glyph cần padding để đủ vùng chạm. |
-| `assets/pencil-pressure.png` | **Lực** ⇒ độ dày/đậm nét (cong dày dần). |
-| `assets/pencil-azimuth.png` | **Azimuth** = hướng ngòi (vòng chia độ + chùm hướng) ⇒ đổi hướng nét như bút chì dẹt. |
-| `assets/pencil-altitude.png` | **Altitude** = góc nâng ⇒ hiệu ứng nghiêng khác nhau. |
-| `assets/pointer-pointing-hand.png` | Pointer **đổi hình theo ngữ cảnh**; hover để *dự đoán*, không để kích hoạt. |
+| `assets/split-view-horizontal.png` | Horizontal split: **2 panes + divider**, leading pane narrower; content runs close to the safe area (iPad uses nearly the whole surface). ⇒ iPad is a **multi-pane space**, not a scaled-up iPhone. |
+| `assets/split-view-multiple.png` | Multiple panes coexist; each pane has its own role; collapsing loses no context. |
+| `assets/sidebar-intro.png` | Sidebar = **collapsible** leading column for top-level navigation; replaces the tab bar at `regular width`. |
+| `assets/popover-attached.png` | **Attached** popover anchored to its source by an arrow ⇒ clear cause–effect relationship; dismisses on outside tap. |
+| `assets/popover-detached.png` | **Detached** popover = **inspector/property** panel (name, time, attendees) ⇒ popovers hold **short forms**, not long flows. |
+| `assets/padding-without-bezel.png` | **Bezel-less** element (text "Button"): **24 pt** padding on each side. |
+| `assets/padding-with-bezel.png` | **Bezeled** element (round button): ~**12 pt** padding around the bezel. |
+| `assets/padding-glyph.png` | Glyphs need padding to reach an adequate touch target. |
+| `assets/pencil-pressure.png` | **Pressure** ⇒ stroke weight/darkness (curve thickening gradually). |
+| `assets/pencil-azimuth.png` | **Azimuth** = nib direction (graduated ring + beam) ⇒ changes the stroke like a flat pencil. |
+| `assets/pencil-altitude.png` | **Altitude** = tilt angle ⇒ different tilt effects. |
+| `assets/pointer-pointing-hand.png` | Pointer **reshapes with context**; hover to *predict*, not to activate. |
 
-## Quy tắc rút ra cho iPad
+## Takeaways for iPad
 
-1. **Đa pane là mặc định:** split/sidebar/inspector thay vì đẩy màn hình.
-2. **Popup ngắn, gắn ngữ cảnh:** popover cho lựa chọn/thuộc tính; form dài dùng sheet.
-3. **Vùng chạm tính từ padding:** 24 pt (không bezel) / 12 pt (có bezel); glyph cần đệm.
-4. **Pencil là công cụ thật:** lực + azimuth + altitude ⇒ nét phản hồi tức thời, không trễ.
-5. **Pointer chỉ để dự đoán:** đổi hình theo ngữ cảnh; không dùng hover làm hành động duy nhất.
-6. **Cửa sổ đổi kích thước ⇒ layout phải theo size class**, không theo "iPad" nói chung.
+1. **Multi-pane by default:** split/sidebar/inspector instead of pushing screens.
+2. **Short, contextual popups:** popovers for choices/attributes; long forms go in sheets.
+3. **Touch targets measured from padding:** 24 pt (no bezel) / 12 pt (bezel); glyphs need extra padding.
+4. **Pencil is a real tool:** pressure + azimuth + altitude ⇒ instant, lag-free strokes.
+5. **Pointer is for prediction only:** reshapes with context; never use hover as the sole action.
+6. **Resizable windows ⇒ layout must follow size class**, not "iPad" in general.

@@ -13,29 +13,29 @@ metadata:
 # iPhone Duo Design — Senior Skill
 
 <!-- refs -->
-> **Tham chiếu:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [POSES](references/POSES.md) · [RESERVED-REGIONS](references/RESERVED-REGIONS.md) · [ARRANGEMENTS](references/ARRANGEMENTS.md) · [VERTICAL-BARS](references/VERTICAL-BARS.md) · [CONTINUITY-AND-SCENES](references/CONTINUITY-AND-SCENES.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
+> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [POSES](references/POSES.md) · [RESERVED-REGIONS](references/RESERVED-REGIONS.md) · [ARRANGEMENTS](references/ARRANGEMENTS.md) · [VERTICAL-BARS](references/VERTICAL-BARS.md) · [CONTINUITY-AND-SCENES](references/CONTINUITY-AND-SCENES.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
 
 
 
 
 
-> Nguồn nền: HIG *Designing for iPhone Duo* (9/2026) + **6 Tech Talks 2026**: *Design for iPhone Duo*,
+> Background sources: HIG *Designing for iPhone Duo* (9/2026) + **6 Tech Talks 2026**: *Design for iPhone Duo*,
 > *Prepare your app*, *Raise the bar*, *Strike a pose*, *Leverage multiple displays and scenes*,
-> *Build a great camera experience* + apple.com/iphone-duo specs. Chi tiết thô: `research/05-iphone-duo/`.
+> *Build a great camera experience* + apple.com/iphone-duo specs. Raw detail: `research/05-iphone-duo/`.
 
 ## 1. Platform Mindset
 
-- **Sinh ra để làm gì:** một chiếc iPhone **gập**, **hai màn hình** (outer 5,4" / inner 7,6"), có
-  **bản lề** và **hai camera trước**. Gập = điện thoại quen thuộc; mở = màn lớn nhất từng có trên iPhone.
-- **Hoàn cảnh người dùng:** ngoài đường gập một tay ↔ ngồi/đặt bàn mở hai tay; **đổi tư thế liên tục
-  trong cùng một phiên**; có thể dựng như lều, gập như sách, tựa trên cạnh.
-- **Mục tiêu platform:** **continuity across poses** — cùng app, cùng state, chỉ đổi cách bày.
-  Mở/gập **không** được làm đứt luồng, mất dữ liệu, hay đổi chức năng.
-- **Ràng buộc gốc:** hai tỉ lệ màn hình khác nhau; **nếp gập** chia màn khi gập một phần; **vùng camera**
-  (ngoài luôn hiện, trong chỉ khi bật); **safe area & layout margin bất đối xứng** vì control dồn một cạnh;
-  bản lề có góc liên tục; hỗ trợ **đa nhiệm 50/50**, **nhiều scene**, **scene accessory**.
-- **Hệ quả thiết kế:** thiết kế **resizable** theo size class, **không** width cố định, **không** phụ thuộc
-  màn hình; **một nguồn state**; **chrome dồn một cạnh**; **displacement** thay vì vẽ lại.
+- **What it's for:** a folding iPhone with **two displays** (outer 5.4" / inner 7.6"), a
+  **hinge**, and **two front cameras**. Folded = the familiar phone; open = the largest display ever on an iPhone.
+- **User context:** folded one-handed on the go ↔ open two-handed at a table; **switching poses continuously
+  within one session**; may stand like a tent, fold like a book, rest on an edge.
+- **Platform goal:** **continuity across poses** — same app, same state, only the arrangement changes.
+  Opening/folding must **never** break the flow, lose data, or change functionality.
+- **Hard constraints:** two different display ratios; the **fold** splits the display when partially folded; **camera
+  regions** (outer always present, inner only when active); **asymmetric safe area & layout margins** since controls hug one edge;
+  a continuously-angled hinge; **50/50 multitasking** support, **multiple scenes**, **scene accessories**.
+- **Design consequences:** design **resizable** by size class, **no** fixed widths, **no** display
+  dependence; **one source of state**; **chrome hugging one edge**; **displacement** instead of redraw.
 
 ## 2. Design Principles
 
@@ -43,277 +43,277 @@ metadata:
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| Thiết kế theo **2 size class** (outer = compact width, inner = regular) | Thiết kế layout riêng cho từng pose / hard-code "7,6 inch" | Cùng app chạy ở 6 pose, nhiều tỉ lệ |
-| Giữ **chức năng + state** giống nhau giữa hai màn | Ẩn/đổi tính năng theo màn | Người dùng mở/gập liên tục |
-| Chỉ **thêm một tầng hierarchy** ở màn trong | Nhồi nội dung không liên quan | Màn lớn cho thêm ngữ cảnh, không đổi việc |
-| Để **control dồn cạnh trailing** (hệ thống lo sẵn) | Tự chế thanh ngang cho outer | Outer **rộng–thấp**; cần giữ không gian dọc |
-| Dùng **component hệ thống** để tự né nếp gập | Tự vẽ control đè lên nếp | Button rơi đúng nếp rất khó bấm |
-| Dùng **ArangementView** khi layout là split/overlay | Bọc navigation **trong** arrangement | Arrangement không có hạ tầng điều hướng |
-| **Displace** phần tử tương tác ra khỏi tâm | Displace **nội dung cuộn** | Cuộn tự adapt; dịch sẽ phá liên tục |
-| Xử lý **từng cạnh safe area riêng** | Giả định hai bên bằng nhau | Safe area Duo **bất đối xứng** |
-| Dùng **size class**, environment, scene bounds | `UIScreen.main`, kiểm tra orientation | Sẽ deprecate; inner **không** theo orientation |
-| Giữ **cùng cạnh vật lý** trong RTL | Đảo thanh sang cạnh khác | Thanh gắn với phần cứng (camera) |
+| Design for **2 size classes** (outer = compact width, inner = regular) | Design a layout per pose / hard-code "7.6 inch" | The same app runs in 6 poses, many ratios |
+| Keep **functionality + state** identical across both displays | Hide/swap features per display | Users open/fold constantly |
+| Only **add one hierarchy level** on the inner display | Stuff in unrelated content | The large display adds context, doesn't change the job |
+| Let **controls hug the trailing edge** (the system handles it) | Hand-build a horizontal bar for outer | Outer is **wide–short**; vertical room must be preserved |
+| Use **system components** to auto-avoid the fold | Hand-draw controls over the fold | A button landing exactly on the fold is very hard to tap |
+| Use **ArangementView** when the layout is split/overlay | Wrap navigation **inside** the arrangement | Arrangements provide no navigation infrastructure |
+| **Displace** interactive elements away from the center | Displace **scrolling content** | Scrolling self-adapts; shifting breaks continuity |
+| Handle **each safe-area edge separately** | Assume both sides are equal | Duo safe areas are **asymmetric** |
+| Use **size classes**, environment, scene bounds | `UIScreen.main`, orientation checks | Will deprecate; inner **ignores** orientation |
+| Keep the **same physical edge** in RTL | Mirror the bar to the other edge | The bar is hardware-bound (camera) |
 
-**Quy tắc vàng:** *Gập/mở là một lần đổi kích thước — không phải một lần "tải lại" trải nghiệm.*
+**Golden rule:** *Folding/unfolding is a resize — not a "reload" of the experience.*
 
 ## 3. Information Architecture
 
-| Cấu trúc | Outer (compact) | Inner (regular) |
+| Structure | Outer (compact) | Inner (regular) |
 |---|---|---|
-| Navigation stack | ✓ một nhánh | ✓ giữ nguyên stack, thêm cột khi rộng |
-| Tab bar | ✓ (dọc ở cạnh) | ✓ — **tuỳ chọn** chuyển thành **sidebar** (app nhiều thông tin) |
-| Split view (NavigationSplitView) | 1 pane (collapse) | 2 pane, giãn quanh nếp; khi gập một phần → **50/50** |
-| **ArrangementView** | split → 1 view; overlay → chồng lớp | split 2 vùng; overlay 2 bên khi gập |
-| Sidebar | ✗ | ✓ ở inner (thay tab bar nếu hợp) |
-| Sheet | Nút xếp **dọc**; có thể tắt thanh dọc (sheet 1 nút) | **Căn giữa**, thanh **ngang** |
-| Alert / menu / context menu | Hệ thống tự né nếp | Tự né nếp |
-| Modal / full-screen | Media/camera | Media, làm việc, canvas |
-| Multi-window (scene) | **KHÔNG tạo được cửa sổ mới** | ✓ tạo được |
+| Navigation stack | ✓ one branch | ✓ keep the stack, add columns when wide |
+| Tab bar | ✓ (vertical at the edge) | ✓ — **optionally** becomes a **sidebar** (for info-dense apps) |
+| Split view (NavigationSplitView) | 1 pane (collapsed) | 2 panes, spreading around the fold; **50/50** when partially folded |
+| **ArrangementView** | split → 1 view; overlay → layered | split 2 regions; overlay separates when folded |
+| Sidebar | ✗ | ✓ on inner (replacing the tab bar where apt) |
+| Sheet | Buttons stacked **vertically**; vertical bar may be off (1-button sheet) | **Centered**, **horizontal** bar |
+| Alert / menu / context menu | System auto-avoids the fold | Auto-avoids the fold |
+| Modal / full-screen | Media/camera | Media, work, canvas |
+| Multi-window (scene) | **CANNOT create new windows** | ✓ can create |
 
-Nguyên tắc: **cùng cây điều hướng, khác cách bày**. Đổi pose **không** mất `navigation path`,
-**không** mất selection, **không** reset scroll/form/media.
+Rule: **same navigation tree, different presentation**. A pose change loses no `navigation path`,
+no selection, no scroll/form/media reset.
 
 ## 4. Layout Rules
 
-### 4.1 Size class theo pose
-| Vị trí | Portrait | Landscape | Ghi chú |
+### 4.1 Size class per pose
+| Position | Portrait | Landscape | Notes |
 |---|---|---|---|
-| Outer | compact H + regular V | compact H + compact **V** | như iPhone thường |
-| Inner | **regular H + regular V** | regular H + regular V | đủ chỗ cho sidebar |
+| Outer | compact H + regular V | compact H + compact **V** | like a regular iPhone |
+| Inner | **regular H + regular V** | regular H + regular V | room for a sidebar |
 
-- **Inner không tôn trọng `supportedInterfaceOrientations`** → dùng size class.
-- **Không tham chiếu main screen** (dùng environment/trait/scene bounds).
-- `UIRequiresFullScreen` vẫn được tôn trọng nhưng app **vẫn resize**; inner **scale** kể cả multitasking.
+- **Inner ignores `supportedInterfaceOrientations`** → use size classes.
+- **Never reference the main screen** (use environment/trait/scene bounds).
+- `UIRequiresFullScreen` is still honored but the app **still resizes**; inner **scales** even in multitasking.
 
-### 4.2 Reserved regions (3 vùng)
-- **Camera ngoài (occlusion):** luôn hiện, mở rộng thành **Dynamic Island** khi có Live Activities.
-- **Camera trong (occlusion):** chỉ active khi camera bật; inactive ⇒ **không thấy, width = 0**.
-- **Nếp gập (division):** chỉ active khi **gập một phần**; khi phẳng ⇒ inactive, **width = 0**.
+### 4.2 Reserved regions (3 regions)
+- **Outer camera (occlusion):** always present, expanding into the **Dynamic Island** with Live Activities.
+- **Inner camera (occlusion):** only active while the camera runs; inactive ⇒ **invisible, width = 0**.
+- **Fold (division):** only active when **partially folded**; when flat ⇒ inactive, **width = 0**.
 - API: `reservedRegion` (GeometryProxy / UIView), `ReservedRegion` / `UIView.ReservedRegion`;
-  hỏi cả **inactive** để quyết định cấu trúc (vd. grid **cột chẵn** khi có division region).
+  also query **inactive** ones for structural decisions (e.g. grids with an **even column count** when a division region exists).
 
-### 4.3 Displacement (thay vì vẽ lại)
-- Phần tử tự adapt được → **đi một mình**; phần tử liên quan → **đi cùng nhau** (giữ quan hệ).
-- **Không** displace nội dung cuộn (article/feed/list/document).
-- Gập sách → alert/menu dồn **nửa trailing**; dựng bàn → **trên** = nội dung nhìn xa, **dưới** = control.
-- Ưu tiên ngữ cảnh: search đang focus nằm **trên bàn phím**, chỉ đổi width/vị trí.
-- Hệ thống tự lo: alert, context menu, sheet, action sheet, menu, popover, split view,
-  button/menu/toolbar button (né nếp).
+### 4.3 Displacement (instead of redraw)
+- Self-adapting elements → **move alone**; related elements → **move together** (keep relationships).
+- **Never** displace scrolling content (article/feed/list/document).
+- Book-fold → alerts/menus gather in the **trailing half**; propped on table → **upper** = glanceable content, **lower** = controls.
+- Preserve context: a focused search field stays **above the keyboard**, only width/position changes.
+- Handled by the system: alerts, context menus, sheets, action sheets, menus, popovers, split views,
+  buttons/menus/toolbar buttons (fold avoidance).
 
-### 4.4 Quy tắc bố cục
-- **Không width cố định, breakpoint, hay số đo gắn màn hình.**
-- Dùng **layout margins + horizontal safe area insets** (offset tránh control tự động).
-- **Bất đối xứng:** xử lý từng cạnh riêng; background tràn ra ngoài safe area (`ignoresSafeArea`).
-- **Bo góc đồng tâm:** `ConcentricRectangle` / `UICornerConfiguration` (iOS 26+).
-- **Nội dung căn giữa** thường cần **offset** để không bị control che.
-- Grid: **số cột chẵn** khi có division region; tăng spacing quanh nếp; giữ mỗi ô trong vùng của nó.
-- **Immersive không cuộn** (Calculator) có thể tràn **full width**; có thể **mix** (nền/header full width,
-  nội dung cuộn thì inset).
+### 4.4 Layout rules
+- **No fixed widths, breakpoints, or display-tied metrics.**
+- Use **layout margins + horizontal safe area insets** (offsets dodge controls automatically).
+- **Asymmetric:** handle each edge separately; backgrounds extend past the safe area (`ignoresSafeArea`).
+- **Concentric corners:** `ConcentricRectangle` / `UICornerConfiguration` (iOS 26+).
+- **Centered content** usually needs an **offset** so controls don't cover it.
+- Grids: **even column counts** with a division region; widen spacing at the fold; keep each cell inside its region.
+- **Non-scrolling immersive** layouts (Calculator) may span **full width**; may **mix** (full-width background/header,
+  inset scrolling content).
 
-### 4.5 Token phần cứng (đã xác minh)
-| Hạng mục | Màn trong | Màn ngoài |
+### 4.5 Hardware tokens (verified)
+| Category | Inner display | Outer display |
 |---|---|---|
-| Kích thước | 7,6" OLED gập | 5,4" OLED |
-| Độ phân giải | 1878 × 2670 px | 1398 × 2034 px |
-| Mật độ | 430 ppi | 460 ppi |
-| Point (3×) | **669 × 951 pt** | **466 × 678 pt** |
-| Refresh | ProMotion tới 120 Hz | — |
-| Độ sáng | 1000 / 1600 / 3000 nits (typical/HDR/outdoor) | — |
-| Camera trước | under-display 1080p60 (max) | ultrawide 4K120 (max) |
+| Size | 7.6" folding OLED | 5.4" OLED |
+| Resolution | 1878 × 2670 px | 1398 × 2034 px |
+| Density | 430 ppi | 460 ppi |
+| Points (3×) | **669 × 951 pt** | **466 × 678 pt** |
+| Refresh | ProMotion up to 120 Hz | — |
+| Brightness | 1000 / 1600 / 3000 nits (typical/HDR/outdoor) | — |
+| Front camera | under-display 1080p60 (max) | ultrawide 4K120 (max) |
 
 ## 5. Component Library
 
-| Component | Dùng ở đâu | Hành vi Duo | Best practice | Lỗi thường gặp |
+| Component | Where used | Duo behavior | Best practice | Common mistake |
 |---|---|---|---|---|
-| **Adaptive container** | mọi nơi | Size class đổi khi đổi pose | Bám size class; reflow nhẹ | Dựng lại màn khi gập |
-| **Split view** (`NavigationSplitView`/`UISplitViewController`) | inner | Outer: collapse 1 pane; inner: 2 pane, **50/50 khi gập** | Để hệ thống lo; giữ selection | Cột trống không placeholder |
-| **ArrangementView (split)** | inner | Chia ngang khi rộng>cao, dọc khi cao>rộng; giới hạn trục ⇒ có thể chỉ 1 view | Dùng khi layout là HStack/VStack; **navigation ở ngoài** | Đặt trong List/ScrollView |
-| **ArrangementView (overlay)** | inner | Chồng lớp; **tách 2 bên khi gập**; collapse được; `overlayArrangementZIndex` | Dùng khi có quan hệ foreground/background | Dùng khi cần main–detail không che nhau |
-| **Vertical toolbar** | outer + inner landscape | Item cạnh trailing; trên=dẫn (Back/Close), rồi prominent (Done) | Cung cấp **title + symbol**; symbol-only ưu tiên; `AxisBehavior` khi cần | Tự dựng toolbar rời; tự thêm spacing |
-| **Vertical tab bar** | outer + inner landscape | Bottom-aligned trong dải dọc; có thể chuyển **sidebar** ở inner | 3–5 mục; giữ lựa chọn khi đổi pose | Mất tab đang chọn khi mở rộng |
-| **Sheet** | cả hai | Outer: nút **dọc** (hoặc tắt); inner: **căn giữa**, thanh ngang; gập → né nếp | Dùng system sheet để auto né nếp | Sheet reset khi gập |
-| **Alert / menu / popover** | cả hai | Tự né reserved region | Dùng hệ thống | Tự vẽ → rơi vào nếp |
-| **List / Grid** | cả hai | 1 cột (outer) → nhiều cột (inner) | Cột chẵn khi có division; tăng spacing quanh nếp | Nhồi 3 cột ở outer |
-| **Media + PiP** | cả hai | PiP ghim **đỉnh**; app co dọc; gập → video nửa màn | Adapt realtime theo chiều cao | Ngắt khi đổi pose |
-| **Camera preview** | inner (+ accessory outer) | 2 camera trước; virtual auto-switch (1080p60, no depth) hoặc device riêng + direction coordinator | Offset preview khi thừa không gian; `dynamicAspectRatio`; rotation coordinator; mirror khi rear hướng tới người dùng | Preview lệch chiều/gương sai khi đổi màn |
-| **Scene accessory** | outer | `CameraCaptureAccessory` khi full screen inner + camera active; khả dụng **động** | Theo dõi availability; đăng ký cùng view camera | Giả định accessory luôn có |
-| **Live Activity / Dynamic Island** | outer | Dynamic Island **mở rộng dọc** trong dải cạnh | Không đè vùng camera | Đặt item quan trọng ngay trên Dynamic Island |
-| **Status bar** | outer + inner landscape | **Dọc** trong dải cạnh | Để hệ thống lo | Vẽ status bar giả |
-| **Empty / Loading / Error** | cả hai | Giữ nguyên qua pose | Có placeholder trong từng pane | Trắng màn khi chuyển pose |
+| **Adaptive container** | everywhere | Size class changes on pose change | Follow size class; cheap reflow | Rebuilding the display on fold |
+| **Split view** (`NavigationSplitView`/`UISplitViewController`) | inner | Outer: collapse to 1 pane; inner: 2 panes, **50/50 when folded** | Let the system handle it; keep selection | Empty column with no placeholder |
+| **ArrangementView (split)** | inner | Splits horizontally when wider>tall, vertically when taller>wide; axis limits ⇒ sometimes only 1 view | Use when the layout is an HStack/VStack; **navigation outside** | Placing inside a List/ScrollView |
+| **ArrangementView (overlay)** | inner | Layered; **separates to both sides when folded**; collapsible; `overlayArrangementZIndex` | Use with a foreground/background relationship | Using when main–detail must never cover |
+| **Vertical toolbar** | outer + inner landscape | Items at the trailing edge; top=navigation (Back/Close), then prominent (Done) | Provide **title + symbol**; prefer symbol-only; `AxisBehavior` when needed | Hand-rolled detached toolbar; manual spacing |
+| **Vertical tab bar** | outer + inner landscape | Bottom-aligned in the vertical band; may become a **sidebar** on inner | 3–5 items; keep selection across pose changes | Losing the selected tab when expanding |
+| **Sheet** | both | Outer: **vertical** buttons (or off); inner: **centered**, horizontal bar; dodges the fold | Use system sheets for free fold avoidance | Sheet resets on fold |
+| **Alert / menu / popover** | both | Auto-avoids reserved regions | Use the system ones | Hand-rolled → lands on the fold |
+| **List / Grid** | both | 1 column (outer) → more columns (inner) | Even columns with a division; widen spacing at the fold | Cramming 3 columns into outer |
+| **Media + PiP** | both | PiP pinned to **top**; app compresses vertically; fold → video takes half the display | Adapt in real time to height | Interrupting on pose change |
+| **Camera preview** | inner (+ outer accessory) | 2 front cameras; virtual auto-switch (1080p60, no depth) or individual devices + direction coordinator | Offset preview when there is spare room; `dynamicAspectRatio`; rotation coordinator; mirror when a rear camera faces the user | Preview flipped/mirrored wrongly when switching displays |
+| **Scene accessory** | outer | `CameraCaptureAccessory` when full screen on inner + camera active; availability is **dynamic** | Track availability; register with the camera view | Assuming the accessory is always there |
+| **Live Activity / Dynamic Island** | outer | Dynamic Island **expands vertically** in the edge band | Never cover the camera region | Placing important items right above the Dynamic Island |
+| **Status bar** | outer + inner landscape | **Vertical** in the edge band | Let the system handle it | Drawing a fake status bar |
+| **Empty / Loading / Error** | both | Persist across poses | A placeholder in every pane | Blank display on pose change |
 
-### 5.1 API mới của iPhone Duo (tóm tắt)
+### 5.1 New iPhone Duo APIs (summary)
 
-| Khu vực | API chính (SwiftUI · UIKit) |
+| Area | Key APIs (SwiftUI · UIKit) |
 |---|---|
-| Size class / bo góc | `horizontalSizeClass` · `UITraitCollection`; `ConcentricRectangle` · `UICornerConfiguration` (iOS 26+) |
-| **Reserved regions** | `GeometryProxy.reservedRegion` · `UIView.reservedRegion` (`ReservedRegion` · `UIView.ReservedRegion`); loại `.division` / `.occlusion`; `includeInactive` |
+| Size class / corner radius | `horizontalSizeClass` · `UITraitCollection`; `ConcentricRectangle` · `UICornerConfiguration` (iOS 26+) |
+| **Reserved regions** | `GeometryProxy.reservedRegion` · `UIView.reservedRegion` (`ReservedRegion` · `UIView.ReservedRegion`); `.division` / `.occlusion` kinds; `includeInactive` |
 | **Arrangements** | `ArrangementView` · `UIArrangementViewController`; `.arrangementViewStyle(.split/.overlay)`; `.axes(...)`; `overlayArrangementZIndex` |
 | **Bars** | `AxisBehavior`; `ToolbarItemVisibilityPriority`; `ToolbarVerticalCompressionBehavior`; `ToolbarOverflowMenu`; `toolbarVerticalEdge`; `toolbarVerticalBehavior`; `cancellationAction`/`topBarPinnedTrailing` · `pinnedTrailingGroup`/`leftItemSupplementsBackButton`; Badge API (iOS 26) |
 | **Scene / accessory** | `UIWindowSceneActivationAction`; `sceneAccessory`; `CameraCaptureAccessory`; `onAvailabilityChange` |
-| **Hinge** | `onHingeChange` · `UIHingeInteraction` — closed / partially open / fully open + **góc liên tục**; `nil` ⇒ reset state |
-| **Camera** | Virtual Front Camera; device type outer/inner ultrawide; `AVCaptureDeviceDirectionCoordinator`; `AVCaptureDeviceDescriptor`; rotation coordinator; `dynamicAspectRatio`; `videoGravity` |
+| **Hinge** | `onHingeChange` · `UIHingeInteraction` — closed / partially open / fully open + **continuous angle**; `nil` ⇒ reset state |
+| **Camera** | Virtual Front Camera; outer/inner ultrawide device types; `AVCaptureDeviceDirectionCoordinator`; `AVCaptureDeviceDescriptor`; rotation coordinator; `dynamicAspectRatio`; `videoGravity` |
 
-> Bảng đầy đủ (mục đích · cách dùng · availability · recipe phối hợp): [references/API.md](references/API.md).
-> Phần lớn API Duo gắn với **SDK 27.1**; `Concentric*` và Badge có từ **iOS 26**. Không truy cập
-> `UIScreen.main`, không kiểm tra orientation.
+> Full table (purpose · usage · availability · coordination recipes): [references/API.md](references/API.md).
+> Most Duo APIs ship with **SDK 27.1**; `Concentric*` and Badge date from **iOS 26**. Never touch
+> `UIScreen.main`, never check orientation.
 
 ## 6. Screen Inventory
 
-| Màn hình | Outer | Inner |
+| Screen | Outer | Inner |
 |---|---|---|
-| Lock / Always-On | Liếc nhanh, ẩn dữ liệu nhạy cảm | Lock Screen căn giữa, phụ trợ dồn góc |
-| Home / Feed | 1 cột | Giãn cột / 2 cột |
-| List ↔ Detail (Mail) | **1 pane** (list **hoặc** detail) | **2 pane** cạnh nhau |
-| Notes (master–detail) | 1 pane | Pane lệch khi mở; **50/50 khi gập** |
-| Media / Reader | Điện thoại | Nhập tâm, reframe theo tỉ lệ |
-| Camera / FaceTime | Chụp nhanh | Viewfinder lớn + **teleprompter/preview phụ ở outer** |
-| Multitasking | — | 2 app side-by-side; control ở mép ngoài |
-| Editor / Create | Tác vụ nhanh | Không gian làm việc, undo rõ |
-| Settings | 1 cột | Cột rộng/2 cột |
-| Empty / Error / Loading | Giữ nguyên | Placeholder từng pane |
+| Lock / Always-On | Quick glance, hide sensitive data | Centered Lock Screen, accessories in corners |
+| Home / Feed | 1 column | Expanded columns / 2 columns |
+| List ↔ Detail (Mail) | **1 pane** (list **or** detail) | **2 panes** side by side |
+| Notes (master–detail) | 1 pane | Offset panes when open; **50/50 when folded** |
+| Media / Reader | Phone-like | Immersive, reframed to the ratio |
+| Camera / FaceTime | Quick capture | Large viewfinder + **teleprompter/secondary preview on outer** |
+| Multitasking | — | 2 apps side-by-side; controls at outer edges |
+| Editor / Create | Quick tasks | Work space, clear undo |
+| Settings | 1 column | Wide column/2 columns |
+| Empty / Error / Loading | Unchanged | Placeholder per pane |
 
 ## 7. UX Patterns
 
 **Continue · Expand · Split · Overlay · Displace · Pin · Fold**
 
-- **Continue:** mở giữa phiên → tiếp tục đúng chỗ (video, form, scroll, selection).
-- **Expand:** thêm ngữ cảnh ở inner (cột phụ, metadata) — **không đổi chức năng**.
-- **Split vs Overlay:** main–detail không được che → **split**; foreground/background chấp nhận che → **overlay**.
-- **Displace:** chỉ điều khiển & nội dung ngắn; **không** nội dung cuộn.
-- **Pin:** PiP ghim đỉnh; app co dọc theo thời gian thực.
-- **Fold:** nếp gập là **đường chia tự nhiên**; hệ thống nudge tương tác ra khỏi nếp.
+- **Continue:** opening mid-session → resume exactly where left off (video, form, scroll, selection).
+- **Expand:** inner adds context (secondary column, metadata) — **functionality unchanged**.
+- **Split vs Overlay:** main–detail that must never cover → **split**; foreground/background tolerating cover → **overlay**.
+- **Displace:** only controls & short content; **never** scrolling content.
+- **Pin:** PiP pinned to top; app compresses vertically in real time.
+- **Fold:** the fold is the **natural dividing line**; the system nudges interactions off the fold.
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Touch** | ≥ 44×44 pt ở cả hai màn; tương tác tránh vùng gập |
-| **Bars ở cạnh** | Back/Close trên cùng → prominent → nhóm còn lại; **không tự thêm spacing** |
-| **Fold / Hinge** | `onHingeChange` / `UIHingeInteraction`: closed / partially open / fully open + **góc liên tục**; dùng cho **hiệu ứng**, không cho layout; nil ⇒ reset state |
-| **Multitasking** | Kéo app bằng home indicator; 50/50; control ở mép ngoài; PiP ghim đỉnh |
-| **Scenes** | Nhiều instance UI (nếu iPad đã hỗ trợ); **chỉ inner tạo cửa sổ mới**; xử lý lỗi |
-| **Keyboard** | Bàn phím + accessory bar **ở lại với bàn phím** (không chuyển dọc) |
-| **Camera** | Virtual front camera (auto) **hoặc** device riêng + **direction coordinator** (descriptor, main-actor safe) + **rotation coordinator** |
-| **RTL** | Thanh giữ **cùng cạnh vật lý**; nội dung tự đảo quanh thanh |
-| **Voice / Pencil / Pointer** | Như iOS/iPadOS; đảm bảo mọi hành động chính có đường thay thế |
+| **Touch** | ≥ 44×44 pt on both displays; interactions avoid the fold |
+| **Edge bars** | Back/Close on top → prominent → remaining groups; **no manual spacing** |
+| **Fold / Hinge** | `onHingeChange` / `UIHingeInteraction`: closed / partially open / fully open + **continuous angle**; for **effects**, not layout; nil ⇒ reset state |
+| **Multitasking** | Drag apps by the home indicator; 50/50; controls at outer edges; PiP pinned to top |
+| **Scenes** | Multiple UI instances (if iPad already supports); **only inner creates new windows**; handle errors |
+| **Keyboard** | Keyboard + accessory bar **stay with the keyboard** (never go vertical) |
+| **Camera** | Virtual front camera (auto) **or** individual devices + **direction coordinator** (descriptor, main-actor safe) + **rotation coordinator** |
+| **RTL** | Bar keeps the **same physical edge**; content mirrors around the bar |
+| **Voice / Pencil / Pointer** | As on iOS/iPadOS; every key action gets an alternative path |
 
 ## 9. Accessibility
 
-- **VoiceOver:** focus & thứ tự đọc **giữ nguyên khi đổi pose**; công bố khi bố cục đổi lớn.
-- **Dynamic Type:** cả hai màn; bố cục tái cấu trúc (2 cột → 1), không cắt chữ.
-- **Touch target:** ≥ 44×44 pt ở màn trong lẫn ngoài; **tránh vùng gập**.
-- **Contrast:** đạt chuẩn ở cả hai màn; lưu ý nền kính/Liquid Glass trên nội dung.
-- **Transparency/Motion:** thanh dọc **có nền** khi bật **Reduce Transparency**; tôn trọng Reduce Motion
-  khi reflow.
-- **Checklist:** [ ] focus/state qua pose · [ ] Dynamic Type cả hai màn · [ ] touch target ·
-  [ ] tránh nếp gập · [ ] reduce transparency/motion · [ ] RTL giữ cạnh thanh · [ ] ẩn dữ liệu nhạy cảm khi gập.
+- **VoiceOver:** focus & reading order **preserved across pose changes**; announce major layout changes.
+- **Dynamic Type:** both displays; layout restructures (2 columns → 1), never clips text.
+- **Touch targets:** ≥ 44×44 pt on inner and outer; **avoid the fold**.
+- **Contrast:** meets standard on both displays; watch glass/Liquid Glass over content.
+- **Transparency/Motion:** vertical bar **gains a background** with **Reduce Transparency**; honor Reduce Motion
+  on reflow.
+- **Checklist:** [ ] focus/state across poses · [ ] Dynamic Type on both displays · [ ] touch targets ·
+  [ ] fold avoidance · [ ] reduce transparency/motion · [ ] RTL keeps the bar edge · [ ] hide sensitive data when folded.
 
 ## 10. Performance Rules
 
-- **Không reload** dữ liệu khi đổi pose — cache + **một nguồn state**.
-- Reflow phải **rẻ** (chỉ đổi frame/size), tránh dựng lại view tree.
-- Không nhồi 2 mục đích vào màn trong; mỗi pane một vai trò.
-- Không animation nặng khi gập/mở; ưu tiên reflow ngắn/tức thời.
-- Không phân cấp sâu; giữ nguyên navigation stack khi đổi pose.
-- **Nhiều scene/2 màn hình = 2 view tree**: quản lý bộ nhớ; 1 direction coordinator **cho mỗi view**.
-- Camera: tắt sensor-orientation compensation sau khi adopt rotation coordinator.
+- **Never reload** data on pose change — cache + **one source of state**.
+- Reflow must be **cheap** (frame/size changes only), never rebuild the view tree.
+- Don't cram 2 purposes into the inner display; one role per pane.
+- No heavy animation on fold/unfold; prefer short/instant reflow.
+- No deep hierarchies; keep the navigation stack across pose changes.
+- **Many scenes/2 displays = 2 view trees**: manage memory; 1 direction coordinator **per view**.
+- Camera: turn off sensor-orientation compensation after adopting the rotation coordinator.
 
 ## 11. Senior Review Checklist
 
-- [ ] **Continuity:** gập/mở giữa phiên không mất media/form/scroll/selection/navigation path.
-- [ ] **Pose matrix:** chạy đủ **6 pose** (closed, open P/L, book, propped, tent).
-- [ ] **Size class:** chỉ compact H (outer) & regular (inner); không fixed width / main screen / orientation check.
-- [ ] **Reserved regions:** fold né đúng (control/tương tác), nội dung cuộn **không** bị displace;
-      camera trong active/inactive OK; grid cột chẵn.
-- [ ] **IA:** outer 1 pane ↔ inner 2 pane; chỉ **thêm một tầng** hierarchy; không mất tab khi mở rộng.
-- [ ] **Bars:** dọc ở outer + inner landscape; ngang ở inner portrait; ordering đúng; overflow/priority hợp lý;
-      RTL giữ cạnh.
-- [ ] **Arrangement:** chọn split/overlay đúng; navigation **ngoài**; không nằm trong List/ScrollView.
-- [ ] **Multitasking/scenes:** split trái/phải; PiP ghim đỉnh; scene mới chỉ trên inner + xử lý lỗi.
-- [ ] **Accessibility:** mục 9 pass.
-- [ ] **Empty/Loading/Error:** giữ qua pose, có placeholder từng pane.
-- [ ] **Build SDK 27.1** + chạy **App Resizability**.
+- [ ] **Continuity:** folding/unfolding mid-session loses no media/form/scroll/selection/navigation path.
+- [ ] **Pose matrix:** all **6 poses** exercised (closed, open P/L, book, propped, tent).
+- [ ] **Size class:** only compact H (outer) & regular (inner); no fixed widths / main screen / orientation checks.
+- [ ] **Reserved regions:** fold properly dodged (controls/interactions), scrolling content **not** displaced;
+      inner camera active/inactive OK; even-column grid.
+- [ ] **IA:** outer 1 pane ↔ inner 2 panes; only **one more** hierarchy level; no tab lost on expand.
+- [ ] **Bars:** vertical on outer + inner landscape; horizontal on inner portrait; correct ordering; sensible overflow/priority;
+      RTL keeps the edge.
+- [ ] **Arrangement:** right split/overlay choice; navigation **outside**; not inside a List/ScrollView.
+- [ ] **Multitasking/scenes:** left/right split; PiP pinned to top; new scenes on inner only + error handling.
+- [ ] **Accessibility:** section 9 passes.
+- [ ] **Empty/Loading/Error:** persist across poses, placeholder per pane.
+- [ ] **Build SDK 27.1** + run **App Resizability**.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Failure | Why it's wrong |
 |---|---|
-| Kéo giãn UI iPhone khi mở | Lãng phí màn lớn; dòng đọc quá dài |
-| Hard-code "7,6 inch" / fixed width | Vỡ ở pose và multitasking khác |
-| Kiểm tra orientation / dùng `UIScreen.main` | Inner không theo orientation; main screen sẽ deprecate |
-| Reset về Home khi gập/mở | Mất continuity |
-| Hai state riêng cho hai màn | Dữ liệu lệch khi chuyển pose |
-| Tự vẽ control đè nếp gập | Khó bấm; hệ thống đã có cơ chế né |
-| Displace nội dung cuộn | Phá tính liên tục của bài viết/feed |
-| Đặt navigation trong ArrangementView | Arrangement không có hạ tầng điều hướng |
-| Tạo cửa sổ mới trên outer | Outer **không** cho phép |
-| Giả định safe area hai bên bằng nhau | Duo bất đối xứng |
-| Dựng toolbar rời (UIToolbar) | Không được chuyển trục dọc |
-| Sheet nhiều control vẫn tắt thanh dọc | Mất chỗ vô ích; ngược lại sheet 1 nút bật thanh dọc |
-| Camera dùng virtual khi cần depth/4K | Virtual chỉ có tính năng chung (1080p60, no depth) |
-| Không reset pitch-bend khi hinge nil | Giá trị "ma" trên thiết bị không bản lề |
+| Stretching iPhone UI when open | Wastes the large display; overlong reading lines |
+| Hard-coding "7.6 inch" / fixed widths | Breaks in other poses and multitasking |
+| Checking orientation / using `UIScreen.main` | Inner ignores orientation; main screen will deprecate |
+| Resetting to Home on fold/unfold | Breaks continuity |
+| Two separate states for two displays | Data drifts on pose change |
+| Hand-drawing controls over the fold | Hard to tap; the system already dodges it |
+| Displacing scrolling content | Breaks article/feed continuity |
+| Placing navigation inside ArrangementView | Arrangements have no navigation infrastructure |
+| Creating new windows on outer | Outer **forbids** it |
+| Assuming symmetric safe areas | Duo is asymmetric |
+| Building a detached toolbar (UIToolbar) | Never switches to the vertical axis |
+| Turning the vertical bar off for multi-control sheets but on for 1-button sheets | Wastes room backwards (multi-control sheets need it; 1-button sheets don't) |
+| Using virtual camera when depth/4K is needed | Virtual only has common features (1080p60, no depth) |
+| Not resetting pitch-bend when hinge is nil | "Ghost" values on hingeless devices |
 
-## 13. Design System Rules (token & quy chuẩn)
+## 13. Design System Rules (tokens & standards)
 
-| Hạng mục | Quy định |
+| Category | Rule |
 |---|---|
-| **Typography** | SF Pro / Dynamic Type; giới hạn độ rộng đọc ở inner; **không** scale chữ theo màn |
-| **Spacing** | Nhịp 4/8 pt; lề 16 pt; padding control 12/24 pt; giữ vùng an toàn quanh nếp |
-| **Radius** | `ConcentricRectangle` / `UICornerConfiguration`; nội dung không chạm vùng cong/nếp |
-| **Elevation** | Liquid Glass/material hệ thống; không shadow nặng |
-| **Motion** | Reflow 200–300 ms khi đổi pose; tôn trọng Reduce Motion |
-| **Color** | Semantic; dark mode hạng nhất; tương phản đạt ở cả hai màn |
-| **Adaptivity** | **Size-class-first**; cấm hard-code màn hình; **một nguồn state** |
-| **Bars** | Dọc ở outer + inner landscape; trục item theo `AxisBehavior`; overflow theo priority |
-| **Poses** | 6 pose; gập một phần ⇒ né nếp + pane 50/50; dựng bàn ⇒ trên nội dung / dưới control |
+| **Typography** | SF Pro / Dynamic Type; cap reading width on inner; **never** scale type with the display |
+| **Spacing** | 4/8 pt rhythm; 16 pt margins; 12/24 pt control padding; keep a safe zone around the fold |
+| **Radius** | `ConcentricRectangle` / `UICornerConfiguration`; content never touches curved/fold areas |
+| **Elevation** | Liquid Glass/system materials; no heavy shadows |
+| **Motion** | 200–300 ms reflow on pose change; honor Reduce Motion |
+| **Color** | Semantic; dark mode first-class; passing contrast on both displays |
+| **Adaptivity** | **Size-class-first**; no display hard-coding; **one source of state** |
+| **Bars** | Vertical on outer + inner landscape; item axis per `AxisBehavior`; priority-driven overflow |
+| **Poses** | 6 poses; when partially folded ⇒ dodge the fold + 50/50 panes; when propped ⇒ content above / controls below |
 
 ## 14. AI Decision Framework
 
 ```
 IF platform == iPhone Duo
 THEN
-  Primary goal = continuity across poses (gập = nhanh, mở = rộng)
-  Layout       = size-class-first (outer compact H, inner regular) ; 1 cột ↔ 2 pane
-  Navigation   = cùng cây; tab bar ↔ sidebar; KHÔNG reset khi đổi pose
-  Chrome       = dồn cạnh trailing (toolbar/tab bar/status bar) ; ngoại lệ inner portrait
-  State        = một nguồn sự thật; giữ scroll/selection/form/media
-  Regions      = né camera ngoài (always) & camera trong (active) & nếp gập (khi gập)
-  Ưu tiên      = 1) Liền mạch  2) Nội dung  3) Hành động
-  Tránh        = fixed width · main screen · orientation check · 2 state · dừng media ·
-                 nhồi nhiều cột ở outer · navigation trong ArrangementView
+  Primary goal = continuity across poses (folded = quick, open = expansive)
+  Layout       = size-class-first (outer compact H, inner regular) ; 1 column ↔ 2 panes
+  Navigation   = same tree; tab bar ↔ sidebar; NEVER reset on pose change
+  Chrome       = hug the trailing edge (toolbar/tab bar/status bar) ; inner-portrait exception
+  State        = one source of truth; keep scroll/selection/form/media
+  Regions      = dodge outer camera (always) & inner camera (when active) & fold (when folded)
+  Priority     = 1) Seamlessness  2) Content  3) Actions
+  Avoid        = fixed width · main screen · orientation check · 2 states · stopping media ·
+                 cramming columns into outer · navigation inside ArrangementView
 
-# Đổi pose
-IF người dùng gập/mở giữa phiên      THEN giữ nguyên state & vị trí (KHÔNG restart)
-IF máy gập một phần                  THEN né nếp; pane → 50/50; alert/menu dồn trailing
-IF inner landscape                   THEN giữ thanh dọc (liền mạch với outer)
-IF inner portrait                    THEN thanh NGANG (ngoại lệ)
+# Pose change
+IF user folds/unfolds mid-session      THEN keep state & position (NEVER restart)
+IF device partially folded             THEN dodge the fold; panes → 50/50; alerts/menus gather trailing
+IF inner landscape                     THEN keep the vertical bar (seamless with outer)
+IF inner portrait                      THEN HORIZONTAL bar (exception)
 
-# Bố cục nội dung
-IF layout hiện tại là HStack/VStack   THEN split arrangement
-IF layout hiện tại là ZStack          THEN overlay arrangement
-IF main–detail, không được che nhau   THEN split view/arrangement
-IF foreground–background, che được    THEN overlay arrangement
-IF cần thêm tầng ở inner              THEN 2 pane (Mail list|detail) — KHÔNG đổi chức năng
-IF nội dung cuộn                      THEN KHÔNG displace
-IF grid + có division region          THEN ưu tiên số cột CHẴN, tăng spacing quanh nếp
+# Content layout
+IF current layout is HStack/VStack     THEN split arrangement
+IF current layout is ZStack            THEN overlay arrangement
+IF main–detail, must never cover       THEN split view/arrangement
+IF foreground–background, may cover     THEN overlay arrangement
+IF inner needs one more level          THEN 2 panes (Mail list|detail) — functionality UNCHANGED
+IF content scrolls                     THEN NEVER displace
+IF grid + division region present      THEN prefer an EVEN column count, widen spacing at the fold
 
-# Thanh & overflow
-IF outer landscape (rộng–thấp)        THEN dễ overflow → đặt visibility priority (nhóm trước, item sau)
-IF navigation-focused                 THEN toolbar nén trước (mặc định)
-IF task-oriented                      THEN tab bar nén trước
-IF item symbol-only                   THEN cho lên trục dọc; text-only giữ ngang
-IF item chuyển symbol↔text            THEN AxisBehavior = horizontal-only
-IF sheet 1 control/bottom-heavy app   THEN cân nhắc TẮT thanh dọc
+# Bars & overflow
+IF outer landscape (wide–short)        THEN overflow likely → set visibility priority (groups first, then items)
+IF navigation-focused                  THEN toolbar compresses first (default)
+IF task-oriented                       THEN tab bar compresses first
+IF item is symbol-only                 THEN vertical axis fits; text-only stays horizontal
+IF item toggles symbol↔text            THEN AxisBehavior = horizontal-only
+IF 1-control sheet/bottom-heavy app    THEN consider turning the vertical bar OFF
 
-# Hệ thống & thiết bị
-IF cần cửa sổ mới                     THEN chỉ trên inner; dùng UIWindowSceneActivationAction
-IF cần UI phụ trên màn khác           THEN scene accessory (CameraCaptureAccessory khi camera active)
-IF cần phản ứng bản lề                THEN onHingeChange/UIHingeInteraction cho HIỆU ỨNG (không layout)
-IF cần full khả năng camera           THEN device riêng + direction coordinator (virtual chỉ 1080p60/no depth)
-IF camera/ảnh bị lệch chiều           THEN rotation coordinator + tắt sensor compensation
-IF layout căn giữa                    THEN offset tránh control; hoặc tràn full width nếu không cuộn
-IF Dynamic Type lớn                   THEN tái bố cục cột (2→1) thay vì cắt chữ
+# System & hardware
+IF a new window is needed              THEN inner only; use UIWindowSceneActivationAction
+IF secondary UI on the other display   THEN scene accessory (CameraCaptureAccessory when camera active)
+IF reacting to the hinge               THEN onHingeChange/UIHingeInteraction for EFFECTS (not layout)
+IF full camera capability needed       THEN individual devices + direction coordinator (virtual is 1080p60/no depth only)
+IF camera/image orientation is off     THEN rotation coordinator + disable sensor compensation
+IF layout is centered                  THEN offset to dodge controls; or span full width when non-scrolling
+IF Dynamic Type is large               THEN reflow columns (2→1) instead of clipping
 ```
 
-**Nguồn:** `research/05-iphone-duo/{SUMMARY,CHECKLIST,DIGEST,INDEX}.md` · `notes/hig-designing-for-iphone-duo.md` ·
-`notes/apple-iphone-duo-specs.md` · `transcripts/2026-techtalk-*.md` (6 talks) · `assets/` (22 ảnh).
+**Sources:** `research/05-iphone-duo/{SUMMARY,CHECKLIST,DIGEST,INDEX}.md` · `notes/hig-designing-for-iphone-duo.md` ·
+`notes/apple-iphone-duo-specs.md` · `transcripts/2026-techtalk-*.md` (6 talks) · `assets/` (22 images).

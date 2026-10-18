@@ -1,11 +1,11 @@
-# Đúc kết bài giảng — apple-design-iphone-duo
+# Session takeaways — apple-design-iphone-duo
 
-Đúc kết **6 bài giảng** (WWDC / Tech Talks) trong `research/05-iphone-duo/transcripts/` — lý do đằng sau các quy chuẩn.
+Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/transcripts/` — the reasoning behind the standards.
 
 ## Build a great camera experience for iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111465/
-- **Cấu trúc:** Build a great camera experience for iPhone Duo - Tech Talks - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Build a great camera experience for iPhone Duo - Tech Talks - Videos - Apple Developer
+- **Takeaways:**
   - Use the new AVCaptureDeviceDirectionCoordinator API to manage the transition.
   - Take advantage of this extra space by offsetting the preview, so you can group controls in the remaining space.
   - Use the videoGravity property on AVCaptureVideoPreviewLayer to determine how to lay out your preview within the layer bounds.
@@ -19,8 +19,8 @@
 
 ## Design for iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111466/
-- **Cấu trúc:** Design for iPhone Duo - Tech Talks - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Design for iPhone Duo - Tech Talks - Videos - Apple Developer
+- **Takeaways:**
   - Avoid fixed widths, breakpoints, or any metrics tied to a specific screen.
   - Don't limit functionality to one pose or another.
   - Use these components whenever possible to get the same fold avoidance behavior in your app.
@@ -31,13 +31,13 @@
   - 7:51Just to make sure your hierarchy doesn't change between the outer and inner displays.
   - 8:12Following this example from Music, you can have a vertically stacked layout that rearranges itself into a two-column layout when there's more horizontal space.
   - 8:23And a third option for apps with tab bars: You can present your tab bar as a sidebar on the inner display.
-- **Thông số:**
+- **Specs:**
   - Instead, focus on two size classes: compact width on the outer display and regular width on the inner display.
 
 ## Leverage multiple displays and scenes on iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111464/
-- **Cấu trúc:** Leverage multiple displays and scenes on iPhone Duo - Tech Talks - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Leverage multiple displays and scenes on iPhone Duo - Tech Talks - Videos - Apple Developer
+- **Takeaways:**
   - Make sure you handle errors when requesting new scenes.
   - Use UIWindowSceneActivationAction, which automatically hides when new windows aren't available.
   - Update your app to support split view multitasking, use the Hinge API to build impressive interactions and effects,
@@ -45,8 +45,8 @@
 
 ## Prepare your app for iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111461/
-- **Cấu trúc:** Prepare your app for iPhone Duo - Tech Talks - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Prepare your app for iPhone Duo - Tech Talks - Videos - Apple Developer
+- **Takeaways:**
   - Choose the iPhone Duo simulator to run your app in Device Hub.
   - Use the control buttons at the bottom of the screen to open, close, rotate, or fold iPhone Duo.
   - Align your interactive or visible foreground content to the safe area, while background content may extend past the safe area.
@@ -60,8 +60,8 @@
 
 ## Raise the bar with iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111462/
-- **Cấu trúc:** Raise the bar with iPhone Duo - Tech Talks - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Raise the bar with iPhone Duo - Tech Talks - Videos - Apple Developer
+- **Takeaways:**
   - Reserve the top for primary navigation controls, like back or close, followed by prominent actions, such as done.
   - Keep control placement consistent so people don't have to relearn where actions live as they use iPhone Duo.
   - Consider if any metric should be adjusted for the vertical representation.
@@ -75,8 +75,8 @@
 
 ## Strike a pose with adaptive layouts on iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111463/
-- **Cấu trúc:** Strike a pose with adaptive layouts on iPhone Duo - Tech Talks - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Strike a pose with adaptive layouts on iPhone Duo - Tech Talks - Videos - Apple Developer
+- **Takeaways:**
   - Take a look at this photo spread across the two pages.
   - Keep content, functionality, and layouts available so people can access the full experience regardless of how they're using iPhone Duo.
   - Think of them as smaller frames in your view's bounds.

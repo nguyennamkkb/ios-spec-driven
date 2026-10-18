@@ -1,6 +1,6 @@
 ---
 name: icon-scout
-description: Find, evaluate, and download visual assets (illustrations, icons, 3D icons, Lottie animations) from IconScout as webp files, driving the user's real browser through kimi-webbridge. Use when the user asks to "tìm ảnh", "tìm illustration/icon", "download webp", "get hero images", "scout assets on IconScout", "lấy ảnh cho app/landing page", or wants a curated set of images for a product (e.g. "4 hero images cho app moodtracker"). Covers search-URL construction, DOM scraping of asset cards, a selection doctrine for choosing the RIGHT images for a brief, webp download, transparency/alpha verification (`alpha-check`), and a checkerboard contact-sheet review loop.
+description: Find, evaluate, and download visual assets (illustrations, icons, 3D icons, Lottie animations) from IconScout as webp files, driving the user's real browser through kimi-webbridge. Use when the user asks to "find images", "find illustrations/icons", "download webp", "get hero images", "scout assets on IconScout", "get images for an app/landing page", or wants a curated set of images for a product (e.g. "4 hero images for the moodtracker app"). Covers search-URL construction, DOM scraping of asset cards, a selection doctrine for choosing the RIGHT images for a brief, webp download, transparency/alpha verification (`alpha-check`), and a checkerboard contact-sheet review loop.
 ---
 
 # IconScout Asset Scout

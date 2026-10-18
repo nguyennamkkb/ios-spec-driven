@@ -1,14 +1,14 @@
-# Tri thức theo từng phần — apple-design-widget
+# Per-Section Knowledge — apple-design-widget
 
-Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ trang HIG tương ứng trong `research/04-widget/notes/` (đọc qua trình duyệt thật).
+Each entry is an interface section/concept distilled from the matching HIG page in `research/04-widget/notes/` (read in a real browser).
 
 ## Widget
 
-**Mục đích:** A widget provides quick access to essential information and focused interactions from your app or game in additional contexts.
+**Purpose:** A widget provides quick access to essential information and focused interactions from your app or game in additional contexts.
 
-**Cấu trúc:** Widgets | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Widgets | Apple Developer Documentation · Research notes
 
-**Nguyên tắc:**
+**Principles:**
 - Consider the following aspects when you design widgets:
 - Note that people can customize the Lock Screen with a tint color, and the system applies a red tint for widgets that appear on iPhone in StandBy in low-light conditions.
 - Choose simple ideas that relate to your app’s main purpose.
@@ -22,12 +22,12 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use animated transitions to bring attention to data updates.
 - Ensure that a widget interaction opens your app at the right location.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid expanding a smaller widget’s content to simply fill a larger area.
 - Avoid mirroring your widget’s appearance within your app.
 - Avoid very small font sizes.
 
-**Thông số:**
+**Specs:**
 - If you need to use tighter margins — for example, to create content groupings for graphics, buttons, or background shapes — setting margins of 11 points can work well.
 - In general, display text using fonts at 11 points or larger.
 - Text in a font that’s smaller than 11 points can be too hard for many people to read.
@@ -42,11 +42,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Live Activity
 
-**Mục đích:** A Live Activity lets people track the progress of an activity, event, or task at a glance.
+**Purpose:** A Live Activity lets people track the progress of an activity, event, or task at a glance.
 
-**Cấu trúc:** Live Activities | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Live Activities | Apple Developer Documentation · Research notes
 
-**Nguyên tắc:**
+**Principles:**
 - Think about what information people find most useful and prioritize sharing it in a concise way.
 - Use large, heavier-weight text — a medium weight or higher.
 - Use small text sparingly and make sure key information is legible at a glance.
@@ -60,10 +60,10 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use color to express the character and identity of your app.
 - Consider using bold colors for text and objects to convey the personality and brand of your app.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid displaying sensitive information.
 
-**Thông số:**
+**Specs:**
 - When someone taps it, it transitions to the Lock Screen presentation, scaled up by 2x to fill the screen.
 - The standard layout margin for Live Activities on the Lock Screen is 14 points.
 - The Dynamic Island uses a corner radius of 44 points, and its rounded corner shape matches the TrueDepth camera.
@@ -75,11 +75,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Control
 
-**Mục đích:** A control provides quick access to a feature of your app from Control Center, the Lock Screen, or the Action button.
+**Purpose:** A control provides quick access to a feature of your app from Control Center, the Lock Screen, or the Action button.
 
-**Cấu trúc:** Controls | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Controls | Apple Developer Documentation · Research notes
 
-**Nguyên tắc:**
+**Principles:**
 - Update controls when someone interacts with them, when an action completes, or remotely with a push notification.
 - Update the contents of a control to accurately reflect the state and show if an action is still in progress.
 - Choose a descriptive symbol that suggests the behavior of the control.
@@ -91,11 +91,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Snippet
 
-**Mục đích:** When someone performs a task with Siri or an App Shortcut, a snippet shows the result or asks for confirmation.
+**Purpose:** When someone performs a task with Siri or an App Shortcut, a snippet shows the result or asks for confirmation.
 
-**Cấu trúc:** Snippets | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Snippets | Apple Developer Documentation · Research notes
 
-**Nguyên tắc:**
+**Principles:**
 - Choose a descriptive label for a confirmation snippet’s primary button.
 
 **Accessibility:**

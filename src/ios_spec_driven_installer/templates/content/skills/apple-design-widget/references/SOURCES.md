@@ -1,30 +1,30 @@
 # Sources — apple-design-widget
 
-Nền tảng: **Widget / WidgetKit** · Bộ nghiên cứu: `../../../research/04-widget/`
+Platform: **Widget / WidgetKit** · Research set: `../../../research/04-widget/`
 
-| Tài liệu trong skill | Nội dung |
+| Skill document | Contents |
 |---|---|
-| [`COMPONENTS.md`](COMPONENTS.md) | Tri thức theo từng phần (mục đích, cấu trúc, nguyên tắc, nên tránh, thông số, a11y) |
-| [`GUIDELINES.md`](GUIDELINES.md) | Từ điển các chủ đề Apple HIG (đúc kết) |
-| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Đúc kết bài giảng WWDC / Tech Talks |
-| [`SPECS.md`](SPECS.md) | Bảng thông số thiết kế tổng hợp, kèm nguồn |
-| [`IMAGES.md`](IMAGES.md) | Tri thức trích từ phân tích ảnh minh hoạ trong `assets/` |
-| `SOURCES.md` | File này — nguồn gốc & bản đồ dữ liệu |
+| [`COMPONENTS.md`](COMPONENTS.md) | Per-section knowledge (purpose, structure, principles, avoid, specs, a11y) |
+| [`GUIDELINES.md`](GUIDELINES.md) | Dictionary of Apple HIG topics (distilled) |
+| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Takeaways from WWDC / Tech Talks sessions |
+| [`SPECS.md`](SPECS.md) | Consolidated design spec table, with sources |
+| [`IMAGES.md`](IMAGES.md) | Knowledge drawn from analyzing illustrations in `assets/` |
+| `SOURCES.md` | This file — origins & data map |
 
-## Chuyên sâu (Widget)
+## Deep Dives (Widget)
 
-| Tài liệu | Nội dung |
+| Document | Contents |
 |---|---|
-| [`API.md`](API.md) | WidgetKit/ActivityKit: entries, provider, families, cập nhật, controls, Live Activity |
-| [`SURFACE-SELECTION.md`](SURFACE-SELECTION.md) | Chọn widget / live activity / control / complication + chiến lược cập nhật |
+| [`API.md`](API.md) | WidgetKit/ActivityKit: entries, provider, families, updates, controls, Live Activity |
+| [`SURFACE-SELECTION.md`](SURFACE-SELECTION.md) | Picking widget / live activity / control / complication + update strategy |
 
-## Bản đồ dữ liệu gốc (trong repo)
+## Source Data Map (in repo)
 
-- `../../../research/04-widget/notes/` — nội dung đầy đủ từng trang tài liệu Apple
-- `../../../research/04-widget/transcripts/` — transcript video (WWDC/Tech Talks)
-- `../../../research/04-widget/images/` — ảnh nghiên cứu
-- `../../../research/04-widget/DIGEST.md` — tóm tắt thô từng nguồn
-- `../../../research/OVERVIEW.md` — tổng quan 5 nền tảng
+- `../../../research/04-widget/notes/` — full text of each Apple documentation page
+- `../../../research/04-widget/transcripts/` — video transcripts (WWDC/Tech Talks)
+- `../../../research/04-widget/images/` — research images
+- `../../../research/04-widget/DIGEST.md` — rough summary of each source
+- `../../../research/OVERVIEW.md` — overview of all 5 platforms
 
-Nguồn gốc: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Truy cập qua Kimi WebBridge ngày 2026-09-24; đúc kết bởi `scripts/build_references.py`.
+Origins: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
+Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.

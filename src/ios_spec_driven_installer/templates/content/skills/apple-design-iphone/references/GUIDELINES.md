@@ -1,11 +1,11 @@
-# Từ điển HIG — apple-design-iphone
+# HIG dictionary — apple-design-iphone
 
-Đúc kết **26 trang Apple Human Interface Guidelines** trong `research/01-mobile-design/notes/`. Bản tổng hợp, không nguyên văn.
+Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mobile-design/notes/`. A synthesis, not verbatim.
 
 ## Accessibility | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/accessibility
-- **Cấu trúc:** Accessibility | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Accessibility | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Use Accessibility Inspector to highlight accessibility issues with your interface and to understand how your app represents itself to people using system accessibility features.
   - Make sure people can adjust the size of your text or icons to make them more legible, visible, and comfortable to read.
   - Use recommended defaults for custom type sizes.
@@ -16,18 +16,18 @@
   - Support text-based ways to enjoy audio and video.
   - Ensure your interface offers a comfortable experience for people with limited dexterity or mobility.
   - Strive to meet the recommended minimum control size for each platform to ensure controls and menus are comfortable for all when tapping and clicking.
-- **Thông số:**
+- **Specs:**
   - In general, it works well to add about 12 points of padding around elements that include a bezel.
   - For elements without a bezel, about 24 points of padding works well around the element’s visible edges.
 
 ## Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/bars
-- **Cấu trúc:** Apple Developer Documentation
+- **Structure:** Apple Developer Documentation
 
 ## Branding | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/branding
-- **Cấu trúc:** Branding | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Branding | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Use your brand’s unique voice and tone in all the written communication you display.
   - Minimize its use on controls and instead use it intentionally for primary actions or status indicators, like badges for unread content or an icon for the selected tab in a tab bar.
   - Ensure branding always defers to content.
@@ -37,8 +37,8 @@
 
 ## Buttons | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/buttons
-- **Cấu trúc:** Buttons | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Buttons | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Always include a press state for a custom button.
   - Keep the number of prominent buttons to one or two per view.
   - Use style — not size — to visually distinguish the preferred choice among multiple options.
@@ -49,15 +49,15 @@
   - Use square buttons in a view, not in the window frame.
   - Prefer using a symbol in a square button.
   - Avoid using labels to introduce square buttons.
-- **Thông số:**
+- **Specs:**
   - As a general rule, a button needs a hit region of at least 44x44 pt — in visionOS, 60x60 pt — to ensure that people can select it easily, whether they use a fingertip, a pointer, their eyes, or a remote.
   - Aim to place buttons so their centers are always at least 60 pts apart.
   - If your buttons measure 60 pts or larger, add 4 pts of padding around them to keep the hover effect from overlapping.
 
 ## Color | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/color
-- **Cấu trúc:** Color | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Color | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Avoid using the same color to mean different things.
   - Use color consistently throughout your interface, especially when you use it to help communicate information like status or interactivity.
   - Make sure all your app’s colors work well in light, dark, and increased contrast contexts. iOS, iPadOS, macOS, and tvOS offer both light and dark appearance settings.
@@ -71,8 +71,8 @@
 
 ## Dark Mode | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/dark-mode
-- **Cấu trúc:** Dark Mode | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Dark Mode | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Avoid offering an app-specific appearance setting.
   - Ensure that your app looks good in both appearance modes.
   - Test your content to make sure that it remains comfortably legible in both appearance modes.
@@ -86,24 +86,24 @@
 
 ## Designing for iOS | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/designing-for-ios
-- **Cấu trúc:** Designing for iOS | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Designing for iOS | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Display. iPhone has a medium-size, high-resolution display.
   - Adapt seamlessly to appearance changes — like device orientation, Dark Mode, and Dynamic Type — letting people choose the configurations that work best for them.
   - Support interactions that accommodate the way people usually hold their device.
 
 ## Entering data | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/entering-data
-- **Cấu trúc:** Entering data | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Entering data | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Use a secure text-entry field when appropriate.
   - Always ask people to enter their password or use biometric or keychain authentication.
   - Consider using an expansion tooltip to show the full version of clipped or truncated text in a field.
 
 ## Feedback | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/feedback
-- **Cấu trúc:** Feedback | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Feedback | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Consider integrating status feedback into your interface.
   - Use alerts to deliver critical — and ideally actionable — information.
   - Show people when a command can’t be carried out and help them understand why.
@@ -111,8 +111,8 @@
 
 ## Inclusion | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/inclusion
-- **Cấu trúc:** Inclusion | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Inclusion | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Consider the tone of your copy from different perspectives.
   - Avoid using specialized or technical terms without defining them.
   - Consider carefully before including humor.
@@ -124,15 +124,15 @@
 
 ## Layout (Human Interface Guidelines)
 `hig` · https://developer.apple.com/design/human-interface-guidelines/layout
-- **Cấu trúc:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
-- **Thông số:**
-  - - Tôn trọng safe area: inset nội dung chính **60 pt** trên/dưới, **80 pt** hai bên.
-  - - Khoảng cách control: tâm các nút cách nhau **≥ 60 pt**.
+- **Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
+- **Specs:**
+  - Respect the safe area: inset main content **60 pt** top/bottom, **80 pt** on the sides.
+  - Control spacing: button centers **≥ 60 pt** apart.
 
 ## Lists and tables | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/lists-and-tables
-- **Cấu trúc:** Lists and tables | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Lists and tables | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Prefer displaying text in a list or table.
   - Let people edit a table when it makes sense.
   - Provide appropriate feedback when people select a list item.
@@ -146,16 +146,16 @@
 
 ## Loading | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/loading
-- **Cấu trúc:** Loading | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Loading | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Let people do other things in your app or game while they wait for content to load.
   - Consider using the Background Assets framework to schedule asset downloads — like game level packs, 3D character models, and textures — to occur immediately after installation, during updates, or at other nondisruptive times.
   - Consider designing a more engaging experience by using custom animations and elements that match the style of your game.
 
 ## Materials | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/materials
-- **Cấu trúc:** Materials | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Materials | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Use the regular variant when background content might create legibility issues, or when components have a significant amount of text, such as alerts, sidebars, or popovers.
   - Use this variant for components that float above media backgrounds — such as photos and videos — to create a more immersive content experience.
   - Use standard materials and effects — such as blur, vibrancy, and blending modes — to convey a sense of structure in the content beneath Liquid Glass.
@@ -166,17 +166,17 @@
   - Test your interface in a variety of contexts to discover when vibrancy enhances the appearance and improves communication.
   - Choose a background blending mode that complements your interface design. macOS defines two modes that blend background content: behind window and within window.
   - Prefer translucency to opaque colors in windows.
-- **Thông số:**
+- **Specs:**
   - If the underlying content is bright, consider adding a dark dimming layer of 35% opacity.
 
 ## Menus and actions | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/menus-and-actions
-- **Cấu trúc:** Menus and actions | Apple Developer Documentation · Anh nghien cuu
+- **Structure:** Menus and actions | Apple Developer Documentation · research image
 
 ## Modality | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/modality
-- **Cấu trúc:** Modality | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Modality | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Ensure that people receive critical information and, if necessary, act on it
   - Provide options that let people confirm or modify their most recent action
   - Give people an immersive experience or help them concentrate on a complex task
@@ -189,8 +189,8 @@
 
 ## Motion | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/motion
-- **Cấu trúc:** Motion | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Motion | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Add motion purposefully, supporting the experience without overshadowing it.
   - Strive for realistic feedback motion that follows people’s gestures and expectations.
   - Aim for brevity and precision in feedback animations.
@@ -201,17 +201,17 @@
   - Consider giving people a stationary frame of reference.
   - Avoid showing objects that oscillate in a sustained way.
   - Design considerations for vision and motion
-- **Thông số:**
+- **Specs:**
   - In particular, you want to avoid showing an oscillation that has a frequency of around 0.2 Hz because people can be very sensitive to this frequency.
 
 ## Navigation and search | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/navigation-and-search
-- **Cấu trúc:** Navigation and search | Apple Developer Documentation · Anh nghien cuu
+- **Structure:** Navigation and search | Apple Developer Documentation · research image
 
 ## Onboarding | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/onboarding
-- **Cấu trúc:** Onboarding | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Onboarding | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Consider providing a collection of context-specific tips instead of a single onboarding flow.
   - Keep onboarding content focused on the experience you provide.
   - Aim to display your splash screen just long enough for people to absorb the information at a glance without feeling that it’s delaying their experience.
@@ -223,8 +223,8 @@
 
 ## Searching | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/searching
-- **Cấu trúc:** Searching | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Searching | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Aim to make your app’s content searchable through a single location.
   - Use a descriptive placeholder text, a scope bar, or a title to help reinforce what someone is currently searching.
   - Provide suggestions to make searching easier.
@@ -235,8 +235,8 @@
 
 ## Settings | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/settings
-- **Cấu trúc:** Settings | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Settings | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Aim to provide default settings that give the best experience to the largest number of people.
   - Minimize the number of settings you offer.
   - Make settings available in ways people expect.
@@ -249,8 +249,8 @@
 
 ## Tab bars | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/tab-bars
-- **Cấu trúc:** Tab bars | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Tab bars | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Use a tab bar to support navigation, not to provide actions.
   - Make sure the tab bar is visible when people navigate to different sections of your app.
   - Use the appropriate number of tabs required to help people navigate your app.
@@ -261,13 +261,13 @@
   - Reserve badges for critical information so you don’t dilute their impact and meaning.
   - Avoid applying a similar color to tab labels and content layer backgrounds.
   - Choose a font for tab items, including a different font for the selected item
-- **Thông số:**
+- **Specs:**
   - The height of a tab bar is 68 points, and its top edge is 46 points from the top of the screen; you can’t change either of these values.
 
 ## Toolbars | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/toolbars
-- **Cấu trúc:** Toolbars | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Toolbars | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Choose items deliberately to avoid overcrowding.
   - Add a More menu to contain additional actions.
   - Prioritize less important actions for inclusion in the More menu.
@@ -281,8 +281,8 @@
 
 ## Typography | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/typography
-- **Cấu trúc:** Typography | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Typography | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Use font sizes that most people can read easily.
   - Keep in mind that font weight can also impact how easy text is to read.
   - Minimize the number of typefaces you use, even in a highly customized interface.
@@ -293,15 +293,15 @@
   - Increase the size of meaningful interface icons as font size increases.
   - Keep text truncation to a minimum as font size increases.
   - Avoid truncating text in scrollable regions unless people can open a separate view to read the rest of the content.
-- **Thông số:**
+- **Specs:**
   - Point size based on image resolution of 144 ppi for @2x and 216 ppi for @3x designs.
   - Point size based on image resolution of 144 ppi for @2x designs.
   - Point size based on image resolution of 72 ppi for @1x and 144 ppi for @2x designs.
 
 ## Undo and redo | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/undo-and-redo
-- **Cấu trúc:** Undo and redo | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Undo and redo | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Avoid placing unnecessary limits on the number of times people can undo or redo.
   - Consider giving people the option to revert multiple changes at once.
   - Provide undo and redo buttons only when necessary.
@@ -310,8 +310,8 @@
 
 ## Writing | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/writing
-- **Cấu trúc:** Writing | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Writing | Apple Developer Documentation · research image
+- **Key takeaways:**
   - Think about who you’re talking to, so you can figure out the type of vocabulary you’ll use.
   - Consider what people are doing while they’re using your app — both in the physical world and within the app itself.
   - Choose words that are easily understood and convey the right thing.

@@ -1,11 +1,11 @@
-# Đúc kết bài giảng — apple-design-watch
+# Session insights — apple-design-watch
 
-Đúc kết **12 bài giảng** (WWDC / Tech Talks) trong `research/03-watchos/transcripts/` — lý do đằng sau các quy chuẩn.
+Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/transcripts/` — the reasoning behind the conventions.
 
 ## There and back again: Data transfer on Apple Watch - WWDC21 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2021/10003/
-- **Cấu trúc:** There and back again: Data transfer on Apple Watch - WWDC21 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** There and back again: Data transfer on Apple Watch - WWDC21 - Videos - Apple Developer
+- **Distilled:**
   - Add a webcredentials entry with your domain name.
   - Add text content types to your text fields and secure fields.
   - Use Associated Domains to easily add password autofill functionality to your app.
@@ -19,8 +19,8 @@
 
 ## Meet watchOS 10 - WWDC23 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2023/10026/
-- **Cấu trúc:** Meet watchOS 10 - WWDC23 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Meet watchOS 10 - WWDC23 - Videos - Apple Developer
+- **Distilled:**
   - Use background colors to help users navigate or to aid in recognition of what app they're using.
   - Consider using color to help people who use your app understand their sense of place.
   - Use Vertical Pagination in place of horizontal pagination, which is more difficult to navigate on Apple Watch.
@@ -33,8 +33,8 @@
 
 ## Build widgets for the Smart Stack on Apple Watch - WWDC23 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2023/10029/
-- **Cấu trúc:** Build widgets for the Smart Stack on Apple Watch - WWDC23 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Build widgets for the Smart Stack on Apple Watch - WWDC23 - Videos - Apple Developer
+- **Distilled:**
   - Let's get started with the widget configuration by looking at the widget structure in our code.
   - Let's look at our widget's Configuration App Intent.
   - Let's move on to our widget timeline and take a look at our TimelineEntry structure.
@@ -48,8 +48,8 @@
 
 ## Design and build apps for watchOS 10 - WWDC23 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2023/10138/
-- **Cấu trúc:** Design and build apps for watchOS 10 - WWDC23 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Design and build apps for watchOS 10 - WWDC23 - Videos - Apple Developer
+- **Distilled:**
   - Strive to make your detail view so unmistakable at a glance that it doesn’t need a title.
   - And if I’m looking for the weather in New York, for example, my list of cities is just a single tap away from any of these detail views.
   - 4:16When designing for watchOS, consider the journey people will take from the moment they raise their wrist.
@@ -63,8 +63,8 @@
 
 ## Bring your Live Activity to Apple Watch - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10068/
-- **Cấu trúc:** Bring your Live Activity to Apple Watch - WWDC24 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Bring your Live Activity to Apple Watch - WWDC24 - Videos - Apple Developer
+- **Distilled:**
   - Let’s modify it to customize the Live Activity view for Apple Watch.
   - Ensure your Dynamic Island Compact Views are timely, relevant, and informative.
   - 0:53Then I’ll show you how you can customize your Live Activity view for the SmartStack.
@@ -76,8 +76,8 @@
 
 ## Build custom swimming workouts with WorkoutKit - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10084/
-- **Cấu trúc:** Build custom swimming workouts with WorkoutKit - WWDC24 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Build custom swimming workouts with WorkoutKit - WWDC24 - Videos - Apple Developer
+- **Distilled:**
   - Let me quickly recap the structure of a custom workout.
   - For example, you can simply schedule a cycling workout, leaving the user to decide if they want to do this workout outdoors or maybe indoors if it’s raining.
   - Starting in watchOS 10.4, you can specify between current and average power alerts for both range and threshold alerts.
@@ -88,8 +88,8 @@
 
 ## Design Live Activities for Apple Watch - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10098/
-- **Cấu trúc:** Design Live Activities for Apple Watch - WWDC24 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Design Live Activities for Apple Watch - WWDC24 - Videos - Apple Developer
+- **Distilled:**
   - 0:50So in this session, we’re going to cover: the improvements we’re bringing to Smart Stack, which is the primary surface for Live Activities; all the different ways you can interact with Live
   - For example, this new precipitation widget shows up 15 minutes before it rains and then disappears once the skies clear up.
   - So you can track its progress just by raising your wrist.
@@ -103,8 +103,8 @@
 
 ## What’s new in watchOS 11 - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10205/
-- **Cấu trúc:** What’s new in watchOS 11 - WWDC24 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** What’s new in watchOS 11 - WWDC24 - Videos - Apple Developer
+- **Distilled:**
   - Use the .small family for the Smart Stack or the .medium family for the Lock Screen on iOS and iPadOS.
   - Use the App Intent RelevantContext API to let the system know when your widget is likely to be most relevant.
   - Let’s take a look at how to use RelevantContext in your widgets with an example from the Reminders app.
@@ -118,8 +118,8 @@
 
 ## What’s new in widgets - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/278/
-- **Cấu trúc:** What’s new in widgets - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** What’s new in widgets - WWDC25 - Videos - Apple Developer
+- **Distilled:**
   - Use fullColor for Images that represent media content, such as album artwork or a book cover.
   - Use the same techniques I covered to make your widget look its best in these color themes.
   - Use the widgetAccentedRenderingMode modifier to customize the presentation of your images.
@@ -130,13 +130,13 @@
   - In CarPlay, glanceable information, large typography, and legibility are all important to help make your widget easy to read on the car’s
   - Widget interactions are supported on touchscreens, and you can use the CarPlay simulator available on the developer site to test your widget.
   - And check out “Meet Push Notifications Console” to see how you can easily test push notification requests.
-- **Thông số:**
+- **Specs:**
   - 15:56Second, the happy hours tend to happen around the same time.
 
 ## What’s new in watchOS 26 - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/334/
-- **Cấu trúc:** What’s new in watchOS 26 - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** What’s new in watchOS 26 - WWDC25 - Videos - Apple Developer
+- **Distilled:**
   - Let’s check out some new places where you can take your app.
   - Let’s keep exploring and keep going new places together with your apps.
   - My name is Anne, and I’m happy to be with you today to share some of the great new features for watchOS 26 and tips on how you can use them in your apps.
@@ -150,8 +150,8 @@
 
 ## Principles of great design - WWDC26 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2026/250/
-- **Cấu trúc:** Principles of great design - WWDC26 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Principles of great design - WWDC26 - Videos - Apple Developer
+- **Distilled:**
   - Take a second with it, because I think a lot of us, if we're being honest, would jump to "design is how something looks" or maybe even "design is how
   - Think about what it means to responsibly add AI capabilities to your product.
   - Think realistically about what could go wrong, and add safeguards.
@@ -165,8 +165,8 @@
 
 ## watchOS Group Lab - WWDC26 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2026/8014/
-- **Cấu trúc:** watchOS Group Lab - WWDC26 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** watchOS Group Lab - WWDC26 - Videos - Apple Developer
+- **Distilled:**
   - Let's talk about foundation models on watch.
   - Think about those core moments and experiences that really shine on the platform, with the intimate qualities of the
   - 3:22You can use PCC or you can use anything that conforms to the language model.

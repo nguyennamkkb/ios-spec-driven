@@ -1,32 +1,32 @@
 # Sources — apple-design-ipad
 
-Nền tảng: **iPad (iPadOS)** · Bộ nghiên cứu: `../../../research/02-ipad/`
+Platform: **iPad (iPadOS)** · Research set: `../../../research/02-ipad/`
 
-| Tài liệu trong skill | Nội dung |
+| Skill document | Contents |
 |---|---|
-| [`COMPONENTS.md`](COMPONENTS.md) | Tri thức theo từng phần (mục đích, cấu trúc, nguyên tắc, nên tránh, thông số, a11y) |
-| [`GUIDELINES.md`](GUIDELINES.md) | Từ điển các chủ đề Apple HIG (đúc kết) |
-| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Đúc kết bài giảng WWDC / Tech Talks |
-| [`SPECS.md`](SPECS.md) | Bảng thông số thiết kế tổng hợp, kèm nguồn |
-| [`IMAGES.md`](IMAGES.md) | Tri thức trích từ phân tích ảnh minh hoạ trong `assets/` |
-| `SOURCES.md` | File này — nguồn gốc & bản đồ dữ liệu |
+| [`COMPONENTS.md`](COMPONENTS.md) | Knowledge per component (purpose, structure, principles, avoid, specs, a11y) |
+| [`GUIDELINES.md`](GUIDELINES.md) | Dictionary of Apple HIG topics (distilled) |
+| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Distilled WWDC / Tech Talks sessions |
+| [`SPECS.md`](SPECS.md) | Consolidated design spec table, with sources |
+| [`IMAGES.md`](IMAGES.md) | Knowledge distilled from analyzing the illustration images in `assets/` |
+| `SOURCES.md` | This file — provenance & data map |
 
-## Chuyên sâu (iPad)
+## In depth (iPad)
 
-| Tài liệu | Nội dung |
+| Document | Contents |
 |---|---|
-| [`API.md`](API.md) | Scenes/cửa sổ, container hệ thống, sidebar↔tab, pointer/Pencil/keyboard, menu bar |
-| [`WINDOWS-AND-MULTITASKING.md`](WINDOWS-AND-MULTITASKING.md) | Windowing iPadOS 26, additive windows, scene, resize mượt |
-| [`NAVIGATION-SIDEBAR-TABS.md`](NAVIGATION-SIDEBAR-TABS.md) | Sidebar/tab morph, tuỳ biến, icon, drop destination |
-| [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | Việc phải làm khi lên iPadOS 26, ma trận kiểm thử, lỗi thường gặp |
+| [`API.md`](API.md) | Scenes/windows, system containers, sidebar↔tab, pointer/Pencil/keyboard, menu bar |
+| [`WINDOWS-AND-MULTITASKING.md`](WINDOWS-AND-MULTITASKING.md) | iPadOS 26 windowing, additive windows, scenes, smooth resize |
+| [`NAVIGATION-SIDEBAR-TABS.md`](NAVIGATION-SIDEBAR-TABS.md) | Sidebar/tab morph, customization, icons, drop destinations |
+| [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | What to do when adopting iPadOS 26, test matrix, common mistakes |
 
-## Bản đồ dữ liệu gốc (trong repo)
+## Source data map (in repo)
 
-- `../../../research/02-ipad/notes/` — nội dung đầy đủ từng trang tài liệu Apple
-- `../../../research/02-ipad/transcripts/` — transcript video (WWDC/Tech Talks)
-- `../../../research/02-ipad/images/` — ảnh nghiên cứu
-- `../../../research/02-ipad/DIGEST.md` — tóm tắt thô từng nguồn
-- `../../../research/OVERVIEW.md` — tổng quan 5 nền tảng
+- `../../../research/02-ipad/notes/` — full content of each Apple documentation page
+- `../../../research/02-ipad/transcripts/` — session transcripts (WWDC/Tech Talks)
+- `../../../research/02-ipad/images/` — research images
+- `../../../research/02-ipad/DIGEST.md` — rough summary of each source
+- `../../../research/OVERVIEW.md` — overview of all 5 platforms
 
-Nguồn gốc: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Truy cập qua Kimi WebBridge ngày 2026-09-24; đúc kết bởi `scripts/build_references.py`.
+Provenance: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
+Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.

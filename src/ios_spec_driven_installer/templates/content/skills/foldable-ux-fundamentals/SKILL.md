@@ -12,71 +12,71 @@ metadata:
 
 # Foldable / Dual-screen UX Fundamentals — Senior Skill
 
-> **Tham chiếu:** [POSTURES-AND-CONTINUITY](references/POSTURES-AND-CONTINUITY.md) · [FOLD-AWARE-LAYOUT](references/FOLD-AWARE-LAYOUT.md) · [EVIDENCE](references/EVIDENCE.md)
+> **References:** [POSTURES-AND-CONTINUITY](references/POSTURES-AND-CONTINUITY.md) · [FOLD-AWARE-LAYOUT](references/FOLD-AWARE-LAYOUT.md) · [EVIDENCE](references/EVIDENCE.md)
 > Apple-specific (iPhone Duo): skill `apple-design-iphone-duo`.
 
 ## 1. Platform Mindset
 
-- Thiết bị **gập** = **nhiều kích thước trong một máy** + **có nếp gập/bản lề** + **đổi posture liên tục**.
-- Người dùng chuyển **gập ↔ mở** giữa phiên (nhanh ↔ rộng), có thể dựng bàn, gập như sách.
-- Mục tiêu: **continuity** — cùng app, cùng state, chỉ đổi cách bày; **không** đứt luồng.
-- Ràng buộc gốc: **size class đổi khi gập/mở**; vùng gập/bản lề chia không gian; màn ngoài có thể có
-  camera/notch; app có thể **stop/restart** khi đổi màn.
-- Hệ quả: **size-class-first**, **một nguồn state**, **displacement** quanh nếp, **không fixed width**.
+- A **foldable** device = **multiple sizes in one machine** + **a crease/hinge** + **constantly changing posture**.
+- Users switch **folded ↔ unfolded** mid-session (quick ↔ expansive), and may prop it on a table or fold it like a book.
+- Goal: **continuity** — same app, same state, only the arrangement changes; **never** break the flow.
+- Root constraints: **size class changes when folding/unfolding**; the fold/hinge region splits the space; the outer display may have a
+  camera/notch; the app may **stop/restart** when switching displays.
+- Consequences: **size-class-first**, **single source of state**, **displacement** around the crease, **no fixed widths**.
 
 ## 2. Design Principles
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| Thiết kế theo **size class / breakpoint** | Hard-code "màn 7,6 inch" | Cùng app chạy nhiều posture |
-| **Giữ state** khi gập/mở (text, scroll, media, selection) | Reset về home | App có thể stop/restart khi đổi màn |
-| **Thêm một tầng** ngữ cảnh ở màn lớn | Nhồi nội dung không liên quan | Màn lớn cho thêm ngữ cảnh, không đổi việc |
-| **Tránh nếp gập** với nội dung/điều khiển quan trọng | Đặt control đè lên nếp | Nếp khó bấm, màn cong khó đọc |
-| **Nội dung cuộn không cần tránh** nếp | Displace cả nội dung cuộn | Cuộn tự đảm bảo liên tục |
-| Dùng **container hệ thống** (split/adaptive) | Tự dựng layout cho từng posture | Tốn công, dễ lệch hành vi |
-| Layout hai bên **bổ trợ nhau** | Hai layout như hai app khác nhau | Người dùng mở/gập liên tục |
-| Test **mọi posture** | Chỉ test gập + mở | Tabletop/book/cover có hành vi riêng |
+| Design to **size class / breakpoint** | Hard-code "7.6-inch display" | The same app runs in many postures |
+| **Preserve state** when folding/unfolding (text, scroll, media, selection) | Reset to home | The app may stop/restart when switching displays |
+| **Add one layer** of context on the large display | Stuff in unrelated content | The large display adds context, it doesn't change the task |
+| **Keep critical content/controls clear of the crease** | Place controls over the crease | The crease is hard to tap, curved glass is hard to read |
+| **Scrollable content needs no crease avoidance** | Displace scrollable content | Scrolling preserves continuity on its own |
+| Use **system containers** (split/adaptive) | Hand-build a layout per posture | Costs effort, drifts from system behavior |
+| Make the two side-by-side layouts **complement each other** | Treat two layouts like two different apps | Users fold/unfold continuously |
+| Test **every posture** | Test only folded + unfolded | Tabletop/book/cover each behave differently |
 
-**Quy tắc vàng:** *Gập/mở là một lần đổi kích thước — không phải "tải lại" trải nghiệm.*
+**Golden rule:** *Folding/unfolding is a single size change — not a "reload" of the experience.*
 
 ## 3. Information Architecture
 
-| Cấu trúc | Folded (màn ngoài) | Flat/Unfolded (màn trong) |
+| Structure | Folded (outer display) | Flat/Unfolded (inner display) |
 |---|---|---|
-| Navigation stack | ✓ một nhánh | ✓ thêm cột khi rộng |
-| Bottom nav / tab bar | ✓ | Có thể → **rail/drawer** |
+| Navigation stack | ✓ single branch | ✓ add a column when wide |
+| Bottom nav / tab bar | ✓ | May become **rail/drawer** |
 | Split view / 2 pane | ✗ | ✓ (list-detail) |
-| Supporting pane | ✗ | ✓ (bên cạnh hoặc dưới) |
-| Modal/sheet | ✓ | ✓ (cân nhắc kích thước) |
+| Supporting pane | ✗ | ✓ (alongside or below) |
+| Modal/sheet | ✓ | ✓ (consider sizing) |
 | Multi-window | ✗ | ✓ |
 
-Nguyên tắc: **cùng cây điều hướng, khác cách trình bày**; chuyển posture **không mất** navigation path/selection.
+Principle: **same navigation tree, different presentation**; switching posture **never loses** the navigation path/selection.
 
 ## 4. Layout Rules
 
-- **Size class theo posture, không theo máy:** folded ≈ compact; flat ≈ medium/expanded;
-  tabletop/book chia vùng.
-- **Không fixed width / không phụ thuộc màn hình cụ thể.**
-- **Nếp gập/bản lề:** giữ nội dung & điều khiển quan trọng **ngoài vùng gập**; không đặt điểm chạm ngay tâm.
-- **Split content khi half-opened:** tabletop ⇒ **trên/dưới**; book ⇒ **trái/phải**.
-- **Tabletop:** media/nội dung ở nửa trên, **điều khiển ở nửa dưới** (bề mặt ổn định).
-- **Book:** đọc nội dung dài; nếp là đường chia tự nhiên.
-- **Cover (flip):** edge-to-edge; tránh camera cutout; use case tập trung.
-- **Continuity:** giữ **text đã nhập, bàn phím, scroll, media, selection**; hai layout **bổ trợ**.
-- **Resize mượt:** không relayout nặng mỗi frame; asset nặng cập nhật sau tương tác.
+- **Size class follows posture, not the device:** folded ≈ compact; flat ≈ medium/expanded;
+  tabletop/book split the region.
+- **No fixed widths / no dependence on a specific display.**
+- **Crease/hinge:** keep critical content & controls **clear of the fold region**; never place a touch target dead center.
+- **Split content when half-opened:** tabletop ⇒ **top/bottom**; book ⇒ **left/right**.
+- **Tabletop:** media/content on the top half, **controls on the bottom half** (the stable surface).
+- **Book:** long-form reading; the crease is a natural divider.
+- **Cover (flip):** edge-to-edge; avoid the camera cutout; focused use case.
+- **Continuity:** preserve **typed text, keyboard, scroll, media, selection**; the two layouts **complement each other**.
+- **Smooth resize:** no heavy relayout per frame; update heavy assets after the interaction.
 
 ## 5. Component Library
 
-| Component | Lưu ý foldable |
+| Component | Foldable notes |
 |---|---|
-| **Adaptive container** | Size-class branch; reflow nhẹ khi đổi posture |
-| **Split view** | Folded ⇒ 1 pane; flat ⇒ 2 pane (giữ selection) |
-| **Supporting pane** | Ở dưới khi hẹp, bên cạnh khi rộng |
-| **Nav (bar/rail/drawer)** | Đổi dạng theo width; giữ mục đang chọn |
-| **Media/PiP** | Nửa trên khi tabletop; không ngắt khi gập |
-| **Camera** | Preview đúng ở folded/unfolded; tránh cutout |
-| **Sheet/modal** | Né nếp; kích thước theo posture |
-| **Empty/Loading/Error** | Giữ nguyên qua posture |
+| **Adaptive container** | Size-class branch; light reflow on posture change |
+| **Split view** | Folded ⇒ 1 pane; flat ⇒ 2 panes (keep selection) |
+| **Supporting pane** | Below when narrow, alongside when wide |
+| **Nav (bar/rail/drawer)** | Changes form with width; keep the selected item |
+| **Media/PiP** | Top half in tabletop; never interrupt on fold |
+| **Camera** | Correct preview in folded/unfolded; avoid the cutout |
+| **Sheet/modal** | Avoid the crease; size by posture |
+| **Empty/Loading/Error** | Unchanged across postures |
 
 ## 6. Screen Inventory
 
@@ -89,69 +89,69 @@ Continue · Expand · Split · Overlay · Displace · Reframe · Resume.
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Touch** | ≥ 44 pt/48 dp ở cả hai màn; tránh vùng gập |
-| **Hinge/fold** | Coi gập/mở như **resize** (tái bố cục, không restart); API bản lề cho **hiệu ứng**, không layout |
-| **Gestures** | Cử chỉ hệ thống; không tự chế |
-| **Keyboard/pointer** | Hỗ trợ ở màn lớn (như tablet) |
-| **Multi-window** | Hỗ trợ multi-instance/PiP nếu nền tảng cho phép |
+| **Touch** | ≥ 44 pt/48 dp on both displays; avoid the fold region |
+| **Hinge/fold** | Treat fold/unfold as **resize** (relay out, don't restart); hinge APIs are for **effects**, not layout |
+| **Gestures** | System gestures; don't invent your own |
+| **Keyboard/pointer** | Support on the large display (like a tablet) |
+| **Multi-window** | Support multi-instance/PiP where the platform allows |
 
 ## 9. Accessibility
 
-- **Target** ≥ 44 pt/48 dp cả hai màn; **tránh vùng gập** cho điểm chạm.
-- **Screen reader:** focus/state giữ khi đổi posture; công bố khi bố cục đổi lớn.
-- **Text scaling** lớn ⇒ tái bố cục cột, không cắt chữ.
-- **Reduce Motion** khi reflow; **RTL** đảo đúng.
-- **Checklist:** [ ] state qua posture · [ ] target · [ ] tránh nếp · [ ] text scale · [ ] reduce motion · [ ] RTL.
+- **Targets** ≥ 44 pt/48 dp on both displays; keep touch targets **clear of the fold**.
+- **Screen reader:** focus/state preserved across posture changes; announce major layout changes.
+- Large **text scaling** ⇒ reflow columns, never clip text.
+- Honor **Reduce Motion** during reflow; mirror **RTL** correctly.
+- **Checklist:** [ ] state across postures · [ ] targets · [ ] crease avoidance · [ ] text scale · [ ] reduce motion · [ ] RTL.
 
 ## 10. Performance Rules
 
-- **Không reload** dữ liệu khi đổi posture (cache + một nguồn state).
-- Reflow **rẻ**; tránh dựng lại view tree.
-- Không animation nặng khi gập/mở.
-- Không phân cấp sâu; giữ navigation stack.
-- 2 màn hình/multi-instance ⇒ quản lý bộ nhớ.
+- **No data reload** on posture change (cache + single source of state).
+- Keep reflow **cheap**; avoid rebuilding the view tree.
+- No heavy animation while folding/unfolding.
+- No deep hierarchies; preserve the navigation stack.
+- Two displays/multi-instance ⇒ manage memory.
 
 ## 11. Senior Review Checklist
 
-- [ ] Continuity: gập/mở giữa phiên không mất state (text/scroll/media/selection/nav).
-- [ ] Posture matrix: folded, flat, tabletop, book, cover (+ tent nếu có).
-- [ ] Không fixed width / không phụ thuộc màn hình.
-- [ ] Tránh nếp cho nội dung/điều khiển quan trọng; nội dung cuộn không bị displace.
-- [ ] IA: 1 pane ↔ 2 pane; chỉ **thêm một tầng**; không mất mục đang chọn.
-- [ ] Tabletop: điều khiển ở nửa dưới; media nửa trên.
-- [ ] Hai layout **bổ trợ**; không mất chức năng.
-- [ ] A11y + RTL + text scale lớn.
-- [ ] Multi-window/PiP OK; state giữ.
-- [ ] Test cả hai màn + mọi posture.
+- [ ] Continuity: folding/unfolding mid-session loses no state (text/scroll/media/selection/nav).
+- [ ] Posture matrix: folded, flat, tabletop, book, cover (+ tent where applicable).
+- [ ] No fixed widths / no display dependence.
+- [ ] Crease avoided for critical content/controls; scrollable content not displaced.
+- [ ] IA: 1 pane ↔ 2 panes; only **add one layer**; never lose the selected item.
+- [ ] Tabletop: controls on the bottom half; media on the top half.
+- [ ] The two layouts **complement each other**; no lost functionality.
+- [ ] A11y + RTL + large text scale.
+- [ ] Multi-window/PiP OK; state preserved.
+- [ ] Test both displays + every posture.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Failure | Why it's wrong |
 |---|---|
-| Bê UI phone kéo giãn | Lãng phí màn lớn; dòng quá dài |
-| Fixed width / số đo theo màn | Vỡ ở posture khác |
-| Reset khi gập/mở | Mất continuity |
-| Ẩn tính năng ở màn ngoài | Người dùng tưởng mất chức năng |
-| Hai state riêng cho hai màn | Dữ liệu lệch |
-| Đặt control lên nếp | Khó bấm, che nội dung |
-| Displace nội dung cuộn | Phá liên tục |
-| Dừng media khi đổi posture | Phá trải nghiệm |
-| Không test tabletop/book/cover | Lỗi chỉ xuất hiện ở posture đó |
-| Khoá portrait trên màn lớn | Letterbox, mất không gian |
+| Stretch phone UI wide | Wastes the large display; lines too long |
+| Fixed widths / per-display metrics | Breaks in other postures |
+| Reset on fold/unfold | Loses continuity |
+| Hiding features on the outer display | Users think the feature is gone |
+| Two separate states for two displays | Data diverges |
+| Placing controls on the crease | Hard to tap, obscures content |
+| Displacing scrollable content | Breaks continuity |
+| Stopping media on posture change | Breaks the experience |
+| Not testing tabletop/book/cover | Bugs only surface in that posture |
+| Locking portrait on the large display | Letterboxes, wastes space |
 
 ## 13. Design System Rules
 
-| Hạng mục | Quy định |
+| Category | Rule |
 |---|---|
-| **Typography** | Text scale; giới hạn độ rộng đọc ở màn lớn; không scale chữ theo màn |
-| **Spacing** | Nhịp 4/8; lề 16; giữ vùng an toàn quanh nếp |
-| **Radius** | Theo hệ thống; nội dung không chạm vùng cong/nếp |
-| **Elevation** | Material hệ thống; không shadow nặng |
-| **Motion** | Reflow 200–300 ms; tôn trọng Reduce Motion |
-| **Color** | Semantic; dark mode; contrast đạt ở cả hai màn |
-| **Adaptivity** | **Size-class-first**; một nguồn state; không hard-code màn hình |
+| **Typography** | Text scale; cap reading width on large displays; never scale type with the display |
+| **Spacing** | 4/8 rhythm; 16 margins; keep a safe zone around the crease |
+| **Radius** | Per system; keep content clear of curved/crease zones |
+| **Elevation** | System material; no heavy shadows |
+| **Motion** | 200–300 ms reflow; honor Reduce Motion |
+| **Color** | Semantic; dark mode; contrast passes on both displays |
+| **Adaptivity** | **Size-class-first**; single source of state; no hard-coded displays |
 
 ## 14. AI Decision Framework
 
@@ -160,21 +160,21 @@ IF foldable / dual-screen
 THEN
   Goal      = continuity across postures
   Layout    = size-class-first; 1 pane ↔ 2 pane
-  Nav       = cùng cây; bar ↔ rail/drawer; KHÔNG reset khi đổi posture
-  State     = một nguồn; giữ text/scroll/media/selection
-  Regions   = tránh nếp/bản lề cho nội dung & điều khiển quan trọng
-  Ưu tiên   = 1) Liền mạch  2) Nội dung  3) Hành động
-  Bắt buộc  = không fixed width · state giữ · hai layout bổ trợ · test mọi posture
-  Tránh     = hard-code màn · 2 state · dừng media · control trên nếp · khoá portrait
+  Nav       = same tree; bar ↔ rail/drawer; NEVER reset on posture change
+  State     = single source; preserve text/scroll/media/selection
+  Regions   = keep critical content & controls clear of crease/hinge
+  Priority  = 1) Seamlessness  2) Content  3) Actions
+  Required  = no fixed widths · state preserved · layouts complement · test every posture
+  Avoid     = hard-coded displays · 2 states · stopped media · controls on crease · portrait lock
 
-IF gập/mở giữa phiên        THEN giữ nguyên state + vị trí (không restart)
-IF tabletop                 THEN media/nội dung nửa trên, điều khiển nửa dưới
-IF book                     THEN chia trái/phải; đọc nội dung dài; nếp là divider
-IF flat & rộng              THEN 2 pane (list-detail/supporting), nav rail/drawer
-IF cover (flip)             THEN edge-to-edge, tránh cutout, use case tập trung
-IF nội dung cuộn            THEN KHÔNG displace
-IF có multi-window/PiP      THEN hỗ trợ + giữ state; không khoá portrait
-IF text scale lớn           THEN tái bố cục cột (2→1) thay vì cắt chữ
+IF folded/unfolded mid-session THEN preserve state + position (no restart)
+IF tabletop                 THEN media/content on top half, controls on bottom half
+IF book                     THEN split left/right; long-form reading; crease is the divider
+IF flat & wide              THEN 2 panes (list-detail/supporting), nav rail/drawer
+IF cover (flip)             THEN edge-to-edge, avoid cutout, focused use case
+IF scrollable content       THEN do NOT displace
+IF multi-window/PiP exists  THEN support + preserve state; no portrait lock
+IF large text scale         THEN reflow columns (2→1) instead of clipping text
 ```
 
-**Nguồn:** `research/05-iphone-duo/`, `research/02-ipad/`, `research/07-mobile-ux/` · [EVIDENCE.md](references/EVIDENCE.md).
+**Sources:** `research/05-iphone-duo/`, `research/02-ipad/`, `research/07-mobile-ux/` · [EVIDENCE.md](references/EVIDENCE.md).

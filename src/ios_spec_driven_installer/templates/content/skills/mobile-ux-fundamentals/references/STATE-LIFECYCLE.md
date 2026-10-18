@@ -1,79 +1,79 @@
-# Vòng đời trạng thái màn hình
+# Screen state lifecycle
 
-> Nguồn: state-first design, NN/g (empty states), Carbon (loading pattern), thực hành ngành.
+> Sources: state-first design, NN/g (empty states), Carbon (loading pattern), industry practice.
 
-## 1. Máy trạng thái chuẩn
+## 1. Canonical state machine
 
 ```
 idle     -> FETCH -> loading
-loading  -> SUCCESS(data rỗng)     -> empty
-loading  -> SUCCESS(data)          -> success
-loading  -> SUCCESS(data một phần) -> partial
-loading  -> ERROR(mạng)            -> offline
-loading  -> ERROR(server)          -> error
-conflict (cộng tác)                 -> conflict
+loading  -> SUCCESS(empty data)      -> empty
+loading  -> SUCCESS(data)            -> success
+loading  -> SUCCESS(partial data)    -> partial
+loading  -> ERROR(network)           -> offline
+loading  -> ERROR(server)            -> error
+conflict (collaboration)             -> conflict
 ```
 
-> Dùng **state machine / enum**, không dùng cờ boolean chồng chéo (`isLoading && !isError` rất dễ sai).
+> Use a **state machine / enum**, not overlapping boolean flags (`isLoading && !isError` goes wrong fast).
 
-## 2. Từng trạng thái
+## 2. Each state
 
-| State | Phải có | Lỗi thường gặp |
+| State | Must have | Common mistake |
 |---|---|---|
-| **Idle** | Hành động chính rõ ràng | Coi "form trống" là idle (nó là **empty**) |
-| **Loading** | **Skeleton khớp layout thật**; hiện **sau ~200 ms**; trần **~5 s** rồi chuyển progress/timeout | Spinner giữa màn trắng; skeleton nhấp nháy khi mạng nhanh |
-| **Empty** | Giải thích **vì sao trống** + **CTA** + (tuỳ) visual | "No data"; màn trắng |
-| **Error** | **Cụ thể**, **hành động được**, **phục hồi được** (Retry) | "Đã xảy ra lỗi"; dead-end |
-| **Partial** | Xử lý khi nhiều nguồn dữ liệu, một phần lỗi | Coi như success |
-| **Offline** | Nội dung thay thế + đồng bộ lại sau | Spinner vô tận |
-| **Success** | Xác nhận **không chỉ bằng màu** | Chỉ đổi màu xanh |
-| **Conflict** | Giải quyết xung đột (cộng tác) | Ghi đè âm thầm |
+| **Idle** | Clear primary action | Treating a "blank form" as idle (it's **empty**) |
+| **Loading** | **Skeleton matching the real layout**; shows **after ~200 ms**; cap **~5 s** then switch to progress/timeout | Spinner on a white screen; skeleton flickering on fast networks |
+| **Empty** | Explains **why it's empty** + **CTA** + (optional) visual | "No data"; blank screen |
+| **Error** | **Specific**, **actionable**, **recoverable** (Retry) | "Something went wrong"; dead end |
+| **Partial** | Handles multi-source data with one source failing | Treated as success |
+| **Offline** | Replacement content + re-sync later | Endless spinner |
+| **Success** | Confirmation with **more than color** | Color change to green only |
+| **Conflict** | Conflict resolution (collaboration) | Silent overwrite |
 
-## 3. Skeleton — quy tắc
+## 3. Skeleton — rules
 
-- **Khớp layout cuối** (cùng grid, cùng cỡ ô, cùng số dòng ước lượng) ⇒ tránh layout shift.
-- Hiện **sau 200 ms** — tránh nháy với phản hồi nhanh.
-- **Trần ~5 s** — sau đó chuyển sang progress/timeout + retry.
-- **Pulse/shimmer nhẹ**; không thêm spinner chồng lên skeleton (một tín hiệu là đủ).
-- Giữ **ổn định** phần cố định (avatar, title); skeleton phần biến đổi (body, list).
-- A11y: khối skeleton **`aria-hidden`**, container chuyển đổi **`aria-busy`**, có **live region** báo.
+- **Match the final layout** (same grid, same cell size, same estimated line count) ⇒ avoid layout shift.
+- Show **after 200 ms** — avoids flashing on fast responses.
+- **Cap ~5 s** — then switch to progress/timeout + retry.
+- **Gentle pulse/shimmer**; don't stack a spinner on a skeleton (one signal is enough).
+- Keep fixed parts **stable** (avatar, title); skeletonize the variable parts (body, list).
+- A11y: skeleton blocks are **`aria-hidden`**, the switching container is **`aria-busy`**, with a **live region** announcing.
 
-## 4. Empty state — anatomy & loại
+## 4. Empty state — anatomy & types
 
 ```
-Visual (tuỳ chọn) · Header (trạng thái) · Explainer (vì sao + lợi ích) · CTA
+Visual (optional) · Header (state) · Explainer (why + benefit) · CTA
 ```
 
-Luôn trả lời 3 câu: **đang xảy ra gì · vì sao · làm gì tiếp**.
+Always answer 3 questions: **what's happening · why · what next**.
 
-| Loại | Ngữ cảnh | Thiết kế |
+| Type | Context | Design |
 |---|---|---|
-| **First-time (pending user action)** | Người dùng chưa tạo gì | Giới thiệu mục này là gì, lợi ích, CTA tạo mục đầu tiên |
-| **No results** | Tìm/lọc không ra | Gợi ý nới filter, sửa từ khoá |
-| **Cleared** | Người dùng xoá hết | Xác nhận + CTA/hoàn tác nếu cần |
-| **Gated / paywall** | Cần nâng cấp/quyền | Nêu giá trị + đường nâng cấp |
+| **First-time (pending user action)** | User hasn't created anything yet | Introduce what this is, the benefit, CTA to create the first item |
+| **No results** | Search/filter finds nothing | Suggest loosening filters, fixing keywords |
+| **Cleared** | User deleted everything | Confirm + CTA/undo as needed |
+| **Gated / paywall** | Upgrade/permission needed | State the value + upgrade path |
 
-> Empty state là **onboarding miễn phí** — first-time user gặp nó trước mọi màn khác.
+> An empty state is **free onboarding** — first-time users meet it before every other screen.
 
-## 5. Error state — quy tắc
+## 5. Error state — rules
 
-- **Cụ thể** thắng chung chung; **hành động được** thắng dead-end; **phục hồi được** thắng fatal.
-- Field-level: chỉ rõ trường nào, sai gì, sửa thế nào; giữ dữ liệu người dùng đã nhập.
-- Page-level: giữ **navigation**, có **Retry**, có đường liên hệ/trợ giúp.
-- Không hiển thị mã lỗi trần trụi; ghi log kỹ thuật ra monitoring.
-- Thông báo qua screen reader (live region).
+- **Specific** beats generic; **actionable** beats dead-end; **recoverable** beats fatal.
+- Field-level: say which field, what's wrong, how to fix; keep what the user already typed.
+- Page-level: keep **navigation**, offer **Retry**, offer a contact/help path.
+- Don't show raw error codes; log technical detail to monitoring.
+- Announce via screen reader (live region).
 
-## 6. Ưu tiên thiết kế
+## 6. Design priority
 
-> **Thiết kế "unhappy path" trước** (loading/empty/error) ⇒ happy path sẽ chuẩn hơn, vì các trạng thái
-> này đặt ra ràng buộc thật cho layout và copy.
+> **Design the "unhappy path" first** (loading/empty/error) ⇒ the happy path gets better, because these states
+> impose the real constraints on layout and copy.
 
 ## 7. Checklist
 
-- [ ] Có đủ **idle · loading · empty · error** (+ partial/offline/conflict nếu cần).
-- [ ] Skeleton khớp layout, hiện sau 200 ms, không gây shift.
-- [ ] Empty giải thích + CTA; là onboarding.
-- [ ] Error cụ thể + phục hồi được; không dead-end; giữ dữ liệu đã nhập.
-- [ ] Offline có nội dung thay thế.
-- [ ] Dùng state machine, không dùng boolean chồng chéo.
-- [ ] Trạng thái công bố được cho screen reader.
+- [ ] Has **idle · loading · empty · error** (+ partial/offline/conflict as needed).
+- [ ] Skeleton matches layout, shows after 200 ms, causes no shift.
+- [ ] Empty explains + CTA; doubles as onboarding.
+- [ ] Error specific + recoverable; no dead ends; keeps entered data.
+- [ ] Offline has replacement content.
+- [ ] Uses a state machine, not overlapping booleans.
+- [ ] States announced to screen readers.

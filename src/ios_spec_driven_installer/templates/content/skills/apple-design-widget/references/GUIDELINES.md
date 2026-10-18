@@ -1,11 +1,11 @@
-# Từ điển HIG — apple-design-widget
+# HIG Dictionary — apple-design-widget
 
-Đúc kết **5 trang Apple Human Interface Guidelines** trong `research/04-widget/notes/`. Bản tổng hợp, không nguyên văn.
+Distilled from **5 Apple Human Interface Guidelines pages** in `research/04-widget/notes/`. A synthesis, not verbatim.
 
 ## Controls | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/controls
-- **Cấu trúc:** Controls | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Controls | Apple Developer Documentation · Research notes
+- **Summary:**
   - Update controls when someone interacts with them, when an action completes, or remotely with a push notification.
   - Update the contents of a control to accurately reflect the state and show if an action is still in progress.
   - Choose a descriptive symbol that suggests the behavior of the control.
@@ -17,8 +17,8 @@
 
 ## Live Activities | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/live-activities
-- **Cấu trúc:** Live Activities | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Live Activities | Apple Developer Documentation · Research notes
+- **Summary:**
   - Think about what information people find most useful and prioritize sharing it in a concise way.
   - Use large, heavier-weight text — a medium weight or higher.
   - Use small text sparingly and make sure key information is legible at a glance.
@@ -29,21 +29,21 @@
   - Use consistent margins and concentric placement.
   - Use even, matching margins between rounded shapes and the edges of the Live Activity, including corners, to ensure a harmonious fit.
   - Keep content compact and snug within a margin that’s concentric to the outer edge of the Live Activity.
-- **Thông số:**
+- **Specs:**
   - When someone taps it, it transitions to the Lock Screen presentation, scaled up by 2x to fill the screen.
   - The standard layout margin for Live Activities on the Lock Screen is 14 points.
   - The Dynamic Island uses a corner radius of 44 points, and its rounded corner shape matches the TrueDepth camera.
 
 ## Snippets | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/snippets
-- **Cấu trúc:** Snippets | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Snippets | Apple Developer Documentation · Research notes
+- **Summary:**
   - Choose a descriptive label for a confirmation snippet’s primary button.
 
 ## Widgets | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/widgets
-- **Cấu trúc:** Widgets | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Widgets | Apple Developer Documentation · Research notes
+- **Summary:**
   - Consider the following aspects when you design widgets:
   - Note that people can customize the Lock Screen with a tint color, and the system applies a red tint for widgets that appear on iPhone in StandBy in low-light conditions.
   - Choose simple ideas that relate to your app’s main purpose.
@@ -54,7 +54,7 @@
   - Display only the information that’s directly related to the widget’s main purpose.
   - Choose between automatically displaying content and letting people customize displayed information.
   - Avoid mirroring your widget’s appearance within your app.
-- **Thông số:**
+- **Specs:**
   - Use the standard margin width for widgets — 16 points for most widgets — to avoid crowding their edges and creating a cluttered appearance.
   - If you need to use tighter margins — for example, to create content groupings for graphics, buttons, or background shapes — setting margins of 11 points can work well.
   - In general, display text using fonts at 11 points or larger.
@@ -63,6 +63,6 @@
 
 ## Glanceable widgets — Android/Material
 `web` · https://developer.android.com/design/ui/widget
-- **Cấu trúc:** Widget glanceable (Android/Material) · Nguyên tắc · Kích thước & co giãn · Style & theme · Checklist
-- **Thông số:**
-  - - Ước lượng theo lưới ô: 1 ô ≈ **40 dp**, n ô ≈ **70×n − 30 dp**; khai `minWidth/minHeight` thận trọng
+- **Structure:** Glanceable widget (Android/Material) · Principles · Sizing & resizing · Style & theme · Checklist
+- **Specs:**
+  - - Grid estimate: 1 cell ≈ **40 dp**, n cells ≈ **70×n − 30 dp**; declare `minWidth/minHeight` conservatively

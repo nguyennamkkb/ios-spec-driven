@@ -12,21 +12,21 @@ metadata:
 
 # Mobile UX Fundamentals — Senior Skill
 
-> **Tham chiếu:** [TOUCH-AND-TARGETS](references/TOUCH-AND-TARGETS.md) · [INTERACTION-STATES](references/INTERACTION-STATES.md) · [HIERARCHY](references/HIERARCHY.md) · [PRESENTATION](references/PRESENTATION.md) · [STATE-LIFECYCLE](references/STATE-LIFECYCLE.md) · [FEEDBACK-AND-TIMING](references/FEEDBACK-AND-TIMING.md) · [GESTURES-AND-A11Y](references/GESTURES-AND-A11Y.md) · [EVIDENCE](references/EVIDENCE.md) · [SOURCES](references/SOURCES.md)
+> **References:** [TOUCH-AND-TARGETS](references/TOUCH-AND-TARGETS.md) · [INTERACTION-STATES](references/INTERACTION-STATES.md) · [HIERARCHY](references/HIERARCHY.md) · [PRESENTATION](references/PRESENTATION.md) · [STATE-LIFECYCLE](references/STATE-LIFECYCLE.md) · [FEEDBACK-AND-TIMING](references/FEEDBACK-AND-TIMING.md) · [GESTURES-AND-A11Y](references/GESTURES-AND-A11Y.md) · [EVIDENCE](references/EVIDENCE.md) · [SOURCES](references/SOURCES.md)
 
-> Nguồn: WCAG 2.2 (W3C), Apple HIG, Material Design 3, IBM Carbon, Nielsen Norman Group,
-> nghiên cứu ergonomics của Steven Hoober + thực hành ngành. Chi tiết thô: `research/07-mobile-ux/`.
-> Đây là **lớp nền tảng chung**; khi làm trong hệ Apple, dùng kèm skill nền tảng tương ứng.
+> Sources: WCAG 2.2 (W3C), Apple HIG, Material Design 3, IBM Carbon, Nielsen Norman Group,
+> Steven Hoober's ergonomics research + industry practice. Raw detail: `research/07-mobile-ux/`.
+> This is the shared **foundation layer**; when working in the Apple ecosystem, pair it with the matching platform skill.
 
 ## 1. Platform Mindset
 
-- **Điện thoại là gì trong đời sống:** thiết bị **cá nhân, luôn bên người, dùng khi bị phân tán**.
-  Người dùng thường: một tay, đang di chuyển, ngoài sáng, có việc khác đang chờ.
-- **Mục tiêu:** giúp hoàn tất việc **nhanh, rõ, và tha thứ lỗi** — không phải phô diễn thiết kế.
-- **Ràng buộc gốc:** (1) ngón tay to hơn điểm ảnh; (2) màn nhỏ ⇒ chú ý ngắn; (3) ngữ cảnh thay đổi
-  (mạng, ánh sáng, một tay, pin); (4) người dùng **không đọc, họ quét**.
-- **Hệ quả:** vùng chạm đủ lớn · một mục tiêu/màn · thứ bậc rõ · trạng thái đầy đủ · phản hồi tức thời ·
-  luồng ngắn và có lối thoát.
+- **What the phone is in daily life:** a **personal, always-with-you device used while distracted**.
+  Users are typically: one-handed, on the move, in bright light, with something else waiting.
+- **Goal:** help them finish the task **fast, clearly, and forgivingly** — not to show off design.
+- **Root constraints:** (1) fingers are bigger than pixels; (2) small screen ⇒ short attention; (3) shifting context
+  (network, light, one hand, battery); (4) users **don't read, they scan**.
+- **Consequences:** large enough touch areas · one goal/screen · clear hierarchy · complete states · instant feedback ·
+  short flows with an exit.
 
 ## 2. Design Principles
 
@@ -34,231 +34,231 @@ metadata:
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| Vùng chạm ≥ **44×44 pt / 48×48 dp** (sàn **24×24 px**) | Icon 16 px không mở rộng vùng chạm | Ngón tay không chính xác như chuột |
-| **Một primary action** mỗi màn | Nhiều nút nổi ngang nhau | Nhiều primary sẽ triệt tiêu nhau |
-| Hành động chính trong **green zone** (đáy) | CTA quan trọng ở góc trên | Ngón cái không với tới / phải đổi tay |
-| Nhãn nút = **động từ + kết quả** | "OK", "Submit", "Continue" chung chung | Người dùng cần biết *chuyện gì sẽ xảy ra* |
-| Phản hồi **< 100 ms** cho mọi tap | Im lặng sau khi bấm | Người dùng tự hỏi "đã nhận chưa?" |
-| Thiết kế **loading/empty/error/offline** cùng màn chính | Chỉ làm happy path | First-time user gặp empty state trước tiên |
-| Lỗi nêu **nguyên nhân + cách sửa** | "Đã xảy ra lỗi" | Lỗi không phục hồi = dead-end |
-| Cho **undo** cho hành động phá huỷ | Chỉ hỏi confirm mọi thứ | Undo nhẹ nhàng hơn; confirm gây mệt |
-| Mọi cử chỉ có **đường thay thế** | Cử chỉ ẩn là cách duy nhất | Không khám phá được + kém a11y |
-| Thiết kế cho **một tay, cả trái lẫn phải** | Giả định hai tay, tay phải | 49% dùng một tay, 33% trong đó là tay trái |
+| Touch areas ≥ **44×44 pt / 48×48 dp** (floor **24×24 px**) | 16 px icon with no expanded touch area | Fingers aren't as precise as a mouse |
+| **One primary action** per screen | Many equally prominent buttons | Multiple primaries cancel each other out |
+| Primary action in the **green zone** (bottom) | Important CTA in the top corner | The thumb can't reach / must switch hands |
+| Button labels = **verb + outcome** | Generic "OK", "Submit", "Continue" | Users need to know *what will happen* |
+| Feedback in **< 100 ms** for every tap | Silence after tapping | Users wonder "did it register?" |
+| Design **loading/empty/error/offline** alongside the main screen | Only the happy path | First-time users meet the empty state first |
+| Errors state the **cause + fix** | "Something went wrong" | An unrecoverable error = dead end |
+| Offer **undo** for destructive actions | Confirm everything | Undo is gentler; confirms cause fatigue |
+| Every gesture has a **fallback** | Hidden gesture as the only path | Undiscoverable + poor a11y |
+| Design for **one-handed use, left and right** | Assume two hands, right hand | 49% use one hand, 33% of them left-handed |
 
-**Quy tắc vàng:** *Nếu người dùng phải suy nghĩ về việc "chạm ở đâu" hoặc "chuyện gì vừa xảy ra",
-thiết kế đang thất bại.*
+**Golden rule:** *If users have to think about "where to tap" or "what just happened",
+the design is failing.*
 
 ## 3. Information Architecture
 
-| Quyết định | Hướng dẫn |
+| Decision | Guidance |
 |---|---|
-| **Độ sâu vs độ rộng** | Ưu tiên **rộng hơn sâu**: 3–5 mục ngang cấp > cây 5 tầng |
-| **Điều hướng chính** | Bottom navigation/tab bar (3–5 mục), ổn định, không tự đổi |
-| **Tiến sâu** | Push/navigation stack cho một nhánh; ≤ 3 tầng tới nội dung chính |
-| **Tác vụ tách biệt** | Modal/sheet — luôn có Close/Back rõ |
-| **Nội dung phụ** | Progressive disclosure (menu, expand, nested) |
-| **Hành động phụ của một item** | Context menu / overflow, **không** để hành động chính ở đó |
-| **Hành động phá huỷ** | Tách khỏi hành động chính; cần confirm hoặc undo |
+| **Depth vs breadth** | Prefer **broader over deeper**: 3–5 same-level items > a 5-level tree |
+| **Primary navigation** | Bottom navigation/tab bar (3–5 items), stable, never self-rearranging |
+| **Drilling down** | Push/navigation stack for one branch; ≤ 3 levels to core content |
+| **Separate tasks** | Modal/sheet — always with a clear Close/Back |
+| **Secondary content** | Progressive disclosure (menu, expand, nested) |
+| **Secondary actions on an item** | Context menu / overflow, **never** put the primary action there |
+| **Destructive actions** | Separated from the primary action; need confirm or undo |
 
-**Nguyên tắc:** mỗi màn trả lời được 3 câu — *Tôi đang ở đâu? Tôi làm được gì? Tôi thoát thế nào?*
+**Principle:** every screen answers 3 questions — *Where am I? What can I do? How do I get out?*
 
 ## 4. Layout Rules
 
-- **Thumb zone (Hoober):** Green (đáy giữa) = hành động chính · Yellow (nửa dưới hai bên) = phụ ·
-  Red (đỉnh, góc xa) = hiếm dùng. **67%** người dùng ngón cái **phải** khi một tay.
-- **Kích thước theo vị trí:** mép trên ~**11 mm**, giữa ~**7 mm**, đáy ~**12 mm** (ngón cái tiếp cận
-  đáy ở góc phẳng hơn ⇒ cần vùng chạm lớn hơn).
-- **Nhịp & lề:** grid 4/8 pt; lề màn 16 pt; padding control 12/24 pt.
-- **Safe area:** chừa tai thỏ/status bar/home indicator; nội dung cuộn được phép chạy dưới thanh.
-- **Một cột** trên điện thoại; không bảng nhiều cột.
-- **Dynamic Type / font scale:** layout phải tái bố cục, không cắt chữ; text phụ ≥ 11 pt.
-- **Mật độ:** thoáng hơn desktop; nhóm bằng khoảng trắng, không bằng đường kẻ dày.
-- **Orientation:** portrait là mặc định; landscape chỉ khi có lý do (media, game).
-- **Bàn phím:** không che field đang nhập; có nút Done/Next đúng loại bàn phím.
+- **Thumb zone (Hoober):** Green (bottom center) = primary actions · Yellow (lower halves on both sides) = secondary ·
+  Red (top, far corners) = rarely used. **67%** of one-handed users use the **right** thumb.
+- **Size by position:** top edge ~**11 mm**, middle ~**7 mm**, bottom ~**12 mm** (the thumb meets the
+  bottom at a flatter angle ⇒ needs a larger touch area).
+- **Rhythm & margins:** 4/8 pt grid; 16 pt screen margins; 12/24 pt control padding.
+- **Safe area:** leave room for notch/status bar/home indicator; scrollable content may run under bars.
+- **One column** on phones; no multi-column tables.
+- **Dynamic Type / font scale:** layout must reflow, never clip text; secondary text ≥ 11 pt.
+- **Density:** airier than desktop; group with whitespace, not heavy rules.
+- **Orientation:** portrait is the default; landscape only with a reason (media, games).
+- **Keyboard:** must not cover the field being edited; has the right Done/Next key for the keyboard type.
 
 ## 5. Component Library
 
 | Component | Purpose | Anatomy | States | Best practices | A11y | Failure |
 |---|---|---|---|---|---|---|
-| **Button** | Hành động | Label ± icon, container, hit area | enabled/disabled/pressed/loading (+hover/focus) | 1 primary/view; secondary/tertiary/ghost hạ dần; nhãn động từ | ≥44×44; contrast 3:1/4.5:1; focus ring | Nhiều primary; nhãn mơ hồ; loading ẩn label |
-| **Icon button** | Hành động nhỏ gọn | Icon + hit area mở rộng | như button | Mở rộng vùng chạm bằng padding; tooltip/label ẩn | `aria-label`/`accessibilityLabel` | Icon 16 px không padding |
-| **Text field** | Nhập liệu | Label, field, helper/error | idle/focus/error/disabled/filled | Label **luôn hiện**; bàn phím đúng loại; autofill | Error nêu cách sửa; label liên kết | Placeholder thay label; lỗi chung chung |
-| **List / row** | Dữ liệu tuần tự | Leading, content, trailing | default/pressed/selected/disabled | Row = 1 mục; swipe có alternative | Row = 1 phần tử; đủ nghĩa | Bảng desktop thu nhỏ |
-| **Card** | Nhóm nội dung | Media, title, meta, action | default/pressed/selected | 1 hành động chính/card; không lồng card | Toàn card là 1 target hoặc có nút rõ | Card lồng card, nhiều link |
-| **Bottom navigation** | Điều hướng ngang cấp | 3–5 item icon+label | selected/unselected/badge | Không > 5; giữ trạng thái; icon+label | Công bố "tab x/y" | Đổi tab = hành động phá huỷ |
-| **Search** | Tìm | Field + suggestions + results | idle/typing/results/empty/error | Recents + suggestions; empty có gợi ý | Không chỉ placeholder | Không kết quả mà không gợi ý |
-| **Filter / chip** | Thu hẹp kết quả | Chip ± icon | on/off/disabled | Hiện filter đang áp dụng + "Xoá hết" | Chip = toggle, công bố trạng thái | Filter ngầm |
-| **Bottom sheet** | Tác vụ ngữ cảnh | Grabber, header, content, detents | collapsed/expanded/dismissed | Tương tác **ngắn**; có Close + Back; **không stack** | Focus vào sheet; trả focus | Sheet chứa luồng dài; stack sheet |
-| **Dialog / alert** | Quyết định chặn | Title, message, ≤2 nút | open/closed | Chỉ khi **cần** quyết định; nút huỷ rõ | Focus vào nút mặc định | Lạm dụng cho mọi thông báo |
-| **Snackbar / toast** | Phản hồi nhẹ | Text ± 1 action | appears/dismissed | ≤1 action; không che nav/FAB; không stack | Live region công bố | Là cách duy nhất tới use case chính |
-| **Banner** | Trạng thái bền | Icon + text ± action | info/warning/error | Offline/mất kết nối/lỗi toàn cục | role/status | Banner mang hành động duy nhất |
-| **Skeleton** | Đang tải | Khối khớp layout | shimmer | Khớp layout thật; hiện **sau 200 ms**; trần ~5 s | `aria-hidden` khối + `aria-busy` container | Skeleton lệch layout ⇒ shift |
-| **Empty state** | Giải thích trống | Visual, header, explainer, CTA | first-run/no-results/error | Trả lời *gì/vì sao/làm gì*; là onboarding | Đọc được | Màn trắng |
-| **Error state** | Lỗi + phục hồi | Icon, message, action | inline/field/page | Cụ thể, hành động được, phục hồi được | Thông báo qua screen reader | "Đã xảy ra lỗi" |
-| **Progress** | Tiến trình | bar/ring/spinner | determinate/indeterminate | Determinate khi biết %; > 10 s có huỷ | Công bố giá trị | Spinner vô định cho việc biết trước |
+| **Button** | Action | Label ± icon, container, hit area | enabled/disabled/pressed/loading (+hover/focus) | 1 primary/view; secondary/tertiary/ghost descending; verb labels | ≥44×44; contrast 3:1/4.5:1; focus ring | Multiple primaries; vague labels; loading hiding the label |
+| **Icon button** | Compact action | Icon + expanded hit area | like button | Expand touch area with padding; tooltip/hidden label | `aria-label`/`accessibilityLabel` | 16 px icon with no padding |
+| **Text field** | Input | Label, field, helper/error | idle/focus/error/disabled/filled | Label **always visible**; right keyboard type; autofill | Error states the fix; linked label | Placeholder as label; generic errors |
+| **List / row** | Sequential data | Leading, content, trailing | default/pressed/selected/disabled | One row = 1 item; swipe has an alternative | Row = 1 element; meaningful enough | Shrunken desktop table |
+| **Card** | Grouped content | Media, title, meta, action | default/pressed/selected | 1 primary action/card; no nested cards | Whole card is 1 target or has clear buttons | Nested cards, many links |
+| **Bottom navigation** | Same-level navigation | 3–5 items icon+label | selected/unselected/badge | Never > 5; keeps state; icon+label | Announces "tab x of y" | Switching tabs = destructive action |
+| **Search** | Find | Field + suggestions + results | idle/typing/results/empty/error | Recents + suggestions; empty has hints | More than a placeholder | No results with no suggestions |
+| **Filter / chip** | Narrow results | Chip ± icon | on/off/disabled | Shows active filters + "Clear all" | Chip = toggle, announces state | Implicit filters |
+| **Bottom sheet** | Contextual task | Grabber, header, content, detents | collapsed/expanded/dismissed | **Short** interactions; has Close + Back; **no stacking** | Focus into sheet; returns focus | Sheet holding a long flow; stacked sheets |
+| **Dialog / alert** | Blocking decision | Title, message, ≤2 buttons | open/closed | Only when a **decision** is needed; clear cancel button | Focus on default button | Abusing it for every notice |
+| **Snackbar / toast** | Light feedback | Text ± 1 action | appears/dismissed | ≤1 action; doesn't cover nav/FAB; no stacking | Live region announces | The only path to a core use case |
+| **Banner** | Persistent state | Icon + text ± action | info/warning/error | Offline/disconnected/global errors | role/status | Banner carrying the only action |
+| **Skeleton** | Loading | Blocks matching layout | shimmer | Matches real layout; shows **after 200 ms**; cap ~5 s | `aria-hidden` blocks + `aria-busy` container | Skeleton mismatching layout ⇒ shift |
+| **Empty state** | Explains emptiness | Visual, header, explainer, CTA | first-run/no-results/error | Answers *what/why/what-next*; doubles as onboarding | Readable | Blank screen |
+| **Error state** | Error + recovery | Icon, message, action | inline/field/page | Specific, actionable, recoverable | Announced via screen reader | "Something went wrong" |
+| **Progress** | Progress | bar/ring/spinner | determinate/indeterminate | Determinate when % known; > 10 s cancellable | Announces value | Indeterminate spinner for known work |
 
-### 5.1 Chuẩn số phải nhớ
+### 5.1 Key numbers
 
-| Hạng mục | Giá trị |
+| Category | Value |
 |---|---|
-| Vùng chạm tối thiểu (pháp lý, WCAG 2.5.8 AA) | **24×24 CSS px** (hoặc spacing tương đương) |
-| Vùng chạm nên build | **44×44 pt** (Apple) · **48×48 dp** (Material); nâng cao AAA **44×44** |
-| Kích thước theo vị trí | trên ~11 mm · giữa ~7 mm · đáy ~12 mm |
-| Phản hồi | **< 100 ms**; > 1 s cần chỉ báo; > 10 s cần progress + huỷ |
-| Skeleton | hiện sau **200 ms**, trần **~5 s** |
-| Contrast | text **4.5:1** (lớn 3:1); UI/đồ hoạ **3:1** |
-| Nhịp/lề | grid 4/8 pt; lề 16 pt; padding 12/24 pt |
+| Minimum touch area (legal, WCAG 2.5.8 AA) | **24×24 CSS px** (or equivalent spacing) |
+| Touch area to build | **44×44 pt** (Apple) · **48×48 dp** (Material); enhanced AAA **44×44** |
+| Size by position | top ~11 mm · middle ~7 mm · bottom ~12 mm |
+| Feedback | **< 100 ms**; > 1 s needs an indicator; > 10 s needs progress + cancel |
+| Skeleton | shows after **200 ms**, cap **~5 s** |
+| Contrast | text **4.5:1** (large 3:1); UI/graphics **3:1** |
+| Rhythm/margins | 4/8 pt grid; 16 pt margins; 12/24 pt padding |
 | State layer (Material) | hover 8% · focus 10% · press 10% · drag 16% · disabled 38% |
 
-> Chi tiết: [TOUCH-AND-TARGETS](references/TOUCH-AND-TARGETS.md) · [INTERACTION-STATES](references/INTERACTION-STATES.md).
+> Detail: [TOUCH-AND-TARGETS](references/TOUCH-AND-TARGETS.md) · [INTERACTION-STATES](references/INTERACTION-STATES.md).
 
 ## 6. Screen Inventory
 
-| Màn hình | Mục tiêu | Bắt buộc có |
+| Screen | Goal | Must have |
 |---|---|---|
-| Splash / Launch | Chuyển tiếp tức thời | Không quảng cáo, không chặn |
-| Onboarding | Định hướng giá trị | Ngắn, có Skip; xin quyền đúng lúc |
-| Sign-in | Vào nhanh | Autofill/passkey; không form dài |
-| Home / Feed | Điểm vào nội dung | 1 tiêu điểm; nav ổn định |
-| Search | Tìm & khám phá | Recents, suggestions, empty state |
-| Detail | Quyết định | Thông tin chính ở màn đầu; CTA rõ |
-| Create / Edit | Tạo nội dung | Autosave hoặc Done; **undo** |
-| Profile / Settings | Danh tính & tuỳ chỉnh | Tách tài khoản vs cài đặt; mặc định tốt |
-| Notifications / Inbox | Cập nhật | Nhóm theo thời gian; hành động nhanh |
-| **States** (loading/empty/error/offline) | Trạng thái | **Thiết kế cùng màn chính** |
+| Splash / Launch | Instant transition | No ads, no blocking |
+| Onboarding | Value orientation | Short, has Skip; asks for permissions in context |
+| Sign-in | Fast entry | Autofill/passkey; no long forms |
+| Home / Feed | Content entry point | 1 focus; stable nav |
+| Search | Find & discover | Recents, suggestions, empty state |
+| Detail | Decision | Key info on the first screen; clear CTA |
+| Create / Edit | Content creation | Autosave or Done; **undo** |
+| Profile / Settings | Identity & customization | Separate account vs settings; good defaults |
+| Notifications / Inbox | Updates | Grouped by time; quick actions |
+| **States** (loading/empty/error/offline) | Status | **Designed alongside the main screen** |
 
 ## 7. UX Patterns
 
 **Browse · Search · Discover · Create · Edit · Transact · Notify · Onboard · Recover**
 
-- **Browse → Detail:** giữ vị trí cuộn khi quay lại.
-- **Search:** 4 trạng thái bắt buộc (idle/typing/results/empty) + lỗi mạng.
-- **Create/Edit:** undo/redo; thoát giữa chừng phải hỏi nếu mất dữ liệu.
-- **Transact:** bước rõ, tiến trình, không mất dữ liệu khi lỗi.
-- **Notify:** phân biệt **alert** (cần biết ngay) vs **suggestion** (nhẹ nhàng).
-- **Onboard:** empty state = onboarding; có Skip ở mọi bước.
-- **Recover:** lỗi biết cách sửa; offline có nội dung thay thế; retry dễ.
+- **Browse → Detail:** keep scroll position when going back.
+- **Search:** 4 mandatory states (idle/typing/results/empty) + network errors.
+- **Create/Edit:** undo/redo; exiting mid-way must warn if data would be lost.
+- **Transact:** clear steps, progress, no data loss on error.
+- **Notify:** distinguish **alerts** (need to know now) vs **suggestions** (gentle).
+- **Onboard:** empty state = onboarding; has Skip on every step.
+- **Recover:** errors say how to fix; offline has replacement content; easy retry.
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Touch** | ≥ 44×44 pt/48 dp; khoảng cách an toàn; tap phản hồi ngay |
-| **Gestures** | Chỉ cử chỉ chuẩn; **mọi cử chỉ có alternative** (WCAG 2.5.1); drag có cách không-kéo (2.5.7) |
-| **Keyboard** | Focus order logic; focus ring rõ; shortcut chuẩn |
-| **Voice** | Mọi hành động chính có đường voice; label đọc được |
-| **Pointer** | Hover chỉ để *dự đoán*, không để kích hoạt |
-| **Feedback** | Visual + haptic trong < 100 ms; nhất quán theo ngữ nghĩa |
-| **Cancellation** | Hành động kích hoạt khi **nhả** (không phải khi nhấn); cho phép huỷ |
+| **Touch** | ≥ 44×44 pt/48 dp; safe spacing; taps respond instantly |
+| **Gestures** | Standard gestures only; **every gesture has an alternative** (WCAG 2.5.1); drags have a no-drag path (2.5.7) |
+| **Keyboard** | Logical focus order; clear focus ring; standard shortcuts |
+| **Voice** | Every primary action has a voice path; readable labels |
+| **Pointer** | Hover only to *predict*, never to trigger |
+| **Feedback** | Visual + haptic within < 100 ms; semantically consistent |
+| **Cancellation** | Actions fire on **release** (not on press); cancellable |
 
 ## 9. Accessibility
 
-- **Target size:** ≥ 24×24 px (AA) — nên 44/48; control gần nhau phải có spacing.
-- **Gestures:** alternative cho multipoint/path-based (2.5.1) và dragging (2.5.7).
-- **Contrast:** text ≥ 4.5:1 (lớn ≥ 3:1); UI/đồ hoạ ≥ 3:1; **không** truyền tải chỉ bằng màu.
-- **Screen reader:** mọi phần tử có label/value/role; thứ tự đọc = thị giác; trạng thái được công bố.
-- **Text scaling:** hỗ trợ cỡ chữ lớn nhất; không cắt/che; text spacing không vỡ (1.4.12).
-- **Motion:** tôn trọng Reduce Motion; tránh nhấp nháy/dao động.
-- **Focus:** focus ring thấy rõ; không trap focus; trả focus khi đóng modal.
+- **Target size:** ≥ 24×24 px (AA) — ideally 44/48; adjacent controls need spacing.
+- **Gestures:** alternatives for multipoint/path-based (2.5.1) and dragging (2.5.7).
+- **Contrast:** text ≥ 4.5:1 (large ≥ 3:1); UI/graphics ≥ 3:1; **never** color-only.
+- **Screen reader:** every element has label/value/role; reading order = visual order; states announced.
+- **Text scaling:** supports the largest sizes; no clipping/occlusion; text spacing doesn't break (1.4.12).
+- **Motion:** respects Reduce Motion; avoids flashing/oscillation.
+- **Focus:** clearly visible focus ring; no focus traps; returns focus when a modal closes.
 - **Checklist:** [ ] targets · [ ] gestures · [ ] contrast · [ ] labels · [ ] text scale ·
-  [ ] focus · [ ] reduce motion · [ ] không chỉ màu.
+  [ ] focus · [ ] reduce motion · [ ] no color-only.
 
 ## 10. Performance Rules
 
-- **Ngưỡng phản hồi:** < 100 ms tức thời · ≤ 1 s giữ flow · ≤ 10 s giữ chú ý · > 10 s cần progress + huỷ.
-- **Không jank:** giữ 60 fps; tránh shadow/blur lồng nhau.
-- **Không layout shift:** skeleton khớp layout; ảnh có kích thước trước.
-- **Không quá tải nhận thức:** 1 mục tiêu/màn; ≤ 3 lựa chọn ngang cấp.
-- **Không phân cấp sâu:** ≤ 3 tầng tới nội dung chính.
-- **Không animation trang trí:** mỗi chuyển động có mục đích; 150–300 ms cho UI.
-- **Tải:** đừng để người dùng nhìn màn trắng; có nội dung hữu ích sớm.
+- **Response thresholds:** < 100 ms instant · ≤ 1 s keeps flow · ≤ 10 s keeps attention · > 10 s needs progress + cancel.
+- **No jank:** hold 60 fps; avoid nested shadows/blurs.
+- **No layout shift:** skeletons match layout; images have dimensions upfront.
+- **No cognitive overload:** 1 goal/screen; ≤ 3 same-level choices.
+- **No deep hierarchy:** ≤ 3 levels to core content.
+- **No decorative animation:** every motion has a purpose; 150–300 ms for UI.
+- **Loading:** never leave users staring at a white screen; useful content early.
 
 ## 11. Senior Review Checklist
 
-- [ ] **Touch:** mọi target ≥ 44/48; control gần nhau có đủ spacing.
-- [ ] **Hierarchy:** đúng 1 primary/màn; nhãn nút là động từ; hậu quả rõ.
-- [ ] **Ergonomics:** hành động chính trong green zone; test một tay (trái + phải).
-- [ ] **Navigation:** đến mọi nơi ≤ 3 bước; luôn biết đang ở đâu & thoát thế nào.
-- [ ] **States:** có **idle · loading · empty · error** (+ partial/offline) — không chỉ happy path.
-- [ ] **Feedback:** < 100 ms; > 1 s có chỉ báo; > 10 s có progress + huỷ.
-- [ ] **Accessibility:** mục 9 pass.
-- [ ] **Gestures:** mọi gesture có alternative; drag có cách không-kéo.
-- [ ] **Performance:** không jank, không layout shift, không spinner trắng.
-- [ ] **Copy:** ngắn, cụ thể, nêu kết quả; lỗi nêu cách sửa.
+- [ ] **Touch:** every target ≥ 44/48; adjacent controls have enough spacing.
+- [ ] **Hierarchy:** exactly 1 primary/screen; button labels are verbs; consequences clear.
+- [ ] **Ergonomics:** primary action in the green zone; one-handed test (left + right).
+- [ ] **Navigation:** everywhere in ≤ 3 steps; always know where you are & how to exit.
+- [ ] **States:** has **idle · loading · empty · error** (+ partial/offline) — not just the happy path.
+- [ ] **Feedback:** < 100 ms; > 1 s has an indicator; > 10 s has progress + cancel.
+- [ ] **Accessibility:** section 9 passes.
+- [ ] **Gestures:** every gesture has an alternative; drags have a no-drag path.
+- [ ] **Performance:** no jank, no layout shift, no white-screen spinner.
+- [ ] **Copy:** short, specific, states the outcome; errors state the fix.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Failure | Why it's wrong |
 |---|---|
-| Target < 24 px hoặc icon nhỏ không padding | Fail WCAG 2.5.8; người có tremor không dùng được |
-| Nhiều primary button trên một màn | Triệt tiêu thứ bậc; người dùng không biết chọn gì |
-| CTA quan trọng ở góc trên (red zone) | Phải đổi tay/duỗi; tăng lỗi và bỏ dở |
-| Placeholder thay label | Khi gõ mất ngữ cảnh |
-| Chỉ thiết kế happy path | Empty/loading/error là trạng thái phổ biến nhất lúc đầu |
-| Lỗi chung chung, không phục hồi | Dead-end; người dùng bỏ |
-| Spinner giữa màn trắng | Không cho biết đang chờ gì; cảm giác chậm |
-| Skeleton không khớp layout | Layout shift khi dữ liệu về |
-| Cử chỉ ẩn là cách duy nhất | Không khám phá được; fail 2.5.1 |
-| Bắt buộc kéo-thả | Fail 2.5.7; khó với người hạn chế vận động |
-| Stack nhiều sheet / sheet chứa luồng dài | Mất phương hướng, khó thoát |
-| Snackbar mang use case chính | Nó biến mất; không phải chỗ của hành động cốt lõi |
-| Confirm cho mọi hành động | Mệt mỏi; nên ưu tiên undo |
-| Quên test một tay / cỡ chữ lớn | Vỡ ở điều kiện thật |
+| Target < 24 px or small icon with no padding | Fails WCAG 2.5.8; people with tremor can't use it |
+| Multiple primary buttons on one screen | Kills hierarchy; users don't know what to pick |
+| Important CTA in the top corner (red zone) | Forces hand-switching/reaching; more errors and drop-offs |
+| Placeholder as label | Context vanishes when typing |
+| Only the happy path designed | Empty/loading/error are the most common states at first |
+| Generic, unrecoverable errors | Dead end; users leave |
+| Spinner on a white screen | Doesn't say what's being waited for; feels slow |
+| Skeleton mismatching layout | Layout shift when data arrives |
+| Hidden gesture as the only path | Undiscoverable; fails 2.5.1 |
+| Mandatory drag-and-drop | Fails 2.5.7; hard for people with limited mobility |
+| Stacked sheets / sheet holding a long flow | Disorientation, hard to exit |
+| Snackbar carrying a core use case | It disappears; not the place for core actions |
+| Confirm on every action | Fatigue; prefer undo |
+| Forgetting one-handed / large-text tests | Breaks under real conditions |
 
-## 13. Design System Rules (token)
+## 13. Design System Rules (tokens)
 
-| Hạng mục | Quy định |
+| Category | Rule |
 |---|---|
-| **Touch** | 44 pt / 48 dp (nên 48 px+ cho người lớn tuổi); mở rộng bằng padding |
-| **Spacing** | grid 4/8; lề 16; padding control 12/24; khoảng cách tối thiểu giữa target = đủ để vòng 24 px không chồng |
-| **Typography** | thang bậc rõ (display → caption); text phụ ≥ 11 pt; hỗ trợ font scale |
-| **Radius** | nhất quán theo container; không trộn tuỳ tiện |
-| **Elevation** | ưu tiên material/tương phản hơn shadow; shadow tối đa 1 tầng |
-| **Motion** | 150–300 ms; vào ease-out, ra ease-in; tôn trọng Reduce Motion |
-| **Color** | semantic; contrast 4.5:1 text / 3:1 UI; không chỉ màu để truyền tin |
-| **States** | định nghĩa đủ enabled/disabled/pressed/loading/focus; state layer theo Material (8/10/10/16/38%) |
-| **Content** | microcopy ngắn, động từ, nêu kết quả; lỗi nêu cách sửa |
+| **Touch** | 44 pt / 48 dp (48 px+ recommended for older adults); expand with padding |
+| **Spacing** | 4/8 grid; 16 margins; 12/24 control padding; minimum gap between targets = enough that 24 px circles don't overlap |
+| **Typography** | Clear scale (display → caption); secondary text ≥ 11 pt; supports font scale |
+| **Radius** | Consistent per container; no ad-hoc mixing |
+| **Elevation** | Prefer material/contrast over shadows; max 1 shadow layer |
+| **Motion** | 150–300 ms; ease-out on enter, ease-in on exit; respects Reduce Motion |
+| **Color** | Semantic; contrast 4.5:1 text / 3:1 UI; never color-only signalling |
+| **States** | Define full enabled/disabled/pressed/loading/focus; Material state layers (8/10/10/16/38%) |
+| **Content** | Short microcopy, verbs, states the outcome; errors state the fix |
 
 ## 14. AI Decision Framework
 
 ```
 IF mobile screen/flow
 THEN
-  Primary goal = hoàn tất việc nhanh, rõ, tha thứ lỗi
-  Layout       = 1 cột; hành động chính ở green zone; nhịp 4/8; lề 16
-  Hierarchy    = ĐÚNG 1 primary/màn; nhãn = động từ + kết quả
-  States       = BẮT BUỘC idle · loading · empty · error (+ partial/offline nếu có)
-  Feedback     = < 100 ms; > 1 s có chỉ báo; > 10 s có progress + huỷ
-  Touch        = ≥ 44×44 pt / 48×48 dp (sàn 24×24)
-  Tránh        = nhiều primary · CTA ở red zone · placeholder-only · dead-end error ·
-                 cử chỉ ẩn không alternative · kéo-thả bắt buộc · spinner trắng
+  Primary goal = finish tasks fast, clearly, forgivingly
+  Layout       = 1 column; primary action in green zone; 4/8 rhythm; 16 margins
+  Hierarchy    = EXACTLY 1 primary/screen; label = verb + outcome
+  States       = REQUIRED idle · loading · empty · error (+ partial/offline if any)
+  Feedback     = < 100 ms; > 1 s show indicator; > 10 s show progress + cancel
+  Touch        = ≥ 44×44 pt / 48×48 dp (floor 24×24)
+  Avoid        = many primaries · CTA in red zone · placeholder-only · dead-end errors ·
+                 hidden gestures with no alternative · mandatory drag-and-drop · white spinner
 
-# Chọn vùng chạm
-IF target < 24 px                          THEN FAIL (WCAG 2.5.8) — thêm padding hoặc spacing
-IF control nằm mép trên/giữa               THEN tăng ≥ 31/20 pt (11/7 mm)
-IF control hay dùng ở đáy                  THEN tăng ≥ 34 pt (12 mm) + đặt trong green zone
+# Picking touch size
+IF target < 24 px                          THEN FAIL (WCAG 2.5.8) — add padding or spacing
+IF control sits at top/middle edge         THEN grow ≥ 31/20 pt (11/7 mm)
+IF control is heavily used at the bottom   THEN grow ≥ 34 pt (12 mm) + place in green zone
 
-# Chọn bề mặt thể hiện
-IF cần QUYẾT ĐỊNH để tiếp tục               THEN dialog/alert (≤2 nút, huỷ rõ)
-IF tác vụ NGẮN + cần thấy nội dung nền      THEN bottom sheet (có Close + Back, KHÔNG stack)
-IF chỉ PHẢN HỒI thoáng qua                  THEN snackbar (≤1 action)
-IF trạng thái BỀN (offline/mất mạng/lỗi)    THEN banner
-IF nội dung là trang/thông tin dài          THEN màn hình riêng, không sheet
+# Picking presentation surface
+IF a DECISION is needed to continue        THEN dialog/alert (≤2 buttons, clear cancel)
+IF task is SHORT + background must show    THEN bottom sheet (has Close + Back, NO stacking)
+IF only TRANSIENT feedback                 THEN snackbar (≤1 action)
+IF state is PERSISTENT (offline/no net/err) THEN banner
+IF content is a long page/info             THEN dedicated screen, not a sheet
 
-# Trạng thái
-IF đang tải > 200 ms                        THEN skeleton khớp layout (không spinner trắng)
-IF tải > 5 s                                THEN chuyển progress/timeout + retry
-IF dữ liệu rỗng                             THEN empty state: gì + vì sao + CTA (onboarding)
-IF lỗi                                      THEN cụ thể + hành động + phục hồi (retry)
-IF có thể mất dữ liệu                       THEN undo > confirm; nếu phá huỷ ⇒ confirm rõ
+# States
+IF loading > 200 ms                        THEN skeleton matching layout (no white spinner)
+IF loading > 5 s                           THEN switch to progress/timeout + retry
+IF data is empty                           THEN empty state: what + why + CTA (onboarding)
+IF error                                   THEN specific + actionable + recoverable (retry)
+IF data could be lost                      THEN undo > confirm; if destructive ⇒ clear confirm
 
-# Tương tác & a11y
-IF dùng gesture (swipe/pinch/drag/long-press) THEN cung cấp alternative single-pointer
-IF có kéo-thả                                THEN thêm nút/menu để làm không cần kéo
-IF frame > 200 ms                            THEN giữ label + spinner (không ẩn label)
-IF text scale lớn                            THEN tái bố cục, không cắt chữ
-IF hành động phá huỷ                         THEN tách khỏi primary + confirm/undo
+# Interaction & a11y
+IF using gestures (swipe/pinch/drag/long-press) THEN provide a single-pointer alternative
+IF drag-and-drop exists                    THEN add buttons/menus to do it without dragging
+IF frame > 200 ms                          THEN keep label + spinner (don't hide label)
+IF large text scale                        THEN reflow, don't clip text
+IF destructive action                      THEN separate from primary + confirm/undo
 ```
 
-**Nguồn:** `research/07-mobile-ux/notes/*.md` (WCAG 2.2, Material 3, Carbon, NN/g, Hoober, thực hành ngành).
-Skill nền tảng Apple tương ứng: `apple-design-iphone` (và các skill nền tảng khác).
+**Sources:** `research/07-mobile-ux/notes/*.md` (WCAG 2.2, Material 3, Carbon, NN/g, Hoober, industry practice).
+Matching Apple platform skill: `apple-design-iphone` (and other platform skills).

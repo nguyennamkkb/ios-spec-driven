@@ -1,28 +1,28 @@
-# Tri thức từ ảnh — iPhone
+# Image knowledge — iPhone
 
-Phân tích trực tiếp các ảnh minh hoạ Apple trong `assets/` (đọc bằng mắt, không suy diễn từ tên file).
+Direct analysis of the Apple illustration images in `assets/` (read visually, not inferred from file names).
 
-| Ảnh | Trang HIG | Tri thức rút ra |
+| Image | HIG page | Knowledge gained |
 |---|---|---|
-| `assets/tab-bar-anatomy.png` | Tab bars | Một tab = **Icon (trên) + Label (dưới)**. Tab đang chọn nằm trong **capsule nổi** (nền sáng hơn). Search tách thành **nút tròn riêng** ở cạnh phải thanh, không trộn vào nhóm tab. |
-| `assets/tab-bar-badges.png` | Tab bars | Badge gắn trên icon để báo trạng thái mới; **không** đổi label, **không** đổi kích thước tab. |
-| `assets/liquid-glass-tab-bar.png` | Color / Tab bars | Tab bar là **Liquid Glass trong suốt**, thấy nội dung phía sau; tab chọn hiện capsule sáng. Vì trong suốt, nội dung dưới phải đủ tương phản để icon còn đọc được. |
-| `assets/toolbar-grouping-correct.png` | Toolbars | Gom action thành **cụm 2 bên** (trái: back/forward; phải: bút + overflow), chừa **vùng giữa trống** cho title. Khoảng cách giữa các nút trong cụm nhỏ, giữa hai cụm lớn. |
-| `assets/toolbar-grouping-incorrect.png` | Toolbars | Rải nút đều khắp thanh → mất nhóm, khó quét, title bị chen. |
-| `assets/toolbar-symbols-correct.png` / `toolbar-symbols-incorrect.png` | Toolbars | Ưu tiên **symbol** thay chữ; **không** thêm outline/vòng bao quanh icon (gây nặng thị giác). |
-| `assets/toolbar-prominent-action.png` | Toolbars | Chỉ **một** hành động chính được làm nổi (tint/filled capsule); các action còn lại trung tính. |
-| `assets/text-hierarchy.png` | Typography | Thứ bậc chuẩn: **Large title** → Subtitle (phụ, xám) → row: **Title (đậm)** + Body 2 dòng + Subtitle. Toolbar cùng màn: back chevron (trái), hành động "Select" dạng capsule, overflow "…". Title lớn co lại khi cuộn. |
-| `assets/button-roles-alert.png` | Buttons | Alert: title ngắn + **message 1 câu**; nút xếp **dọc**: primary (filled xanh) → destructive (đỏ) → secondary (xám). Thứ tự = mức ưu tiên/nguy hiểm. |
-| `assets/button-loading-visible.png` | Buttons | Nút có **activity indicator** khi đang xử lý; ẩn khi xong. Không đổi kích thước nút để tránh layout nhảy. |
-| `assets/control-spacing-correct.png` | Accessibility | 3 nút tròn có **vùng chạm tách biệt**, khoảng cách đủ để không chạm nhầm; nút to hơn có vùng chạm lớn hơn. |
-| `assets/control-spacing-incorrect.png` | Accessibility | Các nút bị **dán sát nhau**, vùng chạm chồng lên nhau → chạm nhầm. Cần chừa đệm giữa control. |
-| `assets/list-disclosure.png` | Lists & tables | Chevron (`>`) trong row = **báo có màn chi tiết**; chỉ dùng khi row thực sự dẫn tới nơi khác. |
-| `assets/size-class-square.png` / `size-class-full.png` | Layout | Cùng app, **cửa sổ nhỏ (square) ↔ toàn màn (full)**: nội dung phải tự tái bố cục — minh hoạ vì sao thiết kế theo **size class**, không theo thiết bị. |
+| `assets/tab-bar-anatomy.png` | Tab bars | One tab = **icon (top) + label (bottom)**. The selected tab sits in a floating **capsule** (brighter background). Search is split out as a separate **round button** at the bar's right edge, not mixed into the tab group. |
+| `assets/tab-bar-badges.png` | Tab bars | Badges attach to the icon to signal new status; **don't** change the label, **don't** change the tab size. |
+| `assets/liquid-glass-tab-bar.png` | Color / Tab bars | The tab bar is transparent **Liquid Glass**, showing content behind it; the selected tab shows a bright capsule. Because it's transparent, the content underneath must have enough contrast to keep icons readable. |
+| `assets/toolbar-grouping-correct.png` | Toolbars | Group actions into **2 clusters at the sides** (left: back/forward; right: pen + overflow), leaving the **middle area empty** for the title. Small gaps between buttons within a cluster, large gaps between clusters. |
+| `assets/toolbar-grouping-incorrect.png` | Toolbars | Buttons spread evenly across the bar → groups lost, hard to scan, title squeezed. |
+| `assets/toolbar-symbols-correct.png` / `toolbar-symbols-incorrect.png` | Toolbars | Prefer **symbols** over text; **don't** add outlines/rings around icons (visually heavy). |
+| `assets/toolbar-prominent-action.png` | Toolbars | Only **one** primary action gets emphasis (tint/filled capsule); all other actions stay neutral. |
+| `assets/text-hierarchy.png` | Typography | Standard hierarchy: **Large title** → subtitle (secondary, gray) → rows: **title (bold)** + 2-line body + subtitle. Same screen's toolbar: back chevron (left), "Select" capsule action, "…" overflow. The large title shrinks on scroll. |
+| `assets/button-roles-alert.png` | Buttons | Alert: short title + **1-sentence message**; buttons stacked **vertically**: primary (filled blue) → destructive (red) → secondary (gray). Order = priority/danger level. |
+| `assets/button-loading-visible.png` | Buttons | Buttons show an **activity indicator** while working; hidden when done. Don't resize the button, to avoid layout jumps. |
+| `assets/control-spacing-correct.png` | Accessibility | 3 round buttons with **separate hit regions**, enough spacing to avoid mis-taps; larger buttons get larger hit regions. |
+| `assets/control-spacing-incorrect.png` | Accessibility | Buttons **pressed against each other**, hit regions overlapping → mis-taps. Leave padding between controls. |
+| `assets/list-disclosure.png` | Lists & tables | A chevron (`>`) in a row = **a detail screen exists**; only use it when the row truly leads somewhere. |
+| `assets/size-class-square.png` / `assets/size-class-full.png` | Layout | Same app, **small (square) vs. full-screen windows**: content must re-lay itself out — illustrating why you design to **size classes**, not devices. |
 
-## Quy tắc rút ra cho iPhone
+## Resulting rules for iPhone
 
-1. **Thanh control là chrome, không phải nội dung:** tab bar/toolbar nổi trên nội dung bằng Liquid Glass; nội dung chạy dưới.
-2. **Nhóm, đừng rải:** action cùng nhóm đặt sát nhau, nhóm khác cách xa; tối đa 1 hành động nổi bật.
-3. **Thứ bậc đọc được ngay:** Large title → Title → Body → Subtitle, độ tương phản giảm dần.
-4. **Trạng thái phải thấy:** badge (mới), capsule (đang chọn), spinner (đang tải), chevron (đi tiếp).
-5. **Vùng chạm tách biệt:** sai lầm phổ biến nhất là control sát nhau; chừa đệm ≥ khoảng cách an toàn.
+1. **Control bars are chrome, not content:** tab bars/toolbars float over content as Liquid Glass; content runs underneath.
+2. **Group, don't scatter:** actions in the same group sit close together, groups sit far apart; at most 1 highlighted action.
+3. **Hierarchy readable at a glance:** Large title → Title → Body → Subtitle, contrast decreasing.
+4. **States must be visible:** badge (new), capsule (selected), spinner (loading), chevron (drill-in).
+5. **Hit regions stay separate:** the most common mistake is controls touching each other; leave padding ≥ the safe spacing.

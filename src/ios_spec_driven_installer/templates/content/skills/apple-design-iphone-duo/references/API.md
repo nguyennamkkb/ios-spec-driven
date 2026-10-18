@@ -1,118 +1,118 @@
-# API mới cho iPhone Duo (SwiftUI + UIKit / AVKit)
+# New APIs for iPhone Duo (SwiftUI + UIKit / AVKit)
 
-> Tổng hợp từ 6 Tech Talks 2026 (*Design*, *Prepare*, *Raise the bar*, *Strike a pose*,
+> Collected from 6 Tech Talks 2026 (*Design*, *Prepare*, *Raise the bar*, *Strike a pose*,
 > *Leverage multiple displays and scenes*, *Camera*).
-> **Lưu ý:** tên/khả dụng theo tài liệu tại thời điểm 2026-09; một số API gắn với SDK cụ thể
-> (iOS 26, iOS 27, **iOS 27.1**). Luôn xác minh lại trong Xcode/Apple Developer Documentation.
+> **Note:** names/availability per documentation at the time of 2026-09; some APIs are tied to a specific SDK
+> (iOS 26, iOS 27, **iOS 27.1**). Always re-verify in Xcode/Apple Developer Documentation.
 
-## 1. Độ sẵn sàng theo SDK
+## 1. Readiness by SDK
 
-| SDK | Hành vi đạt được |
+| SDK | Behavior gained |
 |---|---|
-| trước iOS 27 | App chạy được; outer dùng vùng trái status bar; inner ở kích thước quen thuộc |
-| iOS 27 | Mở rộng sang trái vùng status bar trên inner (nhờ hỗ trợ iPhone resizing) |
-| **iOS 27.1** | **Full screen + thanh dọc**; **ReservedRegion** và **Arrangement** khả dụng |
+| before iOS 27 | App runs; outer uses the left status-bar area; inner at a familiar size |
+| iOS 27 | Expands left of the status-bar area on inner (thanks to iPhone resizing support) |
+| **iOS 27.1** | **Full screen + vertical bars**; **ReservedRegion** and **Arrangement** available |
 
-## 2. Layout, size class, bo góc
+## 2. Layout, size class, corner radius
 
-| Mục đích | SwiftUI | UIKit | Ghi chú |
+| Purpose | SwiftUI | UIKit | Notes |
 |---|---|---|---|
-| Đọc size class | `@Environment(\.horizontalSizeClass/\.verticalSizeClass)` | `UITraitCollection` | Nguồn chân lý thay cho orientation |
-| Bo góc đồng tâm | `ConcentricRectangle` | `UICornerConfiguration` | iOS 26+; đã cập nhật cho hình dạng Duo |
-| Nền tràn safe area | `ignoresSafeArea(...)` | dùng `view.bounds` | Foreground trong safe area, background tràn |
-| Insets | `safeAreaInsets` (environment) | `safeAreaInsets`, `safeAreaLayoutGuide` | **Bất đối xứng** — xử lý từng cạnh |
+| Read size class | `@Environment(\.horizontalSizeClass/\.verticalSizeClass)` | `UITraitCollection` | Source of truth instead of orientation |
+| Concentric corners | `ConcentricRectangle` | `UICornerConfiguration` | iOS 26+; updated for Duo shapes |
+| Background past safe area | `ignoresSafeArea(...)` | use `view.bounds` | Foreground inside safe area, background past it |
+| Insets | `safeAreaInsets` (environment) | `safeAreaInsets`, `safeAreaLayoutGuide` | **Asymmetric** — handle each edge |
 
 ## 3. Reserved regions (iOS 27.1)
 
-| Mục đích | SwiftUI | UIKit |
+| Purpose | SwiftUI | UIKit |
 |---|---|---|
-| Truy cập region | `GeometryProxy.reservedRegion(...)` trong `GeometryReader` / `onGeometryChange` | `UIView.reservedRegion(...)` |
-| Khung của region | — | `frame` (của `UIView.ReservedRegion`) |
-| Lọc theo trạng thái | mặc định chỉ **active** | `includeInactive` để lấy cả inactive |
-| Loại region | `.division` (nếp gập), `.occlusion` (camera) | tương ứng |
-| Đẩy nội dung ra khỏi vùng | `ReservedRegion` | `UIView.ReservedRegion` |
+| Access the region | `GeometryProxy.reservedRegion(...)` inside `GeometryReader` / `onGeometryChange` | `UIView.reservedRegion(...)` |
+| Region frame | — | `frame` (of `UIView.ReservedRegion`) |
+| Filter by state | only **active** by default | `includeInactive` to also fetch inactive ones |
+| Region kind | `.division` (fold), `.occlusion` (camera) | counterparts |
+| Push content out of the region | `ReservedRegion` | `UIView.ReservedRegion` |
 
-**Quy tắc dùng:** chỉ **active** để né hiện tại; đọc cả **inactive** cho quyết định cấu trúc
-(vd. grid **số cột chẵn** khi tồn tại division region dù đang phẳng).
+**Usage rule:** query only **active** to dodge the present; also query **inactive** for structural decisions
+(e.g. a grid with an **even column count** when a division region exists even while flat).
 
 ## 4. Arrangements (iOS 27.1)
 
-| Mục đích | SwiftUI | UIKit |
+| Purpose | SwiftUI | UIKit |
 |---|---|---|
 | Container | `ArrangementView(primary:secondary:)` | `UIArrangementViewController` (+ `primaryViewController`, `secondaryViewController`) |
-| Chọn kiểu | `.arrangementViewStyle(.split / .overlay)` | `updateArrangement(...)` với `UISplitArrangement` |
-| Giới hạn trục (split) | `.axes(...)` | cấu hình trục trên `UISplitArrangement` |
-| Lớp overlay | `@Environment(\.overlayArrangementZIndex)` | `stateForViewPlacement(...)` → `zIndex` |
-| Collapse secondary | hỗ trợ sẵn | hỗ trợ sẵn |
+| Pick the kind | `.arrangementViewStyle(.split / .overlay)` | `updateArrangement(...)` with `UISplitArrangement` |
+| Constrain the axis (split) | `.axes(...)` | axis config on `UISplitArrangement` |
+| Overlay layer | `@Environment(\.overlayArrangementZIndex)` | `stateForViewPlacement(...)` → `zIndex` |
+| Collapse secondary | supported | supported |
 
-**Cấm kỵ:** đặt navigation container **trong** arrangement; đặt arrangement **trong** `List`/`ScrollView`.
+**Prohibitions:** placing a navigation container **inside** an arrangement; placing an arrangement **inside** a `List`/`ScrollView`.
 
-## 5. Bars — thanh dọc, trục, overflow
+## 5. Bars — vertical bars, axis, overflow
 
-| Mục đích | SwiftUI | UIKit |
+| Purpose | SwiftUI | UIKit |
 |---|---|---|
-| Ưu tiên hiển thị item | `ToolbarItemVisibilityPriority` | `UIBarButtonItemVisibilityPriority` |
-| Chọn ai nén trước | `ToolbarVerticalCompressionBehavior` | `UIVerticalBarCompressionBehavior` |
-| Gộp overflow của app vào menu hệ thống | `ToolbarOverflowMenu` | `additionalOverflowItems` |
-| Trục của item | `AxisBehavior` (`.horizontal`, `.verticalPreferred`…) | tương ứng |
-| Biết đang ở thanh dọc | `@Environment(\.toolbarVerticalEdge)` | trait tương ứng |
-| Tắt/bật thanh dọc | `toolbarVerticalBehavior`, `preferredVerticalBarBehavior` | tương ứng |
-| Vị trí đặc biệt | `cancellationAction` (Back/Close), `topBarPinnedTrailing` (prominent) | leading item + `leftItemSupplementsBackButton = false`; `pinnedTrailingGroup` |
-| Badge chuẩn (biến text→symbol-only) | Badge API (iOS 26) | Badge API (iOS 26) |
+| Item display priority | `ToolbarItemVisibilityPriority` | `UIBarButtonItemVisibilityPriority` |
+| Pick who compresses first | `ToolbarVerticalCompressionBehavior` | `UIVerticalBarCompressionBehavior` |
+| Merge app overflow into the system menu | `ToolbarOverflowMenu` | `additionalOverflowItems` |
+| Item axis | `AxisBehavior` (`.horizontal`, `.verticalPreferred`…) | counterparts |
+| Know you're in a vertical bar | `@Environment(\.toolbarVerticalEdge)` | matching trait |
+| Enable/disable the vertical bar | `toolbarVerticalBehavior`, `preferredVerticalBarBehavior` | counterparts |
+| Special positions | `cancellationAction` (Back/Close), `topBarPinnedTrailing` (prominent) | leading item + `leftItemSupplementsBackButton = false`; `pinnedTrailingGroup` |
+| Standard badge (turns text→symbol-only) | Badge API (iOS 26) | Badge API (iOS 26) |
 
-**Ghi nhớ:** item **symbol-only** đi trục dọc; **text-only** giữ ngang; item **chuyển symbol↔text**
-đặt `horizontal-only`; mỗi item nên có **cả title + symbol**; **không tự thêm spacing** (dùng group).
+**Remember:** **symbol-only** items go on the vertical axis; **text-only** stays horizontal; items that **toggle symbol↔text**
+use `horizontal-only`; every item should have **both title + symbol**; **never add your own spacing** (use groups).
 
 ## 6. Window / scene / accessory
 
-| Mục đích | API |
+| Purpose | API |
 |---|---|
-| Tạo cửa sổ mới (chỉ **inner**) | scene APIs; `UIWindowSceneActivationAction` (tự ẩn khi không khả dụng) |
-| Ghép UI phụ trên màn khác | **scene accessory**: `sceneAccessory` modifier |
-| Camera accessory | **`CameraCaptureAccessory`** (khi app full screen trên inner + camera session active) |
-| Theo dõi khả dụng accessory | `onAvailabilityChange` / observation tracking |
-| Xử lý lỗi tạo scene | bắt lỗi khi request; outer **không** tạo được cửa sổ mới |
+| Create a new window (only **inner**) | scene APIs; `UIWindowSceneActivationAction` (auto-hides when unavailable) |
+| Attach secondary UI on the other display | **scene accessory**: `sceneAccessory` modifier |
+| Camera accessory | **`CameraCaptureAccessory`** (when the app is full screen on inner + camera session active) |
+| Track accessory availability | `onAvailabilityChange` / observation tracking |
+| Handle scene-request errors | outer **cannot** create new windows |
 
 ## 7. Hinge
 
-| Mục đích | API |
+| Purpose | API |
 |---|---|
-| Lắng nghe bản lề | `onHingeChange` (SwiftUI) · `UIHingeInteraction` (UIKit) |
-| Dữ liệu | trạng thái **closed / partially open / fully open** + **góc liên tục** |
-| Lưu ý | `nil` khi thiết bị **không có bản lề** → kiểm tra tồn tại + **reset state**; dùng cho **hiệu ứng**, không cho layout |
+| Listen to the hinge | `onHingeChange` (SwiftUI) · `UIHingeInteraction` (UIKit) |
+| Data | **closed / partially open / fully open** states + **continuous angle** |
+| Note | `nil` when the device **has no hinge** → check existence + **reset state**; for **effects**, not layout |
 
 ## 8. Camera (AVKit / AVFoundation)
 
-| Mục đích | API |
+| Purpose | API |
 |---|---|
-| Tìm camera trước | `AVCaptureDeviceDiscoverySession`, position `.front` (+ Wide/Ultra Wide) |
-| Tự chuyển camera theo pose | **Virtual Front Camera** (chỉ tính năng chung: **1080p60, không depth**) |
-| Full khả năng từng camera | device type **outer ultrawide** (4K120) · **inner ultrawide** (1080p60) — **depth chỉ khi dùng camera riêng** |
-| Tự chuyển khi mở/gập | **`AVCaptureDeviceDirectionCoordinator`** (UIView + device types + change handler) |
-| Truyền an toàn qua actor | **`AVCaptureDeviceDescriptor`** (main-actor safe, sendable) |
-| Preview đúng chiều | **rotation coordinator**; sau đó **tắt sensor-orientation compensation** |
-| Tỉ lệ preview theo màn | `dynamicAspectRatio` trên `AVCaptureDevice` (cảm biến vuông) |
-| Cách preview lấp khung | `videoGravity` trên `AVCaptureVideoPreviewLayer` |
-| Mirror | Bật mirror khi **camera sau hướng về người dùng** (trải nghiệm selfie tự nhiên) |
+| Find the front camera | `AVCaptureDeviceDiscoverySession`, position `.front` (+ Wide/Ultra Wide) |
+| Auto-switch cameras per pose | **Virtual Front Camera** (common features only: **1080p60, no depth**) |
+| Full capability per camera | device type **outer ultrawide** (4K120) · **inner ultrawide** (1080p60) — **depth only with individual cameras** |
+| Auto-switch on open/fold | **`AVCaptureDeviceDirectionCoordinator`** (UIView + device types + change handler) |
+| Pass safely across actors | **`AVCaptureDeviceDescriptor`** (main-actor safe, sendable) |
+| Correct-orientation preview | **rotation coordinator**; then **turn off sensor-orientation compensation** |
+| Preview aspect per display | `dynamicAspectRatio` on `AVCaptureDevice` (square sensor) |
+| How the preview fills its bounds | `videoGravity` on `AVCaptureVideoPreviewLayer` |
+| Mirror | Enable mirror when a **rear camera faces the user** (natural selfie feel) |
 
-## 9. Công cụ (không phải API)
+## 9. Tooling (not APIs)
 
-| Công cụ | Việc |
+| Tool | Job |
 |---|---|
-| **Xcode 27.1** | SDK cho trải nghiệm Duo đầy đủ |
-| **Device Hub** | Chạy iPhone Duo simulator; nút **open / close / rotate / fold** |
-| **App Resizability skill** | Rà soát best practice resize (hỗ trợ SwiftUI + Duo) |
+| **Xcode 27.1** | SDK for the full Duo experience |
+| **Device Hub** | Run the iPhone Duo simulator; **open / close / rotate / fold** buttons |
+| **App Resizability skill** | Audit resize best practices (supports SwiftUI + Duo) |
 | Apple Design Resources | Margins & safe areas, screenshot specifications |
 
-## 10. Mẫu phối hợp API (recipe)
+## 10. API coordination recipes
 
 ```
-1) Đọc size class        -> quyết định 1 pane / 2 pane
-2) Đọc reservedRegion    -> né nếp + camera; grid cột chẵn
-3) Chọn container        -> NavigationSplitView (main–detail) hoặc ArrangementView (split/overlay)
-4) Thanh                 -> để hệ thống chuyển trục; set AxisBehavior + visibility priority + compression
-5) Hinge                 -> chỉ dùng cho hiệu ứng tương tác (không layout)
-6) Camera                -> virtual mặc định; device riêng + direction coordinator khi cần depth/4K
-7) Scene/accessory       -> chỉ inner tạo cửa sổ; accessory theo dõi availability
-8) Test                  -> Device Hub 6 pose × 2 orientation × 2 phía multitasking × RTL
+1) Read size class        -> decide 1 pane / 2 panes
+2) Read reservedRegion    -> dodge fold + camera; even-column grid
+3) Pick container         -> NavigationSplitView (main–detail) or ArrangementView (split/overlay)
+4) Bars                   -> let the system switch axes; set AxisBehavior + visibility priority + compression
+5) Hinge                  -> interaction effects only (not layout)
+6) Camera                 -> virtual by default; individual devices + direction coordinator when depth/4K needed
+7) Scene/accessory        -> new windows on inner only; accessory tracks availability
+8) Test                   -> Device Hub 6 poses × 2 orientations × 2 multitasking sides × RTL
 ```

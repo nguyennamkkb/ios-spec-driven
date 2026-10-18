@@ -1,51 +1,51 @@
 # Fold-aware layout
 
-> Nguồn: Android foldables (WindowManager/FoldingFeature), Apple iPhone Duo (reserved regions,
+> Sources: Android foldables (WindowManager/FoldingFeature), Apple iPhone Duo (reserved regions,
 > arrangement, displacement).
 
-## 1. Nguyên tắc
+## 1. Principles
 
-- **Size-class-first:** quyết định layout theo **không gian khả dụng**, không theo tên thiết bị/posture.
-- **Không fixed width**; dùng margin + safe area; **một nguồn state**.
-- **Displacement** (thay vì vẽ lại): điều chỉnh *khung* phần tử hiện có để né vùng gập.
+- **Size-class-first:** decide layout from **available space**, not from device/posture names.
+- **No fixed widths**; use margins + safe area; **single source of state**.
+- **Displacement** (instead of redrawing): adjust the *frame* of existing elements to avoid the fold region.
 
-## 2. Vùng gập (fold/hinge)
+## 2. Fold regions (fold/hinge)
 
-| Loại | Hành vi |
+| Type | Behavior |
 |---|---|
-| **Occlusion** (camera, cutout) | Chỉ **che khuất** một vùng nhỏ |
-| **Division** (nếp gập) | **Chia** không gian thành nhiều vùng dùng được |
+| **Occlusion** (camera, cutout) | Only **obscures** a small region |
+| **Division** (fold crease) | **Splits** the space into multiple usable regions |
 
-- Đọc region **active/inactive** (nếp inactive khi mở phẳng, width = 0) — dùng cả inactive cho quyết
-  định cấu trúc (vd. **grid số cột chẵn** khi tồn tại division region).
-- Nội dung/điều khiển quan trọng **ngoài vùng gập**; nội dung cuộn **được** băng qua.
+- Read the region's **active/inactive** state (the crease is inactive when opened flat, width = 0) — use even inactive state for
+  structural decisions (e.g. an **even column count** when a division region exists).
+- Keep critical content/controls **clear of the fold**; scrollable content **may** span across it.
 
 ## 3. Displacement patterns
 
-- Phần tử tự adapt được → **đi một mình**; phần tử liên quan → **đi cùng nhau** (giữ quan hệ).
-- **Không** displace nội dung cuộn (article/feed/list/document).
-- Gập sách → alert/menu dồn **nửa trailing** (gần nơi tiếp tục ở màn ngoài).
-- Dựng bàn → **trên** = nội dung nhìn xa; **dưới** = điều khiển chạm (bề mặt ổn định).
-- Ưu tiên ngữ cảnh: search đang focus nằm **trên bàn phím**, chỉ đổi width/vị trí.
-- Hệ thống thường tự lo: alert, context menu, sheet, action sheet, menu, popover; button/menu/toolbar
-  có thể được "nudge" khỏi nếp.
+- Self-adapting elements → **move alone**; related elements → **move together** (preserve relationships).
+- **Don't** displace scrollable content (articles/feeds/lists/documents).
+- Book fold → alerts/menus gather on the **trailing half** (near where the user continues on the outer display).
+- Tabletop → **top** = distant-viewed content; **bottom** = touch controls (the stable surface).
+- Context priority: a focused search field stays **above the keyboard**, only its width/position changes.
+- The system usually handles it: alerts, context menus, sheets, action sheets, menus, popovers; buttons/menus/toolbars
+  may be "nudged" off the crease.
 
-## 4. Bố cục theo vùng
+## 4. Region-based layouts
 
-- **Split/2 pane:** khi có nếp → pane cân lại (vd. 50/50) để cả hai rõ.
-- **Grid:** giữ lề ngoài, **tăng spacing quanh nếp**; mỗi ô trong vùng của nó; số cột chẵn.
-- **Media:** reframe theo tỉ lệ màn; tabletop ⇒ nửa trên; không crop chủ thể.
+- **Split/2 pane:** when a crease is present → rebalance panes (e.g. 50/50) so both stay legible.
+- **Grid:** keep outer margins, **widen spacing around the crease**; each cell stays in its own region; even column count.
+- **Media:** reframe to the display ratio; tabletop ⇒ top half; never crop the subject.
 - **Nav:** folded → bar; flat → rail/drawer.
 
-## 5. Kích thước tham chiếu (iPhone Duo)
-- Màn trong **669 × 951 pt** (1878 × 2670 px @3x); màn ngoài **466 × 678 pt** (1398 × 2034 px @3x).
-- Màn trong thường dùng **landscape** (slab rộng); màn ngoài **rộng–thấp hơn** iPhone thường.
+## 5. Reference sizes (iPhone Duo)
+- Inner display **669 × 951 pt** (1878 × 2670 px @3x); outer display **466 × 678 pt** (1398 × 2034 px @3x).
+- The inner display is typically used in **landscape** (a wide slab); the outer display is **wider–shorter** than a regular iPhone.
 
 ## 6. Checklist
 
-- [ ] Tránh nếp cho nội dung/điều khiển quan trọng; cuộn thì không.
-- [ ] Đọc region active/inactive; grid cột chẵn khi có division.
-- [ ] Displacement đúng scope; không displace nội dung cuộn.
-- [ ] Tabletop: điều khiển nửa dưới; book: chia trái/phải.
-- [ ] Split pane cân lại quanh nếp; nav đổi dạng theo width.
-- [ ] Reframe media theo tỉ lệ; không crop chủ thể.
+- [ ] Crease avoided for critical content/controls; scrolling content exempt.
+- [ ] Read active/inactive regions; even column count when divided.
+- [ ] Correct displacement scope; no displacement of scrollable content.
+- [ ] Tabletop: controls on the bottom half; book: split left/right.
+- [ ] Split panes rebalanced around the crease; nav changes form with width.
+- [ ] Media reframed to ratio; subject never cropped.

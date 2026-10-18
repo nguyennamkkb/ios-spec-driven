@@ -1,54 +1,54 @@
-# Freshness, kích thước & legibility
+# Freshness, sizing & legibility
 
-> Nguồn: Apple (HIG Widgets/Live Activities, WWDC25 widgets, WWDC26 WidgetKit foundations),
+> Sources: Apple (HIG Widgets/Live Activities, WWDC25 widgets, WWDC26 WidgetKit foundations),
 > Android/Material (widget sizing, style/theme).
 
 ## 1. Freshness
 
-| Cơ chế | Khi dùng | Ghi chú |
+| Mechanism | When to use | Notes |
 |---|---|---|
-| Timeline + reload policy | Dữ liệu theo lịch | Có **expiration** ⇒ đảm bảo refresh sau đó |
-| Invalidate từ app | Có dữ liệu mới | Reload ngay |
-| Push (APNs) | Server đẩy | Dùng cho tin tức/giá |
-| Push từ phone → watch | Watch connectivity | Giữ 2 thiết bị đồng bộ |
-| Relevance | Nội dung đúng ngữ cảnh | Giờ/địa điểm/hoạt động |
+| Timeline + reload policy | Scheduled data | Has an **expiration** ⇒ guarantees a refresh after it |
+| Invalidate from app | New data available | Reload immediately |
+| Push (APNs) | Server-driven | Use for news/prices |
+| Push from phone → watch | Watch connectivity | Keeps both devices in sync |
+| Relevance | Contextually right content | Time/place/activity |
 
-**Ngân sách (Apple):** mặt đồng hồ ~**15–20 phút** khi đang dùng; Smart Stack theo **tần suất xem**;
-Live Activity có budget riêng. **Không** cập nhật liên tục; **không** để stale âm thầm.
+**Budget (Apple):** watch face ~**15–20 minutes** while in use; Smart Stack by **view frequency**;
+Live Activity has its own budget. **Never** update continuously; **never** leave data silently stale.
 
-## 2. Kích thước & co giãn
+## 2. Sizing & scaling
 
 - **Apple:** family `systemSmall/Medium/Large/ExtraLarge` + accessory (circular/rectangular/inline/corner);
-  widget template chịu **75%–125%**.
-- **Android:** ước lượng theo ô: 1 ô ≈ **40 dp**, n ≈ **70×n − 30 dp**; khai `minWidth/minHeight`
-  thận trọng; `minResize` cho ngưỡng không dùng được; responsive/exact-size layouts.
-- **Lớn dần ⇒ thêm ngữ cảnh theo trục**, không phóng to chữ.
+  widget templates survive **75%–125%**.
+- **Android:** estimate by cell: 1 cell ≈ **40 dp**, n ≈ **70×n − 30 dp**; declare `minWidth/minHeight`
+  cautiously; `minResize` for unusable thresholds; responsive/exact-size layouts.
+- **Larger ⇒ add context along the axis**, don't just enlarge the type.
 
 ## 3. Legibility
 
-- Chữ **≥ 11 pt** (Apple); trọng số **≥ medium** cho thông tin chính.
-- Phân cấp bằng **size / weight / line-height / letter-spacing** (type scale 5 vai trò: display→body).
-- Giá trị chính **to nhất**; phụ nhỏ và ít.
-- **Margin đồng tâm** với góc bo; 16 pt chuẩn (11 pt khi cần nhóm).
-- **Radius hệ thống** (Android); Apple theo container.
+- Type **≥ 11 pt** (Apple); weight **≥ medium** for primary information.
+- Build hierarchy with **size / weight / line-height / letter-spacing** (type scale with 5 roles: display→body).
+- Primary value is **largest**; secondary content smaller and sparse.
+- **Concentric margins** with the corner radius; 16 pt standard (11 pt when grouping).
+- **System radius** (Android); Apple follows the container.
 
 ## 4. Theme & tinted
 
-- Dùng **color token / dynamic color** ⇒ hợp theme thiết bị; hỗ trợ **light/dark** + contrast.
+- Use **color tokens / dynamic color** ⇒ matches the device theme; supports **light/dark** + contrast.
 - **Tinted** (Apple): `widgetAccentable`, `widgetAccentedRenderingMode` (primary/accent/desaturated).
-- **Không truyền tải chỉ bằng màu**; kiểm cả tinted và Always-On dim.
+- **Never communicate with color alone**; check both tinted and Always-On dim.
 
-## 5. Placeholder & trạng thái
+## 5. Placeholder & states
 
-- Placeholder **giữ layout ổn định** (tránh shift khi dữ liệu về).
-- Hiển thị **stale / last connected** khi dữ liệu có thể cũ.
-- Live Activity: kết thúc đúng lúc; không để "mồ côi".
+- Placeholders **keep the layout stable** (avoid shifts when data arrives).
+- Show **stale / last connected** when data may be old.
+- Live Activity: end on time; never leave it "orphaned".
 
 ## 6. Checklist
 
-- [ ] Chọn đúng đường cập nhật; tôn trọng budget.
-- [ ] Có trạng thái stale/placeholder ổn định.
-- [ ] Co giãn 75–125% / nhiều cỡ ô không vỡ.
-- [ ] Chữ ≥ 11 pt; phân cấp rõ.
-- [ ] Margin đồng tâm; radius hệ thống.
-- [ ] Light/dark/tinted/dim đọc được; không chỉ màu.
+- [ ] Pick the right update path; respect the budget.
+- [ ] Stable stale/placeholder state present.
+- [ ] Scales across 75–125% / multiple cell sizes without breaking.
+- [ ] Type ≥ 11 pt; clear hierarchy.
+- [ ] Concentric margins; system radius.
+- [ ] Readable in light/dark/tinted/dim; never color alone.

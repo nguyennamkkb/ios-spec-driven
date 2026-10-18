@@ -1,64 +1,73 @@
-# Bằng chứng & trích dẫn (evidence)
+# Evidence & citations
 
-Mọi con số trong skill này đến từ các nguồn dưới đây. Truy cập 2026-09-25 qua tìm kiếm web;
-bản ghi đầy đủ trong `research/07-mobile-ux/notes/`.
+Every number in this skill comes from the sources below. Accessed 2026-09-25 via web search;
+full records in `research/07-mobile-ux/notes/`.
 
-## Vùng chạm
-- **W3C — WCAG 2.2 SC 2.5.8 Target Size (Minimum), AA:** ≥ 24×24 CSS px, hoặc spacing tương đương;
-  ngoại lệ inline/user-agent/essential. `w3.org/WAI/WCAG22/Understanding/target-size-minimum`
+## Touch areas
+
+- **W3C — WCAG 2.2 SC 2.5.8 Target Size (Minimum), AA:** ≥ 24×24 CSS px, or equivalent spacing;
+  inline/user-agent/essential exceptions. `w3.org/WAI/WCAG22/Understanding/target-size-minimum`
 - **W3C — SC 2.5.5 Target Size (Enhanced), AAA:** 44×44 CSS px.
   `w3.org/WAI/WCAG22/Understanding/target-size-enhanced`
-- **Apple HIG:** vùng chạm tối thiểu 44×44 pt. **Material Design:** 48×48 dp.
-- **Hoober (Touch Design for Mobile Interfaces):** kích thước theo vị trí — trên ~11 mm, giữa ~7 mm,
-  đáy ~12 mm (ngón cái tiếp cận đáy ở góc phẳng hơn).
-- **Spacing exception:** vòng tròn 24 px quanh tâm target không được chạm target khác.
+- **Apple HIG:** minimum touch area 44×44 pt. **Material Design:** 48×48 dp.
+- **Hoober (Touch Design for Mobile Interfaces):** sizes by position — top ~11 mm, middle ~7 mm,
+  bottom ~12 mm (the thumb meets the bottom at a flatter angle).
+- **Spacing exception:** a 24 px circle around a target's center must not touch another target.
 
-## Trạng thái tương tác
+## Interaction states
+
 - **Material Design 3 — States / State layers:** enabled · disabled (38%) · hover (8%) ·
-  focus (10%) · press (10%) · drag (16%); state layer giữa container và content; state layer 40 dp
-  nhưng **interactive target 48 dp**; disabled không focus/hover/press; có thể kết hợp state.
+  focus (10%) · press (10%) · drag (16%); state layer between container and content; state layer 40 dp
+  but **interactive target 48 dp**; disabled takes no focus/hover/press; states can combine.
   `m3.material.io/foundations/interaction/states`
 
-## Thứ bậc hành động
+## Action hierarchy
+
 - **Carbon Design System — Button guidelines:** "each page should have only one primary button";
-  secondary đi cặp với primary; tertiary/ghost cho ít nổi; danger cho phá huỷ; tổ hợp nút hợp lệ.
-- **UX Collective (button placement):** thứ tự primary trong nhóm căn phải/trái; bottom-sticky ưu tiên phải.
-- **Thực hành chung:** contrast nút 3:1, text 4.5:1; ưu tiên undo/confirm cho hành động phá huỷ.
+  secondary pairs with primary; tertiary/ghost for low emphasis; danger for destruction; valid button combinations.
+- **UX Collective (button placement):** primary order in right/left-aligned groups; bottom-sticky favors right.
+- **Common practice:** button contrast 3:1, text 4.5:1; prefer undo/confirm for destructive actions.
 
-## Cách thể hiện
-- **NN/g — Bottom Sheets: Definition and UX Guidelines:** sheet giữ thấy nội dung nền; cho Back để đóng;
-  có Close; **không stack**; chỉ tương tác ngắn; "reachability" là lý do **hiểu nhầm**.
+## Presentation
+
+- **NN/g — Bottom Sheets: Definition and UX Guidelines:** sheet keeps background content visible; allow Back to close;
+  has Close; **no stacking**; short interactions only; "reachability" is a **misunderstood** rationale.
   `nngroup.com/articles/bottom-sheet`
-- **Material — Snackbars:** đáy màn; mobile ≤ 2 dòng; không icon; ≥ 2 action ⇒ dialog; không là cách
-  duy nhất tới use case cốt lõi.
-- **Material — Dialogs:** ưu tiên cao nhất, chặn tương tác; chỉ dùng khi cần.
-- **Android — Toasts:** dùng snackbar khi app foreground; notification khi background.
+- **Material — Snackbars:** screen bottom; mobile ≤ 2 lines; no icons; ≥ 2 actions ⇒ dialog; never the only path
+  to a core use case.
+- **Material — Dialogs:** highest priority, blocking; use only when needed.
+- **Android — Toasts:** use a snackbar when the app is foreground; a notification when background.
 
-## Thời gian phản hồi
-- **Nielsen — Response Time Limits (1993, từ Miller 1968):** 0.1 s tức thời · 1 s giữ flow · 10 s giữ chú ý;
-  > 10 s cần percent-done + cách huỷ. `nngroup.com/articles/response-times-3-important-limits`
-- **First load:** mục tiêu nội dung tương tác đầu tiên < 5 s (mục tiêu dài hạn 2 s, 3G tầm trung).
-- **Frame budget:** 16 ms (60 fps); ~10 ms/frame cho render.
+## Response times
 
-## Vùng ngón tái & một tay
-- **Hoober:** 49% một tay · 36% cầm một tay + tay kia · 15% hai tay; **67%** dùng ngón cái phải khi một tay;
-  người dùng chính xác hơn khi tap giữa màn hình, chậm lại ở góc/cạnh.
-- **Case study ngành:** thumb-friendly redesign ⇒ +14% hoàn tất mua hàng tuần đầu (báo cáo tổng hợp).
+- **Nielsen — Response Time Limits (1993, from Miller 1968):** 0.1 s instant · 1 s keeps flow · 10 s keeps attention;
+  > 10 s needs percent-done + a way to cancel. `nngroup.com/articles/response-times-3-important-limits`
+- **First load:** first interactive content goal < 5 s (long-term goal 2 s, mid-range 3G).
+- **Frame budget:** 16 ms (60 fps); ~10 ms/frame for render.
 
-## Vòng đời trạng thái
-- **NN/g — Empty states:** đừng mặc định màn trắng; dùng empty state để hướng dẫn; cung cấp đường tới
-  hành động tạo nội dung; phân biệt "đang tải" vs "không có dữ liệu".
-- **Carbon — Loading pattern:** skeleton cho container-based components; không dùng skeleton cho toast/
-  menu/modal; screen reader cần được thông báo loading/busy.
-- **State-first practice:** skeleton hiện sau ~200 ms, trần ~5 s; button loading giữ label;
-  empty = giải thích + CTA + visual; error = cụ thể + hành động + phục hồi.
+## Thumb zone & one-handed use
 
-## Cử chỉ
-- **W3C — SC 2.5.1 Pointer Gestures (A):** alternative single-pointer, không path-based.
-- **W3C — SC 2.5.7 Dragging Movements (AA):** alternative không kéo; **không** dùng swipe làm alternative.
-- **W3C — SC 2.5.2 Pointer Cancellation:** kích hoạt khi nhả; cho huỷ/undo.
+- **Hoober:** 49% one hand · 36% cradled + other hand · 15% two hands; **67%** use the right thumb one-handed;
+  users are most accurate tapping the middle of the screen, slower at corners/edges.
+- **Industry case study:** thumb-friendly redesign ⇒ +14% weekly checkout completion (aggregate report).
 
-## Ghi chú độ tin cậy
-- Con số WCAG là **chuẩn** (bắt buộc nếu cần tuân thủ).
-- Con số Apple/Material là **khuyến nghị nền tảng** (mạnh hơn "best practice" chung).
-- Số liệu ngành (%, thời gian chờ) mang tính **tham khảo**, không phải chuẩn.
+## State lifecycle
+
+- **NN/g — Empty states:** don't default to a blank screen; use the empty state to guide; provide a path to
+  content-creating actions; distinguish "loading" vs "no data".
+- **Carbon — Loading pattern:** skeleton for container-based components; no skeleton for toast/
+  menu/modal; screen readers must be informed of loading/busy.
+- **State-first practice:** skeleton shows after ~200 ms, cap ~5 s; loading buttons keep the label;
+  empty = explanation + CTA + visual; error = specific + action + recovery.
+
+## Gestures
+
+- **W3C — SC 2.5.1 Pointer Gestures (A):** single-pointer, non-path-based alternative.
+- **W3C — SC 2.5.7 Dragging Movements (AA):** no-drag alternative; **don't** use swipe as the alternative.
+- **W3C — SC 2.5.2 Pointer Cancellation:** fire on release; offer cancel/undo.
+
+## Reliability notes
+
+- WCAG numbers are a **standard** (mandatory when compliance is required).
+- Apple/Material numbers are **platform recommendations** (stronger than generic "best practice").
+- Industry figures (%, wait times) are **indicative**, not standards.

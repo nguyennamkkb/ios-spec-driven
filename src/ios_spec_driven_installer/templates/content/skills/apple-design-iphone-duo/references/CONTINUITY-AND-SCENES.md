@@ -1,91 +1,91 @@
 # Continuity, Multitasking, Scenes, Hinge & Camera — iPhone Duo
 
-> Đúc kết từ Tech Talks *Leverage multiple displays and scenes*, *Build a great camera experience*,
+> Distilled from Tech Talks *Leverage multiple displays and scenes*, *Build a great camera experience*,
 > *Design for iPhone Duo*, *Prepare your app* + HIG.
 
-## 1. Continuity — nguyên tắc số 1
+## 1. Continuity — rule #1
 
-**Một trải nghiệm duy nhất, tự adapt theo kích thước màn hình và pose.**
+**One single experience, adapting to display size and pose.**
 
-- Giữ **chức năng** và **state** giống nhau giữa hai màn hình.
-- Giữ **information hierarchy**; chỉ **thêm một tầng** ở màn trong khi hợp lý.
-  *Ví dụ Mail:* đóng → hoặc danh sách **hoặc** nội dung; mở → **cả hai cạnh nhau**.
-- **Không gắn chức năng vào một pose** — người dùng mở/gập liên tục; trải nghiệm phải **dễ đoán và
-  nhất quán** trong lẫn ngoài.
-- App có thể **scale** trên màn trong (kể cả Split View multitasking).
-- Trong PiP: video có thể **ghim lên đỉnh**; app hiện tại co theo chiều dọc; nếu gập một phần, video
-  **mở rộng nửa màn** ⇒ app phải adapt **theo thời gian thực**.
+- Keep **functionality** and **state** identical across both displays.
+- Keep the **information hierarchy**; only add **one more level** on the inner display when it makes sense.
+  *Mail example:* closed → either the list **or** the content; open → **both side by side**.
+- **Never tie functionality to one pose** — users fold/unfold constantly; the experience must stay **predictable and
+  consistent** inside and out.
+- The app may **scale** on the inner display (including Split View multitasking).
+- In PiP: video can **pin to the top**; the current app compresses vertically; if partially folded, the video
+  **expands to half the display** ⇒ the app must adapt **in real time**.
 
 ## 2. Multitasking
 
-- **Mọi app đều tham gia** multitasking; hai app có thể nằm **side-by-side 50/50**.
-- Hai layout: **side-by-side** và **video + app**; app xử lý **giống nhau**.
-- Nếu đã hỗ trợ resize trên iPad / iPhone Mirroring ⇒ đã sẵn sàng.
-- **Control ở mép ngoài** của từng app (app trái → control trái).
-- Kéo app bằng **home indicator** để tạo split view.
+- **Every app joins** multitasking; two apps may sit **side-by-side 50/50**.
+- Two layouts: **side-by-side** and **video + app**; the app handles them **identically**.
+- If it already resizes on iPad / iPhone Mirroring ⇒ already ready.
+- **Controls at the outer edge** of each app (left app → controls left).
+- Drag an app by its **home indicator** to form a split view.
 
-## 3. Multiple scenes (nhiều instance UI)
+## 3. Multiple scenes (several UI instances)
 
-- iPhone Duo là **iPhone đầu tiên hỗ trợ nhiều instance UI của app**.
-- Nếu app hỗ trợ trên iPad → **cũng sẽ hỗ trợ** trên Duo.
-- **Khác biệt quan trọng:**
-  - iPad: cửa sổ mới có thể tạo **bất cứ lúc nào**.
-  - Duo: **outer display KHÔNG tạo được cửa sổ mới** — chỉ **inner** được phép.
-- ⇒ **Xử lý lỗi khi yêu cầu scene mới**; dùng `UIWindowSceneActivationAction` (tự ẩn khi không khả dụng).
+- iPhone Duo is the **first iPhone to support multiple UI instances of an app**.
+- If the app supports it on iPad → it **will also support** it on Duo.
+- **Key difference:**
+  - iPad: a new window may be created **at any time**.
+  - Duo: the **outer display CANNOT create new windows** — only the **inner** one can.
+- ⇒ **Handle new-scene request errors**; use `UIWindowSceneActivationAction` (auto-hides when unavailable).
 
-## 4. Scene accessories (nội dung trên nhiều màn hình cùng lúc)
+## 4. Scene accessories (content on several displays at once)
 
-- Cho phép app **ghép nội dung phụ** vào UI chính, hiển thị trên **màn hình khác**.
-- Hệ thống **kiểm soát khả dụng động**: mặc định bật, có thể **tắt bất cứ lúc nào**.
-- **Theo dõi thay đổi khả dụng** (observation tracking / `onAvailabilityChange`) để UI đồng bộ.
-- **`CameraCaptureAccessory`** (mới cho app camera): ghép UI phụ trên **outer display** trong khi UI
-  chính ở **inner**.
-  - Khả dụng khi app **full screen trên inner** và có **camera session active**.
-  - Đăng ký trên **cùng view** với camera UI ⇒ accessory **chỉ hiện khi camera view hiện**.
-  - Ứng dụng: teleprompter, màn hình cho người được chụp, nhóm video call.
+- Lets an app **attach secondary content** to the main UI, shown on the **other display**.
+- The system controls **availability dynamically**: on by default, may be **revoked at any time**.
+- **Track availability changes** (observation tracking / `onAvailabilityChange`) to keep the UI in sync.
+- **`CameraCaptureAccessory`** (new, for camera apps): attaches secondary UI on the **outer display** while the main UI
+  sits on the **inner** one.
+  - Available when the app is **full screen on inner** with an active **camera session**.
+  - Register on the **same view** as the camera UI ⇒ the accessory **only shows while the camera view shows**.
+  - Uses: teleprompter, a display for the photo subject, group video calls.
 
-## 5. Hinge (bản lề)
+## 5. Hinge
 
 - API: `onHingeChange` (SwiftUI) / `UIHingeInteraction` (UIKit).
-- Trạng thái mức cao: **closed · partially open · fully open**, kèm **góc liên tục (continuous angle)**.
-- `nil` khi thiết bị không có bản lề ⇒ **kiểm tra tồn tại** và **reset state** khi không đọc được.
-- **Dùng cho tương tác/hiệu ứng** (vd. pitch-bend như whammy bar), **KHÔNG dùng cho layout** —
-  layout dùng **arrangement + reserved region**.
-- Dữ liệu quan sát **live** (theo thời gian thực).
+- High-level states: **closed · partially open · fully open**, plus a **continuous angle**.
+- `nil` on devices with no hinge ⇒ **check existence** and **reset state** when unreadable.
+- **Use for interaction/effects** (e.g. pitch-bend like a whammy bar), **NEVER for layout** —
+  layout uses **arrangements + reserved regions**.
+- Observed data is **live** (real time).
 
-## 6. Camera (hai camera trước)
+## 6. Camera (two front cameras)
 
 | | Outer ultrawide | Inner ultrawide (under-display) |
 |---|---|---|
-| Vị trí | Mặt ngoài | Sau màn hình trong |
-| Tối đa | **4K @ 120fps** | **1080p @ 60fps** |
-| Depth | Chỉ khi truy cập **camera riêng lẻ** | Chỉ khi truy cập **camera riêng lẻ** |
+| Position | Outer face | Behind the inner display |
+| Max | **4K @ 120fps** | **1080p @ 60fps** |
+| Depth | Only when accessing an **individual camera** | Only when accessing an **individual camera** |
 
-- **Virtual Front Camera** (`AVCaptureDevice` mới): tự chuyển giữa camera ngoài/trong theo pose;
-  **chỉ có tính năng chung** của cả hai ⇒ tối đa **1080p60**, **không depth**.
-- Muốn full khả năng: dùng **device type riêng** cho từng camera, và **tự chuyển** khi mở/gập bằng
+- **Virtual Front Camera** (a new `AVCaptureDevice`): auto-switches between outer/inner cameras per pose;
+  **only the features common** to both ⇒ max **1080p60**, **no depth**.
+- For full capability: use a dedicated **device type** per camera, and **switch yourself** on open/fold via
   **`AVCaptureDeviceDirectionCoordinator`**.
-- **Direction coordinator:** tạo từ (UIView của app, device types cần theo dõi, change handler).
-  - Nó cho biết camera nào **hướng về phía người dùng** ở từng màn hình.
-  - **Main-actor safe**; trả về `AVCaptureDeviceDescriptor` (sendable) ⇒ **không gọi AVFoundation
-    trực tiếp trong handler**; chuyển descriptor sang camera actor.
-  - Mỗi **màn hình có coordinator riêng** (report theo view của nó).
-  - Handler: **reconfigure session** sang camera đang hướng tới người dùng; cân nhắc **mirror preview**
-    khi camera sau hướng tới người dùng (để giống selfie); cập nhật UI khi đổi camera.
-- **Rotation coordinator:** đảm bảo preview/ảnh **luôn đúng chiều**; trên Duo nó cập nhật khi app
-  **đổi màn hình**. Sau khi adopt → **tắt camera-sensor-orientation compensation** để tăng hiệu năng.
-- **Preview polish:** khi dùng full field-of-view của camera sau trên inner, có **không gian thừa quanh
-  preview** → có thể **offset** preview và nhóm control vào phần còn lại, hoặc cho preview **fill**
-  toàn màn (`videoGravity`). Với camera trước ultrawide (cảm biến vuông) → `dynamicAspectRatio` để
-  chọn tỉ lệ ngang trên inner và **fill** màn.
+- **Direction coordinator:** built from (the app's UIView, device types to watch, change handler).
+  - It reports which camera **faces the user** on each display.
+  - **Main-actor safe**; returns a sendable `AVCaptureDeviceDescriptor` ⇒ **never call AVFoundation
+    directly in the handler**; hand the descriptor to the camera actor.
+  - Each **display gets its own coordinator** (reporting for its own view).
+  - Handler: **reconfigure the session** to the camera now facing the user; consider **mirroring the preview**
+    when a rear camera faces the user (for a natural selfie feel); update UI on camera change.
+- **Rotation coordinator:** keeps preview/capture **always correctly oriented**; on Duo it updates when the app
+  **switches displays**. After adopting → **turn off camera-sensor-orientation compensation** for performance.
+- **Preview polish:** when using a rear camera's full field-of-view on inner, there is **spare room around the
+  preview** → you may **offset** the preview and group controls into the remainder, or let the preview **fill**
+  the display (`videoGravity`). With the front ultrawide (square sensor) → `dynamicAspectRatio` picks
+  a landscape ratio on inner that **fills** the display.
 
-## 7. Checklist continuity/scenes
+## 7. Continuity/scenes checklist
 
-- [ ] Chức năng + state giữ nguyên khi mở/gập (không reset).
-- [ ] Chỉ **thêm một tầng** hierarchy ở màn trong.
-- [ ] Split View 2 bên: control ở mép ngoài; PiP ghim đỉnh → app co dọc.
-- [ ] Xử lý lỗi scene mới; dùng `UIWindowSceneActivationAction`; chỉ tạo cửa sổ trên inner.
-- [ ] Scene accessory: theo dõi khả dụng động; đăng ký đúng view.
-- [ ] Hinge: chỉ dùng cho hiệu ứng; reset khi nil.
-- [ ] Camera: chọn virtual vs individual device; direction + rotation coordinator; mirror đúng;
-      test camera active/inactive (ảnh hưởng reserved region).
+- [ ] Functionality + state preserved on open/fold (no restart).
+- [ ] Only **one more** hierarchy level on the inner display.
+- [ ] 2-way Split View: controls at outer edges; PiP pinned to top → app compresses vertically.
+- [ ] New-scene errors handled; use `UIWindowSceneActivationAction`; windows created on inner only.
+- [ ] Scene accessories: track dynamic availability; register on the right view.
+- [ ] Hinge: effects only; reset on nil.
+- [ ] Camera: virtual vs individual devices; direction + rotation coordinators; correct mirroring;
+      test camera active/inactive (reserved-region impact).

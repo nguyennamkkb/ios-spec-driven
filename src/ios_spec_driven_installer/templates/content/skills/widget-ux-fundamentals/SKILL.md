@@ -12,159 +12,159 @@ metadata:
 
 # Widget / Glanceable Surfaces — Senior Skill
 
-> **Tham chiếu:** [SURFACE-SELECTION](references/SURFACE-SELECTION.md) · [FRESHNESS-AND-LEGIBILITY](references/FRESHNESS-AND-LEGIBILITY.md) · [EVIDENCE](references/EVIDENCE.md)
+> **References:** [SURFACE-SELECTION](references/SURFACE-SELECTION.md) · [FRESHNESS-AND-LEGIBILITY](references/FRESHNESS-AND-LEGIBILITY.md) · [EVIDENCE](references/EVIDENCE.md)
 > Apple-specific (WidgetKit/ActivityKit API): skill `apple-design-widget`.
 
 ## 1. Platform Mindset
 
-- Glanceable surface tồn tại **ngoài app**: Home Screen, Lock Screen, mặt đồng hồ, Control Center, StandBy.
-- Người dùng **liếc**, không ngồi lại; không cuộn, không nhập liệu.
-- Mục tiêu: **một thông tin có giá trị + đường vào hành động**; không phải "app thu nhỏ".
-- Ràng buộc gốc: không gian nhỏ, cập nhật **bị ngân sách**, tương tác giới hạn, dữ liệu có thể **cũ**.
-- Hệ quả: **1 surface = 1 ý**; chữ lớn; cập nhật đúng lúc; **deep link đúng màn**; tinted/theme-aware.
+- Glanceable surfaces live **outside the app**: Home Screen, Lock Screen, watch face, Control Center, StandBy.
+- Users **glance**, they don't linger; no scrolling, no text input.
+- Goal: **one valuable piece of information + a path into action**; not a "mini app".
+- Root constraints: small space, **budgeted** updates, limited interaction, data may be **stale**.
+- Consequence: **1 surface = 1 idea**; large type; timely updates; **deep link to the right screen**; tinted/theme-aware.
 
 ## 2. Design Principles
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| **Một** use case chính mỗi surface | Nhồi nhiều mục tiêu | Người dùng chỉ liếc |
-| Chọn **đúng loại surface** (xem §3) | Dùng widget cho việc cần hành động | Mỗi loại có primary purpose |
-| Chữ lớn, trọng số ≥ medium, ≥ 11 pt | Chữ nhỏ/mảnh | Đọc ngoài nắng, mắt lướt |
-| Cập nhật **đúng lúc** (timeline/push/relevance) | Cập nhật liên tục | Ngân sách + pin |
-| **Deep link** tới đúng màn | Mở app ở home chung | Mất ngữ cảnh |
-| Theme/tinted-aware; không chỉ màu | Hard-code màu | Lock screen/tinted/dark mode |
-| Ẩn dữ liệu nhạy cảm khi khoá | Hiện số dư/tin riêng tư | Quyền riêng tư |
-| Hành động đơn giản bằng App Intent | Bắt mở app cho toggle | Tăng giá trị tại chỗ |
+| **One** primary use case per surface | Cram in multiple goals | Users only glance |
+| Pick the **right surface type** (see §3) | Use a widget for work that needs action | Each type has a primary purpose |
+| Large type, weight ≥ medium, ≥ 11 pt | Small/thin type | Readable in sunlight, at a glance |
+| Update **at the right moment** (timeline/push/relevance) | Update continuously | Budget + battery |
+| **Deep link** to the right screen | Open the app on a generic home | Loses context |
+| Theme/tinted-aware; never color alone | Hard-code colors | Lock screen/tinted/dark mode |
+| Hide sensitive data when locked | Show balances/private messages | Privacy |
+| Simple actions via App Intent | Force opening the app for a toggle | Adds value in place |
 
-**Quy tắc vàng:** *Nếu widget cần chú thích để hiểu, nó chưa xong.*
+**Golden rule:** *If a widget needs an explanation to be understood, it isn't finished.*
 
 ## 3. Information Architecture
 
-| Surface | Primary purpose | Thời gian sống |
+| Surface | Primary purpose | Lifetime |
 |---|---|---|
-| **Widget / Tile** | **Thông tin** theo lịch/ngữ cảnh | Bền |
-| **Live Activity** | **Tiến trình** có start–end | Tạm |
-| **Control** | **Hành động** một chạm | Bền |
-| **Complication** | 1 dữ liệu trên mặt đồng hồ | Bền |
-| **Notification** | Cập nhật/lời mời hành động | Tạm |
+| **Widget / Tile** | **Information** by schedule/context | Persistent |
+| **Live Activity** | **Progress** with start–end | Temporary |
+| **Control** | **Action** in one tap | Persistent |
+| **Complication** | 1 data point on the watch face | Persistent |
+| **Notification** | Update/invitation to act | Temporary |
 
-Chi tiết chọn: [SURFACE-SELECTION.md](references/SURFACE-SELECTION.md).
+Selection details: [SURFACE-SELECTION.md](references/SURFACE-SELECTION.md).
 
 ## 4. Layout Rules
 
-- **Kích thước/family** quyết định lượng thông tin: nhỏ ⇒ 1 ý; lớn dần ⇒ **thêm ngữ cảnh theo trục**.
-- **Margin:** 16 pt chuẩn (Apple); 11 pt khi cần nhóm; **đồng tâm** với góc bo; Android dùng **corner radius hệ thống**.
-- **Chữ ≥ 11 pt**; phân cấp bằng size/weight; giá trị chính **to nhất**.
-- **Không cuộn, không nhập liệu**; mọi thứ vừa trong khung.
-- **Co giãn:** thiết kế chịu được khoảng **75%–125%** (Apple) / nhiều cỡ ô (Android, `minResize`).
-- **Tint/dim:** đọc được khi mất màu; Always-On dim phần phụ.
+- **Size/family** determines how much information fits: small ⇒ 1 idea; larger ⇒ **add context along the axis**.
+- **Margin:** 16 pt standard (Apple); 11 pt when grouping is needed; **concentric** with the corner radius; on Android use the **system corner radius**.
+- **Type ≥ 11 pt**; hierarchy via size/weight; the primary value is **largest**.
+- **No scrolling, no text input**; everything fits inside the frame.
+- **Scaling:** design to survive **75%–125%** (Apple) / multiple cell sizes (Android, `minResize`).
+- **Tint/dim:** readable when color is stripped; dim secondary content on Always-On.
 
 ## 5. Component Library
 
-| Component | Purpose | Lưu ý |
+| Component | Purpose | Notes |
 |---|---|---|
-| **Widget layout** | 1 ý + giá trị chính | Text/list/grid canonical (Android); family (Apple) |
-| **Interactive button/toggle** | Hành động đơn giản | App Intent; phản hồi trạng thái |
-| **Gauge/Progress** | Tiến trình | Determinate khi biết |
-| **Relevance entries** | Nhiều card theo ngữ cảnh | watchOS RelevanceKit |
-| **Live Activity view** | compact/minimal/expanded | Không alert mọi thay đổi |
-| **Placeholder/Empty** | Chưa có dữ liệu | Giữ layout ổn định |
+| **Widget layout** | 1 idea + primary value | Text/list/grid canonical (Android); family (Apple) |
+| **Interactive button/toggle** | Simple action | App Intent; status feedback |
+| **Gauge/Progress** | Progress | Determinate when known |
+| **Relevance entries** | Multiple cards by context | watchOS RelevanceKit |
+| **Live Activity view** | compact/minimal/expanded | Don't alert on every change |
+| **Placeholder/Empty** | No data yet | Keep layout stable |
 
 ## 6. Screen Inventory
 
-Home widget · Lock screen accessory · StandBy · Control Center · Smart Stack · Mặt đồng hồ ·
+Home widget · Lock screen accessory · StandBy · Control Center · Smart Stack · Watch face ·
 Live Activity (compact/expanded).
 
 ## 7. UX Patterns
 
-Glance · Live-progress · Quick-toggle · Deep-link · Context-rotate (Smart Stack) · Alert có chọn lọc.
+Glance · Live-progress · Quick-toggle · Deep-link · Context-rotate (Smart Stack) · Selective alerting.
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Tap** | Deep link đúng màn |
-| **Button/toggle** | Hành động đơn giản, an toàn, dễ hiểu |
-| **Scroll** | ❌ không có |
-| **Keyboard/Voice** | ❌ trong widget |
-| **Focus (watchOS/macOS)** | Điều hướng focus cho phần tử tương tác |
-| **A11y** | Mọi giá trị có label; state được công bố |
+| **Tap** | Deep link to the right screen |
+| **Button/toggle** | Simple, safe, easy-to-understand action |
+| **Scroll** | ❌ none |
+| **Keyboard/Voice** | ❌ inside widgets |
+| **Focus (watchOS/macOS)** | Focus navigation for interactive elements |
+| **A11y** | Every value has a label; state is announced |
 
 ## 9. Accessibility
 
-- Mọi phần tử có label/value; **không chỉ màu**.
-- Chữ ≥ 11 pt; chịu scale 75–125%.
-- Contrast đạt trong **tinted** và **Always-On dim**.
-- Ẩn dữ liệu nhạy cảm khi khoá.
-- **Checklist:** [ ] label · [ ] chữ ≥ 11 pt · [ ] tinted/dim · [ ] contrast ·
-  [ ] không chỉ màu · [ ] riêng tư · [ ] placeholder ổn định.
+- Every element has a label/value; **never color alone**.
+- Type ≥ 11 pt; survives 75–125% scaling.
+- Contrast holds in **tinted** and **Always-On dim**.
+- Hide sensitive data when locked.
+- **Checklist:** [ ] label · [ ] type ≥ 11 pt · [ ] tinted/dim · [ ] contrast ·
+  [ ] never color alone · [ ] privacy · [ ] stable placeholder.
 
 ## 10. Performance Rules
 
-- Tôn trọng **ngân sách cập nhật**; không cập nhật liên tục.
-- Tránh ảnh lớn/nén kém; ưu tiên text/vector.
-- Không animation nặng; không nhấp nháy.
-- Không để **stale âm thầm** — cho biết thời điểm/last connected khi cần.
-- Live Activity: **kết thúc đúng lúc**, không để trạng thái mồ côi.
+- Respect the **update budget**; never update continuously.
+- Avoid large/poorly compressed images; prefer text/vector.
+- No heavy animation; no flashing.
+- Never leave data **silently stale** — show timestamp/last-connected when needed.
+- Live Activity: **end on time**, never leave an orphaned state.
 
 ## 11. Senior Review Checklist
 
-- [ ] Hiểu trong ≤ 1–2 giây; 1 ý chính.
-- [ ] Chọn đúng loại surface (thông tin/tiến trình/hành động).
-- [ ] Cập nhật đúng lúc + có trạng thái stale/placeholder.
-- [ ] Tinted/dark/Always-On đọc được; không chỉ màu.
-- [ ] Chữ ≥ 11 pt; margin chuẩn, đồng tâm; chịu 75–125%.
-- [ ] Deep link đúng màn; hành động đơn giản có phản hồi.
-- [ ] Riêng tư khi khoá; budget hợp lý.
-- [ ] Mọi family/kích thước đã kiểm.
+- [ ] Understood in ≤ 1–2 seconds; 1 main idea.
+- [ ] Right surface type chosen (information/progress/action).
+- [ ] Timely updates + stale/placeholder state.
+- [ ] Readable in tinted/dark/Always-On; never color alone.
+- [ ] Type ≥ 11 pt; standard concentric margins; survives 75–125%.
+- [ ] Deep link to the right screen; simple actions with feedback.
+- [ ] Private when locked; reasonable budget.
+- [ ] Every family/size checked.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Mistake | Why it fails |
 |---|---|
-| Widget như app thu nhỏ | Không cuộn/nhập ⇒ vô dụng |
-| Chữ nhỏ (< 11 pt) | Không đọc ngoài nắng |
-| Nhồi nhiều số liệu | Không glance được |
-| Cập nhật liên tục | Vượt ngân sách, tốn pin |
-| Hiện dữ liệu nhạy cảm khi khoá | Rò rỉ riêng tư |
-| Tap mở app ở home chung | Thêm bước, mất ngữ cảnh |
-| Live Activity cho nội dung tĩnh | Sai mục đích, gây nhiễu |
-| Không test tinted/dim | Vỡ màu trên lock/dim |
-| Không có placeholder | Layout nhảy khi dữ liệu về |
-| Chọn sai surface | Dùng widget cho hành động, control cho thông tin |
+| Widget as a mini app | No scroll/input ⇒ useless |
+| Small type (< 11 pt) | Unreadable in sunlight |
+| Cramming in many metrics | Can't be glanced |
+| Updating continuously | Exceeds budget, drains battery |
+| Showing sensitive data when locked | Privacy leak |
+| Tap opens the app on a generic home | Extra step, loses context |
+| Live Activity for static content | Wrong purpose, creates noise |
+| Not testing tinted/dim | Broken color on lock/dim |
+| No placeholder | Layout jumps when data arrives |
+| Wrong surface chosen | Using a widget for action, a control for information |
 
 ## 13. Design System Rules
 
-| Hạng mục | Quy định |
+| Category | Rule |
 |---|---|
-| **Typography** | ≥ 11 pt; trọng số ≥ medium cho thông tin chính; phân cấp size/weight |
-| **Spacing** | Margin 16 pt (min 11); đồng tâm; padding trong khung |
-| **Radius** | Theo hệ thống (corner radius); nội dung fit đồng tâm |
-| **Elevation** | Không shadow; tương phản/material hệ thống |
-| **Motion** | Tối thiểu; không nhấp nháy |
-| **Color** | Token/dynamic color; light/dark/tinted; không chỉ màu |
-| **Adaptivity** | Chịu scale 75–125% / nhiều cỡ ô; không cuộn |
+| **Typography** | ≥ 11 pt; weight ≥ medium for primary information; hierarchy via size/weight |
+| **Spacing** | 16 pt margin (min 11); concentric; padding inside the frame |
+| **Radius** | Per system (corner radius); content fits concentrically |
+| **Elevation** | No shadow; system contrast/material |
+| **Motion** | Minimal; no flashing |
+| **Color** | Token/dynamic color; light/dark/tinted; never color alone |
+| **Adaptivity** | Survives 75–125% scaling / multiple cell sizes; no scrolling |
 
 ## 14. AI Decision Framework
 
 ```
 IF glanceable surface
 THEN
-  Goal      = 1 ý + deep link (hoặc 1 hành động)
-  Type      = widget (thông tin) / live activity (start–end) / control (hành động) / complication
-  Layout    = chữ ≥11pt; margin 16pt đồng tâm; không cuộn; chịu 75–125%
-  Update    = timeline / push / relevance — tôn trọng budget
-  Ưu tiên   = 1) Thông tin  2) Hành động nhanh  3) Mở app
-  Bắt buộc  = tinted/dim OK · ẩn dữ liệu nhạy cảm · placeholder ổn định · mọi kích thước
-  Tránh     = cuộn · nhập liệu · chữ nhỏ · nhiều mục tiêu · cập nhật liên tục
+  Goal      = 1 idea + deep link (or 1 action)
+  Type      = widget (information) / live activity (start–end) / control (action) / complication
+  Layout    = type ≥11pt; 16pt concentric margin; no scrolling; survives 75–125%
+  Update    = timeline / push / relevance — respect budget
+  Priority  = 1) Information  2) Quick action  3) Open app
+  Required  = tinted/dim OK · hide sensitive data · stable placeholder · all sizes
+  Avoid     = scrolling · text input · small type · multiple goals · continuous updates
 
-IF nội dung "đang diễn ra"        THEN Live Activity, kết thúc rõ, alert có chọn lọc
-IF hành động đơn giản (bật/tắt)   THEN Control/App Intent, không mở app
-IF cần >1 mục tiêu                THEN tách surface hoặc dùng relevant widgets (nhiều card)
-IF dữ liệu đổi ngay               THEN push (APNs / watch connectivity)
-IF dữ liệu theo ngữ cảnh          THEN relevance (giờ/địa điểm/hoạt động)
-IF dữ liệu riêng tư               THEN ẩn khi khoá/dim
-IF nội dung cần đọc lâu           THEN mở app — surface chỉ để liếc
+IF content is "in progress"      THEN Live Activity, clear ending, selective alerts
+IF simple action (on/off)        THEN Control/App Intent, don't open the app
+IF more than 1 goal needed       THEN split surfaces or use relevant widgets (multiple cards)
+IF data changes instantly        THEN push (APNs / watch connectivity)
+IF data is contextual            THEN relevance (time/place/activity)
+IF data is private               THEN hide when locked/dimmed
+IF content needs long reading    THEN open the app — surfaces are for glancing only
 ```
 
-**Nguồn:** `research/04-widget/`, `research/03-watchos/`, `research/07-mobile-ux/` · [EVIDENCE.md](references/EVIDENCE.md).
+**Sources:** `research/04-widget/`, `research/03-watchos/`, `research/07-mobile-ux/` · [EVIDENCE.md](references/EVIDENCE.md).

@@ -1,107 +1,106 @@
 # Vertical Bars (toolbar / tab bar / navigation) — iPhone Duo
 
-> Đúc kết từ HIG *Designing for iPhone Duo* (mục Vertical controls) +
+> Distilled from HIG *Designing for iPhone Duo* (Vertical controls section) +
 > Tech Talk *Raise the bar with iPhone Duo* + *Design for iPhone Duo*.
-> Ảnh: `assets/vertical-bars-layout.png`, `assets/compression-tabbar.png`, `assets/compression-toolbar.png`, `assets/pane-controls.png`.
+> Images: `assets/vertical-bars-layout.png`, `assets/compression-tabbar.png`, `assets/compression-toolbar.png`, `assets/pane-controls.png`.
 
-## 1. Vì sao thanh chuyển sang cạnh
+## 1. Why bars move to the edge
 
-Outer display **rộng nhưng thấp** hơn iPhone thường. Để **giữ không gian dọc cho nội dung** và đưa
-control **tới gần ngón tay cái**, control thường ở trên/dưới **chuyển sang cạnh (trailing)**.
+The outer display is **wider but shorter** than a regular iPhone. To **preserve vertical room for content** and bring
+controls **within thumb reach**, controls that normally sit top/bottom **move to the (trailing) edge**.
 
-- **Vẫn là các component cũ**, chỉ đổi cách bố trí.
-- Vị trí giữ nguyên khi mở máy sang **inner landscape** ⇒ liền mạch.
-- **Ngoại lệ duy nhất:** inner display **portrait** giữ **thanh ngang** (đủ không gian dọc).
-- Dải dọc bên cạnh là **vùng chia sẻ** giữa system và app: **Dynamic Island → status bar → toolbar →
-  tab bar**, từ trên xuống (`assets/vertical-bars-layout.png`).
-- Trong **Split View multitasking**, mỗi app đặt control ở **mép ngoài của nó** (app trái → control trái).
-- Vì gắn với phần cứng, thanh **giữ nguyên một cạnh vật lý** kể cả trong **RTL**; nội dung tự đổi
-  hướng quanh nó.
+- **Still the same components**, just arranged differently.
+- Position carries over when opening onto **inner landscape** ⇒ seamless.
+- **Only exception:** the inner display in **portrait** keeps the **horizontal** bar (enough vertical room).
+- The vertical band at the edge is a **shared zone** between system and app: **Dynamic Island → status bar → toolbar →
+  tab bar**, top to bottom (`assets/vertical-bars-layout.png`).
+- In **Split View multitasking**, each app places controls at **its own outer edge** (left app → controls left).
+- Being hardware-bound, the bar **stays on the same physical edge** even in **RTL**; content re-flows around it.
 
-## 2. Ràng buộc theo container (rất dễ sai)
+## 2. Per-container constraints (easy to get wrong)
 
-| Ngữ cảnh | Hành vi |
+| Context | Behavior |
 |---|---|
-| Split view | **Chỉ cột detail** tham gia thanh dọc; các cột khác giữ thanh ngang |
-| Inspector (mở rộng) | **Không** nhận thanh dọc riêng (đã có sẵn thanh của cột detail) — tránh trùng lặp |
-| Sheet — outer | Có toolbar → hiển thị **dọc** |
-| Sheet — inner | **Căn giữa**, item **giữ ngang** |
-| Sheet `preferredPlacement` | Đặt **trái** → không có thanh dọc; đặt **phải** → có thanh dọc |
-| Accessory bar (trên bàn phím) | **Ở lại với bàn phím**, không chuyển sang trục dọc |
-| Tab bar + toolbar | Có thể **cùng tồn tại** trong dải dọc (vd. Fitness) |
+| Split view | **Only the detail column** joins the vertical bar; other columns keep horizontal bars |
+| Inspector (expanded) | Gets **no** separate vertical bar (the detail column's bar already exists) — avoids duplication |
+| Sheet — outer | Has a toolbar → renders **vertically** |
+| Sheet — inner | **Centered**, items stay **horizontal** |
+| Sheet `preferredPlacement` | Placed **left** → no vertical bar; placed **right** → vertical bar |
+| Accessory bar (above keyboard) | **Stays with the keyboard**, never switches to the vertical axis |
+| Tab bar + toolbar | May **coexist** in the vertical band (e.g. Fitness) |
 
-## 3. Thứ tự item (ordering)
+## 3. Item ordering
 
-Giữ **hierarchy trên→dưới** rõ ràng:
+Keep a clear **top→bottom hierarchy**:
 
-1. **Đầu (trên):** điều hướng chính — **Back / Close**.
-2. **Sau đó:** hành động nổi bật — **Done**.
-3. **Còn lại:** giữ **nguyên nhóm gốc**; hệ thống chèn **khoảng dọc** giữa nhóm đến từ thanh trên và
-   thanh dưới để phân tách.
+1. **Top:** primary navigation — **Back / Close**.
+2. **Next:** prominent action — **Done**.
+3. **Rest:** keep the **original groups**; the system inserts **vertical gaps** between groups arriving from the top
+   bar vs the bottom bar.
 
-| Việc | SwiftUI | UIKit |
+| Task | SwiftUI | UIKit |
 |---|---|---|
-| Back/close tuỳ biến | `cancellationAction` | leading item + `leftItemSupplementsBackButton = false` (mặc định) |
+| Custom back/close | `cancellationAction` | leading item + `leftItemSupplementsBackButton = false` (default) |
 | Prominent action | `topBarPinnedTrailing` | `pinnedTrailingGroup` |
-| Nhóm item | `ToolbarItemGroup` | `UIBarButtonItemGroup` |
+| Item groups | `ToolbarItemGroup` | `UIBarButtonItemGroup` |
 
-**Đừng tự thêm spacing** — group đã tự lo; tự thêm sẽ lệch khi không gian đổi.
+**Don't add your own spacing** — groups handle it; manual spacing drifts when space changes.
 
-## 4. Trục của item (Axis behavior)
+## 4. Item axis (Axis behavior)
 
-- Thanh **ngang**: item **cố định chiều cao**, bề rộng linh hoạt.
-- Thanh **dọc**: item **cố định bề rộng**, chiều cao linh hoạt ⇒ **hợp với item chỉ có symbol**.
-- Chọn biểu diễn: có icon → ưu tiên **icon** (đổi được sang trục dọc); **text-only** → **giữ ngang**;
-  khi vào overflow → hiện **cả title + icon**.
-- **Luôn cung cấp cả title lẫn symbol** cho item (kể cả item là ảnh), vì hệ thống dùng title trong
-  overflow/expanded form.
-- `AxisBehavior` API dùng khi:
-  - Item **chuyển đổi symbol ↔ text** (vd. Edit) → đặt **`horizontal-only`** để không nhảy trục.
-  - **Custom view phức tạp** → mặc định giữ ngang; nếu hỗ trợ dọc → đặt **`vertical-preferred`**.
-- **Badge API (iOS 26+):** biến item "text + symbol" (vd. số đếm trong inbox) thành **symbol-only**
-  ⇒ phù hợp thanh dọc, vẫn giữ glanceability.
-- Đánh giá text: nếu text chỉ **củng cố** symbol → bỏ text; nếu mang **thông tin độc lập**
-  (vd. giỏ hàng hiện số tiền) → **giữ ở thanh ngang**.
+- **Horizontal** bar: items have **fixed height**, flexible width.
+- **Vertical** bar: items have **fixed width**, flexible height ⇒ **suits symbol-only items**.
+- Picking a representation: has an icon → prefer the **icon** (it survives the axis switch); **text-only** → **stays horizontal**;
+  in overflow → show **both title + icon**.
+- **Always provide both title and symbol** for an item (even image items), since the system uses the title in
+  overflow/expanded forms.
+- `AxisBehavior` API is for:
+  - Items that **toggle symbol ↔ text** (e.g. Edit) → set **`horizontal-only`** so they don't jump axes.
+  - **Complex custom views** → stay horizontal by default; if vertical is supported → set **`vertical-preferred`**.
+- **Badge API (iOS 26+):** turns a "text + symbol" item (e.g. an inbox count) into a **symbol-only** one
+  ⇒ fits the vertical bar while staying glanceable.
+- Judging text: if the text only **reinforces** the symbol → drop it; if it carries **independent information**
+  (e.g. a cart showing the total) → **keep it on the horizontal bar**.
 
-## 5. Custom view trong thanh dọc
+## 5. Custom views in the vertical bar
 
-- Phải **vừa bề rộng cố định** của thanh **hoặc** có layout thích ứng dọc.
-- Cân nhắc chỉnh metric cho bản dọc (vd. ẩn title, thấp hơn một chút để nhường chỗ).
-- Đọc `toolbarVerticalEdge` (environment/trait) để biết đang ở thanh dọc (nil = không thể).
-- Thanh dọc **không có scroll-edge effect** mặc định; **có nền** khi bật **Reduce Transparency** ⇒
-  nội dung custom phải đủ tương phản trong cả hai trường hợp.
-- **Flexible spacer = 0** ở trục dọc; **fixed spacer** vẫn giữ kích thước tối thiểu.
+- Must **fit the bar's fixed width** **or** have a vertically adaptive layout.
+- Consider adjusting metrics for the vertical form (e.g. hide the title, slightly shorter to make room).
+- Read `toolbarVerticalEdge` (environment/trait) to know you're in a vertical bar (nil = not possible).
+- The vertical bar has **no scroll-edge effect** by default; it **gains a background** with **Reduce Transparency** ⇒
+  custom content must stay legible in both cases.
+- **Flexible spacer = 0** on the vertical axis; **fixed spacers** keep their minimum size.
 
 ## 6. Overflow & compression
 
-- Outer **landscape** overflow **nhiều hơn** vì ít không gian dọc; bàn phím / Picture-in-Picture cũng
-  tranh chỗ.
-- Quyết định ai ở lại lâu hơn:
-  - **Navigation-focused** (vd. Podcasts) → **toolbar nén trước**, giữ tab bar & điểm đến chính.
-    Đây là **mặc định**.
-  - **Task-oriented** (vd. Games) → **tab bar nén trước**, giữ action của tác vụ
+- Outer **landscape** overflows **more** due to limited vertical room; the keyboard / Picture-in-Picture also
+  compete for space.
+- Decide who stays visible longest:
+  - **Navigation-focused** (e.g. Podcasts) → **toolbar compresses first**, keeping the tab bar & primary destinations.
+    This is the **default**.
+  - **Task-oriented** (e.g. Games) → **tab bar compresses first**, keeping the task's actions
     (`toolbarCompressionBehavior`).
-- **Gộp overflow của app vào menu hệ thống** (`ToolbarOverflowMenu` / `additionalOverflowItems`).
-- **Dành dấu "…" cho overflow**; menu khác dùng symbol khác.
-- **Visibility priority:** mặc định overflow **từ dưới lên trên**; có thể đặt **high/low/custom**.
-  Đặt **theo nhóm trước**, rồi **từng item** nếu cần.
-  Ưu tiên giữ: hành động thường dùng (Compose/New Note) và item mang **trạng thái quan trọng (badge)**.
+- **Merge the app's overflow into the system menu** (`ToolbarOverflowMenu` / `additionalOverflowItems`).
+- **Reserve "…" for overflow**; use a different symbol for other menus.
+- **Visibility priority:** by default overflows **bottom-up**; may be set **high/low/custom**.
+  Set it **per group first**, then **per item** as needed.
+  Keep preferentially: frequently used actions (Compose/New Note) and items carrying **important state (badge)**.
 
-## 7. Khi nào TẮT thanh dọc
+## 7. When to turn the vertical bar OFF
 
-Không phải app nào cũng nên dọc:
-- **Single-page, bottom-heavy** (vd. Calculator) → cân nhắc giữ ngang để nội dung tràn đầy.
-- **Sheet chỉ có 1 control** (vd. nút Close) → tắt thanh dọc để không mất không gian.
+Not every app should go vertical:
+- **Single-page, bottom-heavy** (e.g. Calculator) → consider staying horizontal so content fills the display.
+- **Sheets with only 1 control** (e.g. a Close button) → turn the vertical bar off to save space.
 - API: `toolbarVerticalBehavior` / `preferredVerticalBarBehavior`.
 
-## 8. Checklist thanh dọc
+## 8. Vertical bar checklist
 
-- [ ] Bar nằm trong navigation container chuẩn (TabView/NavigationStack); **không** tự dựng UIToolbar rời.
-- [ ] Thứ tự: Back/Close trên cùng → prominent action → nhóm còn lại.
-- [ ] Mỗi item có **cả title + symbol**.
-- [ ] Symbol-only cho item phù hợp; badge thay cho text đếm.
-- [ ] Item chuyển symbol↔text đặt `horizontal-only`.
-- [ ] Custom view: vừa bề rộng cố định hoặc có layout dọc; đọc `toolbarVerticalEdge`.
-- [ ] Overflow: gộp menu riêng vào hệ thống; đặt visibility priority theo nhóm rồi item.
-- [ ] Chọn compression behavior đúng (navigation-focused vs task-oriented).
-- [ ] Kiểm tra RTL, Reduce Transparency, và trường hợp nén cả toolbar + tab bar.
+- [ ] Bar lives in a standard navigation container (TabView/NavigationStack); **no** standalone UIToolbar.
+- [ ] Order: Back/Close on top → prominent action → remaining groups.
+- [ ] Every item has **both title + symbol**.
+- [ ] Symbol-only for fitting items; badges replace count text.
+- [ ] Symbol↔text toggling items set `horizontal-only`.
+- [ ] Custom views: fit the fixed width or provide a vertical layout; read `toolbarVerticalEdge`.
+- [ ] Overflow: merge custom menus into the system one; set visibility priority per group then item.
+- [ ] Pick the right compression behavior (navigation-focused vs task-oriented).
+- [ ] Verify RTL, Reduce Transparency, and the both-bars-compressed case.

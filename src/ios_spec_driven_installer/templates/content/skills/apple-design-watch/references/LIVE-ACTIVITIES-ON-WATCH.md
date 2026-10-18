@@ -1,58 +1,58 @@
-# Live Activities trên Apple Watch
+# Live Activities on Apple Watch
 
-> Đúc kết từ WWDC24 *Bring your Live Activity to Apple Watch*, *Design Live Activities for Apple Watch*,
+> Distilled from WWDC24 *Bring your Live Activity to Apple Watch*, *Design Live Activities for Apple Watch*,
 > WWDC25 *What's new in watchOS 26* (+ *What's new in widgets*).
 
-## 1. Xuất hiện thế nào
+## 1. How they appear
 
-- Từ **iOS 18 / watchOS 11**, Live Activity của app iOS **tự xuất hiện trong Smart Stack** — kể cả khi
-  **chưa có Watch app**.
-- Mặc định dùng **compact leading/trailing** (view của Dynamic Island) + tiêu đề app.
-- **Alerting update:** nếu đang ở mặt đồng hồ → hệ thống **tự mở Smart Stack**, hiện alert, rồi hiện
-  Live Activity. Nếu app đang foreground → **banner** ở đáy với compact views.
-- Chạm vào Live Activity ⇒ **full-screen presentation** + tuỳ chọn mở app trên iPhone.
+- Since **iOS 18 / watchOS 11**, an iOS app's Live Activity **appears automatically in the Smart Stack** — even
+  **without a Watch app**.
+- Defaults to **compact leading/trailing** (the Dynamic Island views) + app title.
+- **Alerting updates:** on the watch face → the system **opens the Smart Stack automatically**, shows the alert, then shows
+  the Live Activity. App foreground → **banner** at the bottom with compact views.
+- Tapping a Live Activity ⇒ **full-screen presentation** + option to open the app on iPhone.
 
-## 2. Tuỳ biến cho watch
+## 2. Customizing for watch
 
-| Việc | Cách làm |
+| Task | How |
 |---|---|
-| Bật family nhỏ | `supplementalActivityFamilies(.small)` trên `WidgetConfiguration` |
-| Biết đang ở watch hay iOS | đọc **`activityFamily`** environment: `.small` = Smart Stack · `.medium` = iOS Lock Screen |
-| Bố cục riêng cho watch | Viết layout mới khi `activityFamily == .small` (Lock Screen content thường bị **truncate** trên watch) |
-| Mở Watch app khi chạm | Info.plist **“Supports Launch for Live Activity Attribute Types”**: để trống = mọi activity; hoặc liệt kê từng `ActivityAttributes` |
-| Xem trước | Xcode Preview cho Live Activity; Canvas Device Settings → **All Variants** hoặc **Content Smart Stack** |
+| Enable the small family | `supplementalActivityFamilies(.small)` on `WidgetConfiguration` |
+| Know whether you're on watch or iOS | Read the **`activityFamily`** environment: `.small` = Smart Stack · `.medium` = iOS Lock Screen |
+| Watch-only layout | Write a new layout when `activityFamily == .small` (Lock Screen content is often **truncated** on watch) |
+| Open the Watch app on tap | Info.plist **“Supports Launch for Live Activity Attribute Types”**: empty = all activities; or list each `ActivityAttributes` |
+| Preview | Xcode Previews for Live Activities; Canvas Device Settings → **All Variants** or **Content Smart Stack** |
 
-## 3. Cập nhật, ngân sách, kết nối
+## 3. Updates, budget, connectivity
 
-- Update **đồng bộ tự động** sang watch — **không cần push token riêng**.
-- Có **ngân sách** (tương tự iOS); update vượt ngân sách có thể **không hiện ngay khi cổ tay xuống**,
-  nhưng khi giơ tay lên sẽ thấy thông tin **mới nhất**.
-- Watch hỗ trợ **high-frequency updates** khi yêu cầu.
-- **Kết nối hạn chế:** Start / End / alerting updates **được ưu tiên**; hệ thống hiện thông báo
-  **“last connected”** trong Smart Stack để người dùng biết dữ liệu có thể cũ.
-- Update cục bộ bằng ActivityKit trên iOS **cũng** đồng bộ sang watch và **tính vào ngân sách**.
+- Updates **sync automatically** to watch — **no separate push token needed**.
+- They're **budgeted** (like iOS); over-budget updates may **not appear while the wrist is down**,
+  but raising your wrist shows the **latest** info.
+- Watch supports **high-frequency updates** on request.
+- **Limited connectivity:** Start / End / alerting updates are **prioritized**; the system shows a
+  **“last connected”** notice in the Smart Stack so users know data may be stale.
+- Local updates via ActivityKit on iOS **also** sync to watch and **count against the budget**.
 
 ## 4. Always-On Display
 
-- Hệ thống tự chuyển **dark color scheme** + **giảm luminance** khi cổ tay xuống.
-- Dùng **`isLuminanceReduced`** để bỏ/giảm phần tử sáng (vd. đổi tint gauge để dễ đọc).
-- Nếu muốn giao diện sáng: đặt `preferredColorScheme(.light)` — Always-On vẫn dùng dark + reduced luminance.
-- Dùng **màu semantic** (primary…) để tự thích ứng color scheme.
+- The system auto-switches to a **dark color scheme** + **reduced luminance** when the wrist drops.
+- Use **`isLuminanceReduced`** to drop/dim bright elements (e.g. re-tint gauges for readability).
+- For a light look: set `preferredColorScheme(.light)` — Always-On still uses dark + reduced luminance.
+- Use **semantic colors** (primary…) to adapt to the color scheme automatically.
 
-## 5. Thiết kế nội dung (bài học)
+## 5. Content design (lessons)
 
-- Compact views phải **kịp thời, liên quan, giàu thông tin** — vì đó là thứ xuất hiện đầu tiên.
-- **Alert có chọn lọc:** đừng alert mọi thay đổi. Ví dụ thể thao: bóng rổ alert theo **hiệp**, bóng đá
-  alert mỗi **bàn**.
-- **Kết thúc đúng lúc:** hoạt động xong thì biến mất (đừng để "treo" 5 giờ sau khi giao hàng).
-- Phân biệt **alert** (cần biết ngay) vs **update thầm** (theo dõi thụ động).
+- Compact views must be **timely, relevant, information-rich** — they're what appears first.
+- **Alert selectively:** don't alert every change. Sports example: basketball alerts per **quarter**, soccer
+  alerts per **goal**.
+- **End on time:** when the activity finishes, disappear (don't linger 5 hours after delivery).
+- Separate **alerts** (need to know now) from **silent updates** (passive tracking).
 
-## 6. Checklist Live Activity trên watch
+## 6. Live Activity on watch checklist
 
-- [ ] Bật `supplementalActivityFamilies(.small)` và **thiết kế layout riêng** cho `.small`.
-- [ ] Compact leading/trailing hữu ích (không chỉ lặp lại nội dung).
-- [ ] `isLuminanceReduced` xử lý đúng; màu semantic; đọc được khi Always-On.
-- [ ] Không vượt ngân sách; chấp nhận update trễ khi cổ tay xuống.
-- [ ] Xử lý kết nối hạn chế (start/end/alert ưu tiên) + trạng thái “last connected”.
-- [ ] Alert có chọn lọc; kết thúc khi hoạt động xong.
-- [ ] (Nếu có Watch app) cấu hình key launch đúng phạm vi `ActivityAttributes`.
+- [ ] Enable `supplementalActivityFamilies(.small)` and **design a dedicated layout** for `.small`.
+- [ ] Compact leading/trailing views are useful (not just repeating content).
+- [ ] `isLuminanceReduced` handled correctly; semantic colors; readable in Always-On.
+- [ ] Stay within budget; accept delayed updates while the wrist is down.
+- [ ] Handle limited connectivity (start/end/alerts prioritized) + “last connected” state.
+- [ ] Selective alerts; end when the activity finishes.
+- [ ] (With a Watch app) configure the launch key scoped to the right `ActivityAttributes`.

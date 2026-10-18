@@ -1,35 +1,35 @@
 # Sources — apple-design-iphone-duo
 
-Nền tảng: **iPhone Duo (foldable)** · Bộ nghiên cứu: `../../../research/05-iphone-duo/`
+Platform: **iPhone Duo (foldable)** · Research set: `../../../research/05-iphone-duo/`
 
-| Tài liệu trong skill | Nội dung |
+| Skill document | Contents |
 |---|---|
-| [`COMPONENTS.md`](COMPONENTS.md) | Tri thức theo từng phần (mục đích, cấu trúc, nguyên tắc, nên tránh, thông số, a11y) |
-| [`GUIDELINES.md`](GUIDELINES.md) | Từ điển các chủ đề Apple HIG (đúc kết) |
-| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Đúc kết bài giảng WWDC / Tech Talks |
-| [`SPECS.md`](SPECS.md) | Bảng thông số thiết kế tổng hợp, kèm nguồn |
-| [`IMAGES.md`](IMAGES.md) | Tri thức trích từ phân tích ảnh minh hoạ trong `assets/` |
-| `SOURCES.md` | File này — nguồn gốc & bản đồ dữ liệu |
+| [`COMPONENTS.md`](COMPONENTS.md) | Knowledge per section (purpose, structure, principles, avoid, specs, a11y) |
+| [`GUIDELINES.md`](GUIDELINES.md) | Dictionary of Apple HIG topics (distilled) |
+| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Distilled WWDC / Tech Talks sessions |
+| [`SPECS.md`](SPECS.md) | Consolidated design spec table, with sources |
+| [`IMAGES.md`](IMAGES.md) | Knowledge distilled from analyzing the illustrations in `assets/` |
+| `SOURCES.md` | This file — origin & data map |
 
-## Chuyên sâu (iPhone Duo)
+## In depth (iPhone Duo)
 
-| Tài liệu | Nội dung |
+| Document | Contents |
 |---|---|
-| [`API.md`](API.md) | Toàn bộ API mới (SwiftUI/UIKit/AVKit) + availability + recipe |
-| [`POSES.md`](POSES.md) | 6 tư thế × size class × thanh × chiến lược bố cục |
-| [`RESERVED-REGIONS.md`](RESERVED-REGIONS.md) | Vùng camera/nếp gập + mẫu displacement |
-| [`ARRANGEMENTS.md`](ARRANGEMENTS.md) | Split vs overlay, inputs→outputs, cấm kỵ |
-| [`VERTICAL-BARS.md`](VERTICAL-BARS.md) | Thanh dọc: thứ tự, trục, overflow/compression |
-| [`CONTINUITY-AND-SCENES.md`](CONTINUITY-AND-SCENES.md) | Đa nhiệm, scene, accessory, hinge, camera |
-| [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | Mức SDK, Device Hub, ma trận kiểm thử |
+| [`API.md`](API.md) | All new APIs (SwiftUI/UIKit/AVKit) + availability + recipes |
+| [`POSES.md`](POSES.md) | 6 poses × size classes × bars × layout strategy |
+| [`RESERVED-REGIONS.md`](RESERVED-REGIONS.md) | Camera/fold regions + displacement patterns |
+| [`ARRANGEMENTS.md`](ARRANGEMENTS.md) | Split vs overlay, inputs→outputs, prohibitions |
+| [`VERTICAL-BARS.md`](VERTICAL-BARS.md) | Vertical bars: ordering, axis, overflow/compression |
+| [`CONTINUITY-AND-SCENES.md`](CONTINUITY-AND-SCENES.md) | Multitasking, scenes, accessories, hinge, camera |
+| [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | SDK levels, Device Hub, test matrix |
 
-## Bản đồ dữ liệu gốc (trong repo)
+## Original data map (in repo)
 
-- `../../../research/05-iphone-duo/notes/` — nội dung đầy đủ từng trang tài liệu Apple
-- `../../../research/05-iphone-duo/transcripts/` — transcript video (WWDC/Tech Talks)
-- `../../../research/05-iphone-duo/images/` — ảnh nghiên cứu
-- `../../../research/05-iphone-duo/DIGEST.md` — tóm tắt thô từng nguồn
-- `../../../research/OVERVIEW.md` — tổng quan 5 nền tảng
+- `../../../research/05-iphone-duo/notes/` — full content of each Apple documentation page
+- `../../../research/05-iphone-duo/transcripts/` — video transcripts (WWDC/Tech Talks)
+- `../../../research/05-iphone-duo/images/` — research images
+- `../../../research/05-iphone-duo/DIGEST.md` — raw digest of each source
+- `../../../research/OVERVIEW.md` — overview of the 5 platforms
 
-Nguồn gốc: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Truy cập qua Kimi WebBridge ngày 2026-09-24; đúc kết bởi `scripts/build_references.py`.
+Origin: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
+Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.

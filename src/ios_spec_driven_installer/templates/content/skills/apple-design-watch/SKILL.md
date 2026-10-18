@@ -13,27 +13,27 @@ metadata:
 # Apple Watch Design — Senior Skill
 
 <!-- refs -->
-> **Tham chiếu:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [COMPLICATIONS](references/COMPLICATIONS.md) · [SMART-STACK-AND-RELEVANCE](references/SMART-STACK-AND-RELEVANCE.md) · [NAVIGATION-AND-LAYOUT](references/NAVIGATION-AND-LAYOUT.md) · [LIVE-ACTIVITIES-ON-WATCH](references/LIVE-ACTIVITIES-ON-WATCH.md) · [ALWAYS-ON-AND-HAPTICS](references/ALWAYS-ON-AND-HAPTICS.md) · [SYNC-AND-CONNECTIVITY](references/SYNC-AND-CONNECTIVITY.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
+> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [COMPLICATIONS](references/COMPLICATIONS.md) · [SMART-STACK-AND-RELEVANCE](references/SMART-STACK-AND-RELEVANCE.md) · [NAVIGATION-AND-LAYOUT](references/NAVIGATION-AND-LAYOUT.md) · [LIVE-ACTIVITIES-ON-WATCH](references/LIVE-ACTIVITIES-ON-WATCH.md) · [ALWAYS-ON-AND-HAPTICS](references/ALWAYS-ON-AND-HAPTICS.md) · [SYNC-AND-CONNECTIVITY](references/SYNC-AND-CONNECTIVITY.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
 
 
 
-> Nguồn nền: Apple HIG (Designing for watchOS, Complications, Notifications, Playing haptics, Digital Crown,
+> Background sources: Apple HIG (Designing for watchOS, Complications, Notifications, Playing haptics, Digital Crown,
 > Always-On, Action button, Watch faces) + **WWDC26 watchOS Group Lab**, WWDC25 334/278,
 > WWDC24 10068/10098/10205/10084, WWDC23 10026/10029/10138 + WWDC26 *Principles of great design*.
-> Chi tiết thô: `research/03-watchos/`.
+> Raw detail: `research/03-watchos/`.
 
 ## 1. Platform Mindset
 
-- **Sinh ra để làm gì:** đưa thông tin & hành động quan trọng lên **cổ tay** trong **1–3 giây**, không cần
-  lấy điện thoại ra. Là thiết bị **cá nhân nhất** Apple từng làm (đeo trên người, luôn bật).
-- **Hoàn cảnh người dùng:** đang đi/đang tập/đang họp/đang nấu ăn; tay bận; nhìn vội; ngoài trời;
-  đôi khi **không có kết nối** (đi rừng, đi biển).
-- **Mục tiêu platform:** *glanceable interaction* — **"Apple Watch Moment"**: nếu có **10 giây** chú ý,
-  bạn hiển thị gì?
-- **Ràng buộc gốc:** màn hình rất nhỏ (nhiều kích cỡ, cạnh cong), không gõ phím, pin & runtime bị giới hạn
-  nghiêm (watchdog), **Digital Crown** là trục tương tác đặc trưng, haptics là kênh phản hồi chính.
-- **Hệ quả thiết kế:** 1 màn = 1 ý; chữ tối thiểu; hành động ngay màn đầu; **không form**; thiết kế cho
-  **liếc** trước, **tương tác** sau, **thoát** ngay.
+- **Purpose:** bring critical information & actions to the **wrist** in **1–3 seconds**, no need to
+  pull out the phone. The most **personal** device Apple has ever made (worn on the body, always on).
+- **User context:** walking / working out / in a meeting / cooking; hands busy; quick glances; outdoors;
+  sometimes **offline** (in the woods, at sea).
+- **Platform goal:** *glanceable interaction* — the **"Apple Watch Moment"**: if you have **10 seconds**
+  of attention, what do you show?
+- **Native constraints:** tiny screen (multiple sizes, curved edges), no keyboard, tightly limited
+  battery & runtime (watchdog), the **Digital Crown** as the signature interaction axis, haptics as the primary feedback channel.
+- **Design consequences:** 1 screen = 1 idea; minimum text; action on the first screen; **no forms**; design for
+  **glance** first, **interact** second, **exit** immediately.
 
 ## 2. Design Principles
 
@@ -41,256 +41,256 @@ metadata:
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| Surface thông tin quan trọng nhất trước | Bắt cuộn để tìm ý chính | Thời gian tương tác cực ngắn |
-| Luồng **1–2 bước** tới hành động | Wizard nhiều bước, form dài | Một tay, đang vội |
-| Nhãn ngắn **≤ 3 từ** | Câu dài, thuật ngữ | Màn nhỏ, đọc lướt |
-| Tối đa **2–3 control/hàng** (3 nút glyph hoặc 2 nút text) | Nhồi nhiều nút | Ngón tay to hơn control |
-| **Crown** cho cuộn/chỉnh **+ touch thay thế** | Bắt buộc Crown mới dùng được | A11y & thói quen khác nhau |
-| Haptics đúng kiểu, đúng lúc | Rung vô cớ/liên tục | Mất giá trị tín hiệu |
-| **Always-On**: giữ nội dung chính, dim phần phụ | Đổi giao diện gây phân tán | Liếc nhanh, không thao tác |
-| Complication/Smart Stack là **cửa vào chính** | Bắt mở app rồi mới tìm | Mặt đồng hồ là màn hình chính |
-| Chọn **đúng không gian**: control/widget/Live Activity | Dùng widget cho việc cần hành động | Mỗi loại có primary purpose riêng |
-| Thiết kế cho **offline & first launch** | Giả định luôn có mạng | Đeo watch ở nơi không sóng |
+| Surface the most important information first | Make users scroll to find the point | Interaction time is extremely short |
+| **1–2 step** flow to action | Multi-step wizards, long forms | One hand, in a hurry |
+| Short labels **≤ 3 words** | Long sentences, jargon | Small screen, skimming |
+| Max **2–3 controls/row** (3 glyph buttons or 2 text buttons) | Cramming in buttons | Fingers are bigger than controls |
+| **Crown** for scroll/adjust **+ touch alternative** | Requiring the Crown to function | Different a11y & habits |
+| Haptics of the right type, at the right moment | Gratuitous/constant buzzing | Loses signal value |
+| **Always-On**: keep primary content, dim secondary | Distracting UI changes | Quick glance, no interaction |
+| Complication/Smart Stack as the **primary entry** | Forcing users to open the app first | The watch face is the home screen |
+| Pick the **right surface**: control/widget/Live Activity | Using a widget for actionable work | Each type has its own primary purpose |
+| Design for **offline & first launch** | Assuming always-on connectivity | Watches get worn where there is no signal |
 
-**Quy tắc vàng:** *Nếu mô tả một màn hình Watch cần hơn một câu, màn hình đó quá phức tạp.*
+**Golden rule:** *If describing a Watch screen takes more than one sentence, that screen is too complex.*
 
 ## 3. Information Architecture
 
-| Cấu trúc | Dùng khi | Không dùng khi |
+| Structure | Use when | Avoid when |
 |---|---|---|
-| **Complication** (mặt đồng hồ) | 1 dữ liệu liếc nhanh | Nội dung phức tạp, nhiều bước |
-| **Smart Stack — Widget** | Thông tin suốt ngày (thời tiết, lịch) | Việc cần hành động |
-| **Smart Stack — Control** | Hành động nhanh (bật/tắt, mở view) | Hiển thị dữ liệu dài |
-| **Smart Stack — Live Activity** | Sự kiện có **start–end** | Nội dung tĩnh |
-| **Vertical page (TabView)** | 2–5 vùng ngang cấp | Cây điều hướng sâu |
-| **NavigationSplitView** | Source list + detail | Chỉ 1 màn hình |
-| **NavigationStack** | Phân cấp 2–3 tầng | Ngang cấp |
-| **Notification** | Cập nhật ngoài app | Dùng thay màn hình chính |
-| **Modal / full-screen** | Tác vụ ngắn, tập trung | Luồng dài |
+| **Complication** (watch face) | 1 glanceable data point | Complex content, multi-step flows |
+| **Smart Stack — Widget** | All-day info (weather, calendar) | Actionable tasks |
+| **Smart Stack — Control** | Quick actions (toggle, open view) | Long data displays |
+| **Smart Stack — Live Activity** | Events with a **start–end** | Static content |
+| **Vertical page (TabView)** | 2–5 peer regions | Deep navigation trees |
+| **NavigationSplitView** | Source list + detail | Single screen only |
+| **NavigationStack** | 2–3 level hierarchy | Peer-level content |
+| **Notification** | Updates from outside the app | Used in place of the main screen |
+| **Modal / full-screen** | Short, focused tasks | Long flows |
 
-Tab bar **không** phù hợp. Điều hướng = complication/Smart Stack → app → **≤ 2 tầng**.
+Tab bars **don't** fit. Navigation = complication/Smart Stack → app → **≤ 2 levels**.
 
 ## 4. Layout Rules
 
-- **Grid hệ thống** dựng từ **độ cong màn hình**, tự thích ứng mọi kích cỡ (có trong Apple Design Resources).
-- **Ba layout nền:**
-  - **Dial-based** — thông tin dày, full-screen color/imagery, tối đa **4 corner controls**; dùng `scenePadding`.
-  - **Infographic** — chart/graph + khối text + metric.
-  - **List** — duyệt/tìm, cuộn dọc.
-- **Thanh:** `topBarLeading` / `topBarTrailing` (đồng hồ dịch ra giữa); hành động chính ở **bottom bar**;
-  `controlSize` để làm nút lớn.
-- **Material nền full-screen:** `ultraThin` · `thin` · `regular` · `thick`; **vibrant fill** cho control;
-  text theo thứ bậc **primary → quaternary**; `containerBackground` cho nền.
-- **Bezel:** nội dung family tròn phải nằm gọn trong vùng an toàn của bezel.
+- **System grid** built from the **screen curvature**, adapting to every size (found in Apple Design Resources).
+- **Three base layouts:**
+  - **Dial-based** — dense information, full-screen color/imagery, max **4 corner controls**; use `scenePadding`.
+  - **Infographic** — chart/graph + text blocks + metrics.
+  - **List** — browsing/finding, vertical scroll.
+- **Bars:** `topBarLeading` / `topBarTrailing` (clock shifts to center); primary action in the **bottom bar**;
+  `controlSize` for larger buttons.
+- **Full-screen background materials:** `ultraThin` · `thin` · `regular` · `thick`; **vibrant fill** for controls;
+  text in **primary → quaternary** hierarchy; `containerBackground` for backgrounds.
+- **Bezel:** round-family content must stay inside the bezel safe area.
 - **Always-On:** dark + reduced luminance; `isLuminanceReduced`.
-- **Landscape/rotation:** chỉ khi có lý do (ảnh, QR) — autorotation có kiểm soát.
-- **Bàn phím:** gần như không dùng — thay bằng Crown, dictation, Scribble, danh sách chọn.
-- **Kích thước complication (HIG):** 42/44.5/47/50 pt (84/89/94/100 px @2x); 27/28.5/31/32 pt (54/57/62/64 px @2x);
-  11/11.5 pt (22/23 px @2x) cho biến thể nhỏ nhất.
+- **Landscape/rotation:** only with a reason (photos, QR) — controlled autorotation.
+- **Keyboard:** almost never used — use Crown, dictation, Scribble, pick lists instead.
+- **Complication sizes (HIG):** 42/44.5/47/50 pt (84/89/94/100 px @2x); 27/28.5/31/32 pt (54/57/62/64 px @2x);
+  11/11.5 pt (22/23 px @2x) for the smallest variant.
 
 ## 5. Component Library
 
 | Component | Purpose | Anatomy | States | Best practices | A11y | Failure |
 |---|---|---|---|---|---|---|
-| **Complication** | Dữ liệu trên mặt đồng hồ | Family + data + label | current/stale/placeholder | WidgetKit (watchOS 9+); hỗ trợ **mọi family**; nhiều biến thể | Label rõ; không chỉ màu | Chỉ 1 family; dữ liệu cũ không báo |
-| **Smart Stack Widget** | Thông tin theo ngữ cảnh | Entry + view + relevance | placeholder/preview/current | RelevanceKit cho đúng lúc; `containerBackground` | Đọc được; không chỉ màu | Chiếm top spot quá lâu |
-| **Control** | Hành động nhanh | Symbol + title + tint + context | on/off/updating | Control Center/Smart Stack/Action button; cấu hình qua AppIntent | Title + value rõ | Action foreground iPhone app → không hiện |
-| **Live Activity** | Theo dõi tiến trình | compact/minimal/expanded | active/ended/stale | `supplementalActivityFamilies(.small)`; layout riêng cho `.small` | `isLuminanceReduced`; màu semantic | Alert mọi thay đổi; treo sau khi xong |
-| **Notification** | Cập nhật/lời mời hành động | App name, title, body, actions | short look/long look | Ngắn; 1 hành động chính; không lặp app | Nút ≥ 44 pt; đọc đủ | Nội dung dài, nhiều hành động mơ hồ |
-| **Gauge / Ring** | Tiến trình/dữ liệu | Vòng/cung + giá trị | determinate/indeterminate | **Closed** = tỉ lệ; **Open + range** = khoảng; nhãn range | Đọc giá trị; không chỉ màu | Gauge trang trí vô nghĩa |
-| **Dial view** | Thông tin dày + corner controls | Full-screen + ≤4 corner controls | — | `scenePadding`; giữ nội dung khỏi bezel | Đọc được ở cỡ nhỏ | Nhồi quá nhiều số |
-| **Digital Crown** | Cuộn/chỉnh chính xác | Crown + haptic | — | Dùng cho list/giá trị; **kèm touch** | Có alternative | Bắt buộc Crown |
-| **Action button** | Hành động ngoài màn | Nút vật lý + phản hồi | press/long-press | Gán **chức năng cốt lõi**; nhãn ≤ 3 từ | Không phụ thuộc duy nhất | Dạy lại cách dùng |
-| **Watch face** | Cá nhân hoá | Complications + màu | — | Hỗ trợ nhiều mặt; tinted; full-screen color | Tương phản tốt | Ảnh không hợp tinted |
-| **List** | Chọn/duyệt | Row + icon + label | selected | ≤ 5–7 mục/lần xem; nhóm rõ | Row = 1 phần tử | Danh sách dài không nhóm |
-| **Haptics** | Phản hồi không thị giác | Kiểu rung theo ngữ nghĩa | success/warning/failure | Đúng ngữ nghĩa; không lạm dụng | Kèm biểu diễn thị giác | Rung liên tục gây khó chịu |
-| **Empty/Loading/Error** | Trạng thái | Icon + 1 dòng + hành động | — | Ngắn, có lối thoát; **first launch phải có gì đó** | Đọc được | Spinner vô tận |
-| **Reorder (watchOS 27)** | Sắp xếp container | Danh sách kéo được | idle/dragging | API reorderable mới trong SwiftUI | Có alternative | Không có phản hồi khi kéo |
+| **Complication** | Data on the watch face | Family + data + label | current/stale/placeholder | WidgetKit (watchOS 9+); support **every family**; multiple variants | Clear labels; never color alone | Only 1 family; stale data unflagged |
+| **Smart Stack Widget** | Contextual info | Entry + view + relevance | placeholder/preview/current | RelevanceKit for right-time surfacing; `containerBackground` | Readable; never color alone | Hogging the top spot too long |
+| **Control** | Quick action | Symbol + title + tint + context | on/off/updating | Control Center/Smart Stack/Action button; configured via AppIntent | Clear title + value | Foreground iPhone app action → won't appear |
+| **Live Activity** | Progress tracking | compact/minimal/expanded | active/ended/stale | `supplementalActivityFamilies(.small)`; dedicated `.small` layout | `isLuminanceReduced`; semantic colors | Alerting on every change; lingering after completion |
+| **Notification** | Update/action invitation | App name, title, body, actions | short look/long look | Short; 1 primary action; don't repeat the app | Buttons ≥ 44 pt; fully readable | Long content, multiple vague actions |
+| **Gauge / Ring** | Progress/data | Ring/arc + value | determinate/indeterminate | **Closed** = proportion; **Open + range** = interval; range labels | Readable value; never color alone | Decorative meaningless gauge |
+| **Dial view** | Dense info + corner controls | Full-screen + ≤4 corner controls | — | `scenePadding`; keep content clear of the bezel | Readable at small sizes | Cramming in too many numbers |
+| **Digital Crown** | Precise scroll/adjust | Crown + haptic | — | Use for lists/values; **with touch alternative** | Has alternative | Requiring the Crown |
+| **Action button** | Off-screen action | Physical button + feedback | press/long-press | Assign the **core function**; labels ≤ 3 words | Never the sole path | Retraining established habits |
+| **Watch face** | Personalization | Complications + color | — | Support multiple faces; tinted; full-screen color | Good contrast | Photos that break tinted mode |
+| **List** | Select/browse | Row + icon + label | selected | ≤ 5–7 items per view; clear grouping | Row = 1 element | Long ungrouped lists |
+| **Haptics** | Non-visual feedback | Semantic buzz per context | success/warning/failure | Right semantics; no overuse | Paired with visual representation | Constant buzzing that annoys |
+| **Empty/Loading/Error** | States | Icon + 1 line + action | — | Short, with an exit; **first launch must show something** | Readable | Endless spinner |
+| **Reorder (watchOS 27)** | Container ordering | Draggable list | idle/dragging | New reorderable API in SwiftUI | Has alternative | No feedback while dragging |
 
-### 5.1 API mới cần biết (tóm tắt)
+### 5.1 Key new APIs (summary)
 
-| Khu vực | API chính |
+| Area | Key APIs |
 |---|---|
-| Kiến trúc | **Standard Architectures / arm64** (Series 9+, Ultra 2, watchOS 26+) |
+| Architecture | **Standard Architectures / arm64** (Series 9+, Ultra 2, watchOS 26+) |
 | Complication/Widget | **WidgetKit**; `widgetAccentable()` · `widgetAccentedRenderingMode`; `containerBackground(for: .widget)` |
 | **RelevanceKit** (26) | `RelevantContext` (date/sleep/fitness/location/POI) · `WidgetRelevance` · `RelevanceEntry` · `RelevanceEntriesProvider` · `RelevanceConfiguration` · `associatedKind` |
-| Ưu tiên cũ | `TimelineEntryRelevance(score:duration:)` · `RelevantIntentManager` · `AppIntentRecommendation` |
+| Legacy relevance | `TimelineEntryRelevance(score:duration:)` · `RelevantIntentManager` · `AppIntentRecommendation` |
 | **Controls** (26) | WidgetKit control; Control Center/Smart Stack/Action button; `AppIntentControlConfiguration` + `AppIntentControlValueProvider` |
 | Live Activity | `supplementalActivityFamilies(.small)` · `activityFamily` · key “Supports Launch for Live Activity Attribute Types” · `isLuminanceReduced` |
-| Cập nhật | timeline reload policy · **APNs push (26)** · **Watch Connectivity (27)** |
-| Điều hướng | `NavigationSplitView` · `TabView` (verticalPage) · `NavigationStack` · `matchedGeometryEffect` |
+| Updates | timeline reload policy · **APNs push (26)** · **Watch Connectivity (27)** |
+| Navigation | `NavigationSplitView` · `TabView` (verticalPage) · `NavigationStack` · `matchedGeometryEffect` |
 | Layout | `scenePadding` · toolbar `topBarLeading`/`topBarTrailing` · `controlSize` · `containerBackground` · material ultraThin→thick · text primary→quaternary · **reorderable API (27)** |
-| Sức khoẻ | WorkoutKit · **heart-rate zones + cycling power zones (27)** · perimenopause/menopause (27) · workout insights/buddy (27) |
-| Intelligence (27) | **Foundation Models** (qua mạng: PCC cần entitlement / language model protocol; luôn có fallback) · Vision · Core AI |
-| Đồ hoạ | **SceneKit deprecated (26)** → **SwiftUI Canvas** (RealityKit không có trên watch) |
-| Tooling | **Xcode 27** · **Device Hub** (watch ↔ Mac trực tiếp, peer-to-peer, 5 GHz) |
+| Health | WorkoutKit · **heart-rate zones + cycling power zones (27)** · perimenopause/menopause (27) · workout insights/buddy (27) |
+| Intelligence (27) | **Foundation Models** (network-mediated: PCC needs entitlement / language model protocol; always provide a fallback) · Vision · Core AI |
+| Graphics | **SceneKit deprecated (26)** → **SwiftUI Canvas** (no RealityKit on watch) |
+| Tooling | **Xcode 27** · **Device Hub** (watch ↔ Mac direct, peer-to-peer, 5 GHz) |
 
-> Bảng đầy đủ: [references/API.md](references/API.md).
+> Full table: [references/API.md](references/API.md).
 
-### 5.2 Tương thích, kết nối & đồng bộ iPhone ↔ Watch
+### 5.2 Compatibility, connectivity & iPhone ↔ Watch sync
 
-| Trục | Quy tắc |
+| Area | Rule |
 |---|---|
-| **Companion / Independent / Family Setup** | WatchConnectivity **chỉ** khi có iPhone ghép đôi; **Family Setup ⇒ không có companion** → dùng iCloud Keychain / Core Data + CloudKit / URLSession |
-| **Chọn công cụ** | Keychain+iCloud (nhỏ, nhạy cảm, ít đổi) · Core Data+CloudKit (DB, không cần companion) · **WatchConnectivity** (dữ liệu chỉ có ở một bên, tối ưu trải nghiệm cặp đôi) · **URLSession background** (gọi server) · Sockets (streaming audio) |
-| **WatchConnectivity** | `applicationContext` (một dict, **ghi đè** = giá trị mới nhất) · `transferUserInfo` (xếp hàng, **đúng thứ tự**, cancel được) · `transferFile` (inbox, **xử lý đồng bộ** trong callback) · `sendMessage` (cần **reachable** + reply) · `transferCurrentComplicationUserInfo` (ưu tiên, có **ngân sách**) |
-| **Reachability** | **Không đối xứng**: iOS app có thể bị đánh thức trong nền ⇒ reachable nhiều hơn hẳn; Watch extension cần foreground/background ưu tiên cao |
-| **Đồng bộ state** | Một nguồn sự thật; đẩy dữ liệu phone đã có sang watch để **khởi động nhanh**; watch chỉ nhận phần cần (Core Data nhiều configuration) |
-| **Background** | URLSession background + `sendsLaunchEvents`; khi có complication đang hiện: **≤ 4 refresh/giờ** và cách nhau **≥ 15 phút**; **luôn set task completed** |
-| **Widget / Live Activity** | Widget: APNs (**26**) / Watch Connectivity (**27**); Live Activity **tự đồng bộ**, tính vào budget |
-| **Kiến trúc** | **arm64 / Standard Architectures** (Series 9+, Ultra 2, watchOS 26+); test máy thật **không cắm debugger** |
+| **Companion / Independent / Family Setup** | WatchConnectivity **only** with a paired iPhone; **Family Setup ⇒ no companion** → use iCloud Keychain / Core Data + CloudKit / URLSession |
+| **Picking the tool** | Keychain+iCloud (small, sensitive, rarely changing) · Core Data+CloudKit (DB, no companion needed) · **WatchConnectivity** (data that lives on only one side; optimizes the paired experience) · **URLSession background** (server calls) · Sockets (audio streaming) |
+| **WatchConnectivity** | `applicationContext` (one dict, **overwrite** = latest value wins) · `transferUserInfo` (queued, **in order**, cancellable) · `transferFile` (inbox, **handle synchronously** in the callback) · `sendMessage` (needs **reachability** + reply) · `transferCurrentComplicationUserInfo` (priority, has a **budget**) |
+| **Reachability** | **Asymmetric**: the iOS app can be woken in the background ⇒ reachable far more often; the Watch extension needs foreground/high-priority background |
+| **State sync** | Single source of truth; push data the phone already has to the watch for a **fast launch**; the watch receives only what it needs (Core Data with multiple configurations) |
+| **Background** | URLSession background + `sendsLaunchEvents`; with a visible complication: **≤ 4 refreshes/hour** spaced **≥ 15 minutes** apart; **always mark tasks complete** |
+| **Widget / Live Activity** | Widget: APNs (**26**) / Watch Connectivity (**27**); Live Activity **syncs itself**, counts against the budget |
+| **Architecture** | **arm64 / Standard Architectures** (Series 9+, Ultra 2, watchOS 26+); test on real hardware **without the debugger attached** |
 
-> Chi tiết + failure modes + checklist: [references/SYNC-AND-CONNECTIVITY.md](references/SYNC-AND-CONNECTIVITY.md).
+> Details + failure modes + checklist: [references/SYNC-AND-CONNECTIVITY.md](references/SYNC-AND-CONNECTIVITY.md).
 
 ## 6. Screen Inventory
 
-| Màn hình | Mục tiêu | Lưu ý |
+| Screen | Goal | Notes |
 |---|---|---|
-| Complication / mặt đồng hồ | Liếc dữ liệu | 1 thông tin, tinted, cập nhật đúng lúc |
-| Smart Stack | Gợi ý theo ngữ cảnh | RelevanceKit; đừng chiếm top quá lâu |
-| App Home | Điểm vào | 1 hành động chính |
-| List / Picker | Chọn nhanh | Ngắn, Crown hỗ trợ |
-| Detail | Xem/nghe | Ít chữ, hành động ở đầu |
-| Phiên hoạt động (workout/timer) | Theo dõi liên tục | Metric ưu tiên; Always-On quan trọng |
-| Notification | Xử lý nhanh | Hành động ngay trên thông báo |
-| Settings (mỏng) | Tuỳ chỉnh tối thiểu | Mặc định tốt; ít lựa chọn |
-| Permission | Xin quyền | Đúng lúc, giải thích ngắn |
-| Empty / Offline / Error | Trạng thái | First launch & offline phải có nội dung |
+| Complication / watch face | Glanceable data | 1 data point, tinted, updated on time |
+| Smart Stack | Contextual suggestions | RelevanceKit; don't hog the top too long |
+| App Home | Entry point | 1 primary action |
+| List / Picker | Quick selection | Short, Crown-assisted |
+| Detail | View/listen | Minimal text, action up front |
+| Active session (workout/timer) | Continuous tracking | Priority metrics; Always-On matters |
+| Notification | Quick triage | Act right on the notification |
+| Settings (thin) | Minimal customization | Good defaults; few choices |
+| Permission | Permission request | Right moment, short explanation |
+| Empty / Offline / Error | States | First launch & offline must have content |
 
 ## 7. UX Patterns
 
 **Glance · Notify · Quick-action · Track · Timer · Remote · Confirm · Suggest**
 
-- **Glance:** dữ liệu mới nhất ở complication/Smart Stack; mở app để biết thêm.
-- **Suggest (RelevanceKit):** đưa widget lên đúng **real-world context** (địa điểm, thời gian, fitness, sleep).
-- **Track (workout):** bắt đầu nhanh → metric + Always-On trong phiên → kết thúc rõ.
-- **Notify:** short look → long look; phân biệt **alert** vs **suggestion**.
-- **Confirm:** phản hồi xúc giác tức thời.
-- **Quick-action (control):** 1 chạm, không mở app.
+- **Glance:** latest data on the complication/Smart Stack; open the app to learn more.
+- **Suggest (RelevanceKit):** surface the widget for the right **real-world context** (place, time, fitness, sleep).
+- **Track (workout):** quick start → metrics + Always-On during the session → clear finish.
+- **Notify:** short look → long look; distinguish **alert** vs **suggestion**.
+- **Confirm:** instant haptic feedback.
+- **Quick-action (control):** 1 tap, no app opening.
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Touch** | ≥ 44×44 pt; tránh cạnh cong |
-| **Digital Crown** | Cuộn/chỉnh; haptic nhẹ khi qua mốc; **luôn có touch thay thế** |
-| **Side / Action button** | Chức năng cốt lõi; nhãn ≤ 3 từ; watchOS 26 gắn **controls** vào Action button (Ultra) |
-| **Gestures** | Double tap & cử chỉ hệ thống; không tự chế cử chỉ ẩn |
-| **Voice** | Dictation + Siri thay bàn phím |
-| **Haptics** | Kênh phản hồi chính (xác nhận/cảnh báo/nhịp) |
-| **Keyboard** | Hạn chế tối đa; nếu buộc → dictation/Scribble |
-| **Reorder (27)** | Kéo-sắp-xếp container (API reorderable mới) |
+| **Touch** | ≥ 44×44 pt; avoid curved edges |
+| **Digital Crown** | Scroll/adjust; light haptic at detents; **always provide a touch alternative** |
+| **Side / Action button** | Core function; labels ≤ 3 words; watchOS 26 attaches **controls** to the Action button (Ultra) |
+| **Gestures** | Double tap & system gestures; no invented hidden gestures |
+| **Voice** | Dictation + Siri instead of keyboards |
+| **Haptics** | Primary feedback channel (confirmations/warnings/rhythm) |
+| **Keyboard** | Minimize; when forced → dictation/Scribble |
+| **Reorder (27)** | Drag-to-reorder containers (new reorderable API) |
 
 ## 9. Accessibility
 
-- **VoiceOver:** mọi phần tử có label; complication đọc được giá trị; thứ tự đọc = thị giác.
-- **Dynamic Type:** chữ lớn làm giảm lượng nội dung — thiết kế cho điều đó (tab giãn, list mở rộng).
-- **Contrast:** đạt chuẩn; **không truyền tải chỉ bằng màu** (đặc biệt complication/gauge).
-- **Reduce Transparency / Increase Contrast:** thanh & material phải còn đọc được.
-- **Motion:** giảm chuyển động; Always-On **không phân tán**.
-- **Haptics:** bổ trợ, không phải kênh duy nhất.
+- **VoiceOver:** every element labeled; complications read their values; reading order matches visuals.
+- **Dynamic Type:** large text shrinks content volume — design for it (stretching tabs, expanding lists).
+- **Contrast:** meet the standard; **never convey information by color alone** (especially complications/gauges).
+- **Reduce Transparency / Increase Contrast:** bars & materials must stay legible.
+- **Motion:** reduce motion; Always-On stays **non-distracting**.
+- **Haptics:** supplementary, never the only channel.
 - **Checklist:** [ ] VoiceOver · [ ] Dynamic Type · [ ] contrast · [ ] reduce transparency/motion ·
-  [ ] haptics có nghĩa · [ ] thao tác không cần Crown · [ ] mọi hành động có alternative.
+  [ ] meaningful haptics · [ ] Crown-free operation · [ ] every action has an alternative.
 
 ## 10. Performance Rules
 
-- **Pin & runtime:** watchdog chặt, ít core ⇒ công việc nền **nhẹ, gọn, có lý do**; không giữ session.
-- **Ngân sách cập nhật:** widget mặt đồng hồ ~15–20 phút khi đang dùng; Smart Stack theo tần suất xem;
-  Live Activity có ngân sách riêng — **không đối xử như app foreground**.
-- **Không jank** khi dữ liệu realtime (workout).
-- **Không quá tải nhận thức:** 1 màn = 1 ý; ≤ 3 dòng chính.
-- **Không phân cấp sâu:** ≤ 2 tầng push.
-- **Không animation nặng:** animation ngắn, mục đích rõ; tôn trọng Reduce Motion.
-- **First launch/offline:** có nội dung ngay, tải nền phần còn lại, trạng thái offline rõ ràng.
+- **Battery & runtime:** strict watchdog, few cores ⇒ background work **light, tight, justified**; no held sessions.
+- **Update budgets:** face widget ~15–20 min while in use; Smart Stack follows viewing frequency;
+  Live Activity has its own budget — **never treat it like a foreground app**.
+- **No jank** with realtime data (workouts).
+- **No cognitive overload:** 1 screen = 1 idea; ≤ 3 primary lines.
+- **No deep hierarchy:** ≤ 2 push levels.
+- **No heavy animation:** short, purposeful animation; respect Reduce Motion.
+- **First launch/offline:** content immediately, rest loads in background, clear offline state.
 
 ## 11. Senior Review Checklist
 
-- [ ] **Glanceability:** hiểu màn hình trong **≤ 3 giây**.
-- [ ] **Navigation:** từ complication tới hành động ≤ 2 bước; luôn thoát được.
-- [ ] **Hierarchy:** thông tin quan trọng nhất ở trên cùng / ở slot chính.
-- [ ] **Accessibility:** mục 9 pass.
-- [ ] **Discoverability:** không cử chỉ ẩn; không phụ thuộc Crown.
-- [ ] **Performance:** pin & cập nhật hợp lý; không jank; tôn trọng budget.
-- [ ] **Empty/Loading/Error/Offline:** ngắn, có lối thoát, có nội dung khi mất mạng.
-- [ ] **Always-On:** dim đúng, không phân tán.
-- [ ] **Haptics:** đúng kiểu, đúng lúc.
-- [ ] **Complication:** mọi family; tinted OK; dữ liệu mới.
-- [ ] **Smart Stack:** chọn đúng control/widget/Live Activity; relevance đúng ngữ cảnh; không chiếm top quá lâu.
-- [ ] **Kiến trúc:** arm64/Standard Architectures; test nhiều đời máy + Device Hub.
+- [ ] **Glanceability:** the screen is understood in **≤ 3 seconds**.
+- [ ] **Navigation:** complication to action in ≤ 2 steps; always escapable.
+- [ ] **Hierarchy:** most important info on top / in the primary slot.
+- [ ] **Accessibility:** section 9 passes.
+- [ ] **Discoverability:** no hidden gestures; no Crown dependency.
+- [ ] **Performance:** sane battery & updates; no jank; budgets respected.
+- [ ] **Empty/Loading/Error/Offline:** short, escapable, with content when offline.
+- [ ] **Always-On:** dims correctly, non-distracting.
+- [ ] **Haptics:** right type, right moment.
+- [ ] **Complication:** every family; tinted OK; fresh data.
+- [ ] **Smart Stack:** right control/widget/Live Activity; contextually relevant; no hogging the top.
+- [ ] **Architecture:** arm64/Standard Architectures; tested across generations + Device Hub.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Mistake | Why it's wrong |
 |---|---|
-| Form dài / nhiều bước | Không gõ được; tương tác quá ngắn |
-| Yêu cầu nhập bàn phím | Watch không phải thiết bị nhập liệu |
-| Nội dung dày, chữ dài | Không glance được |
-| Điều hướng sâu | Người dùng bỏ cuộc |
-| Chỉ hỗ trợ 1 complication family | Bỏ lỡ phần lớn mặt đồng hồ |
-| Bỏ qua Always-On | Màn mờ làm mất thông tin |
-| Lạm dụng animation | Tốn pin, gây phân tán |
-| Haptics vô nghĩa | Gây khó chịu, mất tín hiệu |
-| Phụ thuộc Digital Crown | Không thao tác được bằng touch/a11y |
-| Dùng widget cho việc cần hành động | Sai primary purpose (dùng control) |
-| Chiếm top Smart Stack quá lâu | Người dùng dismiss app |
-| Alert mọi thay đổi | Alert fatigue (vd. thể thao chỉ alert mốc lớn) |
-| Giả định có mạng ở first launch | Trắng màn/treo spinner ngoài vùng phủ |
-| Bỏ kiến trúc arm64 | Sai kiểu số trên Series 9+/Ultra 2 |
-| Lạm dụng Foundation Models on-device | WatchOS 27 chạy **qua mạng** — cần fallback |
+| Long forms / many steps | No typing possible; interactions too short |
+| Requiring keyboard input | Watch is not an input device |
+| Dense content, long text | Can't be glanced |
+| Deep navigation | Users give up |
+| Supporting only 1 complication family | Misses most watch faces |
+| Ignoring Always-On | Dimmed screen loses information |
+| Animation abuse | Burns battery, distracts |
+| Meaningless haptics | Annoys, destroys signal |
+| Digital Crown dependency | Unusable via touch/a11y |
+| Using a widget for actionable work | Wrong primary purpose (use a control) |
+| Hogging the Smart Stack top too long | Users dismiss the app |
+| Alerting on every change | Alert fatigue (e.g. sports: only alert major milestones) |
+| Assuming connectivity at first launch | Blank screen/hanging spinner off-coverage |
+| Skipping the arm64 architecture | Wrong number types on Series 9+/Ultra 2 |
+| Overusing on-device Foundation Models | watchOS 27 runs **over the network** — needs a fallback |
 
 ## 13. Design System Rules (token)
 
-| Hạng mục | Quy định |
+| Area | Rule |
 |---|---|
-| **Typography** | SF Compact/Dynamic Type; chữ to, ít chữ; text phụ tối thiểu 11 pt; nhãn ≤ 3 từ |
-| **Spacing** | Nhịp 4/8 pt; khoảng cách rộng; tối đa **2–3 control/hàng** |
+| **Typography** | SF Compact/Dynamic Type; big type, few words; secondary text at least 11 pt; labels ≤ 3 words |
+| **Spacing** | 4/8 pt rhythm; generous gaps; max **2–3 controls/row** |
 | **Complication sizes** | 42/44.5/47/50 pt (84/89/94/100 px @2x); 27/28.5/31/32 pt (54/57/62/64 px @2x); 11/11.5 pt (22/23 px @2x) |
-| **Radius** | Tôn trọng hình dạng màn (bo tròn) & bezel |
-| **Elevation** | Gần như không shadow; dùng tương phản & material hệ thống |
-| **Materials** | full-screen: ultraThin/thin/regular/thick; vibrant fill cho control; `containerBackground` |
+| **Radius** | Respect the screen shape (rounded) & bezel |
+| **Elevation** | Almost no shadow; use contrast & system materials |
+| **Materials** | full-screen: ultraThin/thin/regular/thick; vibrant fill for controls; `containerBackground` |
 | **Text prominence** | primary · secondary · tertiary · quaternary (vibrant) |
-| **Motion** | Rất ngắn, rõ mục đích; tôn trọng Reduce Motion |
-| **Color** | Semantic; hoạt động ở tinted/Always-On; **không chỉ màu** để truyền tin |
-| **Adaptivity** | Chạy tốt mọi cỡ 40–49 mm + **nhiều đời máy**; layout dọc |
+| **Motion** | Very short, purposeful; respect Reduce Motion |
+| **Color** | Semantic; works in tinted/Always-On; **never color alone** for information |
+| **Adaptivity** | Runs well on every size 40–49 mm + **multiple generations**; vertical layout |
 
 ## 14. AI Decision Framework
 
 ```
 IF platform == Apple Watch
 THEN
-  Primary goal = glanceable interaction ("Apple Watch Moment": 10 giây)
-  Layout       = dọc, 1 ý/màn, ≤ 3 dòng chính, 2–3 control/hàng, theo grid hệ thống
-  Navigation   = complication/Smart Stack → app → ≤ 2 tầng; luôn có lối thoát
-  Ưu tiên      = 1) Thông tin  2) Hành động  3) Thoát
-  Input        = touch + Crown (+touch thay thế) + dictation + haptics
-  Bắt buộc     = Always-On đúng · nhãn ≤ 3 từ · haptics có nghĩa · hỗ trợ mọi kích cỡ/mọi đời máy
-  Tránh        = form · bàn phím · nhiều bước · nội dung dày · điều hướng sâu · chỉ 1 family
+  Primary goal = glanceable interaction ("Apple Watch Moment": 10 seconds)
+  Layout       = vertical, 1 idea/screen, ≤ 3 primary lines, 2–3 controls/row, follow the system grid
+  Navigation   = complication/Smart Stack → app → ≤ 2 levels; always an exit
+  Priority     = 1) Information  2) Action  3) Exit
+  Input        = touch + Crown (+touch alternative) + dictation + haptics
+  Required     = correct Always-On · labels ≤ 3 words · meaningful haptics · support every size/generation
+  Avoid        = forms · keyboards · multi-step · dense content · deep navigation · single family only
 
-# Chọn không gian
-IF mục đích là HÀNH ĐỘNG nhanh        THEN Control (Control Center/Smart Stack/Action button)
-IF mục đích là THÔNG TIN suốt ngày     THEN Widget (timeline)
-IF là SỰ KIỆN có start–end             THEN Live Activity (→ tự lên Smart Stack)
-IF cần nội dung đúng ngữ cảnh thực     THEN RelevanceKit (date/sleep/fitness/location/POI)
-IF nhiều sự kiện chồng nhau            THEN relevant widget + associatedKind (chống trùng)
+# Picking the surface
+IF purpose is fast ACTION        THEN Control (Control Center/Smart Stack/Action button)
+IF purpose is all-day INFO       THEN Widget (timeline)
+IF it is an EVENT with start–end THEN Live Activity (→ rises to Smart Stack automatically)
+IF content needs real-world context THEN RelevanceKit (date/sleep/fitness/location/POI)
+IF many overlapping events       THEN relevant widget + associatedKind (dedupe)
 
-# Bố cục & tương tác
-IF điều hướng ngang cấp 2–5           THEN TabView (verticalPage), tab giãn theo nội dung
-IF có source list + detail             THEN NavigationSplitView, khởi tạo selection
-IF phân cấp sâu                       THEN NavigationStack (large title ở view đầu)
-IF thông tin dày + corner controls     THEN Dial view (scenePadding, ≤ 4 corner controls)
-IF chart/metric                        THEN Infographic layout
-IF cần chỉnh giá trị                   THEN Crown + haptics + touch thay thế
-IF hành động ngoài màn hình            THEN Action button (≤ 3 từ) + haptics
+# Layout & interaction
+IF 2–5 peer sections             THEN TabView (verticalPage), tabs stretch with content
+IF source list + detail          THEN NavigationSplitView, initialize selection
+IF deep hierarchy                THEN NavigationStack (large title on the first view)
+IF dense info + corner controls  THEN Dial view (scenePadding, ≤ 4 corner controls)
+IF chart/metric                  THEN Infographic layout
+IF value needs adjusting         THEN Crown + haptics + touch alternative
+IF off-screen action             THEN Action button (≤ 3 words) + haptics
 
-# Trạng thái & kỹ thuật
-IF Always-On                           THEN dim phần phụ, giữ nội dung chính; isLuminanceReduced
-IF tác vụ cần nhập nhiều text          THEN chuyển sang iPhone (hoặc dictation tối giản)
-IF phiên dài (workout)                 THEN metric + Always-On + kết thúc rõ
-IF widget cần cập nhật                 THEN timeline policy / APNs (26) / Watch Connectivity (27), tôn trọng budget
-IF first launch không mạng             THEN có nội dung ngay + tải nền + trạng thái offline
-IF dùng Foundation Models              THEN kiểm availability + fallback (network-only)
-IF render 3D                           THEN SwiftUI Canvas (SceneKit deprecated; RealityKit không có)
+# State & engineering
+IF Always-On                     THEN dim secondary, keep primary content; isLuminanceReduced
+IF task needs heavy text entry   THEN move to iPhone (or minimal dictation)
+IF long session (workout)        THEN metrics + Always-On + clear finish
+IF widget needs updates          THEN timeline policy / APNs (26) / Watch Connectivity (27), respect the budget
+IF first launch without network  THEN immediate content + background load + offline state
+IF using Foundation Models       THEN check availability + fallback (network-only)
+IF rendering 3D                  THEN SwiftUI Canvas (SceneKit deprecated; no RealityKit)
 ```
 
-**Nguồn:** `research/03-watchos/{SUMMARY,CHECKLIST,DIGEST,INDEX}.md` · `notes/hig-*.md` ·
-`transcripts/` (12 bài giảng 2021–2026) · `assets/` (16 ảnh).
+**Sources:** `research/03-watchos/{SUMMARY,CHECKLIST,DIGEST,INDEX}.md` · `notes/hig-*.md` ·
+`transcripts/` (12 lectures 2021–2026) · `assets/` (16 images).

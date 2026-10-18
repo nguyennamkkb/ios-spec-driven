@@ -1,36 +1,36 @@
 # Sources — apple-design-watch
 
-Nền tảng: **Apple Watch (watchOS)** · Bộ nghiên cứu: `../../../research/03-watchos/`
+Platform: **Apple Watch (watchOS)** · Research set: `../../../research/03-watchos/`
 
-| Tài liệu trong skill | Nội dung |
+| Skill document | Contents |
 |---|---|
-| [`COMPONENTS.md`](COMPONENTS.md) | Tri thức theo từng phần (mục đích, cấu trúc, nguyên tắc, nên tránh, thông số, a11y) |
-| [`GUIDELINES.md`](GUIDELINES.md) | Từ điển các chủ đề Apple HIG (đúc kết) |
-| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Đúc kết bài giảng WWDC / Tech Talks |
-| [`SPECS.md`](SPECS.md) | Bảng thông số thiết kế tổng hợp, kèm nguồn |
-| [`IMAGES.md`](IMAGES.md) | Tri thức trích từ phân tích ảnh minh hoạ trong `assets/` |
-| `SOURCES.md` | File này — nguồn gốc & bản đồ dữ liệu |
+| [`COMPONENTS.md`](COMPONENTS.md) | Knowledge per component (purpose, structure, principles, avoid, specs, a11y) |
+| [`GUIDELINES.md`](GUIDELINES.md) | Dictionary of Apple HIG topics (distilled) |
+| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Distilled WWDC / Tech Talks sessions |
+| [`SPECS.md`](SPECS.md) | Consolidated design spec table, with sources |
+| [`IMAGES.md`](IMAGES.md) | Knowledge extracted from analyzing illustrations in `assets/` |
+| `SOURCES.md` | This file — provenance & data map |
 
-## Chuyên sâu (watchOS)
+## In-depth (watchOS)
 
-| Tài liệu | Nội dung |
+| Document | Contents |
 |---|---|
-| [`API.md`](API.md) | API & nền tảng watchOS 26/27 (RelevanceKit, controls, Live Activity, health, tooling) |
+| [`API.md`](API.md) | watchOS 26/27 APIs & platform (RelevanceKit, controls, Live Activity, health, tooling) |
 | [`COMPLICATIONS.md`](COMPLICATIONS.md) | Families, gauge, tinted rendering, bezel |
-| [`SMART-STACK-AND-RELEVANCE.md`](SMART-STACK-AND-RELEVANCE.md) | Control/Widget/Live Activity, RelevanceKit, ngân sách cập nhật |
-| [`NAVIGATION-AND-LAYOUT.md`](NAVIGATION-AND-LAYOUT.md) | 3 mô hình điều hướng, 3 layout nền, material |
-| [`LIVE-ACTIVITIES-ON-WATCH.md`](LIVE-ACTIVITIES-ON-WATCH.md) | Tuỳ biến, cập nhật, kết nối hạn chế, Always-On |
-| [`ALWAYS-ON-AND-HAPTICS.md`](ALWAYS-ON-AND-HAPTICS.md) | Quy tắc Always-On + haptics |
-| [`SYNC-AND-CONNECTIVITY.md`](SYNC-AND-CONNECTIVITY.md) | Tương thích, WatchConnectivity, đồng bộ iPhone ↔ Watch, background budget |
-| [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | arm64, Device Hub, ràng buộc runtime, ma trận kiểm thử |
+| [`SMART-STACK-AND-RELEVANCE.md`](SMART-STACK-AND-RELEVANCE.md) | Control/Widget/Live Activity, RelevanceKit, update budgets |
+| [`NAVIGATION-AND-LAYOUT.md`](NAVIGATION-AND-LAYOUT.md) | 3 navigation models, 3 background layouts, material |
+| [`LIVE-ACTIVITIES-ON-WATCH.md`](LIVE-ACTIVITIES-ON-WATCH.md) | Customization, updates, constrained connectivity, Always-On |
+| [`ALWAYS-ON-AND-HAPTICS.md`](ALWAYS-ON-AND-HAPTICS.md) | Always-On + haptics rules |
+| [`SYNC-AND-CONNECTIVITY.md`](SYNC-AND-CONNECTIVITY.md) | Compatibility, WatchConnectivity, iPhone ↔ Watch sync, background budget |
+| [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | arm64, Device Hub, runtime constraints, test matrix |
 
-## Bản đồ dữ liệu gốc (trong repo)
+## Source data map (in repo)
 
-- `../../../research/03-watchos/notes/` — nội dung đầy đủ từng trang tài liệu Apple
-- `../../../research/03-watchos/transcripts/` — transcript video (WWDC/Tech Talks)
-- `../../../research/03-watchos/images/` — ảnh nghiên cứu
-- `../../../research/03-watchos/DIGEST.md` — tóm tắt thô từng nguồn
-- `../../../research/OVERVIEW.md` — tổng quan 5 nền tảng
+- `../../../research/03-watchos/notes/` — full contents of each Apple documentation page
+- `../../../research/03-watchos/transcripts/` — video transcripts (WWDC/Tech Talks)
+- `../../../research/03-watchos/images/` — research images
+- `../../../research/03-watchos/DIGEST.md` — rough summary of each source
+- `../../../research/OVERVIEW.md` — overview of all 5 platforms
 
-Nguồn gốc: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Truy cập qua Kimi WebBridge ngày 2026-09-24; đúc kết bởi `scripts/build_references.py`.
+Provenance: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
+Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.

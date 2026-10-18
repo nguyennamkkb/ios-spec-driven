@@ -1,58 +1,58 @@
-# Chọn surface & chiến lược
+# Surface selection & strategy
 
-> Nguồn: Apple (WidgetKit/ActivityKit/Controls, Smart Stack), Android/Material (widgets, tiles),
+> Sources: Apple (WidgetKit/ActivityKit/Controls, Smart Stack), Android/Material (widgets, tiles),
 > HIG.
 
-## 1. Bảng chọn nhanh
+## 1. Quick-selection table
 
-| Mục đích | Surface |
+| Purpose | Surface |
 |---|---|
-| Thông tin suốt ngày, cập nhật theo lịch/ngữ cảnh | **Widget / Tile** |
-| Tiến trình có **start–end** | **Live Activity** |
-| **Hành động** một chạm | **Control / Tile action** |
-| 1 dữ liệu trên **mặt đồng hồ** | **Complication** |
-| Cập nhật ngoài app, cần chú ý | **Notification** |
+| Information all day, updated by schedule/context | **Widget / Tile** |
+| Progress with a **start–end** | **Live Activity** |
+| **Action** in one tap | **Control / Tile action** |
+| 1 data point on the **watch face** | **Complication** |
+| Update outside the app that needs attention | **Notification** |
 
-> Primary purpose: **hành động → control** · **thông tin → widget** · **tiến trình → live activity**.
+> Primary purpose: **action → control** · **information → widget** · **progress → live activity**.
 
-## 2. Khi nào KHÔNG dùng
+## 2. When NOT to use
 
-- Widget cho việc cần hành động thường xuyên ⇒ **control**.
-- Live Activity cho nội dung tĩnh ⇒ tốn budget, gây nhiễu.
-- Control để hiển thị thông tin dài ⇒ **widget**.
-- Notification thay màn hình chính của app.
-- Complication cho nội dung phức tạp ⇒ **relevant widgets** (nhiều card).
+- Widget for work that needs frequent action ⇒ **control**.
+- Live Activity for static content ⇒ wastes budget, creates noise.
+- Control for displaying long information ⇒ **widget**.
+- Notification as a replacement for the app's main screen.
+- Complication for complex content ⇒ **relevant widgets** (multiple cards).
 
-## 3. Chiến lược cập nhật
+## 3. Update strategy
 
 ```
-Theo LỊCH (thời tiết, lịch)      -> timeline + reload policy
-Đổi NGAY (giá, tỉ số)            -> push (APNs / watch connectivity) / invalidate từ app
-Theo NGỮ CẢNH (giờ/địa điểm)     -> relevance (RelevanceKit / tương đương)
-Có start–end                      -> Live Activity (realtime + kết thúc rõ)
+ON A SCHEDULE (weather, calendar) -> timeline + reload policy
+CHANGES INSTANTLY (prices, scores) -> push (APNs / watch connectivity) / invalidate from app
+BY CONTEXT (time/place)           -> relevance (RelevanceKit / equivalent)
+Has start–end                     -> Live Activity (realtime + clear ending)
 ```
 
-## 4. Giới hạn tương tác
+## 4. Interaction limits
 
-| Surface | Cuộn | Nhập | Hành động |
+| Surface | Scroll | Input | Actions |
 |---|---|---|---|
-| Widget/Tile | ❌ | ❌ | App Intent (giới hạn) |
+| Widget/Tile | ❌ | ❌ | App Intent (limited) |
 | Live Activity | ❌ | ❌ | App Intent / tap deep link |
-| Control | ❌ | ❌ | 1 chạm |
-| Complication | ❌ | ❌ | Tap mở app |
+| Control | ❌ | ❌ | 1 tap |
+| Complication | ❌ | ❌ | Tap opens app |
 
-## 5. Quy tắc thiết kế chung
+## 5. General design rules
 
-- **Một use case chính**; chi tiết mở trong app.
-- Không cuộn; layout **responsive** theo kích thước.
-- Chữ lớn; không chỉ màu; theme-aware.
-- Deep link **đúng màn**; hành động đơn giản có phản hồi trạng thái.
-- Tôn trọng **ngân sách**; hiển thị **stale** khi cần.
+- **One primary use case**; details open in the app.
+- No scrolling; layout is **responsive** to size.
+- Large type; never color alone; theme-aware.
+- Deep link to the **right screen**; simple actions get status feedback.
+- Respect the **budget**; show the **stale** state when needed.
 
 ## 6. Checklist
 
-- [ ] Xác định primary purpose.
-- [ ] Chọn đúng surface (§1) và không rơi vào anti-pattern (§2).
-- [ ] Chọn đúng đường cập nhật (§3).
-- [ ] Tương tác trong giới hạn (§4); deep link đúng.
-- [ ] Budget + trạng thái stale; riêng tư khi khoá.
+- [ ] Identify the primary purpose.
+- [ ] Pick the right surface (§1) and avoid the anti-patterns (§2).
+- [ ] Pick the right update path (§3).
+- [ ] Keep interaction within limits (§4); deep link correctly.
+- [ ] Budget + stale state; private when locked.

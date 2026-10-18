@@ -1,57 +1,57 @@
-# Vùng chạm (touch targets)
+# Touch targets
 
-> Nguồn: WCAG 2.2 (W3C), Apple HIG, Material Design, nghiên cứu ergonomics của Steven Hoober.
-> Bằng chứng chi tiết: [EVIDENCE.md](EVIDENCE.md).
+> Sources: WCAG 2.2 (W3C), Apple HIG, Material Design, Steven Hoober's mobile ergonomics research.
+> Detailed evidence: [EVIDENCE.md](EVIDENCE.md).
 
-## 1. Con số phải nhớ
+## 1. Numbers to remember
 
-| Chuẩn | Kích thước | Vai trò |
+| Standard | Size | Role |
 |---|---|---|
-| **WCAG 2.5.8 Target Size (Minimum) — AA** | **24×24 CSS px** (hoặc đủ spacing) | **Sàn pháp lý** |
-| **WCAG 2.5.5 Target Size (Enhanced) — AAA** | **44×44 CSS px** | Mục tiêu nâng cao |
-| **Apple HIG** | **44×44 pt** | Kích thước nên build |
-| **Material Design** | **48×48 dp** | Kích thước nên build |
+| **WCAG 2.5.8 Target Size (Minimum) — AA** | **24×24 CSS px** (or equivalent spacing) | **Legal floor** |
+| **WCAG 2.5.5 Target Size (Enhanced) — AAA** | **44×44 CSS px** | Enhanced goal |
+| **Apple HIG** | **44×44 pt** | Size to build |
+| **Material Design** | **48×48 dp** | Size to build |
 
-> **Chốt:** 24 px = số không bao giờ được thấp hơn · 44 pt / 48 dp = số để build.
+> **Bottom line:** 24 px = the number you never go below · 44 pt / 48 dp = the number to build.
 
-## 2. Vùng chạm ≠ glyph
+## 2. Touch area ≠ glyph
 
-- Hit area là **toàn bộ vùng bấm được**, không phải hình nhìn thấy.
-- Icon 16 px vẫn đạt nếu **mở rộng hit area bằng padding**:
-  - Web: `min-width/min-height: 44px` + `padding` (không thu nhỏ target).
-  - iOS: `.contentShape(Rectangle())` + padding cho custom shape.
-  - Android: `TouchDelegate` hoặc `minWidth/minHeight = 48dp`.
+- The hit area is the **entire tappable region**, not the visible shape.
+- A 16 px icon still passes if you **expand the hit area with padding**:
+  - Web: `min-width/min-height: 44px` + `padding` (don't shrink the target).
+  - iOS: `.contentShape(Rectangle())` + padding for custom shapes.
+  - Android: `TouchDelegate` or `minWidth/minHeight = 48dp`.
 
-## 3. Khoảng cách khi target nhỏ
+## 3. Spacing for small targets
 
-- WCAG 2.5.8 cho phép target < 24 px **nếu** vòng tròn 24 px quanh tâm **không chạm** target khác.
-- Vòng 24 px phải nằm **trọn trong** target (hình tròn 24 px không lọt được vào hình vuông 24 px ⇒
-  target tròn cần lớn hơn một chút, hoặc phải có đủ spacing).
-- **Toolbar/action dày** là chỗ fail phổ biến nhất.
+- WCAG 2.5.8 allows targets < 24 px **if** a 24 px circle around the center **does not touch** another target.
+- The 24 px circle must sit **fully inside** the target (a 24 px circle doesn't fit inside a 24 px square ⇒
+  round targets need to be slightly larger, or must have enough spacing).
+- **Dense toolbars/actions** are the most common failure point.
 
-## 4. Kích thước theo vị trí màn hình (Hoober)
+## 4. Size by screen position (Hoober)
 
-| Vị trí | Tối thiểu | Lý do |
+| Position | Minimum | Reason |
 |---|---|---|
-| Mép **trên** | ~**11 mm** (31 pt / 42 px) | Ngón cái khó với tới, góc tiếp cận xấu |
-| **Giữa** | ~**7 mm** (20 pt / 27 px) | Vùng chính xác nhất |
-| **Đáy** | ~**12 mm** (34 pt / 46 px) | Ngón cái tiếp cận ở **góc phẳng hơn** ⇒ cần vùng lớn hơn |
+| **Top** edge | ~**11 mm** (31 pt / 42 px) | Thumb struggles to reach; poor approach angle |
+| **Middle** | ~**7 mm** (20 pt / 27 px) | Most accurate zone |
+| **Bottom** | ~**12 mm** (34 pt / 46 px) | Thumb approaches at a **flatter angle** ⇒ needs a larger area |
 
-⇒ Đặt **hành động chính ở đáy** là vừa ergonomics vừa cho phép... nhưng đừng vì thế mà thu nhỏ target đáy.
+⇒ Placing the **primary action at the bottom** is both ergonomic and permissive... but don't use that as an excuse to shrink bottom targets.
 
-## 5. Quy tắc thực chiến
+## 5. Field-tested rules
 
-1. Mọi control ≥ **44×44 pt / 48×48 dp**; sàn tuyệt đối **24×24**.
-2. Không bao giờ giảm target để "đẹp"; **tăng hit area bằng padding**.
-3. Control sát nhau: chừa khoảng cách để vòng 24 px không chồng.
-4. Control ở mép trên/giữa: **tăng kích thước** so với mức tối thiểu.
-5. Kiểm bằng: DevTools bounding box · **tap thử bằng ngón cái một tay** · axe/Lighthouse.
-6. Người lớn tuổi / người hạn chế vận động hưởng lợi **không cân xứng** từ target lớn.
+1. Every control ≥ **44×44 pt / 48×48 dp**; absolute floor **24×24**.
+2. Never shrink a target to look "pretty"; **grow the hit area with padding**.
+3. Adjacent controls: leave enough gap so the 24 px circles don't overlap.
+4. Controls at the top/middle edge: **increase size** above the minimum.
+5. Verify with: DevTools bounding box · **thumb-tap test one-handed** · axe/Lighthouse.
+6. Older adults / people with limited motor control benefit **disproportionately** from large targets.
 
 ## 6. Checklist
 
-- [ ] Mọi target ≥ 24 px (mục tiêu 44/48).
-- [ ] Icon nhỏ → padding/`contentShape`, không thu nhỏ.
-- [ ] Vòng 24 px giữa các target không chồng.
-- [ ] Control mép trên/giữa/đáy đạt ngưỡng theo vị trí.
-- [ ] Test một tay (trái + phải) trên máy thật.
+- [ ] Every target ≥ 24 px (goal 44/48).
+- [ ] Small icons → padding/`contentShape`, never shrunk.
+- [ ] 24 px circles between targets don't overlap.
+- [ ] Top/middle/bottom-edge controls meet their positional thresholds.
+- [ ] One-handed test (left + right) on a real device.

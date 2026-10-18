@@ -1,86 +1,86 @@
-# API & nền tảng WidgetKit / ActivityKit
+# API & WidgetKit / ActivityKit Platform
 
-> Tổng hợp từ WWDC26 *WidgetKit foundations*, *Live Activities essentials*, WWDC25 *What's new in
+> Consolidated from WWDC26 *WidgetKit foundations*, *Live Activities essentials*, WWDC25 *What's new in
 > widgets* / *What's new in watchOS 26*, WWDC24/23 (controls, Smart Stack, Live Activities on Watch).
-> **Xác minh tên/khả dụng trong Xcode trước khi dùng.**
+> **Verify names/availability in Xcode before use.**
 
-## 1. Widget cơ bản
+## 1. Basic Widget
 
-| Thành phần | Vai trò |
+| Component | Role |
 |---|---|
-| **Entry** (`TimelineEntry` / `RelevanceEntry`) | Dữ liệu để render 1 trạng thái |
-| **Provider** (`AppIntentTimelineProvider` / `RelevanceEntriesProvider`) | Tạo entry + **advise WidgetKit khi nào cập nhật** |
-| **Configuration** (`AppIntentConfiguration` / `RelevanceConfiguration`) | Ghép provider + entry + view |
-| **View** | SwiftUI; dùng `containerBackground(for: .widget)` |
+| **Entry** (`TimelineEntry` / `RelevanceEntry`) | Data used to render one state |
+| **Provider** (`AppIntentTimelineProvider` / `RelevanceEntriesProvider`) | Creates entries + **advises WidgetKit when to update** |
+| **Configuration** (`AppIntentConfiguration` / `RelevanceConfiguration`) | Binds provider + entry + view |
+| **View** | SwiftUI; use `containerBackground(for: .widget)` |
 | **Families** | `systemSmall` · `systemMedium` · `systemLarge` · `systemExtraLarge`; **accessory**: `circular` · `rectangular` · `inline` · `corner` |
-| **Placeholder** | Trạng thái chưa có dữ liệu (redacted) |
-| **Previews** | `#Preview` theo family/size; preview relevance để xem trước Smart Stack |
+| **Placeholder** | No-data-yet state (redacted) |
+| **Previews** | `#Preview` per family/size; preview relevance to preview Smart Stack |
 
-## 2. Cập nhật (freshness)
+## 2. Updates (freshness)
 
-| Đường | Khi dùng | Ghi chú |
+| Channel | When to use | Notes |
 |---|---|---|
-| **Timeline + reload policy** | Dữ liệu thay đổi theo lịch | Có **expiration** ⇒ bảo đảm refresh sau đó |
-| **Invalidate từ app** | Có dữ liệu mới ngay | `WidgetCenter.reloadTimelines` |
-| **APNs push** (watchOS 26+ / mọi nền tảng) | Server đẩy cập nhật | Dùng cho tin tức/giá… |
-| **Watch Connectivity push** (watchOS 27) | Đẩy từ iPhone sang watch | Giữ iOS ↔ watch đồng bộ |
-| **RelevanceKit** (watchOS 26) | Nội dung đúng **ngữ cảnh** | Context: date · sleep · fitness · location · POI |
-| **Relevant widget** | Nhiều card theo sự kiện | `RelevanceEntry` + `associatedKind` chống trùng |
+| **Timeline + reload policy** | Data changes on a schedule | Has **expiration** ⇒ guarantees a refresh after that |
+| **Invalidate from app** | Fresh data available right now | `WidgetCenter.reloadTimelines` |
+| **APNs push** (watchOS 26+ / all platforms) | Server pushes updates | Use for news/prices… |
+| **Watch Connectivity push** (watchOS 27) | Push from iPhone to watch | Keeps iOS ↔ watch in sync |
+| **RelevanceKit** (watchOS 26) | Content matched to **context** | Context: date · sleep · fitness · location · POI |
+| **Relevant widget** | Multiple cards per event | `RelevanceEntry` + `associatedKind` to avoid duplicates |
 
-**Ngân sách:** mặt đồng hồ ~**15–20 phút** khi đang dùng · Smart Stack theo tần suất xem ·
-hệ thống tối ưu theo **nền tảng + mức tương tác**.
+**Budget:** watch face ~**15–20 minutes** while in active use · Smart Stack follows view frequency ·
+the system optimizes by **platform + engagement level**.
 
-## 3. Tương tác
+## 3. Interaction
 
-- **Widget tương tác**: `Button` / `Toggle` với **App Intent** — hành động đơn giản, an toàn, dễ hiểu.
-- **Control** (watchOS 26 / iOS 18+): WidgetKit control cho **Control Center, Smart Stack, Action button**;
-  thành phần **symbol + title + tint + value**; cấu hình bằng `AppIntentControlConfiguration` +
-  `AppIntentControlValueProvider`; có thể đến từ **app iPhone** (không cần app watch).
-- **Snippet**: UI tương tác nhỏ trong link/App Intent.
-- **Không**: cuộn, nhập liệu, gesture phức tạp trong widget.
+- **Interactive widget**: `Button` / `Toggle` with an **App Intent** — simple, safe, easy-to-understand actions.
+- **Control** (watchOS 26 / iOS 18+): WidgetKit control for **Control Center, Smart Stack, Action button**;
+  composed of **symbol + title + tint + value**; configured with `AppIntentControlConfiguration` +
+  `AppIntentControlValueProvider`; can come from the **iPhone app** (no watch app required).
+- **Snippet**: small interactive UI inside a link/App Intent.
+- **No**: scrolling, text input, or complex gestures inside a widget.
 
 ## 4. Live Activities (ActivityKit)
 
-| Mục | Chi tiết |
+| Item | Details |
 |---|---|
-| Khai báo | `ActivityAttributes`; bắt đầu/kết thúc/kết thúc sớm |
-| Bề mặt | Lock Screen · **Dynamic Island** (compact leading/trailing, minimal, expanded) · StandBy |
-| Trên watch | **Tự xuất hiện trong Smart Stack** (watchOS 11+); tuỳ biến bằng `supplementalActivityFamilies(.small)` + đọc `activityFamily` (`.small` = Smart Stack, `.medium` = Lock Screen iOS) |
-| Mở app watch | Info.plist “Supports Launch for Live Activity Attribute Types” |
-| Cập nhật | Đồng bộ tự động sang watch; **có ngân sách**; hỗ trợ **high-frequency** khi yêu cầu |
-| Kết nối hạn chế | Start/End/alerting **được ưu tiên**; hiện “last connected” |
-| Always-On | `isLuminanceReduced`; hệ thống chuyển dark + giảm sáng |
-| Alert có chọn lọc | Không alert mọi thay đổi (vd. thể thao: alert theo mốc lớn) |
+| Declaration | `ActivityAttributes`; start/end/end early |
+| Surfaces | Lock Screen · **Dynamic Island** (compact leading/trailing, minimal, expanded) · StandBy |
+| On watch | **Appears automatically in Smart Stack** (watchOS 11+); customize with `supplementalActivityFamilies(.small)` + read `activityFamily` (`.small` = Smart Stack, `.medium` = iOS Lock Screen) |
+| Opening the watch app | Info.plist “Supports Launch for Live Activity Attribute Types” |
+| Updates | Sync automatically to watch; **has a budget**; supports **high-frequency** on request |
+| Limited connectivity | Start/End/alerting **take priority**; shows “last connected” |
+| Always-On | `isLuminanceReduced`; the system switches to dark + dims |
+| Selective alerts | Don't alert on every change (e.g. sports: alert on major milestones only) |
 
 ## 5. Rendering & style
 
-| Mục | Chi tiết |
+| Item | Details |
 |---|---|
-| Nền | `containerBackground(for: .widget)` — chỉ hiện ở Smart Stack, không hiện trên mặt đồng hồ |
+| Background | `containerBackground(for: .widget)` — only visible in Smart Stack, not on the watch face |
 | Tint | `widgetAccentable()` + `widgetAccentedRenderingMode` (`nil`/`primary`/`accent`/`desaturated`) |
-| Margin | **16 pt** chuẩn; **11 pt** khi cần nhóm; phải **đồng tâm** với góc bo |
-| Chữ | **≥ 11 pt**; trọng số **medium** trở lên cho thông tin chính |
-| Live Activity | margin Lock Screen **14 pt**; Dynamic Island bo **44 pt**; custom view ≤ **400 pt**; scale 2× khi mở |
-| Resize | Widget template co giãn **75%–125%** |
-| Tinted mode | Bắt buộc đọc được khi mất màu |
+| Margins | **16 pt** standard; **11 pt** when grouping is needed; must be **concentric** with the corner radius |
+| Type | **≥ 11 pt**; **medium** weight or higher for key information |
+| Live Activity | Lock Screen margin **14 pt**; Dynamic Island corner **44 pt**; custom view ≤ **400 pt**; 2× scale when opened |
+| Resize | Widget templates stretch **75%–125%** |
+| Tinted mode | Must stay legible with color removed |
 
-## 6. Nền tảng
+## 6. Platforms
 
-| Nền tảng | Điểm khác |
+| Platform | Differences |
 |---|---|
 | iOS/iPadOS | Home Screen, Lock Screen accessories, StandBy, Control Center |
-| watchOS | Mặt đồng hồ (complication), **Smart Stack**, RelevanceKit, controls |
+| watchOS | Watch face (complication), **Smart Stack**, RelevanceKit, controls |
 | macOS | Desktop widgets; notification center |
-| visionOS | Widget nổi trong không gian, depth |
-| CarPlay | Widget trên màn xe (cùng size class với Smart Stack) |
+| visionOS | Widgets floating in space, depth |
+| CarPlay | Widgets on the car display (same size class as Smart Stack) |
 
 ## 7. Recipe
 
 ```
-1) Chọn bề mặt: widget (thông tin) / Live Activity (start–end) / control (hành động) / complication
-2) Thiết kế 1 ý; chữ ≥11pt; margin 16pt đồng tâm; tinted OK
-3) Chọn đường cập nhật: timeline policy → APNs → Watch Connectivity → relevance
-4) Tương tác tối giản: App Intent button/toggle; tap → deep link đúng màn
+1) Pick a surface: widget (information) / Live Activity (start–end) / control (action) / complication
+2) Design one idea; type ≥11pt; 16pt concentric margins; tinted OK
+3) Pick an update channel: timeline policy → APNs → Watch Connectivity → relevance
+4) Minimal interaction: App Intent button/toggle; tap → deep link to the right screen
 5) Live Activity: compact/minimal/expanded + supplementalActivityFamilies(.small) + isLuminanceReduced
-6) Test: mọi family/kích thước, tinted, dark/light, Always-On, resize 75–125%, budget
+6) Test: every family/size, tinted, dark/light, Always-On, 75–125% resize, budget
 ```

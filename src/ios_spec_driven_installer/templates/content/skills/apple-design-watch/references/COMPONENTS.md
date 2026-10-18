@@ -1,14 +1,14 @@
-# Tri thức theo từng phần — apple-design-watch
+# Component knowledge — apple-design-watch
 
-Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ trang HIG tương ứng trong `research/03-watchos/notes/` (đọc qua trình duyệt thật).
+Each entry covers one interface element/concept, distilled from the corresponding HIG page in `research/03-watchos/notes/` (read in a real browser).
 
 ## Complication
 
-**Mục đích:** A complication displays timely, relevant information on the watch face, where people can view it each time they raise their wrist.
+**Purpose:** A complication displays timely, relevant information on the watch face, where people can view it each time they raise their wrist.
 
-**Cấu trúc:** Complications | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Complications | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - Prefer using WidgetKit to develop complications for watchOS 9 and later.
 - Support all complication families when possible.
 - Consider creating multiple complications for each family.
@@ -22,10 +22,10 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Use the following values to create no-content placeholder images for your circular-family complications.
 - Use the following values to create no-content placeholder images for your corner-family complications.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid using color as the only way to communicate important information.
 
-**Thông số:**
+**Specs:**
 - 42x42 pt (84x84 px @2x)
 - 44.5x44.5 pt (89x89 px @2x)
 - 47x47 pt (94x94 px @2x)
@@ -40,11 +40,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Notification
 
-**Mục đích:** A notification gives people timely, high-value information they can understand at a glance.
+**Purpose:** A notification gives people timely, high-value information they can understand at a glance.
 
-**Cấu trúc:** Notifications | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Notifications | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - Provide concise, informative notifications.
 - Use an alert — not a notification — to display an error message.
 - Prefer brief titles that people can read at a glance, especially on Apple Watch, where space is limited.
@@ -58,7 +58,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Provide a simple, recognizable interface icon for each notification action.
 - Use a badge only to show people how many unread notifications they have.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid sending multiple notifications for the same thing, even if someone hasn’t responded.
 - Avoid sending a notification that tells people to perform specific tasks within your app.
 - Avoid including sensitive, personal, or confidential information in a notification.
@@ -66,23 +66,23 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Avoid providing an action that merely opens your app.
 - Avoid creating a custom image or component that mimics the appearance or behavior of a badge.
 
-**Thông số:**
+**Specs:**
 - If you want to match the background color of other system notifications, use white with 18% opacity; otherwise, you can use a custom color, such as a color within your brand’s palette.
 
 ## Digital Crown
 
-**Mục đích:** The Digital Crown is an important hardware input for Apple Vision Pro and Apple Watch.
+**Purpose:** The Digital Crown is an important hardware input for Apple Vision Pro and Apple Watch.
 
-**Cấu trúc:** Digital Crown | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Digital Crown | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - List, tab, and scroll views are vertically oriented, allowing people to use the Digital Crown to easily move between the important elements of your app’s interface.
 - Consider using the Digital Crown to inspect data in contexts where navigation isn’t necessary.
 - Provide visual feedback in response to Digital Crown interactions.
 - Update your interface to match the speed with which people turn the Digital Crown.
 - Use the default haptic feedback when it makes sense in your app.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid updating content at a rate that makes it difficult for people to select values.
 
 **Accessibility:**
@@ -90,11 +90,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Action button
 
-**Mục đích:** The Action button gives people quick access to their favorite features on supported iPhone and Apple Watch models.
+**Purpose:** The Action button gives people quick access to their favorite features on supported iPhone and Apple Watch models.
 
-**Cấu trúc:** Action button | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Action button | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - Support the Action button with a set of your app’s essential functions.
 - Keep labels as short as possible, with a maximum of three words.
 - Prefer letting the system show people how to use the Action button with your app.
@@ -103,16 +103,16 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Consider carefully before you offer more than one secondary function, because doing so can increase people’s cognitive load and make your app seem harder to use.
 - Prefer using subsequent button presses to support additional functionality rather than to stop or conclude a function.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid creating content that repeats the guidance offered in Settings for the Action button, or other usage tips the system provides.
 
 ## Haptics
 
-**Mục đích:** Playing haptics can engage people’s sense of touch and bring their familiarity with the physical world into your app or game.
+**Purpose:** Playing haptics can engage people’s sense of touch and bring their familiarity with the physical world into your app or game.
 
-**Cấu trúc:** Playing haptics | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Playing haptics | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - Use system-provided haptic patterns according to their documented meanings.
 - Use haptics consistently throughout your app or game.
 - Prefer using haptics to complement other feedback in your app or game.
@@ -122,40 +122,40 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Always-On
 
-**Mục đích:** On devices that include the Always On display, the system can continue to display an app’s interface when people suspend their interactions with the device.
+**Purpose:** On devices that include the Always On display, the system can continue to display an app’s interface when people suspend their interactions with the device.
 
-**Cấu trúc:** Always On | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Always On | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - Keep other types of personal information glanceable when it makes sense.
 - Keep important content legible and dim nonessential content.
 - Note that unnecessary changes during Always On can be especially distracting on iPhone, because people often put their device face up on a surface, making motion on the screen visible even when they’re not looking directly at it.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid making distracting interface changes when Always On begins or ends and throughout the Always On experience.
 
 ## Watch face
 
-**Mục đích:** A watch face is a view that people choose as their primary view in watchOS.
+**Purpose:** A watch face is a view that people choose as their primary view in watchOS.
 
-**Cấu trúc:** Watch faces | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Watch faces | Apple Developer Documentation · Anh nghien cuu
 
-**Nguyên tắc:**
+**Principles:**
 - Display a preview of each watch face you share.
 - Aim to offer shareable watch faces for all Apple Watch devices.
 
 ## Layout
 
-**Mục đích:** - Layout là **cấu trúc** giúp người dùng hiểu nội dung ngay khi mở app; quan hệ quen thuộc giữa
+**Purpose:** - Layout is the **structure** that helps people understand content as soon as they open the app; the familiar relationship between
 
-**Cấu trúc:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
+**Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 
-**Thông số:**
-- - Tôn trọng safe area: inset nội dung chính **60 pt** trên/dưới, **80 pt** hai bên.
-- - Khoảng cách control: tâm các nút cách nhau **≥ 60 pt**.
+**Specs:**
+- - Respect the safe area: inset main content **60 pt** top/bottom, **80 pt** on both sides.
+- - Control spacing: button centers at least **≥ 60 pt** apart.
 
 **Accessibility:**
-- - Hỗ trợ **Dynamic Type**: view cạnh nhau có thể phải xếp dọc, hàng bảng cao lên để chữ không bị cắt.
-- - Thay đổi cỡ chữ (Dynamic Type)
-- - **Dynamic Type**: hàng ngang có thể phải stack dọc; row container cao lên; row 1 dòng có thể thành nhiều dòng.
-- - [ ] Bật Dynamic Type và test ở cỡ chữ lớn nhất.
+- - Support **Dynamic Type**: side-by-side views may need to stack vertically, and table rows grow taller so text isn't clipped.
+- - Text size changes (Dynamic Type)
+- - **Dynamic Type**: a horizontal row may need to stack vertically; row containers grow taller; a single-line row may become multi-line.
+- - [ ] Enable Dynamic Type and test at the largest text size.

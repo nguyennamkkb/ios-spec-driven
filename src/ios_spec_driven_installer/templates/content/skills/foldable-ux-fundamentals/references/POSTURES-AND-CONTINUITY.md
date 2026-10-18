@@ -1,47 +1,47 @@
 # Postures & continuity
 
-> Nguồn: Android foldables (postures, continuity, multi-window), Apple iPhone Duo (poses, Tech Talks).
+> Sources: Android foldables (postures, continuity, multi-window), Apple iPhone Duo (poses, Tech Talks).
 
-## 1. Posture
+## 1. Postures
 
-| Posture | Mô tả | Dùng cho | Lưu ý |
+| Posture | Description | Used for | Notes |
 |---|---|---|---|
-| **Folded** | Gập, dùng màn ngoài | Tác vụ nhanh, một tay | Compact; 1 pane; nav đáy/dọc |
-| **Flat** (unfolded) | Mở phẳng | 2 pane, media, làm việc | Medium/large; rail/drawer; multi-window |
-| **Tabletop** | Gập ngang, dựng như lều | Video call/playback, điều khiển | Media/nội dung **nửa trên**, điều khiển **nửa dưới** |
-| **Book** | Gập dọc như sách | Đọc nội dung dài | Chia **trái/phải**; nếp là divider |
-| **Tent / propped** | Dựng trên cạnh | Hands-free | Vùng trên nội dung xa, dưới điều khiển |
-| **Cover** (flip) | Màn ngoài tỉ lệ vuông | Use case tập trung | Edge-to-edge; tránh camera cutout |
+| **Folded** | Folded, using the outer display | Quick, one-handed tasks | Compact; 1 pane; bottom/side nav |
+| **Flat** (unfolded) | Opened flat | 2 panes, media, work | Medium/large; rail/drawer; multi-window |
+| **Tabletop** | Folded sideways, propped like a tent | Video calls/playback, controls | Media/content on the **top half**, controls on the **bottom half** |
+| **Book** | Folded vertically like a book | Reading long content | Split **left/right**; crease is the divider |
+| **Tent / propped** | Propped on its edge | Hands-free | Upper region for distant content, lower for controls |
+| **Cover** (flip) | Outer display with near-square ratio | Focused use case | Edge-to-edge; avoid the camera cutout |
 
-## 2. Continuity — bắt buộc
+## 2. Continuity — required
 
-App **có thể stop/restart** khi đổi màn/posture ⇒ phải khôi phục:
-- **Text đã nhập** trong field.
-- **Bàn phím** (trạng thái).
+The app **may stop/restart** on display/posture changes ⇒ it must restore:
+- **Typed text** in fields.
+- **Keyboard** (state).
 - **Scroll position**.
-- **Media playback** (tiếp tục từ chỗ dừng).
+- **Media playback** (resume from where it stopped).
 - **Selection / navigation path**.
 
-Hai layout phải **bổ trợ nhau**: màn nhỏ có ảnh + mô tả ⇒ màn lớn **giữ nguyên** + thêm specs/reviews.
+The two layouts must **complement each other**: the small display shows an image + description ⇒ the large display **keeps them** and adds specs/reviews.
 
 ## 3. Multi-window & multi-instance
 
-- Foldable lớn hỗ trợ **split-screen** và (một số máy) **desktop windowing**.
-- **Multi-instance:** nhiều cửa sổ cùng app; **PiP** ở cả folded/unfolded; attachment có thể mở cửa sổ riêng.
-- **Không khoá portrait** — gây letterbox trên màn lớn.
+- Large foldables support **split-screen** and (on some devices) **desktop windowing**.
+- **Multi-instance:** multiple windows of the same app; **PiP** in both folded/unfolded; attachments may open in their own window.
+- **Don't lock portrait** — it letterboxes on the large display.
 
 ## 4. Hinge/fold awareness
 
-- Xác định vùng gập/bản lề; **tránh** đặt nội dung/điều khiển quan trọng ở đó.
-- **Nội dung cuộn được phép** băng qua.
-- Một số nền tảng cho **góc/trạng thái bản lề** (cho hiệu ứng tương tác), nhưng **layout** nên dựa trên
-  size class / region API, không dựa vào góc.
+- Identify the fold/hinge region; **avoid** placing critical content/controls there.
+- **Scrollable content may** span across it.
+- Some platforms expose the hinge **angle/state** (for interactive effects), but **layout** should rely on
+  size class / region APIs, not on the angle.
 
 ## 5. Checklist
 
-- [ ] Hỗ trợ mọi posture (folded, flat, tabletop, book, cover).
-- [ ] State khôi phục đầy đủ (text/keyboard/scroll/media/selection).
-- [ ] Hai layout bổ trợ, không mâu thuẫn.
-- [ ] Multi-window/multi-instance/PiP; không khoá portrait.
-- [ ] Tránh nếp; nội dung cuộn không bị displace.
+- [ ] Support every posture (folded, flat, tabletop, book, cover).
+- [ ] Full state restoration (text/keyboard/scroll/media/selection).
+- [ ] Two layouts that complement, not contradict.
+- [ ] Multi-window/multi-instance/PiP; no portrait lock.
+- [ ] Avoid the crease; scrollable content not displaced.
 - [ ] Test: posture × portrait/landscape × multi-window.

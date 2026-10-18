@@ -1,47 +1,47 @@
-# Micro-interaction & haptics trên wearable
+# Micro-interactions & haptics on wearables
 
-> Nguồn: Apple HIG (Playing haptics, Digital Crown, Always-On, Action button),
-> Wear OS (app principles), thực hành watch.
+> Sources: Apple HIG (Playing haptics, Digital Crown, Always-On, Action button),
+> Wear OS (app principles), watch best practices.
 
-## 1. Phản hồi là bắt buộc, rất nhanh
+## 1. Feedback is mandatory and very fast
 
-- Mọi tap/crown phải có phản hồi **tức thời** (< 100 ms): visual + haptic.
-- Phản hồi phải **nhất quán ngữ nghĩa** (thành công ≠ cảnh báo ≠ lỗi).
-- Không có "chờ im lặng" — người dùng không biết đã nhận chưa.
+- Every tap/crown input must get an **instant** (< 100 ms) response: visual + haptic.
+- Feedback must be **semantically consistent** (success ≠ warning ≠ error).
+- No "silent waiting" — the user must always know input was received.
 
 ## 2. Haptics
 
-| Nguyên tắc | Chi tiết |
+| Principle | Detail |
 |---|---|
-| Đúng lúc | Xác nhận hành động, cảnh báo quan trọng, mốc trong phiên tập |
-| Đúng kiểu | Mỗi loại phản hồi có kiểu rung riêng, người dùng học được |
-| Không lạm dụng | Rung vô cớ/liên tục ⇒ mất giá trị + khó chịu |
-| Có bổ trợ | Luôn có biểu diễn thị giác tương ứng (không phụ thuộc haptics) |
-| Trong Always-On | Không gây phân tán trừ cảnh báo thật |
+| Right moment | Confirm actions, important warnings, milestones in a workout session |
+| Right type | Each feedback type has its own vibration pattern, which users learn |
+| No overuse | Gratuitous/continuous vibration ⇒ signal loss + annoyance |
+| Has a complement | Always a matching visual representation (never haptics-dependent) |
+| In Always-On | Never distracting except for genuine alerts |
 
 ## 3. Crown / rotary
 
-- Là trục **cuộn/chỉnh** chính, chính xác (không che màn).
-- Kèm **haptic nhẹ** khi qua mốc để "cảm" được giá trị.
-- **Luôn có touch thay thế** (a11y + thói quen khác nhau).
+- The primary **scroll/adjust** axis, precise (doesn't cover the screen).
+- Accompanied by a **light haptic** at detents so values can be "felt".
+- **Always provide a touch alternative** (a11y + differing habits).
 
-## 4. Nút phụ (Action/Side button)
+## 4. Secondary button (Action/Side button)
 
-- Gán **1 chức năng cốt lõi**, nhãn ≤ 3 từ.
-- Để **hệ thống dạy** người dùng, không lặp lại hướng dẫn.
-- Phản hồi tức thời để người dùng tin là đã nhận.
+- Assigned **1 core function**, label ≤ 3 words.
+- Let **the system teach** the user; don't repeat instructions.
+- Instant feedback so users trust the press registered.
 
 ## 5. Always-On / dim
 
-- Khi cổ tay xuống: **giảm sáng**, giữ **nội dung chính**, mờ phần phụ.
-- **Tránh thay đổi/animation** khi bật/tắt Always-On.
-- Trong phiên tập: metric chính vẫn đọc được khi dim.
+- When the wrist drops: **dim**, keep **primary content**, fade secondary content.
+- **Avoid changes/animations** when Always-On toggles on/off.
+- During workouts: primary metrics stay legible when dimmed.
 
-## 6. Checklist micro-interaction
+## 6. Micro-interaction checklist
 
-- [ ] Mọi tap có phản hồi < 100 ms.
-- [ ] Haptic đúng kiểu, đúng lúc; có biểu diễn thị giác.
-- [ ] Crown có haptic + touch thay thế.
-- [ ] Nút phụ: chức năng cốt lõi, nhãn ≤ 3 từ.
-- [ ] Always-On: dim đúng, không phân tán.
-- [ ] Phiên tập: nhịp/kết thúc rõ bằng xúc giác + thị giác.
+- [ ] Every tap gets feedback < 100 ms.
+- [ ] Haptics of the right type at the right moment; with a visual representation.
+- [ ] Crown has haptics + a touch alternative.
+- [ ] Secondary button: core function, label ≤ 3 words.
+- [ ] Always-On: correct dimming, non-distracting.
+- [ ] Workout sessions: clear pace/ending via touch + vision.

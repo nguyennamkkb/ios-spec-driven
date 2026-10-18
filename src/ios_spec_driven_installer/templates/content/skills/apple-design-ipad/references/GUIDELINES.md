@@ -1,11 +1,11 @@
-# Từ điển HIG — apple-design-ipad
+# HIG dictionary — apple-design-ipad
 
-Đúc kết **11 trang Apple Human Interface Guidelines** trong `research/02-ipad/notes/`. Bản tổng hợp, không nguyên văn.
+Distills **11 Apple Human Interface Guidelines pages** in `research/02-ipad/notes/`. A synthesis, not verbatim.
 
 ## Apple Pencil and Scribble | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/apple-pencil-and-scribble
-- **Cấu trúc:** Apple Pencil and Scribble | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Apple Pencil and Scribble | Apple Developer Documentation · Research image
+- **Distilled:**
   - Support behaviors people intuitively expect when using a marking instrument.
   - Let people choose when to switch between Apple Pencil and finger input.
   - Let people make a mark the moment Apple Pencil touches the screen.
@@ -19,8 +19,8 @@
 
 ## Designing for iPadOS | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados
-- **Cấu trúc:** Designing for iPadOS | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Designing for iPadOS | Apple Developer Documentation · Research image
+- **Distilled:**
   - Display. iPad has a large, high-resolution display.
   - Take advantage of the large display to elevate the content people care about, minimizing modal interfaces and full-screen transitions, and positioning onscreen controls where they’re easy to reach, but not in the way.
   - Use viewing distance and input mode to help you determine the size and density of the onscreen content you display.
@@ -29,8 +29,8 @@
 
 ## Drag and drop | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/drag-and-drop
-- **Cấu trúc:** Drag and drop | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Drag and drop | Apple Developer Documentation · Research image
+- **Distilled:**
   - Support multi-item drag and drop when it makes sense.
   - Prefer letting people undo a drag-and-drop operation.
   - Consider offering multiple versions of dragged content, ordered from highest to lowest fidelity.
@@ -44,8 +44,8 @@
 
 ## Keyboards | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/keyboards
-- **Cấu trúc:** Keyboards | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Keyboards | Apple Developer Documentation · Research image
+- **Distilled:**
   - Support Full Keyboard Access when possible.
   - Show or hide the Spotlight search field.
   - Show the Spotlight search results window.
@@ -59,14 +59,14 @@
 
 ## Multitasking | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/multitasking
-- **Cấu trúc:** Multitasking | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Multitasking | Apple Developer Documentation · Research image
+- **Distilled:**
   - Avoid interfering with the system-provided multitasking behavior.
 
 ## Pointing devices | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/pointing-devices
-- **Cấu trúc:** Pointing devices | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Pointing devices | Apple Developer Documentation · Research image
+- **Distilled:**
   - Avoid redefining systemwide trackpad gestures.
   - Remember that Mac users can customize the gestures for performing systemwide actions.
   - Provide a consistent experience in your app, whether people are using gestures, eyes, a pointing device, or a keyboard.
@@ -77,13 +77,13 @@
   - Use highlight for a small element that has a transparent background.
   - Use lift for a small element that has an opaque background.
   - Use hover for large elements and customize the scale, tint, and shadow attributes as needed (for guidance, see Customizing pointers).
-- **Thông số:**
+- **Specs:**
   - In general, it works well to add about 12 points of padding around elements that include a bezel; for elements without a bezel, it works well to add about 24 points of padding around the element’s visible edges.
 
 ## Popovers | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/popovers
-- **Cấu trúc:** Popovers | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Popovers | Apple Developer Documentation · Research image
+- **Distilled:**
   - Use a popover to expose a small amount of information or functionality.
   - Consider using popovers when you want more room for content.
   - Make sure a popover’s arrow points as directly as possible to the element that revealed it.
@@ -97,8 +97,8 @@
 
 ## Sidebars | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/sidebars
-- **Cấu trúc:** Sidebars | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Sidebars | Apple Developer Documentation · Research image
+- **Distilled:**
   - Group hierarchy with disclosure controls if your app has a lot of content.
   - Consider using familiar symbols to represent items in the sidebar.
   - Consider letting people hide the sidebar.
@@ -109,8 +109,8 @@
 
 ## Split views | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/split-views
-- **Cấu trúc:** Split views | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Split views | Apple Developer Documentation · Research image
+- **Distilled:**
   - Consider letting people drag and drop content between panes.
   - Prefer using a split view in a regular — not a compact — environment.
   - Set reasonable defaults for minimum and maximum pane sizes.
@@ -123,8 +123,8 @@
 
 ## Windows | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/windows
-- **Cấu trúc:** Windows | Apple Developer Documentation · Anh nghien cuu
-- **Đúc kết:**
+- **Structure:** Windows | Apple Developer Documentation · Research image
+- **Distilled:**
   - Make sure that your windows adapt fluidly to different sizes to support multitasking and multiwindow workflows.
   - Choose the right moment to open a new window.
   - Avoid opening new windows as default behavior unless it makes sense for your app.
@@ -135,9 +135,9 @@
   - Make sure window controls don’t overlap toolbar items.
   - Consider letting people use a gesture to open content in a new window.
   - Make sure custom windows use the system-defined appearances.
-- **Thông số:**
+- **Specs:**
   - By default, a window measures 1280x720 pt.
 
 ## Tablet & large-screen adaptive design — Material 3
 `web` · https://m3.material.io/foundations/adaptive-design/overview
-- **Cấu trúc:** Tablet / large-screen (Material 3) · Breakpoints (thay "window size classes") · Canonical layouts · Adaptive strategies · Quy tắc · Checklist
+- **Structure:** Tablet / large-screen (Material 3) · Breakpoints (replacing "window size classes") · Canonical layouts · Adaptive strategies · Rules · Checklist

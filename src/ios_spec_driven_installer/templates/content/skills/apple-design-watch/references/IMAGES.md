@@ -1,49 +1,49 @@
-# Tri thức từ ảnh — Apple Watch (phân tích sâu)
+# Knowledge from images — Apple Watch (deep analysis)
 
-Phân tích trực tiếp 16 ảnh trong `assets/`.
+Direct analysis of the 16 images in `assets/`.
 
-## 1. Mặt đồng hồ & complication
+## 1. Watch faces & complications
 
-| Ảnh | Tri thức |
+| Image | Insight |
 |---|---|
-| `assets/complications-intro.png` | Mặt đồng hồ với các **slot**: **Top Left** (Earth), **Date** (FRI 23), **Middle** = complication dạng chữ (**8:00–9:00AM / Yoga / Gym** — giờ + tiêu đề + phụ đề), **Bottom Left** (Activity rings), **Bottom Middle** (Compass — dial la bàn), **Bottom Right** (Temperature — gauge **72** với range **64–88**). ⇒ Thiết kế theo **slot**, mỗi slot một vai trò; dữ liệu ngắn, tương phản cao trên nền tối. |
-| `assets/watch-face.png` | Ba mặt đồng hồ: **Solar Graph** (full-screen color + line chart + nhiệt độ), **GMT** (analog, **complication rải quanh bezel**), **Unity Lights** (hoạ tiết radial). ⇒ Mặt đồng hồ dùng **màu/đồ hoạ toàn màn** và **tint** complication theo tông mặt. |
-| `assets/complication-circular-stack-text.png` | Complication tròn: **"AAPL"** (trắng) + **"121.96"** (xanh = tăng). ⇒ Stack text 2 dòng; **màu truyền tín hiệu tăng/giảm** nhưng phải còn đọc được khi mất màu. |
-| `assets/complication-circular-stack.png` | Icon mặt trời + **7:24**: **icon + một giá trị** trên nền đen tuyền — đúng tinh thần "một ý". |
-| `assets/complication-circular-image.png` | Biến thể **ảnh** trong family tròn — ảnh phải đọc được ở tinted/desaturated. |
-| `assets/complication-open-gauge-range.png` | Gauge **open + range** trong slot tròn: cung gradient + giá trị lớn giữa + nhãn range. |
-| `assets/complication-closed-gauge-text.png` | Gauge **closed** (vòng kín) khi giá trị là tỉ lệ/điểm kết thúc. |
-| `assets/bezel-circular-text.png` | Chữ trong family tròn phải nằm gọn **vùng an toàn của bezel**; chữ dài bị cắt ở cạnh cong. |
+| `assets/complications-intro.png` | Watch face with **slots**: **Top Left** (Earth), **Date** (FRI 23), **Middle** = text complication (**8:00–9:00AM / Yoga / Gym** — time + title + subtitle), **Bottom Left** (Activity rings), **Bottom Middle** (Compass — compass dial), **Bottom Right** (Temperature — gauge showing **72** with range **64–88**). ⇒ Slot-based design, one role per slot; short data, high contrast on dark backgrounds. |
+| `assets/watch-face.png` | Three watch faces: **Solar Graph** (full-screen color + line chart + temperature), **GMT** (analog, **complications spread around the bezel**), **Unity Lights** (radial pattern). ⇒ Watch faces use **full-screen color/graphics** and **tint** complications to match the face tone. |
+| `assets/complication-circular-stack-text.png` | Round complication: **"AAPL"** (white) + **"121.96"** (green = up). ⇒ Two-line text stack; **color signals up/down** but must stay readable when color is lost. |
+| `assets/complication-circular-stack.png` | Sun icon + **7:24**: **icon + a single value** on a pure black background — the "one idea" spirit. |
+| `assets/complication-circular-image.png` | **Image** variant of the circular family — images must stay legible when tinted/desaturated. |
+| `assets/complication-open-gauge-range.png` | **Open + range gauge** in a circular slot: gradient arc + large centered value + range labels. |
+| `assets/complication-closed-gauge-text.png` | **Closed gauge** (full ring) when the value is a proportion/an endpoint. |
+| `assets/bezel-circular-text.png` | Text in the circular family must fit inside the **bezel safe area**; long text gets clipped at the curved edge. |
 
-## 2. Gauge
+## 2. Gauges
 
-| Ảnh | Tri thức |
+| Image | Insight |
 |---|---|
-| `assets/gauge-open-range-text.png` | Cung gradient (xanh→vàng→cam) mã hoá **vùng**, số **72** lớn ở giữa, nhãn **55 76** dưới, mark tròn chỉ vị trí hiện tại. |
-| `assets/gauge-closed-text.png` | Vòng kín = tỉ lệ 0–100%. |
+| `assets/gauge-open-range-text.png` | Gradient arc (blue→yellow→orange) encoding **zones**, large **72** in the middle, **55 76** labels below, round marker for the current position. |
+| `assets/gauge-closed-text.png` | Closed ring = 0–100% proportion. |
 
-## 3. Thông báo
+## 3. Notifications
 
-| Ảnh | Tri thức |
+| Image | Insight |
 |---|---|
-| `assets/notification-short-look.png` | **Short look**: icon app lớn, **Title đậm**, 2 dòng mô tả, **căn giữa**, nền mờ gradient. |
-| `assets/notification-long-look.png` | **Long look**: mở rộng khi giơ tay — thêm chi tiết + **nút hành động**. |
-| `assets/notification-intro.png` | Bộ ví dụ notification: nội dung ngắn, không lặp lại app. |
+| `assets/notification-short-look.png` | **Short look**: large app icon, **bold title**, 2 lines of description, **centered**, blurred gradient background. |
+| `assets/notification-long-look.png` | **Long look**: expands on wrist raise — adds detail + **action buttons**. |
+| `assets/notification-intro.png` | Sample notification set: short content, no repetition of the app. |
 
-## 4. Tương tác & trạng thái
+## 4. Interaction & states
 
-| Ảnh | Tri thức |
+| Image | Insight |
 |---|---|
-| `assets/digital-crown.png` | Crown là **trục cuộn/chỉnh**; luôn có **touch thay thế**. |
-| `assets/action-button.png` | Glyph Action button (mũi tên + khung) đặt trên **grid hệ thống** (vòng tròn + crosshair). ⇒ Glyph/icon thiết kế theo **grid chuẩn của Apple**. |
-| `assets/always-on.png` | Glyph trạng thái **giảm sáng/tắt** (điện thoại có gạch chéo) trên grid. ⇒ Always-On phải **dim phần phụ**, giữ nội dung chính. |
+| `assets/digital-crown.png` | The Crown is the **scroll/adjust axis**; always provide a **touch alternative**. |
+| `assets/action-button.png` | Action button glyph (arrow + frame) placed on the **system grid** (circles + crosshair). ⇒ Glyphs/icons follow **Apple's standard grid**. |
+| `assets/always-on.png` | Glyph for the **dimmed/off** state (phone with a slash) on the grid. ⇒ Always-On must **dim secondary content** and keep primary content. |
 
-## 5. Quy tắc rút ra
+## 5. Distilled rules
 
-1. **Thiết kế theo slot/family**, không theo "màn hình"; mỗi slot **một ý**.
-2. **Icon + một giá trị** là đơn vị cơ bản; stack text tối đa 2–3 dòng.
-3. **Gauge chọn theo dữ liệu:** closed = tỉ lệ; open + range = khoảng; luôn có nhãn range khi cần.
-4. **Tint/tinted là mặc định** trên mặt đồng hồ — không truyền tải chỉ bằng màu.
-5. **Chữ phải nằm trong bezel**; glyph theo grid hệ thống.
-6. **Thông báo chia 2 tầng:** short look (liếc) → long look (chi tiết + hành động).
-7. **Always-On = dim, không phân tán** — nội dung chính sáng, phần phụ mờ.
+1. **Design per slot/family**, not per "screen"; one slot carries **one idea**.
+2. **Icon + a single value** is the basic unit; text stacks max out at 2–3 lines.
+3. **Pick the gauge by the data:** closed = proportion; open + range = interval; always include range labels when needed.
+4. **Tint/tinted is the default** on the watch face — never convey information by color alone.
+5. **Text must stay inside the bezel**; glyphs follow the system grid.
+6. **Notifications come in 2 tiers:** short look (glance) → long look (detail + actions).
+7. **Always-On = dim, never distract** — primary content bright, secondary content muted.

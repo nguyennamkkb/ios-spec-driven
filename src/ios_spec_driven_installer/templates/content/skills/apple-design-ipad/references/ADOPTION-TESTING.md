@@ -1,53 +1,53 @@
 # Adoption & Testing — iPad
 
-> Nguồn: WWDC25 208/282, WWDC26 251, WWDC24 10147, HIG.
+> Sources: WWDC25 208/282, WWDC26 251, WWDC24 10147, HIG.
 
-## 1. Việc phải làm khi lên iPadOS 26+
+## 1. To do when adopting iPadOS 26+
 
-| Việc | Chi tiết |
+| Task | Details |
 |---|---|
-| **Adopt scene life cycle** | `UIScene` sẽ **bắt buộc** ở major release sau iOS 26 khi build SDK mới |
-| **Bỏ compatibility modes** | `UIRequiresFullscreen` deprecated; bỏ giả định scale/letterbox |
-| **Toolbar wrap window controls** | Tránh placement "trên toolbar" (chỉ compatibility) |
-| **Additive windows** | Mỗi document một cửa sổ; đặt **tên cửa sổ mô tả** |
-| **Container hệ thống** | `UISplitViewController` (column resize/inspector) + `UITabBarController` (tab↔sidebar) |
-| **Navigation mới** | `Tab`/`TabSection` (SwiftUI), `UITab`/`UITabGroup` (UIKit), `sidebarAdaptable`/`tabSidebar` |
-| **Pointer mới** | Test lại hover/highlight: pointer **1:1**, không magnetize; highlight là liquid-glass platter |
-| **Menu bar** | Mỗi app có menu bar riêng: sắp theo tần suất, nhóm, symbol + shortcut; **không ẩn item** |
-| **Resize mượt** | `isInteractivelyResizing` cho asset nặng; không phá layout; revert khi có thể |
-| **Kích thước tối thiểu** | `UISceneSizeRestrictions` — đặt min hợp lý (đừng chặn số cột) |
+| **Adopt scene life cycle** | `UIScene` becomes **mandatory** in the major release after iOS 26 when building with the new SDK |
+| **Drop compatibility modes** | `UIRequiresFullscreen` is deprecated; drop scale/letterbox assumptions |
+| **Toolbar wraps window controls** | Avoid "above toolbar" placement (compatibility only) |
+| **Additive windows** | One window per document; give each window a **descriptive name** |
+| **System containers** | `UISplitViewController` (column resize/inspector) + `UITabBarController` (tab↔sidebar) |
+| **New navigation** | `Tab`/`TabSection` (SwiftUI), `UITab`/`UITabGroup` (UIKit), `sidebarAdaptable`/`tabSidebar` |
+| **New pointer** | Re-test hover/highlight: **1:1** pointer, no magnetize; highlight is a liquid-glass platter |
+| **Menu bar** | Every app gets its own menu bar: order by frequency, group, symbols + shortcuts; **never hide items** |
+| **Smooth resize** | `isInteractivelyResizing` for heavy assets; don't break layout; revert when possible |
+| **Minimum size** | `UISceneSizeRestrictions` — set a sensible min (don't block column count) |
 
-## 2. Ma trận kiểm thử
+## 2. Test matrix
 
-| Trục | Giá trị |
+| Axis | Values |
 |---|---|
-| Kích thước | Compact (Slide Over/narrow) → Medium → Expanded → Large (cửa sổ nổi nhỏ ↔ full) |
-| Orientation | Portrait · landscape |
-| Multitasking | Full · Split View (trái/phải) · Slide Over · Stage Manager (nhiều cửa sổ) |
-| Cửa sổ | 1 cửa sổ · nhiều cửa sổ cùng app · cửa sổ nhỏ nhất cho phép |
-| Navigation | Tab bar ↔ sidebar morph; collapsed/expanded split; inspector mở/đóng |
-| Input | Touch · pointer (hover/highlight, resize cột) · keyboard (shortcut, focus) · Pencil (lực/azimuth/altitude/hover/double-tap) · drag & drop |
+| Size | Compact (Slide Over/narrow) → Medium → Expanded → Large (small floating window ↔ full) |
+| Orientation | Portrait · Landscape |
+| Multitasking | Full · Split View (left/right) · Slide Over · Stage Manager (multiple windows) |
+| Windows | 1 window · multiple windows in the same app · smallest allowed window |
+| Navigation | Tab bar ↔ sidebar morph; collapsed/expanded split; inspector open/close |
+| Input | Touch · pointer (hover/highlight, column resize) · keyboard (shortcuts, focus) · Pencil (pressure/azimuth/altitude/hover/double-tap) · drag & drop |
 | A11y | Dynamic Type max · VoiceOver · Reduce Motion/Transparency · Full Keyboard Access · RTL |
-| Dữ liệu | Empty · loading · error · offline; trạng thái giữ khi resize/đổi cửa sổ |
+| Data | Empty · loading · error · offline; state preserved across resize/window changes |
 
-## 3. Lỗi tích hợp thường gặp
+## 3. Common integration mistakes
 
-| Lỗi | Vì sao sai |
+| Mistake | Why it's wrong |
 |---|---|
-| Vẫn dùng `UIRequiresFullscreen` | Sẽ bị bỏ qua; app không resize đúng |
-| Menu ẩn item theo ngữ cảnh | Phá spatial memory; menu bar mất tính dự đoán |
-| Đặt min width cửa sổ quá lớn | Giảm số cột hiển thị được; mất linh hoạt |
-| "Open in place" cho document | Ghi đè cửa sổ; mất ngữ cảnh — dùng additive windows |
-| Không đặt tên cửa sổ | Menu chọn cửa sổ vô dụng |
-| Hover là cách duy nhất để mở chức năng | Pointer/touch/keyboard phải tương đương |
-| Re-render asset mỗi frame khi resize | Giật; dùng `isInteractivelyResizing` |
-| Sidebar/tab không morph | Mất lợi ích linh hoạt; mục tiêu là adaptivity theo width |
+| Still using `UIRequiresFullscreen` | It will be ignored; the app won't resize correctly |
+| Hiding menu items by context | Breaks spatial memory; the menu bar loses predictability |
+| Window min width set too large | Reduces displayable columns; loses flexibility |
+| "Open in place" for documents | Overwrites the window; loses context — use additive windows |
+| No window names | Window picker menu becomes useless |
+| Hover as the only way to reveal a feature | Pointer/touch/keyboard must be equivalent |
+| Re-rendering assets every frame during resize | Jank; use `isInteractivelyResizing` |
+| Sidebar/tab doesn't morph | Loses flexibility; the goal is width-based adaptivity |
 
-## 4. Checklist adoption
+## 4. Adoption checklist
 
-- [ ] Scene life cycle; multiple windows; tên cửa sổ.
-- [ ] Container hệ thống cho nav; tab↔sidebar morph; inspector collapse ⇒ sheet.
-- [ ] Toolbar wrap window controls; menu bar đầy đủ + shortcut; item không ẩn.
-- [ ] Pointer mới OK; Pencil đủ thuộc tính; keyboard + drag&drop có alternative.
-- [ ] Resize không phá layout; min size hợp lý; bỏ compatibility modes.
-- [ ] Chạy ma trận §2; test cả máy thật và nhiều cỡ cửa sổ.
+- [ ] Scene life cycle; multiple windows; window names.
+- [ ] System containers for nav; tab↔sidebar morph; inspector collapse ⇒ sheet.
+- [ ] Toolbar wraps window controls; full menu bar + shortcuts; items never hidden.
+- [ ] New pointer OK; Pencil covers all attributes; keyboard + drag & drop have alternatives.
+- [ ] Resize doesn't break layout; sensible min size; compatibility modes removed.
+- [ ] Run the §2 matrix; test on real hardware and many window sizes.

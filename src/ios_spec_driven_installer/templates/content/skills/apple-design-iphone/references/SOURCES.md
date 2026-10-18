@@ -1,23 +1,23 @@
 # Sources — apple-design-iphone
 
-Nền tảng: **iPhone (iOS)** · Bộ nghiên cứu: `../../../research/01-mobile-design/`
+Platform: **iPhone (iOS)** · Research set: `../../../research/01-mobile-design/`
 
-| Tài liệu trong skill | Nội dung |
+| Skill document | Contents |
 |---|---|
-| [`COMPONENTS.md`](COMPONENTS.md) | Tri thức theo từng phần (mục đích, cấu trúc, nguyên tắc, nên tránh, thông số, a11y) |
-| [`GUIDELINES.md`](GUIDELINES.md) | Từ điển các chủ đề Apple HIG (đúc kết) |
-| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Đúc kết bài giảng WWDC / Tech Talks |
-| [`SPECS.md`](SPECS.md) | Bảng thông số thiết kế tổng hợp, kèm nguồn |
-| [`IMAGES.md`](IMAGES.md) | Tri thức trích từ phân tích ảnh minh hoạ trong `assets/` |
-| `SOURCES.md` | File này — nguồn gốc & bản đồ dữ liệu |
+| [`COMPONENTS.md`](COMPONENTS.md) | Knowledge by section (purpose, structure, principles, avoid, specs, a11y) |
+| [`GUIDELINES.md`](GUIDELINES.md) | Dictionary of Apple HIG topics (distilled) |
+| [`WWDC-INSIGHTS.md`](WWDC-INSIGHTS.md) | Distilled WWDC / Tech Talks sessions |
+| [`SPECS.md`](SPECS.md) | Consolidated design spec table, with sources |
+| [`IMAGES.md`](IMAGES.md) | Knowledge extracted from analyzing the illustration images in `assets/` |
+| `SOURCES.md` | This file — origin & data map |
 
-## Bản đồ dữ liệu gốc (trong repo)
+## Source data map (in repo)
 
-- `../../../research/01-mobile-design/notes/` — nội dung đầy đủ từng trang tài liệu Apple
-- `../../../research/01-mobile-design/transcripts/` — transcript video (WWDC/Tech Talks)
-- `../../../research/01-mobile-design/images/` — ảnh nghiên cứu
-- `../../../research/01-mobile-design/DIGEST.md` — tóm tắt thô từng nguồn
-- `../../../research/OVERVIEW.md` — tổng quan 5 nền tảng
+- `../../../research/01-mobile-design/notes/` — full content of each Apple documentation page
+- `../../../research/01-mobile-design/transcripts/` — video transcripts (WWDC/Tech Talks)
+- `../../../research/01-mobile-design/images/` — research images
+- `../../../research/01-mobile-design/DIGEST.md` — raw summary of each source
+- `../../../research/OVERVIEW.md` — overview of all 5 platforms
 
-Nguồn gốc: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Truy cập qua Kimi WebBridge ngày 2026-09-24; đúc kết bởi `scripts/build_references.py`.
+Origins: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
+Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.

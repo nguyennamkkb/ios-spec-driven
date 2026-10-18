@@ -12,166 +12,166 @@ metadata:
 
 # Tablet UX Fundamentals — Senior Skill
 
-> **Tham chiếu:** [ADAPTIVE-LAYOUT](references/ADAPTIVE-LAYOUT.md) · [INPUT-AND-ERGONOMICS](references/INPUT-AND-ERGONOMICS.md) · [EVIDENCE](references/EVIDENCE.md)
-> Nền tảng chung; Apple-specific: skill `apple-design-ipad`.
+> **References:** [ADAPTIVE-LAYOUT](references/ADAPTIVE-LAYOUT.md) · [INPUT-AND-ERGONOMICS](references/INPUT-AND-ERGONOMICS.md) · [EVIDENCE](references/EVIDENCE.md)
+> General foundation; for Apple specifics see the `apple-design-ipad` skill.
 
 ## 1. Platform Mindset
 
-- Tablet không phải "phone to": nó là **bề mặt lớn, đa nhiệm, có bàn phím/chuột/bút**, dùng **hai tay**
-  và thường **đặt trên bàn**.
-- Mục tiêu: **làm được việc thật** (đọc, soạn, vẽ, quản lý) + **duy trì tính trực tiếp** của cảm ứng.
-- Ràng buộc gốc: cửa sổ **đổi kích thước liên tục**; người dùng có thể ở *mọi* kích thước.
-- Hệ quả: thiết kế theo **breakpoint + pane**, không theo thiết bị; tận dụng **không gian ngang**;
-  coi pointer/keyboard/stylus là công dân hạng nhất.
+- A tablet is not a "big phone": it is a **large surface, multitasking, with keyboard/mouse/stylus**, used with **two hands**
+  and often **resting on a desk**.
+- Goal: **get real work done** (read, compose, draw, manage) + **keep the directness** of touch.
+- Root constraint: windows **resize continuously**; users may be at *any* size.
+- Consequence: design by **breakpoint + pane**, not by device; exploit **horizontal space**;
+  treat pointer/keyboard/stylus as first-class citizens.
 
 ## 2. Design Principles
 
 | DO | DON'T | BECAUSE |
 |---|---|---|
-| Thiết kế theo **breakpoint & pane** | Hard-code "màn 11 inch" | Cửa sổ đổi kích thước liên tục |
-| Thêm **pane thứ hai** khi đủ chỗ | Kéo giãn 1 cột trên màn rộng | Dòng đọc quá dài; lãng phí không gian |
-| Đổi **navigation theo chỗ** (bar→rail→drawer) | Giữ bottom bar ở màn rộng | Reachability & tận dụng cạnh |
-| Hỗ trợ **pointer + keyboard + stylus** | Phụ thuộc hover để hành động | Hover chỉ để dự đoán |
-| Giữ **state khi đổi số pane** | Reset khi đổi layout | Người dùng mất ngữ cảnh |
-| Cho **nhiều cửa sổ/instance** khi hợp lý | Khoá một cửa sổ duy nhất | Đa nhiệm là lợi thế của tablet |
-| Nội dung quan trọng **trong margin/safe area** | Kéo chữ sát mép | Bar/thanh hệ thống che |
+| Design by **breakpoint & pane** | Hard-code "11-inch screen" | Windows resize continuously |
+| Add a **second pane** when space allows | Stretch 1 column on a wide screen | Reading lines get too long; space wasted |
+| Switch **navigation by space** (bar→rail→drawer) | Keep bottom bar on wide screens | Reachability & edge usage |
+| Support **pointer + keyboard + stylus** | Depend on hover for actions | Hover is for prediction only |
+| Preserve **state when pane count changes** | Reset on layout change | Users lose context |
+| Allow **multiple windows/instances** when sensible | Lock to a single window | Multitasking is the tablet's advantage |
+| Keep important content **inside margins/safe area** | Pull text flush to edges | Bars/system chrome cover it |
 
-**Quy tắc vàng:** *Nếu bỏ bàn phím/chuột đi app vẫn tốt, và thêm vào app còn tốt hơn — đó là thiết kế tablet đúng.*
+**Golden rule:** *If the app is still good with the keyboard/mouse removed, and even better with them added — that's correct tablet design.*
 
 ## 3. Information Architecture
 
-| Cấu trúc | Dùng khi |
+| Structure | Use when |
 |---|---|
-| **List-detail (2 pane)** | Duyệt danh sách + xem chi tiết |
-| **Supporting pane** | Nội dung phụ chỉ có nghĩa **kèm** nội dung chính (thuộc tính, "up next") |
-| **Feed** | Lưới card, lượng lớn nội dung |
-| **Rail / Drawer** | Nhiều mục cấp cao, màn rộng |
-| **Inspector** | Thuộc tính của mục đang chọn (collapse ⇒ sheet) |
-| **Modal / sheet** | Tác vụ tách biệt; luôn có Close |
+| **List-detail (2 pane)** | Browsing a list + viewing details |
+| **Supporting pane** | Secondary content only meaningful **alongside** primary content (properties, "up next") |
+| **Feed** | Card grid, large content volumes |
+| **Rail / Drawer** | Many top-level destinations, wide screen |
+| **Inspector** | Properties of the selected item (collapse ⇒ sheet) |
+| **Modal / sheet** | Separated task; always has Close |
 
-Chuyển single↔two-pane: **hiện cả hai pane khi có chỗ**, giữ **selection + scroll**, và khi về một pane
-thì quay lại **đúng view trước đó**.
+Switching single↔two-pane: **show both panes when there is room**, keep **selection + scroll**, and when returning to one pane
+go back to the **exact previous view**.
 
 ## 4. Layout Rules
 
-- **Breakpoint (dp, tham chiếu Material):** Compact 0–599 (1 pane) · Medium 600–839 (1–2) · Expanded 840+ (2) ·
-  Large 1200+ (2) · XL 1600+ (2). **Luôn flex giữa các breakpoint**, không khoá size cứng.
-- **Pane là đơn vị bố cục**; pane có thể fixed/flexible/floating/semi-permanent.
-- **Adaptive strategies:** *show & hide* · *levitate* (lớp nổi) · *reflow*.
-- **Margin & grid:** lề rộng hơn phone; dùng column grid trong pane; giới hạn **độ rộng dòng đọc**.
-- **Không letterbox:** layout phải dùng được ở mọi tỉ lệ; **không khoá orientation** trừ lý do đặc biệt.
-- **Resize mượt:** không relayout nặng mỗi frame; asset nặng chỉ cập nhật **sau** tương tác.
-- **Safe area bất đối xứng** khi có sidebar/rail.
+- **Breakpoints (dp, Material reference):** Compact 0–599 (1 pane) · Medium 600–839 (1–2) · Expanded 840+ (2) ·
+  Large 1200+ (2) · XL 1600+ (2). **Always flex between breakpoints**, never lock hard sizes.
+- **Panes are the layout unit**; panes may be fixed/flexible/floating/semi-permanent.
+- **Adaptive strategies:** *show & hide* · *levitate* (floating layer) · *reflow*.
+- **Margins & grid:** wider margins than phone; use column grids inside panes; cap **reading line width**.
+- **No letterboxing:** layout must work at every aspect ratio; **never lock orientation** except for special reasons.
+- **Smooth resize:** no heavy relayout every frame; update heavy assets only **after** the interaction.
+- **Asymmetric safe area** when a sidebar/rail is present.
 
 ## 5. Component Library
 
-| Component | Purpose | Lưu ý tablet |
+| Component | Purpose | Tablet notes |
 |---|---|---|
-| **Navigation rail/drawer** | Điều hướng cấp cao | Thay bottom bar khi rộng; hỗ trợ thu gọn |
-| **Split view / columns** | Master–detail | Cho resize cột; nhớ tỉ lệ; collapse mượt |
-| **Inspector** | Thuộc tính item | Collapse ⇒ sheet; không chiếm chỗ khi hẹp |
-| **Table/list đa cột** | Dữ liệu có cấu trúc | Sort/resize cột; multi-select + thanh hành động |
-| **Popover** | Lựa chọn ngắn gắn item | Form dài ⇒ sheet |
-| **Context menu** | Hành động phụ | Có alternative hiển thị (menu button) |
-| **Toolbar + window controls** | Hành động + quản lý cửa sổ | Né window controls; nhóm action |
-| **Menu bar (nếu có)** | Khám phá + shortcut | Sắp theo tần suất; **không ẩn item**; item không khả dụng ⇒ dim |
-| **Canvas/Pencil** | Vẽ/đánh dấu | Nét tức thời; hover preview; double-tap dễ undo |
-| **Empty/Loading/Error** | Trạng thái | Phải có placeholder **trong từng pane** |
+| **Navigation rail/drawer** | Top-level navigation | Replaces bottom bar when wide; supports collapsing |
+| **Split view / columns** | Master–detail | Allow column resize; remember ratio; smooth collapse |
+| **Inspector** | Item properties | Collapse ⇒ sheet; doesn't take space when narrow |
+| **Multi-column table/list** | Structured data | Sort/resize columns; multi-select + action bar |
+| **Popover** | Short item-anchored choice | Long forms ⇒ sheet |
+| **Context menu** | Secondary actions | Has a visible alternative (menu button) |
+| **Toolbar + window controls** | Actions + window management | Avoid window controls; group actions |
+| **Menu bar (if any)** | Discovery + shortcuts | Order by frequency; **never hide items**; unavailable items ⇒ dim |
+| **Canvas/Pencil** | Draw/annotate | Instant strokes; hover preview; double-tap that's easy to undo |
+| **Empty/Loading/Error** | States | Must have a placeholder **in each pane** |
 
 ## 6. Screen Inventory
 
 Launch/Home · Library/Browser · Detail/Reader · Editor/Canvas · Search · Settings · Export/Share ·
-Multi-window quản lý · Empty/Loading/Error (per pane).
+Multi-window management · Empty/Loading/Error (per pane).
 
 ## 7. UX Patterns
 
-Browse · Create · Edit · **Compare** (2 pane/2 cửa sổ) · Multi-task · Drag & drop · Handoff/Continuity.
+Browse · Create · Edit · **Compare** (2 panes/2 windows) · Multi-task · Drag & drop · Handoff/Continuity.
 
 ## 8. Interaction Model
 
-| Input | Quy tắc |
+| Input | Rule |
 |---|---|
-| **Touch** | ≥ 44×44 pt/48 dp; control ở cạnh tránh vùng tay cầm |
-| **Pointer** | Hover **dự đoán** (đổi hình theo ngữ cảnh), không kích hoạt; con trỏ chính xác 1:1 |
-| **Keyboard** | Full keyboard access; shortcut chuẩn; menu bar/menu tương đương; Tab focus logic |
-| **Stylus** | Nét tức thời; lực/azimuth/altitude; hover preview; Scribble/viết tay |
-| **Drag & drop** | Kéo giữa app; spring-loading; **luôn có alternative** (menu/nút) |
-| **Gesture** | Gesture chuẩn; tránh trộn cuộn dọc + ngang (trừ media) |
+| **Touch** | ≥ 44×44 pt/48 dp; edge controls avoid grip zones |
+| **Pointer** | Hover **predicts** (shape changes by context), never activates; precise 1:1 cursor |
+| **Keyboard** | Full keyboard access; standard shortcuts; equivalent menu bar/menu; logical Tab focus |
+| **Stylus** | Instant strokes; pressure/azimuth/altitude; hover preview; handwriting via Scribble |
+| **Drag & drop** | Drag between apps; spring-loading; **always an alternative** (menu/button) |
+| **Gesture** | Standard gestures; avoid mixing vertical + horizontal scroll (except media) |
 
 ## 9. Accessibility
 
-- **Touch target** ≥ 44 pt/48 dp; item trong bảng cũng vậy.
-- **VoiceOver/screen reader:** cấu trúc pane/cột được công bố; không trap focus khi chuyển pane.
-- **Dynamic Type/text scaling:** bảng nhiều cột phải tái bố cục.
-- **Pointer a11y:** không yêu cầu độ chính xác cao; kích thước con trỏ theo hệ thống.
-- **Keyboard-only:** thao tác được **toàn bộ** chức năng; focus ring rõ.
-- **RTL:** đảo chiều pane/nav đúng; không hard-code trái/phải.
-- **Checklist:** [ ] target · [ ] reader · [ ] text scale · [ ] keyboard-only · [ ] RTL · [ ] reduce motion/transparency.
+- **Touch target** ≥ 44 pt/48 dp; same for table items.
+- **VoiceOver/screen reader:** pane/column structure is announced; no focus traps when switching panes.
+- **Dynamic Type/text scaling:** multi-column tables must re-lay out.
+- **Pointer a11y:** never require high precision; cursor size follows the system.
+- **Keyboard-only:** **all** functionality operable; visible focus ring.
+- **RTL:** mirror panes/nav correctly; never hard-code left/right.
+- **Checklist:** [ ] targets · [ ] reader · [ ] text scale · [ ] keyboard-only · [ ] RTL · [ ] reduce motion/transparency.
 
 ## 10. Performance Rules
 
-- Resize mượt (60 fps) — relayout rẻ, debounce asset nặng.
-- Không quá tải nhận thức: mỗi pane **một vai trò**; ≤ 3 cột.
-- Không phân cấp sâu; không điều hướng rối khi đổi cửa sổ.
-- Không jank do shadow/blur nhiều lớp.
-- Tải nội dung theo pane (không chặn toàn app vì một pane).
+- Smooth resize (60 fps) — cheap relayout, debounce heavy assets.
+- No cognitive overload: each pane has **one role**; ≤ 3 columns.
+- No deep hierarchies; no tangled navigation on window changes.
+- No jank from many shadow/blur layers.
+- Load content per pane (never block the whole app for one pane).
 
 ## 11. Senior Review Checklist
 
-- [ ] Chạy tốt ở **Compact → XL** và mọi tỉ lệ cửa sổ.
-- [ ] Navigation đổi dạng đúng theo breakpoint; giữ selection/scroll.
-- [ ] Mỗi pane một vai trò; placeholder khi pane rỗng.
-- [ ] Keyboard-only + pointer + stylus đều thao tác được.
-- [ ] Menu/item **không ẩn** theo ngữ cảnh (dim thay vì ẩn).
-- [ ] Không letterbox/khoá orientation vô cớ.
-- [ ] Empty/Loading/Error có ở mọi pane.
-- [ ] RTL + text scale lớn + reduce motion.
+- [ ] Works well from **Compact → XL** and every window aspect ratio.
+- [ ] Navigation changes form correctly per breakpoint; preserves selection/scroll.
+- [ ] One role per pane; placeholder when a pane is empty.
+- [ ] Keyboard-only + pointer + stylus all operable.
+- [ ] Menus/items are **never hidden** by context (dim instead of hide).
+- [ ] No letterboxing/groundless orientation lock.
+- [ ] Empty/Loading/Error present in every pane.
+- [ ] RTL + large text scale + reduce motion.
 
 ## 12. Failure Modes
 
-| Lỗi | Vì sao sai |
+| Mistake | Why it's wrong |
 |---|---|
-| Bê UI phone phóng to | Lãng phí không gian, dòng quá dài |
-| Hard-code kích thước "tablet" | Cửa sổ đổi liên tục (split/multi-window) |
-| Bottom bar ở màn rộng | Reachability kém, phí cạnh |
-| Hover là cách duy nhất | Kém a11y, touch/keyboard không làm được |
-| Ẩn menu item theo ngữ cảnh | Phá spatial memory |
-| Reset khi đổi số pane | Mất ngữ cảnh |
-| Không hỗ trợ multi-instance | Người dùng mở 2 cửa sổ ⇒ state hỏng |
-| Bảng dày kiểu desktop | Chữ vỡ ở text scale lớn |
+| Upscaled phone UI | Wastes space, lines too long |
+| Hard-coded "tablet" sizes | Windows change continuously (split/multi-window) |
+| Bottom bar on wide screens | Poor reachability, wastes edges |
+| Hover as the only way | Poor a11y, touch/keyboard can't do it |
+| Hiding menu items by context | Breaks spatial memory |
+| Resetting on pane-count change | Loses context |
+| No multi-instance support | Users open 2 windows ⇒ state breaks |
+| Dense desktop-style tables | Text breaks at large text scale |
 
 ## 13. Design System Rules
 
-| Hạng mục | Quy định |
+| Area | Rule |
 |---|---|
 | **Breakpoints** | Compact <600 · Medium 600–839 · Expanded 840–1199 · Large 1200–1599 · XL 1600+ (dp) |
-| **Spacing** | Nhịp 4/8; lề rộng hơn phone; padding pane 16–24 |
-| **Pane** | 2 pane khi ≥ Expanded; supporting pane bên cạnh (rộng ~360 dp) hoặc dưới |
-| **Radius/Material** | Concentric; material cho thanh/panel; không shadow nặng |
-| **Motion** | 150–300 ms; collapse/expand mượt; tôn trọng Reduce Motion |
-| **Color** | Semantic; dark mode hạng nhất; contrast đạt |
-| **Adaptivity** | Mọi layout định nghĩa theo **breakpoint**, không theo thiết bị |
+| **Spacing** | 4/8 rhythm; wider margins than phone; pane padding 16–24 |
+| **Pane** | 2 panes at ≥ Expanded; supporting pane beside (wide ~360 dp) or below |
+| **Radius/Material** | Concentric; material for bars/panels; no heavy shadows |
+| **Motion** | 150–300 ms; smooth collapse/expand; respect Reduce Motion |
+| **Color** | Semantic; first-class dark mode; contrast passes |
+| **Adaptivity** | Every layout defined by **breakpoint**, not by device |
 
 ## 14. AI Decision Framework
 
 ```
 IF tablet / large screen
 THEN
-  Layout    = breakpoint + pane; KHÔNG hard-code kích thước
+  Layout    = breakpoint + pane; NEVER hard-code sizes
   IA        = list-detail / supporting pane / feed / rail
   Nav       = bar (compact) → rail (medium) → drawer/rail (expanded)
-  Input     = touch + pointer(hover dự đoán) + keyboard + stylus
-  Ưu tiên   = 1) Nội dung  2) Hành động  3) Điều hướng ngang
-  Bắt buộc  = resize OK · giữ selection/scroll · placeholder mỗi pane · keyboard-only
-  Tránh     = phone phóng to · hover-only · ẩn menu item · letterbox · bottom bar ở màn rộng
+  Input     = touch + pointer (predictive hover) + keyboard + stylus
+  Priorities= 1) Content  2) Actions  3) Horizontal navigation
+  Required  = resize OK · keep selection/scroll · placeholder per pane · keyboard-only
+  Avoid     = upscaled phone · hover-only · hidden menu items · letterbox · bottom bar on wide screens
 
-IF cửa sổ ≥ Expanded              THEN 2 pane (list + detail)
-IF có nội dung phụ                THEN supporting pane (bên cạnh khi rộng, dưới/bottom sheet khi hẹp)
-IF pane rỗng                      THEN placeholder hướng dẫn
-IF người dùng có bàn phím         THEN shortcut chuẩn + menu + Tab focus
-IF có stylus                      THEN hover preview + lực/azimuth; double-tap dễ undo
-IF item chỉ có hover/context menu THEN THÊM nút/menu hiển thị
-IF đổi số pane                    THEN giữ selection + scroll, quay lại đúng view
+IF window ≥ Expanded                  THEN 2 panes (list + detail)
+IF secondary content exists           THEN supporting pane (beside when wide, below/bottom sheet when narrow)
+IF pane is empty                      THEN guiding placeholder
+IF user has a keyboard                THEN standard shortcuts + menu + Tab focus
+IF stylus present                     THEN hover preview + pressure/azimuth; double-tap that's easy to undo
+IF item only has hover/context menu   THEN ADD a visible button/menu
+IF pane count changes                 THEN keep selection + scroll, return to correct view
 ```
 
-**Nguồn:** `research/02-ipad/`, `research/07-mobile-ux/` · chi tiết: [EVIDENCE.md](references/EVIDENCE.md).
+**Sources:** `research/02-ipad/`, `research/07-mobile-ux/` · details: [EVIDENCE.md](references/EVIDENCE.md).

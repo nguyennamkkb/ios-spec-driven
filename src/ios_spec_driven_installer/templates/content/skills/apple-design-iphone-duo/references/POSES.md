@@ -1,76 +1,76 @@
 # Poses & Size Classes — iPhone Duo
 
-> Đúc kết từ HIG *Designing for iPhone Duo* + Tech Talks *Design for iPhone Duo*,
+> Distilled from HIG *Designing for iPhone Duo* + Tech Talks *Design for iPhone Duo*,
 > *Prepare your app for iPhone Duo*, *Strike a pose with adaptive layouts*.
-> Ảnh: `assets/poses.png`, `assets/vertical-bars-layout.png`, `assets/splitview-open.png`, `assets/splitview-folded.png`.
+> Images: `assets/poses.png`, `assets/vertical-bars-layout.png`, `assets/splitview-open.png`, `assets/splitview-folded.png`.
 
-## 1. Sáu tư thế (đọc từ `assets/poses.png`)
+## 1. Six poses (read from `assets/poses.png`)
 
-| # | Pose | Màn hình | Đặc điểm thị giác | Chiến lược |
+| # | Pose | Display | Visual traits | Strategy |
 |---|---|---|---|---|
-| 1 | **Closed** (gập) | Outer | Rộng–thấp hơn iPhone thường; camera góc trên | Compact width; tác vụ nhanh, một tay |
-| 2 | **Tent / standing** (dựng trên cạnh) | Outer+Inner | Dựng đứng, không cầm tay | Nội dung nhìn từ xa ở vùng trên; điều khiển ở vùng dưới |
-| 3 | **Open landscape** | Inner | Slab rộng, ngang | 2 cột, media, đa nhiệm |
-| 4 | **Partially folded (book)** | Inner | Màn cong qua tâm (nếp gập) chia 2 vùng | Displacement: tránh vùng gập; phần tử tương tác dạt ra hai bên |
-| 5 | **Open portrait** | Inner | Cao; thanh ngang quay trở lại | Layout iPhone quen thuộc, nội dung nhiều tầng hơn |
-| 6 | **Propped on edges** | Inner/Outer | Tựa nghiêng | Media trên, điều khiển trên nền ổn định |
+| 1 | **Closed** (folded) | Outer | Wider–shorter than a regular iPhone; corner camera | Compact width; quick one-handed tasks |
+| 2 | **Tent / standing** (propped on edge) | Outer+Inner | Standing upright, hands-free | Glanceable content in the upper region; controls in the lower region |
+| 3 | **Open landscape** | Inner | Wide flat slab, horizontal | 2 columns, media, multitasking |
+| 4 | **Partially folded (book)** | Inner | Display curved through the center (fold) splitting 2 regions | Displacement: avoid the fold; interactive elements shift to both sides |
+| 5 | **Open portrait** | Inner | Tall; horizontal bar returns | Familiar iPhone layout, more stacked content |
+| 6 | **Propped on edges** | Inner/Outer | Leaning tilt | Media above, controls on the stable surface |
 
-## 2. Size class theo pose (từ Tech Talk *Prepare your app*)
+## 2. Size class per pose (from Tech Talk *Prepare your app*)
 
-| Vị trí | Portrait | Landscape | Ghi chú |
+| Position | Portrait | Landscape | Notes |
 |---|---|---|---|
-| **Outer** | compact **H** + regular **V** | compact H + compact **V** | Giống iPhone thường |
-| **Inner** | regular H + regular V | regular H + regular V | Đủ chỗ cho sidebar |
+| **Outer** | compact **H** + regular **V** | compact H + compact **V** | Like a regular iPhone |
+| **Inner** | regular H + regular V | regular H + regular V | Room for a sidebar |
 
-Quy tắc bắt buộc:
-- **Màn hình trong KHÔNG tôn trọng `supportedInterfaceOrientations`** — đừng kiểm tra orientation để quyết định layout, hãy dùng **size class**.
-- **Không tham chiếu "main screen"** trong code (mơ hồ, sẽ bị deprecate trên thiết bị 2 màn hình). Dùng environment / trait collection / scene bounds.
-- Trên màn trong, app **scale** kể cả trong Split View multitasking; `UIRequiresFullScreen` vẫn được tôn trọng nhưng app **vẫn resize** khi mở/gập.
+Mandatory rules:
+- **The inner display IGNORES `supportedInterfaceOrientations`** — never check orientation to decide layout; use **size classes**.
+- **Never reference the "main screen"** in code (ambiguous, will be deprecated on two-display devices). Use environment / trait collection / scene bounds.
+- On the inner display, the app **scales** even in Split View multitasking; `UIRequiresFullScreen` is still honored but the app **still resizes** on open/fold.
 
-## 3. Chỉ hai layout cần thiết kế
+## 3. Only two layouts to design
 
 > "A compact width layout for the outer display and a regular width layout for the inner display
 > give you the fundamentals for every pose."
 
-- **Không** thiết kế layout riêng cho từng pose.
-- **Không** dùng fixed width, breakpoint, hay số đo gắn với một màn hình cụ thể.
-- Dùng **layout margins + safe area insets** (kể cả insets ngang) → offset tránh control tự động.
-- Nếu app đã "freely resizable" (như trên iPad / iPhone Mirroring) thì gần như đã sẵn sàng.
+- **Don't** design a separate layout per pose.
+- **Don't** use fixed widths, breakpoints, or metrics tied to one specific display.
+- Use **layout margins + safe area insets** (including horizontal insets) → offsets avoid controls automatically.
+- If the app is already "freely resizable" (like on iPad / iPhone Mirroring), it is nearly ready.
 
-## 4. Bố cục theo pose — quy tắc thực chiến
+## 4. Layout per pose — field rules
 
 ### Closed (outer)
-- Thanh điều khiển **dồn về cạnh phải (trailing)**: Dynamic Island → status bar → toolbar → tab bar, từ trên xuống (`assets/vertical-bars-layout.png`).
-- Vùng nội dung bên trái rộng tương đương iPhone thường ⇒ giữ nguyên trải nghiệm iPhone.
-- Sheet: nút có thể xếp **dọc**; có thể **tắt thanh dọc** cho sheet 1 nút (sheet dừng ngay trước camera, status bar tự dịch).
+- Controls **hug the right (trailing) edge**: Dynamic Island → status bar → toolbar → tab bar, top to bottom (`assets/vertical-bars-layout.png`).
+- The left content area is about as wide as a regular iPhone ⇒ keep the familiar iPhone experience.
+- Sheets: buttons may stack **vertically**; the vertical bar may be **turned off** for a 1-button sheet (the sheet stops before the camera, the status bar shifts on its own).
 
 ### Inner — landscape
-- Thanh dọc giữ nguyên **cùng cạnh** với outer ⇒ liền mạch khi mở.
-- Split view: cột mở rộng; Notes điều chỉnh bề rộng mỗi pane để cả hai vẫn thấy rõ (`assets/splitview-open.png`).
-- 2 app multitasking: mỗi app đặt control ở **mép ngoài của nó** (app bên trái → control bên trái).
+- The vertical bar stays on the **same edge** as outer ⇒ seamless when opening.
+- Split view: columns widen; Notes adjusts each pane's width so both stay clearly visible (`assets/splitview-open.png`).
+- 2-app multitasking: each app places controls at **its own outer edge** (left app → controls left).
 
 ### Inner — portrait
-- **Ngoại lệ:** đủ không gian dọc ⇒ thanh **ngang** quay lại như iPhone quen thuộc.
-- Sheet dùng thanh ngang chuẩn (cả landscape lẫn portrait).
+- **Exception:** enough vertical room ⇒ the **horizontal** bar returns, like the familiar iPhone.
+- Sheets use the standard horizontal bar (both landscape and portrait).
 
 ### Partially folded (book)
-- Màn cong chia inner thành 2 vùng dùng được; **nếp gập là đường phân chia tự nhiên**.
-- Chữ/ảnh **dịch ra khỏi tâm**; phần tử tương tác dạt ra hai bên (dễ chạm).
-- **Nội dung cuộn không cần tránh nếp gập** (bản thân cuộn đã xử lý liên tục).
-- Split view: hệ thống chỉnh bề rộng 2 cột về **50/50** để cả hai rõ ràng (`assets/splitview-folded.png`).
-- Grid: giữ lề ngoài, **tăng khoảng cách quanh nếp gập** ⇒ mỗi ô nằm gọn trong vùng của nó.
-- Sheet/alert/menu/button tự **né nếp gập** (system components).
+- The curved display splits inner into 2 usable regions; **the fold is the natural dividing line**.
+- Text/images **shift away from the center**; interactive elements move out to both sides (easier to tap).
+- **Scrolling content need not avoid the fold** (scrolling itself handles continuity).
+- Split view: the system rebalances both columns to **50/50** so both stay legible (`assets/splitview-folded.png`).
+- Grids: keep outer margins, **widen the gap around the fold** ⇒ each cell sits fully inside its region.
+- Sheets/alerts/menus/buttons **avoid the fold on their own** (system components).
 
 ### Propped / tent
-- Vùng **trên** = nội dung nhìn từ xa (media, trạng thái).
-- Vùng **dưới** = điều khiển tương tác (bề mặt chạm ổn định).
-- Layout "table-top" là **tuỳ chọn**; nếu làm, phải giữ **cùng control + cùng hierarchy** như các pose khác.
+- **Upper** region = glanceable content viewed from afar (media, status).
+- **Lower** region = interactive controls (stable touch surface).
+- A "table-top" layout is **optional**; if built, it must keep the **same controls + same hierarchy** as other poses.
 
-## 5. Checklist pose
+## 5. Pose checklist
 
-- [ ] Chạy thử 6 pose trong Device Hub (open/close/rotate/fold).
-- [ ] Không có fixed width / screen reference / orientation check.
-- [ ] State + chức năng giữ nguyên khi đổi pose.
-- [ ] Dynamic Type lớn: bố cục tái cấu trúc, không cắt chữ.
-- [ ] Safe area & layout margin **bất đối xứng** được xử lý từng cạnh riêng.
-- [ ] Pane/split điều chỉnh quanh nếp gập; grid dùng số cột chẵn.
+- [ ] Exercise 6 poses in Device Hub (open/close/rotate/fold).
+- [ ] No fixed widths / screen references / orientation checks.
+- [ ] State + functionality preserved across pose changes.
+- [ ] Large Dynamic Type: layout restructures, never clips text.
+- [ ] Asymmetric safe area & layout margins handled per edge.
+- [ ] Panes/splits adjust around the fold; grids use even column counts.

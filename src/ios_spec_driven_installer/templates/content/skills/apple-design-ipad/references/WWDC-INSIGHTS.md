@@ -1,11 +1,11 @@
-# Đúc kết bài giảng — apple-design-ipad
+# Session takeaways — apple-design-ipad
 
-Đúc kết **4 bài giảng** (WWDC / Tech Talks) trong `research/02-ipad/transcripts/` — lý do đằng sau các quy chuẩn.
+Distills **4 sessions** (WWDC / Tech Talks) in `research/02-ipad/transcripts/` — the reasoning behind the conventions.
 
 ## Elevate your tab and sidebar experience in iPadOS - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10147/
-- **Cấu trúc:** Elevate your tab and sidebar experience in iPadOS - WWDC24 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Elevate your tab and sidebar experience in iPadOS - WWDC24 - Videos - Apple Developer
+- **Takeaways:**
   - Use the defaultVisibility modifier to hide tabs from the sidebar or tab bar.
   - Make sure your app looks great with the new tab bar.
   - Make sure to comment below if you prefer tabs or spaces.
@@ -19,8 +19,8 @@
 
 ## Elevate the design of your iPad app - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/208/
-- **Cấu trúc:** Elevate the design of your iPad app - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Elevate the design of your iPad app - WWDC25 - Videos - Apple Developer
+- **Takeaways:**
   - Let’s dive a bit deeper into how they appear on every window.
   - Make sure to keep the contents of your menu static, so that the menu bar is predictable and also aids in the discovery of new features each time people visit.
   - 0:46And finally, there is the new menu bar, that you can populate with everything that makes your app unique and powerful.
@@ -34,8 +34,8 @@
 
 ## Make your UIKit app more flexible - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/282/
-- **Cấu trúc:** Make your UIKit app more flexible - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Make your UIKit app more flexible - WWDC25 - Videos - Apple Developer
+- **Takeaways:**
   - Note, if your scene configuration specifies a storyboard, window creation happens automatically.
   - Use container view controllers to manage components of your UI.
   - You can query the previous UI state when a scene reconnects.
@@ -46,13 +46,13 @@
   - 6:03There may be columns in your app that prefer displaying content at greater widths, or only require a fraction of the default width to remain functional.
   - You can customize the minimum, maximum, and preferred widths of each column using their associated split view controller properties.
   - For example, in the Music app on iPad, the Library tab group includes Artists, Albums, and more.
-- **Thông số:**
+- **Specs:**
   - In this example, I specify a preferred minimum width of 500 points.
 
 ## Modernize your UIKit app - WWDC26 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2026/278/
-- **Cấu trúc:** Modernize your UIKit app - WWDC26 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Modernize your UIKit app - WWDC26 - Videos - Apple Developer
+- **Takeaways:**
   - Note that in contrast to the iPad, this is an app choice.
   - Avoid performing animations or presenting modal UI from sessionWillBegin.
   - Let's talk about what's on everyone's mind: agentic coding!

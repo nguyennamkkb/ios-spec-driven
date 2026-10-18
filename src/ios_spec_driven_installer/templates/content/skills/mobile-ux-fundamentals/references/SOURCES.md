@@ -1,34 +1,34 @@
 # Sources — mobile-ux-fundamentals
 
-Nền tảng: **Cross-platform mobile (iOS / Android / mobile web)** · Bộ nghiên cứu: `../../../research/07-mobile-ux/`
+Platform: **Cross-platform mobile (iOS / Android / mobile web)** · Research set: `../../../research/07-mobile-ux/`
 
-| Tài liệu trong skill | Nội dung |
+| Skill document | Contents |
 |---|---|
-| [`TOUCH-AND-TARGETS.md`](TOUCH-AND-TARGETS.md) | Vùng chạm: WCAG 2.5.8/2.5.5, Apple 44pt, Material 48dp, kích thước theo vị trí |
-| [`INTERACTION-STATES.md`](INTERACTION-STATES.md) | State: enabled/disabled/hover/focus/pressed/dragged, state layer |
-| [`HIERARCHY.md`](HIERARCHY.md) | Primary/secondary/tertiary/ghost/danger, một primary mỗi view |
-| [`PRESENTATION.md`](PRESENTATION.md) | Chọn sheet / dialog / snackbar / toast / banner / inline |
+| [`TOUCH-AND-TARGETS.md`](TOUCH-AND-TARGETS.md) | Touch areas: WCAG 2.5.8/2.5.5, Apple 44pt, Material 48dp, sizes by position |
+| [`INTERACTION-STATES.md`](INTERACTION-STATES.md) | States: enabled/disabled/hover/focus/pressed/dragged, state layer |
+| [`HIERARCHY.md`](HIERARCHY.md) | Primary/secondary/tertiary/ghost/danger, one primary per view |
+| [`PRESENTATION.md`](PRESENTATION.md) | Picking sheet / dialog / snackbar / toast / banner / inline |
 | [`STATE-LIFECYCLE.md`](STATE-LIFECYCLE.md) | idle · loading · empty · error · partial · offline; skeleton rules |
-| [`FEEDBACK-AND-TIMING.md`](FEEDBACK-AND-TIMING.md) | Ngưỡng 0.1/1/10 s, first load, frame budget, control chờ |
-| [`GESTURES-AND-A11Y.md`](GESTURES-AND-A11Y.md) | WCAG 2.5.1 / 2.5.7 / 2.5.2 + checklist a11y mobile |
-| [`EVIDENCE.md`](EVIDENCE.md) | Bằng chứng & trích dẫn cho mọi con số |
+| [`FEEDBACK-AND-TIMING.md`](FEEDBACK-AND-TIMING.md) | 0.1/1/10 s thresholds, first load, frame budget, waiting controls |
+| [`GESTURES-AND-A11Y.md`](GESTURES-AND-A11Y.md) | WCAG 2.5.1 / 2.5.7 / 2.5.2 + mobile a11y checklist |
+| [`EVIDENCE.md`](EVIDENCE.md) | Evidence & citations for every number |
 
-## Bản đồ dữ liệu gốc (trong repo)
+## Source-data map (in repo)
 
-- `../../../research/07-mobile-ux/notes/` — ghi chú nguồn web (WCAG, Material, Carbon, NN/g, Hoober…)
-- `../../../research/07-mobile-ux/DIGEST.md` — tóm tắt thô từng nguồn
-- `../../../research/07-mobile-ux/CHECKLIST.md` — checklist thiết bị / quy trình / thông số
-- `../../../research/OVERVIEW.md` — tổng quan các nền tảng Apple
+- `../../../research/07-mobile-ux/notes/` — web source notes (WCAG, Material, Carbon, NN/g, Hoober…)
+- `../../../research/07-mobile-ux/DIGEST.md` — raw per-source summaries
+- `../../../research/07-mobile-ux/CHECKLIST.md` — device / process / spec checklists
+- `../../../research/OVERVIEW.md` — overview of Apple platforms
 
-## Nguồn gốc
+## Origins
 
 W3C WCAG 2.2 · Apple Human Interface Guidelines · Material Design 3 · IBM Carbon Design System ·
-Nielsen Norman Group · Steven Hoober (ergonomics/thumb zone) · thực hành ngành.
-Truy cập 2026-09-25 qua tìm kiếm web; đúc kết — không trích nguyên văn.
+Nielsen Norman Group · Steven Hoober (ergonomics/thumb zone) · industry practice.
+Accessed 2026-09-25 via web search; distilled — no verbatim excerpts.
 
-## Liên hệ với các skill nền tảng
+## Relationship to platform skills
 
 - `apple-design-iphone` · `apple-design-ipad` · `apple-design-watch` · `apple-design-widget` ·
-  `apple-design-iphone-duo` — quy chuẩn **riêng của Apple** (HIG, API, hành vi hệ thống).
-- **Skill này** là lớp **nền tảng dùng chung** (ergonomics, states, hierarchy, presentation, a11y),
-  dùng để biện luận bằng số và để kiểm tra chéo khi thiết kế trên bất kỳ nền tảng mobile nào.
+  `apple-design-iphone-duo` — **Apple-specific** rules (HIG, APIs, system behavior).
+- **This skill** is the shared **foundation layer** (ergonomics, states, hierarchy, presentation, a11y),
+  used to argue with numbers and to cross-check designs on any mobile platform.

@@ -1,11 +1,11 @@
-# Đúc kết bài giảng — apple-design-iphone
+# Talk summaries — apple-design-iphone
 
-Đúc kết **10 bài giảng** (WWDC / Tech Talks) trong `research/01-mobile-design/transcripts/` — lý do đằng sau các quy chuẩn.
+Summaries of **10 talks** (WWDC / Tech Talks) in `research/01-mobile-design/transcripts/` — the reasoning behind the standards.
 
 ## Meet Liquid Glass - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/219/
-- **Cấu trúc:** Meet Liquid Glass - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Meet Liquid Glass - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Let's look at some of these layers more closely.
   - 3:10How the material feels and behaves is just as important as the way it looks.
   - In some cases, like when there are pinned accessory views under a toolbar, such as column headers for example, we use a “hard style” effect instead.
@@ -19,8 +19,8 @@
 
 ## Say hello to the new look of app icons - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/220/
-- **Cấu trúc:** Say hello to the new look of app icons - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Say hello to the new look of app icons - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Based on gyro input, you can see light moving on the edge of the icon, which feels like it’s reflecting the world
   - In order to avoid irregular shapes, the canvas shape now acts as a mask to designs.
   - Here you can see how we’ve redesigned the icon to make better use of the canvas and include the divider tabs in its shape.
@@ -30,8 +30,8 @@
 
 ## Build a UIKit app with the new design - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/284/
-- **Cấu trúc:** Build a UIKit app with the new design - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Build a UIKit app with the new design - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Make sure to add these as siblings of the extension view, not as subviews.
   - Add the extensionView to your hierarchy.
   - Use AutoLayout constraints to position the image view at the top of the screen.
@@ -42,13 +42,13 @@
   - You can also use it with custom containers of views that overlay an edge of a scroll view!
   - 14:46On the alertController, make sure to set the sourceItem or the sourceView on popoverPresentationController, regardless of which device it’s displayed on.
   - 16:57For dedicated search views, consider including search as a section in the sidebar or tab bar.
-- **Thông số:**
+- **Specs:**
   - centered in the regular width on iPad.
 
 ## Principles of inclusive app design - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/316/
-- **Cấu trúc:** Principles of inclusive app design - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Principles of inclusive app design - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Let’s focus on the different ways someone can import a recipe.
   - Remember, disability is just as much about the environment as it is about the body.
   - Designing your app to work for people with disabilities is so important in a day and age when your app
@@ -59,13 +59,13 @@
   - So here are four practical things you can do to make your app more inclusive, while you look for people with disabilities to collaborate with.
   - It supports a variety of reading styles that make it so you can always read in the way that works best for you.
   - 10:34And this is great for people that prefer reading with their eyes.
-- **Thông số:**
+- **Specs:**
   - 8:37Second, provide customization.
 
 ## Build a SwiftUI app with the new design - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/323/
-- **Cấu trúc:** Build a SwiftUI app with the new design - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Build a SwiftUI app with the new design - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Let’s start by creating a custom badge view with the Liquid Glass effect!
   - Add these transitions to your own glass container by using the glassEffectID modifier.
   - 1:43Sometimes, in life, to gain clarity and focus on what’s truly important, you may need to re-invent yourself and look at the bigger picture.
@@ -76,13 +76,13 @@
   - And for your most important, prominent actions there is now support for extra large sized buttons.
   - For example, a button that is positioned at the bottom of a sheet should share the same corner center with the corners of the sheet.
   - 18:59For especially important views, use a tint modifier.
-- **Thông số:**
+- **Specs:**
   - 16:00Use the ticks closure to specify their location, like I’m doing here for ticks at 60% and 90%.
 
 ## What’s new in SF Symbols 7 - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/337/
-- **Cấu trúc:** What’s new in SF Symbols 7 - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** What’s new in SF Symbols 7 - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Let’s jump into what’s new this year to learn how these details are crafted into our latest experiences.
   - Let's jump into the SF Symbols app to try to replicate this annotation.
   - Remember that symbols support nine different weights and three scales.
@@ -96,8 +96,8 @@
 
 ## Get to know the new design system - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/356/
-- **Cấu trúc:** Get to know the new design system - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Get to know the new design system - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Think of it like playing in the same music key—your interface elements should complement the system’s rhythm and tone, not clash with it.
   - Group bar items by function and frequency.
   - Avoid placing screen-specific actions here—a checkout button, for example, belongs with the content it supports.
@@ -111,8 +111,8 @@
 
 ## Design foundations from idea to interface - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/359/
-- **Cấu trúc:** Design foundations from idea to interface - WWDC25 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Design foundations from idea to interface - WWDC25 - Videos - Apple Developer
+- **Key takeaways:**
   - Let’s see how it answers those questions — starting from the top.
   - Design is never really finished, and there’s no single right answer.
   - 2:20And finally, I ask: “Where can I go from here?” A clear sense of next steps keeps the flow going and helps me avoid hesitation or second-guessing.
@@ -122,8 +122,8 @@
 
 ## Communicate your brand identity on iOS - WWDC26 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2026/251/
-- **Cấu trúc:** Communicate your brand identity on iOS - WWDC26 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Communicate your brand identity on iOS - WWDC26 - Videos - Apple Developer
+- **Key takeaways:**
   - Use platform components for conventional tasks and customize components to cater to your specific
   - Aim to incorporate branding like this in refined and unobtrusive ways that don't distract people from your experience.
   - But each of these placements should consider the context.
@@ -137,8 +137,8 @@
 
 ## Design intuitive search experiences - WWDC26 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2026/292/
-- **Cấu trúc:** Design intuitive search experiences - WWDC26 - Videos - Apple Developer
-- **Đúc kết:**
+- **Structure:** Design intuitive search experiences - WWDC26 - Videos - Apple Developer
+- **Key takeaways:**
   - Let's start by taking a look at the Search Field...
   - Remember, when results and suggestions are ranked efficiently, people generally shouldn't have to type out their entire search.
   - Search is one of the most important tools for helping people find, navigate, and discover content.

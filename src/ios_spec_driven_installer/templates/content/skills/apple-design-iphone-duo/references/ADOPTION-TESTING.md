@@ -1,71 +1,71 @@
 # Adoption & Testing — iPhone Duo
 
-> Đúc kết từ Tech Talk *Prepare your app for iPhone Duo* (+ *Design for*, *Strike a pose*).
+> Distilled from Tech Talk *Prepare your app for iPhone Duo* (+ *Design for*, *Strike a pose*).
 
-## 1. Ba mức độ SDK (quyết định app trông thế nào)
+## 1. Three SDK levels (deciding what the app looks like)
 
-| SDK | Trải nghiệm trên Duo |
+| SDK | Experience on Duo |
 |---|---|
-| **Trước iOS 27** | App **vẫn chạy**. Khi đóng: dùng vùng bên trái status bar + camera. Khi mở: kích thước & tỉ lệ **quen thuộc**. |
-| **iOS 27 SDK** | App **mở rộng sang trái** vùng status bar trên màn trong (nhờ đã hỗ trợ iPhone resizing). |
-| **iOS 27.1 SDK** | **Full screen**: app tràn tới mép; **thanh điều hướng/toolbar xếp dọc dưới status bar** — trải nghiệm Duo đầy đủ. |
+| **Before iOS 27** | App **still runs**. When closed: uses the area left of the status bar + camera. When open: familiar size & ratio. |
+| **iOS 27 SDK** | App **extends left** of the status-bar area on the inner display (thanks to iPhone resizing support). |
+| **iOS 27.1 SDK** | **Full screen**: app extends edge to edge; **navigation/toolbar stack vertically under the status bar** — the full Duo experience. |
 
-⇒ Muốn có thanh dọc + toàn bộ hành vi mới: **build bằng SDK 27.1**.
+⇒ For vertical bars + all new behavior: **build with SDK 27.1**.
 
-## 2. Thiết lập kiểm thử
+## 2. Test setup
 
-1. Tải **Xcode 27.1**.
-2. Chọn **iPhone Duo simulator**.
-3. Chạy trong **Device Hub**.
-4. Dùng **nút điều khiển ở đáy màn hình** để **open / close / rotate / fold**.
-5. Dùng **App Resizability skill** (trước là modernization skill) — nay hỗ trợ **SwiftUI** và Duo —
-   để rà soát best practice resize.
+1. Install **Xcode 27.1**.
+2. Pick the **iPhone Duo simulator**.
+3. Run in **Device Hub**.
+4. Use the **control buttons at the bottom of the display** to **open / close / rotate / fold**.
+5. Use the **App Resizability skill** (formerly the modernization skill) — now supporting **SwiftUI** and Duo —
+   to audit resize best practices.
 
-## 3. Quy tắc code (tránh "mùi" thiết kế sai)
+## 3. Code rules (avoiding design "smells")
 
-| Nên | Không nên | Lý do |
+| Do | Don't | Why |
 |---|---|---|
-| Size class (environment / trait collection) | Kiểm tra **interface orientation** | Màn trong **không** tôn trọng orientation |
-| Environment / trait / scene bounds | Tham chiếu **main screen** | Mơ hồ trên thiết bị 2 màn hình; sẽ deprecate |
-| Layout margins + safe area insets | **Fixed width**, breakpoint, số đo theo màn hình | App xuất hiện ở vô số kích thước |
-| `ConcentricRectangle` / `UICornerConfiguration` | Tự tính bo góc | Hình dạng màn Duo mới; API iOS 26+ đã cập nhật |
-| Bar chuẩn trong navigation container | Tự dựng `UIToolbar`/`UINavigationBar` rời | Bar rời **không được** xét khi chuyển trục |
-| Background/artwork tràn ra ngoài safe area | Chỉ vẽ trong safe area | `ignoresSafeArea` (SwiftUI) / bounds (UIKit) |
-| Xử lý **từng cạnh** riêng | Giả định inset hai bên bằng nhau | Safe area & margin trên Duo **bất đối xứng** |
+| Size class (environment / trait collection) | Check **interface orientation** | The inner display **ignores** orientation |
+| Environment / trait / scene bounds | Reference the **main screen** | Ambiguous on a two-display device; will be deprecated |
+| Layout margins + safe area insets | **Fixed widths**, breakpoints, per-display metrics | The app appears at countless sizes |
+| `ConcentricRectangle` / `UICornerConfiguration` | Hand-roll corner radii | Duo display shapes are new; the iOS 26+ APIs already account for them |
+| Standard bars in a navigation container | Standalone `UIToolbar`/`UINavigationBar` | Standalone bars are **excluded** from axis switching |
+| Background/artwork past the safe area | Only draw inside the safe area | `ignoresSafeArea` (SwiftUI) / bounds (UIKit) |
+| Handle **each edge** separately | Assume both insets are equal | Safe areas & margins on Duo are **asymmetric** |
 
-## 4. Ma trận kiểm thử
+## 4. Test matrix
 
-| Trục kiểm thử | Các giá trị |
+| Test axis | Values |
 |---|---|
 | Pose | closed · open portrait · open landscape · partially folded (book) · propped/tent |
-| Màn hình | outer · inner |
+| Display | outer · inner |
 | Orientation | portrait · landscape |
-| Multitasking | full · split trái · split phải · PiP ghim đỉnh |
-| Reserved regions | fold active/inactive · camera trong active/inactive |
-| Ngôn ngữ | LTR · **RTL** (bar giữ nguyên cạnh vật lý) |
-| Accessibility | Dynamic Type lớn nhất · Reduce Transparency · Reduce Motion |
-| State | mở/gập **giữa phiên** (media, form, scroll, selection) |
-| Multi-window | tạo scene trên **inner**; yêu cầu scene trên **outer** (phải fail êm) |
-| Camera | virtual front camera · camera riêng · chuyển khi mở/gập · rotation |
+| Multitasking | full · split left · split right · PiP pinned to top |
+| Reserved regions | fold active/inactive · inner camera active/inactive |
+| Language | LTR · **RTL** (bar stays on the same physical edge) |
+| Accessibility | largest Dynamic Type · Reduce Transparency · Reduce Motion |
+| State | open/fold **mid-session** (media, form, scroll, selection) |
+| Multi-window | create a scene on **inner**; request a scene on **outer** (must fail gracefully) |
+| Camera | virtual front camera · individual cameras · switching on open/fold · rotation |
 
-## 5. Lỗi tích hợp thường gặp
+## 5. Common integration mistakes
 
-| Lỗi | Vì sao sai |
+| Mistake | Why it's wrong |
 |---|---|
-| Không rebuild SDK 27.1 nhưng mong có thanh dọc | Hành vi mới gắn với SDK |
-| Dùng `UIScreen.main` | Sẽ deprecate; sai khi app ở màn hình khác |
-| Kiểm tra orientation để chọn layout | Inner không theo orientation |
-| Tự dựng toolbar rời | Không được hệ thống chuyển trục |
-| Giả định inset hai bên bằng nhau | Duo bất đối xứng (control một cạnh) |
-| Yêu cầu scene mới trên outer | Outer **không** tạo được cửa sổ mới |
-| Không reset state khi hinge nil | Gây giá trị "ma" khi không có hinge |
+| Not rebuilding with SDK 27.1 yet expecting vertical bars | The new behavior is tied to the SDK |
+| Using `UIScreen.main` | Will be deprecated; wrong when the app is on the other display |
+| Checking orientation to pick a layout | Inner ignores orientation |
+| Hand-rolled standalone toolbar | The system won't switch its axis |
+| Assuming symmetric insets | Duo is asymmetric (controls hug one edge) |
+| Requesting a new window on outer | Outer **cannot** create new windows |
+| Not resetting state when hinge is nil | Leaves "ghost" values with no hinge present |
 
-## 6. Checklist adoption
+## 6. Adoption checklist
 
-- [ ] Build bằng **SDK 27.1**; chạy Device Hub; thử **cả 6 pose**.
-- [ ] Chạy **App Resizability skill**; sửa hết cảnh báo.
-- [ ] Không còn `UIScreen.main`, orientation check, fixed width.
-- [ ] Safe area/margin xử lý **từng cạnh**; background tràn hợp lệ.
-- [ ] Bar nằm trong container chuẩn; kiểm tra nén toolbar/tab bar ở outer landscape.
-- [ ] Kiểm ma trận mục 4 (tối thiểu: 6 pose × 2 orientation × 2 phía multitasking × RTL).
-- [ ] Kiểm camera active/inactive và đổi màn hình.
+- [ ] Build with **SDK 27.1**; run Device Hub; exercise **all 6 poses**.
+- [ ] Run the **App Resizability skill**; clear every warning.
+- [ ] No more `UIScreen.main`, orientation checks, fixed widths.
+- [ ] Safe area/margins handled **per edge**; backgrounds extend correctly.
+- [ ] Bars in standard containers; check toolbar/tab-bar compression in outer landscape.
+- [ ] Cover matrix §4 (minimum: 6 poses × 2 orientations × 2 multitasking sides × RTL).
+- [ ] Verify camera active/inactive and display switching.

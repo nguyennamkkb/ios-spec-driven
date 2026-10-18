@@ -1,47 +1,47 @@
-# Cử chỉ & khả năng tiếp cận
+# Gestures & accessibility
 
-> Nguồn: WCAG 2.2 — SC 2.5.1 Pointer Gestures, SC 2.5.7 Dragging Movements, SC 2.5.2 Pointer Cancellation.
+> Sources: WCAG 2.2 — SC 2.5.1 Pointer Gestures, SC 2.5.7 Dragging Movements, SC 2.5.2 Pointer Cancellation.
 
 ## 1. WCAG 2.5.1 Pointer Gestures (Level A)
 
-- Mọi chức năng dùng **multipoint** (2+ ngón) hoặc **path-based** (đường đi quan trọng: vuốt thẳng,
-  vẽ hình) phải có **alternative một pointer, không path** — trừ khi cử chỉ là **essential**.
-- **Path-based** = hướng/đường đi quan trọng. **Dragging** (chỉ quan tâm điểm đầu/cuối) thuộc 2.5.7.
-- **WCAG 2.2 bổ sung:** alternative của 2.5.1 **không được** chỉ dựa vào **dragging** (sẽ fail 2.5.7).
+- Any function using **multipoint** (2+ fingers) or **path-based** input (the path matters: straight swipe,
+  drawing a shape) must have a **single-pointer, path-free alternative** — unless the gesture is **essential**.
+- **Path-based** = direction/path matters. **Dragging** (only start/end points matter) falls under 2.5.7.
+- **WCAG 2.2 addition:** the 2.5.1 alternative must **not** rely on **dragging** alone (that fails 2.5.7).
 
 ## 2. WCAG 2.5.7 Dragging Movements (Level AA)
 
-- Mọi chức năng cần **kéo** phải làm được bằng **một pointer không kéo** (tap/click), trừ khi kéo là essential.
-- Alternative hợp lệ:
-  - **Nút mũi tên** lên/xuống để sắp xếp từng bước.
-  - **Menu "Move to…"** chọn đích.
-  - Chọn nhiều item + hành động theo lô.
-  - Trường nhập số thay cho slider.
-- **Không** dùng swipe/flick làm alternative (vi phạm 2.5.1).
+- Any function requiring a **drag** must work with a **single pointer without dragging** (tap/click), unless dragging is essential.
+- Valid alternatives:
+  - **Up/down arrow buttons** to reorder step by step.
+  - A **"Move to…" menu** to pick a destination.
+  - Selecting multiple items + batch actions.
+  - A numeric input instead of a slider.
+- **Don't** use swipe/flick as the alternative (violates 2.5.1).
 
 ## 3. SC 2.5.2 Pointer Cancellation
 
-- Hành động nên kích hoạt khi **nhả** (không phải khi nhấn) ⇒ cho phép kéo ra ngoài để huỷ.
-- Cho **undo** khi hành động đã xảy ra.
+- Actions should fire on **release** (not on press) ⇒ lets users drag out to cancel.
+- Offer **undo** once the action has happened.
 
-## 4. Hệ quả thiết kế mobile
+## 4. Mobile design implications
 
-- Mọi cử chỉ (swipe, pinch, drag, long-press, xoay) cần **đường thay thế hiển thị**.
-- Cử chỉ ẩn ⇒ **không khám phá được** + kém a11y ⇒ cần hint/onboarding hoặc nút tương đương.
-- Slider: tap trên track hoặc nút +/-.
-- Carousel: nút prev/next (không bắt buộc vuốt).
-- Sắp xếp danh sách: chế độ "Edit" với nút di chuyển, không chỉ kéo-thả.
-- **Keyboard/switch/voice** phải làm được chức năng tương đương; focus order logic.
+- Every gesture (swipe, pinch, drag, long-press, rotate) needs a **visible alternative**.
+- Hidden gestures ⇒ **undiscoverable** + poor a11y ⇒ add a hint/onboarding or an equivalent button.
+- Slider: tap on the track or +/- buttons.
+- Carousel: prev/next buttons (swiping must not be required).
+- List ordering: an "Edit" mode with move buttons, not drag-and-drop only.
+- **Keyboard/switch/voice** must achieve the equivalent function; logical focus order.
 
 ## 5. Accessibility checklist (mobile)
 
-- [ ] **Target size:** ≥ 24×24 px (AA), mục tiêu 44 pt / 48 dp; đủ spacing.
-- [ ] **Gestures:** alternative single-pointer cho mọi gesture; drag có cách không-kéo.
-- [ ] **Cancellation:** kích hoạt khi nhả; có undo.
-- [ ] **Contrast:** text ≥ 4.5:1 (lớn ≥ 3:1); UI ≥ 3:1; không chỉ màu.
-- [ ] **Screen reader:** label/value/role đầy đủ; thứ tự đọc = thị giác; state được công bố.
-- [ ] **Text scaling / spacing:** hỗ trợ cỡ lớn nhất; không cắt chữ (SC 1.4.12).
-- [ ] **Reflow:** dùng được ở 320 px không cần cuộn hai chiều (SC 1.4.10).
-- [ ] **Orientation:** không khoá cứng một chiều nếu không cần (SC 1.3.4).
-- [ ] **Motion:** tôn trọng Reduce Motion; không nhấp nháy.
-- [ ] **Focus:** ring rõ; không trap; trả focus khi đóng modal.
+- [ ] **Target size:** ≥ 24×24 px (AA), goal 44 pt / 48 dp; enough spacing.
+- [ ] **Gestures:** single-pointer alternative for every gesture; drag has a no-drag path.
+- [ ] **Cancellation:** fires on release; has undo.
+- [ ] **Contrast:** text ≥ 4.5:1 (large ≥ 3:1); UI ≥ 3:1; never color-only.
+- [ ] **Screen reader:** full label/value/role; reading order = visual order; states announced.
+- [ ] **Text scaling / spacing:** supports the largest size; no clipped text (SC 1.4.12).
+- [ ] **Reflow:** usable at 320 px without two-dimensional scrolling (SC 1.4.10).
+- [ ] **Orientation:** no hard-locked orientation unless required (SC 1.3.4).
+- [ ] **Motion:** respect Reduce Motion; no flashing.
+- [ ] **Focus:** clear ring; no traps; return focus when a modal closes.

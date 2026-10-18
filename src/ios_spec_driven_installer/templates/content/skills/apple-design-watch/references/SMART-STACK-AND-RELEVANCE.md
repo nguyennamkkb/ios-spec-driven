@@ -1,66 +1,66 @@
-# Smart Stack, RelevanceKit & chọn đúng không gian — watchOS
+# Smart Stack, RelevanceKit & Picking the Right Space — watchOS
 
-> Đúc kết từ WWDC25 *What's new in watchOS 26*, WWDC23 *Build widgets for the Smart Stack*,
+> Distilled from WWDC25 *What's new in watchOS 26*, WWDC23 *Build widgets for the Smart Stack*,
 > WWDC26 *watchOS Group Lab*, WWDC25 *What's new in widgets*.
 
-## 1. Smart Stack chứa gì (watchOS 26+)
+## 1. What the Smart Stack holds (watchOS 26+)
 
-| Loại | Mục đích | Khi dùng |
+| Type | Purpose | Use when |
 |---|---|---|
-| **Control** | **Hành động** nhanh (bật/tắt, mở view cụ thể) | "Tôi muốn làm ngay một việc" |
-| **Widget** | **Thông tin** suốt ngày (thời tiết, lịch) | "Tôi muốn liếc thông tin" |
-| **Live Activity** | Sự kiện có **bắt đầu/kết thúc** (trận đấu, chuyến bay, giao hàng) | "Theo dõi tiến trình trong lúc diễn ra" |
+| **Control** | **Actions** (toggle, open a specific view) | "I want to do something right now" |
+| **Widget** | **Information** throughout the day (weather, calendar) | "I want to glance at some information" |
+| **Live Activity** | Events with a **start/end** (game, flight, delivery) | "Track progress while it unfolds" |
 
-> Câu hỏi chọn: **primary purpose là gì?** Hành động → control · Thông tin → widget · Tiến trình → Live Activity.
+> Selection rule: **what is the primary purpose?** Action → control · Information → widget · Progress → Live Activity.
 
-## 2. Relevance — đưa nội dung đúng lúc
+## 2. Relevance — the right content at the right time
 
-### 2.1 Cách cũ (vẫn dùng)
-- `TimelineEntryRelevance(score:duration:)`: **score** xếp hạng entry trong cùng timeline; **duration** = thời gian còn relevant.
-- `RelevantIntentManager` + `RelevantContext` (theo **date**) để báo trước khung giờ widget nên nổi lên.
-- `AppIntentRecommendation` cho gallery cấu hình.
+### 2.1 The old way (still works)
+- `TimelineEntryRelevance(score:duration:)`: **score** ranks entries within the same timeline; **duration** = how long it stays relevant.
+- `RelevantIntentManager` + `RelevantContext` (by **date**) to declare the time windows when a widget should surface.
+- `AppIntentRecommendation` for the configuration gallery.
 
 ### 2.2 RelevanceKit (watchOS 26)
-- Context sẵn có: **date · sleep schedule · fitness · location · point-of-interest category** (grocery, cafe, beach…).
-- `WidgetRelevance` với **attributes** cho tất cả context liên quan; trả `nil` nếu category không hỗ trợ.
-- **Relevant widget**: `RelevanceEntry` → `RelevanceEntriesProvider` (`relevance`, `entry`, `placeholder`) → `RelevanceConfiguration`.
-  - Khi nhiều sự kiện cùng relevant (vd. 10:00 có 3 event), hệ thống gợi ý **nhiều card**, mỗi card một sự kiện — giải quyết bài toán *truncation* của timeline widget.
-- **Chống trùng:** `associatedKind` trỏ tới kind của timeline widget ⇒ hệ thống **thay thế** card timeline bằng các card relevant.
-- Preview: `relevanceEntries`, `relevance`, `RelevanceProvider` để xem trước theo kích thước & điều kiện.
+- Available contexts: **date · sleep schedule · fitness · location · point-of-interest category** (grocery, cafe, beach…).
+- `WidgetRelevance` with **attributes** for every related context; return `nil` for unsupported categories.
+- **Relevant widgets**: `RelevanceEntry` → `RelevanceEntriesProvider` (`relevance`, `entry`, `placeholder`) → `RelevanceConfiguration`.
+  - When several events are relevant at once (e.g. 3 events at 10:00), the system suggests **multiple cards**, one per event — solving the timeline widget's *truncation* problem.
+- **Deduping:** `associatedKind` points at the timeline widget's kind ⇒ the system **replaces** the timeline card with the relevant cards.
+- Preview: `relevanceEntries`, `relevance`, `RelevanceProvider` for previews per size & condition.
 
-### 2.3 Bài học từ đội watchOS (Group Lab)
-- **Đừng chiếm top spot quá lâu** — người dùng sẽ bắt đầu dismiss.
-- Phân biệt **alert** vs **suggestion**: có thông tin nên *hiện* nhưng không nhất thiết *alert* (vd. cảnh báo tiếng ồn → suggestion trước, notification sau).
-- **Không phải mọi thứ đều alert**: ví dụ thể thao — bóng rổ alert theo hiệp, bóng đá alert mỗi bàn.
+### 2.3 Lessons from the watchOS team (Group Lab)
+- **Don't hold the top spot too long** — users will start dismissing it.
+- Separate **alerts** from **suggestions**: some information deserves to *show* without necessarily *alerting* (e.g. a noise warning → suggestion first, notification later).
+- **Not everything alerts**: sports example — basketball alerts per quarter, soccer alerts per goal.
 
-## 3. Cập nhật widget & ngân sách
+## 3. Widget updates & budget
 
-| Đường cập nhật | Ghi chú |
+| Update path | Notes |
 |---|---|
-| Timeline + reload policy | Có **expiration** ⇒ bảo đảm refresh sau đó |
-| Invalidate từ app | Khi có dữ liệu mới |
-| **APNs push** (watchOS 26) | Mọi widget trên mọi nền tảng WidgetKit |
-| **Watch Connectivity** (watchOS 27) | Đẩy từ iPhone sang watch ⇒ đồng bộ iOS ↔ watch |
+| Timeline + reload policy | With an **expiration** ⇒ refresh guaranteed after it |
+| Invalidate from app | When fresh data arrives |
+| **APNs push** (watchOS 26) | Every widget on every WidgetKit platform |
+| **Watch Connectivity** (watchOS 27) | Push from iPhone to watch ⇒ iOS ↔ watch sync |
 
-**Ngân sách:**
-- Mặt đồng hồ = tier cao nhất — cập nhật khoảng **15–20 phút** khi đang được dùng nhiều.
-- Smart Stack: phụ thuộc **tần suất người dùng xem** (ít xem ⇒ có thể ~1 lần/ngày).
-- Hệ thống tối ưu theo **nền tảng + mức tương tác**; đừng đối xử với widget như app.
+**Budget:**
+- Watch face = highest tier — updates roughly **every 15–20 minutes** under heavy use.
+- Smart Stack: depends on **how often the user looks** (infrequent viewers ⇒ possibly ~once/day).
+- The system optimizes by **platform + engagement level**; don't treat widgets like apps.
 
-## 4. Control trên watch (watchOS 26+)
+## 4. Controls on watch (watchOS 26+)
 
-- Xuất hiện ở **Control Center, Smart Stack, Action button** (Ultra).
-- Thành phần: **symbol + title + tint + context**.
-- Từ **iPhone app** (không cần Watch app) hoặc từ Watch app; cùng API như iOS.
-- Control từ iPhone app: hành động chạy **trên iPhone**; control có action **foreground iPhone app** ⇒ **không xuất hiện** trên watch.
-- Cấu hình được: `AppIntentControlConfiguration` + `AppIntentControlValueProvider`.
+- Appear in **Control Center, Smart Stack, Action button** (Ultra).
+- Anatomy: **symbol + title + tint + context**.
+- From the **iPhone app** (no Watch app needed) or from the Watch app; same API as iOS.
+- iPhone-app controls: the action runs **on iPhone**; controls whose action **foregrounds the iPhone app** ⇒ **don't appear** on watch.
+- Configurable: `AppIntentControlConfiguration` + `AppIntentControlValueProvider`.
 
-## 5. Checklist Smart Stack
+## 5. Smart Stack checklist
 
-- [ ] Chọn đúng loại: control / widget / Live Activity theo **primary purpose**.
-- [ ] Widget cấu hình được khi cần (trả mảng rỗng recommendations + availability check).
-- [ ] RelevanceKit: gắn context (date/location/fitness/sleep/POI) — đúng **real-world context**.
-- [ ] Nhiều sự kiện chồng nhau ⇒ dùng **relevant widget** + `associatedKind` chống trùng.
-- [ ] Chọn đường cập nhật phù hợp (timeline/APNs/Watch Connectivity) và tôn trọng budget.
-- [ ] Không lạm dụng vị trí top; phân biệt alert vs suggestion.
-- [ ] Workout app: đúng activity type + route để được gợi ý.
+- [ ] Pick the right type: control / widget / Live Activity by **primary purpose**.
+- [ ] Configurable widgets where needed (empty recommendations array + availability check).
+- [ ] RelevanceKit: attach contexts (date/location/fitness/sleep/POI) — matching **real-world context**.
+- [ ] Overlapping events ⇒ **relevant widgets** + `associatedKind` deduping.
+- [ ] Pick a fitting update path (timeline/APNs/Watch Connectivity) and respect the budget.
+- [ ] Don't abuse the top slot; separate alerts from suggestions.
+- [ ] Workout apps: correct activity type + route to earn suggestions.

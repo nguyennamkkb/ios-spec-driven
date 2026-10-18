@@ -1,61 +1,58 @@
 # Adoption & Testing — watchOS
 
-> Đúc kết từ WWDC26 *watchOS Group Lab*, WWDC25 *What's new in watchOS 26*
+> Distilled from WWDC26 *watchOS Group Lab*, WWDC25 *What's new in watchOS 26*
 > + HIG *Designing for watchOS*.
 
-## 1. Kiến trúc & SDK
+## 1. Architecture & SDK
 
-| Mục | Việc cần làm |
+| Item | Action |
 |---|---|
-| **arm64** (Series 9+, Ultra 2, watchOS 26+) | Bật **Standard Architectures** cho target Apple Watch; chú ý `Float/Int` và pointer math; test **cả simulator lẫn thiết bị** |
-| Design system | App build cho **watchOS 10+** đã tự nhận style mới; **chạy lại và audit** UI tuỳ biến để chắc còn legible |
-| Icon | Dùng **Icon Composer**; icon watch hiện ở app grid/list + notification gửi trực tiếp cho watch; icon iOS hiện ở notification chuyển tiếp từ iPhone |
-| Xcode | Dùng **Xcode 27**; cài beta, gửi feedback kèm log nếu còn chậm |
-| Graphics | **SceneKit deprecated** → chuyển dần sang **SwiftUI Canvas** (GPU) |
+| **arm64** (Series 9+, Ultra 2, watchOS 26+) | Enable **Standard Architectures** for the Apple Watch target; watch `Float/Int` and pointer math; test on **both simulator and device** |
+| Design system | Apps built for **watchOS 10+** pick up the new style automatically; **re-run and audit** custom UI to confirm it stays legible |
+| Icon | Use **Icon Composer**; the watch icon appears in the app grid/list + notifications sent directly to the watch; the iOS icon appears in notifications forwarded from iPhone |
+| Xcode | Use **Xcode 27**; install the beta, send feedback with logs if still slow |
+| Graphics | **SceneKit deprecated** → migrate gradually to **SwiftUI Canvas** (GPU) |
 
-## 2. Gỡ lỗi & kết nối
+## 2. Debugging & connectivity
 
-- **Device Hub** (từ watchOS 26/27): kết nối **watch ↔ Mac trực tiếp**, không proxy qua iPhone ⇒
-  tin cậy & throughput tốt hơn.
-- Cần mạng cho phép **peer-to-peer** giữa thiết bị (một số mạng công ty chặn).
-- Apple Watch mới có Wi-Fi **5 GHz** ⇒ throughput tốt hơn.
-- **Vẫn phải test nhiều đời máy**: dùng thiết bị thật cho đường tới hạn, Device Hub cho dải cấu hình rộng.
+- **Device Hub** (since watchOS 26/27): connects **watch ↔ Mac directly**, no proxy via iPhone ⇒ better reliability & throughput.
+- Requires a network that allows device-to-device **peer-to-peer** (some corporate networks block it).
+- Newer Apple Watches have **5 GHz** Wi-Fi ⇒ better throughput.
+- **Still test across generations**: use real devices for critical paths, Device Hub for the wider configuration range.
 
-## 3. Ràng buộc runtime
+## 3. Runtime constraints
 
-- Hệ thống áp **watchdog timeout chặt** và giới hạn tài nguyên (ít core) —
-  công việc nền phải **nhẹ, gọn, có lý do**.
-- Ưu tiên: **Swift async**, URLSession, CloudKit… (API quen thuộc vẫn có), nhưng **không giữ session dài**.
-- Widget có **ngân sách**; Live Activity có **ngân sách**; không đối xử như app foreground.
+- The system enforces a **strict watchdog timeout** and resource limits (few cores) — background work must be **light, compact, and justified**.
+- Prefer: **Swift async**, URLSession, CloudKit… (familiar APIs still exist), but **don't hold long sessions**.
+- Widgets have a **budget**; Live Activities have a **budget**; don't treat them like foreground apps.
 
 ## 4. First launch & offline
 
-- Lần mở đầu **không có thời gian chuẩn bị trước** ⇒ làm sao để người dùng **thấy gì đó hữu ích ngay**,
-  không nhìn spinner.
-- **Bundle thứ thiết yếu**; phần còn lại tải nền (background URL session).
-- Thiết kế cho **offline hoàn toàn** (đi rừng, đi biển…): trạng thái không kết nối phải có nội dung thay thế.
-- Foundation Models (watchOS 27) **cần mạng** ⇒ luôn có **fallback** (không cellular, quota, provider lỗi).
+- First launch has **no warm-up time** ⇒ make sure users **see something useful immediately**, not a spinner.
+- **Bundle the essentials**; load the rest in the background (background URL session).
+- Design for **fully offline** (hiking, beach…): the disconnected state must have replacement content.
+- Foundation Models (watchOS 27) **needs network** ⇒ always have a **fallback** (no cellular, quota, provider errors).
 
-## 5. Ma trận kiểm thử
+## 5. Test matrix
 
-| Trục | Giá trị |
+| Dimension | Values |
 |---|---|
-| Thiết bị | Series nhỏ nhất ↔ Ultra; nhiều kích cỡ màn hình |
-| Kiến trúc | arm64 (device + simulator) |
-| Màn hình | sáng/tối · **Always-On** (cổ tay xuống) · **reduced luminance** |
-| Accessibility | chữ lớn · **Reduce Transparency** · **Increase Contrast** · Reduce Motion |
-| Kết nối | Wi-Fi · cellular · **không kết nối** · kết nối hạn chế (Live Activity) |
-| Ngôn ngữ | LTR · **RTL** · chữ dài (localization) |
-| Trạng thái | first launch offline · dữ liệu stale · placeholder |
-| Phiên | workout/timer/Now Playing khi Always-On |
+| Devices | Smallest Series ↔ Ultra; multiple screen sizes |
+| Architecture | arm64 (device + simulator) |
+| Display | light/dark · **Always-On** (wrist down) · **reduced luminance** |
+| Accessibility | large text · **Reduce Transparency** · **Increase Contrast** · Reduce Motion |
+| Connectivity | Wi-Fi · cellular · **no connection** · constrained connectivity (Live Activity) |
+| Language | LTR · **RTL** · long strings (localization) |
+| State | first launch offline · stale data · placeholder |
+| Sessions | workout/timer/Now Playing under Always-On |
 
-## 6. Checklist adoption
+## 6. Adoption checklist
 
 - [ ] Build **Standard Architectures** (arm64); test device + simulator.
-- [ ] Audit UI tuỳ biến sau khi lên design system mới (legible với style hệ thống).
-- [ ] Icon cập nhật bằng Icon Composer.
-- [ ] Dùng Device Hub; kiểm mạng peer-to-peer; test dải thiết bị.
-- [ ] Công việc nền nhẹ; không giữ session; tôn trọng watchdog.
-- [ ] First launch: có nội dung ngay, phần tải nền, có trạng thái offline.
-- [ ] Foundation Models: kiểm availability + fallback.
-- [ ] Chạy ma trận mục 5.
+- [ ] Audit custom UI after moving to the new design system (legible with system styles).
+- [ ] Icons updated with Icon Composer.
+- [ ] Use Device Hub; verify peer-to-peer networking; test the device range.
+- [ ] Light background work; no held sessions; respect the watchdog.
+- [ ] First launch: content immediately, background-loaded extras, offline state.
+- [ ] Foundation Models: check availability + fallback.
+- [ ] Run the section 5 matrix.

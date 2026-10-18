@@ -1,59 +1,59 @@
-# Adaptive layout cho tablet / large screen
+# Adaptive layout for tablets / large screens
 
-> Nguồn: Material 3 adaptive design + canonical layouts; Apple iPad windowing/split view.
+> Sources: Material 3 adaptive design + canonical layouts; Apple iPad windowing/split view.
 
-## 1. Breakpoint & pane
+## 1. Breakpoints & panes
 
-| Breakpoint | dp | Pane |
+| Breakpoint | dp | Panes |
 |---|---|---|
 | Compact | 0–599 | **1 pane** |
-| Medium | 600–839 | 1 (khuyến nghị) hoặc 2 |
-| Expanded | 840–1199 | **2 pane** |
+| Medium | 600–839 | 1 (recommended) or 2 |
+| Expanded | 840–1199 | **2 panes** |
 | Large | 1200–1599 | 2 |
 | Extra-large | 1600+ | 2 |
 
-- **Pane** là đơn vị bố cục: fixed / flexible / floating / semi-permanent.
-- **Không khoá layout cứng** — phải flex *giữa* các breakpoint.
+- **Panes** are the layout unit: fixed / flexible / floating / semi-permanent.
+- **Never lock a rigid layout** — it must flex *between* breakpoints.
 
 ## 2. Canonical layouts
 
-| Layout | Cấu trúc | Ghi chú |
+| Layout | Structure | Notes |
 |---|---|---|
-| **Feed** | Lưới card linh hoạt | Lượng lớn nội dung; card có thể featured |
-| **List-detail** | 2 pane: list + detail | Compact ⇒ 1 pane (thường detail khi có selection) |
-| **Supporting pane** | Pane chính (~⅔) + phụ | Compact/Medium: phụ **ở dưới** (có thể bottom sheet); Expanded: **bên cạnh**, rộng ~**360 dp** |
+| **Feed** | Flexible card grid | Large content volumes; cards may be featured |
+| **List-detail** | 2 panes: list + detail | Compact ⇒ 1 pane (usually detail when a selection exists) |
+| **Supporting pane** | Primary pane (~⅔) + secondary | Compact/Medium: secondary **below** (may be a bottom sheet); Expanded: **beside**, ~**360 dp** wide |
 
-**Phân biệt:** *parent–child* ⇒ list-detail; *phụ chỉ có nghĩa kèm chính* ⇒ supporting pane.
+**Distinction:** *parent–child* ⇒ list-detail; *secondary only meaningful alongside primary* ⇒ supporting pane.
 
 ## 3. Adaptive strategies
 
-- **Show & hide** — thành phần ẩn/hiện theo chỗ.
-- **Levitate** — pane nổi trên nội dung (task-focused: giỏ hàng, form).
-- **Reflow** — đổi cách sắp xếp (cột↔hàng, rail↔bar).
+- **Show & hide** — components appear/disappear based on space.
+- **Levitate** — pane floats above content (task-focused: cart, form).
+- **Reflow** — rearranges placement (column↔row, rail↔bar).
 
-Quan hệ pane khi lớn: **co-planar** (cạnh nhau) · **floating** (nổi trên) · **docked** (neo mép).
+Pane relationships at large sizes: **co-planar** (side by side) · **floating** (above) · **docked** (edge-anchored).
 
-## 4. Chuyển single ↔ two-pane
+## 4. Switching single ↔ two-pane
 
-- Có chỗ ⇒ hiện **cả hai pane**; selection được giữ.
-- Về single pane: thường hiện **detail** (có app bar) — trừ khi sản phẩm multi-select thì giữ **list** có selection.
-- **Nhất quán:** nếu trước đó là list thì quay lại list.
-- Giữ **scroll position** của detail khi đổi item; giữ trạng thái read/unread.
+- When there is room ⇒ show **both panes**; selection is kept.
+- Back to single pane: usually show **detail** (with an app bar) — unless the product is multi-select, then keep the **list** with its selection.
+- **Consistency:** if it was list before, return to list.
+- Keep the detail's **scroll position** when switching items; keep read/unread state.
 
-## 5. Navigation theo chỗ
+## 5. Navigation by space
 
-| Chỗ | Nav |
+| Space | Nav |
 |---|---|
 | Compact | Bottom navigation bar |
 | Medium | **Navigation rail** |
-| Expanded | Rail mở rộng / **drawer** |
+| Expanded | Expanded rail / **drawer** |
 
-Rail tốt cho reachability (máy lớn cầm hai bên, không phải ở đáy).
+Rail is good for reachability (large devices held on both sides, not at the bottom).
 
 ## 6. Checklist
 
-- [ ] Layout theo breakpoint + pane, không theo thiết bị.
-- [ ] Chọn đúng canonical layout.
-- [ ] Giữ selection/scroll khi đổi số pane; quay lại đúng view.
-- [ ] Nav đổi dạng theo breakpoint.
-- [ ] Không letterbox; hỗ trợ multi-window; không khoá orientation vô cớ.
+- [ ] Layout by breakpoint + pane, not by device.
+- [ ] Correct canonical layout chosen.
+- [ ] Keep selection/scroll when pane count changes; return to the correct view.
+- [ ] Nav changes form per breakpoint.
+- [ ] No letterboxing; multi-window supported; no groundless orientation lock.

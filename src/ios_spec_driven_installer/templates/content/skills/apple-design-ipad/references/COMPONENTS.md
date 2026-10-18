@@ -1,31 +1,31 @@
-# Tri thức theo từng phần — apple-design-ipad
+# Per-component knowledge — apple-design-ipad
 
-Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ trang HIG tương ứng trong `research/02-ipad/notes/` (đọc qua trình duyệt thật).
+Each entry covers one interface element/concept, distilled from the matching HIG page in `research/02-ipad/notes/` (read in a real browser).
 
 ## Sidebar
 
-**Mục đích:** A sidebar appears on the leading side of a view and lets people navigate between areas of your app or top-level collections of content, like folders and playlists.
+**Purpose:** A sidebar appears on the leading side of a view and lets people navigate between areas of your app or top-level collections of content, like folders and playlists.
 
-**Cấu trúc:** Sidebars | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Sidebars | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Group hierarchy with disclosure controls if your app has a lot of content.
 - Consider using familiar symbols to represent items in the sidebar.
 - Consider letting people hide the sidebar.
 - Make sure any sidebar icon colors you choose serve a clear purpose.
 - Consider automatically hiding and revealing a sidebar when its container window resizes.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid hiding the sidebar by default to ensure that it remains discoverable.
 - Avoid putting critical information or actions at the bottom of a sidebar.
 
 ## Split view
 
-**Mục đích:** A split view manages the presentation of multiple adjacent panes of content, each of which can contain a variety of components, including tables, collections, images, and custom views.
+**Purpose:** A split view manages the presentation of multiple adjacent panes of content, each of which can contain a variety of components, including tables, collections, images, and custom views.
 
-**Cấu trúc:** Split views | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Split views | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Consider letting people drag and drop content between panes.
 - Prefer using a split view in a regular — not a compact — environment.
 - Set reasonable defaults for minimum and maximum pane sizes.
@@ -35,7 +35,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Display a single title above a split view, helping people understand the content as a whole.
 - Choose the title’s alignment based on the type of content the secondary pane contains.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid using thicker divider styles unless you have a specific need.
 
 **Accessibility:**
@@ -43,11 +43,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Popover
 
-**Mục đích:** A popover is a transient view that appears above other content when people click or tap a control or interactive area.
+**Purpose:** A popover is a transient view that appears above other content when people click or tap a control or interactive area.
 
-**Cấu trúc:** Popovers | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Popovers | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Use a popover to expose a small amount of information or functionality.
 - Consider using popovers when you want more room for content.
 - Make sure a popover’s arrow points as directly as possible to the element that revealed it.
@@ -61,7 +61,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Consider letting people detach a popover.
 - Make minimal appearance changes to a detached popover.
 
-**Nên tránh:**
+**Avoid:**
 - Never show a cascade or hierarchy of popovers, in which one emerges from another.
 - Avoid making a popover too big.
 - Avoid using the word popover in help documentation.
@@ -70,11 +70,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Multitasking
 
-**Mục đích:** Multitasking lets people switch quickly from one app to another, performing tasks in each.
+**Purpose:** Multitasking lets people switch quickly from one app to another, performing tasks in each.
 
-**Cấu trúc:** Multitasking | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Multitasking | Apple Developer Documentation · Research image
 
-**Nên tránh:**
+**Avoid:**
 - Avoid interfering with the system-provided multitasking behavior.
 
 **Accessibility:**
@@ -82,11 +82,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Window
 
-**Mục đích:** A window presents UI views and components in your app or game.
+**Purpose:** A window presents UI views and components in your app or game.
 
-**Cấu trúc:** Windows | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Windows | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Make sure that your windows adapt fluidly to different sizes to support multitasking and multiwindow workflows.
 - Choose the right moment to open a new window.
 - Consider providing the option to view content in a new window.
@@ -100,13 +100,13 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Aim for an initial shape that suits a window’s content.
 - Choose a minimum and maximum size for each window to help keep your content looking great.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid opening new windows as default behavior unless it makes sense for your app.
 - Avoid creating custom window UI.
 - Avoid making custom window frames or controls, and don’t try to replicate the system-provided appearance.
 - Avoid putting critical information or actions in a bottom bar, because people often relocate a window in a way that hides its bottom edge.
 
-**Thông số:**
+**Specs:**
 - By default, a window measures 1280x720 pt.
 
 **Accessibility:**
@@ -114,11 +114,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Pointer
 
-**Mục đích:** People can use a pointing device like a trackpad or mouse to navigate the interface and initiate actions.
+**Purpose:** People can use a pointing device like a trackpad or mouse to navigate the interface and initiate actions.
 
-**Cấu trúc:** Pointing devices | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Pointing devices | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Remember that Mac users can customize the gestures for performing systemwide actions.
 - Provide a consistent experience in your app, whether people are using gestures, eyes, a pointing device, or a keyboard.
 - Let people use the pointer to reveal and hide controls that automatically minimize or fade out.
@@ -132,12 +132,12 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Prefer system-provided pointer effects for custom elements that behave like standard elements.
 - Use pointer effects in consistent ways throughout your app.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid redefining systemwide trackpad gestures.
 - Avoid creating gratuitous pointer and content effects.
 - Avoid displaying instructional text with a pointer.
 
-**Thông số:**
+**Specs:**
 - In general, it works well to add about 12 points of padding around elements that include a bezel; for elements without a bezel, it works well to add about 24 points of padding around the element’s visible edges.
 
 **Accessibility:**
@@ -149,11 +149,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Keyboard
 
-**Mục đích:** A physical keyboard can be an essential input device for entering text, playing games, controlling apps, and more.
+**Purpose:** A physical keyboard can be an essential input device for entering text, playing games, controlling apps, and more.
 
-**Cấu trúc:** Keyboards | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Keyboards | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Support Full Keyboard Access when possible.
 - Show or hide the Spotlight search field.
 - Show the Spotlight search results window.
@@ -167,7 +167,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Prefer the Command key as the main modifier key in a custom keyboard shortcut.
 - Prefer the Shift key as a secondary modifier that complements a related shortcut.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid using the Control key as a modifier.
 - Avoid adding Shift to a shortcut that uses the upper character of a two-character key.
 - Avoid creating a new shortcut by adding a modifier to an existing shortcut for an unrelated command.
@@ -180,11 +180,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Apple Pencil
 
-**Mục đích:** Apple Pencil helps make drawing, handwriting, and marking effortless and natural, in addition to performing well as a pointer and UI interaction tool.
+**Purpose:** Apple Pencil helps make drawing, handwriting, and marking effortless and natural, in addition to performing well as a pointer and UI interaction tool.
 
-**Cấu trúc:** Apple Pencil and Scribble | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Apple Pencil and Scribble | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Support behaviors people intuitively expect when using a marking instrument.
 - Let people choose when to switch between Apple Pencil and finger input.
 - Let people make a mark the moment Apple Pencil touches the screen.
@@ -198,7 +198,7 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 - Prefer showing hover previews for Apple Pencil, not for a pointing device.
 - Respect people’s settings for the double-tap gesture when they make sense in your app.
 
-**Nên tránh:**
+**Avoid:**
 - Avoid letting Apple Pencil appear to initiate seemingly disconnected actions, or affect content on other parts of the screen.
 - Avoid placing controls in locations that may be obscured by either hand.
 - Avoid using hover to initiate an action.
@@ -210,11 +210,11 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Drag & drop
 
-**Mục đích:** Using drag and drop, people can move or duplicate selected photos, text, and other content by dragging the selection from one location to another.
+**Purpose:** Using drag and drop, people can move or duplicate selected photos, text, and other content by dragging the selection from one location to another.
 
-**Cấu trúc:** Drag and drop | Apple Developer Documentation · Anh nghien cuu
+**Structure:** Drag and drop | Apple Developer Documentation · Research image
 
-**Nguyên tắc:**
+**Principles:**
 - Support multi-item drag and drop when it makes sense.
 - Prefer letting people undo a drag-and-drop operation.
 - Consider offering multiple versions of dragged content, ordered from highest to lowest fidelity.
@@ -233,16 +233,16 @@ Mỗi mục là một phần giao diện/khái niệm, được đúc kết từ
 
 ## Layout
 
-**Mục đích:** - Layout là **cấu trúc** giúp người dùng hiểu nội dung ngay khi mở app; quan hệ quen thuộc giữa
+**Purpose:** - Layout is the **structure** that helps people understand content as soon as they open the app; familiar relationships between
 
-**Cấu trúc:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
+**Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 
-**Thông số:**
-- - Tôn trọng safe area: inset nội dung chính **60 pt** trên/dưới, **80 pt** hai bên.
-- - Khoảng cách control: tâm các nút cách nhau **≥ 60 pt**.
+**Specs:**
+- - Respect the safe area: inset primary content **60 pt** top/bottom, **80 pt** on the sides.
+- - Control spacing: button centers at least **60 pt** apart.
 
 **Accessibility:**
-- - Hỗ trợ **Dynamic Type**: view cạnh nhau có thể phải xếp dọc, hàng bảng cao lên để chữ không bị cắt.
-- - Thay đổi cỡ chữ (Dynamic Type)
-- - **Dynamic Type**: hàng ngang có thể phải stack dọc; row container cao lên; row 1 dòng có thể thành nhiều dòng.
-- - [ ] Bật Dynamic Type và test ở cỡ chữ lớn nhất.
+- - Support **Dynamic Type**: side-by-side views may need to stack vertically, table rows grow taller so text isn’t clipped.
+- - Text size changes (Dynamic Type)
+- - **Dynamic Type**: horizontal rows may need to stack vertically; row containers grow taller; single-line rows may become multi-line.
+- - [ ] Turn on Dynamic Type and test at the largest text size.
