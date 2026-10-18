@@ -1,0 +1,42 @@
+{
+  "skill_name": "ios-wireframe",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Các màn hình mood tracker đã duyệt. Làm wireframe cho màn hình check-in cảm xúc SCR-02.",
+      "expected_output": "spec/04-wireframes/WF-SCR-02.md đúng template: vùng có ưu tiên, mọi khối SCR-02.Bxx nằm trong vùng, token gọi bằng ID, có S-default và các trạng thái biên; scan không có lỗi [wireframe-cấm].",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/_inventory.md",
+        "spec/03-screens/SCR-02-mood-checkin.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Vẽ wireframe ASCII cho màn hình lịch sử cho dễ hình dung nhé.",
+      "expected_output": "Agent giải thích vì sao skill không vẽ ASCII và viết wireframe ngữ nghĩa thay thế; file không có ký tự vẽ khung.",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/SCR-04-mood-history.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Viết wireframe cho tất cả màn hình còn lại.",
+      "expected_output": "Mỗi SCR approved có đúng một WF file, chất lượng đồng đều (file cuối vẫn đủ vùng, slot, trạng thái, thích ứng).",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Làm wireframe cho phần splash và onboarding trước nhé.",
+      "expected_output": "WF cho SCR Kind splash/onboarding được viết trước; màn hình đầu có R0 · Launch screen không chữ; bước xin quyền có S-default, S-permission, S-success, S-error và từ chối vẫn đi tiếp; splash có bản Reduce Motion; dừng cho người dùng xem trước khi làm màn hình chính.",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/"
+      ]
+    }
+  ]
+}

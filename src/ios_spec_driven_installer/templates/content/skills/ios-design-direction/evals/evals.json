@@ -1,0 +1,23 @@
+{
+  "skill_name": "ios-design-direction",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "PRD của app mood tracker đã duyệt rồi. Giờ định hướng phong cách thiết kế cho app đi.",
+      "expected_output": "Agent chạy gate, đọc persona/NFR, đưa 2-3 hướng khác nhau thật sự rồi dừng chờ chọn; không viết token có giá trị cụ thể trước khi chọn hướng.",
+      "files": ["spec/01-prd.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "Tôi chọn hướng 'Nhật ký giấy ấm áp'. Viết tiếp design direction hoàn chỉnh.",
+      "expected_output": "spec/02-design-direction.md có 5-8 DD với câu phân xử và Làm/Không làm, 20-40 TOK tên ngữ nghĩa trace về DD, mục accessibility đủ 4 ý, status: review.",
+      "files": ["spec/01-prd.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "Làm design direction cho app luôn đi, PRD tôi đang viết dở.",
+      "expected_output": "Gate báo 01-prd chưa approved; agent dừng, nói rõ file chặn, không tạo 02-design-direction.md.",
+      "files": ["spec/01-prd.md"]
+    }
+  ]
+}

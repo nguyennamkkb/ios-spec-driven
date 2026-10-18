@@ -42,8 +42,6 @@ moves under the project so gates can resolve cites:
   file, never the pixels.
 - English-only (pipeline artifacts rule); `pin_url` + collected date per
   row (research hygiene, not evidence).
-- Binding contract: `skills/project-docs-contract/references/_visual-research.md`
-  (fences: pixels → Stage 3 only; never a behavior source; reference ≠ asset).
 
 ```markdown
 # SEARCH-BRIEF: <goal>

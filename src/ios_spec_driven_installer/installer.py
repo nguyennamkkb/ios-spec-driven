@@ -63,7 +63,7 @@ class Installer:
 
         # Check for key skill files (v3 entry-point system)
         docs_entry = (
-            self.target_config_dir / "skills" / "ios-project-docs" / "SKILL.md"
+            self.target_config_dir / "skills" / "ios-prd" / "SKILL.md"
         )
         arch_entry = (
             self.target_config_dir / "skills" / "ios-swiftui-architect" / "SKILL.md"
@@ -92,7 +92,8 @@ class Installer:
     # Marker file that indicates a previous toolkit installation.
     # Used to distinguish toolkit-owned dirs from user-owned dirs of the same name.
     _INSTALL_MARKER_FILES = (
-        "skills/project-docs-contract/SKILL.md",
+        "skills/ios-trace/SKILL.md",
+        "skills/project-docs-contract/SKILL.md",  # pre-ios-spec installs
     )
 
     def _looks_like_existing_installation(self) -> bool:
@@ -537,7 +538,7 @@ class Installer:
             "Scripts": (self.target_config_dir / "scripts").exists(),
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
-                for name in ("ios-swiftui-architect", "project-recon", "ios-project-docs")
+                for name in ("ios-swiftui-architect", "project-recon", "ios-prd")
             ),
             "Config": (
                 self.target_mcp.exists()

@@ -300,7 +300,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 41 Skills (ios-swiftui-architect, project-recon, ios-project-docs, ...)")
+    console.print("• 37 Skills (ios-swiftui-architect, project-recon, ios-prd, ...)")
     console.print("• Doc templates (PRD → Roadmap, spec, verification report)")
     console.print("• Validation scripts (traceability checker)")
     console.print("• MCP config (Xcode + Figma integration)")

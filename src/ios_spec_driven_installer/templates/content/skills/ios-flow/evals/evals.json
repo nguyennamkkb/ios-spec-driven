@@ -1,0 +1,17 @@
+{
+  "skill_name": "ios-flow",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Wireframe đã duyệt hết. Giờ nối các màn hình mood tracker lại với nhau.",
+      "expected_output": "spec/05-flows.md có điểm vào (gồm notification nhắc check-in), cấu trúc TabView/NavigationStack có lý do, các FL trace F, mọi FL.E có From/To/Nav/dữ liệu, có luồng huỷ/lỗi, Mermaid; scan không có lỗi [flow].",
+      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/04-wireframes/"]
+    },
+    {
+      "id": 2,
+      "prompt": "Thêm luồng mở app từ widget màn hình chính vào thẳng màn hình check-in.",
+      "expected_output": "Thêm cạnh From: ENTRY:widget vào luồng phù hợp bằng next-id, ghi stack được dựng, tăng version, Changelog; không đánh số lại cạnh cũ.",
+      "files": ["spec/05-flows.md"]
+    }
+  ]
+}

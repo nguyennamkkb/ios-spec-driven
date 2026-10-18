@@ -1,0 +1,17 @@
+{
+  "skill_name": "ios-logic",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Flow đã duyệt. Viết phần logic cho toàn bộ app mood tracker.",
+      "expected_output": "spec/06-logic/ có FR-<nhóm>.md và data-model.md; mọi SCR.B không tĩnh có FR; FR theo EARS có AC đo được; state machine cho streak/nhắc nhở; scan không còn lỗi tầng 06.",
+      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/04-wireframes/", "spec/05-flows.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "Viết logic đồng bộ iCloud cho dữ liệu cảm xúc luôn đi.",
+      "expected_output": "Nếu NFR là chỉ lưu cục bộ: agent chỉ ra mâu thuẫn với NFR, ghi CR, không viết FR đồng bộ.",
+      "files": ["spec/01-prd.md", "spec/06-logic/FR-checkin.md"]
+    }
+  ]
+}

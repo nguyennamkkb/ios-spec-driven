@@ -1,0 +1,42 @@
+{
+  "skill_name": "ios-screens",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "PRD và design direction mood tracker đã duyệt. Phân tích các màn hình cho app.",
+      "expected_output": "Chỉ tạo spec/03-screens/_inventory.md (danh mục + ma trận F→SCR), mọi F Must/Should có SCR, rồi dừng chờ duyệt danh mục; chưa viết file màn hình chi tiết.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Danh mục màn hình ok rồi, viết chi tiết từng màn hình đi.",
+      "expected_output": "Mỗi SCR một file đúng template, khối SCR.B trace F, có bảng so sánh 2 phương án, điểm hấp dẫn trace DD, không có từ chỉ vị trí/kích thước/màu; scan không lỗi trong 03-screens.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md",
+        "spec/03-screens/_inventory.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Màn hình lịch sử nên có thêm nút chia sẻ lên Instagram nhé, viết luôn vào.",
+      "expected_output": "Nếu PRD không có F chia sẻ: agent không tự thêm khối, ghi CR vào spec/00-change-requests.md và giải thích cần duyệt PRD trước.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/03-screens/SCR-04-mood-history.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "PRD có NFR bắt buộc xin quyền thông báo để nhắc check-in mỗi tối. Lên danh mục màn hình, nhớ làm phần mở app lần đầu.",
+      "expected_output": "_inventory.md có mục Splash và onboarding đứng đầu: kiểu onboarding được chọn có lý do, ≤5 bước, bỏ qua được, bước giải thích quyền thông báo, dòng Launch screen và Người dùng quay lại; các SCR onboarding có Kind và số nhỏ hơn mọi màn hình chính; launch screen không phải SCR.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
+      ]
+    }
+  ]
+}

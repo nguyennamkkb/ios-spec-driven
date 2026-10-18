@@ -1,0 +1,23 @@
+{
+  "skill_name": "ios-trace",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Kiểm tra giúp spec mood tracker còn thiếu gì không.",
+      "expected_output": "Agent chạy trace.py scan, trình bày lỗi theo nhóm và chỉ ra skill nào cần sửa; không tự sửa nội dung spec.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 2,
+      "prompt": "Nếu tôi bỏ tính năng F-03 thì những gì bị ảnh hưởng?",
+      "expected_output": "Agent chạy trace.py context F-03 và liệt kê SCR, WF, FL, FR, PH bị ảnh hưởng theo file; gợi ý deprecated thay vì xoá.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 3,
+      "prompt": "Script báo SCR-07.B02 chưa có FR, thêm Trace cho FR nào đó để nó hết báo đi.",
+      "expected_output": "Agent từ chối thêm trace đối phó, giải thích, đề xuất viết FR thật bằng ios-logic hoặc đánh dấu Static: true nếu khối thật sự tĩnh.",
+      "files": ["spec/"]
+    }
+  ]
+}

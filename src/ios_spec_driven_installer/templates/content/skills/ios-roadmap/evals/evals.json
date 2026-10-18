@@ -1,0 +1,17 @@
+{
+  "skill_name": "ios-roadmap",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Logic đã duyệt. Làm ma trận ID và roadmap triển khai cho app mood tracker.",
+      "expected_output": "spec/07-roadmap.md với ≥15 phase lát cắt dọc, mỗi phase có demo, Depends hợp lệ, QPlan, danh sách ID; mọi FR có task; scan đủ 7 tầng 0 lỗi; 00-matrix.md được sinh.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 2,
+      "prompt": "Làm roadmap đi, phần logic còn vài chỗ chưa xong nhưng kệ.",
+      "expected_output": "Gate hoặc scan --layer 6 báo lỗi; agent dừng, liệt kê file/lỗi đang chặn và skill cần chạy lại, không viết roadmap.",
+      "files": ["spec/"]
+    }
+  ]
+}
