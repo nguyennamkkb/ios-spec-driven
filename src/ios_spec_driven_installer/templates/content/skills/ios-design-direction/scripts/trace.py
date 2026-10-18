@@ -51,7 +51,7 @@ TRACE_RULES = {
     "SCR": [{"F", "NFR"}],
     "SCR.B": [{"F", "NFR"}],
     "WF": [{"SCR"}, {"DD"}],
-    "AST": [{"SCR"}, {"TOK"}],
+    "AST": [{"SCR"}],
     "FL": [{"F"}],
     "FR": [{"SCR.B", "FL.E"}],
     "DM": [{"FR"}],
@@ -100,7 +100,7 @@ REQUIRED_HEADINGS = {
     "datamodel": ["Entities", "Storage", "Self-check", "Changelog"],
     "roadmap": ["1. Overview", "2. Dependency graph", "3. Phases", "4. Risks",
                 "Self-check", "Changelog"],
-    "assets": ["How to use", "Style anchor", "Assets", "Self-check", "Changelog"],
+    "assets": ["Changelog"],
     "cr": ["Change requests"],
 }
 
@@ -124,17 +124,13 @@ ENTRY_VALUES = {"first-launch", "launch", "notification", "widget", "deeplink", 
 PRIORITY_VALUES = {"Must", "Should", "Could", "Won't"}
 SCR_KINDS = {"main", "home", "splash", "onboarding"}
 ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
-AST_FIELDS = ["Placed-on", "Role", "Placement", "Aspect", "Size", "Safe-zone", "Alt", "Variants", "Production"]
-# Copy-ready text lives in labelled fenced blocks (```prompt), so the user copies exactly the box content.
-AST_BLOCKS = ("prompt", "prompt-dark", "negative")
+# One image per asset: a spec line `<aspect> · <size> · SCR-NN`, then copy-ready ```prompt and ```negative blocks.
+AST_BLOCKS = ("prompt", "negative")
 # Asked in words, generators paint a checkerboard into the pixels; transparency is a generator setting.
 TRANSPARENCY_RE = re.compile(r"\b(transparen\w*|alpha|checker\w*)\b", re.IGNORECASE)
-AST_ROLES = {"hero", "illustration", "empty-state", "success", "background", "evidence"}
-AST_PLACEMENTS = {"full-bleed", "inset", "spot", "background"}
 AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
-AST_STATUS = {"planned", "prompt-ready", "generated", "placed"}
 HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
-GROUND_RE = re.compile(r"\b(dark[\s-]+)?ground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
+GROUND_RE = re.compile(r"(?<!dark )\bground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
 IMAGE_SLOT_RE = re.compile(r"·\s*image\s*·", re.IGNORECASE)
 FILE_STATUS = {"draft", "review", "approved", "stale"}
 CR_STATUS = {"open", "accepted", "rejected"}
@@ -426,6 +422,9 @@ def parse_body(sf, start, items, refs):
                 break
             it.fields[fm_.group(1)] = fm_.group(2)
             k += 1
+        if it.type == "AST" and k < end and not lines[k].lstrip().startswith(("```", "#")):
+            it.fields["Spec"] = lines[k].strip()
+            it.trace = ID_RE.findall(lines[k])
         j = idx + 1
         while j < end:
             if not lines[j].lstrip().startswith("```"):
@@ -438,7 +437,8 @@ def parse_body(sf, start, items, refs):
             if info in AST_BLOCKS:
                 it.blocks[info] = " ".join(x.strip() for x in lines[j + 1:close] if x.strip())
             j = close + 1
-        it.trace = ID_RE.findall(it.fields.get("Trace", ""))
+        if not it.trace:
+            it.trace = ID_RE.findall(it.fields.get("Trace", ""))
         for j in range(idx + 1, end):
             for r in ID_RE.findall(lines[j]):
                 if r != it.id:
@@ -897,30 +897,26 @@ class Model:
                 r.err(f"[naming] {f.rel}: rename to 04-wireframes/WF-SCR-{m.group(1)}-{want}.md (same slug as its screen file)", 4)
 
     def _check_assets(self, r):
-        """Image assets: complete AST records, every image slot cites one, prompts state the confirmed palette and screen ground."""
+        """Image assets: one spec line and copy-ready blocks per AST, every image slot cites one, prompts state the palette and screen ground."""
         for a in self.of_type("AST"):
             loc = f"{a.file}:{a.line}"
-            for fld in AST_FIELDS:
-                if not a.fields.get(fld):
-                    r.err(f"[asset] {loc}: {a.id} is missing {fld}:", 4)
-            for fld in ("Prompt", "Prompt-dark", "Negative"):
-                if fld in a.fields:
-                    r.err(f"[asset] {loc}: {a.id} writes {fld}: inline — put it in a ```{fld.lower()} block so it can be copied", 4)
-            for block in ("prompt", "negative"):
+            spec = a.fields.get("Spec", "")
+            parts = [p.strip() for p in spec.split("·")]
+            if set(a.fields) - {"Spec"} or len(parts) != 3:
+                r.err(f"[asset] {loc}: {a.id} needs one line `<aspect> · <size> · SCR-NN` under its heading", 4)
+            else:
+                if parts[0] not in AST_ASPECTS:
+                    r.err(f"[asset] {loc}: aspect '{parts[0]}' is invalid ({' | '.join(sorted(AST_ASPECTS))})", 4)
+                if not re.search(r"\bpt\b", parts[1]) or "@3x" not in parts[1]:
+                    r.err(f"[asset] {loc}: {a.id} size needs pt and @3x px, e.g. `120 pt (@3x 360 px)`", 4)
+                if not any(id_type(i) == "SCR" for i in ID_RE.findall(parts[2])):
+                    r.err(f"[asset] {loc}: {a.id} must name the SCR-NN it appears on", 4)
+            for block in AST_BLOCKS:
                 if not a.blocks.get(block):
                     r.err(f"[asset] {loc}: {a.id} is missing its ```{block} block", 4)
-            for block in ("prompt", "prompt-dark"):
-                m = TRANSPARENCY_RE.search(a.blocks.get(block, ""))
-                if m:
-                    r.err(f"[asset] {loc}: {a.id} {block} asks for '{m.group(0)}' in words — paint the solid Ground hex; transparency is a generator setting", 4)
-            for fld, allowed in (("Role", AST_ROLES), ("Placement", AST_PLACEMENTS),
-                                 ("Aspect", AST_ASPECTS), ("Production", AST_STATUS)):
-                v = clean_enum(a.fields.get(fld, ""))
-                if v and v not in allowed:
-                    r.err(f"[asset] {loc}: {fld} '{v}' is invalid ({' | '.join(sorted(allowed))})", 4)
-            placed = [i for i in ID_RE.findall(a.fields.get("Placed-on", "")) if id_type(i) == "SCR"]
-            if a.fields.get("Placed-on") and not placed:
-                r.err(f"[asset] {loc}: Placed-on must name the SCR-NN it appears on", 4)
+            m = TRANSPARENCY_RE.search(a.blocks.get("prompt", ""))
+            if m:
+                r.err(f"[asset] {loc}: {a.id} prompt asks for '{m.group(0)}' in words — paint the solid Ground hex; transparency is a generator setting", 4)
         onboarding = {s.id for s in self.of_type("SCR") if clean_enum(s.fields.get("Kind", "")) == "onboarding"}
         for f in self.files:
             if f.kind != "wireframe":
@@ -942,27 +938,15 @@ class Model:
                 r.err("[asset] 04-wireframes/_assets.md uses hex values but 02-design-direction.md has no '### Imagery palette' under ## 4. Design tokens", 4)
             elif used - allowed:
                 r.err("[asset] 04-wireframes/_assets.md uses hex values outside the confirmed Imagery palette: " + ", ".join(sorted(used - allowed)), 4)
-            # Every prompt names the screen background it sits on, so the set matches the app in light and dark.
-            grounds = {"light": set(), "dark": set()}
-            for line in palette or []:
-                for dark, hex_ in GROUND_RE.findall(line):
-                    grounds["dark" if dark else "light"].add(hex_.lower())
+            # Every prompt names the screen background it sits on, so the image matches the app.
+            grounds = {h.lower() for line in palette or [] for h in GROUND_RE.findall(line)}
             for a in self.of_type("AST"):
                 loc = f"{a.file}:{a.line}"
                 prompt = {h.lower() for h in HEX_RE.findall(a.blocks.get("prompt", ""))}
                 if a.blocks.get("prompt") and not prompt:
                     r.err(f"[asset] {loc}: {a.id} prompt names no hex colour — state the palette hex values", 4)
-                elif prompt and grounds["light"] and not prompt & grounds["light"]:
-                    r.err(f"[asset] {loc}: {a.id} prompt does not name the screen ground ({', '.join(sorted(grounds['light']))})", 4)
-                if "dark" not in a.fields.get("Variants", "").lower():
-                    continue
-                dark = {h.lower() for h in HEX_RE.findall(a.blocks.get("prompt-dark", ""))}
-                if not a.blocks.get("prompt-dark"):
-                    r.err(f"[asset] {loc}: {a.id} has a dark variant but no ```prompt-dark block", 4)
-                elif not grounds["dark"]:
-                    r.err("[asset] 02-design-direction.md: Imagery palette has no 'Dark ground' hex for dark variants", 4)
-                elif not dark & grounds["dark"]:
-                    r.err(f"[asset] {loc}: {a.id} prompt-dark does not name the dark ground ({', '.join(sorted(grounds['dark']))})", 4)
+                elif prompt and grounds and not prompt & grounds:
+                    r.err(f"[asset] {loc}: {a.id} prompt does not name the screen ground ({', '.join(sorted(grounds))})", 4)
 
     def inventory_plan(self):
         """F mapped to screens in _inventory.md (lines holding both F-xx and SCR-xx)."""

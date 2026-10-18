@@ -27,7 +27,7 @@ How images carry the onboarding without becoming a slideshow. Sizes and prompt w
 
 - One style anchor, one style block and one confirmed palette for every onboarding image (and the in-app images); the recurring character, if any, is described identically each time.
 - No text, letters, numbers, logos or UI inside any image.
-- Light and dark variants when the image's ground would clash with the other appearance.
+- One image per asset: the ground is removed and the colours read on both light and dark screens.
 - Decorative images are hidden from VoiceOver; an image that carries meaning gets alt text, and the meaning is also in the screen's text.
 
 ## 4. Where it is recorded

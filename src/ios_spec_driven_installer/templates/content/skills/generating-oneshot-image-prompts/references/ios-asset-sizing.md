@@ -38,14 +38,18 @@ Safe area (17 Pro, portrait, third-party measurement): about 62 pt at the top (D
 ## 4. Formats and variants
 
 - **PNG** for flat illustrations and anything with transparency; **HEIC or JPEG** for photographic images; **PDF or SVG** for flat vector artwork that must scale (HIG *Images*).
-- **Dark Mode:** if an image only works on one ground, ship a light and a dark variant under one named image in the asset catalog (HIG *Dark Mode*).
+- **Dark Mode:** an `_assets.md` asset is one image: its ground is removed and its colours are chosen to read on both light and dark screens. The asset catalog can hold a dark variant (HIG *Dark Mode*), but add one only when the user asks for it.
 - **No text in images** — it cannot be localised, resized with Dynamic Type or read by VoiceOver (WCAG 1.4.5; HIG *Launching* notes launch-screen text "won't be localized"). Titles, numbers and labels are real text laid over the image's quiet zone.
 - **Accessibility:** a meaningful image gets an accessibility label; a decorative one uses `Image(decorative:)` or `.accessibilityHidden(true)`.
 - **App size:** bundle the onboarding images so the first run never waits for a download; prefer vector or palette PNG for flat art to keep the bundle small.
 
-## 5. Size line format (for `_assets.md`)
+## 5. Spec line format (for `_assets.md`)
+
+The line under each `## AST-NN · <name>` heading: aspect · size in pt with the @3x px · the screen it sits on. Export @2x by halving the @3x px; generate at or above the @3x px (full-bleed: at the largest device, then crop by `scaledToFill`).
 
 ```text
-Size: 402 × 874 pt reference · @2x 804 × 1748 px · @3x 1206 × 2622 px · generate at 1320 × 2868 px, crop by scaledToFill
-Safe-zone: subject within the middle 60 % of the height; top 62 pt and bottom 34 pt clear; lower third flat ground for title + CTA
+9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01
+1:1 · 120 pt (@3x 360 px) · SCR-10
 ```
+
+The safe zone (where the subject sits, which zone stays empty for text and controls) is written into the prompt as geometry, and named in the wireframe slot.

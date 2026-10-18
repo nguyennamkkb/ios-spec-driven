@@ -120,7 +120,6 @@ Status: active
 
 - Treatment: <2D flat vector | 3D render | photography> · style: <line weight, shading, lighting, angle> · character: <recurring figure, or none>
 - Ground: <#RRGGBB = light screen background, e.g. color.surface.primary> · Ink: <#RRGGBB> · Accent: <#RRGGBB> — confirmed by the user on YYYY-MM-DD
-- Dark ground: <#RRGGBB = dark screen background> — needed when any image has a dark variant
 
 ### Motion and haptics
 

@@ -110,8 +110,7 @@ def build(market=True, n_onb=N_ONB):
         "\n### Direction brief\n\n- Principles: DD-01 speed wins — removing a step beats adding information\n" +
         "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\n"
         "\n## 4. Design tokens\n\n### TOK-01 · color.surface.calm\nTrace: DD-01\n"
-        "\n### Imagery palette\n\n- ground #FAF6F0 · ink #1A1918 (confirmed by the user 2026-10-18)\n"
-        "- Dark ground: #1A1918\n" +
+        "\n### Imagery palette\n\n- ground #FAF6F0 · ink #1A1918 (confirmed by the user 2026-10-18)\n" +
         heads("5. Motion and feedback", "6. Accessibility", "7. Platform targets", "Open questions") + tail(),
         "03-screens/_inventory.md": fm("03-screens/_inventory", ["01-prd"]) + "# Inventory\n" +
         heads("Splash and onboarding", "Screen inventory") +
@@ -134,14 +133,8 @@ def build(market=True, n_onb=N_ONB):
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
         "04-wireframes/_assets.md": fm("04-wireframes/_assets", ["02-design-direction"]) + "# Assets\n" +
-        "\n## How to use\n\nCopy only the text inside each box.\n"
-        "\n## Style anchor\n\nFlat vector, ground #FAF6F0, ink #1A1918.\n"
-        "\n## Assets\n\n### AST-01 · Welcome hero\nTrace: SCR-01, TOK-01\nPlaced-on: SCR-01\nRole: hero\n"
-        "Placement: full-bleed\nAspect: 9:19.5\nSize: 402 × 874 pt · @2x 804 × 1748 px · @3x 1206 × 2622 px\n"
-        "Safe-zone: subject in the middle third; top 62 pt and bottom 34 pt clear\nAlt: decorative\n"
-        "Variants: light, dark\nProduction: prompt-ready\n"
+        "\n## AST-01 · Welcome hero\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n"
         "\n```prompt\nMinimalist 2D flat vector scene on a solid ground #FAF6F0 with ink #1A1918\n```\n"
-        "\n```prompt-dark\nMinimalist 2D flat vector scene on a solid ground #1A1918 with ink #FAF6F0\n```\n"
         "\n```negative\ntext, letters, logos\n```\n" + tail(),
     }
     for i in range(1, n_onb + 1):
@@ -362,11 +355,24 @@ class TraceScan(unittest.TestCase):
         files[key] = files[key].replace("· image · AST-01 ·", "· image ·")
         self.assert_error(files, "image slot without an AST-NN")
 
-    def test_asset_needs_every_field(self):
+    def test_asset_needs_spec_line(self):
         files = build()
         key = "04-wireframes/_assets.md"
-        files[key] = files[key].replace("Safe-zone: subject in the middle third; top 62 pt and bottom 34 pt clear\n", "")
-        self.assert_error(files, "AST-01 is missing Safe-zone")
+        files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n", "")
+        self.assert_error(files, "AST-01 needs one line `<aspect> · <size> · SCR-NN`")
+
+    def test_asset_spec_line_parts(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01", "5:4 · 402 × 874 · SCR-01")
+        self.assert_error(files, "aspect '5:4' is invalid")
+        self.assert_error(files, "AST-01 size needs pt and @3x px")
+
+    def test_asset_fields_are_rejected(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n", "Placed-on: SCR-01\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n")
+        self.assert_error(files, "AST-01 needs one line")
 
     def test_asset_hex_must_come_from_the_palette(self):
         files = build()
@@ -386,13 +392,6 @@ class TraceScan(unittest.TestCase):
         files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918\n", "in ink #1A1918\n")
         self.assert_error(files, "AST-01 prompt does not name the screen ground (#faf6f0)")
 
-    def test_dark_variant_needs_dark_prompt(self):
-        files = build()
-        key = "04-wireframes/_assets.md"
-        files[key] = files[key].replace(
-            "\n```prompt-dark\nMinimalist 2D flat vector scene on a solid ground #1A1918 with ink #FAF6F0\n```\n", "")
-        self.assert_error(files, "AST-01 has a dark variant but no ```prompt-dark block")
-
     def test_asset_needs_negative_block(self):
         files = build()
         key = "04-wireframes/_assets.md"
@@ -404,17 +403,6 @@ class TraceScan(unittest.TestCase):
         key = "04-wireframes/_assets.md"
         files[key] = files[key].replace("scene on a solid ground #FAF6F0", "scene with transparent background on #FAF6F0", 1)
         self.assert_error(files, "AST-01 prompt asks for 'transparent' in words")
-
-    def test_inline_prompt_is_rejected(self):
-        files = build()
-        key = "04-wireframes/_assets.md"
-        files[key] = files[key].replace("Variants: light, dark\n", "Prompt: a scene on #FAF6F0\nVariants: light, dark\n")
-        self.assert_error(files, "AST-01 writes Prompt: inline")
-
-    def test_dark_variant_needs_dark_ground_in_palette(self):
-        files = build()
-        files["02-design-direction.md"] = files["02-design-direction.md"].replace("- Dark ground: #1A1918\n", "")
-        self.assert_error(files, "Imagery palette has no 'Dark ground' hex")
 
     def test_direction_brief_names_every_dd(self):
         files = build()

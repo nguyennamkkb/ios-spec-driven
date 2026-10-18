@@ -8,17 +8,17 @@ How to make 10+ images look like one product. Generator features were checked on
 2. **Style block.** One fixed sentence pasted verbatim into every prompt: medium, line weight or render style, shading, lighting direction, camera angle, level of detail.
 3. **Palette.** The hex values from the design direction's `### Imagery palette` (user-confirmed), named by role ("ground #FAF6F0, ink #1A1918, accent #D9734E"). No other colours.
 4. **Character sheet** (when a recurring figure or object exists): the same descriptors in every prompt — proportions, clothing or materials, colours by hex — plus the anchor image as a reference.
-5. **Background rule.** The prompt always paints one solid flat ground — the palette `Ground` hex (`Dark ground` for the dark variant). Transparency is a generator setting (an API option or a transparent endpoint), never a word in the prompt: asked in words, models paint a grey checkerboard into the pixels. Without a transparent setting, remove the solid ground afterwards when the image sits on a different surface.
+5. **Background rule.** The prompt always paints one solid flat ground — the palette `Ground` hex. Transparency is a generator setting (an API option or a transparent endpoint), never a word in the prompt: asked in words, models paint a grey checkerboard into the pixels. Without a transparent setting, remove the solid ground afterwards when the image sits on a different surface.
 
 ## 2. Prompt rules for a set
 
 - **Self-contained.** Every prompt states the style block and hex values literally; never "per the design direction".
 - **Pictorial nouns only.** Describe what is visible; no abstract adjectives ("trustworthy", "modern").
-- **Composition by geometry.** Name where the subject sits and which region stays empty ("subject in the upper middle; the lower third is an empty flat ground"), matching the asset's safe zone.
+- **Composition by geometry.** Name where the subject sits and which region stays empty ("subject in the upper middle; the lower third is an empty flat ground"), matching the slot's text zone.
 - **No layout coupling.** Never mention screens, buttons, "app UI" or device frames — models draw phone bezels and fake buttons.
 - **Raised-object separation.** When objects overlap, state which is in front and keep a visible gap or edge so they do not merge.
 - **No text.** Put text, letters, numbers and logos in the Negative field; for a model without one, state it affirmatively in the prompt ("a purely pictorial scene, every surface plain") — never as a "no …" phrase (SKILL.md Gotcha 3).
-- **One prompt per asset.** Variants (light/dark, other aspects) are separate prompts that change only what differs.
+- **One image per asset.** One prompt, one generated image; its colours read on both light and dark screens once the ground is removed.
 
 ## 3. Generator capabilities
 
@@ -33,9 +33,8 @@ How to make 10+ images look like one product. Generator features were checked on
 
 ## 4. Delivery
 
-- Name files after the asset: `ast-01-welcome-hero@3x.png`, `@2x`, plus `-dark` variants.
-- Deliver PNG for flat art and anything transparent (HEIC/JPEG only for photographs — JPEG has no alpha channel), exported at the @2x/@3x pixels of `Size:`.
-- Before `Production: generated`, open each file: the ground is the palette hex or real transparency (no painted checkerboard), no shadow or reflection the Negative excludes, light and dark variants share the same shapes.
-- Keep the anchor image and every final prompt with the asset record so the set can be regenerated.
-- Record the generator and the reference feature used in `_assets.md` `## Style anchor`.
-- Check the licence of the chosen generator for commercial App Store use before `Production: placed`.
+- Name files after the asset: `ast-01-welcome-hero@3x.png` and `@2x`.
+- Deliver PNG for flat art and anything transparent (HEIC/JPEG only for photographs — JPEG has no alpha channel), exported at the @2x/@3x pixels of the spec line.
+- Open each file before using it: the ground is the palette hex or real transparency (no painted checkerboard), no shadow or reflection the negative excludes, the subject keeps the slot's text zone empty.
+- Keep the anchor image (`AST-01`) and every final prompt so the set can be regenerated.
+- Check the licence of the chosen generator for commercial App Store use before shipping.

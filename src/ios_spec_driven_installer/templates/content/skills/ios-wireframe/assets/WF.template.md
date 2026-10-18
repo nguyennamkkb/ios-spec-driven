@@ -42,7 +42,7 @@ Status: active
 ## Content slots
 
 - **<slot name>** · <kind> · source: <data> · <realistic length / value range> · type TOK-.. · color TOK-.. · overflow: <behaviour>
-- **<image slot>** · image · AST-NN · <role> · <placement: full-bleed | inset | spot | background> · <aspect> · <what the text/CTA zone leaves free>
+- **<image slot>** · image · AST-NN · <role> · <placement: full-bleed | inset | spot | background> · <aspect> · <what the text/CTA zone leaves free> · alt: <what it shows, or `decorative`>
 
 ## Interactions
 
