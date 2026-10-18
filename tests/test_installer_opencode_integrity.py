@@ -1,9 +1,7 @@
 """Opencode-target install integrity.
 
 Covers the integration gaps fixed in installer.py:
-- validate() must fail when hooks/ is missing (hooks were copied but
-  never listed in _expected_installed_files).
-- Transformed copies must keep the source exec bit (write_text drops +x).
+- Skill scripts must keep the source exec bit.
 - Installed .md files must not keep {{IDE_CONFIG_DIR}} or stale .claude/.
 """
 
@@ -30,8 +28,7 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
                 ".opencode/skills/project-recon/SKILL.md",
                 ".opencode/skills/ios-prd/SKILL.md",
                 ".opencode/skills/ios-trace/scripts/trace.py",
-                ".opencode/scripts/validate_traceability.py",
-                ".opencode/hooks/update_task_status.py",
+                ".opencode/skills/ios-prd/scripts/ddg.sh",
                 "opencode.json",
                 "AGENTS.md",
             ):
@@ -39,51 +36,26 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
                     (target / name).is_file(), f"missing after install: {name}"
                 )
 
-    def test_missing_hooks_fails_validate(self):
-        """Every IDE whose templates ship hooks must require them."""
-        for ide, prefix in (
-            ("opencode", ".opencode"),
-            ("claude", ".claude"),
-            ("agents", ".agents"),
-            ("trae", ".trae"),
-        ):
-            with tempfile.TemporaryDirectory(prefix="installer-hooks-") as tmp:
-                target = Path(tmp)
-                inst = Installer(target, ide=ide, backup=False)
-                inst.install(force=True, backup=False)
-                self.assertTrue(inst.validate(), f"fresh {ide} install invalid")
+    def test_install_preserves_skill_script_exec_bit(self):
+        import os
 
-                hooks = target / prefix / "hooks"
-                if not hooks.is_dir():
-                    continue  # no hooks shipped for this IDE — nothing to require
-                for f in hooks.iterdir():
-                    f.unlink()
-                hooks.rmdir()
-                self.assertFalse(
-                    inst.validate(), f"{ide} install validates without hooks/"
-                )
-
-    def test_transform_preserves_exec_bit(self):
+        source_skills = ROOT / "src/ios_spec_driven_installer/templates/content/skills"
         with tempfile.TemporaryDirectory(prefix="installer-exec-") as tmp:
             target = Path(tmp)
             Installer(target, ide="opencode", backup=False).install(
                 force=True, backup=False
             )
-            for script in (target / ".opencode/scripts").iterdir():
-                if not script.is_file():
+            checked = 0
+            for source in source_skills.glob("*/scripts/*"):
+                if not (source.is_file() and os.access(source, os.X_OK)):
                     continue
-                import os
-
-                source = (
-                    ROOT
-                    / "src/ios_spec_driven_installer/templates/content/scripts"
-                    / script.name
+                installed = target / ".opencode/skills" / source.relative_to(source_skills)
+                self.assertTrue(
+                    os.access(installed, os.X_OK),
+                    f"exec bit lost on install: {installed.relative_to(target)}",
                 )
-                if source.is_file() and os.access(source, os.X_OK):
-                    self.assertTrue(
-                        os.access(script, os.X_OK),
-                        f"exec bit lost on install: {script.name}",
-                    )
+                checked += 1
+            self.assertGreater(checked, 0, "no executable skill script to check")
 
     def test_no_unreplaced_tokens_or_stale_claude_refs(self):
         with tempfile.TemporaryDirectory(prefix="installer-tokens-") as tmp:

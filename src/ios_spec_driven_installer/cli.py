@@ -301,13 +301,12 @@ def info():
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
     console.print("• 37 Skills (ios-swiftui-architect, project-recon, ios-prd, ...)")
-    console.print("• Doc templates (PRD → Roadmap, spec, verification report)")
-    console.print("• Validation scripts (traceability checker)")
+    console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
     console.print("• MCP config (Xcode + Figma integration)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")
     console.print(
-        "• Complete traceability chain (US → AC → Design → Property → Task → Code)"
+        "• Complete traceability chain (MKT → F → SCR → WF → FL → FR → PH)"
     )
     console.print("• Feature-based organization")
     console.print("• Checkpoint gates with user confirmation")

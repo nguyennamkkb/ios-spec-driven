@@ -169,7 +169,7 @@ class Installer:
         # Create config directory
         self.target_config_dir.mkdir(parents=True, exist_ok=True)
 
-        # Copy content (skills, agents, scripts, hooks)
+        # Copy content (skills, agents)
         self._copy_content()
 
         # Apply IDE-specific format
@@ -301,29 +301,6 @@ class Installer:
                     kind="agent",
                 )
 
-        # Copy scripts (with path transformation for Python files)
-        if (self.content_dir / "scripts").exists():
-            scripts_target = self.target_config_dir / "scripts"
-            scripts_target.mkdir(parents=True, exist_ok=True)
-
-            for script_file in (self.content_dir / "scripts").iterdir():
-                if script_file.is_file():
-                    self._transform_content_file(
-                        script_file, scripts_target / script_file.name
-                    )
-
-        # Copy hooks (with path transformation for Python files)
-        if (self.content_dir / "hooks").exists():
-            hooks_target = self.target_config_dir / "hooks"
-            hooks_target.mkdir(parents=True, exist_ok=True)
-
-            for hook_file in (self.content_dir / "hooks").iterdir():
-                if hook_file.is_file():
-                    self._transform_content_file(
-                        hook_file, hooks_target / hook_file.name
-                    )
-
-
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
         if self.ide == "claude":
@@ -414,22 +391,6 @@ class Installer:
                         required.append(
                             f"{config_prefix}/skills/{skill_dir.name}/{rel}"
                         )
-
-        # Scripts: every file in templates/content/scripts/
-        scripts_dir = self.content_dir / "scripts"
-        if scripts_dir.exists():
-            for script in sorted(scripts_dir.iterdir()):
-                if script.is_file():
-                    required.append(f"{config_prefix}/scripts/{script.name}")
-
-        # Hooks: every file in templates/content/hooks/ (mirrors
-        # _copy_content — without this, validate() passes even when hooks/
-        # is deleted).
-        hooks_dir = self.content_dir / "hooks"
-        if hooks_dir.exists():
-            for hook in sorted(hooks_dir.iterdir()):
-                if hook.is_file():
-                    required.append(f"{config_prefix}/hooks/{hook.name}")
 
         # Commands manifest retired (option B): no
         # templates/content/commands/*.md ships anymore; the ios-*
@@ -535,7 +496,6 @@ class Installer:
         return {
             "Skills": (self.target_config_dir / "skills").exists(),
             "Agents": (self.target_config_dir / "agents").exists() if (self.content_dir / "agents").exists() else False,
-            "Scripts": (self.target_config_dir / "scripts").exists(),
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
                 for name in ("ios-swiftui-architect", "project-recon", "ios-prd")
