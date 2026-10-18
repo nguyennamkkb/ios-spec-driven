@@ -60,14 +60,18 @@ Every line starts with a tag. Group them like this:
 | | `[release] … ships in MVP but its tasks only sit in …` | `ios-roadmap` |
 | KPI | `[kpi]` (KPI not measured by any `F`) | `ios-prd` (add `KPI:` to a feature, or drop the KPI) |
 | Coverage | `[coverage]` — F without screen → `ios-screens`; SCR without wireframe or unused DD/TOK → `ios-wireframe`; SCR.B without FR → `ios-logic`; FR without task → `ios-roadmap` | as listed |
-| Screens | `[onboarding]` (splash/onboarding numbering, surface) | `ios-screens` |
+| Screens | `[order]` (splash `SCR-01`, consecutive onboarding, exactly one `Kind: home`, inner screens after home), `[onboarding]` (not 7–13 onboarding screens) | `ios-screens` with `ios-onboarding` |
+| Direction | `[direction]` (Direction check without a DD or `Vocabulary: PRD §8` line, `built_from` without the design direction, Direction brief missing a DD) | `ios-design-direction` for the brief, otherwise the file's owner |
+| Naming | `[naming]` (wireframe file not named `WF-SCR-NN-<slug>.md` like its screen) | `ios-wireframe` |
+| Assets | `[asset]` (image slot without `AST`, missing AST field, invalid enum, hex outside the Imagery palette, onboarding wireframe without an image) | `ios-wireframe` (palette: `ios-design-direction`) |
+| Change requests | `[CR]` — an open CR on an approved file is an **error**, and `gate` fails on any file an open CR affects | the user accepts or rejects the CR first |
 | Flow | `[flow]` (screen not in any edge, unreachable, dead end) | `ios-flow` |
 | Roadmap | `[roadmap]` (too few phases, bad `Depends:`, phase without tasks, phases not ordered by `Release:`) | `ios-roadmap` |
 | Wireframe | `[wireframe-forbidden]`, `[wireframe]` (colors, px/pt, coordinates, box drawing) | `ios-wireframe` |
-| Review | `[vague]`, `[stale]`, `[CR]` | the user decides |
+| Review | `[vague]`, `[stale]` | the user decides |
 
 - **Errors (❌)** block moving `review` → `approved`.
-- **Warnings (⚠️)** need a human decision: unused tokens, traces piling onto one ID (suspected token tracing), vague words, references to deprecated items, unmeasured KPIs, an open CR on an approved file, stale files.
+- **Warnings (⚠️)** need a human decision: unused tokens, traces piling onto one ID (suspected token tracing), vague words, references to deprecated items, unmeasured KPIs, stale files, an onboarding wireframe without an image.
 - `00-registry.md` and `00-matrix.md` are generated — never edit them by hand; fix the source and run `scan` again.
 
 ## Do not

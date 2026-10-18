@@ -60,9 +60,12 @@ Gate first when research was run: `python3 SKILL_DIR/scripts/trace.py gate 00-ma
    - Keep the MVP small: at most 6–8 `Must`. More than that → ask the user what to cut. A bloated MVP is the main reason a roadmap never finishes.
    - Every `Must` ships in `MVP`. A feature that only copies a competitor with no difference drops to Could or goes.
    - Each optional target needs at least one feature with that `Target:`.
-5. **NFR** (`## 5. Non-functional requirements`): at minimum the minimum iOS version, data storage (local / synced), privacy, offline behaviour, accessibility (Dynamic Type, VoiceOver), performance with numbers. Sensitive data (health, mood, finance) needs its own data-protection NFR. Per optional target: minimum watchOS version for `watch`; data sharing between app and widget/extension (App Group) for `widget` and `extension:*`.
+5. **NFR** (`## 5. Non-functional requirements`): at minimum the minimum iOS version, data storage (local / synced), privacy, offline behaviour, accessibility (Dynamic Type, VoiceOver), performance with numbers. Sensitive data (health, mood, finance) needs its own data-protection NFR. Per optional target: minimum watchOS version for `watch`; data sharing between app and widget/extension (App Group) for `widget` and `extension:*`. **Lock state:** whenever a widget, Live Activity, extension or watch surface reads or writes user data, state the file-protection class of the shared store and what each surface can do while the device is locked — the strictest class (complete protection) makes the store unreadable while locked, so a Lock Screen check-in needs a different class or a separate write path. Never leave this implicit.
 6. **Release plan** (`## 6. Release plan`): one row per release — features (`F` IDs), targets, exit criteria a tester can check. `MVP` holds every Must. `ios-roadmap` orders its phases by this table.
 7. **Out of scope** (`## 7. Out of scope`): what this version will **not** do and why. This section stops later steps from adding features.
+8. **Value vocabulary** (`## 8. Value vocabulary`): every user-facing scale the product records or shows (mood, energy, ratings, levels, quick entries such as a "rough day"): its words in order with one plain line each, the count, the stored value of each word, and how a skipped or quick entry is stored and shown. Every later file uses exactly these words (conventions 10.9) — define the scale once, here, before anyone draws it.
+
+**Examples must be buildable.** Any example in a feature or insight ("your best days were the days you slept over 7 h") may only use data the same release collects; if the data arrives in a later release (HealthKit sleep in v1.1), use an example from the MVP's own data.
 
 ## Output
 
@@ -83,7 +86,9 @@ Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep
 - Every `PER` and `F` has a valid `Trace:`.
 - Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`.
 - At most 8 `Must`, or the user agreed to more.
-- NFRs cover minimum iOS, storage, privacy, accessibility.
+- NFRs cover minimum iOS, storage, privacy, accessibility; when widget/extension/watch surfaces exist, the lock-state data-protection NFR says what each surface can do while locked.
+- `## 8. Value vocabulary` defines every scale once (words, count, stored value, skipped/quick entry).
+- Every example uses data the same release collects.
 - The release plan lists every non-Won't feature exactly once.
 - Every assumption is an `Assumption:` line (at most 3, otherwise the user was asked).
 - No vague words without evidence (conventions 10.7).
@@ -101,4 +106,6 @@ Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep
 - **Market content in the PRD.** Competitor write-ups, revenue and market size belong in `00-market.md`; the PRD cites `MKT`/`KPI` IDs only.
 - **Generic PRD** that fits another app after renaming → every F names a specific competitor and insight.
 - **UI in the PRD** ("big button in the middle") → that is steps 3–4. The PRD states *value*, not *layout*.
+- **Two vocabularies.** A mood scale written as five words in one feature and four in another → define it once in §8.
+- **Protection vs Lock Screen.** "Complete" file protection plus a Lock Screen check-in is a contradiction; decide the class per surface.
 - **Targets without substance.** Declaring `watch` with no watch feature, no watch NFR and no reason in the persona's moment of use → drop the target or ask the user.

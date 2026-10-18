@@ -98,7 +98,8 @@ Status: active
 - ⬜ Every `PER` and `F` has a valid `Trace:`
 - ⬜ Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`
 - ⬜ At most 8 `Must`, or the user agreed to more
-- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility
+- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
+- ⬜ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects
 - ⬜ The release plan lists every non-Won't feature exactly once
 - ⬜ Every assumption is an `Assumption:` line (at most 3)
 - ⬜ No vague words without evidence
