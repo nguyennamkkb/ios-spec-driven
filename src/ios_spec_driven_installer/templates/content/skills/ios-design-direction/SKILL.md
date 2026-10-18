@@ -63,6 +63,8 @@ From the `PER` moments of use and the `NFR`s, derive 3–5 emotional qualities, 
 
 Record the strategy (Adopt / Derive), then define tokens following `token-guide.md`: semantic color, typography (Dynamic Type styles), spacing, shape, border, material, elevation, imagery (roles + allowed crops), motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, a "Not for" line when misuse is likely, its contrast target for color roles, and a value **only when the user has confirmed it** — otherwise "Value: drawing agent proposes per DD-xx". Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark).
 
+**Imagery.** Decide the imagery treatment (2D flat vector, 3D render or photography — one for the whole app), the illustration style and any recurring character, from the research and the DDs; define `imagery.*` roles for onboarding and in-app use (hero, illustration, empty-state, success, background). Then propose an **Imagery palette** of 2–5 hex values drawn from the colour tokens and **ask the user to confirm it** — it is the one place concrete hex values live, and every generated image prompt (`04-wireframes/_assets.md`) may use only these.
+
 ### 6. Motion, feedback and accessibility — with numbers
 
 - Motion: when things move and when they stay still, one `motion.*` kind per purpose (feedback, transition, celebration), the Reduce Motion variant of each, haptics per kind of action.
@@ -81,7 +83,7 @@ When `targets:` is just `iphone`, keep the heading and write `iPhone only.` unde
 
 ### 8. Direction brief
 
-Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the chosen direction in one line, the three signatures, every `DD` with its arbitration sentence, the anti-goals, the signature motifs and the `TOK` names by group. `ios-screens` and `ios-wireframe` re-read it before every file, and it goes verbatim into every subagent brief (conventions 14). Anything not in the brief is not binding downstream — keep it complete.
+Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the chosen direction in one line, the three signatures, every `DD` on its own line as `DD-NN — <its arbitration sentence>` (ios-trace fails a brief that misses a DD; a name without the sentence is not enough), the anti-goals, the signature motifs and the `TOK` names by group. `ios-screens` and `ios-wireframe` re-read it before every file, and it goes verbatim into every subagent brief (conventions 14). Anything not in the brief is not binding downstream — keep it complete.
 
 ## Output
 
@@ -97,6 +99,7 @@ Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direc
 - Positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when market is skipped.
 - Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth.
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
+- Imagery roles defined; the Imagery palette and treatment are confirmed by the user.
 - No concrete value the user has not confirmed.
 - Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
 - No specific screen is described; no vague words without evidence (conventions 10.7).
@@ -107,7 +110,7 @@ Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direc
 1. Set `status: review` (never `approved` yourself). Run `python3 SKILL_DIR/scripts/trace.py scan --layer 02` and fix every error in this file, including `[visual-research]`.
 2. Present: research batches and verdicts, the chosen direction and Identity Statement, the DD list (one line each), TOK count per group, per-target overrides, open questions.
 3. Stop and wait for approval. Only when the user agrees set `status: approved`. Next step: `ios-screens`.
-4. Missing information in the PRD (no accessibility NFR, a target without a reason in the persona, a feature an image suggests)? Do not add it yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
+4. Never change product scope here (features, intents, data, permissions) — that is the PRD's. Missing information in the PRD (no accessibility NFR, a target without a reason in the persona, a feature an image suggests)? Do not add it yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
 
 ## Common traps
 

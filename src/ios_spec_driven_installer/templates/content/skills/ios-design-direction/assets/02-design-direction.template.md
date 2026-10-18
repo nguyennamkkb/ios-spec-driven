@@ -65,7 +65,9 @@ informed-by: references/visual-research/b1-direction-<slug>/ANALYSIS.md#G1
 
 - Direction: <name> — <one line>
 - Signatures: visual <…> · interaction <…> · structural <…>
-- Principles: DD-01 <arbitration sentence> · DD-02 <…>
+- Principles (one line per DD, with its arbitration sentence):
+  - DD-01 — <When … competes with …, … wins.>
+  - DD-02 — <…>
 - Anti-goals: <measurable prohibitions>
 - Motifs: <signature motifs>
 - Tokens: <TOK names by group>
@@ -109,6 +111,15 @@ Status: active
 ### Material and elevation
 
 ### Imagery
+
+<!-- imagery.* roles for onboarding and in-app images: hero, illustration, empty-state, success, background. -->
+
+### Imagery palette
+
+<!-- Hex values the USER has confirmed for generated images. Asset prompts (04-wireframes/_assets.md) may use only these; ios-trace checks it. -->
+
+- Treatment: <2D flat vector | 3D render | photography> · style: <line weight, shading, lighting, angle> · character: <recurring figure, or none>
+- Ground: <#RRGGBB> · Ink: <#RRGGBB> · Accent: <#RRGGBB> — confirmed by the user on YYYY-MM-DD
 
 ### Motion and haptics
 
@@ -171,6 +182,7 @@ Status: active
 - ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
 - ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
 - ⬜ No concrete value the user has not confirmed
+- ⬜ Imagery: roles defined; the Imagery palette and treatment are confirmed by the user (hex values only here)
 - ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
 - ⬜ No specific screen is described
 - ⬜ No vague words without evidence
