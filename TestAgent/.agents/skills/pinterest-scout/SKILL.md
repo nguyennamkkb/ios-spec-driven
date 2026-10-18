@@ -87,7 +87,7 @@ write `<batchdir>/SELECTION.md`: one row per file with KEEP / MAYBE / DROP,
 (>20KB at 736x), (5) dedupe (same pin_id or same content → keep one).
 Always propose YOUR shortlist first — the user confirms or
 overrides before anything is deleted.
-**3b. Style-card** — for every `*_keep`/`*_maybe` file, append one block to `<batchdir>/ANALYSIS.md` (offline, pixels stay in this batch):
+**3b. Style-card** — for every `*_keep`/`*_maybe` file, **open that image file itself** (never write a card from the contact sheet — it is only for shortlisting) and append one block to `<batchdir>/ANALYSIS.md` (offline, pixels stay in this batch):
 ```markdown
 ## KEEP <nn> — <file> — <pin_url> — collected <date>
 Archetype: <onboarding / paywall / feed / detail / ... — one of the screen archetypes in the `ios-design-direction` style vocabulary>
@@ -99,7 +99,7 @@ Steal (<=3, structural): <...>
 Avoid (<=2, incl. dark-pattern / container-debt): <...>
 Informs: <what this keep feeds: a direction, a screen, a pattern>
 ```
-Rules: use the style-vocabulary names, never invent axes; describe how-it-reads, never turn a pin into a requirement or a design token.
+Rules: use the style-vocabulary names, never invent axes; describe how-it-reads, never turn a pin into a requirement or a design token; record only what the image actually shows (states you cannot see are "not shown").
 
 **3b′. Functional card (pattern batches)** — when the caller is `ios-screens` (batch
 `bN-pattern-<slug>`), write this card instead of the style card. It studies **how the
@@ -115,7 +115,7 @@ Steal (<=3, structural): <...>
 Avoid (<=2, incl. dark-pattern / container-debt): <...>
 Fits direction: <yes / no — which DD or anti-goal of the approved direction it follows or breaks>
 ```
-Rules: a pattern that breaks a DD or an anti-goal is recorded with `Fits direction: no`
+Rules: open each kept image before writing its card. `Fits direction` is judged on the **Steal** entry: if what you would take breaks a DD or an anti-goal (e.g. "no labels needed" against "every option carries a word"), the card says `Fits direction: no` — a card never steals something and calls it a fit in the same breath. A pattern that breaks a DD or an anti-goal is recorded with `Fits direction: no`
 and never chosen; a reference that suggests a feature the PRD lacks is noted for a `CR`,
 never adopted.
 

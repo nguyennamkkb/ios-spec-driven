@@ -2,6 +2,7 @@
 > Load this file ONLY when: `mode=ui` target `onboarding` (§11 ui-onboarding row).
 > Do NOT load when: splash/showcase/standard screens, or `mode=review` concept/lowfi/prototype (review reads the onboarding `SCR` / `WF-SCR` files instead).
 > Key sections: one-outcome-per-moment; narrative vs demo vs seeded content; permission priming order.
+> In the `ios-*` spec chain the whole 7–13 screen flow (sequence, personalization map, paywall, compliance) is designed by the `ios-onboarding` skill; this file supplies the craft for its narrative, quiz, demo and seeded-state screens. The "≤ 3 narrative pages" rule below limits value-narrative pages inside that longer flow — it is not a cap on the flow.
 
 ## Purpose
 
@@ -75,7 +76,7 @@ Quiz contract (all five required):
 Brief:          answerable in one tap / one short input
 Why-explained:  one line stating what changes because of the answer
 Skip:           always available, never punished
-Progress:       position shown (step x of n, n small)
+Progress:       position shown (step x of N, N = the real number of remaining steps)
 Payoff:         the answer observably shapes the demo, seed, or first screen
 ```
 

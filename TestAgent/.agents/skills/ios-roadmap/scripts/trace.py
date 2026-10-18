@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.5 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.6 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -21,7 +21,7 @@ from datetime import date
 
 # ---------------------------------------------------------------- constants
 
-ID_PATTERN = (r"(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|FL|FR|DM|PH|CR)-\d{2,3}"
+ID_PATTERN = (r"(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|AST|FL|FR|DM|PH|CR)-\d{2,3}"
               r"(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?")
 ID_RE = re.compile(r"\b" + ID_PATTERN + r"\b")
 DEF_HEADING_RE = re.compile(r"^(#{1,6})\s+`?(" + ID_PATTERN + r")`?\s*·\s*(.+?)\s*$")
@@ -33,7 +33,7 @@ LAYER = {
     "MKT": 1, "KPI": 1, "PER": 1, "F": 1, "NFR": 1,
     "DD": 2, "TOK": 2,
     "SCR": 3, "SCR.B": 3,
-    "WF": 4, "WF.S": 4,
+    "WF": 4, "WF.S": 4, "AST": 4,
     "FL": 5, "FL.E": 5,
     "FR": 6, "FR.AC": 6, "DM": 6,
     "PH": 7, "PH.T": 7,
@@ -51,6 +51,7 @@ TRACE_RULES = {
     "SCR": [{"F", "NFR"}],
     "SCR.B": [{"F", "NFR"}],
     "WF": [{"SCR"}, {"DD"}],
+    "AST": [{"SCR"}],
     "FL": [{"F"}],
     "FR": [{"SCR.B", "FL.E"}],
     "DM": [{"FR"}],
@@ -67,6 +68,7 @@ KIND_TYPES = {
     "inventory": set(),
     "screen": {"SCR", "SCR.B"},
     "wireframe": {"WF", "WF.S"},
+    "assets": {"AST"},
     "flows": {"FL", "FL.E"},
     "fr": {"FR", "FR.AC"},
     "datamodel": {"DM"},
@@ -74,7 +76,7 @@ KIND_TYPES = {
     "cr": {"CR"},
 }
 
-KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "inventory": 3, "screen": 3, "wireframe": 4,
+KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "inventory": 3, "screen": 3, "wireframe": 4, "assets": 4,
               "flows": 5, "fr": 6, "datamodel": 6, "roadmap": 7, "cr": 0}
 
 REQUIRED_HEADINGS = {
@@ -82,7 +84,7 @@ REQUIRED_HEADINGS = {
                "Open questions", "Self-check", "Changelog"],
     "prd": ["1. Overview", "2. Target platforms", "3. Personas", "4. Features",
             "5. Non-functional requirements", "6. Release plan", "7. Out of scope",
-            "Open questions", "Self-check", "Changelog"],
+            "8. Value vocabulary", "Open questions", "Self-check", "Changelog"],
     "dd": ["1. Brand spirit", "2. Visual positioning", "3. Design principles",
            "4. Design tokens", "5. Motion and feedback", "6. Accessibility",
            "Open questions", "Self-check", "Changelog"],
@@ -98,6 +100,7 @@ REQUIRED_HEADINGS = {
     "datamodel": ["Entities", "Storage", "Self-check", "Changelog"],
     "roadmap": ["1. Overview", "2. Dependency graph", "3. Phases", "4. Risks",
                 "Self-check", "Changelog"],
+    "assets": ["Changelog"],
     "cr": ["Change requests"],
 }
 
@@ -119,7 +122,18 @@ NAV_VALUES = {"push", "sheet", "fullScreenCover", "tab", "replace", "pop", "dism
 ENTRY_VALUES = {"first-launch", "launch", "notification", "widget", "deeplink", "shortcut",
                 "live-activity", "watch-launch", "extension"}
 PRIORITY_VALUES = {"Must", "Should", "Could", "Won't"}
-SCR_KINDS = {"main", "splash", "onboarding"}
+SCR_KINDS = {"main", "home", "splash", "onboarding"}
+ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
+# One image per asset: a spec line `<aspect> · <size> · SCR-NN`, then copy-ready ```prompt and ```negative blocks.
+AST_BLOCKS = ("prompt", "negative")
+# Asked in words, generators paint a checkerboard into the pixels; transparency is a generator setting.
+TRANSPARENCY_RE = re.compile(r"\b(transparen\w*|alpha|checker\w*)\b", re.IGNORECASE)
+# Coverage keeps art filling its slot: a percentage of the frame, or the edges that crop it.
+COVERAGE_RE = re.compile(r"\d+\s*(?:%|percent)|\bedges?\b", re.IGNORECASE)
+AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
+HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
+GROUND_RE = re.compile(r"(?<!dark )\bground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
+IMAGE_SLOT_RE = re.compile(r"·\s*image\s*·", re.IGNORECASE)
 FILE_STATUS = {"draft", "review", "approved", "stale"}
 CR_STATUS = {"open", "accepted", "rejected"}
 MIN_PHASES = 15
@@ -218,6 +232,7 @@ class Item:
         self.line = line
         self.level = level
         self.fields = {}
+        self.blocks = {}
         self.trace = []
         self.body_refs = set()
 
@@ -295,6 +310,8 @@ def classify(rel):
         return "inventory"
     if rel.startswith("03-screens/") and re.match(r"SCR-\d{2}", name):
         return "screen"
+    if rel == "04-wireframes/_assets.md":
+        return "assets"
     if rel.startswith("04-wireframes/") and re.match(r"WF-SCR-\d{2}", name):
         return "wireframe"
     if rel == "05-flows.md":
@@ -407,7 +424,23 @@ def parse_body(sf, start, items, refs):
                 break
             it.fields[fm_.group(1)] = fm_.group(2)
             k += 1
-        it.trace = ID_RE.findall(it.fields.get("Trace", ""))
+        if it.type == "AST" and k < end and not lines[k].lstrip().startswith(("```", "#")):
+            it.fields["Spec"] = lines[k].strip()
+            it.trace = ID_RE.findall(lines[k])
+        j = idx + 1
+        while j < end:
+            if not lines[j].lstrip().startswith("```"):
+                j += 1
+                continue
+            info = lines[j].strip()[3:].strip().lower()
+            close = j + 1
+            while close < end and not lines[close].lstrip().startswith("```"):
+                close += 1
+            if info in AST_BLOCKS:
+                it.blocks[info] = " ".join(x.strip() for x in lines[j + 1:close] if x.strip())
+            j = close + 1
+        if not it.trace:
+            it.trace = ID_RE.findall(it.fields.get("Trace", ""))
         for j in range(idx + 1, end):
             for r in ID_RE.findall(lines[j]):
                 if r != it.id:
@@ -540,6 +573,9 @@ class Model:
         self._check_targets(r)
         self._check_visual_research(r)
         self._check_direction(r)
+        self._check_brief(r)
+        self._check_naming(r)
+        self._check_assets(r)
         self._check_coverage(r)
         self._check_flows(r)
         self._check_roadmap(r)
@@ -818,6 +854,103 @@ class Model:
                 ids = {i for line in self._section(f, "Direction check") for i in ID_RE.findall(line)}
                 if not any(id_type(i) == "DD" for i in ids):
                     r.err(f"[direction] {f.rel}: ## Direction check cites no DD", layer)
+                if not any(re.search(r"Vocabulary:.*PRD §8", line) for line in self._section(f, "Direction check")):
+                    r.err(f"[direction] {f.rel}: ## Direction check has no 'Vocabulary: PRD §8' line", layer)
+
+    def _subsection(self, f, heading2, heading3):
+        """Lines of `### heading3` inside `## heading2`, or None when absent."""
+        out, inside, found = [], False, False
+        for line in self._section(f, heading2):
+            if line.startswith("### "):
+                inside = line[4:].strip() == heading3
+                found = found or inside
+                continue
+            if inside:
+                out.append(line)
+        return out if found else None
+
+    def _check_brief(self, r):
+        """The Direction brief names every DD, so downstream files and subagents get all of them."""
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if not dd:
+            return
+        brief = self._subsection(dd, "2. Visual positioning", "Direction brief")
+        if brief is None:
+            r.err("[direction] 02-design-direction.md has no '### Direction brief' under ## 2. Visual positioning", 2)
+            return
+        named = {i for line in brief for i in ID_RE.findall(line)}
+        missing = [d.id for d in self.of_type("DD") if d.file == dd.rel and d.id not in named]
+        if missing:
+            r.err("[direction] Direction brief misses " + ", ".join(sorted(missing)) + " — list every DD with its arbitration sentence", 2)
+
+    def _check_naming(self, r):
+        """Wireframe files mirror their screen file: SCR-NN-<slug>.md ↔ WF-SCR-NN-<slug>.md."""
+        slugs = {}
+        for f in self.files:
+            m = re.match(r"SCR-(\d{2})-(.+)\.md$", os.path.basename(f.rel))
+            if f.kind == "screen" and m:
+                slugs[m.group(1)] = m.group(2)
+        for f in self.files:
+            m = re.match(r"WF-SCR-(\d{2})(?:-(.+))?\.md$", os.path.basename(f.rel))
+            if f.kind != "wireframe" or not m:
+                continue
+            want = slugs.get(m.group(1))
+            if want and m.group(2) != want:
+                r.err(f"[naming] {f.rel}: rename to 04-wireframes/WF-SCR-{m.group(1)}-{want}.md (same slug as its screen file)", 4)
+
+    def _check_assets(self, r):
+        """Image assets: one spec line and copy-ready blocks per AST, every image slot cites one, prompts state the palette and screen ground."""
+        for a in self.of_type("AST"):
+            loc = f"{a.file}:{a.line}"
+            spec = a.fields.get("Spec", "")
+            parts = [p.strip() for p in spec.split("·")]
+            if set(a.fields) - {"Spec"} or len(parts) != 3:
+                r.err(f"[asset] {loc}: {a.id} needs one line `<aspect> · <size> · SCR-NN` under its heading", 4)
+            else:
+                if parts[0] not in AST_ASPECTS:
+                    r.err(f"[asset] {loc}: aspect '{parts[0]}' is invalid ({' | '.join(sorted(AST_ASPECTS))})", 4)
+                if not re.search(r"\bpt\b", parts[1]) or "@3x" not in parts[1]:
+                    r.err(f"[asset] {loc}: {a.id} size needs pt and @3x px, e.g. `120 pt (@3x 360 px)`", 4)
+                if not any(id_type(i) == "SCR" for i in ID_RE.findall(parts[2])):
+                    r.err(f"[asset] {loc}: {a.id} must name the SCR-NN it appears on", 4)
+            for block in AST_BLOCKS:
+                if not a.blocks.get(block):
+                    r.err(f"[asset] {loc}: {a.id} is missing its ```{block} block", 4)
+            m = TRANSPARENCY_RE.search(a.blocks.get("prompt", ""))
+            if m:
+                r.err(f"[asset] {loc}: {a.id} prompt asks for '{m.group(0)}' in words — paint the solid Ground hex; transparency is a generator setting", 4)
+            if a.blocks.get("prompt") and not COVERAGE_RE.search(a.blocks["prompt"]):
+                r.err(f"[asset] {loc}: {a.id} prompt states no coverage — say how much of the frame the art fills (e.g. 'spans 90 percent of the width') or which edges crop it", 4)
+        onboarding = {s.id for s in self.of_type("SCR") if clean_enum(s.fields.get("Kind", "")) == "onboarding"}
+        for f in self.files:
+            if f.kind != "wireframe":
+                continue
+            slots = [line for line in self._section(f, "Content slots") if IMAGE_SLOT_RE.search(line)]
+            for line in slots:
+                if not any(id_type(i) == "AST" for i in ID_RE.findall(line)):
+                    r.err(f"[asset] {f.rel}: image slot without an AST-NN → \"{line.strip()[:60]}\"", 4)
+            m = re.match(r"WF-SCR-(\d{2})", os.path.basename(f.rel))
+            if m and f"SCR-{m.group(1)}" in onboarding and not slots:
+                r.warn(f"[asset] {f.rel}: onboarding wireframe has no image slot — check the archetype's image need", 4)
+        assets = next((f for f in self.files if f.kind == "assets"), None)
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if assets:
+            palette = self._subsection(dd, "4. Design tokens", "Imagery palette") if dd else None
+            allowed = {h.lower() for line in (palette or []) for h in HEX_RE.findall(line)}
+            used = {h.lower() for line in assets.lines for h in HEX_RE.findall(line)}
+            if used and palette is None:
+                r.err("[asset] 04-wireframes/_assets.md uses hex values but 02-design-direction.md has no '### Imagery palette' under ## 4. Design tokens", 4)
+            elif used - allowed:
+                r.err("[asset] 04-wireframes/_assets.md uses hex values outside the confirmed Imagery palette: " + ", ".join(sorted(used - allowed)), 4)
+            # Every prompt names the screen background it sits on, so the image matches the app.
+            grounds = {h.lower() for line in palette or [] for h in GROUND_RE.findall(line)}
+            for a in self.of_type("AST"):
+                loc = f"{a.file}:{a.line}"
+                prompt = {h.lower() for h in HEX_RE.findall(a.blocks.get("prompt", ""))}
+                if a.blocks.get("prompt") and not prompt:
+                    r.err(f"[asset] {loc}: {a.id} prompt names no hex colour — state the palette hex values", 4)
+                elif prompt and grounds and not prompt & grounds:
+                    r.err(f"[asset] {loc}: {a.id} prompt does not name the screen ground ({', '.join(sorted(grounds))})", 4)
 
     def inventory_plan(self):
         """F mapped to screens in _inventory.md (lines holding both F-xx and SCR-xx)."""
@@ -834,28 +967,42 @@ class Model:
         return planned
 
     def _check_screen_kinds(self, r):
-        """iPhone splash/onboarding must be numbered before every main screen; at most 1 splash."""
-        first, main, splash = [], [], []
+        """iPhone order: splash (optional, SCR-01) → onboarding (7–13, consecutive) → home (one) → other main screens."""
+        by_kind = defaultdict(list)
         for s in self.of_type("SCR"):
             kind = clean_enum(s.fields.get("Kind", "main")) or "main"
             if kind not in SCR_KINDS:
-                r.err(f"[field] {s.file}:{s.line}: Kind '{kind}' is invalid (main | splash | onboarding)", 3)
+                r.err(f"[field] {s.file}:{s.line}: Kind '{kind}' is invalid (main | home | splash | onboarding)", 3)
                 continue
             if kind != "main" and s.surface != BASE_TARGET:
-                r.err(f"[onboarding] {s.file}:{s.line}: Kind: {kind} is only allowed on Surface: {BASE_TARGET}", 3)
+                r.err(f"[order] {s.file}:{s.line}: Kind: {kind} is only allowed on Surface: {BASE_TARGET}", 3)
                 continue
-            if s.surface != BASE_TARGET:
-                continue
-            (first if kind != "main" else main).append(s)
-            if kind == "splash":
-                splash.append(s)
+            if s.surface == BASE_TARGET:
+                by_kind[kind].append(s)
+        if not any(by_kind.values()):
+            return
+        num = lambda x: id_number(x.id)
+        splash, onb, home, main = (sorted(by_kind[k], key=num) for k in ("splash", "onboarding", "home", "main"))
         if len(splash) > 1:
-            r.err(f"[onboarding] {len(splash)} splash screens (" + ", ".join(x.id for x in splash) + "); at most 1", 3)
-        if first and main:
-            top = max(first, key=lambda x: id_number(x.id))
-            low = min(main, key=lambda x: id_number(x.id))
-            if id_number(top.id) > id_number(low.id):
-                r.err(f"[onboarding] {top.id} ({clean_enum(top.fields.get('Kind'))}) must be numbered before every main screen, but main screen {low.id} has a lower number", 3)
+            r.err(f"[order] {len(splash)} splash screens (" + ", ".join(x.id for x in splash) + "); at most 1", 3)
+        if splash and num(splash[0]) != 1:
+            r.err(f"[order] the splash {splash[0].id} must be SCR-01", 3)
+        if not ONBOARDING_MIN <= len(onb) <= ONBOARDING_MAX:
+            r.err(f"[onboarding] {len(onb)} onboarding screens — {ONBOARDING_MIN}–{ONBOARDING_MAX} required (ios-onboarding)", 3)
+        first = min(len(splash), 1) + 1
+        if [num(x) for x in onb] != list(range(first, first + len(onb))):
+            r.err(f"[order] onboarding screens must be numbered consecutively from SCR-{first:02d}, right after the splash", 3)
+        if not home:
+            r.err("[order] no iPhone screen has Kind: home — the first screen after onboarding is the home", 3)
+            return
+        if len(home) > 1:
+            r.err("[order] " + ", ".join(x.id for x in home) + " all have Kind: home; exactly one is allowed", 3)
+        want = first + len(onb)
+        if num(home[0]) != want:
+            r.err(f"[order] home {home[0].id} must be SCR-{want:02d}, right after the last onboarding screen", 3)
+        for s in main:
+            if num(s) < num(home[0]):
+                r.err(f"[order] main screen {s.id} is numbered before home {home[0].id}", 3)
 
     def _check_coverage(self, r):
         self._check_screen_kinds(r)
@@ -988,7 +1135,7 @@ class Model:
                     continue
                 f = next((x for x in self.files if x.rel == it.file), None)
                 if f and f.status == "approved":
-                    r.warn(f"[CR] {cr.id} is open and affects {a} in approved file {f.rel}")
+                    r.err(f"[CR] {cr.id} is open and affects {a} in approved file {f.rel} — resolve it before approving", KIND_LAYER.get(f.kind, 0))
 
 
 # ---------------------------------------------------------------- output files
@@ -1133,6 +1280,15 @@ def cmd_gate(args):
                 print(f"❌ {f.rel}: {f.status or 'no status'} — needs user approval (approved)")
                 ok = False
     norm = [t.rstrip("/")[:-3] if t.rstrip("/").endswith(".md") else t.rstrip("/") for t in args.targets]
+    gated = {f.rel for f in m.files if any(f.rel[:-3] == t or f.rel.startswith(t + "/") for t in norm)}
+    for cr in m.of_type("CR", active_only=False):
+        if clean_enum(cr.fields.get("Status", "")) != "open":
+            continue
+        hit = sorted({a for a in ID_RE.findall(cr.fields.get("Affects", ""))
+                      if m.by_id.get(a) and m.by_id[a].file in gated})
+        if hit:
+            print(f"❌ {cr.id} is open and affects {', '.join(hit)} — the user must accept or reject it first")
+            ok = False
     for (f, name, ver, cur) in m.stale_files():
         if any(f.rel[:-3] == t or f.rel.startswith(t + "/") for t in norm):
             print(f"⚠️  {f.rel}: written from {name}@{ver}, upstream is now {cur} (stale)")

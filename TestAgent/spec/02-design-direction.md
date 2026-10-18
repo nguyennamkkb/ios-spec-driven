@@ -1,24 +1,23 @@
 ---
 spec: 02-design-direction
 version: 0.1
-status: approved
+status: review
 built_from:
   - 01-prd@0.1
-  - 00-market@0.1
-updated: 2026-10-18
+updated: 2026-10-19
 ---
 
-# Design Direction · MoodTracker
+# Design Direction · Moodtracker (working title)
 
 ## 1. Brand spirit
 
 | Quality | Not | Serves |
 |---|---|---|
-| steady | clinical | PER-01 — the app holds a low evening without examining it |
-| plain-spoken | dumbed-down | PER-02 — the weekly sentence names a cause in ordinary words (MKT-02) |
-| warm | cute | PER-01 — warmth comes from the tint, the serif question and the greeting, never from a mascot |
-| disciplined | empty-for-style | PER-01, PER-02 — one accent, one question, at most two type families; every removed thing must be replaced by information |
-| private by default | secretive | NFR-03 — nothing leaves the device, and the app says so in one line instead of a policy screen |
+| Warm | cute for cuteness' sake — warmth comes from one honest character, not from a cast of mascots | PER-01 |
+| Bright | loud — a white page, one accent and five pastel marks; nothing competes with the day's check-in | PER-01 |
+| Playful | a game — no currency, no shop, no collectibles, no reward loop | PER-01 |
+| Legible | clinical — plain words and faces, no symptom jargon, no medical chart | PER-03 |
+| Honest | preachy — the app states what the data shows, including "not enough data yet" | PER-02 |
 
 ## 2. Visual positioning
 
@@ -26,541 +25,570 @@ updated: 2026-10-18
 
 | Batch | Queries | Keeps | GROUPING verdict |
 |---|---|---|---|
-| `references/visual-research/b1-direction-quiet-signal/` | 4 (dark-first) | 4 | Group A "Quiet typographic surface" + Group B "Instrument panel" taken for structure only; Group C archived; the batch palette is out of scope after the 2026-10-18 white-ground instruction |
-| `references/visual-research/b2-direction-warm-ritual/` | 4 | 11 | Group A "One page, one day" and Group B "Warm data" taken; Group C "State in one word" taken as the check-in component only |
-| `references/visual-research/b3-direction-light-ground/` | 4 (white ground) | 10 | all three taken: Group A "White ground, no surfaces" is the ground rule, Group C "One question at a time" is the check-in, Group B "One reading, one object" is history |
+| `references/visual-research/b1-direction-light-playful/` | playful light mood tracker ios app design · bright cheerful mobile application interface light mode pastel · friendly rounded illustration mobile app ui light | 4 | Take G1 "five faces, one filled control" as the check-in scale, G2 "the week as seven slots" as the always-present strip, G4 "one character, one prop" as the character; G3 "the mood is the day cell" only for the year view; archive gradient/coloured grounds and habit-checklist framing |
+| `references/visual-research/b2-direction-tactile-object/` | physical object metaphor mobile app ui stones tokens · tactile mood tracker interface design · minimal one tap habit check in ios widget | 3 | Take G2's seven-circle week strip (check vs faded day, never hue alone) for the widget and Lock Screen and G1's dot-grid + one oversized number + one-filled-control rule for status; take G3's face-per-day grid for the year view but reject its single-hue family; archive dark object photography and streak-badge widgets |
+| `references/visual-research/b3-direction-editorial-letter/` | editorial typography mobile app weekly review · single sentence insight data storytelling app | 3 | Keep G1 "the written sheet" (kicker, oversized title, quiet body, hairline rules, no card) as the letter's reading layout and G2 "one claim, one number, one illustration" as the letter's opening block; archive the data-viz tables and chart references |
+
+User filter applied at selection (2026-10-19): a light interface on a white ground only — dark-first, coloured-ground and gradient-ground references were dropped in all three batches.
 
 ### Competitors
 
-| Competitor | Visual language | Weakness we answer (from reviews) | Gap |
+`market: skipped`, so every line below is an `Assumption:` anchored to the competitor named in the approved `01-prd`.
+
+| Competitor | Visual language | Weakness we answer | Gap |
 |---|---|---|---|
-| Daylio | colourful emoji bubbles, playful icon grid, calendar-as-signature | the advanced statistics that would explain a pattern sit behind premium, and its year grid cannot show two variables at once (MKT-03) | a plain sentence on a white page, with the count behind it |
-| Bearable | dense multi-colour metric rows, dark-heavy, long customisable lists | users report a full day of logging taking over 10 minutes and feeling overwhelming (MKT-01 weakness column) | one question per screen, no metric list on the entry path |
-| How We Feel | bright full-bleed colour fields, emoji grid, science-forward copy | strong emotion vocabulary but no user-defined context layer and no reading of the user's own pattern (MKT-09, MKT-07) | tags feed the sentence, so the explanation is about the user's own week |
-| Apple Health · State of Mind | system grey/blue, form-like, chart history | a fixed vocabulary with no tags and no explanation of a pattern (MKT-09) | the explanation layer the OS deliberately does not provide |
+| Daylio | Multi-colour emoji wall, dense icon grid of activities, gamified streak badges | `Assumption:` (01-prd F-01, F-04) the free tier caps history and reminders, and the icon grid makes a two-tap log feel like a form | a five-face row that never grows into a grid, and a week strip that shows real history for free |
+| Bearable | Clinical dashboard, many customisable rows, symptom-chart language | `Assumption:` (01-prd F-03, F-05) depth arrives as a long form and the interpretation is a correlation table | detail lives *after* the entry, and the interpretation is one written sentence |
+| Finch | Mascot-driven game surface, reward shop, confetti and unlocks | `Assumption:` (01-prd F-15) the reward economy is what makes it read as a game rather than a journal | one character, zero currency: warmth without a reward loop |
+| How We Feel | Grid-of-emotions wall, institutional plainness, multi-tab analysis | `Assumption:` (01-prd F-03, F-08) every check-in requires a "what's contributing" step | the face row commits the feeling; contributing factors are an offer afterwards |
+| Money-mood trackers generally | Urgency paywalls, countdown offers, "unlock your potential" copy | `Assumption:` (01-prd F-07) forbids urgency devices and locks the core loop | a paywall that sells the letter and long history, never the act of logging |
 
 ### Chosen direction
 
-**Chosen direction:** "Sentence first, day as page" — chosen by the user on 2026-10-18. Reason: the user asked for the explanation spine together with the day-as-page history and the glanceable reading of the other two options (a blend: C as the spine, A's day page as the history unit, B's today reading and week dots at the top of Home).
+**Chosen direction:** "One small creature, one year" + the weekly letter band — chosen by the user on 2026-10-19. Reason: it keeps one-tap logging and never punishes a missed day, it carries natively to the widget and Live Activity targets, and it delivers the requested light, playful interface on a white ground.
 
-#### Direction C · Sentence first, day as page
-informed-by: references/visual-research/b3-direction-light-ground/ANALYSIS.md#Group-C, references/visual-research/b2-direction-warm-ritual/ANALYSIS.md#Group-A, references/visual-research/b3-direction-light-ground/ANALYSIS.md#Group-B, references/visual-research/b1-direction-quiet-signal/ANALYSIS.md#Group-A
+#### Direction B · One small creature, one year
+informed-by: references/visual-research/b1-direction-light-playful/ANALYSIS.md#G1
 
-- Mental model: the spine of the app is one sentence about what moves the user's mood; the diary is raw material and the sentence is the product. History is a stack of days, each day a page.
-- Gesture vocabulary (signature gestures): the weekly sentence expands on tap into the drivers behind it, and again into the entries that produced it (progressive disclosure); the day page is reached by scrolling the sentence stack or by a visible day stepper — the horizontal day gesture is a shortcut, never the only path.
-- Information pacing: outcome-first — sentence, then drivers, then entries; the check-in is one question at a time.
-- Motion personality: restrained, with exactly one expressive beat — the sentence assembling when a new week's result arrives.
-- Navigation bet: single stack (no tab bar): Home (today reading + sentence) → day pages → entry, plus a persistent bottom "Check in" control.
-- Entry path (cold start → first value): first launch shows the pre-sentence state — today's reading with an empty mark, a question card that starts the first check-in, and a one-line note saying what the app will show after a week. No onboarding carousel, no permission request (CloudKit needs none).
-- Structural bet (assumes / sacrifices): assumes explanation is why people return and that a check-in is a five-second interruption, so a single question is acceptable; sacrifices browsability — someone who only wants to see yesterday takes one extra step, and there is no dashboard to admire.
-- Anti-goal(s): never a chart without a sentence (≤ 1 chart per screen); at most 1 question per screen; the week sentence ≤ 14 words and ≤ 3 lines at the largest Dynamic Type; at most 2 type families; at most 1 accent colour per view; no numeral without a label on any target.
-- Personality levers: density sparse · geometry precise-to-soft (inputs precise, cards soft) · contrast quiet, with one heightened moment (the sentence) · typography expressive in exactly two roles · imagery functional, admitted only in the evening empty state · whitespace spacious · layering flat with tonal grouping · motion restrained with one weekly beat.
-- Fits best: PER-01 (the sofa moment is answered by the sentence) and PER-02 (the check-in fits between meetings; the sentence is what he brings to therapy). Serves best: F-01, F-03 (its whole point), F-05, F-10 (the export is the sentence set). Serves worst: F-04 (history is a stack of pages, not a chart wall) and F-06 (a sentence does not miniaturise; see section 7).
-- On other targets: Widget — the today reading in one line plus a one-tap log control, and the sentence's declared short form, never a truncation of the long one; Apple Watch — the check-in (three answers, one question) plus a complication that shows whether today has an entry; Extension:intents — answers with the sentence or the today reading, and logs one answer.
-- Risk: with little data the sentence layer does not exist yet, and the product must own that state rather than fill it with onboarding promotion.
+- Mental model: ambient — the user keeps one small creature whose shape and tint reflect how the week is going; the creature *is* the status, and it hands over a written letter once a week.
+- Gesture vocabulary (signature gestures): tap one of five faces (signature: the mark drops into the week and the creature reacts — a hop plus a tint change); drag horizontally along the week strip to scrub days; pinch the strip open into the year field (visible alternative: a "Week / Year" segmented control).
+- Information pacing: context-first — creature, then the five faces, then the week strip; the letter appears in place of the strip's lower band when it is ready.
+- Motion personality: expressive but scarce — at most two animated elements on a screen; the reaction is the confirmation.
+- Navigation bet: gesture-first with a discoverable alternative — one hub (home) plus a bottom bar for Days, Letter and Settings; day detail is a sheet.
+- Entry path (cold start → first value): the first screen is the five faces; the first tap both records the mood and creates the creature (the check-in *is* the onboarding). Two tooltips at most, no carousel; explanation screens come after the first mark.
+- Structural bet (assumes / sacrifices): assumes that warmth, not obligation, is what makes the twentieth day happen; sacrifices analytic density — impact insights and the year field sit one level deeper behind Days.
+- Anti-goal(s): no currency, shop or collectible of any kind; at most 2 animated elements per screen; the creature never displays a score, number or ranking and never looks disappointed at the user; no reward loop for checking in twice.
+- Personality levers: density sparse · geometry soft · contrast quiet · typography neutral-to-expressive · imagery immersive but single-object · whitespace spacious · layering flat · motion expressive
+- Fits best: PER-01 · Serves best / worst: F-01, F-02, F-04 / F-05 (a letter is text, so it needs the adopted A band to carry it)
+- On other targets: widget — the creature mark plus the five faces on the Home and Lock Screen, and the evening Live Activity prompt reuses the same faces; the letter never appears inside a widget (tapping opens the letter band in the app).
+- Risk: can be read as a game, which is why the anti-goals are hard (no economy, no score, no guilt); a character is the most expensive asset in the project, so it must be a single flat vector drawn at build time, not a rendered image per state.
 
 ### Identity Statement
 
-With the logo hidden, the app is recognisable as a white page that says one thing a week about you, and asks one thing a day. Where the competition shows colour-coded grids and metric rows, this app shows a serif sentence with a count underneath, and one question at a time on a plain ground.
+With the logo hidden, this is the app where a white page holds one small pastel blob, five soft faces are the only controls on the screen, and once a week the blob hands over a letter written in one sentence. Nothing counts at the user, nothing is locked behind watching, and no shop exists.
 
-1. Visual signature: white page ground; one serif used in exactly two roles (the weekly sentence and the daily question) while everything else stays in neutral system type; one warm tint that marks today and nothing else.
-2. Interaction signature: the sentence assembles once a week and the check-in is a single answer — the whole loop is one sentence in, one question out.
-3. Structural signature: a one-line today strip (today's mark, today's energy, the day's driver when known) that stays with the user while they move from the sentence to a day page to the entries.
+1. Visual signature: one flat pastel **blob** alone on a white page — never a scene, never a second character — with the same five marks (shape + face) reused at hero size, at day-mark size in the strip, and at widget size.
+2. Interaction signature: tapping a face drops a mark into the week and the blob answers with a hop and a tint change — that reaction is the entire confirmation; with Reduce Motion it becomes an instant tint change with a haptic.
+3. Structural signature: the week strip is always on screen — seven marks between the blob and the faces, with empty days as blank slots rather than warnings — and the weekly letter takes the strip's lower band when it is ready.
 
 ### Direction brief
 
-- Direction: Sentence first, day as page — the app says one thing a week about what moves your mood, and asks one thing a day.
-- Signatures: visual — white page, one serif in two roles, one warm tint for today · interaction — one answer check-in, one weekly sentence that expands to drivers then entries · structural — a persistent one-line today strip.
-- Principles: DD-01 spacing before containers · DD-02 one accent, on the commit only · DD-03 the question is the interface · DD-04 the sentence is the product (≤14 words) · DD-05 words before chrome · DD-06 one reading per view · DD-07 no guilt mechanics · DD-08 surfaces only with a reason.
-- Anti-goals: no chart without a sentence · ≤1 question per screen · ≤2 type families · ≤1 accent per view · no numeral without a label (any target) · no gradient anywhere · mood never carried by colour alone.
-- Motifs: the serif sentence · the today tint · hairline only at input boundaries · dot row for the week · page-shaped day · one weekly reveal.
-- Tokens: color.surface.page, color.surface.today, color.text.primary/secondary, color.accent.commit, color.mark.mood, color.status.error/pending · type.display/sentence/title/body/caption · space.step · shape.control/container · border.input/state · material.tonal/overlay · elevation.flat/floating · imagery.empty/mood-mark · motion.feedback/transition/reveal · haptic.select/success · icon.system · plus watch.*, widget.*, extension.* in section 7.
+- Direction: One small creature, one year (+ the weekly letter band) — a white page, one pastel blob holding the week, five faces as the only controls.
+- Signatures: visual — one flat pastel blob, one object per screen, the same five marks at every size · interaction — tap a face, the mark drops, the blob reacts (signature confirmation, reduced-motion variant) · structural — the always-present week strip with blank slots for empty days, and the weekly letter replacing its lower band.
+- Principles (one line per DD, with its arbitration sentence):
+  - DD-01 — When any choice adds a confirmation, a required field or a second screen before the mood is recorded, that choice loses.
+  - DD-02 — When a mechanic can make the user feel behind (streak, missed-day counter, disappointed character), remove the mechanic.
+  - DD-03 — When a playful treatment competes with the legibility of a control, a price or a label, legibility wins.
+  - DD-04 — When a check-in can be expressed as a single row of five faces or as a form, the row wins.
+  - DD-05 — When a tint is the only difference between two states, add a face, a shape or a word.
+  - DD-06 — When a screen could show a scene of several characters or one, show one.
+  - DD-07 — When spacing and type can group content, no container may be added.
+  - DD-08 — When a bright element competes with the primary action of the screen, brightness yields to the action.
+- Anti-goals: no currency, shop or collectible; ≤ 2 animated elements per screen; no score, number or ranking on the blob; the blob never looks disappointed; no reward for a second check-in in one day; `color.accent.primary` fills at most one control per screen.
+- Motifs: one object per screen on a soft colour field · the five marks reused at hero, strip and widget size · blank slots instead of broken streaks · oversized quiet title over a short grey line · illustrated field above sober chrome.
+- Tokens: `color.*` surface.page, surface.tonal, text.primary, text.secondary, accent.primary, mood.rough/low/even/good/bright, status.error, status.success · `type.*` display, title, body, label · `space.*` xs…xl · `shape.*` container, pill, mark · `border.focus` · `material.*` tonal, overlay · `elevation.*` flat, floating · `imagery.*` hero, colorfield, empty, success · `motion.*` feedback, transition, celebrate · `haptic.*` select, success · `icon.*` home, days, letter · widget tokens `widget.*`.
 
 ### Directions archive
 
 | Direction | Why rejected | Why the winner wins |
 |---|---|---|
-| A · The daily page | The pager was the whole navigation and hairline geometry was the only grouping; the stress test found the rough-day path gesture-only (blocker), no visible day control, and the least portable geometry for tinted widgets and the largest Dynamic Type | Its day page survives as the history unit inside the winner, where the sentence stays the spine and the day gesture is only a shortcut |
-| B · Readings | Three readings across four targets doubles the product per surface; the dial becomes a second mood vocabulary beside words-and-shapes; the stress test warned it collapses into a dashboard plus a form, repeating the competitor weaknesses | Its today reading and week-dot row survive at the top of Home, without the tab structure and without the dial |
+| A "The week reads back to you" (outcome-first letter hub) | Outcome-first home buries the one-tap promise the product is sold on, and a letter does not fit the widget or Live Activity targets | B keeps the same letter as a weekly band while the home stays a one-tap surface; B also carries to the widget natively |
+| C "Your year as handwriting" (mark field on a white page) | Least playful of the three against the user's light + playful request; the mark field risks becoming decoration if value rides on tint alone | B satisfies the playful request through artwork while DD-05 keeps meaning on faces and words; C's mark field survives inside B as the year view |
+| A's letter band (adopted into B) | — | Adopted: the weekly letter is B's paid payoff, so F-05 keeps its place without changing B's mental model |
 
 ## 3. Design principles
 
-### DD-01 · Spacing before containers
-Trace: PER-01, NFR-04
-informed-by: references/visual-research/b3-direction-light-ground/ANALYSIS.md#Group-A
+### DD-01 · One tap commits the feeling
+Trace: PER-01, F-01
 Status: active
 
-**Arbitration:** When a grouping could be expressed by a container or by spacing, spacing wins; a container needs a named reason from the surface levels.
+**Arbitration:** When any choice adds a confirmation, a required field or a second screen before the mood is recorded, that choice loses.
 
-- Do: separate the day page's sections with `space.l`, and mark today with `material.tonal` instead of a card edge.
-- Don't: wrap the check-in in a card, or hold three equally important blocks in three bordered cards. (An anti-goal from the chosen direction.)
+- Do: tapping one of the five faces saves the entry immediately; the optional note/activity sheet opens afterwards, from the saved entry.
+- Don't: an "Are you sure?" alert, a required activity tag, or a save button under the faces.
 
-### DD-02 · One accent, one meaning
-Trace: PER-02, MKT-08
-informed-by: references/visual-research/b2-direction-warm-ritual/ANALYSIS.md#Group-C
+### DD-02 · Warmth, never debt
+Trace: PER-01, F-04
+informed-by: references/visual-research/b1-direction-light-playful/ANALYSIS.md#G2
 Status: active
 
-**Arbitration:** When two elements compete for attention in one view, only the commit action may carry the accent.
+**Arbitration:** When a mechanic can make the user feel behind (streak, missed-day counter, disappointed character), remove the mechanic.
 
-- Do: the mood shapes are neutral until the user commits; the accent appears on "Save" and on the today tint.
-- Don't: accent on a selected mood shape and on the save control in the same view, and never an accent used as decoration on the paywall (billing trust is an open complaint, MKT-08).
+- Do: a week with three empty days shows three blank slots in the strip and the blob keeps its colour (the reference's "+" slot, b1 keep 01).
+- Don't: "You broke your 5-day streak", a frown on the blob, or a badge that expires.
 
-### DD-03 · The question is the interface
-Trace: PER-01, PER-02
-informed-by: references/visual-research/b3-direction-light-ground/ANALYSIS.md#Group-C
+### DD-03 · Playfulness lives in the artwork, chrome stays sober
+Trace: PER-01, F-07
+informed-by: references/visual-research/b1-direction-light-playful/ANALYSIS.md#G1
 Status: active
 
-**Arbitration:** When a screen could show both the question and the data that will result from it, the question wins and the data moves to the next view.
+**Arbitration:** When a playful treatment competes with the legibility of a control, a price or a label, legibility wins.
 
-- Do: the evening check-in is one question — "how did today feel?" — with one answer; the tags appear after the answer, never before it.
-- Don't: a form with mood, energy, tags, note and a sleep field on one screen (the failure the competitor reviews describe, MKT-01).
+- Do: the blob and the illustration field carry all the colour; buttons, lists and the paywall are ink on white with one accent.
+- Don't: a gradient page ground behind text, a playful display face for prices, or confetti over a paywall.
 
-### DD-04 · The sentence is the product
-Trace: PER-02, MKT-02
-informed-by: references/visual-research/b2-direction-warm-ritual/ANALYSIS.md#Group-B
+### DD-04 · The scale is the screen
+Trace: PER-02, F-01
+informed-by: references/visual-research/b1-direction-light-playful/ANALYSIS.md#G1
 Status: active
 
-**Arbitration:** When a chart and a sentence could carry the same finding, the sentence wins and the chart becomes optional disclosure behind it.
+**Arbitration:** When a check-in can be expressed as a single row of five faces or as a form, the row wins.
 
-- Do: the weekly insight is a sentence with the count behind it ("your best days were the 4 days you logged sleep over 7h"), and it stays ≤ 14 words.
-- Don't: a line chart with a caption, or a sentence longer than three lines at the largest Dynamic Type.
+- Do: five faces as the first band of home, each with its word underneath, all five reachable by thumb (b1 keep 10).
+- Don't: a wheel picker, a slider combined with a tag step, or a mood list that needs scrolling.
 
-### DD-05 · Words before chrome
-Trace: PER-01, MKT-07
-informed-by: references/visual-research/b2-direction-warm-ritual/ANALYSIS.md#Group-C
+### DD-05 · Meaning never rides on colour alone
+Trace: NFR-05, F-01
+informed-by: references/visual-research/b2-direction-tactile-object/ANALYSIS.md#G3
 Status: active
 
-**Arbitration:** When a state could be shown as a labelled word or as an icon, the labelled word wins.
+**Arbitration:** When a tint is the only difference between two states, add a face, a shape or a word.
 
-- Do: every mood option carries one plain-language line so a user who cannot name the feeling still finds their word (MKT-07), and the day page lists values as labelled rows.
-- Don't: an emoji grid with no words, or an icon-only toolbar as the way into history.
+- Do: each of the five moods has its own mark shape, its own face and its word ("Rough", "Low", "Even", "Good", "Bright"); a widget day is a check mark or a faded day, never a hue shift (b2 keep 29).
+- Don't: five identical dots separated only by hue, in the strip, the year field or a chart.
 
-### DD-06 · One reading per view
-Trace: PER-02, MKT-05
-informed-by: references/visual-research/b3-direction-light-ground/ANALYSIS.md#Group-B
+### DD-06 · One creature, one idea per surface
+Trace: PER-01, F-02
+informed-by: references/visual-research/b1-direction-light-playful/ANALYSIS.md#G4
 Status: active
 
-**Arbitration:** When two metrics could share a view, the one that answers that view's question wins and the other moves to the next view.
+**Arbitration:** When a screen could show a scene of several characters or one, show one.
 
-- Do: Home leads with today's mark and energy; the week appears as a dot row; the trend line lives in history.
-- Don't: a metric grid, a monthly average, or a calendar heatmap used as a summary (the aggregated shapes the study participants rejected, MKT-05).
+- Do: the blob alone on home; a single object on a soft colour field in onboarding and empty states (b1 keep 25).
+- Don't: a cast of characters, a mascot family, or a shop of items to dress the blob in.
 
-### DD-07 · No guilt mechanics
-Trace: PER-01, MKT-06
+### DD-07 · Surfaces separate, never decorate
+Trace: NFR-05, F-04, F-05
+informed-by: references/visual-research/b3-direction-editorial-letter/ANALYSIS.md#G1
 Status: active
 
-**Arbitration:** When continuity could be shown as a counter or as a record, the record wins.
+**Arbitration:** When spacing and type can group content, no container may be added.
 
-- Do: show "8 of the last 10 days have an entry"; a day with no entry is simply not there.
-- Don't: a streak that breaks, a red missed-day state, or a required note on a low entry (users avoid recording bad moods, MKT-06).
+- Do: the weekly letter is prose on the page with hairline rules and type doing the grouping (b3 keep 01); the week strip sits directly on the page ground.
+- Don't: a card around every section, nested cards, or a bordered box around a single number.
 
-### DD-08 · Surfaces only with a reason
-Trace: NFR-04, NFR-05
-informed-by: references/visual-research/b3-direction-light-ground/ANALYSIS.md#Group-A
+### DD-08 · Bright for the eye, quiet for the thumb
+Trace: NFR-05, PER-03
+informed-by: references/visual-research/b2-direction-tactile-object/ANALYSIS.md#G1
 Status: active
 
-**Arbitration:** When a section could be grouped by tone or by a bordered card, tone wins; a border is allowed only for an input boundary, a selection or a state.
+**Arbitration:** When a bright element competes with the primary action of the screen, brightness yields to the action.
 
-- Do: the insight card and the today strip use `material.tonal`; hairline borders appear only around inputs and the selected day.
-- Don't: three stacked cards with the same radius and shadow, or a card inside a card; at most one floating layer (a sheet) is visible at a time.
+- Do: `color.accent.primary` fills exactly one control per screen — the day's check-in prompt or the single primary CTA (b2 keep 25).
+- Don't: accent-filled section headers, tinted chips, or accent badges on every row.
 
 ## 4. Design tokens
 
-Strategy: Adopt — Apple system styles, Dynamic Type scales and system materials as the base, plus a brand layer of exactly one accent, one warm tint family and one serif role. Every value below is proposed by the drawing agent and stays unconfirmed until the user checks it, per `01-prd` NFR-04.
+Strategy: Adopt — build on Apple's system styles (semantic colors, Dynamic Type styles, system materials, SF Symbols) and add one brand layer: the mark system, the blob character and the pastel tints.
 
 ### Color
 
 ### TOK-01 · color.surface.page
-Trace: DD-01
+Trace: DD-03
 Status: active
 
-- Role: the white page ground for every screen; the default background of the whole app.
-- Not for: sheets and popovers (use `material.overlay`), or the widget surface (the system owns it).
-- Contrast: not applicable (ground).
-- Value: drawing agent proposes per DD-01 (not confirmed).
+- Role: the page ground of every screen — a true white surface.
+- Not for: tonal grouping (use `TOK-02`), or the illustration field behind the blob (use `TOK-26`).
+- Contrast: the ground every text and mark token is measured against, light and dark.
+- Value: drawing agent proposes per DD-03 (not confirmed)
 
-### TOK-02 · color.surface.today
-Trace: DD-01
+### TOK-02 · color.surface.tonal
+Trace: DD-07
 Status: active
 
-- Role: the single warm tint that marks today, the current day page and the today strip; the only background tint family in the app.
-- Not for: section grouping, achievements, or premium content.
-- Contrast: ≥ 3:1 against `color.text.primary` when text sits on it (non-text ground).
-- Value: drawing agent proposes per DD-01 (not confirmed).
+- Role: gentle grouping when spacing alone is not enough — the week strip band, a settings group.
+- Not for: a container around the letter, or a fill behind the five faces.
+- Contrast: ≥ 1.1:1 against `TOK-01` in light and dark (a tonal step, not a boundary).
+- Value: drawing agent proposes per DD-07 (not confirmed)
 
 ### TOK-03 · color.text.primary
-Trace: DD-01
+Trace: DD-03
 Status: active
 
-- Role: headings, the sentence, the question, values and labels.
-- Not for: disabled text (use the disabled state of the same token at reduced contrast) or placeholder copy.
-- Contrast: ≥ 4.5:1 against `color.surface.page` and against `color.surface.today`, in light and in the derived dark appearance.
-- Value: drawing agent proposes per DD-01 (not confirmed).
+- Role: titles, questions, the letter's opening sentence, numbers that must be read.
+- Not for: support copy, captions or disabled labels.
+- Contrast: ≥ 4.5:1 against `TOK-01` and ≥ 4.5:1 against `TOK-02`, light and dark.
+- Value: drawing agent proposes per DD-03 (not confirmed)
 
 ### TOK-04 · color.text.secondary
+Trace: DD-03
+Status: active
+
+- Role: the one-line explanation under a title, dates, the letter's evidence lines.
+- Not for: the letter's headline, or any price.
+- Contrast: ≥ 4.5:1 against `TOK-01` in light and dark.
+- Value: drawing agent proposes per DD-03 (not confirmed)
+
+### TOK-05 · color.accent.primary
+Trace: DD-08
+Status: active
+
+- Role: the single primary action of a screen, and the selected segment of the Week / Year control.
+- Not for: section headers, chips, badges or decoration; never more than one filled instance per screen.
+- Contrast: ≥ 4.5:1 for its label against it, and ≥ 3:1 against `TOK-01` in light and dark.
+- Value: `#4B3BFF` in light; dark variant proposed per DD-08 (not confirmed)
+
+### TOK-06 · color.mood.rough
 Trace: DD-05
 Status: active
 
-- Role: the one-line description under a mood word, supporting labels, counts behind a sentence.
-- Not for: the primary value of any reading.
-- Contrast: ≥ 4.5:1 against the surface it sits on; if a design cannot hold 4.5:1 it must promote the text to `color.text.primary` rather than lower the ratio.
-- Value: drawing agent proposes per DD-05 (not confirmed).
+- Role: the "Rough" mark on the strip, in the year field, in the letter's evidence line and on the widget.
+- Not for: error states (use `TOK-11`), or a low value shown as something wrong.
+- Contrast: ≥ 3:1 against `TOK-01` in light and dark (non-text mark).
+- Value: drawing agent proposes per DD-05 (not confirmed)
 
-### TOK-05 · color.accent.commit
-Trace: DD-02
+### TOK-07 · color.mood.low
+Trace: DD-05
 Status: active
 
-- Role: the single accent, reserved for the commit action of the current screen (save a check-in, start a check-in, confirm a purchase).
-- Not for: selection states, links, badges, chart marks, decorative icons, or paywall highlights.
-- Contrast: ≥ 4.5:1 as text and ≥ 3:1 as a filled control against `color.surface.page`; must also hold inside `material.overlay`.
-- Value: drawing agent proposes per DD-02 (not confirmed).
+- Role: the "Low" mark everywhere a mood value is shown.
+- Not for: error states, warnings or a "bad day" judgement.
+- Contrast: ≥ 3:1 against `TOK-01` in light and dark (non-text mark).
+- Value: drawing agent proposes per DD-05 (not confirmed)
 
-### TOK-06 · color.mark.mood
-Trace: DD-05, DD-06
+### TOK-08 · color.mood.even
+Trace: DD-05
 Status: active
 
-- Role: the mood mark used in the dot row, the day page, the calendar of days and the exported summary.
-- Not for: error or warning states (use `color.status.*`); a low mood is not an error.
-- Contrast: ≥ 3:1 against `color.surface.page` (non-text) in light and dark.
-- Value: drawing agent proposes per DD-05/DD-06 (not confirmed). One role, at most three steps of fill; a mark is never the only carrier of the state — shape and word accompany it.
+- Role: the "Even" mark everywhere a mood value is shown; also the neutral slot colour.
+- Not for: disabled states (a day without a check-in is a blank slot, not a grey mark).
+- Contrast: ≥ 3:1 against `TOK-01` in light and dark (non-text mark).
+- Value: drawing agent proposes per DD-05 (not confirmed)
 
-### TOK-07 · color.status.error
-Trace: DD-08
+### TOK-09 · color.mood.good
+Trace: DD-05
 Status: active
 
-- Role: an action that failed (save failed, sync failed) and its recovery affordance.
-- Not for: a mood level, a missed day, or a validation hint on an optional field.
-- Contrast: ≥ 4.5:1 as text, ≥ 3:1 as a border or icon.
-- Value: drawing agent proposes per DD-08 (not confirmed).
+- Role: the "Good" mark everywhere a mood value is shown.
+- Not for: success confirmations (use `TOK-12`).
+- Contrast: ≥ 3:1 against `TOK-01` in light and dark (non-text mark).
+- Value: drawing agent proposes per DD-05 (not confirmed)
 
-### TOK-08 · color.status.pending
-Trace: DD-08
+### TOK-10 · color.mood.bright
+Trace: DD-05
 Status: active
 
-- Role: an entry written on the device and not yet synced, shown in the today strip and on the day page.
-- Not for: loaders on content the user has not requested yet.
-- Contrast: ≥ 3:1 as a non-text mark.
-- Value: drawing agent proposes per DD-08 (not confirmed).
+- Role: the "Bright" mark everywhere a mood value is shown; the blob's brightest tint.
+- Not for: the accent of a button or a CTA (use `TOK-05`).
+- Contrast: ≥ 3:1 against `TOK-01` in light and dark (non-text mark).
+- Value: drawing agent proposes per DD-05 (not confirmed)
+
+### TOK-11 · color.status.error
+Trace: DD-03
+Status: active
+
+- Role: an entry that failed to save or sync, and the recovery copy beside it.
+- Not for: a low mood, a missed day or a "rough" mark — a feeling is never an error.
+- Contrast: ≥ 4.5:1 against `TOK-01` in light and dark.
+- Value: drawing agent proposes per DD-03 (not confirmed)
+
+### TOK-12 · color.status.success
+Trace: DD-03
+Status: active
+
+- Role: the confirmed-save state and the sync-restored state.
+- Not for: celebrating a check-in (nothing celebrates a check-in — see DD-02).
+- Contrast: ≥ 4.5:1 against `TOK-01` in light and dark.
+- Value: drawing agent proposes per DD-03 (not confirmed)
 
 ### Typography
 
-### TOK-09 · type.display
-Trace: DD-06
+### TOK-13 · type.display
+Trace: DD-07
 Status: active
 
-- Role: the one large value of a reading (today's energy or the number of days logged) and the count behind a sentence.
-- Not for: headings, buttons, or a second number in the same view.
-- Contrast: inherits `color.text.primary`.
-- Value: a Dynamic Type style at the largest sizes, tabular figures, drawing agent proposes per DD-06 (not confirmed).
+- Role: the home title and the letter's opening line; the largest text in the app.
+- Not for: prices, buttons or the numbers inside the strip.
+- Contrast: n/a (a type style; maps to a Dynamic Type display style).
+- Value: Dynamic Type `.largeTitle` with a rounded design, light weight (drawing agent proposes per DD-07)
 
-### TOK-10 · type.sentence
-Trace: DD-04
+### TOK-14 · type.title
+Trace: DD-07
 Status: active
 
-- Role: the weekly sentence and the daily question — the only two places the serif appears.
-- Not for: labels, values, buttons, navigation titles, or any sentence produced per screen instead of per week.
-- Contrast: inherits `color.text.primary`.
-- Value: one serif family with a Dynamic Type-compatible scale; ≤ 3 lines at the largest size, drawing agent proposes per DD-04 (not confirmed).
+- Role: section names ("Mood Analysis", "Your week") and the question at the top of the check-in ("How are you feeling today?").
+- Not for: paragraph body copy.
+- Contrast: n/a.
+- Value: Dynamic Type `.title2` (drawing agent proposes per DD-07)
 
-### TOK-11 · type.title
-Trace: DD-01
+### TOK-15 · type.body
+Trace: DD-03
 Status: active
 
-- Role: screen titles and section headers.
-- Not for: the sentence (that is `type.sentence`) or row values.
-- Contrast: inherits `color.text.primary`.
-- Value: a system title style, drawing agent proposes per DD-01 (not confirmed).
+- Role: the letter's prose, explanations, list rows.
+- Not for: the five mood words (use `TOK-16`) or large numerals.
+- Contrast: n/a.
+- Value: Dynamic Type `.body` (drawing agent proposes per DD-03)
 
-### TOK-12 · type.body
+### TOK-16 · type.label
 Trace: DD-05
 Status: active
 
-- Role: the labelled rows, mood words, tag names and the plain-language description under a mood option.
-- Not for: values that need tabular alignment (use `type.display` figures).
-- Contrast: inherits `color.text.primary` and `color.text.secondary`.
-- Value: a system body style, drawing agent proposes per DD-05 (not confirmed).
-
-### TOK-13 · type.caption
-Trace: DD-05
-Status: active
-
-- Role: the count behind a sentence, the day label on a page, the source of a reading.
-- Not for: any text a user must read to act (that is `type.body` or larger).
-- Contrast: inherits `color.text.secondary` at ≥ 4.5:1.
-- Value: a system caption style, never below the platform minimum, drawing agent proposes per DD-05 (not confirmed).
+- Role: the word under each face ("Rough"…"Bright"), day initials in the strip, the eyebrow of a claim block.
+- Not for: sentences or explanations.
+- Contrast: n/a; every label sits on `TOK-03` or `TOK-04`.
+- Value: Dynamic Type `.caption1`, medium weight, never below the system minimum (drawing agent proposes per DD-05)
 
 ### Spacing, shape and border
 
-### TOK-14 · space.step
-Trace: DD-01
+### TOK-17 · space.xs…space.xl
+Trace: DD-07
 Status: active
 
-- Role: the single spacing scale used for padding, gaps and section separation (five steps from xs to xl), with the page margin as the largest of them.
-- Not for: unique values invented per screen; a new step requires a new reason and a new token.
-- Value: drawing agent proposes a 4-point-based scale per DD-01 (not confirmed).
+- Role: one even 4/8-based scale for page margins, band gaps and control padding (`space.xs` 4 · `space.s` 8 · `space.m` 16 · `space.l` 24 · `space.xl` 40).
+- Not for: optic adjustments inside an illustration (that is the asset's own padding).
+- Contrast: n/a.
+- Value: drawing agent proposes per DD-07 (not confirmed)
 
-### TOK-15 · shape.control
-Trace: DD-02
+### TOK-18 · shape.container
+Trace: DD-07
 Status: active
 
-- Role: the corner family of interactive controls (mood answer, chip, button).
-- Not for: content containers.
-- Value: drawing agent proposes one radius for the family, continuous corners, per DD-02 (not confirmed).
+- Role: the one container radius, used only where a surface genuinely separates content.
+- Not for: pills (use `TOK-19`) or buttons that are not containers.
+- Contrast: n/a.
+- Value: drawing agent proposes per DD-07 (not confirmed)
 
-### TOK-16 · shape.container
-Trace: DD-08
-Status: active
-
-- Role: the corner family of the insight card, the today strip and a day page's tonal block.
-- Not for: controls, or a nested container inside another container.
-- Value: drawing agent proposes one radius for the family, per DD-08 (not confirmed).
-
-### TOK-17 · border.input
-Trace: DD-08
-Status: active
-
-- Role: the hairline boundary of a text field or an input row, and the separation of a selected day.
-- Not for: grouping sections, or decorating a card.
-- Contrast: ≥ 3:1 against its ground (non-text).
-- Value: drawing agent proposes a single hairline width per DD-08 (not confirmed).
-
-### TOK-18 · border.state
-Trace: DD-02, DD-08
-Status: active
-
-- Role: the boundary that marks focus, selection or a validation state on an interactive element.
-- Not for: decoration; if two elements are selected in one view, one of them is a mistake (DD-02).
-- Contrast: ≥ 3:1 against the surrounding surface.
-- Value: drawing agent proposes per DD-02 (not confirmed).
-
-### Material and elevation
-
-### TOK-19 · material.tonal
-Trace: DD-08
-Status: active
-
-- Role: tonal grouping — the insight card, the today strip, a day page's tonal block (surface level L1/L2).
-- Not for: the page ground, and never stacked two deep.
-- Value: a system tonal fill, drawing agent proposes per DD-08 (not confirmed).
-
-### TOK-20 · material.overlay
-Trace: DD-08
-Status: active
-
-- Role: the sheet surface for the check-in, the day page picker and the drivers behind a sentence (level L3).
-- Not for: the check-in's own content area if it can live on the page, and never two sheets at once.
-- Value: a system material with a Reduce Transparency fallback to `color.surface.page` + `border.state`; drawing agent proposes per DD-08 (not confirmed).
-
-### TOK-21 · elevation.flat
-Trace: DD-08
-Status: active
-
-- Role: the default depth for everything on the page; grouping is tonal or spatial.
-- Not for: controls, which get contrast instead of depth.
-- Value: no shadow, drawing agent proposes per DD-08 (not confirmed).
-
-### TOK-22 · elevation.floating
-Trace: DD-08
-Status: active
-
-- Role: exactly one floating layer at a time (a presented sheet).
-- Not for: cards, banners or buttons in the scroll view.
-- Value: system sheet elevation; drawing agent proposes per DD-08 (not confirmed).
-
-### Imagery
-
-### TOK-23 · imagery.empty
-Trace: DD-04
-Status: active
-
-- Role: the single illustration admitted in the app — the evening empty state before the first check-in, and the pre-sentence state.
-- Not for: data screens, success states after a save, or the paywall.
-- Value: one flat illustration, one per flow, drawing agent proposes per DD-04 (not confirmed).
-
-### TOK-24 · imagery.mood-mark
-Trace: DD-05, DD-06
-Status: active
-
-- Role: the shape family that carries mood beside the word (circle, half, square, chevron…), used in the dot row, the day page, the calendar and the export.
-- Not for: status, priority, or any meaning other than mood level; never used without its word outside a dense month grid.
-- Value: shapes chosen by the drawing agent per DD-05 (not confirmed); at most four levels.
-
-### Motion and haptics
-
-### TOK-25 · motion.feedback
+### TOK-19 · shape.pill
 Trace: DD-03
 Status: active
 
-- Role: the acknowledgement of one answer (the mood mark filling, the row selecting) in ≤ 200 ms.
-- Not for: data refresh, sync completion or list scrolling.
-- Value: a short spring, drawing agent proposes per DD-03 (not confirmed).
-- Reduce Motion variant: opacity change only, no scale.
+- Role: every button, chip and segmented control segment, for one consistent control family.
+- Not for: containers, sheets or the illustration field.
+- Contrast: n/a.
+- Value: drawing agent proposes per DD-03 (not confirmed)
 
-### TOK-26 · motion.transition
-Trace: DD-08
-Status: active
-
-- Role: moving between the sentence, a day page and the entries, and presenting the check-in sheet, in ≤ 300 ms.
-- Not for: the weekly reveal (that is `motion.reveal`), or any decorative movement.
-- Value: a system transition, drawing agent proposes per DD-08 (not confirmed).
-- Reduce Motion variant: a cross-fade with no directional slide.
-
-### TOK-27 · motion.reveal
-Trace: DD-04
-Status: active
-
-- Role: the one expressive beat of the app — the weekly sentence assembling when a new result arrives, at most once per week.
-- Not for: any other arrival of content (a check-in save is feedback, not a reveal).
-- Value: a single ≤ 600 ms choreography, drawing agent proposes per DD-04 (not confirmed).
-- Reduce Motion variant: the sentence cross-fades in place with no assembly.
-
-### TOK-28 · haptic.select
-Trace: DD-03
-Status: active
-
-- Role: the light feedback on choosing one answer, and on stepper detents for the day.
-- Not for: every scroll, or the save confirmation (use `haptic.success`).
-- Value: the system selection feedback.
-
-### TOK-29 · haptic.success
-Trace: DD-02
-Status: active
-
-- Role: the confirmation that a check-in is saved.
-- Not for: a second confirmation on the same action, or a "celebration" for a first entry.
-- Value: the system success feedback.
-
-### Icons
-
-### TOK-30 · icon.system
+### TOK-20 · shape.mark
 Trace: DD-05
 Status: active
 
-- Role: SF Symbols at a single weight; filled only for a selected state; icons never carry meaning on their own.
-- Not for: mood levels (that is `imagery.mood-mark`), decorative illustration, or a toolbar that replaces labelled navigation.
-- Value: symbol names chosen by the drawing agent per DD-05 (not confirmed).
+- Role: the five mood marks — the family that carries a mood's shape, reused at strip size, year-field size and widget size.
+- Not for: icons in the bottom bar or decorative shapes.
+- Contrast: n/a (shape, not colour); each variant must stay distinguishable in greyscale.
+- Value: drawing agent proposes per DD-05 (not confirmed)
+
+### TOK-21 · border.focus
+Trace: DD-07
+Status: active
+
+- Role: the focus ring and the boundary of an active text field, and nothing else.
+- Not for: separating containers, grouping rows, or outlining the strip.
+- Contrast: ≥ 3:1 against `TOK-01` and `TOK-02` in light and dark.
+- Value: drawing agent proposes per DD-07 (not confirmed)
+
+### Material and elevation
+
+### TOK-22 · material.tonal
+Trace: DD-07
+Status: active
+
+- Role: the tonal grouping surface (surface level L1) — the strip band, grouped settings rows.
+- Not for: content that floats above the page.
+- Contrast: ≥ 1.1:1 against `TOK-01` (a tonal step).
+- Value: system tonal fill, drawing agent proposes per DD-07 (not confirmed)
+
+### TOK-23 · material.overlay
+Trace: DD-07
+Status: active
+
+- Role: the only elevated material — sheets (check-in detail, day detail) and the year view presented over the page.
+- Not for: containers on the page, headers or the bottom bar.
+- Contrast: text on it must still meet 4.5:1 against its effective background.
+- Value: system material (drawing agent proposes per DD-07, not confirmed)
+
+### TOK-24 · elevation.flat / elevation.floating
+Trace: DD-07
+Status: active
+
+- Role: two depth levels only — `elevation.flat` for everything on the page, `elevation.floating` for sheets and for the Live Activity's own system presentation.
+- Not for: a third shadow layer, or shadows under illustrations (the colour field grounds them instead).
+- Contrast: n/a.
+- Value: drawing agent proposes per DD-07 (not confirmed)
+
+### Imagery
+
+### TOK-25 · imagery.hero
+Trace: DD-06
+Status: active
+
+- Role: the single blob or object that carries a screen's feeling — home (the blob) and onboarding (one object).
+- Not for: a scene with several characters, a photographic image, or a screenshot.
+- Contrast: the object must stay readable against `TOK-01` in light and dark; no text is baked into the image (WCAG 1.4.5).
+- Value: one flat vector object, centred, allowed crop `1:1` (drawing agent proposes per DD-06, not confirmed)
+
+### TOK-26 · imagery.colorfield
+Trace: DD-06
+informed-by: references/visual-research/b1-direction-light-playful/ANALYSIS.md#G4
+Status: active
+
+- Role: the soft single-colour field behind a hero object, so the object needs no shadow.
+- Not for: a page background behind text, or a gradient behind controls (DD-03).
+- Contrast: the field must not reduce the contrast of any text placed near it.
+- Value: one solid palette hex at low opacity, drawing agent proposes per DD-06 (not confirmed)
+
+### TOK-27 · imagery.empty
+Trace: DD-02
+Status: active
+
+- Role: the empty state before the first check-in, and the "not enough data yet" state of the letter.
+- Not for: an error state, or a prompt to subscribe.
+- Contrast: readable as a decorative image (`accessibilityHidden`) — the message itself is text.
+- Value: one flat vector object, allowed crop `4:3` (drawing agent proposes per DD-02, not confirmed)
+
+### TOK-28 · imagery.success
+Trace: DD-02
+Status: active
+
+- Role: the one gentle acknowledgement when the first letter is ready — not for every check-in.
+- Not for: confetti, rewards, badges or a celebration of a streak.
+- Contrast: decorative; the acknowledgement also exists as text and a haptic.
+- Value: one flat vector object, allowed crop `1:1` (drawing agent proposes per DD-02, not confirmed)
+
+### Imagery palette
+
+- Style: S6 · Soft mascot (`generating-oneshot-image-prompts` `references/style-library.md` §2) · style block: `Soft flat vector character illustration with rounded shapes, gentle single-tone shading, a minimal face, the mascot sheet, a pale tint of the accent as a circle behind, a soft oval ground shadow, on a solid #FFFFFF background` — the pale tint is a value of `TOK-26` proposed by the drawing agent (not confirmed)
+- Character: one recurring **abstract blob** — a rounded body about 1.2× wider than tall, two dot eyes and a short curved mouth, two stubby limbs, no outline, no gradient, single flat fill; its body tint is the screen's mood tint (`TOK-06`…`TOK-10`) and its mouth is the mood's face; one signature prop at most (a folded letter when the weekly letter is ready)
+- Metaphors: check-in → the blob hops once and its body takes today's tint · progress → seven marks in a row under the blob, empty days blank · calm or empty → the blob alone on a soft colour field, one loose loop drifting above it
+- References: `b1-direction-light-playful/images/b1_25_328129522866247792_keep.jpg` (pastel blob, face plus one line-art prop) · `b1-direction-light-playful/images/b1_01_1091560028450790460_keep.jpg` (marks above, week slots below on white) · `b2-direction-tactile-object/images/b2_29_A_Minimal_Habit_Tracker_keep.jpg` (glyph-versus-fade state at widget size)
+- Ground: `#FFFFFF` · Ink: `#1C1B22` · Accent: `#4B3BFF` — confirmed by the user on 2026-10-19
+
+### Motion and haptics
+
+### TOK-29 · motion.feedback
+Trace: DD-01
+Status: active
+
+- Role: the mark dropping into the strip and the blob's reaction on a face tap (≤ 300 ms, one spring).
+- Not for: idle animation, pulsing CTAs, or anything on a data refresh.
+- Contrast: n/a.
+- Value: spring, drawing agent proposes per DD-01 (not confirmed); Reduce Motion → instant tint change, no movement.
+
+### TOK-30 · motion.transition
+Trace: DD-07
+Status: active
+
+- Role: moving between weeks in the strip, and opening the year view.
+- Not for: screen-to-screen navigation (use the system transition).
+- Contrast: n/a.
+- Value: ease-in-out ≈ 300 ms (drawing agent proposes per DD-07, not confirmed); Reduce Motion → cross-fade 150 ms.
+
+### TOK-31 · motion.celebrate
+Trace: DD-02
+Status: active
+
+- Role: the once-a-week arrival of the letter — one reveal of the letter band, at most two animated elements.
+- Not for: a check-in, a save, or a streak milestone.
+- Contrast: n/a.
+- Value: spring, drawing agent proposes per DD-02 (not confirmed); Reduce Motion → the letter simply appears.
+
+### TOK-32 · haptic.select
+Trace: DD-01
+Status: active
+
+- Role: selecting a face and scrubbing the strip.
+- Not for: scrolling lists or switching tabs.
+- Contrast: n/a.
+- Value: system selection feedback (drawing agent proposes per DD-01, not confirmed).
+
+### TOK-33 · haptic.success
+Trace: DD-01
+Status: active
+
+- Role: the entry is saved (including a widget write while the device is locked, played when the app is next foregrounded).
+- Not for: celebrating a second check-in in the same day, or a streak.
+- Contrast: n/a.
+- Value: system success feedback (drawing agent proposes per DD-01, not confirmed).
+
+### Icons
+
+### TOK-34 · icon.home / icon.days / icon.letter
+Trace: DD-08
+Status: active
+
+- Role: the three bottom-bar destinations, SF Symbols, one weight; filled only for the selected state.
+- Not for: mood marks (use `TOK-20`) or decorative badges with numbers.
+- Contrast: ≥ 3:1 against the bar's material in light and dark; the selected state is never colour alone (the label also changes weight).
+- Value: SF Symbols set, drawing agent proposes per DD-08 (not confirmed).
 
 ### State token matrix
 
 | Role | Rest | Pressed | Focus | Disabled | Loading |
 |---|---|---|---|---|---|
-| `color.accent.commit` light | TOK-05 | TOK-05 + `motion.feedback` | TOK-18 ring | TOK-05 at reduced contrast + a visible label | TOK-05 with a label kept beside the progress |
-| `color.accent.commit` dark | TOK-05 | TOK-05 + `motion.feedback` | TOK-18 ring | TOK-05 at reduced contrast + a visible label | TOK-05 with a label kept beside the progress |
-| `color.mark.mood` light | TOK-06 | TOK-06 + `haptic.select` | TOK-18 ring | TOK-06 at reduced contrast | TOK-08 pending mark |
-| `color.mark.mood` dark | TOK-06 | TOK-06 + `haptic.select` | TOK-18 ring | TOK-06 at reduced contrast | TOK-08 pending mark |
-| `material.tonal` light/dark | TOK-19 | TOK-19 | TOK-18 ring when tappable | TOK-19 with `color.text.secondary` only | TOK-19 with a skeleton bar at the same height |
-| `material.overlay` light/dark | TOK-20 | not applicable (a presentational surface) | focus moves into the sheet | not applicable | TOK-20 with the content area at final height |
-
-Disabled is never expressed by colour alone: a disabled control keeps its label and changes its state explicitly.
+| `color.accent.primary` light | TOK-05 | TOK-05 at a darker tonal step (system state layer) | `border.focus` TOK-21 | TOK-05 at reduced opacity with the label unchanged (never colour alone) | label + spinner, never a spinner alone |
+| `color.accent.primary` dark | TOK-05 dark | TOK-05 dark at a lighter step | `border.focus` TOK-21 dark | reduced opacity with the label unchanged | as above |
+| `color.mood.*` light | TOK-06…TOK-10 | mark scales ≤ 1.05 with `haptic.select` | focus ring `border.focus` around the whole face cell | not applicable — a mood value cannot be disabled | mark shows `material.tonal` until the save returns |
+| `color.mood.*` dark | TOK-06…TOK-10 dark | as above | as above | not applicable | as above |
 
 ## 5. Motion and feedback
 
-- When things move: one answer being acknowledged (`motion.feedback`), a view or sheet change (`motion.transition`), and the weekly sentence arriving (`motion.reveal`, at most once a week).
-- When things stay still: data refresh, sync, scrolling, list reordering, and the appearance of a new day page — nothing animates on its own, and nothing pulses to attract attention.
-- Motion kinds: `motion.feedback` (≤ 200 ms spring), `motion.transition` (≤ 300 ms), `motion.reveal` (≤ 600 ms, once a week).
-- Haptics per action: `haptic.select` when an answer is chosen or a day detent is passed; `haptic.success` when a check-in is saved; the system warning haptic when a save fails, paired with `color.status.error` and a retry.
-- With Reduce Motion on: feedback becomes opacity, transitions become cross-fades, and the reveal becomes an in-place cross-fade; no directional slide and no assembly anywhere.
-- With Reduce Transparency on: `material.overlay` and `material.tonal` fall back to a solid surface with `border.state`; the today tint stays, since it carries meaning rather than effect.
-- No motion is used to disguise latency: a slow read shows the skeleton at final height, and a slow computation says what it is doing in words.
+- When things move: the tap (mark drop + blob reaction, ≤ 300 ms), the week change in the strip, opening the year view, and the once-a-week letter arrival. Every one of these explains a state change the user just caused or just earned.
+- When things stay still: everything else — the letter body after arrival, the year field, the bottom bar, the paywall. No idle animation, no pulsing CTA, no parallax, no motion on data refresh, no motion on sync.
+- Motion kinds: `motion.feedback` (TOK-29), `motion.transition` (TOK-30), `motion.celebrate` (TOK-31).
+- Haptics per action: face tap → `haptic.select` (TOK-32); entry saved → `haptic.success` (TOK-33); a widget or Live Activity write → `haptic.success` when the app is next foregrounded, not while locked.
+- With Reduce Motion on: the blob's reaction becomes an instant tint change, the week change and the year view become 150 ms cross-fades, and the letter simply appears; haptics are kept because they are not motion. Nothing becomes invisible or unannounced.
 
 ## 6. Accessibility
 
-- Contrast: text ≥ 4.5:1 and large text ≥ 3:1; non-text (marks, borders, focus rings, chart strokes) ≥ 3:1 — checked in the light appearance, in the derived dark appearance, and with Increase Contrast on.
-- Touch targets: ≥ 44 × 44 pt; a mood answer is ≥ 56 pt in both dimensions, and adjacent answers are separated by at least `space.s` so a mis-tap cannot select a neighbouring mood.
-- Dynamic Type: supported to the largest accessibility size. At AX3 and above the mood answers stack vertically, the weekly sentence wraps to at most three lines, the today strip collapses to a single line, and a day page scrolls while the day stepper stays visible.
-- Reduce Motion: as in section 5 (no directional transitions, no assembly). Reduce Transparency: solid fallbacks for both materials.
-- Colour is never the only carrier of meaning: every mood state is a word plus a shape (`imagery.mood-mark`), a pending entry is a mark plus text, an error is a border plus a sentence.
-- VoiceOver: each mood answer reads label, value and hint; the weekly sentence is one element that reads the sentence and then the count behind it; the dot row announces the range ("this week, 5 of 7 days logged") instead of reading seven marks one by one; focus returns to the check-in control when a sheet closes.
-- Increase Contrast and Bold Text must not break the intended hierarchy: the accent stays on the commit action only, and no element gains a second accent under these settings.
+- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text (marks, icons, focus ring) ≥ 3:1 — checked in light, dark and Increase Contrast. The five mood marks carry a face and a shape as well as a tint, so the scale survives greyscale and colour-blindness (DD-05).
+- Touch targets: ≥ 44 × 44 pt; each of the five faces owns a full fifth of the row so the target is far larger than the mark; widget and Lock Screen faces are ≥ 44 × 44 pt; adjacent targets keep ≥ 8 pt of separation.
+- Dynamic Type: supported through AX5. At the largest sizes the five faces reflow to two rows of 3/2 with their words underneath, the strip keeps seven columns but the day labels drop to initials only, the letter body grows without truncation, and the bottom bar keeps its system labels.
+- Reduce Motion / Reduce Transparency: Reduce Motion → the variants in §5; Reduce Transparency → `material.overlay` becomes an opaque surface and `material.tonal` a flat fill, with contrast re-checked.
+- Colour is never the only carrier of meaning: every mood shows shape + face + word; the selected destination shows a weight change as well as a tint; error states carry text.
+- VoiceOver: the five faces announce value and position ("Log mood: Good, 4 of 5"); a strip day announces "Tuesday 14, Low, has note"; the blob is decorative (`accessibilityHidden`) and never the only statement of status — the strip and the letter carry the same information as text; the letter is one reading-order block with its evidence lines as list items.
 
 ## 7. Platform targets
 
-### Widget — Home Screen, Lock Screen, Live Activity
+### Widget
 
-- DDs that apply: DD-02, DD-03, DD-05, DD-06, DD-07.
-- DDs overridden: DD-01 — the system owns the widget surface and a photo wallpaper sits behind it, so the widget cannot carry the white page ground; legibility comes from system vibrancy, a fixed content order and the app's own type scale rather than from a white field. DD-08 — tonal grouping is unavailable in the tinted and accented renderings, so the widget separates content by spacing and weight only. DD-04 — a sentence does not fit: the widget shows the declared short form or the check-in control, never a truncated long sentence.
-- Content order is fixed so the widget reads the same on every wallpaper: today's mark (shape plus word), then either "add today" or today's energy, then the maker mark.
-- Tapping always deep-links to the surface the user was looking at: today's mark opens the day page; the check-in control starts the check-in question, not the app's home.
+- DDs that apply: DD-01 (a tap commits the feeling without opening the app), DD-05 (meaning never rides on colour alone — the faces and the check glyph carry the value), DD-06 (one blob, one idea per surface), DD-08 (one accent per surface).
+- DDs overridden: DD-07 — a widget *is* a surface, so the "no container" rule is overridden: the widget uses exactly one tonal fill so it stays legible on any wallpaper, and never a border. DD-03 — inside the widget the artwork reduces to the marks themselves; no illustration field, because every pixel is a control.
 
-### TOK-31 · widget.color.vibrant
-Trace: DD-08
-Status: active
-
-- Role: the mark and text colours that must survive tinted (monochrome) and accented renderings and sit on any wallpaper.
-- Not for: expressing mood level by hue alone — the shape carries the level in every rendering.
-- Value: drawing agent proposes per DD-08 (not confirmed).
-
-### TOK-32 · widget.type.glance
-Trace: DD-06
-Status: active
-
-- Role: the widget's own type scale (at or above the platform minimum) with at most two sizes per family.
-- Not for: the app's `type.sentence`; a widget never shows the sentence.
-- Value: drawing agent proposes per DD-06 (not confirmed).
-
-### Apple Watch (premium)
-
-- DDs that apply: DD-02, DD-03, DD-05, DD-07.
-- DDs overridden: DD-01, DD-04, DD-06 — the wrist has room for one idea and no sentence, so the watch is the check-in surface and a state complication, not a reading surface: the complication answers "does today have an entry" and the check-in asks its one question with the crown or touch (never the crown alone). DD-08 — tonal grouping is replaced by the system's dimmed Always-On treatment, which keeps the primary content and drops the secondary.
-- The watch check-in covers mood, energy and existing tags only, works standalone, and syncs later (`01-prd` NFR-09).
-
-### TOK-33 · watch.type.answer
-Trace: DD-03
-Status: active
-
-- Role: the type scale for a single answer on the wrist, sized for a glance at arm's length; at most three words per label.
-- Not for: the sentence, a transcript of history, or a second question on the same view.
-- Value: drawing agent proposes per DD-03 (not confirmed).
-
-### TOK-34 · watch.mark.glance
-Trace: DD-06
-Status: active
-
-- Role: the complication's mark and its dimmed Always-On variant, legible in every complication family the app supports and in tinted watch faces.
-- Not for: a progress ring, a percentage, or any value that needs a legend.
-- Contrast: ≥ 3:1 against the watch face in the full-luminance state; shape alone must still identify the state when luminance is reduced.
-- Value: drawing agent proposes per DD-06 (not confirmed).
-
-### TOK-35 · watch.haptic.confirm
-Trace: DD-03
-Status: active
-
-- Role: the wrist confirmation that an answer was saved, distinct from the system's alert haptics.
-- Not for: every crown detent or scroll.
-- Value: the system success haptic on watchOS.
-
-### App extension — intents (Siri, Shortcuts, Control Center)
-
-- DDs that apply: DD-03, DD-05, DD-07.
-- DDs overridden: DD-01, DD-02, DD-08 — the host owns the chrome and the control surface, so the extension shows no ground, no accent of its own and no tonal grouping; it returns a line of text or performs one logged answer.
-- The intent set is fixed: log a mood, log an energy level, and answer with the short form of this week's sentence. It never browses history and never opens the app to finish an answer (`01-prd` NFR-08).
-
-### TOK-36 · extension.answer.text
+### TOK-35 · widget.type.mark
 Trace: DD-05
 Status: active
 
-- Role: the string returned to Siri, a Shortcut or the Control Center control — a labelled value, never a bare number, and never the whole sentence if the host truncates.
-- Not for: prompts, marketing copy, or anything longer than the host's display budget for the declared intent.
-- Value: drawing agent proposes per DD-05 (not confirmed).
+- Role: the word under each face at widget scale, and today's label in the strip widget.
+- Not for: sentences — a widget that needs a sentence is the wrong widget.
+- Contrast: ≥ 4.5:1 against the widget's own background in light, dark and tinted rendering.
+- Value: system widget text styles, ≥ 11 pt equivalent (drawing agent proposes per DD-05, not confirmed)
 
-### TOK-37 · extension.intent.answer
-Trace: DD-03
+### TOK-36 · widget.color.accented
+Trace: DD-08
 Status: active
 
-- Role: the fixed intent vocabulary (log mood, log energy, answer with the week's short form) and their confirmation strings.
-- Not for: an intent that needs a second step, or an intent that requires reading the app's history.
-- Value: drawing agent proposes per DD-03 (not confirmed).
+- Role: how the marks behave in accented and tinted rendering (Lock Screen, tinted Home Screen, StandBy) — tint becomes the only channel, so the face, the glyph and the word carry the value and the system applies the accent.
+- Not for: hard-coded mood hues inside the widget; the system owns tinting.
+- Contrast: the widget must read without colour, in both accented and tinted modes.
+- Value: drawing agent proposes per DD-08 (not confirmed)
+
+### TOK-37 · widget.mood.mark
+Trace: DD-05
+Status: active
+
+- Role: the widget-size variant of `shape.mark` (TOK-20) and its five faces, sized so all five fit one accessory row or one small widget.
+- Not for: the full illustration, or more than five marks in one widget.
+- Contrast: ≥ 3:1 against the widget background in every rendering mode; each face distinguishable at the smallest size.
+- Value: drawing agent proposes per DD-05 (not confirmed)
+
+### TOK-38 · widget.space.margin
+Trace: DD-07
+Status: active
+
+- Role: the widget's own padding, concentric with the system corner radius (16 pt, or 11 pt when the marks are tight).
+- Not for: approximating a container inside the widget — one idea, one margin.
+- Contrast: n/a.
+- Value: drawing agent proposes per DD-07 (not confirmed)
 
 ## Open questions
 
-- The day page keeps a horizontal day gesture as a shortcut and a visible day stepper as the primary control; `ios-wireframe` decides the exact stepper shape and where it sits at the largest Dynamic Type.
-- The accent hue and the warm today tint are still unconfirmed values: the drawing agent proposes both, and the user confirms them before the wireframes name a colour.
-- Whether the Lock Screen widget records a mood directly (an App Intent in place) or deep-links into the check-in — this depends on the widget intent budget, and it changes `01-prd` F-06 only in effort, not in scope.
-- If the pre-sentence state proves to be more than two weeks for a slow logger, may `ios-screens` give it a dedicated surface rather than a state of Home?
+- App name and App Store name: still a working title ("Moodtracker"); the Identity Statement and the blob character survive a rename.
+- The blob's name: the character is an abstract blob (chosen 2026-10-19); naming it inside the app, or leaving it unnamed, is open.
+- The five mood tints (`color.mood.*`) have no confirmed values yet; the Imagery palette holds only Ground, Ink and Accent, so an image prompt that needs a mood tint requires the palette to be extended first (step 4).
+- Whether the year field (from rejected direction C) ships in v1.1 as planned (`F-09`) or folds into the letter band.
 
 ## Self-check
 
-- ✅ Visual research ran first: ≥ 1 finished batch (KEEP rows + GROUPING verdict) is cited with `informed-by:`
+- ✅ Visual research ran first: 3 finished batches (KEEP rows + GROUPING verdict) are cited with `informed-by:`
 - ✅ ≥ 3 structurally different directions were proposed, each with a structural bet, ≥ 1 quantified anti-goal and a research cite
 - ✅ The user chose the direction (recorded with their reason); losers are in the archive; only the winner's card remains
 - ✅ The Identity Statement has three signatures (visual, interaction, structural)
@@ -569,14 +597,15 @@ Status: active
 - ✅ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
 - ✅ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
 - ✅ No concrete value the user has not confirmed
+- ✅ Imagery: roles defined; style (S6), character, metaphors, references and the Imagery palette are confirmed by the user (hex values only here)
 - ✅ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
 - ✅ No specific screen is described
 - ✅ No vague words without evidence
 - ✅ (optional targets only) Each optional target has a subsection stating which DDs apply or are overridden
-- ✅ (optional targets only) Every target-specific `TOK` traces a DD; watch/widget tokens cover small-size legibility and tinted/accented rendering
+- ✅ (optional targets only) Every target-specific `TOK` traces a DD; widget tokens cover small-size legibility and tinted/accented rendering
 
 ## Changelog
 
 | Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | 2026-10-18 | First draft | — |
+| 0.1 | 2026-10-19 | First draft: chosen direction B + the letter band, 8 DDs, 38 TOKs, widget target tokens | — |

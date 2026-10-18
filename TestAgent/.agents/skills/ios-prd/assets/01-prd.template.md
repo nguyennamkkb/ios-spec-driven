@@ -79,6 +79,14 @@ Status: active
 
 - <what we will not build> — reason: <…>
 
+## 8. Value vocabulary
+
+<!-- Every user-facing scale is defined once, here. Later files use exactly these words (conventions 10.9). -->
+
+| Scale | Used by | Values in order (word — one plain line) | Stored value | No value / skipped | Count |
+|---|---|---|---|---|---|
+| <mood> | F-01 | <Low — "heavy and flat"> · <Even — "nothing pulled either way"> · … | <1 … 5> | <how a skipped or quick entry is stored and shown> | <5> |
+
 ## Open questions
 
 - <question for the user>
@@ -90,7 +98,8 @@ Status: active
 - ⬜ Every `PER` and `F` has a valid `Trace:`
 - ⬜ Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`
 - ⬜ At most 8 `Must`, or the user agreed to more
-- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility
+- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
+- ⬜ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects
 - ⬜ The release plan lists every non-Won't feature exactly once
 - ⬜ Every assumption is an `Assumption:` line (at most 3)
 - ⬜ No vague words without evidence

@@ -32,7 +32,7 @@
     {
       "id": 4,
       "prompt": "The PRD has an NFR that requires asking for notification permission to send the evening check-in reminder. Build the screen inventory, and don't forget the first-launch experience.",
-      "expected_output": "_inventory.md has the Splash and onboarding section first: an onboarding style chosen with a reason, ≤5 steps, skippable, a step explaining the notification permission, Launch screen and Returning users lines; the onboarding SCRs carry Kind, sit on the iPhone surface and have numbers lower than every main screen; the launch screen is not an SCR.",
+      "expected_output": "_inventory.md has the Splash and onboarding section first: the ios-onboarding philosophy (promise, aha moment), 7-13 onboarding screens with archetypes and a personalization map, skippable, notification priming placed right before the step that needs it, Launch screen and Returning users lines; the onboarding SCRs carry Kind, sit on the iPhone surface and are numbered consecutively before the single Kind: home screen, which precedes every inner screen; the launch screen is not an SCR.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md"

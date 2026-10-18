@@ -32,9 +32,9 @@ Each step is one idea, with a clear hierarchy:
 | Region | Priority | Content |
 |---|---|---|
 | Main content | primary | One try-it action, one question, or one message — not all three |
-| Primary action | primary | One button to continue; the label says exactly what will happen ("Turn on reminders", not "Next") |
-| Skip | secondary | Always present, except on a step the app truly cannot run without |
-| Progress | tertiary | "Step 2 of 3"; hidden when there is only 1 step |
+| Primary action | primary | One button to continue; the label says exactly what will happen ("Save my first mood", not "Next") — except a permission pre-alert, whose single button is "Continue" and opens the system alert (HIG Privacy) |
+| Skip | secondary | Present on every question and content step, with its stated default; **absent** on a permission pre-alert (the user declines in the system alert) |
+| Progress | tertiary | "Step x of N" from the first question on; N is the real number of remaining steps and only moves forward |
 
 Content slots need realistic limits: a short title (one line at the default text size), a description of at most 2 sentences. Give limits in characters, not in sizes.
 
@@ -71,4 +71,4 @@ Interactions:
 - Each onboarding step holds one idea; the primary action has a specific label; Skip is always visible.
 - The permission step has `S-default`, `S-permission`, `S-success`, `S-error`, and declining still continues.
 - The primary action and Skip remain reachable at the largest text size; continuing does not rely on a swipe gesture alone.
-- VoiceOver reads the progress ("Step 2 of 3") and a clear label for every control.
+- VoiceOver reads the progress ("Step x of N") and a clear label for every control.

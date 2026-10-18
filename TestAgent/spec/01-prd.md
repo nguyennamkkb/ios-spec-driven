@@ -2,331 +2,335 @@
 spec: 01-prd
 version: 0.1
 status: approved
-market: researched
-targets: iphone, widget, watch, extension:intents
-built_from:
-  - 00-market@0.1
-updated: 2026-10-18
+market: skipped
+targets: iphone, widget
+built_from: []
+updated: 2026-10-19
 ---
 
-# PRD · MoodTracker
+# PRD · Moodtracker (working title)
 
 ## 1. Overview
 
-- Idea: MoodTracker is an iPhone mood and energy tracker where a check-in costs a few taps and the app answers the user's real question — what is pulling my mood down — from the user's own data, on the device.
-- Problem: people who want to understand their emotional pattern stop logging because the entry is a daily chore (MKT-01), and the apps that keep the entry cheap hand back charts the user cannot read (MKT-02, MKT-05).
-- Main user: two primary personas — `PER-01` (the daily logger) and `PER-02` (the stressed professional). Serving both equally was the user's decision of 2026-10-18, and the MVP does it with one check-in flow rather than two modes.
-  `Assumption:` one shared flow can serve both without a mode switch; the first beta pass has to confirm it.
-- Core differentiator: the interpretation is not the paywall. The free tier still answers — a weekly summary naming one likely driver in plain words (MKT-02, MKT-03) — while premium sells speed away from the phone (widget, Live Activity, Siri/Shortcuts, Apple Watch) and depth (full history, every driver, monthly report, exports) per the paid boundary approved in `00-market` §3.
-- Constraints: no backend — CloudKit private database plus one App Group; the summary is computed by on-device statistics, with no cloud model and no AI API; freemium subscription at $29.99/year or $3.99/month (benchmarked in `00-market` §3 against MKT-03 and MKT-08); iPhone is the base target plus widget, Apple Watch (premium) and a Siri/Shortcuts extension; minimum iOS in NFR-01.
+- Idea: A mood tracker for people who have already quit a mood tracker. One tap on the Lock Screen records how the day feels; once a week the app answers, in one plain sentence, what moved the mood — with the days behind it.
+- Problem: People aged 18–35 who want to understand their emotions start a tracker, turn it into homework (notes, tags, streaks), and stop within weeks. What they wanted was a moment of reflection, not a journaling project.
+- Main user: PER-01
+- Core differentiator: A check-in costs one tap and never asks for a note or a tag first; the paid value is interpretation (weekly Mood Letter and impact insights), not the act of recording. No account, no generative AI, and the free tier never charges for logging.
+- Constraints: 1 developer, 4–6 months to MVP; freemium subscription (StoreKit 2); no backend (SwiftData + CloudKit private database); iOS 17+; English-only UI at launch; iPhone + widgets (including Live Activities).
+
+Assumption: annual $34.99 with a 7-day trial and monthly $5.99 are acceptable to this audience; only the first 60 days of conversion data can confirm it.
+Assumption: 1 developer, 4–6 months, no paid acquisition, no backend or account system.
+Assumption: an English-only UI at launch is acceptable for a global audience.
 
 ## 2. Target platforms
 
 ### iPhone (base target)
 
-- Job for the user: record how the day felt and what it held in a few taps, then read back the last weeks and the one driver behind them.
-- Features: F-01, F-02, F-03, F-04, F-05, F-07 (free tier), F-08, F-10, F-11, F-12.
-- Limits that shape scope: with no server, history search runs against the local store; the weekly summary has to degrade honestly when there are only a few entries (F-03).
+- Job for the user: record a feeling in a moment of friction (after a meeting, on the bus, in bed), then see the week and read one plain-language interpretation.
+- Features: F-01, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-10, F-11, F-12, F-13, F-14
 
-### Widget — Home Screen, Lock Screen, Live Activity
+### Widget (optional target)
 
-- Job for the user: check in without opening the app — a Lock Screen widget that records a mood, a Home Screen widget showing the last check-in and the energy still missing today, and a Live Activity during the evening reminder window that records with one tap.
-- Features: F-06.
-- Platform limits that shape scope: widget timelines are refresh-budgeted (no continuous updates), so every surface renders the last stored state and refreshes on app or background writes instead of polling; a widget tap has to complete inside the interactive-intent budget, which rules out free text and leaves picking from the existing tag list.
-- Premium only, per the paid boundary in `00-market` §3.
-
-### Apple Watch (premium)
-
-- Job for the user: check in from the wrist when the phone is charging or in a bag; a complication and a Smart Stack entry show whether the day already has an entry.
-- Features: F-09.
-- Platform limits that shape scope: short sessions and no comfortable long-text entry, so the watch check-in covers mood, energy and existing tags only; the watch app runs standalone and syncs when the phone is back; entitlement is evaluated on the watch itself (NFR-09).
-
-### App extension — intents (Siri, Shortcuts, Control Center)
-
-- Job for the user: log a mood with one sentence or one Control Center control — "log my mood in MoodTracker" — without the app UI.
-- Features: F-06.
-- Platform limits that shape scope: the intent must finish inside the extension's memory and time budget without launching the app, so it exposes a fixed set of intents (log mood, log energy, read the last entry) and no browsing of history.
+- Job for the user: log a mood without opening the app, and see today's state and streak at a glance on the Home Screen and Lock Screen. In the evening, a Live Activity offers the same five moods when the day has no check-in yet.
+- Features: F-02
+- Platform limits that shape scope: interactive widgets write through an AppIntent, so a widget check-in must complete in well under a second with no network; widget timelines have a limited refresh budget, so today's state is refreshed on write and on a small number of scheduled reloads, never by polling; a Live Activity can stay active for up to 8 hours and remain on the Lock Screen for up to 12 hours, so it starts in the evening and ends at the first check-in; widgets cannot present a keyboard, so a quick entry records the mood only.
 
 ## 3. Personas
 
-### PER-01 · Linh, 26 — the daily logger
-Trace: MKT-01, MKT-02
+### PER-01 · The repeat quitter
 Status: active
 
-- Context: 26, lives alone in a city, desk job, has installed two mood apps before and dropped both inside a month; she wants a record of her feelings that does not feel like homework.
-- Goal: see what moves her mood over weeks without writing an essay every day.
-- Pain: logging asks for a decision and a paragraph; a week in, the charts show a line she cannot read; a broken streak reads as failure.
-- Moment of use: on the sofa around 22:00, phone in one hand, the day still in her head — tired, slightly guilty about a low day; and a second, shorter moment in the metro in the morning — flat, wanting the morning mood on record too (MKT-05).
+- Context: 27, designer in a mid-size city, lives alone, phone always within reach. Has installed Daylio, How We Feel and Finch in the past two years; each lasted two to three weeks.
+- Goal: understand why some weeks collapse without turning her life into a data-entry project.
+- Pain: every app became homework — required tags, notes, streaks that punished a missed day. She deleted the apps rather than face the guilt.
+- Moment of use: 11 pm, in bed, phone face-up, feeling flat and unwilling to write a sentence. Wants to record it and close the phone.
 
-### PER-02 · Duc, 34 — the stressed professional
-Trace: MKT-01, MKT-04
+### PER-02 · The pattern seeker
 Status: active
 
-- Context: 34, team lead, two flights a month, sees a therapist twice a month; he tried Bearable for the depth and stopped because logging a full day took too long.
-- Goal: find out whether sleep, workload and exercise move his mood, and bring something concrete to a session.
-- Pain: check-ins die in busy weeks — exactly the weeks he needs the data — and the export he can hand over is a CSV nobody reads.
-- Moment of use: between two meetings at his desk, tense, 20 seconds available, phone face-up; on Sunday evening reviewing the week; and on the morning of a therapy session, wanting a summary to show (MKT-04).
+- Context: 31, backend engineer, keeps a spreadsheet of sleep and workouts, reads the weekly review on Sunday morning with coffee.
+- Goal: know which behaviours actually move his mood, not just how the line went up and down.
+- Pain: charts show the shape of the week but not the cause; correlation screens in other apps either hide behind a paywall or present noise as insight.
+- Moment of use: Sunday, 9 am, at the kitchen table, reviewing the previous week and deciding what to change.
+
+### PER-03 · The privacy-first self-tracker
+Status: active
+
+- Context: 24, postgraduate student, shares a phone passcode with a partner, refuses to create accounts for wellbeing apps, distrusts AI features with personal data.
+- Goal: keep an honest record that syncs to her own devices and survives a phone replacement, without a company holding her emotional history.
+- Pain: local-only apps lose data when the phone changes; cloud apps demand an account and a privacy policy she does not trust.
+- Moment of use: on the bus, phone locked in her hand, one quick tap before the next stop.
 
 ## 4. Features
 
 | ID | Feature | Priority | Release | Target | RICE |
 |---|---|---|---|---|---|
-| F-01 | Mood and energy check-in in a few taps | Must | MVP | iphone | 15.0 |
-| F-02 | Context tags and a short note | Must | MVP | iphone | 7.2 |
-| F-03 | Weekly on-device insight naming one likely driver | Must | MVP | iphone | 6.4 |
-| F-04 | Several check-ins a day: trend line and entry feed | Must | MVP | iphone | 8.0 |
-| F-05 | Evening reminder and a one-tap rough day | Must | MVP | iphone | 9.6 |
-| F-06 | Check in without opening the app (widget, Live Activity, Siri/Shortcuts) | Must | MVP | iphone, widget, extension:intents | 5.6 |
-| F-07 | Premium upgrade, restore, and a free tier that still answers | Must | MVP | iphone | 10.0 |
-| F-08 | HealthKit state-of-mind read and write | Should | v1.1 | iphone | 3.2 |
-| F-09 | Apple Watch check-in with complication | Should | v1.1 | watch | 2.7 |
-| F-10 | Export and a therapist-readable summary | Should | v1.1 | iphone | 3.2 |
-| F-11 | Face ID app lock | Could | v1.2 | iphone | 4.0 |
-| F-12 | Monthly report | Could | v1.2 | iphone | 2.4 |
-| F-13 | Friends and mood sharing | Won't | none | iphone | — |
-| F-14 | AI coach or chat | Won't | none | iphone | — |
+| F-01 | One-tap check-in | Must | MVP | iphone | 16.0 |
+| F-02 | Lock Screen and Home Screen widgets + evening Live Activity | Must | MVP | widget | 5.3 |
+| F-03 | Optional check-in detail | Must | MVP | iphone | 3.7 |
+| F-04 | Today, 7-day timeline, gentle streak | Must | MVP | iphone | 7.2 |
+| F-05 | Weekly Mood Letter | Must | MVP | iphone | 3.6 |
+| F-06 | Private iCloud sync + Face ID lock | Must | MVP | iphone | 6.4 |
+| F-07 | Premium subscription and paywall | Must | MVP | iphone | 5.0 |
+| F-08 | Daily reminder | Must | MVP | iphone | 6.4 |
+| F-09 | Year in Pixels | Should | v1.1 | iphone | 2.4 |
+| F-10 | Apple Health integration | Should | v1.1 | iphone | 1.3 |
+| F-11 | Export CSV / PDF | Should | v1.1 | iphone | 1.2 |
+| F-12 | Siri and Action Button check-in | Could | v1.2 | iphone | 1.6 |
+| F-13 | Themes and alternate app icons | Could | v1.2 | iphone | 0.5 |
+| F-14 | Adaptive reminder time | Could | v1.2 | iphone | 0.8 |
+| F-15 | AI insights or chat coach | Won't | none | iphone | 1.0 |
+| F-16 | Social feed or friends | Won't | none | iphone | 0.5 |
+| F-17 | Android app | Won't | none | iphone | 0.2 |
+| F-18 | Ads | Won't | none | iphone | 2.5 |
 
-### F-01 · Mood and energy check-in in a few taps
-Trace: MKT-01, MKT-07, PER-01
-Priority: Must
-Release: MVP
-KPI: KPI-01, KPI-02
-Status: active
-
-- User value: the whole day can be recorded on one screen — pick a mood, pick an energy level, save. Every mood option carries one short plain-language line so the user who cannot name the feeling still finds their word (MKT-07).
-- Difference from competitors: Daylio takes two taps for mood only and leaves energy out of the entry (its free tier is mood plus activities); Bearable tracks energy but inside a long customisable list that reviews describe as overwhelming. MoodTracker puts mood and energy on one screen, saves in one action, and writes both into the same record the insight later reads.
-- Tier: free.
-- RICE: Reach 10 · Impact 3 · Confidence 100% · Effort 2 weeks → 15.0.
-
-### F-02 · Context tags and a short note
-Trace: MKT-02, PER-02
+### F-01 · One-tap check-in
+Trace: PER-01, PER-03
 Priority: Must
 Release: MVP
 Status: active
 
-- User value: a few taps of context — sleep, work, exercise, people, food — is what makes the weekly insight possible at all; the note stays optional so a check-in never depends on writing.
-- Difference from competitors: Daylio's activity icons are a record, not an input to a stated cause; Bearable builds correlation but charges for the reports that read it. Here the tag set exists because F-03 names one tag as the driver, and the first ten tags are free.
-- Tier: free up to ten tags; custom and unlimited tags are premium.
-- RICE: Reach 9 · Impact 2 · Confidence 80% · Effort 2 weeks → 7.2.
+- User value: a mood is recorded the moment the user taps one of five values; the entry is saved before any note, activity or emotion is asked for. From app open to saved entry: one tap.
+- Difference from competitors: Daylio's flow asks for a mood, then an activities screen, then save; How We Feel requires a "what's contributing" step. We commit the entry on the first tap and make everything else optional afterwards.
+- RICE: Reach 10 · Impact 3 · Confidence 80% · Effort 1.5 person-weeks → 16.0
 
-### F-03 · Weekly on-device insight naming one likely driver
-Trace: MKT-02, MKT-03
+### F-02 · Lock Screen and Home Screen widgets + evening Live Activity
+Trace: PER-01, PER-03
 Priority: Must
 Release: MVP
-KPI: KPI-03
+Target: widget
 Status: active
 
-- User value: one sentence per week, computed on the phone, that names the tag most associated with the user's better or worse check-ins, plus the count behind it ("your best days were the 4 days you logged sleep over 7h"). With too few entries it says so instead of inventing a pattern.
-- Difference from competitors: Daylio and Bearable keep correlation inside premium (MKT-03) and leave the reading to the user; How We Feel explains emotion words but not the user's own pattern. MoodTracker states one cause in words, and the free tier gets it — only the number of drivers and the history depth are paid.
-- `Assumption:` two weeks of entries are enough for the on-device statistics to name a driver at the confidence used here; if the beta disproves it, F-03 falls back to an explicit "not enough entries yet" state.
-- Tier: free tier sees one driver per week; premium sees every driver and the full history.
-- RICE: Reach 8 · Impact 3 · Confidence 80% · Effort 3 weeks → 6.4.
+- User value: the five moods sit on the Lock Screen; a tap writes the entry without launching the app. An evening Live Activity offers the same five moods when the day has no check-in yet, and disappears after the check-in.
+- Difference from competitors: Daylio's October 2026 widget is a calendar and entry shortcut; ours puts the five mood values on the Lock Screen and writes in place. The Live Activity is a time-boxed prompt, not an always-on banner.
+- RICE: Reach 10 · Impact 2 · Confidence 80% · Effort 3 person-weeks → 5.3
 
-### F-04 · Several check-ins a day: trend line and entry feed
-Trace: MKT-05, PER-01
+### F-03 · Optional check-in detail
+Trace: PER-01, PER-02
 Priority: Must
 Release: MVP
 Status: active
 
-- User value: mood that moves during the day is captured, and the history view leads with a trend line and the feed of entries — the two review shapes the study participants actually wanted (MKT-05) — so an average never hides a bad week.
-- Difference from competitors: Daylio's signature view is a year grid of one mood per day and it cannot stack two variables (a repeated user request in its reviews); the aggregated calendar and pie shapes were the ones the study participants rejected. MoodTracker shows the line plus the entries themselves.
-- Tier: free shows the last 90 days; full history is premium.
-- RICE: Reach 8 · Impact 2 · Confidence 100% · Effort 2 weeks → 8.0.
+- User value: after a quick check-in the user may add a note, activity tags and a more precise emotion word; every field is optional and lives on one screen reachable from the entry.
+- Difference from competitors: How We Feel requires the contributing factor; Bearable's depth arrives as a long form. Here detail is an offer after the entry already exists, never a gate in front of it.
+- RICE: Reach 7 · Impact 1 · Confidence 80% · Effort 1.5 person-weeks → 3.7
 
-### F-05 · Evening reminder and a one-tap rough day
-Trace: MKT-06, MKT-01
+### F-04 · Today, 7-day timeline, gentle streak
+Trace: PER-01
 Priority: Must
 Release: MVP
-KPI: KPI-02
 Status: active
 
-- User value: one reminder at the user's own hour, with actions that record a mood straight from the notification, and a "rough day" action that needs no mood decision and no note at all — because six of the study's 22 participants avoided recording bad moods, which quietly corrupts the record (MKT-06).
-- Difference from competitors: Daylio's streak is the reason people log and also the reason a bad day costs something; MoodTracker keeps continuity visible (days with an entry) without a counter that can break, and never asks for an explanation of a low entry.
-- Tier: free.
-- RICE: Reach 9 · Impact 2 · Confidence 80% · Effort 1.5 weeks → 9.6.
+- User value: the home screen shows today's check-ins and the last seven days as one readable strip; a streak counts days with a check-in and tolerates up to two missed days per month without resetting.
+- Difference from competitors: Moodnotes' free tier is a demo and Daylio caps free history and reminders; seven days of history and a forgiving streak are free here. A missed day never shows a broken chain.
+- RICE: Reach 9 · Impact 2 · Confidence 80% · Effort 2 person-weeks → 7.2
 
-### F-06 · Check in without opening the app (widget, Live Activity, Siri/Shortcuts)
-Trace: MKT-01, PER-02
+### F-05 · Weekly Mood Letter
+Trace: PER-02
 Priority: Must
 Release: MVP
-Target: iphone, widget, extension:intents
-KPI: KPI-02
 Status: active
 
-- User value: the check-in happens where the user already is — a Lock Screen widget, a Home Screen widget, an evening Live Activity, or one sentence to Siri / one Control Center control — which is the only way a busy week keeps its data (MKT-01, PER-02).
-- Difference from competitors: Daylio and Bearable widgets open the app to a form; How We Feel ships no widget on its store page. Every surface here writes the entry in place, without presenting a form.
-- Tier: premium; the free tier keeps the in-app check-in and the notification actions.
-- RICE: Reach 7 · Impact 3 · Confidence 80% · Effort 3 weeks → 5.6.
+- User value: once a week the app produces one plain-language letter: the strongest pattern in the week, one sentence of evidence, the three days behind it, and one small experiment for next week. The first letter is free; later letters are Premium.
+- Difference from competitors: Daylio and Bearable show charts and correlation tables; MoodKit ranks activities. The letter is a narrative answer ("your best days followed a walk; your worst followed under six hours of sleep") with the days attached, and it refuses to make a claim below the minimum sample.
+- RICE: Reach 9 · Impact 2 · Confidence 50% · Effort 2.5 person-weeks → 3.6
 
-### F-07 · Premium upgrade, restore, and a free tier that still answers
-Trace: MKT-03, MKT-08
+### F-06 · Private iCloud sync + Face ID lock
+Trace: PER-03
 Priority: Must
 Release: MVP
-KPI: KPI-04, KPI-06
 Status: active
 
-- User value: one honest upgrade screen that says what stays free (check-ins, tags, the weekly driver, 90 days), with a trial, a working restore, and no dark pattern; a downgrade keeps the data and only limits the view.
-- Difference from competitors: the category complaint is billing rather than the product (a Bearable review reports paying twice and never receiving the functions; the free tiers elsewhere show raw data without interpretation). Purchase, restore and cancellation paths are tested against a real sandbox account and the free tier keeps F-03.
-- Tier: this feature defines the boundary between the two tiers.
-- RICE: Reach 10 · Impact 2 · Confidence 100% · Effort 2 weeks → 10.0.
+- User value: entries sync automatically through the user's private iCloud database, with no account and no company server; Face ID hides the app content from someone holding the unlocked phone.
+- Difference from competitors: Daylio documents no automatic sync and charges for PIN lock on iOS; here sync is automatic and free, and Face ID is a UI gate rather than a data-ownership requirement.
+- RICE: Reach 10 · Impact 2 · Confidence 80% · Effort 2.5 person-weeks → 6.4
 
-### F-08 · HealthKit state-of-mind read and write
-Trace: MKT-09, PER-01
+### F-07 · Premium subscription and paywall
+Trace: PER-01, PER-02
+Priority: Must
+Release: MVP
+Status: active
+
+- User value: the free tier keeps unlimited check-ins, one Home Screen widget and seven days of history; Premium ($34.99/yr with a 7-day trial, or $5.99/mo) adds full history, Lock Screen widgets, the weekly letter after the first one, impact insights and export.
+- Difference from competitors: Moodnotes locks the usable product and Finch locks basic tasks; this paywall sells depth and never blocks the act of logging. No countdown timers, no fake discounts, prices shown with the renewal period.
+- RICE: Reach 10 · Impact 1 · Confidence 100% · Effort 2 person-weeks → 5.0
+
+### F-08 · Daily reminder
+Trace: PER-01
+Priority: Must
+Release: MVP
+Status: active
+
+- User value: one daily reminder at a time the user chooses, free; tapping it opens the check-in sheet directly, and the notification offers a "Log now" action without a full app launch.
+- Difference from competitors: Daylio caps reminders on the free tier; here the reminder that builds the habit is free.
+- RICE: Reach 8 · Impact 1 · Confidence 80% · Effort 1 person-week → 6.4
+
+### F-09 · Year in Pixels
+Trace: PER-02
 Priority: Should
 Release: v1.1
 Status: active
 
-- User value: check-ins join the user's existing health record, and sleep and activity already in Health become available as context, so a person who logs state of mind in Health does not keep two separate diaries.
-- Difference from competitors: How We Feel reads HealthKit for context but does not write mood into Health; State of Mind itself records valence without tags or activities. Writing state-of-mind samples with our tags attached is a gap neither fills.
-- Tier: free.
-- RICE: Reach 6 · Impact 1 · Confidence 80% · Effort 1.5 weeks → 3.2.
+- User value: the year as a grid of 365 mood dots, exportable as an image.
+- Difference from competitors: Daylio and MoodKit already ship this; it is parity for retention, not the pitch.
+- RICE: Reach 6 · Impact 0.5 · Confidence 80% · Effort 1 person-week → 2.4
 
-### F-09 · Apple Watch check-in with complication
-Trace: MKT-01, PER-02
+### F-10 · Apple Health integration
+Trace: PER-02, PER-03
 Priority: Should
 Release: v1.1
-Target: watch
 Status: active
 
-- User value: mood, energy and existing tags can be logged from the wrist in seconds, and the complication answers "does today already have an entry" at a glance.
-- Difference from competitors: Daylio and How We Feel ship no watch check-in on their store pages; State of Mind on the watch records valence only. Ours carries the tags, which is what the insight needs.
-- Tier: premium.
-- RICE: Reach 5 · Impact 2 · Confidence 80% · Effort 3 weeks → 2.7.
+- User value: check-ins are written to Health as State of Mind entries, and sleep duration is read to give the weekly letter a second factor; both are opt-in.
+- Difference from competitors: How We Feel and MoodKit already offer this; here it feeds the letter rather than a chart, and it stays off until the user turns it on.
+- RICE: Reach 5 · Impact 0.5 · Confidence 80% · Effort 1.5 person-weeks → 1.3
 
-### F-10 · Export and a therapist-readable summary
-Trace: MKT-04, PER-02
+### F-11 · Export CSV / PDF
+Trace: PER-02
 Priority: Should
 Release: v1.1
-KPI: KPI-05
 Status: active
 
-- User value: a two-page summary of the period — trend, the drivers, the notes — that a person can hand to a therapist, plus a plain CSV for anyone who wants the raw rows (Bearable's reviews praise the export but note it is CSV only, MKT-04).
-- Difference from competitors: the export here is the same summary the user reads in the app, so nothing has to be interpreted twice.
-- Tier: premium.
-- RICE: Reach 4 · Impact 2 · Confidence 80% · Effort 2 weeks → 3.2.
+- User value: the full history leaves the app as a CSV or a printable PDF, for a therapist or a personal archive.
+- Difference from competitors: Daylio charges for PDF export; export here is part of Premium but never a hostage — the free tier can export the seven days it can see.
+- RICE: Reach 3 · Impact 0.5 · Confidence 80% · Effort 1 person-week → 1.2
 
-### F-11 · Face ID app lock
-Trace: MKT-09, PER-01
+### F-12 · Siri and Action Button check-in
+Trace: PER-03
 Priority: Could
 Release: v1.2
 Status: active
 
-- User value: opening the app asks for Face ID, so a mood entry is not readable over a shoulder.
-- Difference from competitors: Bearable keeps passcode locking in premium; here it is a plain privacy control on local health data rather than an upsell.
-- Tier: premium.
-- RICE: Reach 5 · Impact 1 · Confidence 80% · Effort 1 week → 4.0.
+- User value: "Hey Siri, log a good mood" or a press of the Action Button opens the five moods.
+- Difference from competitors: Daylio added Siri in 2026; parity for the lock-screen-first promise.
+- RICE: Reach 4 · Impact 0.5 · Confidence 80% · Effort 1 person-week → 1.6
 
-### F-12 · Monthly report
-Trace: MKT-03, PER-02
+### F-13 · Themes and alternate app icons
+Trace: PER-01
 Priority: Could
 Release: v1.2
 Status: active
 
-- User value: the same summary as F-03 over a month, with the number of entries behind it, for the person who wants the longer arc.
-- Difference from competitors: the depth competitors sell as premium statistics arrives here as sentences, not as more charts.
-- Tier: premium.
-- RICE: Reach 6 · Impact 1 · Confidence 80% · Effort 2 weeks → 2.4.
+- User value: a small set of palettes and icons that make the app feel personal.
+- Difference from competitors: Daylio and Finch monetise customisation heavily; here it is a light retention extra, not a revenue pillar.
+- RICE: Reach 4 · Impact 0.25 · Confidence 50% · Effort 1 person-week → 0.5
 
-### F-13 · Friends and mood sharing
+### F-14 · Adaptive reminder time
+Trace: PER-01
+Priority: Could
+Release: v1.2
+Status: active
+
+- User value: after seven days the reminder time shifts toward the hour the user usually checks in.
+- Difference from competitors: most competitors keep a fixed user-set reminder; this is a small, explainable convenience.
+- RICE: Reach 5 · Impact 0.5 · Confidence 50% · Effort 1.5 person-weeks → 0.8
+
+### F-15 · AI insights or chat coach
+Trace: PER-02
+Priority: Won't
+Release: none
+Status: active
+
+- User value: none in this version.
+- Difference from competitors: Finch and others add AI; users in this category explicitly ask apps not to process emotional data with AI. The weekly letter is deterministic and auditable instead.
+- RICE: Reach 6 · Impact 2 · Confidence 50% · Effort 6 person-weeks → 1.0
+
+### F-16 · Social feed or friends
 Trace: PER-01
 Priority: Won't
 Release: none
 Status: active
 
-- Why not: How We Feel already owns the shared-check-in niche, and sharing mood pushes the product towards a social feed that the privacy positioning (MKT-09) and the support budget cannot carry in this version.
+- User value: none in this version.
+- Difference from competitors: How We Feel has a friends feature; a social layer contradicts the private-by-default promise and adds moderation cost.
+- RICE: Reach 6 · Impact 1 · Confidence 50% · Effort 6 person-weeks → 0.5
 
-### F-14 · AI coach or chat
-Trace: PER-02, MKT-02
+### F-17 · Android app
+Trace: PER-01
 Priority: Won't
 Release: none
 Status: active
 
-- Why not: the insight is computed on device with no cloud model and no AI API (project constraint), and a coached conversation implies clinical claims the product does not make.
+- User value: none in this version.
+- Difference from competitors: Daylio, Bearable and Finch are cross-platform; one developer cannot ship and support two platforms within six months.
+- RICE: Reach 5 · Impact 1 · Confidence 50% · Effort 12 person-weeks → 0.2
+
+### F-18 · Ads
+Trace: PER-03
+Priority: Won't
+Release: none
+Status: active
+
+- User value: none.
+- Difference from competitors: ads would require an ad SDK with access to app context, contradicting the no-third-party-data NFR; subscription revenue is the only model.
+- RICE: Reach 10 · Impact 0.5 · Confidence 50% · Effort 1 person-week → 2.5
 
 ## 5. Non-functional requirements
 
 ### NFR-01 · Minimum iOS version
-Trace: PER-01, F-06
+Trace: PER-01, F-02
 Status: active
 
-iOS 18.0. Interactive widgets need iOS 17 or later and the Control Center control for the intent target needs iOS 18; iOS 18 also covers SwiftData with CloudKit. `Assumption:` the personas' devices move to a two-version-back floor within the first year.
+iOS 17.0. Interactive widgets (AppIntent), Live Activities on the Lock Screen and SwiftData all require iOS 17; going lower would remove the widget check-in, which is the core interaction.
 
-### NFR-02 · Local-first storage and sync
-Trace: F-01, PER-01
+### NFR-02 · Storage and sync
+Trace: F-06, F-02
 Status: active
 
-The whole dataset lives in a local SwiftData store inside the App Group container; sync uses the user's CloudKit private database only. No application server, no third-party analytics or crash SDK with network access, no data leaving the private database.
+SwiftData store in an App Group container shared with the widget extension; CloudKit private database for sync, no account and no server operated by the developer. Each entry carries `updatedAt`; conflicts resolve last-write-wins per entry. The app is offline-first: a check-in saves locally and syncs when the network returns.
 
-### NFR-03 · Protection of mood and journal data
-Trace: MKT-09, F-01
+### NFR-03 · Lock-state data protection
+Trace: F-02, F-06
 Status: active
 
-Mood entries, notes and tags are health data (MKT-09). The store is written with the complete data-protection class, the app lock (F-11) gates the UI, HealthKit access (F-08) is read-write scoped to state of mind, sleep and activity, and deletion is available in-app and mirrors to CloudKit. Analytics are first-party events with no cross-app tracking and a visible opt-out switch.
+The shared App Group store uses `.completeUntilFirstUserAuthentication`, so after the first unlock of the day the widget can read and write while the device is locked. While locked: Home Screen and Lock Screen widgets can display today's mood value and streak count and can write one mood-only check-in; the Live Activity can write one mood-only check-in; neither can read or display note text, activity tags or the weekly letter. Notes and letter text are only rendered inside the main app. Face ID is a UI gate on app content, not the encryption boundary of the store.
 
-### NFR-04 · Accessibility
-Trace: PER-01, PER-02
+### NFR-04 · Privacy of mood data
+Trace: PER-03, F-06
 Status: active
 
-Every screen stays usable at the largest Dynamic Type sizes without clipping the check-in controls; each mood and energy control has a VoiceOver label and value; a mood is never encoded by colour alone (label plus shape); Reduce Motion is honoured; text and controls meet the WCAG AA contrast requirement.
+No account, no developer server, no third-party analytics SDK. Mood, notes and activity tags never leave the device except through the user's own private CloudKit database. App Store privacy label: Data Not Collected. Crash reporting is opt-in and strips entry content. The weekly letter is computed on device; no mood data is sent to an AI service.
 
-### NFR-05 · Performance
-Trace: F-01, MKT-01
+### NFR-05 · Accessibility
+Trace: PER-01
 Status: active
 
-Cold launch ≤ 1.5 s on an iPhone 12; saving a check-in ≤ 300 ms; widget and complication render ≤ 2 s after a data change; the weekly insight computes in ≤ 1 s for three years of entries in the background; download size ≤ 80 MB.
+Full Dynamic Type support through AX5 without truncating the five mood labels; VoiceOver labels state the value and position ("Log mood: Good, 4 of 5"); the five moods are distinguishable by shape/emoji and label, never by colour alone; contrast at least 4.5:1 for text; Reduce Motion respected for the Letter and timeline transitions; interactive widget targets at least 44×44 pt.
 
-### NFR-06 · Offline behaviour
-Trace: F-01, PER-02
+### NFR-06 · Performance and reliability
+Trace: PER-01, F-01
 Status: active
 
-A check-in never depends on the network: it is written locally and synced later. Entry-level conflicts resolve last-writer-wins, and the app states when sync is pending instead of blocking the entry.
-
-### NFR-07 · Shared container between app, widget and extension
-Trace: F-06
-Status: active
-
-One App Group holds the store the app, the widget, the Live Activity and the intents extension all read and write, so a check-in recorded from a widget or from Siri is the same entry the app shows, with no duplicate user-visible record.
-
-### NFR-08 · Budget for the intents extension
-Trace: F-06
-Status: active
-
-Logging from Siri or a Control Center control completes inside the extension's memory and time budget without launching the app UI, and on failure it offers to open the app rather than losing the entry; the extension never reads more than the tag list and the current day.
-
-### NFR-09 · Apple Watch app
-Trace: F-09, PER-02
-Status: active
-
-Minimum watchOS 11. The watch app works standalone with no iPhone nearby (check-in offline, sync later), keeps the same App Group model through CloudKit, and evaluates the premium entitlement on the watch so a paying user is not pushed back to the phone.
-
-### NFR-10 · Purchase, restore and entitlement integrity
-Trace: F-07, MKT-08
-Status: active
-
-StoreKit 2 with the entitlement cached in the App Group and the CloudKit private database; restore is a first-class action in settings and on the upgrade screen; the free tier limits (90-day history, ten tags, one driver per week, in-app entry only) are enforced in one place so a lapsed subscription never deletes data; no ads and no third-party tracking.
+Cold launch ≤1.5 s on iPhone 12; mood save ≤100 ms from tap to persisted entry; widget write ≤50 ms; core check-in works with no network; crash-free sessions ≥99.5%; a restore test (backup, erase, reinstall, sync) passes before every release.
 
 ## 6. Release plan
 
 | Release | Features | Targets | Exit criteria |
 |---|---|---|---|
-| MVP | F-01, F-02, F-03, F-04, F-05, F-06, F-07 | iphone, widget, extension:intents | On a fresh install a tester records mood, energy and two tags in five interactions and finds the entry in the feed; the Lock Screen widget records a mood with one tap and shows it in the app; a Siri sentence logs a mood without opening the app; with ten days of seeded entries the weekly insight names one driver and the free tier shows only that one; purchase, delete and reinstall followed by restore returns the premium surfaces, and a cancelled subscription keeps every entry readable. |
-| v1.1 | F-08, F-09, F-10 | iphone, watch | A check-in appears in the Health app as a state-of-mind sample and Health sleep appears as context; the watch logs mood, energy and tags with the phone off and syncs afterwards, and the complication shows whether today has an entry; the exported summary opens as one document a tester would hand to a therapist. |
-| v1.2 | F-11, F-12 | iphone | The app asks for Face ID on entry and falls back to the passcode; the monthly report reads as sentences and states the number of entries behind it. |
+| MVP | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 | iphone, widget | Fresh install to saved first check-in in ≤10 s and one tap; a Lock Screen widget writes a check-in while the device is locked; airplane-mode check-in survives and syncs later; both SKUs load with correct local prices and a 7-day trial; restore on a second device reproduces the entries; VoiceOver completes a check-in; the first Mood Letter renders with a sample-size guard |
+| v1.1 | F-09, F-10, F-11 | iphone, widget | Year in Pixels exports as an image; Health write and sleep read are opt-in and reversible; CSV opens in Numbers and PDF prints without clipped text |
+| v1.2 | F-12, F-13, F-14 | iphone, widget | Siri logs a mood with the app closed; an alternate icon switches without losing state; the adaptive reminder stays within the user's chosen window |
 
 ## 7. Out of scope
 
-- No account, email or password — iCloud identity through CloudKit only. Reason: no backend and the privacy positioning in MKT-09.
-- No cloud AI, no chat coach, no generative summary (F-14). Reason: the summary is on-device statistics by decision of 2026-10-18, and a coaching conversation implies clinical claims.
-- No social feed or friend mood sharing (F-13). Reason: How We Feel already serves that need, and it is orthogonal to the insight the product is built on.
-- No diagnosis, no clinical scale, no medical claim. Reason: the category's own reviews criticise apps that blur journaling with clinical care; this stays a self-tracking tool.
-- No dedicated iPad layout, no Android, no web dashboard. Reason: iPhone-first scope with one shared store; iPad runs the iPhone layout.
-- No ads and no third-party ad or tracking SDK. Reason: mood data is health data (MKT-09).
+- Generative AI insights or a chat coach — cost, health-claim risk, and users in this category explicitly distrust AI with emotional data (F-15).
+- Social feed, friends, shared journals — contradicts private-by-default and adds moderation cost (F-16).
+- Therapy marketplace, professional accounts or clinical reports — regulatory surface a solo developer cannot support.
+- Android, web and an account system — one developer, six months, and accounts would break the no-server promise.
+- Ads — requires third-party SDK access to app context (F-18).
+- Medical screening, diagnosis or crisis intervention — the app links to professional resources but makes no clinical claim.
+
+## 8. Value vocabulary
+
+| Scale | Used by | Values in order (word — one plain line) | Stored value | No value / skipped | Count |
+|---|---|---|---|---|---|
+| Mood | F-01, F-02, F-03, F-04, F-05 | Rough — "heavy and tight; everything costs effort" · Low — "flat and dim; nothing lifts me" · Even — "nothing pulled me either way" · Good — "steady and light; the day went okay" · Bright — "open and energised; glad to be here" | 1 · 2 · 3 · 4 · 5 | No entry is stored when the user skips; the day shows "No check-in", is excluded from averages and never breaks the streak. A quick widget tap always records a mood and stores `source=widget`, `note=null`, `activities=[]`; it is shown as a normal entry with no marker. | 5 |
 
 ## Open questions
 
-- If KPI-02 (≥ 45% of new users with five check-ins in week 1) misses in the beta, should the Lock Screen widget move into the free tier? The paid boundary is currently the one approved in `00-market` §3.
-- Both personas are primary, so one onboarding path has to work for a first-timer (PER-01) and for a therapy-goer (PER-02); confirm after the first usability pass.
-- If F-08 (HealthKit) proves the stronger differentiator, may the watch (F-09) slip from v1.1 to v1.2?
+- App name and App Store name: "Moodtracker" is a working title; the brand is still open.
+- Should the first Mood Letter be free forever, or only the first one?
+- Does the user want Vietnamese in the MVP, or is English-only acceptable at launch?
 
 ## Self-check
 
@@ -335,7 +339,8 @@ StoreKit 2 with the entitlement cached in the App Group and the CloudKit private
 - ✅ Every `PER` and `F` has a valid `Trace:`
 - ✅ Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`
 - ✅ At most 8 `Must`, or the user agreed to more
-- ✅ NFRs cover minimum iOS, storage, privacy, accessibility
+- ✅ NFRs cover minimum iOS, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
+- ✅ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects
 - ✅ The release plan lists every non-Won't feature exactly once
 - ✅ Every assumption is an `Assumption:` line (at most 3)
 - ✅ No vague words without evidence
@@ -344,4 +349,4 @@ StoreKit 2 with the entitlement cached in the App Group and the CloudKit private
 
 | Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | 2026-10-18 | First draft | — |
+| 0.1 | 2026-10-19 | First draft: 3 personas, 18 features (8 Must), 6 NFRs, 3 releases, mood vocabulary | — |

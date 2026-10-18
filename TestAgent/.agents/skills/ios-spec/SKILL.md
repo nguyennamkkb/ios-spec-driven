@@ -13,8 +13,8 @@ This skill writes no spec content. It decides **which step comes next** and invo
 |---|---|---|---|
 | 1 | `ios-prd` | `spec/00-market.md` (optional), `spec/01-prd.md` | approve market file · approve PRD |
 | 2 | `ios-design-direction` | `spec/02-design-direction.md`, `spec/references/visual-research/` | confirm image shortlist · choose a direction · approve |
-| 3 | `ios-screens` | `spec/03-screens/` (inventory, then one file per screen) | approve inventory · approve screens |
-| 4 | `ios-wireframe` | `spec/04-wireframes/` | review splash + onboarding · approve |
+| 3 | `ios-screens` (+ `ios-onboarding`) | `spec/03-screens/` (inventory with the onboarding plan, then one file per screen: splash → 7–13 onboarding → home → inner) | confirm pattern shortlists · approve inventory · approve screens |
+| 4 | `ios-wireframe` (+ `ios-onboarding`, `generating-oneshot-image-prompts`) | `spec/04-wireframes/WF-SCR-NN-<slug>.md`, `_assets.md` | review splash + onboarding · approve |
 | 5 | `ios-flow` | `spec/05-flows.md` | approve |
 | 6 | `ios-logic` | `spec/06-logic/` | approve |
 | 7 | `ios-roadmap` | `spec/07-roadmap.md` | approve, then hand off to `/q-plan` |
@@ -34,7 +34,7 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 .agents/ski
    - scan errors in that layer → invoke its skill to fix them.
 5. Also report:
    - **Stale** files (`built_from` older than the upstream version): ask whether to re-run the owning skill or mark them with `trace.py mark-stale`. Never mark stale without the user's agreement.
-   - **Open CRs** in `spec/00-change-requests.md`: only the user accepts or rejects a CR. An accepted CR sends work back to the affected layer's skill first; downstream layers follow.
+   - **Open CRs** in `spec/00-change-requests.md` **block progress**: a file an open CR affects cannot be approved and `gate` fails on it. Present every open CR first and ask the user to accept or reject it; an accepted CR sends work back to the affected layer's skill first, then downstream layers follow. Resume the chain only when no open CR touches the next step.
 
 ## 2. Start a new spec
 

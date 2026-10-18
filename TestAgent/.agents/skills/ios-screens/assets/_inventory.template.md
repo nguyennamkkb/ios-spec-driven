@@ -12,15 +12,29 @@ updated: YYYY-MM-DD
 
 ## Splash and onboarding
 
-- Onboarding style: <A none + tips / B try it / C personalisation / D explain permissions / E account> — because <F/NFR/DD>
+<!-- Designed with the ios-onboarding skill. Order: splash (optional, SCR-01) → 7–13 onboarding screens → home. -->
+
+- Promise: <one outcome the app can keep, in the user's words>
+- Believe / feel / do before Home: <…> / <…> / <the core action, done once>
+- Aha moment: <action> on <SCR-xx>
+- Will not: <fake urgency, required account, permissions at launch, …>
+- Research: informed-by: references/visual-research/bN-pattern-onboarding/ANALYSIS.md#G1 · category leaders: <app — URL — read YYYY-MM-DD>
+- Splash: <none | SCR-01 — its real job and reason>
 - Launch screen: resembles <SCR-xx> for new users; resembles <restored screen> for returning users
 - Returning users: <how splash/onboarding are skipped and state restored>
 - Reopen onboarding/tutorial from: <Settings / Help / nowhere>
 
-| SCR | Kind | Step | Goal | Skippable | Trace |
-|---|---|---|---|---|---|
-| SCR-01 | splash | — | <one sentence> | — | NFR-.. |
-| SCR-02 | onboarding | 1/n | <one sentence> | yes | F-.. |
+| SCR | Kind | Step | Archetype | Goal | Image need | Skippable | Trace |
+|---|---|---|---|---|---|---|---|
+| SCR-01 | onboarding | 1/N | A1 Welcome | <one sentence> | hero | yes | F-.. |
+| SCR-0x | onboarding | 2/N | A2 Goal | <one sentence> | none | yes (default …) | F-.. |
+| SCR-0y | home | — | — | <first main screen; onboarding hands over here> | <…> | — | F-.. |
+
+### Personalization map
+
+| Screen | Archetype | Question / input | Options (PRD §8 words for scales) | Default when skipped | Changes later (screen · element · how) | Stored as |
+|---|---|---|---|---|---|---|
+| SCR-0x | A2 Goal | <question> | <…> | <…> | <SCR-xx element — how> | <field> |
 
 ## Screen inventory
 
@@ -64,7 +78,9 @@ updated: YYYY-MM-DD
 
 ## Self-check
 
-- ⬜ Splash/onboarding settled, iPhone surface only, numbered before every main screen, ≤ 5 steps in total and skippable
+- ⬜ Order splash (optional, with a reason) → 7–13 onboarding screens → one home → inner screens; iPhone surface only
+- ⬜ Onboarding philosophy, aha moment and research written; every onboarding screen has an archetype, an image need and a personalization-map row or a stated non-question job
+- ⬜ First value precedes permissions and the paywall; the paywall (if any) is soft and after value; the flow is skippable
 - ⬜ Launch screen and Returning users lines present
 - ⬜ Every Must/Should F has at least one SCR
 - ⬜ Screens grouped by user goal, not one per F
