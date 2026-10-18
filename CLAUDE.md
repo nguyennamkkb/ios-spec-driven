@@ -67,7 +67,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## Skill invocation (Human-decreed 2026-10-07)
 When a skill says "Invoke skill X", invoke it through the harness skill mechanism — never substitute by reading X's SKILL.md file directly. Reading is not invoking: it bypasses the skill's context isolation and lifecycle. All fallback "read SKILL.md instead" clauses have been removed from skills; there is no read-instead path.
 
-## Authoritative project-docs pipeline (Human-decreed 2026-09-27)
-The doc creation flow is exactly these stages in order, no more, no less:
-`PRD` → `overview` → `1 file định hướng phong cách thiết kế` → `screenFeature` → `wireframe` → `function` → `UX FLOW` → `RoadMap`.
-Rules: anything unused must not be mentioned (no dead references to skills/files/commands); every stage's inputs come only from earlier stages; templates, skills, tests and state schema must reflect this chain verbatim.
+## Authoritative iOS spec pipeline (Human-decreed 2026-10-18)
+The spec flow is exactly these steps in order, no more, no less:
+`ios-prd` (optional market research `spec/00-market.md` → `spec/01-prd.md`) → `ios-design-direction` → `ios-screens` → `ios-wireframe` → `ios-flow` → `ios-logic` → `ios-roadmap`, with `ios-trace` checking IDs throughout.
+Rules: iPhone is always the base target; watchOS, widget and app extensions are optional targets declared in the PRD. Skills and spec output are English only. Anything unused must not be mentioned (no dead references to skills/files/commands); every step's inputs come only from earlier steps; `tools/ios-spec-shared/` holds the masters of `spec-conventions.md` and `trace.py` (sync with `sync.sh`), and templates, skills and tests must match them.
