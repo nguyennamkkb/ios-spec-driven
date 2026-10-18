@@ -61,18 +61,18 @@ class Installer:
         if not self.target_config_dir.exists():
             return False
 
-        # Check for key skill files (3 orchestrator system)
-        docs_contract = (
-            self.target_config_dir / "skills" / "project-docs-contract" / "SKILL.md"
+        # Check for key skill files (v3 entry-point system)
+        docs_entry = (
+            self.target_config_dir / "skills" / "ios-project-docs" / "SKILL.md"
         )
-        spec_contract = (
-            self.target_config_dir / "skills" / "spec-creation-contract" / "SKILL.md"
+        arch_entry = (
+            self.target_config_dir / "skills" / "ios-swiftui-architect" / "SKILL.md"
         )
-        exec_contract = (
-            self.target_config_dir / "skills" / "execution-contract" / "SKILL.md"
+        recon_entry = (
+            self.target_config_dir / "skills" / "project-recon" / "SKILL.md"
         )
         return (
-            docs_contract.exists() and spec_contract.exists() and exec_contract.exists()
+            docs_entry.exists() and arch_entry.exists() and recon_entry.exists()
         )
 
     def backup(self) -> Path:
@@ -589,7 +589,7 @@ class Installer:
             "Guides": (self.target_config_dir / "shared").exists(),
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
-                for name in ("ios-execute", "ios-spec", "ios-project-docs")
+                for name in ("ios-swiftui-architect", "project-recon", "ios-project-docs")
             ),
             "Config": (
                 self.target_mcp.exists()

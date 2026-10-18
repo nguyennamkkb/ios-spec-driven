@@ -26,8 +26,8 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
             self.assertTrue(inst.validate())
 
             for name in (
-                ".opencode/skills/ios-execute/SKILL.md",
-                ".opencode/skills/ios-spec/SKILL.md",
+                ".opencode/skills/ios-swiftui-architect/SKILL.md",
+                ".opencode/skills/project-recon/SKILL.md",
                 ".opencode/skills/ios-project-docs/SKILL.md",
                 ".opencode/scripts/validate_fr.py",
                 ".opencode/scripts/validate_wireframe.py",

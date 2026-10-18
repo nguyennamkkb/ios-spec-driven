@@ -33,7 +33,7 @@ Source of truth is `PRD.md` §5 (already approved). NFR catalog drives quality a
 - `specs/[project-name]/Design_Direction.md` §§1–3 exists and is approved
 - `specs/[project-name]/Feature_Screen.md` (`FS-XXX`) exists and is approved
 - `specs/[project-name]/PRD.md` exists (provides NFR design context via `Overview.md` §2)
-- (For iOS apps) `ios-architecture` skill loaded for platform constraints
+- (For iOS apps) `ios-swiftui-architect` skill loaded for platform constraints
 - Templates: `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/Functional_Requirements.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_fr-skeleton.md`, `{{IDE_CONFIG_DIR}}skills/project-docs-fr/references/_nfr-catalog.md`
 - Shared lifecycle (dir setup, file safety, Phase 4 confirm): see `project-docs-lifecycle`
 - Shared contract (Layout Leakage Rule, sub-spec rule, ID ownership): see `project-docs-contract`
@@ -55,7 +55,7 @@ Every FR must trace to a UC. Every UC must be covered by at least one FR.
 - **Reaction citation for user-facing errors.** Every FR's user-facing Error Handling cites the project `use-cases/_actions-catalog.md §X.Y` (copied by FR P2). System errors cite `_nfr-catalog.md §X.Y` (e.g., §3.5 Retry strategy).
 - **No placeholders.** TBD, TODO, blank sections fail the Checklist.
 - **Stable IDs.** FR-XXX, NFR-XXX, BR-XXX.Y, VR-XXX.Y, ERR-XXX.Y, AC-XXX.Y — sequential, never renumbered.
-- **iOS awareness.** Reference `ios-architecture` for platform constraints when project targets iOS.
+- **iOS awareness.** Reference `ios-swiftui-architect` for platform constraints when project targets iOS.
 - **FR count ≥ FS function count.** Each FS action produces at least one FR. Complex actions produce multiple FRs.
 - **Layout Leakage Test mandatory for every FR.** Before accepting any FR, ask: "If we completely swap the layout, does this FR still hold?" YES → FR valid. NO → presentation decision, move to WF/UI (Layout Leakage Rule).
 - **Design-Discovered Requirement Protocol.** If FS/DD reveals a behavior not in PRD §5: FS → candidate → user review → update PRD §5 → derive FR. **NEVER** create FR directly from Wireframes.

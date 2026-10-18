@@ -119,7 +119,7 @@ Pointer — resume is owned by `project-docs-workflow` §Resume protocol (read s
 
 ## Completion (after Step 8 approved)
 
-Summary shape: see `project-docs-workflow` §Output Contract. Offer next step: the `ios-spec` skill on `<feature-name>`. Completion is not Step 9 and must not alter `current_step` to 9.
+Summary shape: see `project-docs-workflow` §Output Contract. Offer next step: the `ios-swiftui-architect` skill on `<feature-name>`. Completion is not Step 9 and must not alter `current_step` to 9.
 
 ## Usage
 

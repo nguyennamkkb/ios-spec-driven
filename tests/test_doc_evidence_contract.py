@@ -303,7 +303,7 @@ class DocEvidenceContractTests(unittest.TestCase):
 
 
 class EntryPointSkillsManifestTests(unittest.TestCase):
-    """Option B (task 006): ios-* entry points ship as skills, no commands/."""
+    """V3 entry points ship as skills, no commands/."""
 
     def test_manifest_lists_ios_entry_skills_and_no_commands(self):
         import sys
@@ -317,7 +317,7 @@ class EntryPointSkillsManifestTests(unittest.TestCase):
             installer = Installer(_Path(tmp), ide="agents", backup=False)
             required = installer._expected_installed_files()
 
-        for name in ("ios-execute", "ios-spec", "ios-project-docs"):
+        for name in ("ios-swiftui-architect", "project-recon", "ios-project-docs"):
             self.assertIn(f".agents/skills/{name}/SKILL.md", required)
         self.assertFalse(
             [r for r in required if "/commands/" in r],

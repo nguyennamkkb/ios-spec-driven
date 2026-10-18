@@ -6,7 +6,7 @@ description: Framelink MCP integration for Figma design context. Use for extract
 # Framelink MCP (Figma)
 
 ## Purpose
-Use this skill for design-informed UI implementation in `execution-implement`.
+Use this skill for design-informed UI implementation in `ios-swiftui-architect`.
 
 Primary outcomes:
 - reliable token extraction
@@ -116,4 +116,4 @@ Before coding, produce a short report:
 - Deviations from design (if any): [list]
 ```
 
-This report feeds `execution-implement` task notes and traceability updates.
+This report feeds `ios-swiftui-architect` task notes and traceability updates.

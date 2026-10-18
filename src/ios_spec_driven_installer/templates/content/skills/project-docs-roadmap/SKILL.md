@@ -1,6 +1,6 @@
 ---
 name: project-docs-roadmap
-description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads every upstream doc set (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-spec` skill. Use when planning implementation phases, feature specs, and dependencies after all upstream doc sets are approved.
+description: Generate the split Implementation Roadmap document set (master index + per-domain files + dependency graph + phase summary). Reads every upstream doc set (PRD, Overview, Design Direction, screenFeature, function, wireframes, flows) to detect animation / custom interaction / image processing / complex state / design-system / accessibility risks. Phase planning + feature specs + dependencies. Final step before the `ios-swiftui-architect` skill. Use when planning implementation phases, feature specs, and dependencies after all upstream doc sets are approved.
 ---
 
 # Create Implementation Roadmap Document Set

@@ -113,7 +113,7 @@ Stage 3 evidence collection (concept collection → Low-Fi substance → UI-dire
 
 ### Completion
 
-After Roadmap (stage 8) is approved: display the completion summary (see Output Contract), offer next step (`ios-spec` skill with `<feature-name>`), record final status in the project directory.
+After Roadmap (stage 8) is approved: display the completion summary (see Output Contract), offer next step (`ios-swiftui-architect` skill with `<feature-name>`), record final status in the project directory.
 
 ## State writes
 
@@ -171,7 +171,7 @@ Pointer — validation is performed per-step by reading the `## Checklist` secti
 
 **Gate bootstrap (all five machine gates):** the first run on a clean set always reports `gate-not-recorded` — expected, not a content failure. Fix content first, then append the pass entry (with `engine` + `run-id`, per the schema above) ONLY when it is the sole remaining failure, and re-run to exit 0. Full protocol: see §State writes.
 
-**Note:** `validate_traceability.py` belongs to the execution chain (`execution-implement`, `execution-quality-gates`), not to project-docs — it is never called from this workflow.
+**Note:** `validate_traceability.py` belongs to the implementation chain (`ios-swiftui-architect`), not to project-docs — it is never called from this workflow.
 
 ## Error Handling / Resume
 
@@ -219,7 +219,7 @@ After Roadmap (stage 8) is approved, present:
 - **Concept Sprint summary**: selected direction + Identity Statement
 - **UI Design summary**: VD ID + strategy + presets
 - **Checklist status map**: checklists status per doc (prd, overview, design_direction, featurescreen, fr, wireframes, flows, roadmap)
-- **Next-step recommendation**: the `ios-spec` skill with `<feature-name>` for first feature
+- **Next-step recommendation**: the `ios-swiftui-architect` skill with `<feature-name>` for first feature
 - **Final status recorded** in project directory
 
 The `.project-docs-state.json` file ends in final state with all `checklists.*` = "complete", `design_direction.status` / `featurescreen.status` = "approved" with `confirmed_at` set, and `completed_steps` containing all 8 stage numbers.

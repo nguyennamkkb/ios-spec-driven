@@ -67,7 +67,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## Toolkit Skills (invoke by name)
 
 - Invoke the `ios-project-docs` skill to generate the full project docs (8 stages, in this order: PRD → Overview → Design Direction → Feature Screen → Wireframe → Function (FR) → UX Flow → RoadMap; each stage's inputs come only from earlier stages, and templates, skills, tests and the state schema must reflect this chain verbatim).
-- Invoke the `ios-spec` skill to create a feature spec (requirements, design, tasks) from approved docs.
-- Invoke the `ios-execute` skill to implement an approved spec.
+- Invoke the `project-recon` skill to map an unfamiliar codebase into RECON.md (what it does, how it runs, layering, flows, risks) before editing, adding features, or estimating.
+- Invoke the `ios-swiftui-architect` skill to design and write iOS SwiftUI code (MVVM, iOS 17/18/26) or review SwiftUI code.
 - Always invoke skills by name; read a skill's SKILL.md file directly only when the harness has no skill invocation.
 - Per-doc skills (PRD, Overview/PRD, workflow, contract, design-direction, feature-screens, wireframes, FR, flows, roadmap) are orchestrated in stage order by the entry skill above; do not invoke them individually unless explicitly directed.
