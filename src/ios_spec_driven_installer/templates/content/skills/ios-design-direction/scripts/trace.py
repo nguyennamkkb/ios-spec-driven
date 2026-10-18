@@ -165,12 +165,12 @@ def id_container(i):
     return None
 
 
-def id_number(i):
-    """Number of the last ID part: F-07 -> 7, SCR-05.B02 -> 2."""
+def id_number(i) -> int:
+    """Number of the last ID part: F-07 -> 7, SCR-05.B02 -> 2; 0 when it has none (WF-SCR-05.S-empty)."""
     if "." in i:
         sub = i.split(".", 1)[1]
         m = re.search(r"(\d+)$", sub)
-        return int(m.group(1)) if m else None
+        return int(m.group(1)) if m else 0
     return int(i.rsplit("-", 1)[1])
 
 
