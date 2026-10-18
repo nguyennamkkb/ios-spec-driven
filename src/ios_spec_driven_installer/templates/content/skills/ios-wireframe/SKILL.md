@@ -1,6 +1,6 @@
 ---
 name: ios-wireframe
-description: Step 4/7 of the iOS SwiftUI spec set — writes a SEMANTIC wireframe for every screen and surface (spec/04-wireframes/WF-SCR-NN.md) describing regions, hierarchy, content slots, interactions, states and adaptivity through token and principle IDs, never ASCII drawings, coordinates or color codes, so the agent that draws the UI keeps its full creative range. Always does iPhone splash + onboarding (and the launch screen) first, then iPhone main screens, then watch, widget (including Live Activities) and extension surfaces. Use whenever the user wants wireframes, a layout spec, a description of how a screen is laid out, splash or onboarding wireframes, widget or watch layouts, or calls /ios-wireframe.
+description: Step 4/7 of the iOS SwiftUI spec set — writes a SEMANTIC wireframe for every screen and surface (spec/04-wireframes/WF-SCR-NN-<slug>.md, same number and slug as its screen file) describing regions, hierarchy, content slots, interactions, states and adaptivity through token and principle IDs, never ASCII drawings, coordinates or color codes, so the agent that draws the UI keeps its full creative range. Plans every image as an asset (04-wireframes/_assets.md: role, placement, aspect, size, safe zone, prompt). Always works splash → onboarding (with ios-onboarding) → home → inner screens, then watch, widget (including Live Activities) and extension surfaces. Use whenever the user wants wireframes, a layout spec, a description of how a screen is laid out, splash or onboarding wireframes, widget or watch layouts, or calls /ios-wireframe.
 ---
 
 # ios-wireframe — Semantic wireframes
@@ -28,12 +28,12 @@ The agent that draws the UI (human or AI) does its best work when it knows the *
 8. **UI/UX method:** invoke the `mobile-ui-master` skill for its screen-architecture, creative-composition and accessibility methods (regions and relationships, Screen Value Contract, information budget, container justification, accessibility reality check). Take its reasoning, not its values: tokens stay `TOK` IDs, layout stays semantic.
 9. **Direction brief and vocabulary:** read `### Direction brief` in `02-design-direction.md` and the surface levels, depth levels and anti-slop list in `{{IDE_CONFIG_DIR}}skills/ios-design-direction/references/style-vocabulary.md`. Re-read the brief before every wireframe (conventions 14).
 10. **Patterns:** read the screen's functional cards (`informed-by:` in its SCR file) — the text only, never the images (conventions 13, fence 1).
-11. If a `WF-SCR-NN.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.
+11. If a `WF-SCR-NN-<slug>.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.
 
 ## Order of work
 
-1. **iPhone splash + onboarding first.** `Kind: splash` / `Kind: onboarding` screens carry the lowest IDs, so ID order puts them first. Apply `onboarding-wireframes.md` on top of this file. The screen the launch screen must resemble gets an extra region `R0 · Launch screen` (the only region allowed to hold no `SCR.B` block). When all splash + onboarding wireframes are written, **show them to the user before continuing** — this is where style drifts most easily.
-2. **iPhone main screens**, in ID order.
+1. **iPhone splash + onboarding first.** `Kind: splash` / `Kind: onboarding` screens carry the lowest IDs, so ID order puts them first. Invoke the `ios-onboarding` skill (its wireframe step) and apply `onboarding-wireframes.md` on top of this file. The screen the launch screen must resemble gets an extra region `R0 · Launch screen` (the only region allowed to hold no `SCR.B` block). When all splash + onboarding wireframes are written, **show them to the user before continuing** — this is where style drifts most easily.
+2. **Home** (`Kind: home`), then the **inner iPhone screens**, in ID order.
 3. **Other surfaces** (`Surface: watch`, `widget`, `extension:<type>`), in ID order, applying `surface-wireframes.md`.
 
 ## Process — one screen at a time
@@ -41,24 +41,27 @@ The agent that draws the UI (human or AI) does its best work when it knows the *
 For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" section of `wireframe-guide.md`.**
 
 1. Run `trace.py context SCR-NN` and read that screen's file (goal, blocks, chosen option, `Surface:`).
-2. Copy `SKILL_DIR/assets/WF.template.md` to `spec/04-wireframes/WF-SCR-NN.md`. Trace to `SCR-NN` and the `DD`s that govern the screen (for non-iPhone surfaces, include the target-specific DD when `## 7. Platform targets` defines one).
+2. Copy `SKILL_DIR/assets/WF.template.md` to `spec/04-wireframes/WF-SCR-NN-<slug>.md`, with the **same number and slug** as `03-screens/SCR-NN-<slug>.md` (ios-trace checks it). Trace to `SCR-NN` and the `DD`s that govern the screen (for non-iPhone surfaces, include the target-specific DD when `## 7. Platform targets` defines one).
 3. **Layout regions**: split the screen into named regions (R1, R2…). Each region: role, the `SCR-NN.Bxx` blocks it holds, visual priority (`primary` / `secondary` / `tertiary`), surface level (L0 none · L1 tonal · L2 primary · L3 elevated · L4 expressive) with its reason, governing DD, relation to other regions ("R2 must be visible without scrolling while R1 is collapsed"). Every block of the screen sits in exactly one region; add no element that belongs to no block.
    - Widget: regions **per supported family** (small / medium / large / accessory for the lock screen); Live Activity: compact / minimal / expanded / lock screen presentations.
    - Watch: one glance region is `primary`; everything else is reachable by scrolling or the Digital Crown.
    - Extension: name the host-provided chrome (not drawn by the app), keep the app's own regions minimal, and name the hand-off to the main app.
-4. **Content slots**: each piece of content: kind (text, number, icon, image, control), data source, realistic length/value range, type and color token by ID, overflow behaviour. For widgets and watch, size slots to **real data** at the smallest family/case (the longest realistic name, the largest number).
+4. **Content slots**: each piece of content: kind (text, number, icon, image, control), data source, realistic length/value range, type and color token by ID, overflow behaviour. For widgets and watch, size slots to **real data** at the smallest family/case (the longest realistic name, the largest number). Words for scales come from `01-prd` `## 8. Value vocabulary`.
+   - **Image slots** (from the screen's Image need): `· image · AST-NN · <role> · <placement> · <aspect>` plus which zone stays free for text and controls. Mint the `AST-NN` (`trace.py next-id AST`) in `spec/04-wireframes/_assets.md` (from `SKILL_DIR/assets/_assets.template.md`) and invoke the `generating-oneshot-image-prompts` skill in Series mode to fill its size (pt and @2x/@3x px), safe zone, prompt, negative and variants, using only the hex values of the design direction's `### Imagery palette`. Sizes and hex never appear in the wireframe file itself.
 5. **Interactions**: each control: gesture, result, feedback (haptic/motion TOK), intent ("one tap saves, because DD-01"). Widget: every tap target names the deep-link intent it opens (which iPhone screen, which state). Watch: Digital Crown and scroll behaviour. Extension: what is handed back to the host or off to the app.
 6. **States**: write the required `WF-SCR-NN.S-<state>` from the allowed list (`default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder`). Each state: which regions change, what content replaces them, what the user does next. Widget surfaces **must** have `S-placeholder` (redacted/placeholder content shown before data loads and in the widget gallery). Watch surfaces describe short-session states (the user glances for a few seconds, data may be stale or still syncing from the phone).
 7. **Adaptivity**:
    - iPhone: largest Dynamic Type size, smallest supported screen, dark mode, VoiceOver reading order (by region/slot name), Reduce Motion.
    - Widget / watch: tinted and accented rendering modes, always-on / luminance-reduced display, smallest family or case size, largest Dynamic Type the surface supports, VoiceOver. Drop iPhone-only items that do not apply (for example orientation or scrolling for a widget) instead of filling them with "not applicable" padding.
    - Extension: host size limits, dark mode, Dynamic Type, VoiceOver.
-8. **Direction check** (before Self-check): the governing DDs and how each region / slot / interaction honours them, every anti-goal measured here, which region carries which signature motif, an anti-slop scan against the style vocabulary, and the lowfi review result. Fix drift before writing the verdict. `built_from` lists `02-design-direction@<version>`.
+8. **Direction check** (before Self-check): the governing DDs and how each region / slot / interaction honours them, every anti-goal measured here, which region carries which signature motif, an anti-slop scan against the style vocabulary, a `Vocabulary: PRD §8` line, and the lowfi review result. Fix drift before writing the verdict. `built_from` lists `02-design-direction@<version>`.
 
 **Subagents.** If wireframes are written by subagents, each brief carries the full Direction brief, the screen's SCR file, its functional cards (text) and this process. Every returned wireframe goes through `mobile-ui-master` `mode=review target=lowfi` and a check against the brief before it is accepted; a drifting file is redone (conventions 14).
 
 ## Self-check (already in the template — turn ⬜ into ✅/❌)
 
+- File named `WF-SCR-NN-<slug>.md` like its screen; order splash → onboarding → home → inner screens.
+- Every image slot cites an `AST` in `_assets.md` with size, safe zone, alt and a prompt using only the Imagery palette; the text/CTA zone is kept free of the image subject.
 - Traces to the right `SCR-NN` and at least one DD.
 - (Splash/onboarding) Meets the criteria of section 6 of `onboarding-wireframes.md`; the first screen has region R0 · Launch screen.
 - Every `SCR-NN.Bxx` block sits in exactly one region; no element outside a block.
@@ -82,6 +85,8 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
 
 ## Common traps
 
+- **Image as an afterthought**: "hero illustration here" with no asset. Every image is an `AST` with role, placement, aspect, size and prompt.
+- **Sizes in the wireframe**: pixel or point sizes belong in `_assets.md`, not in the wireframe (the forbidden-pattern scan fails them).
 - **Sneaky drawing**: using `|`, frames of `+` and dashes, or `[ Button ]` inside a code block "to illustrate". Do not illustrate — describe.
 - **Too vague**: "the main content area displays information". Slots need real data and real limits.
 - **Adding elements**: a button, banner or promo card that belongs to no block → raise a CR if it is needed.

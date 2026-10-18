@@ -1,6 +1,6 @@
 ---
 name: ios-screens
-description: Step 3/7 of the iOS SwiftUI spec set — turns the feature list F into a screen inventory and one spec file per screen (spec/03-screens/), stating the goal and First Glance, the functional blocks SCR.B, the best implementation option backed by Pinterest functional-pattern research (mandatory for every screen), the delight moments and a per-file check against the approved design direction, every item carrying an ID that traces to the PRD and design direction; covers the iPhone app plus every declared target surface (watch, widget incl. Live Activities, app extensions); always inventories and writes splash + onboarding first. Use whenever the user wants to list screens, analyse "feature screens", decide what each screen holds, design onboarding or a splash, plan widget/watch/extension surfaces, or calls /ios-screens.
+description: Step 3/7 of the iOS SwiftUI spec set — turns the feature list F into a screen inventory and one spec file per screen (spec/03-screens/), stating the goal and First Glance, the functional blocks SCR.B, the best implementation option backed by Pinterest functional-pattern research (mandatory for every screen), the delight moments and a per-file check against the approved design direction, every item carrying an ID that traces to the PRD and design direction; covers the iPhone app plus every declared target surface (watch, widget incl. Live Activities, app extensions); always works in the order splash (optional) → 7–13 onboarding screens designed with ios-onboarding → home → inner screens, with planned image needs. Use whenever the user wants to list screens, analyse "feature screens", decide what each screen holds, design onboarding or a splash, plan widget/watch/extension surfaces, or calls /ios-screens.
 ---
 
 # ios-screens — Screen inventory and screen specs
@@ -24,7 +24,8 @@ A "screen" here is any user-facing surface: an iPhone screen, a watch screen, a 
    Use them for platform rules and patterns only; this skill still decides the file format.
 6. **Direction brief.** Read `### Direction brief` in `02-design-direction.md` (direction, signatures, every DD with its arbitration sentence, anti-goals, motifs, TOK names). Re-read it before every screen file — it is the yardstick for the Direction check (conventions 14).
 7. **UI/UX method for every screen:** apply the `mobile-ui-master` skill's perceptual method (First Glance, Screen Value Contract, information budget) to state each screen's intent — as intent, never as layout.
-8. UI/UX expertise for first-run screens: for every `Kind: splash` / `Kind: onboarding` screen, and for any block that showcases a system capability (widget, Live Activity, notification, Siri), invoke the `mobile-ui-master` skill with `mode=ui` and target `splash`, `onboarding` or `showcase`. Carry its decisions into the SCR file — gate vs splash, one value + proof per onboarding page, quiz inputs with defaults and Skip, at-use permission timing, the seeded first state — and drop any layout, component or value it proposes (layout belongs to `ios-wireframe`, values to `02-design-direction`).
+8. **Onboarding:** invoke the `ios-onboarding` skill for the splash and onboarding — research, philosophy, the 7–13 screen sequence, the personalization map, priming and paywall rules. For any block that showcases a system capability (widget, Live Activity, notification, Siri) on a main screen, invoke the `mobile-ui-master` skill with `mode=ui` target `showcase`. Keep their decisions; layout belongs to `ios-wireframe`, values to `02-design-direction`.
+9. **Vocabulary and citations:** every scale uses the words of `01-prd` `## 8. Value vocabulary`; never attribute a rule to a section that does not contain it — a missing or contradictory upstream rule becomes a `CR` (conventions 10.8–10.9).
 
 ## Process
 
@@ -32,13 +33,14 @@ A "screen" here is any user-facing surface: an iPhone screen, a watch screen, a 
 
 **Splash and onboarding always come first.** The first-launch experience decides when permissions are requested and which personalisation data the main screens use, so settle it before everything else.
 
-1. **Splash + onboarding** per `onboarding-screens.md`: decide whether there is a splash, pick the onboarding style (as few steps as possible, skippable), state which screen the launch screen resembles and how returning users are handled. These screens get the lowest numbers (`SCR-01` = splash if there is one, then the onboarding steps), carry `Kind: splash` / `Kind: onboarding`, and exist **only on the iPhone surface**.
-2. Group the remaining iPhone `F` into main screens by **user goal**, not by feature: one screen serves one main goal and may hold several F (grouping method in `screen-guide.md`).
-3. **Other surfaces** (only when `targets:` declares them): for every feature with `Target: watch`, `widget` or `extension:<type>`, plan the surfaces that serve it — one SCR per widget kind, per watch screen, per extension surface (guidance in `screen-guide.md` section 6). Each optional target needs **at least one** SCR with that `Surface:`, and every feature with `Target: <t>` must map to a screen of surface `<t>`.
-4. Get IDs with `trace.py next-id SCR` for each screen, in this order: splash/onboarding, iPhone main screens, then other surfaces (watch, widget, extensions).
-5. Write `spec/03-screens/_inventory.md` from `SKILL_DIR/assets/_inventory.template.md`: **Splash and onboarding** first (including the Launch screen and Returning users lines), then the screen inventory with a Surface column, the F → SCR matrix, features intentionally left without a screen (Could/Won't only, with a reason), and **Other targets** (watch/widget/extension surfaces; write `iPhone only.` when `targets:` is just `iphone` — the heading stays).
-6. Run `trace.py scan` — every Must/Should F must have a screen in the matrix, and every declared target must have a surface.
-7. Set the inventory to `status: review` and **stop for the user to approve the inventory**. Adding or removing a screen now is cheap; after 12 files and wireframes it is expensive.
+1. **Splash + onboarding** per `onboarding-screens.md` and the `ios-onboarding` skill: decide whether there is a splash (only with a real job and a reason), design the 7–13 onboarding screens (philosophy, sequence, personalization map), state which screen the launch screen resembles and how returning users are handled. These screens get the lowest numbers (`SCR-01` = splash if there is one, then the onboarding steps consecutively), carry `Kind: splash` / `Kind: onboarding`, and exist **only on the iPhone surface**.
+2. **Home:** the first main screen, `Kind: home`, numbered right after the last onboarding step; the onboarding hands over to it.
+3. Group the remaining iPhone `F` into inner screens by **user goal**, not by feature: one screen serves one main goal and may hold several F (grouping method in `screen-guide.md`). Number them after home.
+4. **Other surfaces** (only when `targets:` declares them): for every feature with `Target: watch`, `widget` or `extension:<type>`, plan the surfaces that serve it — one SCR per widget kind, per watch screen, per extension surface (guidance in `screen-guide.md` section 6). Each optional target needs **at least one** SCR with that `Surface:`, and every feature with `Target: <t>` must map to a screen of surface `<t>`.
+5. Get IDs with `trace.py next-id SCR` for each screen, in this order: splash, onboarding, home, inner iPhone screens, then other surfaces (watch, widget, extensions).
+6. Write `spec/03-screens/_inventory.md` from `SKILL_DIR/assets/_inventory.template.md`: **Splash and onboarding** first (the onboarding philosophy, sequence and personalization map from `ios-onboarding`, plus the Launch screen and Returning users lines), then the screen inventory with a Surface column, the F → SCR matrix, features intentionally left without a screen (Could/Won't only, with a reason), and **Other targets** (watch/widget/extension surfaces; write `iPhone only.` when `targets:` is just `iphone` — the heading stays).
+7. Run `trace.py scan` — every Must/Should F must have a screen in the matrix, and every declared target must have a surface.
+8. Set the inventory to `status: review` and **stop for the user to approve the inventory**. Adding or removing a screen now is cheap; after 12 files and wireframes it is expensive.
 
 ### Phase B — One file per screen
 
@@ -55,14 +57,15 @@ Start only when `_inventory.md` is `approved`. Write **splash and the onboarding
 
 For each `SCR-NN`, copy `SKILL_DIR/assets/SCR.template.md` to `spec/03-screens/SCR-NN-<slug>.md`:
 
-0. **Definition fields**: `Trace:` to the F (or NFR) it serves; `Kind:` for iPhone screens only (`main`, `splash`, `onboarding`); `Surface:` — omit the line or write `iphone` for iPhone screens, otherwise `watch`, `widget` or `extension:<type>`, which must be a declared target; `Status:`.
+0. **Definition fields**: `Trace:` to the F (or NFR) it serves; `Kind:` for iPhone screens only (`main`, `home`, `splash`, `onboarding`); `Surface:` — omit the line or write `iphone` for iPhone screens, otherwise `watch`, `widget` or `extension:<type>`, which must be a declared target; `Status:`.
 1. **Goal**: one sentence, with a measurable success metric (e.g. "an entry is logged in ≤ 3 taps"), then **First Glance** (what must win attention first and why) and the **value contract** (what the user must understand without reading every block) — intent, not layout.
 2. **Usage context**: which persona, when, coming from where, in what mood (trace PER). For non-iPhone surfaces add the host context (wrist raise, Home Screen glance, share sheet inside another app).
 3. **Functional blocks** `SCR-NN.BNN` (IDs from `next-id SCR-NN.B`), ordered by value. Each block: trace to F (or NFR for splash/onboarding, permissions, security), its function, the data shown/entered, the actions the user can take. A block that only shows static content gets `Static: true`.
 4. **Implementation options**: start with the **Pattern research** table (keeps, job pattern, steal, avoid, fits the direction?) and its `informed-by:` cite. Then, for the most important block (and any block with a hard choice), compare **at least 2 viable options** — usually two researched patterns — assess them against the relevant DD, choose one and give the reason. This is where you answer "what is the best, most valuable way to build this".
 5. **Delight moments**: 1–2 moments that create a positive feeling, traced to DD, described as behaviour and feeling, not as visuals.
-6. **Edge cases**: first launch, no data, a lot of data, lost access/permission, errors. For widgets and extensions add stale data and the app never having been opened; for watch add a disconnected phone.
-7. **Direction check** (before Self-check): the DDs governing the screen and how each is honoured (name the block, option or delight moment), every anti-goal and how the screen stays inside it, the signature motifs used, and a verdict. Fix any drift before writing the verdict. `built_from` lists `02-design-direction@<version>`.
+6. **Image need**: none, or a role (hero · illustration · empty-state · success · background · evidence) with the reason it helps this screen's job; onboarding screens follow `ios-onboarding` `onboarding-imagery.md`. The wireframe turns it into an `AST`.
+7. **Edge cases**: first launch, no data, a lot of data, lost access/permission, errors. For widgets and extensions add stale data and the app never having been opened; for watch add a disconnected phone.
+8. **Direction check** (before Self-check): the DDs governing the screen and how each is honoured (name the block, option or delight moment), every anti-goal and how the screen stays inside it, the signature motifs used, a `Vocabulary: PRD §8` line confirming every scale uses the PRD's words, and a verdict. Fix any drift before writing the verdict. `built_from` lists `02-design-direction@<version>`.
 
 ## Self-check (each screen file)
 
@@ -70,7 +73,8 @@ For each `SCR-NN`, copy `SKILL_DIR/assets/SCR.template.md` to `spec/03-screens/S
 - Pattern research cited (`informed-by:` a finished batch); every pattern row states whether it fits the direction; the chosen option follows a fitting pattern.
 - Direction check cites the governing DDs, every anti-goal and the motifs; verdict "on direction".
 - `Surface:` is omitted/`iphone` for iPhone screens, otherwise a target declared in `01-prd` `targets:`; it matches the Surface column in `_inventory.md`.
-- (Splash/onboarding) Has `Kind:`, is on the iPhone surface, has an ID lower than every iPhone main screen, is skippable, contains no terms, rating prompts or iOS how-to.
+- (Splash/onboarding) Has `Kind:`, is on the iPhone surface, numbered splash → onboarding → home; 7–13 onboarding screens with their archetype and map row; skippable; no terms, rating prompts or iOS how-to.
+- Image need stated (role and reason, or none); scales use PRD §8 words; every "per §X" points to text that really says it.
 - (Non-iPhone surface) No `Kind:` other than `main`; the F it serves has a matching `Target:`; blocks respect the surface limits (glanceable, few actions, hand-off to the app).
 - Every block has `Trace:` to an F (or NFR); the screen's main F matches `_inventory.md`.
 - Blocks are ordered by value and have data and actions.
@@ -92,9 +96,11 @@ For each `SCR-NN`, copy `SKILL_DIR/assets/SCR.template.md` to `spec/03-screens/S
 - **Drifting into wireframe**: "big button at the bottom, rounded card" → only state function and order of value.
 - **Fake options**: two options where one is obviously bad just to have a comparison. Both options must be viable.
 - **Forgotten secondary screens**: permissions, settings, app-lock state — if the PRD has a related NFR, it needs a screen.
-- **Onboarding as long as a manual**: 6 feature-tour slides. Users remember what they did, not the slides they swiped past — prefer letting them try.
+- **Onboarding as a manual**: feature-tour slides. A long onboarding is fine only when every screen asks, proves or lets the user act (`ios-onboarding`); users remember what they did, not the slides they swiped past.
 - **Confusing the launch screen with a splash**: the launch screen has no text, no logo unless the first screen has one, and is not an SCR.
-- **Requesting every permission on first launch**: in onboarding, only request the permissions the app cannot run without; request the rest when the user reaches the feature.
+- **Requesting every permission on first launch**: prime a permission right before the step that needs it (one Continue, no cancel); request the rest when the user reaches the feature.
+- **Inventing upstream rules**: "per §7 privacy rule" when §7 says no such thing. Write a CR instead.
+- **A second vocabulary**: four mood words on the widget, five in the check-in. Use PRD §8 everywhere.
 - **Adding features** because "every app has it" → write a CR, do not add it.
 - **Copying a pin** → take the job pattern and its structural device, never its layout, style or values; a beautiful pattern that breaks a DD is still rejected.
 - **Direction drift across files** → screen 9 quietly stops following the motifs screen 1 used. Re-read the Direction brief before every file; the Direction check is not a formality.

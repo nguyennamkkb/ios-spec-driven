@@ -1,5 +1,5 @@
 ---
-spec: 04-wireframes/WF-SCR-NN
+spec: 04-wireframes/WF-SCR-NN-slug
 version: 0.1
 status: draft
 built_from:
@@ -42,6 +42,7 @@ Status: active
 ## Content slots
 
 - **<slot name>** · <kind> · source: <data> · <realistic length / value range> · type TOK-.. · color TOK-.. · overflow: <behaviour>
+- **<image slot>** · image · AST-NN · <role> · <placement: full-bleed | inset | spot | background> · <aspect> · <what the text/CTA zone leaves free>
 
 ## Interactions
 
@@ -80,6 +81,7 @@ Status: active
 
 - Anti-goals respected: <each anti-goal of the chosen direction — measured here>
 - Signature motifs used: <which region carries which motif>
+- Vocabulary: PRD §8 words only — <scales shown in slots>
 - Anti-slop scan (style vocabulary section 5): <none found | found and fixed: …>
 - Review: `mobile-ui-master` mode=review target=lowfi — <BLOCKER/HIGH findings fixed>
 - Verdict: <on direction | drift found and fixed: …>
