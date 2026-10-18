@@ -1,0 +1,68 @@
+---
+name: ios-spec
+description: Entry point and orchestrator of the iOS SwiftUI spec set (ios-prd → ios-design-direction → ios-screens → ios-wireframe → ios-flow → ios-logic → ios-roadmap). Starts a new spec, resumes an interrupted one at the right step, reports where the spec stands (approved / in review / not started, stale files, open change requests) and hands off to the skill that owns the next step. Use whenever the user wants to start an iOS app spec or project docs, continue or resume the spec, asks "what's next", "where are we", "status of the spec", or calls /ios-spec.
+---
+
+# ios-spec — Start, resume and route the spec
+
+This skill writes no spec content. It decides **which step comes next** and invokes the skill that owns it. Every step keeps its own rules, gates and stops; this skill only keeps the order and the user's approvals intact.
+
+## The chain
+
+| Step | Skill | Writes | Stops for the user |
+|---|---|---|---|
+| 1 | `ios-prd` | `spec/00-market.md` (optional), `spec/01-prd.md` | approve market file · approve PRD |
+| 2 | `ios-design-direction` | `spec/02-design-direction.md`, `spec/references/visual-research/` | confirm image shortlist · choose a direction · approve |
+| 3 | `ios-screens` | `spec/03-screens/` (inventory, then one file per screen) | approve inventory · approve screens |
+| 4 | `ios-wireframe` | `spec/04-wireframes/` | review splash + onboarding · approve |
+| 5 | `ios-flow` | `spec/05-flows.md` | approve |
+| 6 | `ios-logic` | `spec/06-logic/` | approve |
+| 7 | `ios-roadmap` | `spec/07-roadmap.md` | approve, then hand off to `/q-plan` |
+
+`ios-trace` checks IDs and traceability throughout. Steps 2 and 3 need the Kimi WebBridge daemon (`~/.kimi-webbridge/bin/kimi-webbridge status`) for mandatory visual research.
+
+Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFIG_DIR}}skills/ios-trace/scripts/trace.py <command>`, run from the project root.
+
+## 1. Find out where the spec stands
+
+1. No `spec/` folder → **new spec**, go to section 2.
+2. Otherwise run `trace.py scan` and read `spec/00-registry.md` (Files table: version, status, drift) and `spec/00-matrix.md` (coverage, errors).
+3. Map files to steps: `00-market` + `01-prd` → 1 · `02-design-direction` → 2 · `03-screens/` → 3 · `04-wireframes/` → 4 · `05-flows` → 5 · `06-logic/` → 6 · `07-roadmap` → 7.
+4. The **current step** is the first step whose files are missing or not all `approved`. Within it:
+   - files in `review` → the step is waiting for the user: present what is ready and ask for approval (or the requested changes);
+   - files in `draft`, or missing → the step is unfinished: invoke its skill to continue;
+   - scan errors in that layer → invoke its skill to fix them.
+5. Also report:
+   - **Stale** files (`built_from` older than the upstream version): ask whether to re-run the owning skill or mark them with `trace.py mark-stale`. Never mark stale without the user's agreement.
+   - **Open CRs** in `spec/00-change-requests.md`: only the user accepts or rejects a CR. An accepted CR sends work back to the affected layer's skill first; downstream layers follow.
+
+## 2. Start a new spec
+
+1. In one short message: the 7 steps, the stops where the user decides, that every file is English, that steps 2–3 need the Kimi WebBridge daemon, and that nothing advances without their approval.
+2. Invoke the `ios-prd` skill with whatever the user already said about the idea (it runs its own interview).
+
+## 3. Resume or continue
+
+1. Show the status table (section 4).
+2. Name the current step and why (missing file, files in review, errors, stale).
+3. Ask the user to approve pending files, or confirm to continue, then invoke the owning skill. When the user only says "continue", invoke the owning skill directly.
+
+## 4. Status table
+
+```markdown
+| Step | Skill | Files | Status | Next action |
+|---|---|---|---|---|
+| 1 | ios-prd | 00-market, 01-prd | approved | — |
+| 2 | ios-design-direction | 02-design-direction | review | waiting for your approval |
+| 3 | ios-screens | 03-screens/ | not started | blocked by step 2 |
+```
+
+Add one line each for: scan errors per layer, stale files, open CRs, and the daemon state when step 2 or 3 is next.
+
+## Rules
+
+- Never write or edit spec files; never set `status: approved` — only the user approves (conventions 10.4).
+- Never skip a step or run a downstream skill while its gate fails; each skill refuses anyway.
+- Never answer a step's questions on the user's behalf (direction choice, inventory, shortlist).
+- When steps 3–4 are delegated to subagents, remind the owning skill's rule: every brief carries the Direction brief from `02-design-direction.md`, and every returned file is checked against it before it is accepted (conventions 14).
+- After step 7 is approved, suggest `/q-plan` for `PH-01` with the phase's ID list as context.

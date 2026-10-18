@@ -20,7 +20,7 @@ TRACE = SHARED / "trace.py"
 SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / "skills"
 SPEC_SKILLS = ["ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe",
                "ios-flow", "ios-logic", "ios-roadmap", "ios-trace"]
-UI_SKILLS = ["mobile-ui-master", "mobile-ux-fundamentals", "apple-design-iphone", "apple-design-ipad",
+UI_SKILLS = ["ios-spec", "mobile-ui-master", "mobile-ux-fundamentals", "apple-design-iphone", "apple-design-ipad",
              "apple-design-watch", "apple-design-widget", "apple-design-iphone-duo", "liquid-glass-design",
              "pinterest-scout", "icon-scout", "generating-oneshot-image-prompts", "mcp-figma",
              "figma-layout-scout", "q-motion-scout", "swiftui-animation"]

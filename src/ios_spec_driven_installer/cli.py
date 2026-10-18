@@ -49,8 +49,7 @@ def install(target_dir, ide, no_backup, force):
     """Install the toolkit to TARGET_DIR (default: current directory)
 
     This will install:
-    - Skills (8 ios-* spec steps + design, research and SwiftUI skills)
-    - Scripts (validation tools)
+    - Skills (ios-spec entry point, 8 ios-* spec steps, design, research and SwiftUI skills)
     - Config (IDE-specific configuration)
 
     Examples:
@@ -259,7 +258,7 @@ def status(target_dir, ide):
 
         components = installer.get_installed_components()
         details = {
-            "Skills": "8 ios-* spec steps + design, research and SwiftUI skills",
+            "Skills": "ios-spec entry point, 8 ios-* spec steps, design, research and SwiftUI skills",
             "Scripts": "Validation tools",
             "MCP Config": "Xcode + Figma integration",
         }
@@ -300,7 +299,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 30 Skills (ios-prd … ios-roadmap, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
+    console.print("• 31 Skills (ios-spec, ios-prd … ios-roadmap, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
     console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
     console.print("• MCP config (Xcode + Figma integration)")
 
