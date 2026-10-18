@@ -134,7 +134,7 @@ def build(market=True, n_onb=N_ONB):
         heads("4. Risks") + tail(),
         "04-wireframes/_assets.md": fm("04-wireframes/_assets", ["02-design-direction"]) + "# Assets\n" +
         "\n## AST-01 · Welcome hero\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n"
-        "\n```prompt\nMinimalist 2D flat vector scene on a solid ground #FAF6F0 with ink #1A1918\n```\n"
+        "\n```prompt\nEditorial flat vector scene on a solid ground #FAF6F0 with ink #1A1918, spanning 90 percent of the width\n```\n"
         "\n```negative\ntext, letters, logos\n```\n" + tail(),
     }
     for i in range(1, n_onb + 1):
@@ -383,13 +383,13 @@ class TraceScan(unittest.TestCase):
     def test_asset_prompt_needs_hex(self):
         files = build()
         key = "04-wireframes/_assets.md"
-        files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918\n", "on a warm cream ground\n")
+        files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918, spanning", "on a warm cream ground, spanning")
         self.assert_error(files, "AST-01 prompt names no hex colour")
 
     def test_asset_prompt_needs_screen_ground(self):
         files = build()
         key = "04-wireframes/_assets.md"
-        files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918\n", "in ink #1A1918\n")
+        files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918, spanning", "in ink #1A1918, spanning")
         self.assert_error(files, "AST-01 prompt does not name the screen ground (#faf6f0)")
 
     def test_asset_needs_negative_block(self):
@@ -397,6 +397,12 @@ class TraceScan(unittest.TestCase):
         key = "04-wireframes/_assets.md"
         files[key] = files[key].replace("\n```negative\ntext, letters, logos\n```\n", "")
         self.assert_error(files, "AST-01 is missing its ```negative block")
+
+    def test_prompt_must_state_coverage(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace(", spanning 90 percent of the width", "")
+        self.assert_error(files, "AST-01 prompt states no coverage")
 
     def test_prompt_must_not_ask_for_transparency(self):
         files = build()

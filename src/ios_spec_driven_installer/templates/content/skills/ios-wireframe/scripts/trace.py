@@ -128,6 +128,8 @@ ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
 AST_BLOCKS = ("prompt", "negative")
 # Asked in words, generators paint a checkerboard into the pixels; transparency is a generator setting.
 TRANSPARENCY_RE = re.compile(r"\b(transparen\w*|alpha|checker\w*)\b", re.IGNORECASE)
+# Coverage keeps art filling its slot: a percentage of the frame, or the edges that crop it.
+COVERAGE_RE = re.compile(r"\d+\s*(?:%|percent)|\bedges?\b", re.IGNORECASE)
 AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
 HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
 GROUND_RE = re.compile(r"(?<!dark )\bground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
@@ -917,6 +919,8 @@ class Model:
             m = TRANSPARENCY_RE.search(a.blocks.get("prompt", ""))
             if m:
                 r.err(f"[asset] {loc}: {a.id} prompt asks for '{m.group(0)}' in words — paint the solid Ground hex; transparency is a generator setting", 4)
+            if a.blocks.get("prompt") and not COVERAGE_RE.search(a.blocks["prompt"]):
+                r.err(f"[asset] {loc}: {a.id} prompt states no coverage — say how much of the frame the art fills (e.g. 'spans 90 percent of the width') or which edges crop it", 4)
         onboarding = {s.id for s in self.of_type("SCR") if clean_enum(s.fields.get("Kind", "")) == "onboarding"}
         for f in self.files:
             if f.kind != "wireframe":

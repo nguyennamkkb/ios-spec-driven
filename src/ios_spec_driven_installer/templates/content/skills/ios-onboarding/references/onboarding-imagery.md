@@ -1,6 +1,6 @@
 # Onboarding imagery
 
-How images carry the onboarding without becoming a slideshow. Sizes and prompt writing come from the `generating-oneshot-image-prompts` skill (its `ios-asset-sizing` and `series-consistency` references); this file decides **which** screens get **what** image and **where**.
+How images carry the onboarding without becoming a slideshow. Sizes and prompt writing come from the `generating-oneshot-image-prompts` skill (its `ios-asset-sizing` and `series-consistency` references); this file decides **which** screens get **what** image and **where**; `visual-patterns.md` decides the layout pattern, the kind of picture and the series rhythm.
 
 ## 1. Image need per archetype
 
@@ -22,6 +22,7 @@ How images carry the onboarding without becoming a slideshow. Sizes and prompt w
 - **Subject zone:** the middle band of the image, clear of the status bar / Dynamic Island area at the top and the home indicator at the bottom; the subject never sits where a control will be.
 - **Text zone:** the area the title, body and CTA will occupy is kept quiet in the image (flat ground, low detail) so text keeps ≥ 4.5:1 contrast; describe it in the prompt geometrically ("lower third is an empty flat ground").
 - **Safe crop:** full-bleed images are generated taller than the screen and cropped by `scaledToFill`; the subject must survive the narrowest (390 pt) and widest (440 pt) iPhone widths.
+- **Coverage:** the art fills its slot — heroes span 85–95 % of the width or bleed past the edges, tiles crop an oversized object; a small subject floating in an empty margin is a defect (`generating-oneshot-image-prompts` `style-library.md` §5).
 
 ## 3. Series rules
 
@@ -33,5 +34,5 @@ How images carry the onboarding without becoming a slideshow. Sizes and prompt w
 ## 4. Where it is recorded
 
 - The SCR file states the image need (role and why) per onboarding screen.
-- The wireframe's image slot states role, placement and aspect and cites its `AST-NN`.
-- `04-wireframes/_assets.md` holds the size, safe zone, prompt and production state (conventions 15).
+- The wireframe's image slot states the layout pattern, role, placement, aspect, coverage, text zone, alt and native layers, and cites its `AST-NN`.
+- `04-wireframes/_assets.md` holds the spec line and the prompt (conventions 15).

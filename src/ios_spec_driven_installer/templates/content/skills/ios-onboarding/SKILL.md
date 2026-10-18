@@ -9,7 +9,7 @@ Onboarding is the product's first argument. This skill turns the PRD and the app
 
 ## Before you start
 
-1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/philosophy.md`, `sequence-library.md`, `compliance.md`, `personalization-map.md` and `onboarding-imagery.md`.
+1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/philosophy.md`, `sequence-library.md`, `compliance.md`, `personalization-map.md`, `onboarding-imagery.md` and `visual-patterns.md`.
 2. In the `ios-*` chain also read `{{IDE_CONFIG_DIR}}skills/ios-trace/references/spec-conventions.md` sections 10.8–10.9, 12, 13 and 15, and confirm `01-prd` and `02-design-direction` are approved (`python3 {{IDE_CONFIG_DIR}}skills/ios-trace/scripts/trace.py gate 01-prd 02-design-direction`).
 3. Read: personas (moments of use), Must features and the core action, the business model (`00-market` §3) and paid boundary, permission-related NFRs, `01-prd` `## 8. Value vocabulary`, and the `### Direction brief`.
 4. Invoke the `mobile-ui-master` skill (`mode=ui`, target `onboarding`; target `splash` for a splash, `showcase` for capability pages) for value-onboarding craft, and the `apple-design-iphone` and `mobile-ux-fundamentals` skills for platform rules. Keep their reasoning; layout and values stay with `ios-wireframe` and the design direction.
@@ -47,14 +47,14 @@ Fill the table in `personalization-map.md` for every input: options (PRD §8 wor
 For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen template:
 - **Goal** names the archetype and the principle it uses; **First Glance** and **value contract** as intent.
 - **Functional blocks** cover the input, the progress ("Step x of N" — N real), Skip with its default, and the CTA.
-- **Image need** — role and reason from `onboarding-imagery.md` §1, or "none".
+- **Image need** — role and reason from `onboarding-imagery.md` §1, the layout pattern (`visual-patterns.md` §2–§3) and the screen's visual metaphor in five words, or "none". Plan the series rhythm (§4) across all onboarding screens before writing the first file.
 - Its personalization-map row, the copy draft (marked UI copy), and edge cases (skip, back, interrupted, returning user).
 - A9 priming screens follow `compliance.md` §1 exactly; A12 follows the paywall checklist (§4).
 
 ### 5. Wireframes (`ios-wireframe`)
 
 - Regions: content, image (when the archetype has one), progress, Skip, primary action; the text zone and image subject zone never overlap (`onboarding-imagery.md` §2).
-- Image slots cite their `AST-NN` and give role, placement and aspect; sizes and prompts go to `04-wireframes/_assets.md` via the `generating-oneshot-image-prompts` skill in Series mode.
+- Image slots follow the screen's layout pattern (`visual-patterns.md` §2): they cite their `AST-NN`, give role, placement, aspect and coverage, and list the native layers (text, chips, bubbles, cards) laid over the picture; spec lines and prompts go to `04-wireframes/_assets.md` via the `generating-oneshot-image-prompts` skill in Series mode, which applies its taste gate.
 - States: default, skipped (default applied), permission declined (the flow continues), paywall closed (Home with the free tier), interrupted (resume at the same step).
 
 ### 6. Compliance pass and handover
@@ -70,7 +70,7 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 - Progress is real, every question can be skipped with a stated default, the flow never shows again once finished or skipped.
 - Pre-alert screens have one "Continue" and no cancel; no permission at launch unless required.
 - Scales use PRD §8 words; no invented statistics; no fake urgency.
-- Every image need is decided; image slots cite assets; no text inside images.
+- Every image need is decided with a layout pattern and a metaphor; consecutive image screens differ in composition; image slots cite assets; no text inside images.
 
 ## Common traps
 
@@ -80,3 +80,4 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 - **Permissions upfront** — three system alerts in a row on first launch.
 - **Padding to reach 7** — a filler screen is worse than a missing one; find the missing belief instead.
 - **Copying Noom's tricks** — long can be fine, countdowns and invented numbers are not.
+- **Clip-art onboarding** — a lone icon or shape centred on white, the same pose on every screen, art shrunk inside its slot; use `visual-patterns.md` §1 and the prompt skill's taste gate.

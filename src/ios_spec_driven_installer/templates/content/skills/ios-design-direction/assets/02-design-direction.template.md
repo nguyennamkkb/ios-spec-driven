@@ -118,7 +118,10 @@ Status: active
 
 <!-- Hex values the USER has confirmed for generated images. Asset prompts (04-wireframes/_assets.md) may use only these; ios-trace checks it. -->
 
-- Treatment: <2D flat vector | 3D render | photography> · style: <line weight, shading, lighting, angle> · character: <recurring figure, or none>
+- Style: <S1–S9 from generating-oneshot-image-prompts style-library.md §2> · style block: <the filled sentence pasted into every prompt>
+- Character: <mascot or recurring figure with its sheet: shape, proportions, colours by hex, face, signature prop — or none>
+- Metaphors: <core action → picture · progress → picture · calm or empty → picture>
+- References: <2–3 KEEP images from spec/references/visual-research/ that show this style>
 - Ground: <#RRGGBB = light screen background, e.g. color.surface.primary> · Ink: <#RRGGBB> · Accent: <#RRGGBB> — confirmed by the user on YYYY-MM-DD
 
 ### Motion and haptics
@@ -182,7 +185,7 @@ Status: active
 - ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
 - ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
 - ⬜ No concrete value the user has not confirmed
-- ⬜ Imagery: roles defined; the Imagery palette and treatment are confirmed by the user (hex values only here)
+- ⬜ Imagery: roles defined; style (style library), character, metaphors, references and the Imagery palette are confirmed by the user (hex values only here)
 - ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
 - ⬜ No specific screen is described
 - ⬜ No vague words without evidence

@@ -63,7 +63,7 @@ From the `PER` moments of use and the `NFR`s, derive 3–5 emotional qualities, 
 
 Record the strategy (Adopt / Derive), then define tokens following `token-guide.md`: semantic color, typography (Dynamic Type styles), spacing, shape, border, material, elevation, imagery (roles + allowed crops), motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, a "Not for" line when misuse is likely, its contrast target for color roles, and a value **only when the user has confirmed it** — otherwise "Value: drawing agent proposes per DD-xx". Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark).
 
-**Imagery.** Decide the imagery treatment (2D flat vector, 3D render or photography — one for the whole app), the illustration style and any recurring character, from the research and the DDs; define `imagery.*` roles for onboarding and in-app use (hero, illustration, empty-state, success, background). Then propose an **Imagery palette** of 2–5 hex values drawn from the colour tokens — `Ground` is the screen background the images sit on — and **ask the user to confirm it** — it is the one place concrete hex values live, and every generated image prompt (`04-wireframes/_assets.md`) may use only these.
+**Imagery.** Decide the imagery treatment — **one style** from the `generating-oneshot-image-prompts` skill's `references/style-library.md` §2 for the whole app (its tone table is in `ios-onboarding` `references/visual-patterns.md` §5) — the recurring character or mascot with its sheet (or none), and the app's visual metaphors (what the core action, progress and calm look like as pictures), from the research and the DDs; name 2–3 kept research images as the imagery references; define `imagery.*` roles for onboarding and in-app use (hero, illustration, empty-state, success, background). Then propose an **Imagery palette** of 2–5 hex values drawn from the colour tokens — `Ground` is the screen background the images sit on — and **ask the user to confirm it** — it is the one place concrete hex values live, and every generated image prompt (`04-wireframes/_assets.md`) may use only these.
 
 ### 6. Motion, feedback and accessibility — with numbers
 
@@ -99,7 +99,7 @@ Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direc
 - Positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when market is skipped.
 - Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth.
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
-- Imagery roles defined; the Imagery palette and treatment are confirmed by the user.
+- Imagery roles defined; the style (from the style library), character, metaphors, references and the Imagery palette are confirmed by the user.
 - No concrete value the user has not confirmed.
 - Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
 - No specific screen is described; no vague words without evidence (conventions 10.7).
