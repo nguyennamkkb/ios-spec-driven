@@ -168,7 +168,7 @@ class Installer:
         # Create config directory
         self.target_config_dir.mkdir(parents=True, exist_ok=True)
 
-        # Copy content (skills, agents, shared, scripts, hooks)
+        # Copy content (skills, agents, scripts, hooks)
         self._copy_content()
 
         # Apply IDE-specific format
@@ -300,17 +300,6 @@ class Installer:
                     kind="agent",
                 )
 
-        # Copy shared guides (with path transformation)
-        if (self.content_dir / "shared").exists():
-            shared_target = self.target_config_dir / "shared"
-            shared_target.mkdir(parents=True, exist_ok=True)
-
-            for shared_file in (self.content_dir / "shared").iterdir():
-                if shared_file.is_file():
-                    self._transform_content_file(
-                        shared_file, shared_target / shared_file.name
-                    )
-
         # Copy scripts (with path transformation for Python files)
         if (self.content_dir / "scripts").exists():
             scripts_target = self.target_config_dir / "scripts"
@@ -333,27 +322,6 @@ class Installer:
                         hook_file, hooks_target / hook_file.name
                     )
 
-        # Commands directory retired (option B): the former
-        # templates/content/commands/ios-*.md entry points now live as
-        # skills/ios-{execute,spec,project-docs}/SKILL.md and ship via the
-        # skills copy path above. No per-command copy logic remains.
-
-        # Copy doc-templates (the execution-flow templates that stay top-level:
-        # spec-requirements.md, spec-design.md, spec-tasks.md,
-        # verification-report.md). The project-docs templates ship inside their
-        # owning skill's references/ folder, via the skills copy above. Recurses
-        # into subdirectories and preserves the relative path; ships .md and any
-        # .json.template.
-        if (self.content_dir / "doc-templates").exists():
-            templates_target = self.target_config_dir / "doc-templates"
-            templates_target.mkdir(parents=True, exist_ok=True)
-
-            for template_file in list((self.content_dir / "doc-templates").rglob("*.md")) + \
-                                  list((self.content_dir / "doc-templates").rglob("*.json.template")):
-                relative = template_file.relative_to(self.content_dir / "doc-templates")
-                target_path = templates_target / relative
-                target_path.parent.mkdir(parents=True, exist_ok=True)
-                self._transform_content_file(template_file, target_path)
 
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
@@ -446,30 +414,12 @@ class Installer:
                             f"{config_prefix}/skills/{skill_dir.name}/{rel}"
                         )
 
-        # Doc templates: every templates/content/doc-templates/**/*.md AND
-        # **/*.json.template (mirrors _copy_content, which ships both).
-        templates_dir = self.content_dir / "doc-templates"
-        if templates_dir.exists():
-            doc_files = list(sorted(templates_dir.rglob("*.md"))) + \
-                list(sorted(templates_dir.rglob("*.json.template")))
-            for tmpl in doc_files:
-                relative = tmpl.relative_to(templates_dir)
-                required.append(f"{config_prefix}/doc-templates/{relative.as_posix()}")
-
         # Scripts: every file in templates/content/scripts/
         scripts_dir = self.content_dir / "scripts"
         if scripts_dir.exists():
             for script in sorted(scripts_dir.iterdir()):
                 if script.is_file():
                     required.append(f"{config_prefix}/scripts/{script.name}")
-
-        # Shared: every file in templates/content/shared/ (handles .md + .json
-        # and any future file types automatically).
-        shared_dir = self.content_dir / "shared"
-        if shared_dir.exists():
-            for f in sorted(shared_dir.iterdir()):
-                if f.is_file():
-                    required.append(f"{config_prefix}/shared/{f.name}")
 
         # Hooks: every file in templates/content/hooks/ (mirrors
         # _copy_content — without this, validate() passes even when hooks/
@@ -584,9 +534,7 @@ class Installer:
         return {
             "Skills": (self.target_config_dir / "skills").exists(),
             "Agents": (self.target_config_dir / "agents").exists() if (self.content_dir / "agents").exists() else False,
-            "Doc Templates": (self.target_config_dir / "doc-templates").exists(),
             "Scripts": (self.target_config_dir / "scripts").exists(),
-            "Guides": (self.target_config_dir / "shared").exists(),
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
                 for name in ("ios-swiftui-architect", "project-recon", "ios-project-docs")

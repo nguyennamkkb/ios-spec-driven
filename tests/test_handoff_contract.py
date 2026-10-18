@@ -727,10 +727,8 @@ class HandoffContractTests(unittest.TestCase):
     def test_doc_templates_are_english(self):
         """The skeleton must be English or the produced doc inherits Vietnamese —
         the shared boilerplate line shipped inside 17 templates did exactly that.
-        Doc templates now live in `skills/project-docs-*/references/` (the four
-        execution templates stay under `doc-templates/`)."""
-        roots = [CONTENT / "doc-templates"]
-        roots += sorted((CONTENT / "skills").glob("project-docs-*/references"))
+        Doc templates live in `skills/project-docs-*/references/`."""
+        roots = sorted((CONTENT / "skills").glob("project-docs-*/references"))
         # Doc templates are the files copied into a project. Skill how-to docs
         # that also live under references/ (e.g. concept-sprint.md) are not
         # copied and are excluded.

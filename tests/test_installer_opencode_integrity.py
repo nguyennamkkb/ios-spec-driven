@@ -32,7 +32,6 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
                 ".opencode/scripts/validate_fr.py",
                 ".opencode/scripts/validate_wireframe.py",
                 ".opencode/hooks/update_task_status.py",
-                ".opencode/doc-templates/spec-requirements.md",
                 "opencode.json",
                 "AGENTS.md",
             ):
