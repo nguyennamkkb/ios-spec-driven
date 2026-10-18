@@ -399,6 +399,12 @@ class TraceScan(unittest.TestCase):
         files[key] = files[key].replace("\n```negative\ntext, letters, logos\n```\n", "")
         self.assert_error(files, "AST-01 is missing its ```negative block")
 
+    def test_prompt_must_not_ask_for_transparency(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace("scene on a solid ground #FAF6F0", "scene with transparent background on #FAF6F0", 1)
+        self.assert_error(files, "AST-01 prompt asks for 'transparent' in words")
+
     def test_inline_prompt_is_rejected(self):
         files = build()
         key = "04-wireframes/_assets.md"

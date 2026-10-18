@@ -16,8 +16,9 @@ updated: YYYY-MM-DD
    - ```` ```prompt ```` box → the generator's prompt field (light appearance).
    - ```` ```prompt-dark ```` box → a second run for the dark variant, when there is one.
    - ```` ```negative ```` box → the generator's negative field; if it has none, leave it out (the prompt is already affirmative).
-3. Set the generator from the asset's lines, never from the prompt: aspect = `Aspect:`, output size = the generate size in `Size:`, reference = the anchor image.
-4. Export @2x/@3x from `Size:`, name files `ast-NN-<name>@3x.png` (`-dark` for the dark variant) and move `Production:` to `generated`, then `placed`.
+3. Set the generator from the asset's lines, never from the prompt: aspect = `Aspect:`, output size = the generate size in `Size:`, reference = the anchor image, transparent output = <on, when the generator has the setting | off: remove the solid Ground afterwards>. The prompt paints a solid Ground hex; transparency is only ever this setting.
+4. Check each result before saving it: the ground is the Ground hex or real transparency (no painted checkerboard), no shadow or reflection, light and dark share the same shapes.
+5. Export PNG (HEIC/JPEG only for photographs — JPEG has no transparency) at @2x/@3x from `Size:`, name files `ast-NN-<name>@3x.png` / `@2x` (`-dark` for the dark variant) and move `Production:` to `generated`, then `placed`.
 
 ## Style anchor
 
@@ -72,6 +73,7 @@ text, letters, numbers, logos, watermark, UI, buttons, device frame
 - ⬜ Every `AST` has role, placement, aspect, size in pt and @2x/@3x px, safe zone, alt or `decorative`, variants, production state
 - ⬜ Every `AST` has a ```` ```prompt ```` and a ```` ```negative ```` box, plus ```` ```prompt-dark ```` when Variants lists dark; each box holds only copy-ready text
 - ⬜ Every hex value comes from the confirmed Imagery palette; every prompt names the Ground hex, every dark prompt the Dark ground hex
+- ⬜ No box asks for transparency in words; transparency is a generator setting in How to use
 - ⬜ No text, letters or UI inside any image; meaning never depends on the image alone
 - ⬜ Full-bleed assets keep the subject inside the safe zone and leave the text/CTA zone empty
 

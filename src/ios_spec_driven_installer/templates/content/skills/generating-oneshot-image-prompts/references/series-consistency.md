@@ -8,7 +8,7 @@ How to make 10+ images look like one product. Generator features were checked on
 2. **Style block.** One fixed sentence pasted verbatim into every prompt: medium, line weight or render style, shading, lighting direction, camera angle, level of detail.
 3. **Palette.** The hex values from the design direction's `### Imagery palette` (user-confirmed), named by role ("ground #FAF6F0, ink #1A1918, accent #D9734E"). No other colours.
 4. **Character sheet** (when a recurring figure or object exists): the same descriptors in every prompt — proportions, clothing or materials, colours by hex — plus the anchor image as a reference.
-5. **Background rule.** Transparent where the generator supports it; otherwise one flat ground colour from the palette, removed afterwards when the image sits on a different surface.
+5. **Background rule.** The prompt always paints one solid flat ground — the palette `Ground` hex (`Dark ground` for the dark variant). Transparency is a generator setting (an API option or a transparent endpoint), never a word in the prompt: asked in words, models paint a grey checkerboard into the pixels. Without a transparent setting, remove the solid ground afterwards when the image sits on a different surface.
 
 ## 2. Prompt rules for a set
 
@@ -34,6 +34,8 @@ How to make 10+ images look like one product. Generator features were checked on
 ## 4. Delivery
 
 - Name files after the asset: `ast-01-welcome-hero@3x.png`, `@2x`, plus `-dark` variants.
+- Deliver PNG for flat art and anything transparent (HEIC/JPEG only for photographs — JPEG has no alpha channel), exported at the @2x/@3x pixels of `Size:`.
+- Before `Production: generated`, open each file: the ground is the palette hex or real transparency (no painted checkerboard), no shadow or reflection the Negative excludes, light and dark variants share the same shapes.
 - Keep the anchor image and every final prompt with the asset record so the set can be regenerated.
 - Record the generator and the reference feature used in `_assets.md` `## Style anchor`.
 - Check the licence of the chosen generator for commercial App Store use before `Production: placed`.

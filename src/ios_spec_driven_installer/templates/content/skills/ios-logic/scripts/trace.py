@@ -127,6 +127,8 @@ ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
 AST_FIELDS = ["Placed-on", "Role", "Placement", "Aspect", "Size", "Safe-zone", "Alt", "Variants", "Production"]
 # Copy-ready text lives in labelled fenced blocks (```prompt), so the user copies exactly the box content.
 AST_BLOCKS = ("prompt", "prompt-dark", "negative")
+# Asked in words, generators paint a checkerboard into the pixels; transparency is a generator setting.
+TRANSPARENCY_RE = re.compile(r"\b(transparen\w*|alpha|checker\w*)\b", re.IGNORECASE)
 AST_ROLES = {"hero", "illustration", "empty-state", "success", "background", "evidence"}
 AST_PLACEMENTS = {"full-bleed", "inset", "spot", "background"}
 AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
@@ -907,6 +909,10 @@ class Model:
             for block in ("prompt", "negative"):
                 if not a.blocks.get(block):
                     r.err(f"[asset] {loc}: {a.id} is missing its ```{block} block", 4)
+            for block in ("prompt", "prompt-dark"):
+                m = TRANSPARENCY_RE.search(a.blocks.get(block, ""))
+                if m:
+                    r.err(f"[asset] {loc}: {a.id} {block} asks for '{m.group(0)}' in words — paint the solid Ground hex; transparency is a generator setting", 4)
             for fld, allowed in (("Role", AST_ROLES), ("Placement", AST_PLACEMENTS),
                                  ("Aspect", AST_ASPECTS), ("Production", AST_STATUS)):
                 v = clean_enum(a.fields.get(fld, ""))
