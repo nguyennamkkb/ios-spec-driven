@@ -1,6 +1,6 @@
 # iOS asset sizing and placement
 
-How to turn an image slot into exact sizes, crops and files. Sources (read 2026-10-18): Apple HIG *Images*, *Layout*, *Dark Mode*, *Accessibility*, *Launching*; Apple iPhone compare page; useyourloaf.com for safe-area insets; WCAG 1.4.5. Device figures change every September — re-check the compare page before a release.
+How to turn an image slot into exact sizes, crops and files. Per-surface sizes are in `surfaces.md`; this file holds the device facts and the placement mechanics. Sources (read 2026-10-18): Apple HIG *Images*, *Layout*, *Dark Mode*, *Accessibility*, *Launching*; Apple iPhone compare page; useyourloaf.com for safe-area insets; WCAG 1.4.5. Device figures change every September — re-check the compare page before a release.
 
 ## 1. Points, pixels, scales
 
@@ -32,7 +32,7 @@ Safe area (17 Pro, portrait, third-party measurement): about 62 pt at the top (D
 |---|---|---|---|---|
 | **Full-bleed** (onboarding hero, background) | 9:19.5, or 2:3 when the subject needs more width | Reference 402 × 874 pt → @2x 804 × 1748 px, @3x 1206 × 2622 px; generate at least 1320 × 2868 px to cover the largest phone | `.resizable().scaledToFill()` + `.clipped()`, extending under the bars ("scale it so that it fills the screen completely" — HIG *Layout*) | Subject in the central band, clear of the top ~62 pt and bottom ~34 pt; the text/CTA zone (usually the lower third) is a quiet, low-detail ground; the subject must survive cropping from 440 pt down to 390 pt width |
 | **Inset** (hero in a content column, insight illustration) | 3:4, 4:3, 1:1 or 3:2 | Width = screen width − 2 × margin (e.g. 402 − 2 × 16 = 370 pt → @3x 1110 px); height from the aspect | `.resizable().scaledToFit()` inside the column | Full subject visible; flat or transparent ground matching the page ground; no edge-to-edge detail that clashes with the margin |
-| **Spot** (question icon, priming benefit, empty state) | 1:1 | A fixed size, e.g. 120 × 120 pt → @2x 240 px, @3x 360 px | `.resizable().scaledToFit()` at a fixed frame | Transparent or exact page-ground background; one object, centred, generous padding |
+| **Spot** (question icon, priming benefit, empty state) | 1:1 | A fixed size, e.g. 120 × 120 pt → @2x 240 px, @3x 360 px | `.resizable().scaledToFit()` at a fixed frame | Transparent or exact page-ground background; the subject in action fills 80–90 % of the square with a thin even margin |
 | **Background** (texture, ambient field) | match the container | The container's size at @3x | `scaledToFill` + clipped | Low contrast, no subject, never behind body text below 4.5:1 |
 
 ## 4. Formats and variants

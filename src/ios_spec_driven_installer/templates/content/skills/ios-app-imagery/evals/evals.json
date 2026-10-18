@@ -1,0 +1,23 @@
+{
+  "skill_name": "ios-app-imagery",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "MoodTracker is an evening mood journal (palette: white #FFFFFF, charcoal #1C1C1E, amber #C77B3F). I need a background for the premium upsell banner on Home — it should feel premium, not cheap.",
+      "expected_output": "A surface plan for upsell-banner: three concepts on different metaphor-ladder rungs with a chosen one and a named surprise device; spec 5:2 at 370 x 148 pt; text column left 55-60 % with a contrast target; final-frame composition for a 16:9 generation; native layers (eyebrow, title, StoreKit price/trial, CTA, close); prompt handed to generating-oneshot-image-prompts; no crown, diamond or coins.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "what images does my habit app need? it has onboarding, a home screen with a streak, achievements, an empty history list, a paywall and a home-screen widget. we use a soft round mascot.",
+      "expected_output": "A surface plan covering onb-hero/onb-tile, home-header, milestone-badge series, empty-state, paywall-header, widget-background with picture/native/none decided and a one-line meaning each; a brand world built around the mascot; streak counters, progress and loading native; widget art that survives tinted mode.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Our empty state for the journal list is a grey magnifying glass and it looks boring. Make it better. App style: editorial line-and-fill on cream #F8F3EA, mustard #D9A441, sage #8FB59A.",
+      "expected_output": "Rejects the magnifier as a cliché, writes three concepts climbing the ladder toward an invitation in the brand world, chooses one with a surprise device, 1:1 200 pt spec with coverage, message and action native, prompt via the prompt skill, and the craft tests to run on the result.",
+      "files": []
+    }
+  ]
+}

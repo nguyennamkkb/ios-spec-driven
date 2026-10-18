@@ -61,7 +61,14 @@ From the `PER` moments of use and the `NFR`s, derive 3–5 emotional qualities, 
 
 ### 5. Design tokens → `TOK`
 
-Record the strategy (Adopt / Derive), then define tokens following `token-guide.md`: semantic color, typography (Dynamic Type styles), spacing, shape, border, material, elevation, imagery (roles + allowed crops), motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, a "Not for" line when misuse is likely, its contrast target for color roles, and a value **only when the user has confirmed it** — otherwise "Value: drawing agent proposes per DD-xx". Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark).
+Record the strategy (Adopt / Derive), then lay the **foundations** — the concrete values everything later is built from (`token-guide.md` §Foundations). This file is the only place concrete values live (conventions 9), so it must hold them all; nothing downstream may invent a colour, size or gap.
+
+1. **Color palette** — every `color.*` role with its **light and dark hex**, the ground it sits on (`Against`) and its contrast minimum (4.5 text, 3 large text and non-text). Derive the hues from the chosen direction and the research (the direction card's colour roles, the kept references), not from a default theme: neutrals (grounds, text, borders), the accent and its on-colour, status colours, and one colour per PRD §8 scale value that is shown in colour. `ios-trace` computes every contrast; fix the hex, never the minimum.
+2. **Type scale** — each `type.*` role mapped to a Dynamic Type text style, a weight and a design (default, rounded, serif, monospaced, or a custom font with its Dynamic Type mapping).
+3. **Spacing scale** — an even 4-pt scale (`space.xxs` … `space.xxl`) with what each step is for.
+4. **Layout metrics** — screen margin, section gap, card padding, control height, touch target (≥ 44 pt), list row height, corner radii per shape family, icon sizes — each with its value and token.
+
+Present the four tables to the user next to the direction card (a rendered swatch sheet helps) and adjust before approval; the user's approval of this file confirms them. Then define the tokens following `token-guide.md`: semantic color, typography, spacing, shape, border, material, elevation, imagery (roles + allowed crops), motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, a "Not for" line when misuse is likely, its contrast target for color roles, and its value — the foundation row it uses, or the concrete value (motion: response and damping or duration; elevation: offset, blur, opacity; haptic: the system feedback type; icon: the SF Symbol). Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark).
 
 **Imagery.** Decide the imagery treatment — **one style** from the `generating-oneshot-image-prompts` skill's `references/style-library.md` §2 for the whole app (its tone table is in `ios-onboarding` `references/visual-patterns.md` §5) — the recurring character or mascot with its sheet (or none), and the app's visual metaphors (what the core action, progress and calm look like as pictures), from the research and the DDs; name 2–3 kept research images as the imagery references; define `imagery.*` roles for onboarding and in-app use (hero, illustration, empty-state, success, background). Then propose an **Imagery palette** of 2–5 hex values drawn from the colour tokens — `Ground` is the screen background the images sit on — and **ask the user to confirm it** — it is the one place concrete hex values live, and every generated image prompt (`04-wireframes/_assets.md`) may use only these.
 
@@ -100,7 +107,7 @@ Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direc
 - Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth.
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
 - Imagery roles defined; the style (from the style library), character, metaphors, references and the Imagery palette are confirmed by the user.
-- No concrete value the user has not confirmed.
+- Foundations hold concrete values: Color palette (light + dark hex, every contrast passes), Type scale, Spacing scale (4-pt), Layout metrics (margin, gaps, padding, control height, 44 pt targets, radii); every `TOK` has a value; the user saw them before approving.
 - Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
 - No specific screen is described; no vague words without evidence (conventions 10.7).
 - Optional targets only: each has a subsection with DD overrides and target `TOK`s covering small-size legibility and tinted/accented rendering.
@@ -118,7 +125,8 @@ Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direc
 - **Three palettes on one structure** → that is one direction; regenerate until the mental model, gestures or pacing differ.
 - **Empty adjectives** ("minimal, refined, modern") → every quality needs an opposite, every direction an anti-goal with a number.
 - **Copying a pin** → extract the principle; never copy a layout, value or behavior from an image.
-- **Jumping to color codes** before the user has chosen a direction.
+- **Jumping to color codes** before the user has chosen a direction — and the opposite trap: **leaving values open** ("the drawing agent proposes"), which pushes every colour and gap onto whoever builds the screen.
+- **A default theme in disguise** — system blue, grey 8-pt cards and 16 pt everywhere because nobody chose; derive the palette and rhythm from the direction (dense vs airy, warm vs cool, the signature motifs).
 - **Ignoring iOS conventions**: Back, tab bars, sheets and system gestures behave as users expect; a DD may break a convention only for a traceable reason.
 - **Card soup** → every surface needs a reason (style vocabulary section 4); tonal grouping and spacing come before containers.
 - **Porting iPhone tokens to the watch or a widget unchanged** → give each optional target its own legibility tokens.

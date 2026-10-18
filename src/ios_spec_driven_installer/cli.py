@@ -299,7 +299,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 32 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
+    console.print("• 33 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
     console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
     console.print("• MCP config (Xcode + Figma integration)")
 

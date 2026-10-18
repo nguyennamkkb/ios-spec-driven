@@ -20,9 +20,19 @@ TRACE = SHARED / "trace.py"
 SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / "skills"
 SPEC_SKILLS = ["ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe",
                "ios-flow", "ios-logic", "ios-roadmap", "ios-trace"]
+FOUNDATIONS = (
+    "### Color palette\n\n| Token | Role | Light | Dark | Against | Min |\n|---|---|---|---|---|---|\n"
+    "| color.surface.calm | ground | #FAF6F0 | #101014 | — | — |\n"
+    "| color.text.primary | text | #1A1918 | #F5F5F7 | color.surface.calm | 4.5 |\n"
+    "\n### Type scale\n\n| Token | Text style | Weight | Design | Use |\n|---|---|---|---|---|\n"
+    "| type.body | body | regular | default | reading |\n"
+    "\n### Spacing scale\n\n| Token | pt | Use |\n|---|---|---|\n| space.s | 8 | tight |\n| space.m | 16 | padding |\n"
+    "\n### Layout metrics\n\n| Metric | Value | Token | Note |\n|---|---|---|---|\n"
+    "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
+    "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
 UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "mobile-ux-fundamentals", "apple-design-iphone", "apple-design-ipad",
              "apple-design-watch", "apple-design-widget", "apple-design-iphone-duo", "liquid-glass-design",
-             "pinterest-scout", "icon-scout", "generating-oneshot-image-prompts", "mcp-figma",
+             "pinterest-scout", "icon-scout", "generating-oneshot-image-prompts", "ios-app-imagery", "mcp-figma",
              "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
 
 _spec = importlib.util.spec_from_file_location("ios_trace", TRACE)
@@ -109,7 +119,8 @@ def build(market=True, n_onb=N_ONB):
         "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n"
         "\n### Direction brief\n\n- Principles: DD-01 speed wins — removing a step beats adding information\n" +
         "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\n"
-        "\n## 4. Design tokens\n\n### TOK-01 · color.surface.calm\nTrace: DD-01\n"
+        "\n## 4. Design tokens\n\n" + FOUNDATIONS +
+        "\n### TOK-01 · color.surface.calm\nTrace: DD-01\n"
         "\n### Imagery palette\n\n- ground #FAF6F0 · ink #1A1918 (confirmed by the user 2026-10-18)\n" +
         heads("5. Motion and feedback", "6. Accessibility", "7. Platform targets", "Open questions") + tail(),
         "03-screens/_inventory.md": fm("03-screens/_inventory", ["01-prd"]) + "# Inventory\n" +
@@ -141,7 +152,8 @@ def build(market=True, n_onb=N_ONB):
         rel, text = screen(i, f"onboarding-{i}", "Trace: F-01\nKind: onboarding\n", "Trace: F-01\nStatic: true\n")
         files[rel] = text
         rel, text = wireframe(i, f"onboarding-{i}", "default",
-                              "- **hero** · image · AST-01 · full-bleed · 9:19.5" if i == 1 else "- **hero** · image · AST-01 · reused")
+                              "- **hero** · image · AST-01 · full-bleed · 9:19.5 · surface: onb-hero" if i == 1
+                              else "- **hero** · image · AST-01 · reused · surface: onb-hero")
         files[rel] = text
     rel, text = screen(home_n, "home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
     files[rel] = text
@@ -355,6 +367,15 @@ class TraceScan(unittest.TestCase):
         files[key] = files[key].replace("· image · AST-01 ·", "· image ·")
         self.assert_error(files, "image slot without an AST-NN")
 
+    def test_image_slot_needs_a_known_surface(self):
+        files = build()
+        key = "04-wireframes/WF-SCR-01-onboarding-1.md"
+        files[key] = files[key].replace("· surface: onb-hero", "")
+        self.assert_error(files, "image slot without a surface code")
+        files = build()
+        files[key] = files[key].replace("surface: onb-hero", "surface: banner")
+        self.assert_error(files, "unknown surface 'banner'")
+
     def test_asset_needs_spec_line(self):
         files = build()
         key = "04-wireframes/_assets.md"
@@ -410,6 +431,40 @@ class TraceScan(unittest.TestCase):
         files[key] = files[key].replace("scene on a solid ground #FAF6F0", "scene with transparent background on #FAF6F0", 1)
         self.assert_error(files, "AST-01 prompt asks for 'transparent' in words")
 
+    def test_foundation_tables_are_required(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("### Spacing scale", "### Spacing")
+        self.assert_error(files, "has no '### Spacing scale' table")
+
+    def test_foundation_contrast_is_computed(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "| #1A1918 | #F5F5F7 | color.surface.calm | 4.5 |", "| #C9C4BE | #F5F5F7 | color.surface.calm | 4.5 |")
+        self.assert_error(files, "color.text.primary on color.surface.calm (light)")
+
+    def test_color_token_needs_a_palette_row(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "| color.surface.calm | ground |", "| color.surface.base | ground |").replace(
+            "color.surface.calm | 4.5", "color.surface.base | 4.5")
+        self.assert_error(files, "TOK-01 color.surface.calm has no row in ### Color palette")
+
+    def test_layout_metrics_need_touch_target(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("| Touch target | 44 pt |", "| Touch target | 40 pt |")
+        self.assert_error(files, "Touch target must be at least 44 pt")
+
+    def test_spacing_is_on_the_grid(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("| space.m | 16 |", "| space.m | 15 |")
+        self.assert_error(files, "Spacing scale space.m")
+
+    def test_imagery_palette_comes_from_color_palette(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "- ground #FAF6F0 · ink #1A1918", "- ground #FAF6F0 · ink #222222")
+        self.assert_error(files, "Imagery palette uses hex values that are not in ### Color palette: #222222")
+
     def test_direction_brief_names_every_dd(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace(
@@ -439,6 +494,12 @@ class ShippedSpecSkills(unittest.TestCase):
                 self.assertTrue(copy.is_file(), f"{s}/{rel} missing — run tools/ios-spec-shared/sync.sh")
                 self.assertEqual(master.read_bytes(), copy.read_bytes(),
                                  f"{s}/{rel} drifted from the master — run tools/ios-spec-shared/sync.sh")
+
+    def test_surface_codes_match_the_catalogue(self):
+        text = (SKILLS / "ios-app-imagery" / "references" / "surfaces.md").read_text()
+        table = text.split("## 1. Quick table", 1)[1].split("## 2.", 1)[0]
+        codes = set(re.findall(r"^\| `([a-z-]+)` \|", table, re.M)) - {"loading"}
+        self.assertEqual(trace.SURFACES, codes)
 
     def test_ddg_fallback_ships_executable(self):
         ddg = SKILLS / "ios-prd" / "scripts" / "ddg.sh"
