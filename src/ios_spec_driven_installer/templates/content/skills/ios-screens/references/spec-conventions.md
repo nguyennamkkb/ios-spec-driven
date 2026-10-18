@@ -115,7 +115,7 @@ Status: active
 | `Target:` | `F` | targets from `01-prd` frontmatter, comma-separated; default `iphone` |
 | `KPI:` | `F` (optional) | `KPI-NN` that measures the feature |
 | `Kind:` | `SCR` | `main` (default), `home`, `splash` or `onboarding` — all but `main` only on `Surface: iphone`; order in section 12 |
-| `Placed-on:` … `Production:` | `AST` (all required) | `Placed-on` (SCR IDs), `Role` (hero · illustration · empty-state · success · background · evidence), `Placement` (full-bleed · inset · spot · background), `Aspect` (1:1 · 3:4 · 4:3 · 2:3 · 3:2 · 16:9 · 9:16 · 9:19.5), `Size` (pt and @2x/@3x px), `Safe-zone`, `Alt` (text or `decorative`), `Prompt`, `Negative`, `Variants`, `Production` (planned · prompt-ready · generated · placed) |
+| `Placed-on:` … `Production:` | `AST` (all required) | `Placed-on` (SCR IDs), `Role` (hero · illustration · empty-state · success · background · evidence), `Placement` (full-bleed · inset · spot · background), `Aspect` (1:1 · 3:4 · 4:3 · 2:3 · 3:2 · 16:9 · 9:16 · 9:19.5), `Size` (pt and @2x/@3x px), `Safe-zone`, `Alt` (text or `decorative`), `Variants`, `Production` (planned · prompt-ready · generated · placed); the copy-ready text sits below the fields in fenced blocks ```` ```prompt ````, ```` ```negative ```` and, for a dark variant, ```` ```prompt-dark ```` |
 | `Surface:` | `SCR` | `iphone` (default), `watch`, `widget`, `extension:<type>`; must be a declared target |
 | `Static:` | `SCR.B` | `true` when the block only shows static content and needs no logic |
 | `From:` / `To:` | `FL.E` (required) | `SCR-NN`, or `From: ENTRY:<name>` for an entry point |
@@ -185,7 +185,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Every Must/Should `F` has ≥1 `SCR` or `SCR.B` pointing to it (before screen files exist: listed in `_inventory.md`) | Error |
 | iPhone order: optional splash = `SCR-01`, then 7–13 consecutive onboarding screens, then exactly one `Kind: home`, then every other main screen | Error |
 | Wireframe file named `WF-SCR-NN-<slug>.md` with the same slug as `SCR-NN-<slug>.md` | Error |
-| Every wireframe image slot cites an `AST`; every `AST` has all fields, valid enums and a real `Placed-on` SCR; every hex in `_assets.md` is in the design direction's `### Imagery palette` | Error |
+| Every wireframe image slot cites an `AST`; every `AST` has all fields, valid enums and a real `Placed-on` SCR; every hex in `_assets.md` is in the design direction's `### Imagery palette`; every `AST` has its ```` ```prompt ```` and ```` ```negative ```` blocks (never inline `Prompt:`); every prompt names the palette `Ground` hex, and every dark variant has a ```` ```prompt-dark ```` block naming the `Dark ground` hex | Error |
 | `### Direction brief` lists every `DD`; every `## Direction check` has a `Vocabulary: PRD §8` line | Error |
 | Onboarding wireframe without an image slot | Warning |
 | Every `SCR` has exactly 1 `WF-SCR` | Error |
@@ -378,9 +378,11 @@ The approved `02-design-direction.md` is the yardstick for every screen and wire
 
 Images are designed, sized and placed — never left to "the drawing agent".
 
-- **Palette and style first.** `02-design-direction.md` holds `### Imagery palette` under `## 4. Design tokens` with hex values the user has confirmed, and the imagery style (treatment, illustration style, recurring character, if any). These are the only hex values an asset prompt may use.
+- **Palette and style first.** `02-design-direction.md` holds `### Imagery palette` under `## 4. Design tokens` with hex values the user has confirmed, and the imagery style (treatment, illustration style, recurring character, if any). These are the only hex values an asset prompt may use. The palette names `Ground` (the light screen background the images sit on) and, when any image has a dark variant, `Dark ground`.
+- **Explicit colour in every prompt.** Each prompt states its colours as hex values from the palette, including the `Ground` hex, so the image matches the project and the screen behind it. An asset with a dark variant adds a dark prompt that names the `Dark ground` hex.
+- **Copy-ready boxes.** `_assets.md` opens with `## How to use`. Each `AST` puts the text the user pastes into a generator in labelled fenced blocks — ```` ```prompt ````, ```` ```prompt-dark ```` (dark variant only), ```` ```negative ```` — holding nothing but that text; aspect, size and reference are set from the fields, never written into the box.
 - **Need per screen.** Each screen file states its image need (none, or a role with a reason). Onboarding archetypes that carry a hero image get one.
-- **Slots and assets.** A wireframe image slot names role, placement, aspect and its `AST-NN`. Every `AST` lives in `04-wireframes/_assets.md` with `Placed-on`, `Role`, `Placement`, `Aspect`, `Size` (pt and @2x/@3x px), `Safe-zone`, `Alt` or `decorative`, `Prompt`, `Negative`, `Variants`, `Production`. Sizes, pixel values and hex live only there, never in the wireframe files.
+- **Slots and assets.** A wireframe image slot names role, placement, aspect and its `AST-NN`. Every `AST` lives in `04-wireframes/_assets.md` with `Placed-on`, `Role`, `Placement`, `Aspect`, `Size` (pt and @2x/@3x px), `Safe-zone`, `Alt` or `decorative`, `Variants`, `Production`, then its prompt, dark prompt and negative boxes. Sizes, pixel values and hex live only there, never in the wireframe files.
 - **Prompts.** Written with the `generating-oneshot-image-prompts` skill in Series mode: one style anchor, a fixed style block, the confirmed palette, no text inside images, generated at ≥ @3x and downscaled.
 - **Accessibility.** Meaningful images get alt text; decorative images are hidden from VoiceOver; no text is baked into an image (WCAG 1.4.5); light and dark variants when an image only works in one appearance.
 

@@ -100,7 +100,7 @@ REQUIRED_HEADINGS = {
     "datamodel": ["Entities", "Storage", "Self-check", "Changelog"],
     "roadmap": ["1. Overview", "2. Dependency graph", "3. Phases", "4. Risks",
                 "Self-check", "Changelog"],
-    "assets": ["Style anchor", "Assets", "Self-check", "Changelog"],
+    "assets": ["How to use", "Style anchor", "Assets", "Self-check", "Changelog"],
     "cr": ["Change requests"],
 }
 
@@ -124,13 +124,15 @@ ENTRY_VALUES = {"first-launch", "launch", "notification", "widget", "deeplink", 
 PRIORITY_VALUES = {"Must", "Should", "Could", "Won't"}
 SCR_KINDS = {"main", "home", "splash", "onboarding"}
 ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
-AST_FIELDS = ["Placed-on", "Role", "Placement", "Aspect", "Size", "Safe-zone", "Alt", "Prompt",
-              "Negative", "Variants", "Production"]
+AST_FIELDS = ["Placed-on", "Role", "Placement", "Aspect", "Size", "Safe-zone", "Alt", "Variants", "Production"]
+# Copy-ready text lives in labelled fenced blocks (```prompt), so the user copies exactly the box content.
+AST_BLOCKS = ("prompt", "prompt-dark", "negative")
 AST_ROLES = {"hero", "illustration", "empty-state", "success", "background", "evidence"}
 AST_PLACEMENTS = {"full-bleed", "inset", "spot", "background"}
 AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
 AST_STATUS = {"planned", "prompt-ready", "generated", "placed"}
 HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
+GROUND_RE = re.compile(r"\b(dark[\s-]+)?ground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
 IMAGE_SLOT_RE = re.compile(r"·\s*image\s*·", re.IGNORECASE)
 FILE_STATUS = {"draft", "review", "approved", "stale"}
 CR_STATUS = {"open", "accepted", "rejected"}
@@ -230,6 +232,7 @@ class Item:
         self.line = line
         self.level = level
         self.fields = {}
+        self.blocks = {}
         self.trace = []
         self.body_refs = set()
 
@@ -421,6 +424,18 @@ def parse_body(sf, start, items, refs):
                 break
             it.fields[fm_.group(1)] = fm_.group(2)
             k += 1
+        j = idx + 1
+        while j < end:
+            if not lines[j].lstrip().startswith("```"):
+                j += 1
+                continue
+            info = lines[j].strip()[3:].strip().lower()
+            close = j + 1
+            while close < end and not lines[close].lstrip().startswith("```"):
+                close += 1
+            if info in AST_BLOCKS:
+                it.blocks[info] = " ".join(x.strip() for x in lines[j + 1:close] if x.strip())
+            j = close + 1
         it.trace = ID_RE.findall(it.fields.get("Trace", ""))
         for j in range(idx + 1, end):
             for r in ID_RE.findall(lines[j]):
@@ -880,12 +895,18 @@ class Model:
                 r.err(f"[naming] {f.rel}: rename to 04-wireframes/WF-SCR-{m.group(1)}-{want}.md (same slug as its screen file)", 4)
 
     def _check_assets(self, r):
-        """Image assets: complete AST records, every image slot cites one, prompts use the confirmed palette."""
+        """Image assets: complete AST records, every image slot cites one, prompts state the confirmed palette and screen ground."""
         for a in self.of_type("AST"):
             loc = f"{a.file}:{a.line}"
             for fld in AST_FIELDS:
                 if not a.fields.get(fld):
                     r.err(f"[asset] {loc}: {a.id} is missing {fld}:", 4)
+            for fld in ("Prompt", "Prompt-dark", "Negative"):
+                if fld in a.fields:
+                    r.err(f"[asset] {loc}: {a.id} writes {fld}: inline — put it in a ```{fld.lower()} block so it can be copied", 4)
+            for block in ("prompt", "negative"):
+                if not a.blocks.get(block):
+                    r.err(f"[asset] {loc}: {a.id} is missing its ```{block} block", 4)
             for fld, allowed in (("Role", AST_ROLES), ("Placement", AST_PLACEMENTS),
                                  ("Aspect", AST_ASPECTS), ("Production", AST_STATUS)):
                 v = clean_enum(a.fields.get(fld, ""))
@@ -915,6 +936,27 @@ class Model:
                 r.err("[asset] 04-wireframes/_assets.md uses hex values but 02-design-direction.md has no '### Imagery palette' under ## 4. Design tokens", 4)
             elif used - allowed:
                 r.err("[asset] 04-wireframes/_assets.md uses hex values outside the confirmed Imagery palette: " + ", ".join(sorted(used - allowed)), 4)
+            # Every prompt names the screen background it sits on, so the set matches the app in light and dark.
+            grounds = {"light": set(), "dark": set()}
+            for line in palette or []:
+                for dark, hex_ in GROUND_RE.findall(line):
+                    grounds["dark" if dark else "light"].add(hex_.lower())
+            for a in self.of_type("AST"):
+                loc = f"{a.file}:{a.line}"
+                prompt = {h.lower() for h in HEX_RE.findall(a.blocks.get("prompt", ""))}
+                if a.blocks.get("prompt") and not prompt:
+                    r.err(f"[asset] {loc}: {a.id} prompt names no hex colour — state the palette hex values", 4)
+                elif prompt and grounds["light"] and not prompt & grounds["light"]:
+                    r.err(f"[asset] {loc}: {a.id} prompt does not name the screen ground ({', '.join(sorted(grounds['light']))})", 4)
+                if "dark" not in a.fields.get("Variants", "").lower():
+                    continue
+                dark = {h.lower() for h in HEX_RE.findall(a.blocks.get("prompt-dark", ""))}
+                if not a.blocks.get("prompt-dark"):
+                    r.err(f"[asset] {loc}: {a.id} has a dark variant but no ```prompt-dark block", 4)
+                elif not grounds["dark"]:
+                    r.err("[asset] 02-design-direction.md: Imagery palette has no 'Dark ground' hex for dark variants", 4)
+                elif not dark & grounds["dark"]:
+                    r.err(f"[asset] {loc}: {a.id} prompt-dark does not name the dark ground ({', '.join(sorted(grounds['dark']))})", 4)
 
     def inventory_plan(self):
         """F mapped to screens in _inventory.md (lines holding both F-xx and SCR-xx)."""
