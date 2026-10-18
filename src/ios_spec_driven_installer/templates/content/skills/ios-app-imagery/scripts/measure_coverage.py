@@ -3,6 +3,10 @@
 
 Usage: measure_coverage.py <image> --ground '#FFFFFF' [--target 85] [--tolerance 24] [--fit OUT.png] [--bleed]
                            [--text-zone x,y,w,h --text-color '#FFFFFF' --min-contrast 4.5]
+                           [--stage OUT.png --size 1110x444 --box x,y,w,h --align right]
+--stage restages art drawn on a solid ground into the final frame: it cuts the art's bounding box and fits it into
+--box (fractions of a --size canvas filled with the ground), so a 16:9 generation becomes a 5:2 banner with the art
+exactly where the layout wants it. Use it instead of cropping whenever the ground is solid.
 Exit 1 when the ground differs from the palette hex, a checkerboard is painted in, coverage is more than 5 points under
 target, or text in the text zone (fractions of the frame) would fall below the contrast minimum on its worst pixel.
 --fit writes a copy cropped to the art plus an even margin and re-padded to the original aspect, so the art reaches the
@@ -50,6 +54,10 @@ def main():
     ap.add_argument("--text-zone", help="x,y,w,h as fractions of the frame, e.g. 0,0,0.58,1 for a left text column")
     ap.add_argument("--text-color", default="#FFFFFF", help="hex of the text drawn over the zone")
     ap.add_argument("--min-contrast", type=float, default=4.5, help="WCAG contrast minimum (3 for large titles)")
+    ap.add_argument("--stage", metavar="OUT", help="write the art restaged into --box of a --size canvas")
+    ap.add_argument("--size", help="final canvas in px, e.g. 1110x444")
+    ap.add_argument("--box", help="x,y,w,h fractions of the canvas the art must fit inside")
+    ap.add_argument("--align", choices=["left", "center", "right"], default="center")
     args = ap.parse_args()
 
     im = Image.open(args.image)
@@ -98,6 +106,19 @@ def main():
                      (max(-box[0], 0), max(-box[1], 0)))
         canvas.resize((w, h), Image.LANCZOS).save(args.fit)
         print(f"fit: wrote {args.fit} with the art at about {aw / cw * 100:.0f} % width × {ah / ch * 100:.0f} % height")
+    if args.stage and xs:
+        if not (args.size and args.box):
+            sys.exit("--stage needs --size WxH and --box x,y,w,h")
+        cw, ch = (int(v) for v in args.size.lower().split("x"))
+        bx, by, bw, bh = (float(v) for v in args.box.split(","))
+        art = rgb.crop((min(xs), min(ys), max(xs) + step, max(ys) + step))
+        scale = min(bw * cw / art.width, bh * ch / art.height)
+        art = art.resize((max(1, round(art.width * scale)), max(1, round(art.height * scale))), Image.LANCZOS)
+        left = {"left": bx * cw, "center": bx * cw + (bw * cw - art.width) / 2, "right": (bx + bw) * cw - art.width}[args.align]
+        canvas = Image.new("RGB", (cw, ch), ground)
+        canvas.paste(art, (round(left), round(by * ch + (bh * ch - art.height) / 2)))
+        canvas.save(args.stage)
+        print(f"stage: wrote {args.stage} ({cw}×{ch}) with the art in box {args.box}")
     if args.target is not None and not args.fit and max(cov_w, cov_h) < args.target - 5:
         problems.append(f"coverage: {max(cov_w, cov_h):.0f} % is more than 5 points under the {args.target:.0f} % target — regenerate")
     if args.text_zone:

@@ -63,7 +63,7 @@ python3 SKILL_DIR/scripts/measure_coverage.py <image> --ground '<Ground hex>' --
 ```
 
 - `--text-zone` takes fractions of the frame (e.g. `0,0,0.58,1` for a left text column) and fails below 4.5:1 for the worst pixel.
-- `--fit` repairs an under-filled image on a solid ground; `--bleed` is for full-bleed or edge-cut art.
+- `--fit` repairs an under-filled image on a solid ground; `--stage` restages solid-ground art into the final frame (banners and other ratios the generator lacks); `--bleed` is for full-bleed or edge-cut art.
 - Then look at it at its real size on a phone-sized preview and run the craft tests in `creative-direction.md` §6 (silhouette, squint, thumbnail, three-second). Regenerate rather than accept a picture that only passes the script.
 
 ## Output

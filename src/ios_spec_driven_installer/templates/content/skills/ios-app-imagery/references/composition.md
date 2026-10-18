@@ -14,9 +14,11 @@ Typical splits: banner left 55–60 % text / right 40–45 % art; hero top 55 % 
 
 ## 2. Final-frame composition
 
-Generators offer a few ratios (Gemini image: 1:1, 3:4, 4:3, 9:16, 16:9). When the slot is wider than 16:9 or taller than 9:16, generate the nearest ratio and crop — and compose for the crop from the start:
+Generators offer a few ratios (Gemini image: 1:1, 3:4, 4:3, 9:16, 16:9). When the slot is wider than 16:9 or taller than 9:16, generate the nearest ratio, then crop (fields, full-bleed scenes) or restage (art on a solid ground) — and plan which one before writing the prompt:
 
-- **Wider slot** (e.g. a 5:2 banner from 16:9): only `(16/9) ÷ (slot ratio)` of the height survives — 71 % for 5:2, 59 % for 3:1. Write it into the prompt: "every element sits inside the middle 70 percent of the height; the top and bottom 15 percent are plain field". Abstract fields (aurora, gradients) survive any crop.
+- **Wider slot** (e.g. a 5:2 banner from 16:9): only `(16/9) ÷ (slot ratio)` of the height survives — 71 % for 5:2, 59 % for 3:1. Abstract fields (aurora, gradients) and dark full-bleed scenes survive a centre crop; keep the subject compact and on the art side.
+- **Art on a solid ground** (illustrations, objects on white or a flat colour): do not crop — **restage**. Generate at the nearest ratio, then let `measure_coverage.py --stage OUT --size <px> --box x,y,w,h --align right` cut the art's bounding box and fit it into the planned box of the final frame. Generators ignore "keep everything inside the middle band" (tested 2026-10-19: feet and a cat crossed the band); restaging puts the art exactly where the layout wants it, every time.
+- **Describe fields, not bands.** Write "the field continues evenly to every edge", never "the top 18 percent is plain charcoal" — the model paints that literally as letterbox bars (tested 2026-10-19).
 - **Taller slot** (e.g. 9:19.5 from 9:16): only `(slot ratio) ÷ (9/16)` of the width survives — 82 %. Keep the subject inside the middle 80 % of the width.
 - Record the generation ratio and the crop in the asset's prompt notes so the set can be regenerated.
 

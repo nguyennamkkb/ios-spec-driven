@@ -37,6 +37,8 @@ B1, B2 or B3 composed for the top of the paywall: the subject in the upper two t
 | B1 aurora | text contrast 16.2:1; premium, clean crop | the default when unsure |
 | B2 glowing journal | contrast 2.0:1 — the book drifted into the text column after the 16:9 → 5:2 crop | place the object in the right 40 % *inside the middle 70 % of the height* |
 | B3 lantern garland (doodle) | contrast 5.4:1, but the crop cut the garland top and lanterns crossed the subtitle | compose the scene for the final band; keep strings away from the text column |
+| B2 journal, recomposed (right 38 %, compact) | centre crop to 5:2: contrast 11.6:1, object fully in the art column | object metaphors work once the object is compact and on the art side |
+| B3 garland, restaged with `--stage` | 17.0:1, the whole scene inside the right 41 % box | restage solid-ground art instead of cropping it |
 
 ## 4. Store promotional art (`store-promo`)
 
