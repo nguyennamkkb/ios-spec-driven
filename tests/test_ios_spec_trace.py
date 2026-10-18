@@ -69,7 +69,8 @@ def build(market=True):
         "\n## 5. Non-functional requirements\n\n### NFR-01 · Minimum iOS\nTrace: PER-01\n" +
         heads("6. Release plan", "7. Out of scope", "Open questions") + tail(),
         "02-design-direction.md": fm("02-design-direction", ["01-prd"]) + "# DD\n" +
-        heads("1. Brand spirit", "2. Visual positioning") +
+        heads("1. Brand spirit") + "\n## 2. Visual positioning\n\n"
+        "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n" +
         "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\n"
         "\n## 4. Design tokens\n\n### TOK-01 · color.surface.calm\nTrace: DD-01\n" +
         heads("5. Motion and feedback", "6. Accessibility", "7. Platform targets", "Open questions") + tail(),
@@ -100,6 +101,12 @@ def build(market=True):
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
     }
+    vr = "references/visual-research/b1-direction-calm/"
+    files[vr + "SELECTION.md"] = ("# Selection\n\n| File | Verdict | pin_url | Collected | Reason |\n|---|---|---|---|---|\n"
+                                  "| calm_01_a.jpg | KEEP | https://pinterest.com/pin/1 | 2026-10-18 | quiet hierarchy |\n")
+    files[vr + "ANALYSIS.md"] = ("# Analysis\n\n## KEEP 01 — calm_01_a.jpg — https://pinterest.com/pin/1 — collected 2026-10-18\n"
+                                 "Archetype: tracker\n\n## GROUPING — 2-4 groups\n"
+                                 "- Group G1 \"Quiet\": members 01 — thesis calm\nVerdict: G1 chosen\n")
     for n, state in ((1, "default"), (2, "placeholder")):
         files[f"04-wireframes/WF-SCR-0{n}.md"] = (
             fm(f"04-wireframes/WF-SCR-0{n}", ["01-prd"]) + f"# WF-SCR-0{n} · Wireframe\nTrace: SCR-0{n}, DD-01\n"
@@ -209,6 +216,34 @@ class TraceScan(unittest.TestCase):
         files["03-screens/SCR-02-widget.md"] = files["03-screens/SCR-02-widget.md"].replace(
             "Surface: widget", "Surface: widget\nKind: splash")
         self.assert_error(files, "only allowed on Surface: iphone")
+
+    def test_design_direction_must_cite_visual_research(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n", "")
+        self.assert_error(files, "cites no references/visual-research")
+
+    def test_cited_batch_must_exist(self):
+        files = build()
+        for k in [k for k in files if k.startswith("references/")]:
+            del files[k]
+        self.assert_error(files, "is cited but does not exist")
+
+    def test_batch_needs_a_keep_row(self):
+        files = build()
+        key = "references/visual-research/b1-direction-calm/SELECTION.md"
+        files[key] = files[key].replace("KEEP", "DROP")
+        self.assert_error(files, "has no KEEP row")
+
+    def test_batch_needs_a_grouping_verdict(self):
+        files = build()
+        key = "references/visual-research/b1-direction-calm/ANALYSIS.md"
+        files[key] = files[key].replace("Verdict: G1 chosen\n", "")
+        self.assert_error(files, "ending in 'Verdict:'")
+
+    def test_reference_files_are_not_spec_files(self):
+        res = self.scan(build())
+        self.assertNotIn("[file]", res.stdout)
 
     def test_next_id_knows_kpi(self):
         res = self.scan(build(), "next-id", "KPI")

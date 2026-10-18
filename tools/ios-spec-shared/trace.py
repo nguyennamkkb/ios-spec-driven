@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.3 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.4 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -140,6 +140,8 @@ WF_FORBIDDEN = [
 ]
 
 GENERATED = {"00-registry.md", "00-matrix.md"}
+REFERENCES_DIR = "references"  # research material (visual research, Figma notes) — not spec files
+VISUAL_CITE_RE = re.compile(r"references/visual-research/([A-Za-z0-9._-]+)/")
 
 
 # ---------------------------------------------------------------- ID helpers
@@ -340,7 +342,7 @@ def load(spec_dir):
                 continue
             full = os.path.join(root, n)
             rel = os.path.relpath(full, spec_dir).replace(os.sep, "/")
-            if rel in GENERATED:
+            if rel in GENERATED or rel.startswith(REFERENCES_DIR + "/"):
                 continue
             with open(full, encoding="utf-8") as fh:
                 lines = fh.read().splitlines()
@@ -536,6 +538,7 @@ class Model:
         self._check_items(r)
         self._check_refs(r)
         self._check_targets(r)
+        self._check_visual_research(r)
         self._check_coverage(r)
         self._check_flows(r)
         self._check_roadmap(r)
@@ -758,6 +761,31 @@ class Model:
                 r.err(f"[target] '{t}' is declared in 01-prd targets but no F has Target: {t}", 1)
             if self.of_type("SCR", active_only=False) and not [s for s in self.of_type("SCR") if s.surface == t]:
                 r.err(f"[target] '{t}' is declared in 01-prd targets but no SCR has Surface: {t}", 3)
+
+    def _check_visual_research(self, r):
+        """02-design-direction must cite a finished pinterest-scout batch (mandatory, fail-closed)."""
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if not dd:
+            return
+        batches = sorted({m.group(1) for line in dd.lines for m in VISUAL_CITE_RE.finditer(line)})
+        if not batches:
+            r.err("[visual-research] 02-design-direction.md cites no references/visual-research/<batch>/ — "
+                  "run pinterest-scout first (ios-design-direction step 0)", 2)
+            return
+        root = os.path.join(self.spec_dir, REFERENCES_DIR, "visual-research")
+        for b in batches:
+            loc = f"references/visual-research/{b}/"
+            if not os.path.isdir(os.path.join(root, b)):
+                r.err(f"[visual-research] {loc} is cited but does not exist", 2)
+                continue
+            sel = os.path.join(root, b, "SELECTION.md")
+            if not os.path.isfile(sel) or not re.search(r"\bKEEP\b", open(sel, encoding="utf-8").read()):
+                r.err(f"[visual-research] {loc}SELECTION.md is missing or has no KEEP row", 2)
+            ana = os.path.join(root, b, "ANALYSIS.md")
+            text = open(ana, encoding="utf-8").read() if os.path.isfile(ana) else ""
+            grouping = text.split("## GROUPING", 1)
+            if len(grouping) < 2 or not re.search(r"(?m)^Verdict:\s*\S", grouping[1]):
+                r.err(f"[visual-research] {loc}ANALYSIS.md has no '## GROUPING' section ending in 'Verdict:'", 2)
 
     def inventory_plan(self):
         """F mapped to screens in _inventory.md (lines holding both F-xx and SCR-xx)."""

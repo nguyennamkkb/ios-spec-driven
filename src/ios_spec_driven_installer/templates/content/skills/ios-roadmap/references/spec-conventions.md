@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.3 · Shared rules for the 8 skills: `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`.
+Version 1.4 · Shared rules for the 8 skills: `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -20,6 +20,9 @@ spec/
 ├── 00-matrix.md            ← ios-trace (generated, never edit by hand)
 ├── 00-change-requests.md   ← every skill (upstream change proposals, see 10.2)
 ├── 00-market.md            ← ios-prd step A (optional: market research + business)
+├── references/             ← research material, not spec files (ios-trace skips it)
+│   └── visual-research/    ←   ios-design-direction via pinterest-scout (mandatory, see 13)
+│       └── bN-<slug>/      ←     SEARCH-BRIEF.md, SELECTION.md, ANALYSIS.md, images/
 ├── 01-prd.md               ← ios-prd step B
 ├── 02-design-direction.md  ← ios-design-direction
 ├── 03-screens/             ← ios-screens
@@ -36,6 +39,7 @@ spec/
 - Each skill **writes only** to its own location (and `00-change-requests.md`). It may **read** every upstream file.
 - File slugs: lowercase ASCII, words joined by `-`. Example: `SCR-03-mood-checkin.md`.
 - `00-market.md` and `01-prd.md` are both layer 1. `00-market.md` is optional (see 5.2).
+- `references/` holds research material only. It never defines IDs and is never cited as evidence for `MKT`.
 
 ## 3. ID system
 
@@ -165,6 +169,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Check | Level |
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
+| `02-design-direction.md` cites ≥1 `references/visual-research/<batch>/` that exists, whose `SELECTION.md` has a `KEEP` row and whose `ANALYSIS.md` has `## GROUPING` ending in `Verdict:` | Error |
 | `targets:` includes `iphone`; every value is a known target | Error |
 | Every optional target has an `F` (`Target:`) and an `SCR` (`Surface:`) | Error |
 | `SCR` `Surface:` and `F` `Target:` only use declared targets | Error |
@@ -322,3 +327,17 @@ Splash and onboarding are every new user's first experience, and they decide whe
 - **Step 4 (`ios-wireframe`)**: wireframe splash + onboarding (and the launch-screen region of the first screen) first, following `references/onboarding-wireframes.md`, then show the user before doing the main screens.
 - The launch screen is **not** an SCR and not a splash: it is only a static image resembling the first screen.
 - This rule applies to the iPhone surface. Watch, widget and extension surfaces are numbered after the iPhone screens.
+
+## 13. Visual research (mandatory in step 2)
+
+`ios-design-direction` starts by invoking the `pinterest-scout` skill. There is no opt-out: when the Kimi WebBridge daemon is down, the step stops and asks the user to start it — it never drafts directions without research.
+
+- **Home:** `spec/references/visual-research/bN-<slug>/` (one folder per batch; `b1-direction-<slug>`, `b2-…`). Each batch keeps `SEARCH-BRIEF.md` (or a link to the shared brief), `SELECTION.md` (one row per image: KEEP / MAYBE / DROP + reason, `pin_url`, collected date), `ANALYSIS.md` (one style card per keep + `## GROUPING` with a closing `Verdict:` line) and `images/*_keep.jpg` / `*_maybe.jpg`.
+- **Cite form:** `informed-by: references/visual-research/bN-<slug>/ANALYSIS.md#Gx` (group `Gx` of the GROUPING section). A bare pin URL is not a cite.
+- **Fences:**
+  1. Pixels inform step 2 only. Later steps read the `DD` / `TOK` IDs, never the images.
+  2. An image is never a source of behavior: it never creates, removes or reprioritises an `F`, `SCR.B` or `FR`. It informs how the app reads, not what it does.
+  3. A reference is not an asset. Downloaded pins are study material and never ship in the app.
+  4. Inspiration is not evidence. Pins never become `MKT`; every pin row carries its `pin_url` and collected date.
+  5. Principles, not pixels. Style cards are turned into principles (`DD`) and token roles (`TOK`); no value is copied from an image.
+
