@@ -1,94 +1,116 @@
 ---
 name: ios-design-direction
-description: Step 2/7 of the iOS SwiftUI spec set — the project-wide UI style direction (spec/02-design-direction.md) covering brand spirit, visual positioning against competitors, design principles DD and design tokens TOK with IDs, built from the PRD's personas, NFRs and target platforms (iPhone plus optional watchOS, widget, app extensions) and, when researched, the market file's competitor weaknesses. Use whenever the user wants to settle the style, mood, design language, colors, typography or motion of an iOS app, mentions "design direction" or "design director", or calls /ios-design-direction — even when they only ask "what should the app look like?".
+description: Step 2/7 of the iOS SwiftUI spec set — the project-wide UI style direction (spec/02-design-direction.md), researched first with pinterest-scout (mandatory), then built like a senior product designer would - brand spirit, visual positioning and an Identity Statement, at least three structurally different directions for the user to choose from, design principles DD and design tokens TOK with IDs, measurable accessibility rules, and per-target rules for watchOS, widgets and app extensions. Use whenever the user wants to settle the style, mood, design language, colors, typography or motion of an iOS app, mentions "design direction", "moodboard" or "design director", or calls /ios-design-direction — even when they only ask "what should the app look like?".
 ---
 
 # ios-design-direction — Design direction
 
-Position in the chain: **step 2/7** · Reads `spec/00-market.md` (when researched) and `spec/01-prd.md` · Writes `spec/02-design-direction.md` · Next step: `ios-screens`.
+Position in the chain: **step 2/7** · Reads `spec/00-market.md` (when researched) and `spec/01-prd.md` · Writes `spec/02-design-direction.md` and `spec/references/visual-research/` · Next step: `ios-screens`.
 
 This file is the compass for every agent that draws UI later. It must be **specific enough to decide** (when two approaches compete, which principle wins) but it **never draws for them** — it describes no screen at all. Wireframes in step 4 only call `DD` and `TOK` by name, so everything here needs an ID and a meaningful name.
+
+Work like a senior product designer: research before taste, real alternatives before a choice, rules that arbitrate, numbers instead of adjectives.
 
 ## Before you start
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md.
-2. Read `SKILL_DIR/references/spec-conventions.md` — shared rules for the whole set. When it disagrees with this file, it wins.
-3. Gate: run `python3 SKILL_DIR/scripts/trace.py gate 00-market 01-prd`. The gate passes `00-market` automatically when the PRD says `market: skipped`. Anything not `approved` → stop, name the blocking file, write nothing.
-4. Read `SKILL_DIR/references/token-guide.md` — token groups and naming.
-5. Read selectively:
-   - `01-prd.md`: the `targets:` and `market:` frontmatter, `## 2. Target platforms`, `## 3. Personas`, `## 5. Non-functional requirements`. No need to read each `F` in detail.
-   - `00-market.md` (only when `market: researched`): the competitor table in `## 1. Competitors` — especially the "Weaknesses (from reviews)" column — and the `MKT` titles. That is enough for visual positioning.
-6. Platform knowledge — always invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill. Depending on `targets:`:
-   - `watch` → also invoke the `apple-design-watch` skill and the `wearable-ux-fundamentals` skill.
-   - `widget` → also invoke the `apple-design-widget` skill and the `widget-ux-fundamentals` skill.
-   - `extension:<type>` → no extra skill: extensions follow the iPhone HIG plus the conventions of the host app they appear in.
-7. If `spec/02-design-direction.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row (conventions section 8). Get new IDs with `python3 SKILL_DIR/scripts/trace.py next-id DD` (or `TOK`).
+2. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; it wins on conflict — section 13 governs visual research), `SKILL_DIR/references/visual-research.md`, `SKILL_DIR/references/direction-method.md`, `SKILL_DIR/references/style-vocabulary.md` and `SKILL_DIR/references/token-guide.md`.
+3. Gate: `python3 SKILL_DIR/scripts/trace.py gate 00-market 01-prd`. The gate passes `00-market` automatically when the PRD says `market: skipped`. Anything not `approved` → stop, name the blocking file, write nothing.
+4. Read selectively:
+   - `01-prd.md`: `targets:` and `market:` frontmatter, `## 1. Overview`, `## 2. Target platforms`, `## 3. Personas`, `## 5. Non-functional requirements`.
+   - `00-market.md` (only when `market: researched`): `## 1. Competitors` — especially "Weaknesses (from reviews)" — and the `MKT` titles.
+5. Platform knowledge — always invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill. Depending on `targets:`: `watch` → also invoke `apple-design-watch`; `widget` → also invoke `apple-design-widget`; `extension:<type>` → the iPhone HIG plus the host app's conventions.
+6. If `spec/02-design-direction.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version`, add a `## Changelog` row. New IDs come from `python3 SKILL_DIR/scripts/trace.py next-id DD` (or `TOK`).
 
 ## Process
 
+### 0. Visual research — mandatory, first
+
+1. Pre-flight: `~/.kimi-webbridge/bin/kimi-webbridge status`. Not running → **stop**: tell the user to start the Kimi WebBridge daemon and re-run. Write nothing, draft nothing — no direction is ever made without research.
+2. Write `spec/references/visual-research/SEARCH-BRIEF.md` from the approved PRD and market file (`visual-research.md` section 2).
+3. Invoke the `pinterest-scout` skill once per anticipated direction cluster, with batch home `spec/references/visual-research/b<N>-direction-<slug>/` (≥ 2 synonym queries each). Let it run its whole loop: pool → download → shortlist the user confirms → style cards → `## GROUPING` with a `Verdict:` → finalize.
+4. Read the style cards and the GROUPING verdicts. Each later direction is built on one group and cites it: `informed-by: references/visual-research/<batch>/ANALYSIS.md#Gx`.
+
+Respect the fences (conventions 13): pixels inform this step only, never a source of behavior, never an asset, never evidence, principles not pixels.
+
 ### 1. Brand spirit
-From the `PER` moments of use (when, where, which mood) and the `NFR`s, derive 3–5 emotional qualities the app must convey, each paired with **what it is not** (for example "calm — not dull"). The opposite tells the drawing agent where to stop.
 
-### 2. Visual positioning against competitors
-Describe in a few words the visual language of 3–4 main competitors, point out the gap and choose your position.
-- `market: researched` → take the competitors from the `00-market.md` table. Their review weaknesses are the strongest signal ("users complain the charts are unreadable at night" is a positioning opportunity). Cite the `MKT` IDs that support the gap.
-- `market: skipped` → ask the user which apps they compare against, and write each line about them as `Assumption:` (conventions 5.2). Never invent competitors.
+From the `PER` moments of use and the `NFR`s, derive 3–5 emotional qualities, each paired with **what it is not** ("calm — not dull"). The opposite tells the drawing agent where to stop.
 
-### 3. Propose directions — internal gate
-Offer **2–3 style directions** that genuinely differ (not three shades of one idea). Each direction: name, 3-sentence description, which persona it fits best, risk. If optional targets exist, add one line per direction on how it carries over to them (a texture-heavy direction may not survive a tinted widget or a small watch face). **Stop and wait for the user to choose** (or blend). This is the most expensive decision to get wrong, so never choose on their behalf.
+### 2. Visual positioning and identity
+
+- Describe the visual language of 3–4 competitors and the gap you take. `market: researched` → competitors from `00-market.md`, citing `MKT`; their review weaknesses are the strongest signal. `market: skipped` → ask the user which apps they compare against and mark each line `Assumption:` (conventions 5.2). Never invent competitors.
+- List the research batches used (`### Visual research`) with their GROUPING verdicts.
+- After the user chooses a direction (step 3), write the **Identity Statement** (`direction-method.md` section 5): the logo-hidden test plus three signatures — visual, interaction, structural — each feasible in SwiftUI and within HIG basics.
+
+### 3. Directions — internal gate
+
+1. Draft **at least 3 directions** that differ structurally (`direction-method.md` sections 2–4): mental model, gesture vocabulary with 1–2 signature gestures, information pacing, motion personality, navigation bet. Color, radius or glass alone is not a difference.
+2. Run the anti-default checklist on each; give each a structural bet and ≥ 1 quantified anti-goal; cite its GROUPING group and its `MKT` / `Assumption:` anchor; say how it carries to each optional target.
+3. Stress-test: invoke the `mobile-ui-master` skill with `mode=review target=concept` and answer the questions in `direction-method.md` section 7. Repair or drop failing directions.
+4. Present the complete direction cards, without scores. **Stop and wait for the user to choose** (or blend). This is the most expensive decision to get wrong — never choose on their behalf.
+5. Same turn as the choice: record `**Chosen direction:**` with the user's reason, move losers to the Directions archive (name · why rejected · why the winner wins), delete their full cards.
 
 ### 4. Design principles → `DD`
+
 5–8 principles for the chosen direction. Each `DD` has:
-- `Trace:` to the `PER` or `NFR` it serves.
+- `Trace:` to the `PER` or `NFR` it serves; `informed-by:` when it comes from research.
 - One principle sentence that can **arbitrate** ("When adding information competes with removing a step, removing the step wins").
-- **Do** and **Don't**, at least one concrete example each.
+- **Do** and **Don't**, at least one concrete example each. The direction's anti-goals become Don'ts; its signature motifs (`style-vocabulary.md` section 3) become Dos.
+- At least one `DD` covers surfaces and depth (`style-vocabulary.md` section 4: which surface levels the app uses and when), and none may contradict the anti-slop list (section 5) without evidence.
 
 ### 5. Design tokens → `TOK`
-Define tokens following `token-guide.md`: semantic colors, typography (on Dynamic Type text styles), spacing, corner radius, material, elevation, motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, and a value **only when the user has confirmed it**; otherwise write "Value: drawing agent proposes per DD-xx".
 
-### 6. Motion, feedback and accessibility
-Motion principles (when things move, when they stay still), haptics per kind of action, behaviour with Reduce Motion on, minimum contrast, support for the largest text sizes, dark mode, VoiceOver labelling.
+Record the strategy (Adopt / Derive), then define tokens following `token-guide.md`: semantic color, typography (Dynamic Type styles), spacing, shape, border, material, elevation, imagery (roles + allowed crops), motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, a "Not for" line when misuse is likely, its contrast target for color roles, and a value **only when the user has confirmed it** — otherwise "Value: drawing agent proposes per DD-xx". Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark).
+
+### 6. Motion, feedback and accessibility — with numbers
+
+- Motion: when things move and when they stay still, one `motion.*` kind per purpose (feedback, transition, celebration), the Reduce Motion variant of each, haptics per kind of action.
+- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text (icons, borders, focus indicators, chart marks) ≥ 3:1 (WCAG 1.4.3 / 1.4.11), re-checked in dark mode and with Increase Contrast.
+- Touch targets ≥ 44 × 44 pt. Dynamic Type through the accessibility sizes, stating what reflows at the largest sizes.
+- Reduce Transparency fallback for every material; meaning never carried by color alone; VoiceOver labelling principle.
 
 ### 7. Platform targets (only when `targets:` has more than `iphone`)
-For each optional target, write one subsection in `## 7. Platform targets`:
-- **Which DDs apply, and which are overridden** for that target and why (for example DD-03 "show the trend, not the number" is overridden on the watch complication, where only one number fits).
-- **Target-specific `TOK`s**, each still with a `Trace:` to a `DD`. Typical needs:
-  - `watch`: typography that stays readable at a glance on small faces, complication-safe colors (legible when the watch face tints them), short haptics on the wrist, always-on dimmed state.
-  - `widget`: rendering in full-color, accented and tinted (monochrome) modes, legibility on any wallpaper and in StandBy, no reliance on color alone.
-  - `extension:<type>`: inherits the host's chrome and system appearance; tokens limit themselves to the content area (brand accent, content typography).
+
+For each optional target, one subsection in `## 7. Platform targets`:
+- **Which DDs apply and which are overridden** for that target and why (for example "show the trend, not the number" is overridden on a watch complication, where only one number fits).
+- **Target-specific `TOK`s**, each tracing a `DD`: `watch` — glance typography on small faces, complication-safe colors, wrist haptics, always-on dimmed state; `widget` — full-color, accented and tinted rendering, legibility on any wallpaper and in StandBy, no reliance on color alone; `extension:<type>` — inherits the host's chrome; tokens limit themselves to the content area.
 - Do not repeat iPhone tokens that apply unchanged — reference them by ID.
 
-When `targets:` is just `iphone`, keep the `## 7. Platform targets` heading and write `iPhone only.` under it.
+When `targets:` is just `iphone`, keep the heading and write `iPhone only.` under it.
 
 ## Output
 
-Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direction.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter `built_from` lists `01-prd@<current version>`, plus `00-market@<current version>` when `market: researched`.
+Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direction.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter `built_from` lists `01-prd@<version>`, plus `00-market@<version>` when researched. Research stays under `spec/references/visual-research/`.
 
 ## Self-check (already in the template — turn ⬜ into ✅/❌)
 
-- The user chose one of the proposed directions (recorded in section 2).
-- Visual positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when `market: skipped`.
-- Every `DD` has `Trace:`, an arbitration sentence, Do and Don't.
-- Every `TOK` has a `Trace:` to a `DD` and a semantic name, never named after its value.
+- Visual research ran first: ≥ 1 finished batch (KEEP rows + GROUPING verdict) is cited with `informed-by:`.
+- ≥ 3 structurally different directions were proposed; each had a structural bet, ≥ 1 quantified anti-goal and a research cite.
+- The user chose the direction (recorded with their reason); losers sit in the archive; only the winner's card remains.
+- The Identity Statement has three signatures (visual, interaction, structural).
+- Positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when market is skipped.
+- Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth.
+- Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
 - No concrete value the user has not confirmed.
-- Dynamic Type, dark mode, Reduce Motion and contrast are covered.
-- No specific screen is described.
-- No vague words without evidence (conventions 10.7).
-- Only when optional targets exist: each optional target has a subsection stating which DDs apply or are overridden.
-- Only when optional targets exist: every target-specific `TOK` traces a `DD`; watch/widget tokens cover small-size legibility and tinted/accented rendering.
+- Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
+- No specific screen is described; no vague words without evidence (conventions 10.7).
+- Optional targets only: each has a subsection with DD overrides and target `TOK`s covering small-size legibility and tinted/accented rendering.
 
 ## End of step (gate)
 
-1. Set `status: review` (never set `approved` yourself). Run `python3 SKILL_DIR/scripts/trace.py scan --layer 02` and fix every error in this file.
-2. Present: the chosen direction, the DD list (one line each), TOK count per group, per-target overrides, open questions.
+1. Set `status: review` (never `approved` yourself). Run `python3 SKILL_DIR/scripts/trace.py scan --layer 02` and fix every error in this file, including `[visual-research]`.
+2. Present: research batches and verdicts, the chosen direction and Identity Statement, the DD list (one line each), TOK count per group, per-target overrides, open questions.
 3. Stop and wait for approval. Only when the user agrees set `status: approved`. Next step: `ios-screens`.
-4. Missing information in the PRD (for example no accessibility NFR, or a target without a reason in the persona)? Do not add it to the PRD yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
+4. Missing information in the PRD (no accessibility NFR, a target without a reason in the persona, a feature an image suggests)? Do not add it yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
 
 ## Common traps
 
-- **Empty adjectives** ("minimal, refined, modern") → every quality needs an opposite and Do/Don't examples.
-- **Jumping straight to color codes** before the user has chosen a direction.
-- **Copying a famous app verbatim** → positioning must name the difference.
-- **Ignoring iOS conventions**: Back button, tab bar, sheets and system gestures behave the way users expect; a DD may break a convention only for a traceable reason.
-- **Porting iPhone tokens to the watch or a widget unchanged** → a gradient card or thin body text breaks in tinted widgets and on a 41 mm face; give each optional target its own legibility tokens.
-- **Invented competitors when research was skipped** → ask the user and mark each line `Assumption:`.
+- **Taste before research** → step 0 is not optional; with the daemon down, stop.
+- **Three palettes on one structure** → that is one direction; regenerate until the mental model, gestures or pacing differ.
+- **Empty adjectives** ("minimal, refined, modern") → every quality needs an opposite, every direction an anti-goal with a number.
+- **Copying a pin** → extract the principle; never copy a layout, value or behavior from an image.
+- **Jumping to color codes** before the user has chosen a direction.
+- **Ignoring iOS conventions**: Back, tab bars, sheets and system gestures behave as users expect; a DD may break a convention only for a traceable reason.
+- **Card soup** → every surface needs a reason (style vocabulary section 4); tonal grouping and spacing come before containers.
+- **Porting iPhone tokens to the watch or a widget unchanged** → give each optional target its own legibility tokens.

@@ -20,18 +20,50 @@ updated: YYYY-MM-DD
 
 ## 2. Visual positioning
 
+### Visual research
+
+| Batch | Queries | Keeps | GROUPING verdict |
+|---|---|---|---|
+| `references/visual-research/b1-direction-<slug>/` | <q1>, <q2> | <n> | <group chosen + thesis> |
+
 ### Competitors
 
 | Competitor | Visual language | Weakness we answer (from reviews) | Gap |
 |---|---|---|---|
 | | | <cite MKT, or `Assumption:` when market is skipped> | |
 
-### Proposed directions
+### Chosen direction
 
-1. **<Direction A name>** — <description> · Fits: PER-.. · Risk: … · On other targets: …
-2. **<Direction B name>** — …
+**Chosen direction:** <name> — chosen by the user on YYYY-MM-DD. Reason: <user's why>
 
-**Chosen direction:** <name> — chosen by the user on YYYY-MM-DD. <note if blended>
+#### Direction <letter> · <name that describes the idea>
+informed-by: references/visual-research/b1-direction-<slug>/ANALYSIS.md#G1
+
+- Mental model:
+- Gesture vocabulary (signature gestures):
+- Information pacing:
+- Motion personality:
+- Navigation bet:
+- Entry path (cold start → first value):
+- Structural bet (assumes / sacrifices):
+- Anti-goal(s): <measurable prohibition>
+- Personality levers: density … · geometry … · contrast … · typography … · imagery … · whitespace … · layering … · motion …
+- Fits best: PER-.. · Serves best / worst: F-.. / F-..
+- On other targets:
+
+### Identity Statement
+
+<One paragraph: with the logo hidden, what is unlike any competitor?>
+
+1. Visual signature:
+2. Interaction signature:
+3. Structural signature:
+
+### Directions archive
+
+| Direction | Why rejected | Why the winner wins |
+|---|---|---|
+| <name> | | |
 
 ## 3. Design principles
 
@@ -46,6 +78,8 @@ Status: active
 
 ## 4. Design tokens
 
+Strategy: <Adopt — system styles + brand layer | Derive — new system>
+
 ### Color
 
 ### TOK-01 · color.surface.primary
@@ -54,28 +88,43 @@ Status: active
 
 - Role:
 - Not for:
+- Contrast: <≥ 4.5:1 text | ≥ 3:1 non-text> against <TOK> in light and dark
 - Value: drawing agent proposes per DD-01 (not confirmed)
 
 ### Typography
 
-### Spacing and corner radius
+### Spacing, shape and border
 
 ### Material and elevation
 
+### Imagery
+
+### Motion and haptics
+
 ### Icons
+
+### State token matrix
+
+| Role | Rest | Pressed | Focus | Disabled | Loading |
+|---|---|---|---|---|---|
+| <color.accent.primary> light | | | | | |
+| <color.accent.primary> dark | | | | | |
 
 ## 5. Motion and feedback
 
 - When things move:
 - When things stay still:
+- Motion kinds: <motion.feedback, motion.transition, motion.celebrate TOKs>
 - Haptics per action: <reference haptic TOKs>
 - With Reduce Motion on:
 
 ## 6. Accessibility
 
-- Dynamic Type: supported up to <…>; at large sizes <…>
-- Minimum contrast: <…>
-- Dark mode: <…>
+- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text ≥ 3:1 — checked in light, dark and Increase Contrast
+- Touch targets: ≥ 44 × 44 pt
+- Dynamic Type: supported up to <…>; at the largest sizes <what reflows>
+- Reduce Motion / Reduce Transparency: <fallbacks>
+- Color is never the only carrier of meaning: <how>
 - VoiceOver: <labelling principle>
 
 ## 7. Platform targets
@@ -102,12 +151,15 @@ Status: active
 
 ## Self-check
 
-- ⬜ The user chose a direction (recorded in section 2)
+- ⬜ Visual research ran first: ≥ 1 finished batch (KEEP rows + GROUPING verdict) is cited with `informed-by:`
+- ⬜ ≥ 3 structurally different directions were proposed, each with a structural bet, ≥ 1 quantified anti-goal and a research cite
+- ⬜ The user chose the direction (recorded with their reason); losers are in the archive; only the winner's card remains
+- ⬜ The Identity Statement has three signatures (visual, interaction, structural)
 - ⬜ Visual positioning cites MKT / competitor weaknesses, or is marked `Assumption:` when market is skipped
-- ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't
-- ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name
+- ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
+- ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
 - ⬜ No concrete value the user has not confirmed
-- ⬜ Dynamic Type, dark mode, Reduce Motion and contrast are covered
+- ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
 - ⬜ No specific screen is described
 - ⬜ No vague words without evidence
 - ⬜ (optional targets only) Each optional target has a subsection stating which DDs apply or are overridden
