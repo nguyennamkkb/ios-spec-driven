@@ -125,17 +125,17 @@ because it bypasses the route table.
 - launch-screen bait-and-switch: launch placeholder with a different
 background, theme, or structure than the first screen, causing a visible flash.
 
-## FS-WF mapping
+## Spec mapping (`ios-*` spec)
 
 | Spec surface | What to write |
 |---|---|
-| FS §2 (routes + budgets) | Route-table rows: one row per launch condition with destination; time-budget row (<~2s); failure-fallback row with recovery action |
-| FS §3 (screen inventory) | List at most: system launch screen, gate (if branching), splash only if justified, onboarding entry as first-run destination |
-| FS §4 (screen contracts) | Gate contract: entry condition, route table, time budget, fallback; splash contract only if kept: justification, max duration, skip path |
-| FS §8 (states) | Launch check states: checking, routed, timed-out → fallback; no stranded checking state |
-| FS §9 (acceptance) | No-splash acceptance for fast cold starts; fallback fires on timeout/failure |
-| FS Commodity tier | Launch surfaces stay Commodity: native structure, no bespoke brand system, no custom progress invention |
-| WF §G (relief) | Launch contributes relief by ending fast: route within budget, no brand interlude, skeleton continuity into first content |
+| `05-flows.md` entry edges + launch-time `NFR` | One `ENTRY:first-launch` / `ENTRY:launch` edge per launch condition with its destination; time budget (<~2s) in the NFR; failure-fallback edge with recovery action |
+| `03-screens/_inventory.md` › Splash and onboarding | List at most: launch screen (not an SCR), gate (if branching), splash only if justified, onboarding entry as first-run destination |
+| Splash / gate `SCR` › Functional blocks | Gate: entry condition, route table, time budget, fallback; splash only if kept: justification, max duration, skip path |
+| `WF-SCR` › States | Launch check states: loading (checking), success (routed), error (timed out → fallback); no stranded checking state |
+| `FR` acceptance criteria | No-splash acceptance for fast cold starts; fallback fires on timeout/failure |
+| Native structure | Launch surfaces stay native: no bespoke brand system, no custom progress invention |
+| `WF-SCR` › Layout regions (relief) | Launch contributes relief by ending fast: route within budget, no brand interlude, skeleton continuity into first content |
 
 ## Enforcement items
 

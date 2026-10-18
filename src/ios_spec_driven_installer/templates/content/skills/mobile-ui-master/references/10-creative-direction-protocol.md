@@ -1,5 +1,5 @@
 # Creative Direction Protocol
-> Load this file ONLY when: diverging concepts (Stage 3 Phase A) or `mode=review` target `highfi` with a written divergence reason. Closed in all other rows (§16).
+> Load this file ONLY when: diverging style directions (the direction-proposal step of `ios-design-direction`) or `mode=review` target `highfi` with a written divergence reason. Closed in all other rows (§16).
 > Key sections: invariants vs variables; divergence/convergence; direction card.
 
 ## Contents

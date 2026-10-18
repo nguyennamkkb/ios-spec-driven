@@ -24,25 +24,6 @@ across 8 categories, scrapped). The layout rule:
   `SELECTION.md` all live INSIDE the batch folder. Nothing mixed across
   batches. Delete `_pool_qN/` once merged (they are reproducible intermediates).
 
-### Pipeline mode (invoked from project-docs Step 3/4/5)
-
-The standalone home above stays for direct use. The project-docs Stage-3
-visual hook always invokes this skill in pipeline mode; the batch home
-moves under the project so gates can resolve cites:
-- Brief rule for pipeline mode: build `SEARCH-BRIEF.md` from the already-read PRD §5 + mobile libraries (DD P0) — never brief blind; a query without product + platform knowledge searches wrong.
-
-- Home: `specs/[project]/references/visual-research/bN-<slug>/` (same
-  inside layout: `SEARCH-PLAN.md`, `_pool_qN/`, `candidates.json`,
-  `images/`, `SELECTION.md`). Pass it as `--outdir` / `--images` — all
-  four scripts take paths as args, so no script change is needed.
-- `SELECTION.md` gains an `informs:` column (stage/screen/concept each
-  keep serves) plus a `trigger:` line (who asked: user or stage hook).
-- Write `ANALYSIS.md` (one section per keep: visible functions + tiers,
-  composition axes, steal-vs-avoid, differs-by) — Stages 4–5 read this
-  file, never the pixels.
-- English-only (pipeline artifacts rule); `pin_url` + collected date per
-  row (research hygiene, not evidence).
-
 ```markdown
 # SEARCH-BRIEF: <goal>
 ## 1. What to find
@@ -101,9 +82,9 @@ DNA: <color-roles / type-scale / shape-family / surface-depth / icon-language / 
 ValueCarrier: <mechanism + CTA copy observed>
 Steal (<=3, structural): <...>
 Avoid (<=2, incl. dark-pattern / container-debt): <...>
-Informs: <b1-direction-X | b2-§8-tier/hero | b3-grouping>
+Informs: <what this keep feeds: a direction, a screen, a pattern>
 ```
-Rules: taxonomy by style-engine names, never invent axes; describe how-it-reads, never mint F/FR/UC (fence 3); pins never become tokens (fence 4).
+Rules: taxonomy by style-engine names, never invent axes; describe how-it-reads, never turn a pin into a requirement or a design token.
 
 **3c. Grouping** — closing block of the same `ANALYSIS.md`:
 ```markdown
@@ -111,7 +92,7 @@ Rules: taxonomy by style-engine names, never invent axes; describe how-it-reads,
 - Group <L> "<name>": members <nn,nn> — thesis <one line> — fits <direction/screen> because <reason>
 Verdict: <chosen group + what is taken; archived groups + one-line reject reason>
 ```
-No verdict == grouping-missing. Batch slugs: `b1-concept-*` (Stage 3), `b2-onboarding-value-*` + `b3-functional-pattern-*` (Stage 4). Stage 5 reuses groups only, never scouts.
+No verdict == grouping-missing.
 
 **4. Finalize** — only after the user locks in the group. Apply the verdicts with
 `pinterest_finalize.py`: it renames survivors with `_keep` / `_maybe`

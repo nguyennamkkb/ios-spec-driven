@@ -1,6 +1,6 @@
 # Value Onboarding — Narrative, Personalization, and Permission Priming
 > Load this file ONLY when: `mode=ui` target `onboarding` (§16 ui-onboarding row).
-> Do NOT load when: splash/showcase/standard screens, or `mode=review` concept/lowfi/prototype (review reads the persisted FS §8 evidence instead).
+> Do NOT load when: splash/showcase/standard screens, or `mode=review` concept/lowfi/prototype (review reads the onboarding `SCR` / `WF-SCR` files instead).
 > Key sections: one-outcome-per-moment; narrative vs demo vs seeded content; permission priming order.
 
 ## Purpose
@@ -99,12 +99,12 @@ Seeded first state (sample content demonstrating value, or empty + one action)
 
 Permission priming never appears as a stage in this sequence. It attaches to the at-use action that needs it, wherever that action first occurs — inside the demo, at the seeded state, or later in normal use.
 
-## FS–WF mapping
+## Spec mapping (`ios-*` spec)
 
-- **FS §4 (Fields):** quiz-classified inputs are declared as the personalization block — each row carries `Required?` (always `no` + Skip rule), `default` (the Skip-time fallback), `payoff` (the downstream element the answer shapes), and `skip` (Skip behaviour + recovery). `admin-config` items are NOT rows here; they are recorded as deferred with their defaults and reappear on their post-value screens.
-- **FS §8 (Function Visibility Matrix):** the value proof on each narrative page is classified as a row with its rationale naming the user value it evidences (e.g. the demo control that proves page-2's claim is `IMMEDIATE` or `CONTEXTUAL` with the value cited, never a styling reason).
-- **FS §9 (Acceptance):** the no-scroll Given/When/Then sample applies to the **narrative tier only** — the welcome page asserts single-viewport/no-scroll; narrative pages assert one-value-plus-proof per page and cap at 3. Quiz Skip behaviour and at-use permission timing each get their own criterion.
-- **WF §G (required-output block):** onboarding screens use the Proof zone (`Minimum evidence visible now` carries the per-page proof) and the persuasion axes (`Screen value sentence` + `Primary meaning and action` state the page's one value; `Empty-state value and next action` specifies the seeded first state).
+- **Onboarding `SCR` › Functional blocks:** quiz-classified inputs are declared as the personalization block — each row carries `Required?` (always `no` + Skip rule), `default` (the Skip-time fallback), `payoff` (the downstream element the answer shapes), and `skip` (Skip behaviour + recovery). `admin-config` items are NOT rows here; they are recorded as deferred with their defaults and reappear on their post-value screens.
+- **Onboarding `SCR` › Functional blocks (order of value):** the value proof on each narrative page is a block whose description names naming the user value it evidences (e.g. the demo control that proves page 2's claim, with the value cited, never a styling reason).
+- **`FR` acceptance criteria:** the no-scroll Given/When/Then sample applies to the **narrative tier only** — the welcome page asserts single-viewport/no-scroll; narrative pages assert one-value-plus-proof per page and cap at 3. Quiz Skip behaviour and at-use permission timing each get their own criterion.
+- **`WF-SCR` › Layout regions + States:** the primary region carries the per-page proof; the page's one value is stated in the region's role; `S-empty` specifies the seeded first state and its next action.
 
 ## Anti-patterns
 
@@ -124,8 +124,8 @@ Reject or challenge:
 Before approving value onboarding, verify:
 
 - [ ] **[REQUIRED]** `value-proof-present` — every narrative page pairs its one value claim with proof on the same page; no claim-only page exists.
-- [ ] **[REQUIRED]** `personalization-block-complete` — every FS §4 quiz row carries Required?/default/payoff/skip; every `admin-config` item is deferred with a recorded default and appears on no onboarding screen.
-- [ ] **[REQUIRED]** `narrative-noscroll-gwt` — FS §9 carries a no-scroll Given/When/Then for the welcome page (single viewport); narrative pages are capped at 3 with one value + proof each.
+- [ ] **[REQUIRED]** `personalization-block-complete` — every quiz block in the onboarding `SCR` carries Required?/default/payoff/skip; every `admin-config` item is deferred with a recorded default and appears on no onboarding screen.
+- [ ] **[REQUIRED]** `narrative-noscroll-gwt` — an `FR` acceptance criterion carries a no-scroll Given/When/Then for the welcome page (single viewport); narrative pages are capped at 3 with one value + proof each.
 - [ ] The welcome page fits one viewport without scrolling.
 - [ ] At most 3 narrative pages exist; each holds exactly one value + proof.
 - [ ] The demo is operable by the user, not a static preview or loop.
@@ -144,7 +144,7 @@ Quiz contract per question (brief / why / Skip / progress / payoff):
 Demo interaction (what the user operates):
 At-use permission points (action + benefit copy):
 Seeded first state (sample or empty + next action):
-FS §4 / §8 / §9 + WF §G mapping:
+SCR blocks / FR acceptance / WF-SCR mapping:
 Unknown product decisions:
 ```
 

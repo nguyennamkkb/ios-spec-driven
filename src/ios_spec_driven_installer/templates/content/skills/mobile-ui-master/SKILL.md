@@ -3,26 +3,24 @@ name: mobile-ui-master
 description: Senior mobile UI/UX design skill with two explicit modes — mode=ui for implementation-ready creative information composition, and mode=review for target-specific visual fidelity and value-density review. Prevents boxed/card-stack composition, meaningless emptiness, and overloaded screens while preserving product truth.
 ---
 
-## 0. Invocation Contract (v1.8.0)
+## 0. Modes
 
-This skill is invoked in **two explicit modes** by the project-docs workflow. Each mode has a strict input/output contract and forbidden actions to prevent the skill from overstepping its role.
+Declare `mode` (and `target`, see §16) on the first line of your answer. Each mode has an input/output contract and forbidden actions so the skill never oversteps its role.
 
-### 0.1 `mode=ui` — Design Critic + UI Realization
+### 0.1 `mode=ui` — Design critic + UI realization
 
-**Purpose**: Transform EI + WF + FR + UX Flow into implementation-ready UI **without overwriting** the perceptual thesis established in Design_Direction.
+**Purpose**: turn product truth and the structure already decided into implementation-ready UI **without overwriting** decisions the user has approved.
 
 **Input**:
-- `UC-XXX` — Use Cases (product truth reference)
-- `EI-XXX` — Experience Intents (perceptual hypothesis — must be respected)
-- `WF-XXX` — Wireframes (structural design decisions — must be respected)
-- `FR-XXX` — Functional Requirements (behavioral contract — must be respected)
-- UX Flow — state + transition contract
+- Product truth — features, use cases, business rules, functional requirements (in an `ios-*` spec: `F`, `FR`, `NFR`)
+- Structure already decided, when it exists — screens, wireframes, flows (in an `ios-*` spec: `SCR`, `WF-SCR`, `FL`)
+- Design direction, when it exists — principles and tokens (in an `ios-*` spec: `DD`, `TOK`)
 - Brand references (optional)
 - Platform constraints
 
 **Runs** (mapping to §10 phases):
 - Phase E — State and interaction integrity
-- Phase F — Screen architecture realization (within WF boundaries)
+- Phase F — Screen architecture realization (within the approved wireframe)
 - Phase G — Systemize (tokens, components, patterns)
 - Phase H — Native/platform critique
 - Phase I — Accessibility critique
@@ -31,25 +29,21 @@ This skill is invoked in **two explicit modes** by the project-docs workflow. Ea
 - Phase L — Product validation and engineering handoff
 
 **Must NOT**:
-- Silently modify Product Truth (UC behavior, business rules, recovery paths)
-- Silently change WF structure (composition, navigation, interaction model)
-- Turn visual style into new business behavior (e.g. introducing a paywall where FR doesn't require it)
-- Override EI's First Glance / Scan Trace / Attention Architecture without explicit user approval and a recorded rationale revision
-- Introduce layout decisions not already committed in WF
-- Use Blend mode secondary preset to affect COMPOSITION / NAVIGATION / INFORMATION_ARCHITECTURE / USER_FLOW / INTERACTION_MODEL / PRODUCT_BEHAVIOR (forbidden as visual scope; belongs to EI/WF/FR/UX Flow)
-- Allocate `EI-XXX` or `WF-XXX` IDs
+- Silently modify product truth (behavior, business rules, recovery paths)
+- Silently change an approved wireframe's structure (composition, navigation, interaction model)
+- Turn visual style into new business behavior (e.g. a paywall no requirement asks for)
+- Override the approved First Glance / Scan Trace / attention architecture without explicit user approval and a recorded rationale
+- Let a secondary style preset change composition, navigation, information architecture, user flow, interaction model or product behavior — those are not visual scope
+- Invent spec IDs
 
-**Output** (consumed by `project-docs-design-direction` → UI Design document):
-- Visual direction contract (12 sections, in `Design_Direction.md` §5)
-- Design tokens (strategy = `adopt` / `blend` / `derive`)
+**Output**:
+- The §14 default output contract
+- Design tokens when no design direction exists yet (strategy = `adopt` / `blend` / `derive`)
 - Component realization (states, variants, properties)
-- UI mockup / spec
 - Motion behavior (trigger, duration, reduced-motion)
 - Accessibility mapping (contrast, target size, VoiceOver, Dynamic Type)
 - Adaptive behavior (compact / reference / large phone / tablet / landscape)
 - Per-screen information budget, grouping map, container inventory with justification, open-space role, and overload/empty-state strategy
-- `VD-XXX` Visual Direction ID (allocated at first confirmation, stable across minor refinements)
-- UI review outcome (VD-annex checklist, no rubric)
 
 ---
 
@@ -61,42 +55,40 @@ Both modes operate under the core philosophy of §2:
 - **Use Case does NOT define layout** (expression must be invented)
 - **Perceptual Reasoning is mandatory** between truth and expression
 
-### 0.3 `mode=review` — Doc-Artifact Reviewer
+### 0.3 `mode=review` — Design reviewer
 
-**Purpose**: Review the persisted doc-artifacts (`Design_Direction.md` §§1–3 + §5 VD annex, wireframe §B/§D evidence, allocated WF) against the approved design specification (EI + WF + UI direction + VD). Does NOT redesign from scratch.
+**Purpose**: review a design artifact against the intent it must honour. Does NOT redesign from scratch.
 
 **Input**:
-- `review_target = lowfi | prototype | highfi`
-- Low-Fi target: current EI + source UC/UX Goal + persisted wireframe §B concept rationale
-- Prototype target: current EI/UC + reviewed Low-Fi evidence + persisted wireframe §D prototype specification, Function Visibility Matrix, state sequence, and per-state evidence
-- High-Fi target: current WF + matching EI/UC + relevant FR/UX Flow + matching UI spec + applicable VD subset
-- Persisted doc-artifacts under review (`Design_Direction.md` + wireframe evidence + allocated WF/FR/UX Flow sections)
-- Matching checklist evidence rows (VD-annex checklist, Low-Fi/Prototype substance checks)
+- `review_target = concept | lowfi | prototype | highfi`
+- The artifact under review (a written concept, low-fi description, prototype state sequence, or high-fi UI spec)
+- The intent it must honour: product truth, the First Glance thesis, and — for highfi — the approved wireframe, flow and design direction
+- Matching checklist evidence, when the artifact comes with one
 
 **Runs**:
-- Low-Fi: verify evidence completeness, neutral styling, structural distinction, and fidelity to EI/UC so Project Docs can run UX Direction Gate
-- Prototype: verify state-sequence completeness, function visibility/disclosure fidelity, task completion/recovery, neutrality, and evidence usability; do not choose the winner
-- High-Fi: compare the UI specification against approved design intent
-- Detect First Glance inversion, hierarchy disruption, state undistinguishability
+- Concept / low-fi: verify completeness, neutral styling, structural distinction, and fidelity to the product goal
+- Prototype: verify state-sequence completeness, function visibility/disclosure fidelity, task completion/recovery, neutrality; do not choose the winning direction
+- High-fi: compare the UI specification against the approved design intent
+- Detect First Glance inversion, hierarchy disruption, states that cannot be told apart
 - Detect boxed/card-stack hierarchy, meaningless emptiness, overloaded focal paths, and loss of screen value
-- Validate Perceptual Fidelity, Structural Fidelity to WF, Accessibility Reality Check
+- Validate perceptual fidelity, structural fidelity to the wireframe, accessibility reality
 - Generate BLOCKER / HIGH / MEDIUM / LOW severity findings
 - Produce revision instructions (specific, actionable)
 
 **Must NOT**:
-- Silently redesign user flow (no new EI / WF / FR allocation)
-- Change Visual Direction (no VD-XXX change without user approval)
+- Silently redesign the user flow
+- Change the design direction without user approval
 - Replace product requirements
-- Introduce new CTA without Product Truth source
+- Introduce a CTA without a product-truth source
 
 **Output**:
 - **Review report** (BLOCKER / HIGH / MEDIUM / LOW)
 - **Revision instructions** (per finding: Observation → Impact → Expected → Revision)
-- **Loop-back requests** (when upstream issue detected — see contract §Loop-back Rules)
-- **Target result**: Low-Fi evidence pass/fail, Functional Prototype evidence pass/fail, or High-Fi Review Gate pass/fail; never reuse one target's result for another
+- **Upstream requests** when the issue sits upstream (see the table below; in an `ios-*` spec, record a `CR` in `spec/00-change-requests.md`)
+- **Target result**: pass/fail for the declared target only; never reuse one target's result for another
 
 **Review questions** (check each):
-1. Does First Glance match EI?
+1. Does First Glance match the intended thesis?
 2. Does the actual scan follow the intended Scan Trace?
 3. Did visual styling invert hierarchy?
 4. Is CTA appearing at the intended attention moment?
@@ -106,29 +98,27 @@ Both modes operate under the core philosophy of §2:
 8. Are selected/loading/error states obvious?
 9. Is accessibility visually feasible?
 10. Is the UI platform-appropriate?
-11. Did the UI specification introduce structural drift from WF?
+11. Did the UI specification introduce structural drift from the wireframe?
 12. Did visual polish introduce product behavior drift?
 13. Is the screen's value understandable without reading every block?
 14. Does each visible container have a semantic or interaction justification?
 15. Is whitespace purposeful rather than evidence of missing value expression?
 16. Does density preserve one coherent focal path across normal and edge states?
-17. For prototype target, does each state expose only functions justified by the persisted visibility classification?
+17. For prototype target, does each state expose only functions justified by their visibility classification?
 18. For prototype target, can the task reach success or recovery without a dead end or lost progress?
 19. For prototype target, do contextual/progressive actions appear at the moment their context exists?
 20. For prototype target, is interaction evidence neutral enough to compare directions without style bias?
 
----
+**Where an upstream issue goes:**
 
-**Loop-back từ Doc-Artifact Review** (khi phát hiện issue):
-
-| Phát hiện | Loop về |
+| Finding | Send back to |
 |---|---|
-| First Glance thesis sai | Design_Direction — reopen direction |
-| Composition không realize EI | Wireframe — reopen UX Direction Gate |
-| Behavior thiếu (user không thể complete core task) | UC + FR — update UC, derive FR |
-| State transition thiếu | UX Flow — add state coverage |
-| Visual language yếu | UI Design — revise VD-XXX |
-| Chỉ polish văn bản spec | Edit trực tiếp, không loop |
+| First Glance thesis is wrong | Design direction |
+| Composition does not realize the thesis | Wireframe |
+| Behavior missing (user cannot complete the core task) | Product truth (feature / functional requirement) |
+| State transition missing | Flow / state coverage |
+| Visual language weak | Design direction (tokens) |
+| Only spec wording needs polish | Edit directly, no send-back |
 
 ---
 
@@ -244,7 +234,7 @@ Why this table exists: opening all 16 references dilutes judgment — the agent 
 | ui | standard | 00, 02, 03, 04, 05, 06, 07, 12 | 08, 09, 10, 11, 13, 14, 15 |
 | review | concept | 00, 11, 12 | 02, 03, 06, 07, 10, 13, 14, 15 |
 | review | lowfi/prototype | 00, 04, 05, 11, 12 | 02, 03, 06, 07, 10, 13, 14, 15 |
-| review | highfi | 00, 04, 05, 11, 12 + relevant VD/WF sections | 10 (open only with a written divergence reason) |
+| review | highfi | 00, 04, 05, 11, 12 + relevant design-direction / wireframe sections | 10 (open only with a written divergence reason) |
 
 File numbers shorthand for `references/<NN>-*.md`. 04 (accessibility) is non-negotiable in ui-standard and every review target. No declared target → default to the narrowest row (`review` + `concept`), never to reading everything.
 
@@ -265,18 +255,18 @@ References provide discipline.
 ## 19. Cross-mode references
 
 When invoked in `mode=ui`, this skill MUST load the §16 `ui` row matching the declared archetype (`splash` → +13, `onboarding` → +14, `showcase/capability` → +15, `standard` → +02/06 +04). Base in every row:
-- `references/00-perceptual-reasoning.md` (to verify EI thesis preserved)
+- `references/00-perceptual-reasoning.md` (to verify the First Glance thesis is preserved)
 - `references/05-mobile-first-platform-guidelines.md`
 - `references/12-creative-information-composition.md` for information budget, container justification, and empty/overload strategy
 - `references/04-mobile-accessibility-review.md` (required in `standard`; recommended in archetype rows)
 - FORBIDDEN in all `ui` rows: 08, 09, 11 (metrics/leadership/deliverable belong to review or out of scope) — plus the per-row domain exclusions in §16.
 
-If `mode=ui` discovers the EI thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently modifying the EI or WF — reopen Concept Gate / Wireframe Gate instead.
+If `mode=ui` discovers the First Glance thesis cannot be preserved at the UI level, the skill MUST surface this as a blocking condition rather than silently changing the thesis or the wireframe — send it back to the design direction or wireframe instead.
 
 **`mode=review` references:**
 
 When invoked in `mode=review`, this skill MUST load the §16 `review` row matching the declared target. Base in every row:
-- `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against EI)
+- `references/00-perceptual-reasoning.md` (to compare First Glance + Scan against the intended thesis)
 - `references/12-creative-information-composition.md` (screen value, anti-boxing, and density audit)
 - `references/11-deliverable-and-review-protocol.md` (review protocol for the target)
 - `references/04-mobile-accessibility-review.md` (Accessibility Reality Check; all review targets)
@@ -284,11 +274,10 @@ When invoked in `mode=review`, this skill MUST load the §16 `review` row matchi
 - FORBIDDEN in `concept`/`lowfi`/`prototype` rows: 02, 03, 06, 07, 10, 13, 14, 15 (tokens/systems/divergence catalogs stay closed until highfi).
 
 `mode=review` MUST also receive:
-- Persisted doc-artifacts under review (no renders; validation is checklist + user approval)
-- Matching checklist evidence row
-- For target `lowfi`: source EI/UC and persisted concept rationale; do not load VD/UI/WF/FR/UX Flow
-- For target `prototype`: source EI/UC, reviewed Low-Fi evidence, persisted §D prototype specification, Function Visibility Matrix, state sequence, and matching state evidence; do not load allocated WF/FR/UX Flow/UI/VD
-- For target `concept`: approved PRD (research + competitors), UC Goal Flows, Experience Model EI classes, and the persisted `Design_Direction.md §§1–3` + rejected archive directions; do not load allocated WF/FR/UX Flow/UI/VD
-- For target `highfi`: matching VD/WF/UI specification and only the relevant EI/UC/FR/UX Flow sections
+- The artifact under review (written spec, no renders) and its matching checklist evidence, if any
+- For target `concept`: the product goal, target users, competitor references and the competing directions
+- For target `lowfi`: the product goal and the concept rationale; do not load tokens, UI or functional requirements
+- For target `prototype`: the reviewed low-fi evidence, the prototype state sequence and function visibility; do not load tokens or UI
+- For target `highfi`: the matching design direction, wireframe and UI specification, plus only the relevant functional requirements and flows
 
-If `mode=review` discovers issues that cannot be fixed in the spec (e.g., structural drift, missing state, EI hypothesis error), the skill MUST raise loop-back request rather than silently modifying the spec — reopen appropriate upstream gate per contract §Loop-back Rules.
+If `mode=review` discovers issues that cannot be fixed in the artifact (e.g., structural drift, missing state, a wrong First Glance thesis), the skill MUST send them upstream per the §0.3 table rather than silently modifying the spec.
