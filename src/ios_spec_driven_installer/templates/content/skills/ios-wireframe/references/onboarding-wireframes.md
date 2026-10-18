@@ -1,74 +1,74 @@
-# Splash và onboarding — kiến thức cho bước 4 (wireframe)
+# Splash and onboarding — knowledge for step 4 (wireframe)
 
-Đọc file này **trước khi** viết wireframe đầu tiên. Màn hình `Kind: splash` và `Kind: onboarding` có số ID nhỏ nhất nên được làm wireframe **trước tiên**, theo đúng thứ tự ID. Mọi luật của `wireframe-guide.md` vẫn áp dụng: không ASCII, không toạ độ, không px/pt, không mã màu — chỉ vùng, thứ bậc, slot, tương tác, trạng thái, thích ứng.
+Read this file **before** writing the first wireframe. `Kind: splash` and `Kind: onboarding` screens (iPhone surface only) have the lowest IDs, so they are wireframed **first**, in ID order. Every rule of `wireframe-guide.md` still applies: no ASCII, no coordinates, no px/pt, no color codes — only regions, hierarchy, slots, interactions, states and adaptivity.
 
-Nguồn chính: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (đọc 2026-10-17).
+Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (read 2026-10-17).
 
 ---
 
-## 1. Launch screen (ghi trong wireframe của màn hình đầu tiên)
+## 1. Launch screen (written in the wireframe of the first screen)
 
-Launch screen không có file wireframe riêng. Trong wireframe của màn hình mà `_inventory.md` ghi là "launch screen giống màn hình này", thêm một vùng **R0 · Launch screen** mô tả:
+The launch screen has no wireframe file of its own. In the wireframe of the screen that `_inventory.md` names as "the launch screen resembles this screen", add a region **R0 · Launch screen** describing:
 
-- **Giữ lại gì**: chỉ các phần *không đổi* của khung đầu tiên — nền (token màu), thanh điều hướng/tab nếu màn hình có. Không có chữ (không bản địa hoá được). Không logo trừ khi logo là phần cố định của màn hình này.
-- **Bỏ đi gì**: mọi nội dung động (dữ liệu, chữ, số).
-- **Khớp chế độ**: light/dark theo hệ thống và hướng màn hình hiện tại.
-- **Chuyển tiếp**: không có "khoảnh khắc nháy" khi launch screen được thay bằng màn hình thật — nền và thanh phải trùng nhau.
+- **What it keeps**: only the *unchanging* parts of the first frame — the background (color token), the navigation bar / tab bar if the screen has one. No text (it cannot be localized). No logo unless the logo is a fixed part of that screen.
+- **What it drops**: all dynamic content (data, text, numbers).
+- **Mode matching**: light/dark following the system, and the current orientation.
+- **Transition**: no "flash moment" when the launch screen is replaced by the real screen — background and bars must line up.
 
 ## 2. Splash
 
-Một khoảnh khắc, **một ý**:
+One moment, **one idea**:
 
-- **Vùng**: R1 · Điểm nhấn thương hiệu — primary, duy nhất. Không nút, không chữ dài, không điều khoản.
-- **Thời lượng**: mô tả bằng điều kiện, không bằng con số cứng — "kết thúc ngay khi việc chuẩn bị dữ liệu xong; nếu không có việc thật thì chỉ đủ để nhìn lướt; không bao giờ giữ người dùng chờ thêm". Nếu có việc dài, nêu hành vi khi việc chạy quá lâu (chuyển sang `S-loading` có tiến trình).
-- **Chuyển động**: tham chiếu TOK motion và DD. Phải có phiên bản tĩnh khi bật **Reduce Motion**.
-- **VoiceOver**: đọc tên app một lần hoặc không đọc gì; không bắt người dùng nghe hết một đoạn giới thiệu.
-- **Chỉ lần đầu**: ghi rõ splash có xuất hiện khi mở lại app hay không (thường là không).
+- **Region**: R1 · Brand moment — primary, and the only region. No buttons, no long text, no terms.
+- **Duration**: described by conditions, not a hard number — "ends as soon as data preparation finishes; if there is no real work, only long enough for a glance; never keeps the user waiting longer". If there is long work, state the behaviour when it runs too long (switch to `S-loading` with progress).
+- **Motion**: reference the motion TOK and DD. A static version is required for **Reduce Motion**.
+- **VoiceOver**: reads the app name once or nothing; never forces the user to listen through an introduction.
+- **First launch only**: state whether the splash appears when the app is reopened (usually not).
 
-## 3. Bước onboarding — khung chung
+## 3. Onboarding step — common frame
 
-Mỗi bước là một ý, với thứ bậc rõ:
+Each step is one idea, with a clear hierarchy:
 
-| Vùng | Ưu tiên | Nội dung |
+| Region | Priority | Content |
 |---|---|---|
-| Nội dung chính | primary | Một hành động làm thử, một câu hỏi, hoặc một thông điệp — không phải cả ba |
-| Hành động chính | primary | Một nút đi tiếp; nhãn nói đúng điều sẽ xảy ra ("Bật nhắc nhở", không phải "Tiếp") |
-| Bỏ qua | secondary | Luôn có, trừ bước mà app thật sự không chạy được nếu thiếu |
-| Tiến trình | tertiary | "Bước 2/3"; ẩn nếu chỉ có 1 bước |
+| Main content | primary | One try-it action, one question, or one message — not all three |
+| Primary action | primary | One button to continue; the label says exactly what will happen ("Turn on reminders", not "Next") |
+| Skip | secondary | Always present, except on a step the app truly cannot run without |
+| Progress | tertiary | "Step 2 of 3"; hidden when there is only 1 step |
 
-Slot nội dung cần giới hạn thực tế: tiêu đề ngắn (một dòng ở cỡ chữ mặc định), mô tả ≤ 2 câu. Ghi giới hạn bằng số ký tự, không bằng kích thước.
+Content slots need realistic limits: a short title (one line at the default text size), a description of at most 2 sentences. Give limits in characters, not in sizes.
 
-Tương tác:
+Interactions:
 
-- Đi tiếp bằng nút; vuốt chỉ là phụ — không để thao tác duy nhất là cử chỉ ẩn.
-- Có cách quay lại bước trước (trừ khi bước trước là xin quyền đã trả lời).
-- Hành động chính và bỏ qua phải luôn nhìn thấy được, kể cả ở cỡ chữ lớn nhất (nội dung cuộn, hành động không bị đẩy ra khỏi màn hình).
+- Continue with a button; swiping is only secondary — never make a hidden gesture the only way forward.
+- There is a way back to the previous step (unless the previous step was an answered permission request).
+- The primary action and Skip stay visible, even at the largest text size (the content scrolls; the actions are never pushed off screen).
 
-## 4. Theo từng kiểu bước
+## 4. By step type
 
-**Làm thử tác vụ chính** (kiểu B): dùng **cùng điều khiển** với màn hình chính (tham chiếu khối của màn hình chính) để người dùng không phải học hai lần. Ghi kết quả của lần làm thử có được lưu thật không. Điểm hấp dẫn nằm ở phản hồi khi làm xong.
+**Try the main task** (type B): use the **same controls** as the main screen (reference the main screen's blocks) so the user does not learn things twice. State whether the try-it result is actually saved. The hook is the feedback when the task completes.
 
-**Cá nhân hoá** (kiểu C): mỗi câu hỏi có lựa chọn mặc định hoặc bỏ qua được; ghi rõ câu trả lời làm thay đổi gì ở màn hình nào. Không quá 3 câu trên một bước.
+**Personalisation** (type C): every question has a default or can be skipped; state what each answer changes and on which screen. No more than 3 questions per step.
 
-**Giải thích quyền** (kiểu D): app vẽ màn hình giải thích, **hệ thống** vẽ hộp thoại xin quyền — wireframe không mô tả hộp thoại hệ thống. Bắt buộc có các trạng thái:
+**Permission explanation** (type D): the app draws the explanation screen, the **system** draws the permission dialog — the wireframe does not describe the system dialog. These states are required:
 
-- `S-default`: giải thích lợi ích cụ thể cho người dùng, hành động "bật" và "để sau".
-- `S-permission`: đang chờ người dùng trả lời hộp thoại hệ thống.
-- `S-success`: đã cho phép → đi tiếp.
-- `S-error`: đã từ chối → **vẫn đi tiếp**, nói ngắn tính năng nào bị giới hạn và có thể bật lại trong Cài đặt. Không bao giờ là ngõ cụt.
+- `S-default`: explains the concrete benefit to the user, with "turn on" and "later" actions.
+- `S-permission`: waiting for the user to answer the system dialog.
+- `S-success`: allowed → continue.
+- `S-error`: declined → **still continue**, say briefly which feature is limited and that it can be turned on again in Settings. Never a dead end.
 
-**Tài khoản** (kiểu E): `S-loading` khi đăng nhập, `S-error` có cách thử lại, `S-offline` nếu cần mạng; đăng nhập bằng Apple là lựa chọn đầu.
+**Account** (type E): `S-loading` while signing in, `S-error` with a way to retry, `S-offline` if the network is required; Sign in with Apple is the first option.
 
-## 5. Bước cuối và chuyển sang app
+## 5. Last step and handover to the app
 
-- Bước cuối kết thúc ở màn hình chính đầu tiên, với trạng thái phù hợp người mới (thường là `S-empty` của màn hình đó — tham chiếu WF tương ứng).
-- Nếu người dùng thoát giữa chừng: ghi lần mở sau sẽ tiếp tục bước dở hay vào thẳng app (phải khớp với `_inventory.md`).
+- The last step ends on the first main screen, in the state that suits a new user (usually that screen's `S-empty` — reference the matching WF).
+- If the user quits midway: state whether the next launch resumes the unfinished step or goes straight into the app (must match `_inventory.md`).
 
-## 6. Self-check bổ sung cho wireframe splash/onboarding
+## 6. Additional self-check for splash/onboarding wireframes
 
-- Splash: một vùng primary duy nhất, thời lượng mô tả bằng điều kiện, có bản Reduce Motion.
-- Launch screen (R0) được mô tả ở wireframe của màn hình đầu tiên: không chữ, khớp nền và thanh.
-- Mỗi bước onboarding một ý; hành động chính có nhãn cụ thể; bỏ qua luôn nhìn thấy.
-- Bước xin quyền có đủ `S-default`, `S-permission`, `S-success`, `S-error`, và từ chối vẫn đi tiếp.
-- Hành động chính và bỏ qua vẫn với tới được ở cỡ chữ lớn nhất; đi tiếp không chỉ dựa vào cử chỉ vuốt.
-- VoiceOver đọc tiến trình ("Bước 2/3") và nhãn rõ cho mọi điều khiển.
+- Splash: a single primary region, duration described by conditions, a Reduce Motion version.
+- Launch screen (R0) is described in the wireframe of the first screen: no text, matching background and bars.
+- Each onboarding step holds one idea; the primary action has a specific label; Skip is always visible.
+- The permission step has `S-default`, `S-permission`, `S-success`, `S-error`, and declining still continues.
+- The primary action and Skip remain reachable at the largest text size; continuing does not rely on a swipe gesture alone.
+- VoiceOver reads the progress ("Step 2 of 3") and a clear label for every control.

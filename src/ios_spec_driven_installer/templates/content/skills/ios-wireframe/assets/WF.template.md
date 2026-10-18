@@ -8,71 +8,85 @@ built_from:
 updated: YYYY-MM-DD
 ---
 
-# WF-SCR-NN · Wireframe <tên màn hình>
+# WF-SCR-NN · Wireframe <screen name>
 Trace: SCR-NN, DD-01
 Status: active
 
-## Tham chiếu
+## References
 
-- Màn hình: SCR-NN — <mục tiêu, một dòng>
-- Nguyên tắc chi phối: DD-01 <vì sao>
-- Phương án đã chọn ở bước 3: <tên phương án, một dòng>
+- Screen: SCR-NN — <goal, one line>
+- Surface: iphone | watch | widget | extension:<type> (from the screen file)
+- Governing principles: DD-01 <why>
+- Option chosen in step 3: <option name, one line>
 
-## Vùng bố cục
+## Layout regions
 
-<!-- Chỉ màn hình mà launch screen phải giống mới có R0. Xem references/onboarding-wireframes.md mục 1. -->
+<!-- Only the screen the launch screen must resemble has R0. See references/onboarding-wireframes.md section 1. -->
 ### R0 · Launch screen
-- Giữ lại: <nền TOK-.., thanh điều hướng/tab nếu có>
-- Bỏ đi: mọi chữ và nội dung động
-- Khớp: light/dark, hướng màn hình
+- Keeps: <background TOK-.., navigation bar / tab bar if any>
+- Drops: all text and dynamic content
+- Matches: light/dark, orientation
 
-### R1 · <tên vùng>
-- Khối: SCR-NN.B01
-- Ưu tiên: primary | secondary | tertiary — <lý do>
-- Quan hệ: <với vùng khác, điều kiện nhìn thấy>
-- Nguyên tắc: DD-01
+### R1 · <region name>
+- Blocks: SCR-NN.B01
+- Priority: primary | secondary | tertiary — <reason>
+- Relation: <to other regions, visibility conditions>
+- Principle: DD-01
 
-## Slot nội dung
+<!-- Widget: one region group per supported family, family in the title, e.g. "R1 · <name> (small)".
+     Live Activity: per presentation (compact leading/trailing, minimal, expanded, lock screen).
+     Watch: exactly one primary glance region. Extension: name the host chrome, keep own regions minimal.
+     See references/surface-wireframes.md. Delete this comment for iPhone screens. -->
 
-- **<tên slot>** · <loại> · nguồn: <dữ liệu> · <độ dài / khoảng giá trị thực tế> · chữ TOK-.. · màu TOK-.. · tràn: <hành vi>
+## Content slots
 
-## Tương tác
+- **<slot name>** · <kind> · source: <data> · <realistic length / value range> · type TOK-.. · color TOK-.. · overflow: <behaviour>
 
-| Điều khiển | Cử chỉ | Kết quả | Phản hồi | Ý đồ |
+## Interactions
+
+| Control | Gesture | Result | Feedback | Intent |
 |---|---|---|---|---|
-| <slot> | chạm | <…> | TOK-.. | <vì sao, DD-..> |
+| <slot> | tap | <…; widget: deep-link intent to SCR-NN and state> | TOK-.. | <why, DD-..> |
 
-## Trạng thái
+## States
 
-### WF-SCR-NN.S-default · Mặc định
-- <mô tả ngắn>
+### WF-SCR-NN.S-default · Default
+- <short description>
 
-### WF-SCR-NN.S-empty · Chưa có dữ liệu
-- Vùng thay đổi:
-- Nội dung thay thế:
-- Người dùng làm gì tiếp:
+### WF-SCR-NN.S-empty · No data yet
+- Regions that change:
+- Replacement content:
+- What the user does next:
 
-## Thích ứng
+<!-- Widget surfaces: WF-SCR-NN.S-placeholder (redacted/placeholder content) is required. -->
 
-- Dynamic Type lớn nhất: <vùng nào xếp lại, slot nào rút gọn, cái gì không bao giờ bị cắt>
-- Màn hình nhỏ nhất hỗ trợ: <ưu tiên giữ vùng nào>
-- Dark mode: <lưu ý ngoài token>
-- VoiceOver: thứ tự đọc <R1 → R2 …>; nhãn cho điều khiển không có chữ
-- Reduce Motion: <thay chuyển động nào bằng gì>
+## Adaptivity
+
+<!-- iPhone items below. Widget / watch: replace with tinted/accented rendering, always-on / luminance reduced,
+     smallest family or case size, largest Dynamic Type, VoiceOver. Extension: host size limits, dark mode,
+     Dynamic Type, VoiceOver. -->
+- Largest Dynamic Type: <which regions reflow, which slots shorten, what is never truncated>
+- Smallest supported screen: <which region to keep first>
+- Dark mode: <notes beyond tokens>
+- VoiceOver: reading order <R1 → R2 …>; labels for controls without text
+- Reduce Motion: <which motion is replaced by what>
 
 ## Self-check
 
-- ⬜ Trace tới đúng SCR-NN và ít nhất một DD
-- ⬜ (Splash/onboarding/màn hình đầu) Đạt mục 6 của onboarding-wireframes.md; R0 chỉ có ở màn hình launch screen phải giống
-- ⬜ Mọi khối SCR-NN.Bxx nằm trong đúng một vùng; không có phần tử ngoài khối
-- ⬜ Mọi vùng có mức ưu tiên thị giác và lý do
-- ⬜ Màu, chữ, spacing, motion, haptic chỉ gọi bằng ID TOK
-- ⬜ Có trạng thái default và mọi trạng thái trường hợp biên yêu cầu
-- ⬜ Thích ứng đủ: Dynamic Type, màn hình nhỏ, dark mode, VoiceOver, Reduce Motion
-- ⬜ Không có ASCII, toạ độ, px/pt, mã màu, "giống app X"
+- ⬜ Traces to the right SCR-NN and at least one DD
+- ⬜ (Splash/onboarding/first screen) Meets section 6 of onboarding-wireframes.md; R0 only on the screen the launch screen resembles
+- ⬜ Every SCR-NN.Bxx block sits in exactly one region; no element outside a block
+- ⬜ Every region has a visual priority and a reason
+- ⬜ Color, type, spacing, motion and haptics referenced only by TOK ID
+- ⬜ Has the default state and every state the edge cases require
+- ⬜ Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, dark mode, VoiceOver, Reduce Motion)
+- ⬜ (Widget) Regions per supported family or Live Activity presentation; slots sized to real data; S-placeholder present; every tap target names its deep-link intent; tinted/accented rendering and smallest family covered
+- ⬜ (Watch) One primary glance region; Digital Crown/scroll interactions; short-session states; always-on and smallest case covered
+- ⬜ (Extension) Host chrome named and not redrawn; minimal regions; hand-off described
+- ⬜ No ASCII, coordinates, pixel or point sizes, color codes, "like app X"
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

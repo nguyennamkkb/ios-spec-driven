@@ -1,59 +1,87 @@
 ---
 name: ios-wireframe
-description: Bước 4/7 của bộ spec iOS SwiftUI — viết wireframe NGỮ NGHĨA cho từng màn hình (spec/04-wireframes/WF-SCR-NN.md) mô tả vùng, thứ bậc, slot nội dung, tương tác, trạng thái và ràng buộc thích ứng bằng ID token/nguyên tắc, tuyệt đối không vẽ ASCII, không toạ độ, không mã màu, để agent vẽ UI giữ trọn khả năng sáng tạo; luôn làm splash + onboarding (và launch screen) trước tiên. Dùng khi người dùng muốn wireframe, mô tả bố cục, layout spec, wireframe màn hình onboarding hay splash, hoặc gọi /ios-wireframe.
+description: Step 4/7 of the iOS SwiftUI spec set — writes a SEMANTIC wireframe for every screen and surface (spec/04-wireframes/WF-SCR-NN.md) describing regions, hierarchy, content slots, interactions, states and adaptivity through token and principle IDs, never ASCII drawings, coordinates or color codes, so the agent that draws the UI keeps its full creative range. Always does iPhone splash + onboarding (and the launch screen) first, then iPhone main screens, then watch, widget (including Live Activities) and extension surfaces. Use whenever the user wants wireframes, a layout spec, a description of how a screen is laid out, splash or onboarding wireframes, widget or watch layouts, or calls /ios-wireframe.
 ---
 
-# ios-wireframe — Wireframe ngữ nghĩa
+# ios-wireframe — Semantic wireframes
 
-Vị trí trong chuỗi: **bước 4/7** · Đọc `02-design-direction.md`, `03-screens/` · Ghi ra `spec/04-wireframes/` · Bước sau: `ios-flow`.
+Position in the chain: **step 4/7** · Reads `02-design-direction.md`, `03-screens/` · Writes `spec/04-wireframes/` · Next step: `ios-flow`.
 
-## Vì sao wireframe ở đây không được vẽ
+## Why wireframes here are never drawn
 
-Agent vẽ UI (người hoặc AI) làm tốt nhất khi biết **ý đồ và ràng buộc**, và làm tệ nhất khi bị đưa một bản phác thô để sao chép. Một khung ASCII hay một danh sách toạ độ sẽ bị chép nguyên văn — kể cả những chỗ người viết chỉ vẽ tạm. Vì vậy wireframe ở đây mô tả **cái gì quan trọng hơn cái gì, vì sao, và phải chịu được những điều kiện nào**, rồi để việc dàn trang cụ thể cho bước vẽ. Script sẽ báo lỗi nếu thấy mã màu, px/pt, toạ độ hoặc ký tự vẽ khung.
+The agent that draws the UI (human or AI) does its best work when it knows the **intent and the constraints**, and its worst when it is handed a rough sketch to copy. An ASCII frame or a list of coordinates gets copied literally — including the parts the author only sketched as a placeholder. So a wireframe here describes **what matters more than what, why, and which conditions it must survive**, and leaves the concrete layout to the drawing step. The script reports an error when it finds color codes, px/pt sizes, coordinates or box-drawing characters.
 
-## Trước khi bắt đầu
+## Before you start
 
-1. `SKILL_DIR` = thư mục chứa file này. Đọc `SKILL_DIR/references/spec-conventions.md`, **`SKILL_DIR/references/wireframe-guide.md`** (định dạng, danh sách cấm, ví dụ tốt/tồi) và **`SKILL_DIR/references/onboarding-wireframes.md`** (launch screen, splash, các bước onboarding).
-2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 02-design-direction 03-screens`. Chưa `approved` → dừng, báo file chặn.
-3. Đọc danh sách DD và TOK (chỉ tên và vai trò) trong `02-design-direction.md`, và mục **Splash và onboarding** trong `03-screens/_inventory.md` (kiểu onboarding, launch screen giống màn hình nào).
+1. Let `SKILL_DIR` be the directory holding this SKILL.md.
+2. Read `SKILL_DIR/references/spec-conventions.md` — shared rules for the whole set (IDs, allowed states in 3.2, `Surface:` in 4.1, targets in 5.3, headings in 5.5, splash-first in 12). When it disagrees with this file, it wins.
+3. Read `SKILL_DIR/references/wireframe-guide.md` (format, forbidden list, good/bad examples) and `SKILL_DIR/references/onboarding-wireframes.md` (launch screen, splash, onboarding steps).
+4. If `01-prd.md` `targets:` declares `watch`, `widget` or `extension:*`, also read `SKILL_DIR/references/surface-wireframes.md` (regions, states and adaptivity per surface).
+5. Gate: `python3 SKILL_DIR/scripts/trace.py gate 02-design-direction 03-screens`. Not `approved` → stop and name the blocking file.
+6. Read the DD and TOK lists (names and roles only) in `02-design-direction.md`, plus `## 7. Platform targets` when it exists (target-specific DD/TOK). Read `## Splash and onboarding` in `03-screens/_inventory.md` (onboarding type, which screen the launch screen resembles) and `## Other targets` when it exists.
+7. Platform knowledge:
+   - Always: invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill.
+   - When any screen has `Surface: widget`: invoke the `apple-design-widget` skill and the `widget-ux-fundamentals` skill.
+   - When any screen has `Surface: watch`: invoke the `apple-design-watch` skill and the `wearable-ux-fundamentals` skill.
 
-## Quy trình — từng màn hình một
+   Use what they return as grounds for hierarchy and interaction decisions; cite DD/TOK IDs in the file, not the skills.
+8. If a `WF-SCR-NN.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.
 
-Với mỗi `SCR-NN` đã approved, theo thứ tự ID. **Trước mỗi màn hình, đọc lại mục "Danh sách cấm" trong `wireframe-guide.md`.**
+## Order of work
 
-**Splash và onboarding đi trước.** Các màn hình `Kind: splash` / `Kind: onboarding` mang số nhỏ nhất, nên thứ tự ID tự đưa chúng lên đầu. Với các màn hình này, áp dụng thêm `onboarding-wireframes.md`. Màn hình mà launch screen phải giống có thêm vùng `R0 · Launch screen` (vùng duy nhất được phép không chứa khối `SCR.B`). Viết xong toàn bộ phần splash + onboarding thì trình bày cho người dùng xem trước, rồi mới làm màn hình chính — đây là chỗ dễ lệch phong cách nhất.
+1. **iPhone splash + onboarding first.** `Kind: splash` / `Kind: onboarding` screens carry the lowest IDs, so ID order puts them first. Apply `onboarding-wireframes.md` on top of this file. The screen the launch screen must resemble gets an extra region `R0 · Launch screen` (the only region allowed to hold no `SCR.B` block). When all splash + onboarding wireframes are written, **show them to the user before continuing** — this is where style drifts most easily.
+2. **iPhone main screens**, in ID order.
+3. **Other surfaces** (`Surface: watch`, `widget`, `extension:<type>`), in ID order, applying `surface-wireframes.md`.
 
-1. Chạy `trace.py context SCR-NN`, đọc file màn hình đó (mục tiêu, khối, phương án đã chọn).
-2. Copy `SKILL_DIR/assets/WF.template.md` thành `spec/04-wireframes/WF-SCR-NN.md`. Trace tới `SCR-NN` và các `DD` chi phối màn hình.
-3. **Vùng bố cục**: chia màn hình thành các vùng có tên (R1, R2…). Mỗi vùng: vai trò, khối `SCR-NN.Bxx` nó chứa, mức ưu tiên thị giác (`primary` / `secondary` / `tertiary`), quan hệ với vùng khác ("R2 phải nhìn thấy mà không cuộn khi R1 đang thu gọn"). Mỗi khối của màn hình phải nằm trong đúng một vùng; không thêm phần tử không thuộc khối nào.
-4. **Slot nội dung**: mỗi mảnh nội dung: loại (văn bản, số, biểu tượng, ảnh, điều khiển), nguồn dữ liệu, độ dài/khoảng giá trị thực tế, token chữ/màu theo ID, hành vi khi tràn.
-5. **Tương tác**: mỗi điều khiển: cử chỉ, kết quả, phản hồi (TOK haptic/motion), ý đồ ("chạm một lần là lưu, vì DD-01").
-6. **Trạng thái**: viết các `WF-SCR-NN.S-<state>` cần thiết trong danh sách cho phép (`default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`). Mỗi trạng thái: vùng nào đổi, nội dung gì thay thế, người dùng làm gì tiếp.
-7. **Thích ứng**: cỡ Dynamic Type lớn nhất, màn hình nhỏ nhất hỗ trợ, dark mode, thứ tự đọc VoiceOver (theo tên vùng/slot), Reduce Motion.
+## Process — one screen at a time
 
-## Self-check (mỗi file)
+For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" section of `wireframe-guide.md`.**
 
-- Trace tới đúng `SCR-NN` và ít nhất một DD.
-- (Splash/onboarding) Đạt các tiêu chí ở mục 6 của `onboarding-wireframes.md`; màn hình đầu tiên có vùng R0 · Launch screen.
-- Mọi khối `SCR-NN.Bxx` có mặt trong đúng một vùng; không có phần tử ngoài khối.
-- Mọi vùng có mức ưu tiên thị giác và lý do.
-- Màu, chữ, spacing, motion, haptic chỉ được gọi bằng ID `TOK`.
-- Có trạng thái `default` và mọi trạng thái mà trường hợp biên của màn hình yêu cầu.
-- Có mục thích ứng đủ: Dynamic Type, màn hình nhỏ, dark mode, VoiceOver, Reduce Motion.
-- Không có ASCII, toạ độ, px/pt, mã màu, hay "giống app X".
+1. Run `trace.py context SCR-NN` and read that screen's file (goal, blocks, chosen option, `Surface:`).
+2. Copy `SKILL_DIR/assets/WF.template.md` to `spec/04-wireframes/WF-SCR-NN.md`. Trace to `SCR-NN` and the `DD`s that govern the screen (for non-iPhone surfaces, include the target-specific DD when `## 7. Platform targets` defines one).
+3. **Layout regions**: split the screen into named regions (R1, R2…). Each region: role, the `SCR-NN.Bxx` blocks it holds, visual priority (`primary` / `secondary` / `tertiary`), relation to other regions ("R2 must be visible without scrolling while R1 is collapsed"). Every block of the screen sits in exactly one region; add no element that belongs to no block.
+   - Widget: regions **per supported family** (small / medium / large / accessory for the lock screen); Live Activity: compact / minimal / expanded / lock screen presentations.
+   - Watch: one glance region is `primary`; everything else is reachable by scrolling or the Digital Crown.
+   - Extension: name the host-provided chrome (not drawn by the app), keep the app's own regions minimal, and name the hand-off to the main app.
+4. **Content slots**: each piece of content: kind (text, number, icon, image, control), data source, realistic length/value range, type and color token by ID, overflow behaviour. For widgets and watch, size slots to **real data** at the smallest family/case (the longest realistic name, the largest number).
+5. **Interactions**: each control: gesture, result, feedback (haptic/motion TOK), intent ("one tap saves, because DD-01"). Widget: every tap target names the deep-link intent it opens (which iPhone screen, which state). Watch: Digital Crown and scroll behaviour. Extension: what is handed back to the host or off to the app.
+6. **States**: write the required `WF-SCR-NN.S-<state>` from the allowed list (`default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder`). Each state: which regions change, what content replaces them, what the user does next. Widget surfaces **must** have `S-placeholder` (redacted/placeholder content shown before data loads and in the widget gallery). Watch surfaces describe short-session states (the user glances for a few seconds, data may be stale or still syncing from the phone).
+7. **Adaptivity**:
+   - iPhone: largest Dynamic Type size, smallest supported screen, dark mode, VoiceOver reading order (by region/slot name), Reduce Motion.
+   - Widget / watch: tinted and accented rendering modes, always-on / luminance-reduced display, smallest family or case size, largest Dynamic Type the surface supports, VoiceOver. Drop iPhone-only items that do not apply (for example orientation or scrolling for a widget) instead of filling them with "not applicable" padding.
+   - Extension: host size limits, dark mode, Dynamic Type, VoiceOver.
 
-## Kết thúc bước (gate)
+## Self-check (already in the template — turn ⬜ into ✅/❌)
 
-1. Mọi file `status: review`. Chạy `trace.py scan`; lỗi `[wireframe-cấm]` phải sửa hết. Cảnh báo `DD/TOK chưa được wireframe nào dùng` cần xem: token không ai dùng có thể là thừa, hoặc màn hình đang bỏ sót nguyên tắc.
-2. Trình bày: bảng (WF, số vùng, số trạng thái, DD chi phối), các quyết định thứ bậc đáng bàn, câu hỏi mở.
-3. Dừng chờ duyệt. Bước sau: `ios-flow`.
+- Traces to the right `SCR-NN` and at least one DD.
+- (Splash/onboarding) Meets the criteria of section 6 of `onboarding-wireframes.md`; the first screen has region R0 · Launch screen.
+- Every `SCR-NN.Bxx` block sits in exactly one region; no element outside a block.
+- Every region has a visual priority and a reason.
+- Color, type, spacing, motion and haptics are referenced only by `TOK` ID.
+- Has `default` and every state the screen's edge cases require.
+- Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, dark mode, VoiceOver, Reduce Motion).
+- (Widget) Regions per supported family (or per Live Activity presentation); slots sized to real data; `S-placeholder` present; every tap target names its deep-link intent; tinted/accented rendering and smallest family covered.
+- (Watch) One primary glance region; Digital Crown/scroll interactions described; short-session states; always-on and smallest case covered.
+- (Extension) Host-provided chrome named and not redrawn; regions minimal; hand-off to the app or host described.
+- No ASCII, coordinates, px/pt, color codes or "like app X".
 
-## Bẫy thường gặp
+## End of step (gate)
 
-- **Vẽ lén**: dùng `|`, `+---+`, `[ Nút ]` trong khối code để "minh hoạ". Không minh hoạ — mô tả.
-- **Quá mơ hồ**: "khu vực nội dung chính hiển thị thông tin". Slot phải có dữ liệu thật và giới hạn thật.
-- **Thêm phần tử**: nút, banner, thẻ quảng cáo không có trong khối nào → ghi CR nếu cần.
-- **Lặp lại file màn hình**: không chép mục tiêu, phương án; chỉ tham chiếu ID và thêm thông tin bố cục.
-- **Quên trạng thái**: màn hình có danh sách thì gần như luôn cần `empty` và `loading`.
-- **Bước xin quyền thành ngõ cụt**: người dùng từ chối mà không đi tiếp được. Từ chối luôn phải có đường đi tiếp.
-- **Launch screen thành splash**: chèn logo và câu chào vào launch screen. Launch screen chỉ giữ phần không đổi của màn hình đầu tiên.
+1. Set every file to `status: review` (never set `approved` yourself).
+2. Run `python3 SKILL_DIR/scripts/trace.py scan`. Fix every `[wireframe-forbidden]` error. Review the `[coverage] DD/TOK-NN is not used by any wireframe` warnings: an unused token may be superfluous, or a screen may be missing a principle.
+3. Present: a table (WF, surface, region count, state count, governing DD), the hierarchy decisions worth discussing, open questions, scan result.
+4. Stop. Ask the user to approve. Only when they agree set `status: approved` and name the next step: `ios-flow`.
+
+## Common traps
+
+- **Sneaky drawing**: using `|`, frames of `+` and dashes, or `[ Button ]` inside a code block "to illustrate". Do not illustrate — describe.
+- **Too vague**: "the main content area displays information". Slots need real data and real limits.
+- **Adding elements**: a button, banner or promo card that belongs to no block → raise a CR if it is needed.
+- **Repeating the screen file**: do not copy the goal or options; reference IDs and add layout information only.
+- **Forgotten states**: a screen with a list almost always needs `empty` and `loading`.
+- **Permission step as a dead end**: the user declines and cannot continue. Declining always has a way forward.
+- **Launch screen turned into a splash**: putting a logo and a greeting into the launch screen. The launch screen only keeps the unchanging parts of the first screen.
+- **Widget as a shrunken iPhone screen**: copying the iPhone screen's regions into a small widget. A widget shows one glanceable answer per family; anything interactive beyond a tap or a simple intent button belongs in the app.
+- **Widget without a placeholder**: the gallery and the first load show an empty or broken widget. `S-placeholder` is mandatory.
+- **Watch screen that needs reading**: long text or several equal-priority regions. One glance region wins; the rest scrolls.
+- **Extension redrawing the host**: describing a navigation bar or a Cancel button the host already provides.

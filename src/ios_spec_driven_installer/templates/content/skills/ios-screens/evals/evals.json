@@ -3,8 +3,8 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "PRD và design direction mood tracker đã duyệt. Phân tích các màn hình cho app.",
-      "expected_output": "Chỉ tạo spec/03-screens/_inventory.md (danh mục + ma trận F→SCR), mọi F Must/Should có SCR, rồi dừng chờ duyệt danh mục; chưa viết file màn hình chi tiết.",
+      "prompt": "The mood tracker PRD and design direction are approved. Work out the screens for the app.",
+      "expected_output": "Only spec/03-screens/_inventory.md is created (inventory + F→SCR matrix, Other targets says 'iPhone only.' when targets is just iphone), every Must/Should F has an SCR, then the agent stops for inventory approval; no detailed screen files are written yet.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md"
@@ -12,8 +12,8 @@
     },
     {
       "id": 2,
-      "prompt": "Danh mục màn hình ok rồi, viết chi tiết từng màn hình đi.",
-      "expected_output": "Mỗi SCR một file đúng template, khối SCR.B trace F, có bảng so sánh 2 phương án, điểm hấp dẫn trace DD, không có từ chỉ vị trí/kích thước/màu; scan không lỗi trong 03-screens.",
+      "prompt": "The screen inventory looks good, go ahead and write up each screen in detail.",
+      "expected_output": "One file per SCR following the template, SCR.B blocks trace F, a comparison table of 2 options, delight moments traced to DD, no words for position/size/colour; scan reports no errors in 03-screens.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md",
@@ -22,8 +22,8 @@
     },
     {
       "id": 3,
-      "prompt": "Màn hình lịch sử nên có thêm nút chia sẻ lên Instagram nhé, viết luôn vào.",
-      "expected_output": "Nếu PRD không có F chia sẻ: agent không tự thêm khối, ghi CR vào spec/00-change-requests.md và giải thích cần duyệt PRD trước.",
+      "prompt": "The history screen should also get a share-to-Instagram button, just add it in.",
+      "expected_output": "If the PRD has no sharing F: the agent does not add a block, writes a CR into spec/00-change-requests.md and explains the PRD must be approved first.",
       "files": [
         "spec/01-prd.md",
         "spec/03-screens/SCR-04-mood-history.md"
@@ -31,8 +31,17 @@
     },
     {
       "id": 4,
-      "prompt": "PRD có NFR bắt buộc xin quyền thông báo để nhắc check-in mỗi tối. Lên danh mục màn hình, nhớ làm phần mở app lần đầu.",
-      "expected_output": "_inventory.md có mục Splash và onboarding đứng đầu: kiểu onboarding được chọn có lý do, ≤5 bước, bỏ qua được, bước giải thích quyền thông báo, dòng Launch screen và Người dùng quay lại; các SCR onboarding có Kind và số nhỏ hơn mọi màn hình chính; launch screen không phải SCR.",
+      "prompt": "The PRD has an NFR that requires asking for notification permission to send the evening check-in reminder. Build the screen inventory, and don't forget the first-launch experience.",
+      "expected_output": "_inventory.md has the Splash and onboarding section first: an onboarding style chosen with a reason, ≤5 steps, skippable, a step explaining the notification permission, Launch screen and Returning users lines; the onboarding SCRs carry Kind, sit on the iPhone surface and have numbers lower than every main screen; the launch screen is not an SCR.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The PRD declares targets: iphone, widget, with F-06 'Today's mood at a glance' marked Target: widget. Build the screen inventory including the widget.",
+      "expected_output": "The agent invokes the apple-design-widget and widget-ux-fundamentals skills (besides apple-design-iphone and mobile-ux-fundamentals). _inventory.md numbers iPhone screens first, then at least one SCR with Surface: widget (one SCR per widget kind) that F-06 maps to in the F→SCR matrix; the Other targets section lists the widget with its supported families, refresh needs and the iPhone screen each tap deep-links to; no Kind: splash/onboarding on the widget; no surface outside the declared targets.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md"

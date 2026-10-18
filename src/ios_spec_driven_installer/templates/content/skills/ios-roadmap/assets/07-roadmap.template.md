@@ -9,69 +9,79 @@ built_from:
 updated: YYYY-MM-DD
 ---
 
-# Roadmap · <Tên app>
+# Roadmap · <App name>
 
-## 1. Tổng quan
+## 1. Overview
 
-- Số phase: <n> · Số task: <n>
-- Coverage: xem `00-matrix.md` (FR có task: <x>/<y>)
-- Cách dùng: mỗi phase đưa vào `/q-plan` với cấp ở dòng `QPlan:`, kèm danh sách "Đọc trước khi code".
+- Phases: <n> · Tasks: <n>
+- Coverage: see `00-matrix.md` (FRs with a task: <x>/<y>)
+- How to use: feed each phase into `/q-plan` at the level on its `QPlan:` line, together with its "Read before coding" list.
 
-| PH | Tên | QPlan | Task | Demo khi xong |
-|---|---|---|---|---|
-| PH-01 | | L2 | | |
+| Release | Phases | Targets | Exit criteria (from PRD release plan) |
+|---|---|---|---|
+| MVP | PH-01…PH-NN | iphone | |
+| v1.1 | PH-NN…PH-NN | iphone, widget | |
 
-## 2. Đồ thị phụ thuộc
+| PH | Name | Release | QPlan | Tasks | Demo when done |
+|---|---|---|---|---|---|
+| PH-01 | | MVP | L2 | | |
+
+## 2. Dependency graph
 
 ```mermaid
 flowchart LR
   PH01["PH-01"] --> PH02["PH-02"]
 ```
 
-## 3. Các phase
+## 3. Phases
 
-### PH-01 · <tên phase>
+### PH-01 · <phase name>
+Release: MVP
 QPlan: L2
 Status: active
 
-- Mục tiêu:
+- Goal:
 - Demo:
-- Đọc trước khi code: <các ID>
+- Read before coding: <IDs>
 
-#### PH-01.T01 · <tên task>
+#### PH-01.T01 · <task name>
 Trace: NFR-01
 Status: active
 
-### PH-02 · <tên phase>
+### PH-02 · <phase name>
+Release: MVP
 Depends: PH-01
 QPlan: L2
 Status: active
 
-- Mục tiêu:
+- Goal:
 - Demo:
-- Đọc trước khi code:
+- Read before coding:
 
-#### PH-02.T01 · <tên task>
+#### PH-02.T01 · <task name>
 Trace: TOK-01
 Status: active
 
-## 4. Rủi ro
+## 4. Risks
 
-| Rủi ro | Phase | Cách giảm |
+| Risk | Phase | Mitigation |
 |---|---|---|
 
 ## Self-check
 
-- ⬜ ≥ 15 phase, mỗi phase có mục tiêu, demo, Depends, QPlan, danh sách ID
-- ⬜ Không phase nào là "độn"
-- ⬜ Không phase nào quá lớn (≤ ~8 task, ≤ ~10 FR)
-- ⬜ Mọi FR có trong ít nhất một task; mọi task có Trace
-- ⬜ Thứ tự tôn trọng đồ thị phụ thuộc
-- ⬜ Có phase accessibility, test, chuẩn bị phát hành
-- ⬜ Có mục rủi ro
+- ⬜ ≥ 15 phases, each with a goal, demo, Release, Depends, QPlan and ID list
+- ⬜ Phases ordered by release (all MVP, then v1.1, …); every Release matches the PRD release plan
+- ⬜ MVP coverage: every MVP feature's tasks sit in MVP phases; MVP phases meet the MVP exit criteria
+- ⬜ Each optional target has its own phase(s), after the iPhone slice and shared data it depends on
+- ⬜ No padding phase
+- ⬜ No phase too big (≤ ~8 tasks, ≤ ~10 FRs)
+- ⬜ Every FR is in at least one task; every task has Trace
+- ⬜ Order respects the dependency graph
+- ⬜ Has accessibility, test and release-prep phases
+- ⬜ Has a risks section
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

@@ -8,49 +8,74 @@ built_from:
 updated: YYYY-MM-DD
 ---
 
-# Danh mục màn hình · <Tên app>
+# Screen inventory · <App name>
 
-## Splash và onboarding
+## Splash and onboarding
 
-- Kiểu onboarding: <A không có + tip / B làm thử / C cá nhân hoá / D giải thích quyền / E tài khoản> — vì <F/NFR/DD>
-- Launch screen: giống <SCR-xx> với người mới; giống <màn hình khôi phục> với người quay lại
-- Người dùng quay lại: <bỏ qua splash/onboarding, khôi phục trạng thái thế nào>
-- Mở lại onboarding/tutorial ở: <Cài đặt / Trợ giúp / không có>
+- Onboarding style: <A none + tips / B try it / C personalisation / D explain permissions / E account> — because <F/NFR/DD>
+- Launch screen: resembles <SCR-xx> for new users; resembles <restored screen> for returning users
+- Returning users: <how splash/onboarding are skipped and state restored>
+- Reopen onboarding/tutorial from: <Settings / Help / nowhere>
 
-| SCR | Kind | Bước | Mục tiêu | Bỏ qua được | Trace |
+| SCR | Kind | Step | Goal | Skippable | Trace |
 |---|---|---|---|---|---|
-| SCR-01 | splash | — | <một câu> | — | NFR-.. |
-| SCR-02 | onboarding | 1/n | <một câu> | có | F-.. |
+| SCR-01 | splash | — | <one sentence> | — | NFR-.. |
+| SCR-02 | onboarding | 1/n | <one sentence> | yes | F-.. |
 
-## Danh mục màn hình
+## Screen inventory
 
-| SCR | Tên | Mục tiêu người dùng | Loại |
+| SCR | Name | User goal | Type | Surface |
+|---|---|---|---|---|
+| SCR-0x | <name> | <one sentence> | main / secondary / system | iphone |
+
+## F → SCR matrix
+
+| F | Priority | Target | SCR |
 |---|---|---|---|
-| SCR-0x | <tên> | <một câu> | chính / phụ / hệ thống |
+| F-01 | Must | iphone | SCR-01, SCR-03 |
 
-## Ma trận F → SCR
+## Features without screens
 
-| F | Priority | SCR |
-|---|---|---|
-| F-01 | Must | SCR-01, SCR-03 |
-
-## Tính năng chưa có màn hình
-
-| F | Priority | Lý do |
+| F | Priority | Reason |
 |---|---|---|
 | | Could / Won't | |
 
+## Other targets
+
+<!-- One subsection per optional target in 01-prd targets:. When targets is only iphone, replace everything below with: iPhone only. -->
+
+### widget
+
+| SCR | Name | Kind of surface | Families / presentations | Refresh | Tap opens | Trace |
+|---|---|---|---|---|---|---|
+| SCR-1x | <name> | widget / Live Activity | systemSmall, accessoryRectangular | <when content changes> | SCR-0x | F-.. |
+
+### watch
+
+| SCR | Name | Goal (glance) | Complications | Works without phone | Trace |
+|---|---|---|---|---|---|
+| SCR-1x | <name> | <one sentence> | <families or none> | yes / partly / no | F-.. |
+
+### extension:<type>
+
+| SCR | Name | Host | Hand-off to app | Trace |
+|---|---|---|---|---|
+| SCR-1x | <name> | <share sheet / notification / …> | SCR-0x | F-.. |
+
 ## Self-check
 
-- ⬜ Splash/onboarding đã chốt, đánh số trước mọi màn hình chính, tổng ≤ 5 bước và bỏ qua được
-- ⬜ Có dòng Launch screen và Người dùng quay lại
-- ⬜ Mọi F Must/Should có ít nhất một SCR
-- ⬜ Màn hình gom theo mục tiêu người dùng, không theo từng F
-- ⬜ Có các màn hình hệ thống cần thiết (onboarding, quyền, cài đặt…) theo NFR
-- ⬜ Số màn hình hợp lý (8–15 cho app nhỏ) hoặc đã giải thích
+- ⬜ Splash/onboarding settled, iPhone surface only, numbered before every main screen, ≤ 5 steps in total and skippable
+- ⬜ Launch screen and Returning users lines present
+- ⬜ Every Must/Should F has at least one SCR
+- ⬜ Screens grouped by user goal, not one per F
+- ⬜ Required system screens present (onboarding, permissions, settings…) per NFR
+- ⬜ Screen count is sensible (8–15 iPhone screens for a small app) or explained
+- ⬜ Every SCR's Surface is a target declared in `01-prd` `targets:`; iPhone screens numbered before other surfaces
+- ⬜ Each optional target has ≥ 1 SCR with that Surface; every F with `Target: <t>` maps to a screen of surface `<t>`
+- ⬜ Other targets lists every non-iPhone surface, or says `iPhone only.`
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

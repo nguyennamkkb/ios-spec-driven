@@ -1,0 +1,1188 @@
+#!/usr/bin/env python3
+"""ios-trace v1.3 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+
+Python 3.8+ standard library only.
+
+Commands:
+  trace.py scan [--layer N]          scan, check, write registry + matrix (exit 1 on errors)
+  trace.py gate <spec> [<spec> ...]  check that files/folders are approved
+  trace.py next-id <TYPE>            next ID: F, SCR, FR, KPI, SCR-05.B, FL-02.E, FR-018.AC, PH-09.T ...
+  trace.py context <ID>              related IDs (up/down) with file:line
+  trace.py mark-stale                write status: stale into the frontmatter of drifted files
+
+Common option: --spec <spec directory> (default ./spec)
+"""
+import argparse
+import os
+import re
+import sys
+from collections import defaultdict
+from datetime import date
+
+# ---------------------------------------------------------------- constants
+
+ID_PATTERN = (r"(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|FL|FR|DM|PH|CR)-\d{2,3}"
+              r"(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?")
+ID_RE = re.compile(r"\b" + ID_PATTERN + r"\b")
+DEF_HEADING_RE = re.compile(r"^(#{1,6})\s+`?(" + ID_PATTERN + r")`?\s*·\s*(.+?)\s*$")
+LOOSE_DEF_RE = re.compile(r"^(#{1,6})\s+`?(" + ID_PATTERN + r")`?(\s|$)")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+FIELD_RE = re.compile(r"^([A-Z][A-Za-z-]*):\s*(.*?)\s*$")
+
+LAYER = {
+    "MKT": 1, "KPI": 1, "PER": 1, "F": 1, "NFR": 1,
+    "DD": 2, "TOK": 2,
+    "SCR": 3, "SCR.B": 3,
+    "WF": 4, "WF.S": 4,
+    "FL": 5, "FL.E": 5,
+    "FR": 6, "FR.AC": 6, "DM": 6,
+    "PH": 7, "PH.T": 7,
+    "CR": 0,
+}
+
+# Each element is an "at least one of" set; every element must hold (AND of ORs).
+TRACE_RULES = {
+    "KPI": [{"MKT"}],
+    "PER": [{"MKT"}],
+    "F": [{"MKT", "PER"}],
+    "NFR": [{"F", "PER", "MKT"}],
+    "DD": [{"PER", "NFR"}],
+    "TOK": [{"DD"}],
+    "SCR": [{"F", "NFR"}],
+    "SCR.B": [{"F", "NFR"}],
+    "WF": [{"SCR"}, {"DD"}],
+    "FL": [{"F"}],
+    "FR": [{"SCR.B", "FL.E"}],
+    "DM": [{"FR"}],
+    "PH.T": [{"FR", "SCR", "DM", "TOK", "NFR"}],
+}
+
+# Without market research (01-prd frontmatter `market: skipped`) there is no MKT to trace to.
+TRACE_RULES_NO_MARKET = dict(TRACE_RULES, PER=[], F=[{"PER"}], NFR=[{"F", "PER"}])
+
+KIND_TYPES = {
+    "market": {"MKT", "KPI"},
+    "prd": {"PER", "F", "NFR"},
+    "dd": {"DD", "TOK"},
+    "inventory": set(),
+    "screen": {"SCR", "SCR.B"},
+    "wireframe": {"WF", "WF.S"},
+    "flows": {"FL", "FL.E"},
+    "fr": {"FR", "FR.AC"},
+    "datamodel": {"DM"},
+    "roadmap": {"PH", "PH.T"},
+    "cr": {"CR"},
+}
+
+KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "inventory": 3, "screen": 3, "wireframe": 4,
+              "flows": 5, "fr": 6, "datamodel": 6, "roadmap": 7, "cr": 0}
+
+REQUIRED_HEADINGS = {
+    "market": ["1. Competitors", "2. Market insights", "3. Business model", "4. Business metrics",
+               "Open questions", "Self-check", "Changelog"],
+    "prd": ["1. Overview", "2. Target platforms", "3. Personas", "4. Features",
+            "5. Non-functional requirements", "6. Release plan", "7. Out of scope",
+            "Open questions", "Self-check", "Changelog"],
+    "dd": ["1. Brand spirit", "2. Visual positioning", "3. Design principles",
+           "4. Design tokens", "5. Motion and feedback", "6. Accessibility",
+           "Open questions", "Self-check", "Changelog"],
+    "inventory": ["Splash and onboarding", "Screen inventory", "F → SCR matrix",
+                  "Features without screens", "Self-check", "Changelog"],
+    "screen": ["Goal", "Usage context", "Functional blocks", "Implementation options",
+               "Delight moments", "Edge cases", "Self-check", "Changelog"],
+    "wireframe": ["References", "Layout regions", "Content slots", "Interactions", "States",
+                  "Adaptivity", "Self-check", "Changelog"],
+    "flows": ["1. Entry points", "2. Navigation structure", "3. Flows", "4. Overall map",
+              "Self-check", "Changelog"],
+    "fr": ["Requirements", "Self-check", "Changelog"],
+    "datamodel": ["Entities", "Storage", "Self-check", "Changelog"],
+    "roadmap": ["1. Overview", "2. Dependency graph", "3. Phases", "4. Risks",
+                "Self-check", "Changelog"],
+    "cr": ["Change requests"],
+}
+
+# Required only when 01-prd declares an optional target (watch, widget, extension:*).
+TARGET_HEADINGS = {
+    "dd": ["7. Platform targets"],
+    "inventory": ["Other targets"],
+}
+
+BASE_TARGET = "iphone"
+EXTENSION_TYPES = {"share", "action", "notification", "intents", "keyboard", "safari"}
+OPTIONAL_TARGETS = {"watch", "widget"} | {"extension:" + x for x in EXTENSION_TYPES}
+MARKET_MODES = {"researched", "skipped"}
+RELEASE_RE = re.compile(r"^(?:MVP|v\d+(?:\.\d+)*)$")
+
+WF_STATES = {"default", "empty", "loading", "error", "success", "offline", "permission",
+             "placeholder"}
+NAV_VALUES = {"push", "sheet", "fullScreenCover", "tab", "replace", "pop", "dismiss", "open-app"}
+ENTRY_VALUES = {"first-launch", "launch", "notification", "widget", "deeplink", "shortcut",
+                "live-activity", "watch-launch", "extension"}
+PRIORITY_VALUES = {"Must", "Should", "Could", "Won't"}
+SCR_KINDS = {"main", "splash", "onboarding"}
+FILE_STATUS = {"draft", "review", "approved", "stale"}
+CR_STATUS = {"open", "accepted", "rejected"}
+MIN_PHASES = 15
+
+VAGUE_WORDS = ["user-friendly", "clean", "modern", "intuitive", "seamless", "sleek",
+               "beautiful", "delightful", "smooth", "optimal", "easy to use", "easy-to-use"]
+VAGUE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in VAGUE_WORDS) + r")(?!\w)",
+                      re.IGNORECASE)
+
+WF_FORBIDDEN = [
+    (re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b"), "hex color"),
+    (re.compile(r"\brgba?\s*\(", re.IGNORECASE), "rgb color"),
+    (re.compile(r"\b\d+(?:\.\d+)?\s?(?:px|pt|dp)\b", re.IGNORECASE), "px/pt size"),
+    (re.compile(r"\b(?:x|y)\s*[:=]\s*\d+", re.IGNORECASE), "coordinate"),
+    (re.compile(r"\b(?:width|height|frame|padding)\s*[:=(]\s*\d+", re.IGNORECASE), "numeric size"),
+    (re.compile(r"[┌┐└┘─│├┤┬┴┼╔╗╚╝═║▢□■]"), "box-drawing character"),
+    (re.compile(r"\+[-=]{3,}|[-=]{3,}\+"), "ASCII frame"),
+]
+
+GENERATED = {"00-registry.md", "00-matrix.md"}
+
+
+# ---------------------------------------------------------------- ID helpers
+
+def id_type(i):
+    if i.startswith("WF-SCR-"):
+        return "WF.S" if ".S-" in i else "WF"
+    base, _, sub = i.partition(".")
+    prefix = base.rsplit("-", 1)[0]
+    if not sub:
+        return prefix
+    if sub.startswith("AC"):
+        return "FR.AC"
+    return prefix + "." + sub[0]
+
+
+def id_container(i):
+    """Parent ID of a sub-item, or None."""
+    if "." in i:
+        return i.split(".", 1)[0]
+    return None
+
+
+def id_number(i):
+    """Number of the last ID part: F-07 -> 7, SCR-05.B02 -> 2."""
+    if "." in i:
+        sub = i.split(".", 1)[1]
+        m = re.search(r"(\d+)$", sub)
+        return int(m.group(1)) if m else None
+    return int(i.rsplit("-", 1)[1])
+
+
+def width_ok(i):
+    base = i.split(".", 1)[0]
+    digits = base.rsplit("-", 1)[1]
+    return len(digits) == (3 if base.startswith("FR-") else 2)
+
+
+def parse_version(v):
+    try:
+        return tuple(int(x) for x in str(v).strip().split("."))
+    except ValueError:
+        return None
+
+
+def clean_enum(v):
+    return v.split("#", 1)[0].strip().strip("`")
+
+
+def split_list(v):
+    """'iphone, widget' / '[iphone, widget]' -> ['iphone', 'widget']."""
+    v = clean_enum(v or "").strip("[]")
+    return [x.strip().strip("`") for x in v.split(",") if x.strip()]
+
+
+def release_rank(v):
+    """MVP < v1.1 < v1.2 < v2; None if invalid."""
+    v = clean_enum(v or "")
+    if not RELEASE_RE.match(v):
+        return None
+    if v == "MVP":
+        return (0,)
+    return (1,) + tuple(int(x) for x in v[1:].split("."))
+
+
+# ---------------------------------------------------------------- model
+
+class Item:
+    def __init__(self, iid, title, file, line, level):
+        self.id = iid
+        self.type = id_type(iid)
+        self.title = title
+        self.file = file
+        self.line = line
+        self.level = level
+        self.fields = {}
+        self.trace = []
+        self.body_refs = set()
+
+    @property
+    def status(self):
+        return clean_enum(self.fields.get("Status", "active")) or "active"
+
+    @property
+    def active(self):
+        return self.status != "deprecated"
+
+    @property
+    def surface(self):
+        return clean_enum(self.fields.get("Surface", BASE_TARGET)) or BASE_TARGET
+
+    @property
+    def targets(self):
+        return split_list(self.fields.get("Target", "")) or [BASE_TARGET]
+
+
+class SpecFile:
+    def __init__(self, rel, kind):
+        self.rel = rel
+        self.kind = kind
+        self.fm = {}
+        self.built_from = []
+        self.headings2 = []
+        self.selfcheck_fail = []
+        self.lines = []
+
+    @property
+    def spec_name(self):
+        return self.fm.get("spec", "")
+
+    @property
+    def version(self):
+        return parse_version(self.fm.get("version", ""))
+
+    @property
+    def status(self):
+        return clean_enum(self.fm.get("status", ""))
+
+
+class Report:
+    def __init__(self, current_layer):
+        self.errors = []
+        self.warnings = []
+        self.current_layer = current_layer
+        self.skipped = set()
+
+    def err(self, msg, layer=0):
+        if layer and layer > self.current_layer:
+            self.skipped.add(layer)
+            return
+        self.errors.append(msg)
+
+    def warn(self, msg, layer=0):
+        if layer and layer > self.current_layer:
+            self.skipped.add(layer)
+            return
+        self.warnings.append(msg)
+
+
+# ---------------------------------------------------------------- reading files
+
+def classify(rel):
+    name = os.path.basename(rel)
+    if rel == "00-market.md":
+        return "market"
+    if rel == "01-prd.md":
+        return "prd"
+    if rel == "02-design-direction.md":
+        return "dd"
+    if rel == "03-screens/_inventory.md":
+        return "inventory"
+    if rel.startswith("03-screens/") and re.match(r"SCR-\d{2}", name):
+        return "screen"
+    if rel.startswith("04-wireframes/") and re.match(r"WF-SCR-\d{2}", name):
+        return "wireframe"
+    if rel == "05-flows.md":
+        return "flows"
+    if rel == "06-logic/data-model.md":
+        return "datamodel"
+    if rel.startswith("06-logic/") and name.startswith("FR-"):
+        return "fr"
+    if rel == "07-roadmap.md":
+        return "roadmap"
+    if rel == "00-change-requests.md":
+        return "cr"
+    return None
+
+
+def parse_frontmatter(lines):
+    fm, built, end = {}, [], 0
+    if not lines or lines[0].strip() != "---":
+        return fm, built, 0
+    key = None
+    for idx in range(1, len(lines)):
+        raw = lines[idx]
+        if raw.strip() == "---":
+            end = idx + 1
+            break
+        m = re.match(r"^([A-Za-z_]+):\s*(.*?)\s*$", raw)
+        if m:
+            key = m.group(1)
+            val = m.group(2).split(" #", 1)[0].strip()
+            fm[key] = val
+            continue
+        m = re.match(r"^\s*-\s*(.+?)\s*$", raw)
+        if m and key == "built_from":
+            built.append(m.group(1).split(" #", 1)[0].strip())
+    else:
+        end = 0
+    return fm, built, end
+
+
+def load(spec_dir):
+    files, items, refs = [], [], []
+    for root, _, names in os.walk(spec_dir):
+        for n in sorted(names):
+            if not n.endswith(".md"):
+                continue
+            full = os.path.join(root, n)
+            rel = os.path.relpath(full, spec_dir).replace(os.sep, "/")
+            if rel in GENERATED:
+                continue
+            with open(full, encoding="utf-8") as fh:
+                lines = fh.read().splitlines()
+            sf = SpecFile(rel, classify(rel))
+            sf.lines = lines
+            sf.fm, sf.built_from, body_start = parse_frontmatter(lines)
+            files.append(sf)
+            parse_body(sf, body_start, items, refs)
+    files.sort(key=lambda f: f.rel)
+    return files, items, refs
+
+
+def parse_body(sf, start, items, refs):
+    lines = sf.lines
+    in_code = False
+    headings = []  # (idx, level, text)
+    code_mask = [False] * len(lines)
+    for idx in range(start, len(lines)):
+        s = lines[idx]
+        if s.lstrip().startswith("```"):
+            in_code = not in_code
+            code_mask[idx] = True
+            continue
+        code_mask[idx] = in_code
+        if in_code:
+            continue
+        m = HEADING_RE.match(s)
+        if m:
+            headings.append((idx, len(m.group(1)), m.group(2)))
+
+    def section_end(pos, level):
+        for (j, lv, _) in headings:
+            if j > pos and lv <= level:
+                return j
+        return len(lines)
+
+    for (idx, lv, text) in headings:
+        if lv == 2:
+            sf.headings2.append(text.strip())
+            if text.strip() == "Self-check":
+                for k in range(idx + 1, section_end(idx, 2)):
+                    if "❌" in lines[k] or "⬜" in lines[k]:
+                        sf.selfcheck_fail.append(k + 1)
+
+    def_lines = set()
+    for (idx, lv, text) in headings:
+        line = lines[idx]
+        m = DEF_HEADING_RE.match(line)
+        if not m:
+            if LOOSE_DEF_RE.match(line):
+                items.append(("BADHEAD", sf.rel, idx + 1, line.strip()))
+            continue
+        it = Item(m.group(2), m.group(3), sf.rel, idx + 1, lv)
+        def_lines.add(idx)
+        end = section_end(idx, lv)
+        k = idx + 1
+        while k < end and not lines[k].strip():
+            k += 1
+        while k < end:
+            fm_ = FIELD_RE.match(lines[k])
+            if not fm_ or code_mask[k]:
+                break
+            it.fields[fm_.group(1)] = fm_.group(2)
+            k += 1
+        it.trace = ID_RE.findall(it.fields.get("Trace", ""))
+        for j in range(idx + 1, end):
+            for r in ID_RE.findall(lines[j]):
+                if r != it.id:
+                    it.body_refs.add(r)
+        items.append(it)
+
+    for idx in range(start, len(lines)):
+        for mm in ID_RE.finditer(lines[idx]):
+            if idx in def_lines and mm.start() < 12 and lines[idx].lstrip("#` ").startswith(mm.group(0)):
+                continue
+            refs.append((mm.group(0), sf.rel, idx + 1, code_mask[idx]))
+    sf.code_mask = code_mask
+
+
+def read_old_registry(spec_dir):
+    path = os.path.join(spec_dir, "00-registry.md")
+    old = set()
+    if not os.path.exists(path):
+        return old
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            m = re.match(r"^\|\s*`(" + ID_PATTERN + r")`\s*\|", line)
+            if m:
+                old.add(m.group(1))
+    return old
+
+
+# ---------------------------------------------------------------- analysis
+
+class Model:
+    def __init__(self, spec_dir, layer=None):
+        self.spec_dir = spec_dir
+        self.files, raw_items, self.refs = load(spec_dir)
+        self.bad_heads = [x for x in raw_items if isinstance(x, tuple)]
+        self.items_list = [x for x in raw_items if isinstance(x, Item)]
+        self.by_id = {}
+        self.dupes = defaultdict(list)
+        for it in self.items_list:
+            if it.id in self.by_id:
+                self.dupes[it.id].append(it)
+            else:
+                self.by_id[it.id] = it
+        self.old_ids = read_old_registry(spec_dir)
+        present = [KIND_LAYER[f.kind] for f in self.files if f.kind and KIND_LAYER[f.kind] > 0]
+        self.max_layer = max(present) if present else 0
+        self.layer = layer if layer else self.max_layer
+        self.file_by_spec = {f.spec_name: f for f in self.files if f.spec_name}
+        self.prd = next((f for f in self.files if f.kind == "prd"), None)
+        self.market = next((f for f in self.files if f.kind == "market"), None)
+        fm = self.prd.fm if self.prd else {}
+        self.market_mode = clean_enum(fm.get("market", "researched")) or "researched"
+        self.targets = split_list(fm.get("targets", "")) or [BASE_TARGET]
+        self.optional_targets = [t for t in self.targets if t != BASE_TARGET]
+        self.trace_rules = TRACE_RULES_NO_MARKET if self.market_mode == "skipped" else TRACE_RULES
+        self._build_graph()
+
+    def _parents(self, it):
+        """Parents by Trace; items without Trace (FL.E, FR.AC, WF.S…) belong to their container."""
+        ps = list(it.trace)
+        cont = id_container(it.id) if it.type != "WF.S" else it.id.split(".S-")[0]
+        if not ps and cont:
+            ps.append(cont)
+        return ps
+
+    def edges_touching(self, scr):
+        out = []
+        for e in self.of_type("FL.E", active_only=False):
+            frm = e.fields.get("From", "").strip().strip("`")
+            to = e.fields.get("To", "").strip().strip("`")
+            if scr in (frm, to):
+                out.append(e.id)
+        return out
+
+    def _build_graph(self):
+        self.children = defaultdict(set)
+        self.parents = {}
+        for it in self.by_id.values():
+            ps = self._parents(it)
+            self.parents[it.id] = ps
+            for p in ps:
+                self.children[p].add(it.id)
+
+    def descendants(self, iid):
+        seen, stack = set(), [iid]
+        while stack:
+            cur = stack.pop()
+            for c in self.children.get(cur, ()):
+                if c not in seen:
+                    seen.add(c)
+                    stack.append(c)
+        return seen
+
+    def ancestors(self, iid):
+        seen, stack = set(), [iid]
+        while stack:
+            cur = stack.pop()
+            ps = list(self.parents.get(cur, []))
+            cont = id_container(cur)
+            if cont:
+                ps.append(cont)
+            for p in ps:
+                if p not in seen:
+                    seen.add(p)
+                    stack.append(p)
+        return seen
+
+    def of_type(self, t, active_only=True):
+        return [it for it in self.by_id.values() if it.type == t and (it.active or not active_only)]
+
+    def stale_files(self):
+        out = []
+        for f in self.files:
+            for entry in f.built_from:
+                name, _, ver = entry.partition("@")
+                up = self.file_by_spec.get(name.strip())
+                if up is None or not up.version:
+                    continue
+                rec = parse_version(ver)
+                if rec and up.version > rec:
+                    out.append((f, name, ver, ".".join(map(str, up.version))))
+        return out
+
+    # ------------------------------------------------------------ checks
+    def check(self):
+        r = Report(self.layer)
+        self._check_files(r)
+        self._check_prd_meta(r)
+        self._check_items(r)
+        self._check_refs(r)
+        self._check_targets(r)
+        self._check_coverage(r)
+        self._check_flows(r)
+        self._check_roadmap(r)
+        self._check_fanin(r)
+        self._check_cr(r)
+        for (f, name, ver, cur) in self.stale_files():
+            r.warn(f"[stale] {f.rel}: written from {name}@{ver}, current is {cur}")
+        return r
+
+    def _check_files(self, r):
+        for f in self.files:
+            if f.kind is None:
+                r.warn(f"[file] {f.rel}: not part of the standard spec/ layout")
+                continue
+            if f.kind != "cr":
+                if not f.fm:
+                    r.err(f"[frontmatter] {f.rel}: missing frontmatter")
+                else:
+                    expect = f.rel[:-3]
+                    if f.spec_name != expect:
+                        r.err(f"[frontmatter] {f.rel}: spec must be '{expect}' (is '{f.spec_name}')")
+                    if not f.version:
+                        r.err(f"[frontmatter] {f.rel}: invalid version")
+                    if f.status not in FILE_STATUS:
+                        r.err(f"[frontmatter] {f.rel}: status must be draft|review|approved|stale")
+                    for entry in f.built_from:
+                        name = entry.partition("@")[0].strip()
+                        if name not in self.file_by_spec:
+                            r.warn(f"[frontmatter] {f.rel}: built_from points to missing '{name}'")
+            required = list(REQUIRED_HEADINGS[f.kind])
+            if self.optional_targets:
+                required += TARGET_HEADINGS.get(f.kind, [])
+            missing = [h for h in required if h not in f.headings2]
+            if missing:
+                r.err(f"[structure] {f.rel}: missing heading ## " + ", ## ".join(missing))
+            for ln in f.selfcheck_fail:
+                r.err(f"[self-check] {f.rel}:{ln}: criterion still ❌ or unchecked ⬜")
+            self._scan_text(f, r)
+
+    def _check_prd_meta(self, r):
+        if not self.prd:
+            return
+        if self.market_mode not in MARKET_MODES:
+            r.err(f"[prd] 01-prd.md: market must be researched|skipped (is '{self.market_mode}')", 1)
+        elif self.market_mode == "skipped" and self.market:
+            r.err("[prd] 01-prd.md says market: skipped but 00-market.md exists — pick one", 1)
+        elif self.market_mode == "researched" and not self.market:
+            r.err("[prd] 00-market.md is missing — run the market research step or set market: skipped in 01-prd.md", 1)
+        if BASE_TARGET not in self.targets:
+            r.err(f"[target] 01-prd.md: targets must include {BASE_TARGET} (is '{', '.join(self.targets)}')", 1)
+        for t in self.targets:
+            if t != BASE_TARGET and t not in OPTIONAL_TARGETS:
+                r.err(f"[target] 01-prd.md: unknown target '{t}' (allowed: {BASE_TARGET}, "
+                      + ", ".join(sorted(OPTIONAL_TARGETS)) + ")", 1)
+        if len(set(self.targets)) != len(self.targets):
+            r.err("[target] 01-prd.md: targets lists a value twice", 1)
+
+    def _scan_text(self, f, r):
+        skip = False
+        hits = []
+        for idx, line in enumerate(f.lines):
+            if line.startswith("## "):
+                skip = line[3:].strip() in ("Self-check", "Changelog")
+            if f.kind == "wireframe":
+                for rx, label in WF_FORBIDDEN:
+                    if rx.search(line):
+                        r.err(f"[wireframe-forbidden] {f.rel}:{idx + 1}: {label} → \"{line.strip()[:60]}\"")
+                        break
+            if skip or getattr(f, "code_mask", [False] * len(f.lines))[idx]:
+                continue
+            for m in VAGUE_RE.finditer(line):
+                hits.append((idx + 1, m.group(1)))
+        if hits:
+            sample = ", ".join(f"{w}@{ln}" for ln, w in hits[:5])
+            more = f" (+{len(hits) - 5})" if len(hits) > 5 else ""
+            r.warn(f"[vague] {f.rel}: {sample}{more} — back it with an ID, a number or an example")
+
+    def _check_items(self, r):
+        for (_, rel, ln, text) in self.bad_heads:
+            r.err(f"[heading] {rel}:{ln}: heading starts with an ID but does not match 'ID · Title' → {text[:60]}")
+        for iid, extra in self.dupes.items():
+            locs = ", ".join(f"{x.file}:{x.line}" for x in [self.by_id[iid]] + extra)
+            r.err(f"[duplicate] {iid} is defined more than once: {locs}")
+        kinds = {f.rel: f.kind for f in self.files}
+        for extra in self.dupes.values():
+            for it in extra:
+                kind = kinds.get(it.file)
+                if kind and it.type not in KIND_TYPES.get(kind, set()):
+                    r.err(f"[wrong file] {it.file}:{it.line}: {it.id} ({it.type}) cannot be defined in a '{kind}' file")
+        for it in self.by_id.values():
+            loc = f"{it.file}:{it.line}"
+            if not width_ok(it.id):
+                r.err(f"[format] {loc}: {it.id} has the wrong digit count (FR uses 3, others 2)")
+            kind = kinds.get(it.file)
+            if kind and it.type not in KIND_TYPES.get(kind, set()):
+                r.err(f"[wrong file] {loc}: {it.id} ({it.type}) cannot be defined in a '{kind}' file")
+            cont = id_container(it.id)
+            if cont and it.type != "WF.S" and cont not in self.by_id:
+                r.err(f"[sub-item] {loc}: {it.id} has no parent {cont}")
+            if it.type == "WF.S":
+                cont = it.id.split(".S-")[0]
+                if cont not in self.by_id:
+                    r.err(f"[sub-item] {loc}: {it.id} has no parent {cont}")
+                st = it.id.split(".S-")[1]
+                if st not in WF_STATES:
+                    r.err(f"[state] {loc}: S-{st} is not in the allowed state list")
+            status = it.status
+            if it.type == "CR":
+                if clean_enum(it.fields.get("Status", "")) not in CR_STATUS:
+                    r.err(f"[field] {loc}: CR needs Status: open|accepted|rejected")
+                for fld in ("Raised-by", "Affects"):
+                    if not it.fields.get(fld):
+                        r.err(f"[field] {loc}: CR is missing {fld}:")
+                continue
+            if status not in ("active", "deprecated"):
+                r.err(f"[field] {loc}: Status must be active|deprecated")
+            if it.type == "MKT":
+                if not it.fields.get("Source"):
+                    r.err(f"[field] {loc}: MKT is missing Source:", 1)
+                if not re.match(r"^\d{4}-\d{2}-\d{2}$", clean_enum(it.fields.get("Collected", ""))):
+                    r.err(f"[field] {loc}: MKT needs Collected: YYYY-MM-DD", 1)
+            if it.type == "F":
+                self._check_feature_fields(it, r)
+            if it.type == "SCR":
+                surface = it.surface
+                if surface != BASE_TARGET and surface not in OPTIONAL_TARGETS:
+                    r.err(f"[field] {loc}: Surface '{surface}' is invalid", 3)
+                elif surface not in self.targets:
+                    r.err(f"[target] {loc}: Surface '{surface}' is not declared in 01-prd targets", 3)
+            if it.type == "PH" and it.active and release_rank(it.fields.get("Release", "")) is None:
+                r.err(f"[field] {loc}: PH needs Release: MVP|vN.N", 7)
+            if it.type == "FL.E":
+                self._check_edge_fields(it, r)
+            rules = self.trace_rules.get(it.type)
+            if rules:
+                if not it.trace:
+                    r.err(f"[orphan] {loc}: {it.id} is missing Trace:")
+                else:
+                    types = {id_type(t) for t in it.trace}
+                    for need in rules:
+                        if not types & need:
+                            r.err(f"[orphan] {loc}: {it.id} must trace to at least one {'/'.join(sorted(need))}")
+            for t in it.trace:
+                if LAYER.get(id_type(t), 0) > LAYER.get(it.type, 0):
+                    r.err(f"[trace direction] {loc}: {it.id} points down to a lower layer ({t})")
+            if it.type == "WF":
+                scr = it.id[3:]
+                if scr not in it.trace:
+                    r.err(f"[wireframe] {loc}: {it.id} must trace to {scr}")
+        for old in sorted(self.old_ids - set(self.by_id)):
+            r.err(f"[vanished] {old} was in the previous registry but is no longer defined — use Status: deprecated instead of deleting")
+
+    def _check_feature_fields(self, it, r):
+        loc = f"{it.file}:{it.line}"
+        prio = clean_enum(it.fields.get("Priority", ""))
+        if prio not in PRIORITY_VALUES:
+            r.err(f"[field] {loc}: F needs Priority: Must|Should|Could|Won't", 1)
+        rel = clean_enum(it.fields.get("Release", ""))
+        if prio == "Won't":
+            if rel and rel.lower() not in ("none", "—", "-"):
+                r.err(f"[release] {loc}: a Won't feature has no release (use Release: none)", 1)
+        elif release_rank(rel) is None:
+            r.err(f"[field] {loc}: F needs Release: MVP|vN.N (is '{rel}')", 1)
+        elif prio == "Must" and rel != "MVP":
+            r.err(f"[release] {loc}: {it.id} is Must but ships in {rel} — Must features ship in MVP", 1)
+        for t in it.targets:
+            if t not in self.targets:
+                r.err(f"[target] {loc}: Target '{t}' is not declared in 01-prd targets", 1)
+
+    def _check_edge_fields(self, it, r):
+        loc = f"{it.file}:{it.line}"
+        for key in ("From", "To", "Nav"):
+            if not it.fields.get(key):
+                r.err(f"[field] {loc}: FL.E is missing {key}:", 5)
+        frm = it.fields.get("From", "").strip().strip("`")
+        to = it.fields.get("To", "").strip().strip("`")
+        if frm:
+            if frm.startswith("ENTRY:"):
+                if frm[6:] not in ENTRY_VALUES:
+                    r.err(f"[field] {loc}: entry point '{frm}' is invalid", 5)
+            elif id_type(frm) != "SCR" or not ID_RE.fullmatch(frm):
+                r.err(f"[field] {loc}: From must be SCR-NN or ENTRY:<name>", 5)
+        if to and (not ID_RE.fullmatch(to) or id_type(to) != "SCR"):
+            r.err(f"[field] {loc}: To must be SCR-NN", 5)
+        nav = clean_enum(it.fields.get("Nav", ""))
+        if nav and nav not in NAV_VALUES:
+            r.err(f"[field] {loc}: Nav '{nav}' is invalid", 5)
+
+    def _check_refs(self, r):
+        inventory_only = defaultdict(lambda: True)
+        locs = defaultdict(list)
+        for (rid, rel, ln, _) in self.refs:
+            if rid in self.by_id:
+                continue
+            locs[rid].append(f"{rel}:{ln}")
+            if rel != "03-screens/_inventory.md":
+                inventory_only[rid] = False
+        for rid, where in sorted(locs.items()):
+            shown = ", ".join(where[:3]) + (f" (+{len(where) - 3})" if len(where) > 3 else "")
+            if inventory_only[rid] and id_type(rid) in ("SCR",):
+                r.warn(f"[placeholder] {rid} is in the screen inventory but has no file yet", 3)
+            else:
+                r.err(f"[undefined] {rid} is referenced but never defined: {shown}")
+        dep_refs = defaultdict(list)
+        for (rid, rel, ln, _) in self.refs:
+            it = self.by_id.get(rid)
+            if it and not it.active and rel != it.file:
+                dep_refs[rid].append(f"{rel}:{ln}")
+        for rid, where in sorted(dep_refs.items()):
+            r.warn(f"[deprecated] {rid} is deprecated but still referenced: {', '.join(where[:3])}")
+        for k in self.of_type("KPI"):
+            if not any(k.id in f.body_refs for f in self.of_type("F")):
+                r.warn(f"[kpi] {k.id} is not measured by any F (add KPI: {k.id} to a feature)", 1)
+
+    def _check_targets(self, r):
+        for t in self.optional_targets:
+            if t not in OPTIONAL_TARGETS:
+                continue
+            if not [f for f in self.of_type("F") if t in f.targets]:
+                r.err(f"[target] '{t}' is declared in 01-prd targets but no F has Target: {t}", 1)
+            if self.of_type("SCR", active_only=False) and not [s for s in self.of_type("SCR") if s.surface == t]:
+                r.err(f"[target] '{t}' is declared in 01-prd targets but no SCR has Surface: {t}", 3)
+
+    def inventory_plan(self):
+        """F mapped to screens in _inventory.md (lines holding both F-xx and SCR-xx)."""
+        planned = defaultdict(set)
+        inv = next((f for f in self.files if f.kind == "inventory"), None)
+        if not inv:
+            return planned
+        for line in inv.lines:
+            ids = ID_RE.findall(line)
+            scr = [i for i in ids if id_type(i) == "SCR"]
+            for i in ids:
+                if id_type(i) == "F":
+                    planned[i].update(scr)
+        return planned
+
+    def _check_screen_kinds(self, r):
+        """iPhone splash/onboarding must be numbered before every main screen; at most 1 splash."""
+        first, main, splash = [], [], []
+        for s in self.of_type("SCR"):
+            kind = clean_enum(s.fields.get("Kind", "main")) or "main"
+            if kind not in SCR_KINDS:
+                r.err(f"[field] {s.file}:{s.line}: Kind '{kind}' is invalid (main | splash | onboarding)", 3)
+                continue
+            if kind != "main" and s.surface != BASE_TARGET:
+                r.err(f"[onboarding] {s.file}:{s.line}: Kind: {kind} is only allowed on Surface: {BASE_TARGET}", 3)
+                continue
+            if s.surface != BASE_TARGET:
+                continue
+            (first if kind != "main" else main).append(s)
+            if kind == "splash":
+                splash.append(s)
+        if len(splash) > 1:
+            r.err(f"[onboarding] {len(splash)} splash screens (" + ", ".join(x.id for x in splash) + "); at most 1", 3)
+        if first and main:
+            top = max(first, key=lambda x: id_number(x.id))
+            low = min(main, key=lambda x: id_number(x.id))
+            if id_number(top.id) > id_number(low.id):
+                r.err(f"[onboarding] {top.id} ({clean_enum(top.fields.get('Kind'))}) must be numbered before every main screen, but main screen {low.id} has a lower number", 3)
+
+    def _check_coverage(self, r):
+        self._check_screen_kinds(r)
+        no_screen_files = not self.of_type("SCR", active_only=False)
+        planned = self.inventory_plan()
+        for f in self.of_type("F"):
+            if clean_enum(f.fields.get("Priority", "")) in ("Must", "Should"):
+                kids = [c for c in self.children.get(f.id, ()) if id_type(c) in ("SCR", "SCR.B")]
+                if no_screen_files and planned.get(f.id):
+                    kids = list(planned[f.id])
+                if not kids:
+                    r.err(f"[coverage] {f.id} ({f.fields.get('Priority')}) has no screen serving it", 3)
+        for s in self.of_type("SCR"):
+            if ("WF-" + s.id) not in self.by_id:
+                r.err(f"[coverage] {s.id} has no wireframe WF-{s.id}", 4)
+        wf_refs = set()
+        for w in self.of_type("WF"):
+            wf_refs |= set(w.trace) | w.body_refs
+        for t in ("DD", "TOK"):
+            for d in self.of_type(t):
+                if d.id not in wf_refs:
+                    r.warn(f"[coverage] {d.id} is not used by any wireframe", 4)
+        for b in self.of_type("SCR.B"):
+            if clean_enum(b.fields.get("Static", "")).lower() == "true":
+                continue
+            if not [c for c in self.children.get(b.id, ()) if id_type(c) == "FR"]:
+                r.err(f"[coverage] {b.id} has no FR (mark Static: true if the block is static)", 6)
+        for fr in self.of_type("FR"):
+            if not [c for c in self.children.get(fr.id, ()) if id_type(c) == "PH.T"]:
+                r.err(f"[coverage] {fr.id} has no task in the roadmap", 7)
+
+    def _check_flows(self, r):
+        edges = self.of_type("FL.E")
+        screens = {s.id for s in self.of_type("SCR")}
+        # Widget and extension surfaces are entered by the system, not by navigation.
+        roots = {s.id for s in self.of_type("SCR")
+                 if s.surface == "widget" or s.surface.startswith("extension:")}
+        in_edge = set()
+        out = defaultdict(set)
+        incoming_nav = defaultdict(set)
+        starts = set(roots)
+        for e in edges:
+            frm = e.fields.get("From", "").strip().strip("`")
+            to = e.fields.get("To", "").strip().strip("`")
+            nav = clean_enum(e.fields.get("Nav", ""))
+            in_edge.update([frm, to])
+            if frm.startswith("ENTRY:"):
+                starts.add(to)
+            else:
+                out[frm].add(to)
+            incoming_nav[to].add(nav)
+        for s in sorted(screens):
+            if s not in in_edge:
+                r.err(f"[flow] {s} is not part of any FL.E edge", 5)
+        if self.layer >= 5 and edges and not (starts - roots):
+            r.err("[flow] no edge starts from ENTRY:<name>", 5)
+        seen, stack = set(starts), list(starts)
+        while stack:
+            cur = stack.pop()
+            for nxt in out.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        for s in sorted(screens & in_edge - seen):
+            r.err(f"[flow] {s} is not reachable from any entry point", 5)
+        for s in sorted(screens):
+            if incoming_nav[s] & {"fullScreenCover", "replace"} and not out.get(s):
+                r.err(f"[flow] {s} is entered by {'/'.join(sorted(incoming_nav[s] & {'fullScreenCover', 'replace'}))} but has no outgoing edge (dead end)", 5)
+        for fl in self.of_type("FL"):
+            if not [x for x in self.by_id if x.startswith(fl.id + ".E")]:
+                r.err(f"[flow] {fl.id} has no edges", 5)
+
+    def _check_roadmap(self, r):
+        phases = sorted(self.of_type("PH"), key=lambda p: id_number(p.id))
+        if self.layer >= 7 and len(phases) < MIN_PHASES:
+            r.err(f"[roadmap] only {len(phases)} phases, at least {MIN_PHASES} required", 7)
+        for p in phases:
+            deps = ID_RE.findall(p.fields.get("Depends", ""))
+            for d in deps:
+                if d not in self.by_id:
+                    continue
+                if id_type(d) != "PH" or id_number(d) >= id_number(p.id):
+                    r.err(f"[roadmap] {p.id} Depends: {d} — may only depend on a lower-numbered phase", 7)
+            if not [x for x in self.by_id if x.startswith(p.id + ".T")]:
+                r.err(f"[roadmap] {p.id} has no tasks", 7)
+        ranked = [(p, release_rank(p.fields.get("Release", ""))) for p in phases]
+        ranked = [(p, k) for (p, k) in ranked if k is not None]
+        for (a, ka), (b, kb) in zip(ranked, ranked[1:]):
+            if kb < ka:
+                r.err(f"[roadmap] {b.id} ({clean_enum(b.fields.get('Release'))}) comes after {a.id} ({clean_enum(a.fields.get('Release'))}) — order phases by release", 7)
+        if not phases:
+            return
+        phase_release = {p.id: clean_enum(p.fields.get("Release", "")) for p in phases}
+        for f in self.of_type("F"):
+            if clean_enum(f.fields.get("Release", "")) != "MVP":
+                continue
+            rels = {phase_release.get(id_container(t)) for t in self.descendants(f.id) if id_type(t) == "PH.T"}
+            if rels and "MVP" not in rels:
+                r.warn(f"[release] {f.id} ships in MVP but its tasks only sit in {', '.join(sorted(x for x in rels if x))} phases", 7)
+        tasks = self.of_type("PH.T")
+        for t in self.optional_targets:
+            hits = [x for x in tasks if any(
+                (id_type(a) == "SCR" and self.by_id.get(a) and self.by_id[a].surface == t) or
+                (id_type(a) == "F" and self.by_id.get(a) and t in self.by_id[a].targets)
+                for a in self.ancestors(x.id))]
+            if not hits:
+                r.warn(f"[target] '{t}' has no roadmap task", 7)
+
+    def _check_fanin(self, r):
+        counts = defaultdict(lambda: defaultdict(int))
+        totals = defaultdict(int)
+        for it in self.by_id.values():
+            if not it.active or not it.trace:
+                continue
+            totals[it.type] += 1
+            for p in set(it.trace):
+                counts[p][it.type] += 1
+        for p, per in counts.items():
+            for t, n in per.items():
+                if totals[t] >= 6 and n / totals[t] >= 0.6:
+                    r.warn(f"[token tracing?] {n}/{totals[t]} {t} items all trace to {p} — re-check each Trace line")
+
+    def _check_cr(self, r):
+        for cr in self.of_type("CR", active_only=False):
+            if clean_enum(cr.fields.get("Status", "")) != "open":
+                continue
+            for a in ID_RE.findall(cr.fields.get("Affects", "")):
+                it = self.by_id.get(a)
+                if not it:
+                    continue
+                f = next((x for x in self.files if x.rel == it.file), None)
+                if f and f.status == "approved":
+                    r.warn(f"[CR] {cr.id} is open and affects {a} in approved file {f.rel}")
+
+
+# ---------------------------------------------------------------- output files
+
+def esc(s):
+    return s.replace("|", "\\|")
+
+
+def write_registry(m, report):
+    stale = {f.rel: (name, ver, cur) for (f, name, ver, cur) in m.stale_files()}
+    out = ["# Registry", "",
+           f"> Generated by ios-trace on {date.today().isoformat()}. **Do not edit by hand.**", "",
+           f"Market: {m.market_mode} · Targets: {', '.join(m.targets)}", "",
+           "## Files", "",
+           "| File | Version | Status | Built from | Drift |", "|---|---|---|---|---|"]
+    for f in m.files:
+        if f.kind is None:
+            continue
+        drift = ""
+        if f.rel in stale:
+            name, ver, cur = stale[f.rel]
+            drift = f"⚠️ {name} {ver}→{cur}"
+        ver = f.fm.get("version", "") if f.fm else ""
+        out.append(f"| `{f.rel}` | {ver} | {f.status or '—'} | {', '.join(f.built_from) or '—'} | {drift} |")
+    out += ["", "## IDs", "",
+            f"Total: {len(m.by_id)} IDs · Errors: {len(report.errors)} · Warnings: {len(report.warnings)}", "",
+            "| ID | Type | Title | Location | Status | Trace |", "|---|---|---|---|---|---|"]
+
+    def sort_key(i):
+        it = m.by_id[i]
+        return (LAYER.get(it.type, 9), it.file, it.line)
+
+    for iid in sorted(m.by_id, key=sort_key):
+        it = m.by_id[iid]
+        trace = ", ".join(it.trace)
+        if it.type == "FL.E":
+            trace = f"{it.fields.get('From', '?')} → {it.fields.get('To', '?')} ({clean_enum(it.fields.get('Nav', '?'))})"
+        out.append(f"| `{iid}` | {it.type} | {esc(it.title)} | {it.file}:{it.line} | {it.status} | {esc(trace)} |")
+    with open(os.path.join(m.spec_dir, "00-registry.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out) + "\n")
+
+
+def write_matrix(m, report):
+    def containers(ids, base_type, sub_type):
+        res = set()
+        for i in ids:
+            ty = id_type(i)
+            if ty == base_type:
+                res.add(i)
+            elif ty == sub_type:
+                res.add(id_container(i))
+        return res
+
+    out = ["# Traceability Matrix", "",
+           f"> Generated by ios-trace on {date.today().isoformat()}. **Do not edit by hand.**", "",
+           f"Checked up to layer: {m.layer:02d}", "",
+           "## Features → full chain", "",
+           "| F | Priority | Release | Target | SCR | WF | FL | FR | PH |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    for f in sorted(m.of_type("F", active_only=False), key=lambda x: x.id):
+        d = m.descendants(f.id)
+        scr = containers(d, "SCR", "SCR.B")
+        wf = {i for i in d if id_type(i) == "WF"} | {"WF-" + s for s in scr if ("WF-" + s) in m.by_id}
+        fl = containers(d, "FL", "FL.E")
+        frs = {i for i in d if id_type(i) == "FR"}
+        ph = containers(d, "PH", "PH.T")
+        cell = lambda s: ", ".join(sorted(s)) or "—"
+        name = f.id + ("" if f.active else " ~~deprecated~~")
+        out.append(f"| {name} · {esc(f.title)} | {clean_enum(f.fields.get('Priority', '—'))} | "
+                   f"{clean_enum(f.fields.get('Release', '—'))} | {', '.join(f.targets)} | "
+                   f"{cell(scr)} | {cell(wf)} | {cell(fl)} | {cell(frs)} | {cell(ph)} |")
+
+    out += ["", "## Coverage", "", "| Check | Pass | Total | % |", "|---|---|---|---|"]
+
+    def row(label, ok, total, layer):
+        if layer > m.layer:
+            out.append(f"| {label} | — | — | not yet applied |")
+        else:
+            pct = f"{(100 * ok // total) if total else 100}%"
+            out.append(f"| {label} | {ok} | {total} | {pct} |")
+
+    must = [f for f in m.of_type("F") if clean_enum(f.fields.get("Priority", "")) in ("Must", "Should")]
+    row("Must/Should F with a screen", sum(1 for f in must if any(id_type(c) in ("SCR", "SCR.B") for c in m.children.get(f.id, ()))), len(must), 3)
+    scrs = m.of_type("SCR")
+    row("SCR with a wireframe", sum(1 for s in scrs if "WF-" + s.id in m.by_id), len(scrs), 4)
+    edge_scr = set()
+    for e in m.of_type("FL.E"):
+        edge_scr.update([e.fields.get("From", "").strip("` "), e.fields.get("To", "").strip("` ")])
+    row("SCR in a flow", sum(1 for s in scrs if s.id in edge_scr), len(scrs), 5)
+    blocks = [b for b in m.of_type("SCR.B") if clean_enum(b.fields.get("Static", "")).lower() != "true"]
+    row("SCR.B with an FR", sum(1 for b in blocks if any(id_type(c) == "FR" for c in m.children.get(b.id, ()))), len(blocks), 6)
+    frs = m.of_type("FR")
+    row("FR with a task", sum(1 for x in frs if any(id_type(c) == "PH.T" for c in m.children.get(x.id, ()))), len(frs), 7)
+    row(f"Phases ≥ {MIN_PHASES}", min(len(m.of_type('PH')), MIN_PHASES), MIN_PHASES, 7)
+    for t in m.optional_targets:
+        row(f"Target {t}: SCR with Surface", 1 if any(s.surface == t for s in scrs) else 0, 1, 3)
+
+    out += ["", "## Errors", ""] + ([f"- {e}" for e in report.errors] or ["None."])
+    out += ["", "## Warnings", ""] + ([f"- {w}" for w in report.warnings] or ["None."])
+    with open(os.path.join(m.spec_dir, "00-matrix.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out) + "\n")
+
+
+# ---------------------------------------------------------------- commands
+
+def cmd_scan(args):
+    m = Model(args.spec, args.layer)
+    report = m.check()
+    write_registry(m, report)
+    write_matrix(m, report)
+    print(f"ios-trace · {len(m.files)} files · {len(m.by_id)} IDs · checked up to layer {m.layer:02d}")
+    print(f"Errors: {len(report.errors)} · Warnings: {len(report.warnings)}")
+    for e in report.errors:
+        print("  ❌ " + e)
+    for w in report.warnings:
+        print("  ⚠️  " + w)
+    if report.skipped:
+        print("Checks not yet applied for layer: " + ", ".join(f"{x:02d}" for x in sorted(report.skipped)))
+    print("Wrote spec/00-registry.md and spec/00-matrix.md")
+    return 1 if report.errors else 0
+
+
+def cmd_gate(args):
+    m = Model(args.spec)
+    ok = True
+    for target in args.targets:
+        target = target.rstrip("/")
+        if target.endswith(".md"):
+            target = target[:-3]
+        matched = [f for f in m.files if f.kind and (f.rel[:-3] == target or f.rel.startswith(target + "/"))]
+        if not matched:
+            if target == "00-market" and m.market_mode == "skipped":
+                print("✅ 00-market: skipped (01-prd market: skipped)")
+                continue
+            print(f"❌ {target}: no file yet")
+            ok = False
+            continue
+        for f in matched:
+            if f.status == "approved":
+                print(f"✅ {f.rel}: approved")
+            else:
+                print(f"❌ {f.rel}: {f.status or 'no status'} — needs user approval (approved)")
+                ok = False
+    norm = [t.rstrip("/")[:-3] if t.rstrip("/").endswith(".md") else t.rstrip("/") for t in args.targets]
+    for (f, name, ver, cur) in m.stale_files():
+        if any(f.rel[:-3] == t or f.rel.startswith(t + "/") for t in norm):
+            print(f"⚠️  {f.rel}: written from {name}@{ver}, upstream is now {cur} (stale)")
+            ok = False
+    return 0 if ok else 1
+
+
+def cmd_next_id(args):
+    m = Model(args.spec)
+    t = args.type.strip()
+    pool = set(m.by_id) | m.old_ids | {r[0] for r in m.refs if r[1] == "03-screens/_inventory.md"}
+    if "." in t:
+        base, letter = t.split(".", 1)
+        letter = letter.rstrip("0123456789")
+        nums = [id_number(i) for i in pool if i.startswith(base + "." + letter)
+                and re.fullmatch(re.escape(base + "." + letter) + r"\d+", i)]
+        n = max(nums, default=0) + 1
+        print(f"{base}.{letter}{n}" if letter == "AC" else f"{base}.{letter}{n:02d}")
+        return 0
+    prefix = t.rstrip("-")
+    if prefix not in LAYER or prefix in ("WF",):
+        print("Invalid type. Use: MKT KPI PER F NFR DD TOK SCR FL FR DM PH CR, or SCR-05.B, FL-02.E, FR-018.AC, PH-09.T")
+        return 2
+    nums = [id_number(i) for i in pool if "." not in i and i.rsplit("-", 1)[0] == prefix]
+    n = max(nums, default=0) + 1
+    print(f"{prefix}-{n:03d}" if prefix == "FR" else f"{prefix}-{n:02d}")
+    return 0
+
+
+def cmd_context(args):
+    m = Model(args.spec)
+    iid = args.id
+    it = m.by_id.get(iid)
+    if not it:
+        print(f"{iid} is not defined")
+        return 1
+
+    def show(ids):
+        for i in sorted(ids, key=lambda x: (LAYER.get(id_type(x), 9), x)):
+            x = m.by_id.get(i)
+            if x:
+                print(f"  {i:<20} {x.file}:{x.line}  {x.title}")
+            elif i.startswith("ENTRY:"):
+                print(f"  {i}")
+
+    print(f"{iid} · {it.title}  ({it.file}:{it.line})")
+    print("Upstream (read these to understand this item):")
+    show(m.ancestors(iid))
+    subs = [x for x in m.by_id if x.startswith(iid + ".")]
+    if subs:
+        print("Sub-items:")
+        show(subs)
+    desc = set(m.descendants(iid))
+    for s in subs:
+        desc |= m.descendants(s)
+    if it.type == "SCR":
+        edges = m.edges_touching(iid)
+        if edges:
+            print("Flow edges into / out of this screen:")
+            show(edges)
+            for e in edges:
+                desc |= m.descendants(e)
+    if desc:
+        print("Downstream (affected when this item changes):")
+        show(desc)
+    return 0
+
+
+def cmd_mark_stale(args):
+    m = Model(args.spec)
+    done = set()
+    for (f, name, ver, cur) in m.stale_files():
+        if f.rel in done:
+            continue
+        path = os.path.join(args.spec, f.rel)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        new = re.sub(r"(?m)^status:.*$", "status: stale", text, count=1)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(new)
+        done.add(f.rel)
+        print(f"stale: {f.rel} (written from {name}@{ver}, now {cur})")
+    if not done:
+        print("No drifted files.")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="ios-trace — check ID traceability in spec/")
+    ap.add_argument("--spec", default="spec", help="spec directory (default ./spec)")
+    sub = ap.add_subparsers(dest="cmd")
+    p = sub.add_parser("scan")
+    p.add_argument("--layer", type=int, default=None, help="only apply checks up to this layer (1–7)")
+    p = sub.add_parser("gate")
+    p.add_argument("targets", nargs="+")
+    p = sub.add_parser("next-id")
+    p.add_argument("type")
+    p = sub.add_parser("context")
+    p.add_argument("id")
+    sub.add_parser("mark-stale")
+    args = ap.parse_args()
+    if not args.cmd:
+        args.cmd = "scan"
+        args.layer = None
+    if not os.path.isdir(args.spec):
+        print(f"Directory {args.spec}/ not found. Run from the project root or pass --spec.")
+        return 2
+    return {"scan": cmd_scan, "gate": cmd_gate, "next-id": cmd_next_id,
+            "context": cmd_context, "mark-stale": cmd_mark_stale}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

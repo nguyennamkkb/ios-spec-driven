@@ -1,14 +1,14 @@
 # Change Requests
 
-Đề xuất sửa tầng trên, do các skill ghi khi phát hiện thiếu/sai. Chỉ người dùng đổi `Status` (open → accepted / rejected). Không xoá mục; CR đã xử lý giữ lại làm lịch sử.
+Proposals to change an upstream layer, written by the skills when they find something missing or wrong. Only the user changes `Status` (open → accepted / rejected). Never delete an item; handled CRs stay as history.
 
 ## Change requests
 
-### CR-01 · <vấn đề, một câu>
-Raised-by: <tên skill>
-Affects: <các ID bị ảnh hưởng>
+### CR-01 · <problem, one sentence>
+Raised-by: <skill name>
+Affects: <affected IDs>
 Status: open
 
-- Phát hiện khi: <đang làm gì, ở file nào>
-- Đề xuất: <thay đổi cụ thể ở tầng trên>
-- Ảnh hưởng nếu chấp nhận: <các tầng dưới cần chạy lại>
+- Found while: <what you were doing, in which file>
+- Proposal: <concrete change to the upstream layer>
+- Impact if accepted: <downstream layers to re-run>

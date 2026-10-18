@@ -1,0 +1,324 @@
+# Spec Conventions — ios-* skill set
+
+Version 1.3 · Shared rules for the 8 skills: `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`.
+
+Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
+
+---
+
+## 1. Scope
+
+- Platform: **iOS, SwiftUI**. iPhone is always the base target; watchOS, widgets and app extensions are optional targets declared in `01-prd.md` (see 4.2 and 5.3). The minimum iOS version is fixed by an `NFR` in `01-prd.md`.
+- Language: every spec file is written in **English**. Quoted user-facing copy stays in the product's UI language and is marked as UI copy.
+- `ios-roadmap` output must be usable as input to `/q-plan`.
+
+## 2. Layout
+
+```
+spec/
+├── 00-registry.md          ← ios-trace (generated, never edit by hand)
+├── 00-matrix.md            ← ios-trace (generated, never edit by hand)
+├── 00-change-requests.md   ← every skill (upstream change proposals, see 10.2)
+├── 00-market.md            ← ios-prd step A (optional: market research + business)
+├── 01-prd.md               ← ios-prd step B
+├── 02-design-direction.md  ← ios-design-direction
+├── 03-screens/             ← ios-screens
+│   ├── _inventory.md       ←   screen inventory (internal gate)
+│   └── SCR-01-<slug>.md …
+├── 04-wireframes/          ← ios-wireframe     (WF-SCR-01.md …)
+├── 05-flows.md             ← ios-flow
+├── 06-logic/               ← ios-logic
+│   ├── FR-<group>.md …
+│   └── data-model.md
+└── 07-roadmap.md           ← ios-roadmap
+```
+
+- Each skill **writes only** to its own location (and `00-change-requests.md`). It may **read** every upstream file.
+- File slugs: lowercase ASCII, words joined by `-`. Example: `SCR-03-mood-checkin.md`.
+- `00-market.md` and `01-prd.md` are both layer 1. `00-market.md` is optional (see 5.2).
+
+## 3. ID system
+
+### 3.1 Prefixes
+
+| Prefix | Meaning | Format | Example | Defined in |
+|---|---|---|---|---|
+| `MKT` | Market / competitor insight | `MKT-NN` | `MKT-04` | 00-market |
+| `KPI` | Business metric | `KPI-NN` | `KPI-02` | 00-market |
+| `PER` | Persona | `PER-NN` | `PER-01` | 01-prd |
+| `F` | Feature | `F-NN` | `F-07` | 01-prd |
+| `NFR` | Non-functional requirement | `NFR-NN` | `NFR-02` | 01-prd |
+| `DD` | Design principle | `DD-NN` | `DD-03` | 02-design-direction |
+| `TOK` | Design token | `TOK-NN` | `TOK-12` | 02-design-direction |
+| `SCR` | Screen (or surface: watch, widget, extension) | `SCR-NN` | `SCR-05` | 03-screens |
+| `SCR.B` | Functional block inside a screen | `SCR-NN.BNN` | `SCR-05.B02` | 03-screens |
+| `WF` | Wireframe of a screen | `WF-SCR-NN` | `WF-SCR-05` | 04-wireframes |
+| `WF.S` | Wireframe state | `WF-SCR-NN.S-<state>` | `WF-SCR-05.S-empty` | 04-wireframes |
+| `FL` | User flow | `FL-NN` | `FL-02` | 05-flows |
+| `FL.E` | Edge between two screens | `FL-NN.ENN` | `FL-02.E04` | 05-flows |
+| `FR` | Functional requirement | `FR-NNN` | `FR-018` | 06-logic |
+| `FR.AC` | Acceptance criterion | `FR-NNN.ACN` | `FR-018.AC2` | 06-logic |
+| `DM` | Data entity | `DM-NN` | `DM-03` | 06-logic |
+| `PH` | Phase | `PH-NN` | `PH-09` | 07-roadmap |
+| `PH.T` | Task inside a phase | `PH-NN.TNN` | `PH-09.T03` | 07-roadmap |
+| `CR` | Upstream change request | `CR-NN` | `CR-03` | 00-change-requests |
+
+`N` is a digit, always zero-padded (`F-07`, never `F-7`). `FR` uses 3 digits, every other type 2.
+
+### 3.2 Allowed wireframe states
+
+`S-default`, `S-empty`, `S-loading`, `S-error`, `S-success`, `S-offline`, `S-permission`, `S-placeholder` (widget placeholder / redacted content).
+Need another state? Add it to this list first (bump the convention version); never invent one ad hoc.
+
+### 3.3 Canonical regex (used by ios-trace)
+
+```
+\b(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|FL|FR|DM|PH|CR)-\d{2,3}(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?\b
+```
+
+## 4. Definitions and references
+
+**Define** an ID exactly once across `spec/`, with a heading of the form `ID · Title` (the `·` is mandatory), followed by field lines:
+
+```markdown
+### F-07 · Log a mood in 3 seconds
+Trace: MKT-02, PER-01
+Priority: Must
+Release: MVP
+Status: active
+```
+
+- Field lines sit **directly under the heading**, each starting at column 0, as `Name: value`.
+- Sub-items (`SCR-NN.BNN`, `FL-NN.ENN`, `FR-NNN.ACN`, `PH-NN.TNN`, `WF-SCR-NN.S-…`) use a heading one level below their parent, same pattern.
+
+**Reference** an ID by writing the ID only, never by copying its content. Example: "This block serves `F-07` and follows `DD-02`."
+
+### 4.1 Fields
+
+| Field | Used by | Values |
+|---|---|---|
+| `Trace:` | every item except `MKT`, `CR`, `PH` | comma-separated upstream IDs |
+| `Status:` | every item | `active` (default) or `deprecated` |
+| `Source:` | `MKT` (required) | a link you actually opened |
+| `Collected:` | `MKT` (required) | `YYYY-MM-DD` — date the source was read |
+| `Priority:` | `F` (required) | `Must`, `Should`, `Could`, `Won't` |
+| `Release:` | `F` (required unless `Won't`), `PH` (required) | `MVP`, `v1.1`, `v1.2`, `v2` … (`Won't` features: `none`) |
+| `Target:` | `F` | targets from `01-prd` frontmatter, comma-separated; default `iphone` |
+| `KPI:` | `F` (optional) | `KPI-NN` that measures the feature |
+| `Kind:` | `SCR` | `main` (default), `splash` or `onboarding` — splash/onboarding only on `Surface: iphone` |
+| `Surface:` | `SCR` | `iphone` (default), `watch`, `widget`, `extension:<type>`; must be a declared target |
+| `Static:` | `SCR.B` | `true` when the block only shows static content and needs no logic |
+| `From:` / `To:` | `FL.E` (required) | `SCR-NN`, or `From: ENTRY:<name>` for an entry point |
+| `Nav:` | `FL.E` (required) | `push`, `sheet`, `fullScreenCover`, `tab`, `replace`, `pop`, `dismiss`, `open-app` (widget / extension / watch hands off to the iPhone app) |
+| `Depends:` | `PH` | `PH-NN` list that must finish first |
+| `QPlan:` | `PH` | suggested `/q-plan` level: `L1`–`L4` |
+| `Raised-by:` / `Affects:` | `CR` (required) | skill name / affected IDs |
+
+Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deeplink`, `shortcut`, `live-activity`, `watch-launch`, `extension`.
+
+### 4.2 Frontmatter keys owned by `01-prd.md`
+
+| Key | Values | Meaning |
+|---|---|---|
+| `market:` | `researched` (default) or `skipped` | whether `00-market.md` exists for this project |
+| `targets:` | `iphone[, watch][, widget][, extension:<type>…]` | `iphone` is mandatory. Extension types: `share`, `action`, `notification`, `intents`, `keyboard`, `safari`. Live Activities belong to `widget` |
+
+## 5. Traceability rules
+
+### 5.1 What each type must point to
+
+| Item | `Trace:` must contain at least one |
+|---|---|
+| `MKT` | — (root; `Source:` + `Collected:` required) |
+| `KPI` | `MKT` |
+| `PER` | `MKT` (none when `market: skipped`) |
+| `F` | `MKT` or `PER` (`PER` when `market: skipped`) |
+| `NFR` | `F`, `PER` or `MKT` (`F` or `PER` when `market: skipped`) |
+| `DD` | `PER` or `NFR` |
+| `TOK` | `DD` |
+| `SCR` | `F` or `NFR` |
+| `SCR.B` | `F` or `NFR` |
+| `WF-SCR` | `SCR` **and** `DD` |
+| `WF.S` | — (belongs to its `WF-SCR`) |
+| `FL` | `F` |
+| `FL.E` | — (uses `From:` / `To:` instead of `Trace:`) |
+| `FR` | `SCR.B` or `FL.E` |
+| `FR.AC` | — (belongs to its `FR`) |
+| `DM` | `FR` |
+| `PH` | — (uses `Depends:`) |
+| `PH.T` | `FR`, `SCR`, `DM`, `TOK` or `NFR` |
+| `CR` | — (uses `Affects:`) |
+
+### 5.2 Market research is optional
+
+`ios-prd` asks whether to run market research.
+
+- **Researched** — `00-market.md` exists, `01-prd.md` has `market: researched`. Personas and features trace to `MKT`.
+- **Skipped** — no `00-market.md`, `01-prd.md` has `market: skipped`. Personas need no trace, features trace to `PER`, every competitor or market claim in the PRD is an `Assumption:`, and `ios-design-direction` builds visual positioning from competitors the user names (marked `Assumption:`).
+
+### 5.3 Targets
+
+`iphone` is always built. Each optional target declared in `01-prd` `targets:` must have at least one `F` with that `Target:`, at least one `SCR` with that `Surface:`, and roadmap tasks. Widget and extension surfaces are entered by the system, so they count as flow roots; watch surfaces are reached from `ENTRY:watch-launch`.
+
+### 5.4 Checks ios-trace runs
+
+| Check | Level |
+|---|---|
+| `01-prd` `market:` matches whether `00-market.md` exists | Error |
+| `targets:` includes `iphone`; every value is a known target | Error |
+| Every optional target has an `F` (`Target:`) and an `SCR` (`Surface:`) | Error |
+| `SCR` `Surface:` and `F` `Target:` only use declared targets | Error |
+| Every `F` has `Release:`; every `Must` ships in `MVP` | Error |
+| Every Must/Should `F` has ≥1 `SCR` or `SCR.B` pointing to it (before screen files exist: listed in `_inventory.md`) | Error |
+| iPhone `Kind: splash`/`onboarding` screens are numbered below every main iPhone screen; at most 1 splash | Error |
+| Every `SCR` has exactly 1 `WF-SCR` | Error |
+| Every `SCR` appears in ≥1 `FL.E` | Error |
+| Every `SCR` is reachable from an `ENTRY:` (or is a widget / extension root) | Error |
+| `SCR` entered by `fullScreenCover`/`replace` with no outgoing edge (dead end) | Error |
+| Every `SCR.B` has ≥1 `FR` (except `Static: true` blocks) | Error |
+| Every `FR` has ≥1 `PH.T` | Error |
+| Roadmap has ≥15 `PH`; `Depends:` only points to lower-numbered phases; every `PH` has `Release:` and phases are ordered by release | Error |
+| `MKT` without `Source:` or `Collected:` | Error |
+| Missing required field or `Trace:` of the wrong type (orphan) | Error |
+| ID defined twice | Error |
+| ID referenced but never defined | Error |
+| ID in the previous registry has vanished | Error |
+| File missing a required heading of its template | Error |
+| `## Self-check` still holds ❌ or ⬜ (unchecked) | Error |
+| Wireframe contains color codes, px/pt, coordinates or box-drawing characters | Error |
+| `KPI` not measured by any `F` | Warning |
+| MVP `F` whose tasks only sit in later-release phases | Warning |
+| Optional target with no roadmap task | Warning |
+| `DD` / `TOK` not referenced by any `WF-SCR` | Warning |
+| ID referencing a `deprecated` item | Warning |
+| One ID traced unusually often (suspected token tracing) | Warning |
+| Vague word from 10.7 | Warning |
+| Open `CR` affecting an `approved` file | Warning |
+| File whose `built_from` is older than the upstream's current version (stale) | Warning |
+
+### 5.5 Required `##` headings per file
+
+| File | Headings (exact text) |
+|---|---|
+| `00-market.md` | `1. Competitors`, `2. Market insights`, `3. Business model`, `4. Business metrics`, `Open questions`, `Self-check`, `Changelog` |
+| `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `Open questions`, `Self-check`, `Changelog` |
+| `02-design-direction.md` | `1. Brand spirit`, `2. Visual positioning`, `3. Design principles`, `4. Design tokens`, `5. Motion and feedback`, `6. Accessibility`, `Open questions`, `Self-check`, `Changelog` (+ `7. Platform targets` when an optional target is declared) |
+| `03-screens/_inventory.md` | `Splash and onboarding`, `Screen inventory`, `F → SCR matrix`, `Features without screens`, `Self-check`, `Changelog` (+ `Other targets` when an optional target is declared) |
+| `03-screens/SCR-*.md` | `Goal`, `Usage context`, `Functional blocks`, `Implementation options`, `Delight moments`, `Edge cases`, `Self-check`, `Changelog` |
+| `04-wireframes/WF-SCR-*.md` | `References`, `Layout regions`, `Content slots`, `Interactions`, `States`, `Adaptivity`, `Self-check`, `Changelog` |
+| `05-flows.md` | `1. Entry points`, `2. Navigation structure`, `3. Flows`, `4. Overall map`, `Self-check`, `Changelog` |
+| `06-logic/FR-*.md` | `Requirements`, `Self-check`, `Changelog` |
+| `06-logic/data-model.md` | `Entities`, `Storage`, `Self-check`, `Changelog` |
+| `07-roadmap.md` | `1. Overview`, `2. Dependency graph`, `3. Phases`, `4. Risks`, `Self-check`, `Changelog` |
+| `00-change-requests.md` | `Change requests` |
+
+## 6. Frontmatter of every spec file
+
+```yaml
+---
+spec: 03-screens/SCR-05-mood-history
+version: 1.0
+status: draft
+built_from:
+  - 01-prd@1.2
+  - 02-design-direction@1.0
+updated: 2026-10-17
+---
+```
+
+- `spec` is the path relative to `spec/`, without `.md`.
+- `status`: `draft`, `review`, `approved` or `stale`.
+- `built_from` records the upstream versions at the time of writing. ios-trace compares them with current versions to detect drift and reports it in `00-registry.md`.
+- `stale` is only written by ios-trace's `mark-stale` command, after the user agrees. Never set it by hand.
+
+## 7. Approval gate (after each step)
+
+1. The skill finishes → sets `status: review`, runs ios-trace, presents: summary, number of new IDs, check results for its layer, open questions.
+2. The user approves → `status: approved` (the user edits it, or tells the agent to change exactly that line).
+3. A downstream skill **refuses to run** while an upstream file is not `approved` (ios-trace `gate`), and names the blocking file. `gate 00-market` passes when `01-prd` says `market: skipped`.
+
+## 8. Change and propagation
+
+- Fix the upstream layer first, then the downstream one. Never patch a downstream layer to paper over an upstream gap.
+- Every edit to an `approved` file: bump `version` (minor edit +0.1, structural change +1.0), set it back to `review`, and add a row to `## Changelog` at the end of the file listing the affected IDs.
+- **Never** reuse or renumber an ID. A dropped item gets `Status: deprecated` and stays in place.
+
+## 9. Writing rules
+
+- Each layer only adds new information; it never restates an upstream layer.
+- Separate **sourced facts** (`Source:`) from **assumptions** (lines starting with `Assumption:`).
+- No concrete values (color codes, font sizes, coordinates) outside `02-design-direction.md`. Downstream layers call tokens by ID.
+- `04-wireframes/` also follows the forbidden list in the `ios-wireframe` skill.
+
+## 10. Staying on course
+
+### 10.1 Mandatory stops
+
+The agent must **stop and ask** the user when:
+
+- An upstream layer contradicts itself, or lacks the information needed to write this layer.
+- A single file would need more than 3 `Assumption:` lines.
+- It wants to add something that cannot be traced upstream.
+- A check fails and cannot be fixed within this layer.
+
+### 10.2 Upstream change requests (CR)
+
+When an upstream layer is missing something or wrong, the agent **does not edit the upstream layer and does not add it on its own**. It adds an item to `spec/00-change-requests.md` (create it from the ios-trace template if missing):
+
+```markdown
+### CR-03 · Missing data export feature
+Raised-by: ios-screens
+Affects: F-04, PER-02
+Status: open
+
+Proposal: <concrete proposal>
+```
+
+CR `Status`: `open`, `accepted`, `rejected`. Only the user changes it. When `accepted`: re-run the affected layer's skill and bump `version`; ios-trace will flag downstream layers as stale.
+
+### 10.3 ID rules while working
+
+- **Never invent IDs.** Every referenced ID must exist in `00-registry.md`.
+- **New IDs** come from ios-trace `next-id` (highest number of that type, including `deprecated` and the previous registry, + 1).
+- **Edit in place.** When updating a file, edit item by item; never rewrite the whole file from scratch.
+- **No token tracing.** Every `Trace:` line must answer "how does this item serve that ID".
+
+### 10.4 No self-approval
+
+The agent may only set `status: draft` or `status: review`. Only the user decides `approved`.
+
+### 10.5 Read selectively and re-anchor
+
+- Read `00-registry.md` first, use `context <ID>` to learn which items to read, then read only those. Never load all of `spec/` when it is not needed.
+- When writing many files of one kind (screens, wireframes…): **one file at a time**. Before each file, re-read the skill's goal and forbidden list.
+
+### 10.6 Self-check
+
+Every spec file ends with `## Self-check` (before `## Changelog`), listing each criterion from the SKILL.md (the template ships them as ⬜), turned into ✅ or ❌. A file holding ❌ cannot move to `review`.
+
+### 10.7 No vague claims
+
+Do not use these words without concrete evidence: *user-friendly, clean, modern, intuitive, seamless, sleek, beautiful, delightful, smooth, optimal, easy to use*.
+Every claim comes with at least one of: a source ID, a number, or a "do / don't" example.
+
+## 11. ios-trace commands
+
+Every skill ships an identical copy at `scripts/trace.py` (next to its SKILL.md). Run it from the project root (where `spec/` lives); Python 3.8+, nothing to install. Below, `trace.py` is short for `python3 <running skill's directory>/scripts/trace.py`.
+
+| Command | What it does |
+|---|---|
+| `python3 trace.py scan` | Scan `spec/`, write `00-registry.md` and `00-matrix.md`, print errors/warnings. Exit code 1 on errors |
+| `python3 trace.py scan --layer 03` | Same, but only report errors for layers ≤ 03 (use while later layers are unwritten) |
+| `python3 trace.py gate 01-prd 02-design-direction` | Check those files are `approved` |
+| `python3 trace.py next-id F` | Next ID. Use `SCR-05.B`, `FL-02.E`, `FR-018.AC`, `PH-09.T` for sub-items |
+| `python3 trace.py context SCR-05` | List related IDs (up and down) with file and line |
+| `python3 trace.py mark-stale` | Write `status: stale` into the frontmatter of drifted files |
+
+## 12. Splash and onboarding first
+
+Splash and onboarding are every new user's first experience, and they decide when permissions are requested and which personalisation data the main screens use. Therefore:
+
+- **Step 3 (`ios-screens`)**: inventory, number (`SCR-01`… before every main screen) and write the splash + onboarding files first, following that skill's `references/onboarding-screens.md`.
+- **Step 4 (`ios-wireframe`)**: wireframe splash + onboarding (and the launch-screen region of the first screen) first, following `references/onboarding-wireframes.md`, then show the user before doing the main screens.
+- The launch screen is **not** an SCR and not a splash: it is only a static image resembling the first screen.
+- This rule applies to the iPhone surface. Watch, widget and extension surfaces are numbered after the iPhone screens.

@@ -4,93 +4,117 @@ version: 0.1
 status: draft
 built_from:
   - 01-prd@X.Y
+  - 00-market@X.Y
 updated: YYYY-MM-DD
 ---
 
-# Design Direction · <Tên app>
+<!-- Drop the `00-market@X.Y` line when 01-prd says `market: skipped`; delete this comment. -->
 
-## 1. Tinh thần thương hiệu
+# Design Direction · <App name>
 
-| Tính chất | Không phải | Phục vụ |
+## 1. Brand spirit
+
+| Quality | Not | Serves |
 |---|---|---|
-| <điềm tĩnh> | <buồn tẻ> | PER-01 |
+| <calm> | <dull> | PER-01 |
 
-## 2. Định vị thị giác
+## 2. Visual positioning
 
-### Đối thủ
+### Competitors
 
-| Đối thủ | Ngôn ngữ thị giác | Khoảng trống |
-|---|---|---|
-| | | |
+| Competitor | Visual language | Weakness we answer (from reviews) | Gap |
+|---|---|---|---|
+| | | <cite MKT, or `Assumption:` when market is skipped> | |
 
-### Các hướng đã đề xuất
+### Proposed directions
 
-1. **<Tên hướng A>** — <mô tả> · Hợp với: PER-.. · Rủi ro: …
-2. **<Tên hướng B>** — …
+1. **<Direction A name>** — <description> · Fits: PER-.. · Risk: … · On other targets: …
+2. **<Direction B name>** — …
 
-**Hướng được chọn:** <tên> — người dùng chọn ngày YYYY-MM-DD. <ghi chú nếu trộn>
+**Chosen direction:** <name> — chosen by the user on YYYY-MM-DD. <note if blended>
 
-## 3. Nguyên tắc thiết kế
+## 3. Design principles
 
-### DD-01 · <tên nguyên tắc>
+### DD-01 · <principle name>
 Trace: PER-01
 Status: active
 
-**Phân xử:** Khi phải chọn giữa … và …, … thắng.
+**Arbitration:** When … competes with …, … wins.
 
-- Làm: <ví dụ cụ thể>
-- Không làm: <ví dụ cụ thể>
+- Do: <concrete example>
+- Don't: <concrete example>
 
 ## 4. Design tokens
 
-### Màu
+### Color
 
 ### TOK-01 · color.surface.primary
 Trace: DD-01
 Status: active
 
-- Vai trò:
-- Không dùng cho:
-- Giá trị: để agent vẽ đề xuất theo DD-01 (chưa chốt)
+- Role:
+- Not for:
+- Value: drawing agent proposes per DD-01 (not confirmed)
 
 ### Typography
 
-### Spacing và bo góc
+### Spacing and corner radius
 
-### Material và elevation
+### Material and elevation
 
-### Icon
+### Icons
 
-## 5. Chuyển động và phản hồi
+## 5. Motion and feedback
 
-- Khi nào chuyển động:
-- Khi nào đứng yên:
-- Haptic theo hành động: <tham chiếu TOK haptic>
-- Khi bật Reduce Motion:
+- When things move:
+- When things stay still:
+- Haptics per action: <reference haptic TOKs>
+- With Reduce Motion on:
 
 ## 6. Accessibility
 
-- Dynamic Type: hỗ trợ tới cỡ <…>; khi chữ lớn thì <…>
-- Tương phản tối thiểu: <…>
+- Dynamic Type: supported up to <…>; at large sizes <…>
+- Minimum contrast: <…>
 - Dark mode: <…>
-- VoiceOver: <nguyên tắc đặt nhãn>
+- VoiceOver: <labelling principle>
 
-## Câu hỏi mở
+## 7. Platform targets
+
+<!-- Fill only when 01-prd `targets:` declares optional targets: one subsection per target.
+Delete this section's body and write `iPhone only.` when targets is just iphone — the heading itself stays. -->
+
+### <Watch | Widget | Extension: type>
+
+- DDs that apply: DD-01, …
+- DDs overridden: DD-0x — <how and why on this target>
+
+### TOK-NN · <watch.type.glance>
+Trace: DD-0x
+Status: active
+
+- Role:
+- Not for:
+- Value: drawing agent proposes per DD-0x (not confirmed)
+
+## Open questions
 
 -
 
 ## Self-check
 
-- ⬜ Người dùng đã chọn hướng (ghi ở mục 2)
-- ⬜ Mọi `DD` có `Trace:`, câu phân xử, Làm và Không làm
-- ⬜ Mọi `TOK` có `Trace:` tới DD và tên ngữ nghĩa
-- ⬜ Không có giá trị cụ thể nào người dùng chưa chốt
-- ⬜ Có quy định cho Dynamic Type, dark mode, Reduce Motion, tương phản
-- ⬜ Không mô tả màn hình cụ thể nào
-- ⬜ Không có từ chung chung thiếu bằng chứng
+- ⬜ The user chose a direction (recorded in section 2)
+- ⬜ Visual positioning cites MKT / competitor weaknesses, or is marked `Assumption:` when market is skipped
+- ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't
+- ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name
+- ⬜ No concrete value the user has not confirmed
+- ⬜ Dynamic Type, dark mode, Reduce Motion and contrast are covered
+- ⬜ No specific screen is described
+- ⬜ No vague words without evidence
+- ⬜ (optional targets only) Each optional target has a subsection stating which DDs apply or are overridden
+- ⬜ (optional targets only) Every target-specific `TOK` traces a DD; watch/widget tokens cover small-size legibility and tinted/accented rendering
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

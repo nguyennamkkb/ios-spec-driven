@@ -1,47 +1,77 @@
 ---
 name: ios-trace
-description: Người gác cổng ID của bộ spec iOS (ios-prd → ios-roadmap) — chạy script quét thư mục spec/ để sinh registry và ma trận truy vết, phát hiện ID mồ côi, trùng, bịa, biến mất, lỗ hổng coverage, file bị drift (stale), wireframe vẽ lén, và kiểm tra gate duyệt. Dùng khi người dùng hỏi về ID, ma trận, coverage, "còn thiếu gì", "spec có nhất quán không", muốn xem tác động khi sửa một mục, ghi đề xuất thay đổi (CR), hoặc gọi /ios-trace.
+description: ID gatekeeper of the iOS SwiftUI spec set (ios-prd → ios-roadmap) — runs a script over spec/ to build the ID registry and traceability matrix, and flags orphan, duplicate, undefined and vanished IDs, coverage gaps, market/PRD mode mismatches, undeclared or uncovered targets and surfaces, release and phase-order problems, unmeasured KPIs, stale (drifted) files, layout leaking into wireframes, and approval gates. Use whenever the user asks about IDs, the matrix, coverage, "what is missing", "is the spec consistent", whether a target (watch, widget, extension) is covered, the impact of changing an item, wants to record an upstream change request (CR), or calls /ios-trace.
 ---
 
-# ios-trace — Truy vết và kiểm tra spec
+# ios-trace — Traceability and spec checks
 
-Skill này không viết nội dung spec. Nó chạy script để trả lời chắc chắn những câu mà model hay đếm sai: ID nào chưa có màn hình, màn hình nào chưa có wireframe, FR nào chưa có task, file nào viết từ bản cũ của tầng trên. Bảy skill còn lại tự gọi script này ở đầu (gate) và cuối (scan) mỗi bước; người dùng cũng có thể gọi riêng.
+Position in the chain: **utility, any step** · Writes `spec/00-registry.md`, `spec/00-matrix.md` (generated) and `spec/00-change-requests.md` · Called by every other skill.
 
-## Trước khi bắt đầu
+This skill writes no spec content. It runs a script that answers with certainty the questions a model tends to miscount: which ID has no screen, which screen has no wireframe, which FR has no task, which declared target has no surface, which file was written from an old version of its upstream. The seven writing skills run this script at the start (gate) and end (scan) of every step; the user can also call it directly.
 
-`SKILL_DIR` = thư mục chứa file này. Đọc `SKILL_DIR/references/spec-conventions.md` nếu cần giải thích một luật. Chạy lệnh từ thư mục gốc dự án (nơi có `spec/`); cần Python 3.8+, không cần cài gì thêm.
+The chain it checks, in order: `00-market.md` (optional, `ios-prd` step A) → `01-prd.md` → `02-design-direction.md` → `03-screens/` → `04-wireframes/` → `05-flows.md` → `06-logic/` → `07-roadmap.md`.
 
-## Lệnh
+## Before you start
 
-| Mục đích | Lệnh |
+1. Let `SKILL_DIR` be the directory holding this SKILL.md.
+2. Read `SKILL_DIR/references/spec-conventions.md` when you need to explain a rule (checks in section 5.4, CRs in 10.2, commands in 11).
+3. Run every command from the project root (where `spec/` lives). Python 3.8+, nothing to install.
+
+## Commands
+
+| Purpose | Command |
 |---|---|
-| Quét và kiểm tra toàn bộ, ghi `00-registry.md` + `00-matrix.md` | `python3 SKILL_DIR/scripts/trace.py scan` |
-| Chỉ áp dụng kiểm tra tới một tầng | `python3 SKILL_DIR/scripts/trace.py scan --layer 3` |
-| Kiểm tra gate duyệt | `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-screens` |
-| ID kế tiếp | `python3 SKILL_DIR/scripts/trace.py next-id F` (hoặc `SCR-05.B`, `FL-02.E`, `FR-018.AC`, `PH-09.T`) |
-| Ngữ cảnh / tác động của một ID | `python3 SKILL_DIR/scripts/trace.py context SCR-05` |
-| Ghi `status: stale` cho file bị drift | `python3 SKILL_DIR/scripts/trace.py mark-stale` (chỉ sau khi người dùng đồng ý) |
+| Scan and check everything, write `00-registry.md` + `00-matrix.md` | `python3 SKILL_DIR/scripts/trace.py scan` |
+| Only report errors up to one layer | `python3 SKILL_DIR/scripts/trace.py scan --layer 3` |
+| Check approval gates | `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-screens` |
+| Next ID | `python3 SKILL_DIR/scripts/trace.py next-id F` (or `SCR-05.B`, `FL-02.E`, `FR-018.AC`, `PH-09.T`, `CR`) |
+| Context / impact of one ID | `python3 SKILL_DIR/scripts/trace.py context SCR-05` |
+| Write `status: stale` into drifted files | `python3 SKILL_DIR/scripts/trace.py mark-stale` (only after the user agrees) |
 
-`scan` tự đoán tầng hiện tại theo file có mặt (đã có `03-screens/` thì kiểm tới tầng 3), nên lỗi kiểu "F chưa có wireframe" không xuất hiện khi chưa tới bước wireframe.
+`scan` infers the current layer from the files present (once `03-screens/` exists it checks up to layer 3), so errors like "SCR has no wireframe" do not appear before the wireframe step.
 
-## Cách xử lý theo yêu cầu
+`gate 00-market` passes when `01-prd.md` says `market: skipped` — research was skipped on purpose, so there is no file to approve.
 
-**"Kiểm tra spec" / "còn thiếu gì":** chạy `scan`. Trình bày lỗi theo nhóm (cấu trúc, ID, coverage, flow, roadmap), mỗi nhóm nói **skill nào nên sửa** (tầng của file chứa lỗi). Không tự sửa nội dung spec của các bước khác — chỉ chỉ ra.
+## Handling requests
 
-**"Nếu đổi X thì ảnh hưởng gì":** chạy `context X`. Liệt kê các mục tầng dưới sẽ cần xem lại, theo file.
+**"Check the spec" / "what is missing":** run `scan`. Present findings grouped as in the table below, and for each group name **the skill that should fix it**. Never fix content of another step yourself — only point to it.
 
-**Có file stale:** báo người dùng file nào viết từ bản cũ của tầng trên. Hỏi họ muốn chạy lại skill tầng đó, hay đánh dấu `stale` (`mark-stale`) để xử lý sau.
+**"What happens if I change X":** run `context X`. List the downstream items that need review, by file.
 
-**Người dùng muốn đổi một tầng đã approved từ tầng dưới:** ghi một `CR` vào `spec/00-change-requests.md` (tạo từ `SKILL_DIR/assets/00-change-requests.template.md` nếu chưa có), ID bằng `next-id CR`, `Status: open`. Chỉ người dùng đổi trạng thái CR.
+**"Is target T covered?"** (watch, widget, `extension:<type>`): run `scan` and report the `[target]` findings for T — declared in `targets:`, at least one `F` with `Target: T`, at least one `SCR` with `Surface: T`, roadmap tasks. No `[target]` finding for T means it is covered up to the current layer; say which layers are not written yet.
 
-## Đọc kết quả
+**Stale files:** tell the user which files were written from an old version of their upstream. Ask whether to re-run that layer's skill now, or mark them `stale` (`mark-stale`) to handle later.
 
-- **Lỗi (❌)** chặn việc chuyển `review` → `approved`.
-- **Cảnh báo (⚠️)** cần người xem quyết định: token không ai dùng, trace dồn vào một ID (nghi trace đối phó), từ chung chung, tham chiếu tới mục deprecated, CR đang mở trên file đã duyệt, file stale.
-- `00-registry.md` và `00-matrix.md` là file sinh tự động — không sửa tay; sửa nguồn rồi chạy lại `scan`.
+**The user wants to change an approved upstream layer from a downstream step:** add a `CR` to `spec/00-change-requests.md` (create it from `SKILL_DIR/assets/00-change-requests.template.md` if missing), ID from `next-id CR`, `Status: open`. Only the user changes a CR's status.
 
-## Không làm
+## Reading the results
 
-- Không đổi `status` sang `approved` (chỉ người dùng quyết định).
-- Không xoá ID để hết lỗi — dùng `Status: deprecated`.
-- Không thêm dòng `Trace:` chỉ để script hết báo lỗi; nếu không có quan hệ thật, lỗ hổng là thật và cần được sửa ở tầng đúng.
+Every line starts with a tag. Group them like this:
+
+| Group | Tags | Fixed by |
+|---|---|---|
+| Structure | `[structure]`, `[file]`, `[heading]`, `[frontmatter]`, `[self-check]`, `[placeholder]`, `[format]`, `[state]` | the skill that owns the file |
+| IDs | `[orphan]`, `[field]`, `[sub-item]`, `[duplicate]`, `[undefined]`, `[vanished]`, `[deprecated]` | the skill that owns the file |
+| Market / PRD mode | `[prd]` (`market:` does not match whether `00-market.md` exists) | `ios-prd` |
+| Targets and surfaces | `[target]` in `01-prd.md` (unknown or missing `iphone`, undeclared `Target:`, target with no `F`) | `ios-prd` |
+| | `[target]` on a screen (undeclared `Surface:`, target with no `SCR`) | `ios-screens` |
+| | `[target] … has no roadmap task` | `ios-roadmap` |
+| Releases | `[release]` on an `F` (Must not in `MVP`, Won't with a release; a missing `Release:` shows as `[field]`) | `ios-prd` |
+| | `[release] … ships in MVP but its tasks only sit in …` | `ios-roadmap` |
+| KPI | `[kpi]` (KPI not measured by any `F`) | `ios-prd` (add `KPI:` to a feature, or drop the KPI) |
+| Coverage | `[coverage]` — F without screen → `ios-screens`; SCR without wireframe or unused DD/TOK → `ios-wireframe`; SCR.B without FR → `ios-logic`; FR without task → `ios-roadmap` | as listed |
+| Screens | `[onboarding]` (splash/onboarding numbering, surface) | `ios-screens` |
+| Flow | `[flow]` (screen not in any edge, unreachable, dead end) | `ios-flow` |
+| Roadmap | `[roadmap]` (too few phases, bad `Depends:`, phase without tasks, phases not ordered by `Release:`) | `ios-roadmap` |
+| Wireframe | `[wireframe-forbidden]`, `[wireframe]` (colors, px/pt, coordinates, box drawing) | `ios-wireframe` |
+| Review | `[vague]`, `[stale]`, `[CR]` | the user decides |
+
+- **Errors (❌)** block moving `review` → `approved`.
+- **Warnings (⚠️)** need a human decision: unused tokens, traces piling onto one ID (suspected token tracing), vague words, references to deprecated items, unmeasured KPIs, an open CR on an approved file, stale files.
+- `00-registry.md` and `00-matrix.md` are generated — never edit them by hand; fix the source and run `scan` again.
+
+## Do not
+
+- Never set `status` to `approved` (only the user decides).
+- Never delete an ID to clear an error — use `Status: deprecated`.
+- Never add a `Trace:` line just to silence the script; if there is no real relationship, the gap is real and must be fixed at the right layer.

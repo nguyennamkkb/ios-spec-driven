@@ -1,50 +1,71 @@
 ---
 name: ios-logic
-description: Bước 6/7 của bộ spec iOS SwiftUI — viết phần logic đáp ứng toàn bộ mô tả trước đó (spec/06-logic/) gồm yêu cầu chức năng FR theo cú pháp EARS với tiêu chí chấp nhận AC kiểm thử được, data model DM, state machine và edge case, mỗi FR trace tới khối màn hình SCR.B hoặc cạnh luồng FL.E. Dùng khi người dùng muốn functional requirements, business logic, data model, acceptance criteria, "phần logic", hoặc gọi /ios-logic.
+description: Step 6/7 of the iOS SwiftUI spec set — writes the logic that satisfies everything described so far (spec/06-logic/): functional requirements FR in EARS syntax with testable acceptance criteria AC, the data model DM, state machines and edge cases, every FR tracing to a screen block SCR.B or a flow edge FL.E. Covers cross-target data too — App Group sharing and timeline reloads for widgets, WatchConnectivity sync for the watch, extension hand-off — plus analytics events for features that carry a KPI. Use whenever the user wants functional requirements, business logic, a data model, acceptance criteria, "the logic part", or calls /ios-logic.
 ---
 
-# ios-logic — Yêu cầu chức năng và dữ liệu
+# ios-logic — Functional requirements and data
 
-Vị trí trong chuỗi: **bước 6/7** · Đọc `01-prd.md` (NFR), `03-screens/`, `04-wireframes/`, `05-flows.md` · Ghi ra `spec/06-logic/` · Bước sau: `ios-roadmap`.
+Position in the chain: **step 6/7** · Reads `01-prd.md` (targets, features, NFRs), `00-market.md` (KPI events, when it exists), `03-screens/`, `04-wireframes/`, `05-flows.md` · Writes `spec/06-logic/` · Next step: `ios-roadmap`.
 
-Bước này biến "màn hình có gì" và "đi từ đâu tới đâu" thành **hành vi kiểm thử được**. Mục tiêu là đủ (mọi khối không tĩnh và mọi cạnh có logic đều có FR) nhưng không viết code — code là việc của roadmap và các phase.
+This step turns "what each screen holds" and "where each flow goes" into **testable behaviour**. The goal is completeness (every non-static block and every edge with logic has an FR) without writing code — code belongs to the roadmap and its phases.
 
-## Trước khi bắt đầu
+## Before you start
 
-1. `SKILL_DIR` = thư mục chứa file này. Đọc `SKILL_DIR/references/spec-conventions.md` và `SKILL_DIR/references/ears-guide.md`.
-2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-screens 04-wireframes 05-flows`. Chưa `approved` → dừng, báo file chặn.
-3. Chạy `trace.py scan --layer 6` để lấy danh sách lỗi `[coverage] SCR-xx.Byy chưa có FR` — đó chính là danh sách việc cần làm.
+1. Let `SKILL_DIR` be the directory holding this SKILL.md.
+2. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; it wins when it disagrees with this file) and `SKILL_DIR/references/ears-guide.md`.
+3. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-screens 04-wireframes 05-flows`. Anything not `approved` → stop and name the blocking file.
+4. Read the `targets:` frontmatter of `01-prd.md`. Every optional target (`watch`, `widget`, `extension:<type>`) adds cross-target data work below.
+5. Run `python3 SKILL_DIR/scripts/trace.py scan --layer 6` to get the `[coverage] SCR-xx.Byy has no FR` errors — that list is your work list.
+6. If `spec/06-logic/` already exists, this is an **edit**: keep every ID, edit in place, bump `version`, add a `## Changelog` row. Get new IDs with `trace.py next-id FR` and `trace.py next-id FR-NNN.AC`.
 
-## Quy trình
+## Process
 
-1. **Lập danh sách cần logic**: mọi `SCR.B` không `Static: true`, và mọi `FL.E` có điều kiện, dữ liệu truyền theo, hoặc tác động lên dữ liệu.
-2. **Chia nhóm file** theo miền: `FR-<nhóm>.md` (ví dụ `FR-checkin.md`, `FR-history.md`, `FR-reminder.md`, `FR-privacy.md`). Copy `SKILL_DIR/assets/FR.template.md` cho từng nhóm.
-3. **Viết FR** (ID bằng `trace.py next-id FR`): mỗi FR một hành vi, theo một trong 5 mẫu EARS, `Trace:` tới `SCR.B` hoặc `FL.E` mà nó phục vụ. Mỗi FR có ≥ 1 `FR-NNN.ACn` (ID bằng `next-id FR-NNN.AC`) dạng Given/When/Then với giá trị đo được.
-4. **Cụ thể hoá NFR**: mỗi NFR liên quan (lưu trữ cục bộ, khoá app, hiệu năng, quyền riêng tư) thành FR có AC đo được, trace tới khối/cạnh nơi nó xảy ra.
-5. **Data model** (`spec/06-logic/data-model.md` từ `SKILL_DIR/assets/data-model.template.md`): mỗi thực thể `DM-NN` trace tới FR cần nó; trường, kiểu, ràng buộc, quan hệ; cách lưu (phù hợp NFR — ví dụ SwiftData cục bộ) và chiến lược migrate.
-6. **State machine**: cho mọi thứ có nhiều trạng thái theo thời gian (chuỗi ngày liên tiếp, lịch nhắc, đồng bộ), viết bảng trạng thái → sự kiện → trạng thái mới trong file FR của nhóm đó.
-7. **Edge case**: với mỗi nhóm, liệt kê ca biên (đổi múi giờ, nửa đêm, dữ liệu rỗng, xoá rồi hoàn tác, quyền bị thu hồi) và FR nào xử lý.
-8. Chạy `trace.py scan` tới khi không còn lỗi coverage của tầng 06.
+1. **List what needs logic**: every `SCR.B` without `Static: true` (on every surface — iPhone, watch, widget, extension), and every `FL.E` that has a condition, carries data, or changes data. `Nav: open-app` edges always carry data across surfaces, so they always need an FR.
+2. **Split files by domain**: `FR-<group>.md` (for example `FR-checkin.md`, `FR-history.md`, `FR-reminder.md`, `FR-privacy.md`, `FR-widget.md`, `FR-watch-sync.md`). Copy `SKILL_DIR/assets/FR.template.md` for each group and keep its `##` headings exactly.
+3. **Write FRs**: one behaviour per FR, in one of the 5 EARS patterns, with `Trace:` to the `SCR.B` or `FL.E` it serves. Each FR has ≥ 1 `FR-NNN.ACn` in Given/When/Then form with measurable values.
+4. **Make NFRs concrete**: each relevant NFR (local storage, app lock, performance, privacy, App Group sharing, minimum watchOS) becomes FRs with measurable ACs, traced to the block or edge where it happens.
+5. **Cross-target data** (only for declared optional targets; each FR still traces the `SCR.B` or `FL.E` where it happens):
+   - `widget`: what the app writes to the shared App Group container and when; what the widget reads; which events trigger a widget timeline reload (for example saving an entry, midnight rollover) and the reload budget from the PRD; what the widget shows when the shared store is empty or unreadable. A widget tap that opens the app traces its `open-app` edge and states what data the app receives (for example a deep-link target).
+   - `watch`: what the watch keeps locally, what syncs over WatchConnectivity and in which direction, the trigger (immediate message vs background transfer), behaviour when the phone is unreachable, and the **conflict rule** when both sides changed the same item (for example last-writer-wins by timestamp, or phone wins). Put the sync states in a state machine.
+   - `extension:<type>`: what the extension saves (and where — App Group container), its size or memory limits, how and when the app picks the hand-off up (next launch, foreground, `open-app` edge), and what happens to a hand-off the app cannot read.
+   - Never invent a target: cross-target FRs exist only for targets in `targets:`.
+6. **Analytics** — only when a feature or an NFR needs it. When a feature carries `KPI:` and `00-market.md` lists the analytics event that measures that KPI, the FR may name the KPI and the event it emits (for example `emits event mood_logged for KPI-02`), still tracing the `SCR.B` or `FL.E` where the event fires. No KPI, no analytics NFR → no analytics FR.
+7. **Data model** (`spec/06-logic/data-model.md` from `SKILL_DIR/assets/data-model.template.md`): each entity `DM-NN` traces to the FR that needs it; fields, types, constraints, relations; storage that fits the NFRs (for example local SwiftData) and a migration strategy. The `## Storage` section also states which entities live in the shared App Group container (widget, extension) and what the watch keeps locally.
+8. **State machines**: for anything with several states over time (streaks, reminder schedules, sync), write a state → event → new state table in that group's FR file.
+9. **Edge cases**: for each group list the edge cases (time-zone change, midnight, empty data, delete then undo, revoked permission, phone unreachable from the watch, widget reading a store mid-write) and the FR that handles each.
+10. Run `trace.py scan` until no layer-06 coverage errors remain.
 
-## Self-check (mỗi file)
+## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
-- Mọi FR đúng một mẫu EARS và chỉ mô tả một hành vi.
-- Mọi FR có `Trace:` tới SCR.B hoặc FL.E, và ≥ 1 AC có giá trị đo được.
-- Không có code Swift, tên class hay chi tiết hiện thực (trừ lựa chọn lưu trữ ở data model).
-- NFR liên quan đã được cụ thể hoá thành FR.
-- Có state machine cho hành vi nhiều trạng thái, và mục edge case.
-- Không có hành vi mâu thuẫn với NFR (ví dụ gửi dữ liệu lên server khi NFR là chỉ lưu cục bộ).
+FR files:
+- Every FR follows exactly one EARS pattern and describes one behaviour.
+- Every FR has `Trace:` to an SCR.B or FL.E, and ≥ 1 AC with measurable values.
+- No Swift code, class names or implementation details (except the storage choice in the data model).
+- Relevant NFRs have become FRs.
+- State machines exist for multi-state behaviour, plus an edge-case section.
+- No behaviour contradicts an NFR (for example sending data to a server when the NFR says local-only).
+- Cross-target data FRs (only when optional targets exist): each states what is written, where (App Group container / WatchConnectivity), what triggers it (timeline reload, sync, hand-off pickup), and what happens on failure or conflict; each traces the SCR.B or FL.E (e.g. an `open-app` edge) where it happens.
+- Analytics FRs exist only for a feature `KPI:` or an NFR, and name the event from `00-market.md`.
 
-## Kết thúc bước (gate)
+`data-model.md`:
+- Every DM traces to an FR that needs it.
+- Every field has a type and constraints.
+- The storage choice matches the NFRs; shared App Group entities and watch-local data are named when those targets exist.
+- A migration strategy exists.
 
-1. Mọi file `status: review`. `trace.py scan` không còn lỗi tầng 06.
-2. Trình bày: số FR theo nhóm, số DM, các state machine, edge case quan trọng, mọi chỗ phải chọn giữa nhiều cách hiểu.
-3. Dừng chờ duyệt. Bước sau: `ios-roadmap`.
+## End of step (gate)
 
-## Bẫy thường gặp
+1. Set every file to `status: review` (never `approved` yourself). `trace.py scan` shows no layer-06 errors.
+2. Present: FR count per group, DM count, the state machines, the important edge cases, the cross-target data rules (shared store, sync, conflict rule, hand-off), and every place where you had to choose between interpretations.
+3. Stop and wait for approval. Next step: `ios-roadmap`.
 
-- **Viết code thay yêu cầu**: "dùng `@Observable` class MoodStore…" → đó là quyết định của phase, không phải FR.
-- **AC không đo được**: "tải nhanh" → "hiển thị trong ≤ 300 ms với 365 mục".
-- **FR gộp nhiều hành vi** bằng "và" → tách ra, mỗi FR một hành vi để roadmap gán task được.
-- **Thiết kế thừa**: thêm đồng bộ, tài khoản, analytics không có trong PRD → ghi CR.
-- **Bỏ quên cạnh luồng**: chuyển màn hình có điều kiện (đã ghi hôm nay chưa?) cũng cần FR.
+## Common traps
+
+- **Code instead of requirements**: "use an `@Observable` class MoodStore…" → that is a phase decision, not an FR.
+- **Unmeasurable AC**: "loads fast" → "shows within ≤ 300 ms with 365 entries".
+- **One FR, several behaviours** joined by "and" → split them, one behaviour per FR, so the roadmap can assign tasks.
+- **Over-design**: adding sync, accounts or analytics that the PRD does not ask for → raise a CR.
+- **Forgotten flow edges**: a conditional screen change (has today been logged yet?) needs an FR too — and so does every `open-app` edge.
+- **Stale widget**: saving data in the app without an FR that reloads the widget timeline → the widget shows yesterday's value.
+- **Silent watch conflicts**: syncing both ways without a conflict rule → data loss nobody can test for.
+- **Orphan hand-off**: an extension saves content but no FR says when the app picks it up or what happens to unreadable items.

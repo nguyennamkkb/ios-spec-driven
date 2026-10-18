@@ -1,71 +1,86 @@
 ---
 name: ios-screens
-description: Bước 3/7 của bộ spec iOS SwiftUI — biến danh sách tính năng F thành danh mục màn hình và một file đặc tả cho mỗi màn hình (spec/03-screens/), nêu mục tiêu, các khối chức năng SCR.B, phương án triển khai tốt nhất và điểm hấp dẫn, mọi mục có ID trace về PRD và design direction; luôn lên danh mục và viết splash + onboarding trước tiên. Dùng khi người dùng muốn liệt kê màn hình, phân tích "feature screen", quyết định mỗi màn hình có gì, màn hình onboarding hay splash, hoặc gọi /ios-screens.
+description: Step 3/7 of the iOS SwiftUI spec set — turns the feature list F into a screen inventory and one spec file per screen (spec/03-screens/), stating the goal, the functional blocks SCR.B, the best implementation option and the delight moments, every item carrying an ID that traces to the PRD and design direction; covers the iPhone app plus every declared target surface (watch, widget incl. Live Activities, app extensions); always inventories and writes splash + onboarding first. Use whenever the user wants to list screens, analyse "feature screens", decide what each screen holds, design onboarding or a splash, plan widget/watch/extension surfaces, or calls /ios-screens.
 ---
 
-# ios-screens — Danh mục và đặc tả màn hình
+# ios-screens — Screen inventory and screen specs
 
-Vị trí trong chuỗi: **bước 3/7** · Đọc `01-prd.md`, `02-design-direction.md` · Ghi ra `spec/03-screens/` · Bước sau: `ios-wireframe`.
+Position in the chain: **step 3/7** · Reads `01-prd.md`, `02-design-direction.md` · Writes `spec/03-screens/` · Next step: `ios-wireframe`.
 
-Mỗi file màn hình trả lời: người dùng đến đây **để làm gì**, màn hình đưa ra **những khối chức năng nào theo thứ tự giá trị**, và **cách triển khai nào tốt nhất** cho khối quan trọng nhất. File màn hình **không mô tả bố cục** (trên/dưới/trái/phải, card, kích thước) — đó là việc của wireframe. Tách như vậy để agent wireframe có không gian bố cục thay vì chép lại một bố cục thô đã bị định sẵn.
+Each screen file answers: **what the user comes here to do**, **which functional blocks the screen offers, in order of value**, and **which implementation is best** for the most important block. A screen file **never describes layout** (top/bottom/left/right, cards, sizes) — that is the wireframe's job. Keeping them apart leaves the wireframe agent room to lay things out instead of copying a rough layout that was fixed too early.
 
-## Trước khi bắt đầu
+A "screen" here is any user-facing surface: an iPhone screen, a watch screen, a widget kind (including a Live Activity), or an app-extension surface. Each is one `SCR` with a `Surface:` field.
 
-1. `SKILL_DIR` = thư mục chứa file này. Đọc `SKILL_DIR/references/spec-conventions.md` (luật chung, thắng khi mâu thuẫn), `SKILL_DIR/references/screen-guide.md` và **`SKILL_DIR/references/onboarding-screens.md`** (launch screen, splash, onboarding).
-2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction`. Chưa `approved` → dừng và báo file chặn.
-3. Đọc `spec/00-registry.md` (chạy `scan` trước nếu chưa có) để biết toàn bộ F, PER, DD hiện có. Chỉ mở chi tiết mục cần dùng (`trace.py context F-03`).
+## Before you start
 
-## Quy trình
+1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; when it disagrees with this file, it wins), `SKILL_DIR/references/screen-guide.md` and **`SKILL_DIR/references/onboarding-screens.md`** (launch screen, splash, onboarding).
+2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction`. Not `approved` → stop and name the blocking file.
+3. Read `spec/00-registry.md` (run `scan` first if it is missing) to see every existing F, PER, DD. Open only the items you need in detail (`trace.py context F-03`).
+4. Read `targets:` in the `01-prd.md` frontmatter, the `Target:` of every feature and, when present, `## 7. Platform targets` in `02-design-direction.md`. These decide which surfaces you must cover.
+5. Platform knowledge:
+   - Always: invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill.
+   - When `targets:` includes `watch`: invoke the `apple-design-watch` skill and the `wearable-ux-fundamentals` skill.
+   - When `targets:` includes `widget`: invoke the `apple-design-widget` skill and the `widget-ux-fundamentals` skill.
+   Use them for platform rules and patterns only; this skill still decides the file format.
 
-### Giai đoạn A — Danh mục màn hình (gate nội bộ)
+## Process
 
-**Splash và onboarding luôn đi trước.** Trải nghiệm lần mở đầu tiên quyết định thời điểm xin quyền và dữ liệu cá nhân hoá mà màn hình chính dùng, nên chốt nó trước rồi mới tới phần còn lại.
+### Phase A — Screen inventory (internal gate)
 
-1. **Splash + onboarding** theo `onboarding-screens.md`: quyết định có splash không, chọn kiểu onboarding (ít bước nhất có thể, bỏ qua được), xác định launch screen giống màn hình nào và cách xử lý người dùng quay lại. Các màn hình này nhận số nhỏ nhất (`SCR-01` = splash nếu có, tiếp theo là các bước onboarding) và có field `Kind: splash` / `Kind: onboarding`.
-2. Gom các `F` còn lại thành màn hình chính theo **mục tiêu người dùng**, không theo tính năng: một màn hình phục vụ một mục tiêu chính, có thể gồm nhiều F (cách gom trong `screen-guide.md`).
-3. Lấy ID bằng `trace.py next-id SCR` cho từng màn hình, theo đúng thứ tự trên.
-4. Ghi `spec/03-screens/_inventory.md` từ `SKILL_DIR/assets/_inventory.template.md`: mục **Splash và onboarding** (gồm dòng Launch screen và Người dùng quay lại) đứng đầu, rồi danh mục màn hình chính, ma trận F → SCR, và các F cố ý chưa có màn hình (chỉ được là Could/Won't, kèm lý do).
-5. Chạy `trace.py scan` — mọi F Must/Should phải có màn hình trong ma trận.
-6. Đặt inventory `status: review` và **dừng chờ người dùng duyệt danh mục**. Thêm/bớt một màn hình lúc này rẻ; sau khi đã viết 12 file và wireframe thì rất đắt.
+**Splash and onboarding always come first.** The first-launch experience decides when permissions are requested and which personalisation data the main screens use, so settle it before everything else.
 
-### Giai đoạn B — Một file cho mỗi màn hình
+1. **Splash + onboarding** per `onboarding-screens.md`: decide whether there is a splash, pick the onboarding style (as few steps as possible, skippable), state which screen the launch screen resembles and how returning users are handled. These screens get the lowest numbers (`SCR-01` = splash if there is one, then the onboarding steps), carry `Kind: splash` / `Kind: onboarding`, and exist **only on the iPhone surface**.
+2. Group the remaining iPhone `F` into main screens by **user goal**, not by feature: one screen serves one main goal and may hold several F (grouping method in `screen-guide.md`).
+3. **Other surfaces** (only when `targets:` declares them): for every feature with `Target: watch`, `widget` or `extension:<type>`, plan the surfaces that serve it — one SCR per widget kind, per watch screen, per extension surface (guidance in `screen-guide.md` section 6). Each optional target needs **at least one** SCR with that `Surface:`, and every feature with `Target: <t>` must map to a screen of surface `<t>`.
+4. Get IDs with `trace.py next-id SCR` for each screen, in this order: splash/onboarding, iPhone main screens, then other surfaces (watch, widget, extensions).
+5. Write `spec/03-screens/_inventory.md` from `SKILL_DIR/assets/_inventory.template.md`: **Splash and onboarding** first (including the Launch screen and Returning users lines), then the screen inventory with a Surface column, the F → SCR matrix, features intentionally left without a screen (Could/Won't only, with a reason), and **Other targets** (watch/widget/extension surfaces; write `iPhone only.` when `targets:` is just `iphone` — the heading stays).
+6. Run `trace.py scan` — every Must/Should F must have a screen in the matrix, and every declared target must have a surface.
+7. Set the inventory to `status: review` and **stop for the user to approve the inventory**. Adding or removing a screen now is cheap; after 12 files and wireframes it is expensive.
 
-Chỉ bắt đầu khi `_inventory.md` đã `approved`. Viết **splash và các bước onboarding trước**, theo thứ tự ID, áp dụng thêm mục 6 của `onboarding-screens.md`; sau đó mới tới màn hình chính. Làm **từng màn hình một**; trước mỗi màn hình, đọc lại mục này và danh sách bẫy cuối file (chất lượng thường giảm dần ở các màn hình sau).
+### Phase B — One file per screen
 
-Với mỗi `SCR-NN`, copy `SKILL_DIR/assets/SCR.template.md` thành `spec/03-screens/SCR-NN-<slug>.md`:
+Start only when `_inventory.md` is `approved`. Write **splash and the onboarding steps first**, in ID order, also applying section 6 of `onboarding-screens.md`; then the iPhone main screens; then the other surfaces. Work **one screen at a time**; before each screen, re-read this section and the trap list at the end (quality tends to drop on later screens).
 
-1. **Mục tiêu**: một câu, kèm chỉ số thành công đo được (ví dụ "ghi xong một mục trong ≤ 3 chạm").
-2. **Bối cảnh sử dụng**: persona nào, lúc nào, đến từ đâu, tâm trạng gì (trace PER).
-3. **Khối chức năng** `SCR-NN.BNN` (ID bằng `next-id SCR-NN.B`), xếp theo thứ tự giá trị. Mỗi khối: trace F (hoặc NFR với splash/onboarding, quyền, bảo mật), chức năng, dữ liệu hiển thị/nhập, hành động người dùng làm được. Khối chỉ hiển thị nội dung tĩnh thì thêm `Static: true`.
-4. **Phương án triển khai**: với khối quan trọng nhất (và khối nào có lựa chọn khó), so sánh **ít nhất 2 phương án**, đánh giá theo DD liên quan, chọn một và nêu lý do. Đây là nơi trả lời "triển khai thế nào là tốt nhất, giá trị nhất".
-5. **Điểm hấp dẫn**: 1–2 khoảnh khắc tạo cảm xúc tích cực, trace DD, mô tả bằng hành vi và cảm giác, không bằng hình.
-6. **Trường hợp biên**: lần đầu mở, chưa có dữ liệu, dữ liệu rất nhiều, mất quyền truy cập, lỗi.
+For each `SCR-NN`, copy `SKILL_DIR/assets/SCR.template.md` to `spec/03-screens/SCR-NN-<slug>.md`:
 
-## Self-check (mỗi file màn hình)
+0. **Definition fields**: `Trace:` to the F (or NFR) it serves; `Kind:` for iPhone screens only (`main`, `splash`, `onboarding`); `Surface:` — omit the line or write `iphone` for iPhone screens, otherwise `watch`, `widget` or `extension:<type>`, which must be a declared target; `Status:`.
+1. **Goal**: one sentence, with a measurable success metric (e.g. "an entry is logged in ≤ 3 taps").
+2. **Usage context**: which persona, when, coming from where, in what mood (trace PER). For non-iPhone surfaces add the host context (wrist raise, Home Screen glance, share sheet inside another app).
+3. **Functional blocks** `SCR-NN.BNN` (IDs from `next-id SCR-NN.B`), ordered by value. Each block: trace to F (or NFR for splash/onboarding, permissions, security), its function, the data shown/entered, the actions the user can take. A block that only shows static content gets `Static: true`.
+4. **Implementation options**: for the most important block (and any block with a hard choice), compare **at least 2 options**, assess them against the relevant DD, choose one and give the reason. This is where you answer "what is the best, most valuable way to build this".
+5. **Delight moments**: 1–2 moments that create a positive feeling, traced to DD, described as behaviour and feeling, not as visuals.
+6. **Edge cases**: first launch, no data, a lot of data, lost access/permission, errors. For widgets and extensions add stale data and the app never having been opened; for watch add a disconnected phone.
 
-- Mục tiêu một câu, có chỉ số đo được.
-- (Splash/onboarding) Có `Kind:`, số ID nhỏ hơn mọi màn hình chính, bỏ qua được, không chứa điều khoản/xin đánh giá/hướng dẫn dùng iOS.
-- Mọi khối có `Trace:` tới F (hoặc NFR); F chính của màn hình khớp với `_inventory.md`.
-- Khối xếp theo thứ tự giá trị, có dữ liệu và hành động.
-- Có ít nhất một so sánh 2 phương án kèm lựa chọn và lý do theo DD.
-- Có điểm hấp dẫn trace DD.
-- Có trường hợp biên cho: lần đầu, rỗng, lỗi.
-- Không có từ chỉ vị trí, kích thước, màu, hay tên component bố cục (card, grid, top bar…).
-- Không thêm tính năng không có trong PRD (nếu thấy thiếu → ghi CR).
+## Self-check (each screen file)
 
-## Kết thúc bước (gate)
+- Goal is one sentence with a measurable metric.
+- `Surface:` is omitted/`iphone` for iPhone screens, otherwise a target declared in `01-prd` `targets:`; it matches the Surface column in `_inventory.md`.
+- (Splash/onboarding) Has `Kind:`, is on the iPhone surface, has an ID lower than every iPhone main screen, is skippable, contains no terms, rating prompts or iOS how-to.
+- (Non-iPhone surface) No `Kind:` other than `main`; the F it serves has a matching `Target:`; blocks respect the surface limits (glanceable, few actions, hand-off to the app).
+- Every block has `Trace:` to an F (or NFR); the screen's main F matches `_inventory.md`.
+- Blocks are ordered by value and have data and actions.
+- At least one comparison of 2 options with a choice and a DD-based reason.
+- A delight moment traced to DD.
+- Edge cases for: first time, empty, error.
+- No words for position, size, colour, or layout component names (card, grid, top bar…).
+- No feature added beyond the PRD (if something is missing → write a CR).
 
-1. Mọi file màn hình `status: review`. Chạy `trace.py scan` và sửa lỗi thuộc `03-screens/`.
-2. Trình bày: phần splash + onboarding trước (kiểu đã chọn, số bước, quyền xin ở đâu), rồi bảng màn hình chính (ID, tên, mục tiêu, số khối), các lựa chọn phương án quan trọng, CR đã ghi (nếu có), câu hỏi mở.
-3. Dừng chờ duyệt. Người dùng đồng ý thì đặt `approved` cho các file được duyệt. Bước sau: `ios-wireframe`.
+## End of step (gate)
 
-## Bẫy thường gặp
+1. Every screen file `status: review`. Run `trace.py scan` and fix every error in `03-screens/`.
+2. Present: splash + onboarding first (chosen style, number of steps, where permissions are requested), then the main screen table (ID, name, goal, block count), then the other surfaces per target, the key implementation choices, any CRs written, open questions.
+3. Stop for approval. When the user agrees, set `approved` on the approved files. Next step: `ios-wireframe`.
 
-- **Màn hình = tính năng** (mỗi F một màn hình) → app bị phân mảnh. Gom theo mục tiêu.
-- **Lấn sang wireframe**: "nút lớn ở cuối màn hình, card bo góc" → chỉ nói chức năng và thứ tự giá trị.
-- **Phương án giả**: hai phương án mà một cái rõ ràng tồi chỉ để có cái so sánh. Hai phương án phải đều khả thi.
-- **Quên màn hình phụ**: cấp quyền, cài đặt, trạng thái khoá app — nếu PRD có NFR liên quan thì cần màn hình.
-- **Onboarding dài như sách hướng dẫn**: 6 slide giới thiệu tính năng. Người dùng nhớ được việc họ đã làm, không nhớ slide họ đã lướt — ưu tiên cho làm thử.
-- **Nhầm launch screen với splash**: launch screen không có chữ, không logo trừ khi màn hình đầu có, và không phải SCR.
-- **Xin mọi quyền ngay lần mở đầu**: chỉ xin trong onboarding quyền mà app không chạy được nếu thiếu; còn lại xin khi người dùng chạm tới tính năng.
-- **Tự thêm tính năng** vì "app nào cũng có" → ghi CR, không tự thêm.
+## Common traps
+
+- **Screen = feature** (one screen per F) → a fragmented app. Group by goal.
+- **Drifting into wireframe**: "big button at the bottom, rounded card" → only state function and order of value.
+- **Fake options**: two options where one is obviously bad just to have a comparison. Both options must be viable.
+- **Forgotten secondary screens**: permissions, settings, app-lock state — if the PRD has a related NFR, it needs a screen.
+- **Onboarding as long as a manual**: 6 feature-tour slides. Users remember what they did, not the slides they swiped past — prefer letting them try.
+- **Confusing the launch screen with a splash**: the launch screen has no text, no logo unless the first screen has one, and is not an SCR.
+- **Requesting every permission on first launch**: in onboarding, only request the permissions the app cannot run without; request the rest when the user reaches the feature.
+- **Adding features** because "every app has it" → write a CR, do not add it.
+- **Shrunken iPhone screens on other surfaces**: a widget or watch screen that copies the iPhone screen's blocks. Pick the one thing worth a glance and hand off the rest to the app.
+- **Undeclared surfaces**: planning a widget or a share extension the PRD did not declare in `targets:` → write a CR instead.
+- **Numbering other surfaces in between**: a widget SCR numbered before the iPhone main screens. iPhone screens first, then other surfaces.

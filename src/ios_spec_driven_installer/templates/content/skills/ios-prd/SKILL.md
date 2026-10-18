@@ -1,76 +1,104 @@
 ---
 name: ios-prd
-description: Bước 1/7 của bộ spec iOS SwiftUI — nghiên cứu thị trường và viết PRD (spec/01-prd.md) gồm insight MKT, persona PER, tính năng F có độ ưu tiên và NFR, mọi mục có ID để truy vết. Dùng skill này bất cứ khi nào người dùng muốn bắt đầu một app iOS mới từ ý tưởng, nghiên cứu đối thủ để tìm tính năng, viết hoặc sửa PRD, hoặc gọi /ios-prd — kể cả khi họ chỉ nói "tôi có ý tưởng app…" mà chưa nhắc chữ PRD.
+description: Step 1/7 of the iOS SwiftUI spec set — optional market research (spec/00-market.md with competitor insights MKT, business model and business metrics KPI) followed by the PRD (spec/01-prd.md) focused on building the product: target platforms (iPhone plus optional watchOS, widget, app extensions), personas PER, prioritised features F with releases, NFRs and a release plan, every item carrying a traceable ID. Use whenever the user wants to start a new iOS app from an idea, research competitors, write or edit a PRD, plan releases, or calls /ios-prd — even when they only say "I have an app idea…" without mentioning a PRD.
 ---
 
-# ios-prd — Nghiên cứu thị trường và PRD
+# ios-prd — Market research and PRD
 
-Vị trí trong chuỗi: **bước 1/7** · Ghi ra `spec/01-prd.md` · Bước sau: `ios-design-direction`.
+Position in the chain: **step 1/7** · Writes `spec/00-market.md` (optional) and `spec/01-prd.md` · Next step: `ios-design-direction`.
 
-PRD là gốc của toàn bộ chuỗi: mọi màn hình, wireframe, logic và phase về sau đều phải trace ngược về một `F` ở đây. Một tính năng thiếu căn cứ ở bước này sẽ kéo theo cả chục mục sai ở các bước sau, nên bước này cần chậm và có bằng chứng.
+The PRD is the root of the chain: every screen, wireframe, requirement and phase later must trace back to an `F` here. A feature without grounds at this step drags a dozen wrong items into later steps, so this step is slow and evidence-based.
 
-## Trước khi bắt đầu
+Two files, two jobs:
 
-1. Gọi `SKILL_DIR` là thư mục chứa file SKILL.md này.
-2. Đọc `SKILL_DIR/references/spec-conventions.md` — luật chung cho cả bộ skill (ID, field, frontmatter, gate, chống chệch hướng). Khi luật chung và file này mâu thuẫn, luật chung thắng.
-3. Đọc `SKILL_DIR/references/research-method.md` — cách nghiên cứu đối thủ và chấm RICE.
-4. Nếu `spec/01-prd.md` đã tồn tại: đây là lần **sửa**, không phải viết mới. Đọc file, giữ nguyên mọi ID, sửa tại chỗ, tăng `version` và ghi `## Changelog` (luật chung mục 8). Chạy `python3 SKILL_DIR/scripts/trace.py next-id F` để lấy ID mới thay vì tự đếm.
+| File | Holds | Never holds |
+|---|---|---|
+| `00-market.md` | Competitors, market insights `MKT`, business model, business metrics `KPI` | Features, personas, release plan |
+| `01-prd.md` | Target platforms, personas `PER`, features `F`, `NFR`, release plan, out of scope | Competitor write-ups, revenue numbers, market sizing |
 
-## Quy trình
+## Before you start
 
-### 1. Phỏng vấn ngắn
-Hỏi người dùng tối đa 5 câu, gộp trong một lượt, rồi **dừng chờ trả lời**:
-- Ai là người dùng chính, họ đang gặp vấn đề gì?
-- Điều gì khiến app này khác các app đang có?
-- Ràng buộc: thời gian, ngân sách, kiếm tiền, phiên bản iOS, có backend hay không.
-- Có đối thủ hoặc app tham khảo nào họ đã biết?
+1. Let `SKILL_DIR` be the directory holding this SKILL.md.
+2. Read `SKILL_DIR/references/spec-conventions.md` — shared rules for the whole set (IDs, fields, frontmatter, gates, staying on course). When it disagrees with this file, it wins.
+3. Read `SKILL_DIR/references/research-method.md` — competitor research, source freshness, business metrics and RICE scoring.
+4. If `spec/01-prd.md` or `spec/00-market.md` already exists, this is an **edit**, not a new write: read the file, keep every ID, edit in place, bump `version` and add a `## Changelog` row (conventions section 8). Get new IDs with `python3 SKILL_DIR/scripts/trace.py next-id F` instead of counting.
 
-Bỏ qua câu nào người dùng đã trả lời trong yêu cầu ban đầu. Câu trả lời đi vào `## 1. Tổng quan`.
+## Step 0 — Short interview
 
-### 2. Nghiên cứu thị trường → `MKT`
-Dùng công cụ tìm kiếm web của bạn (nếu agent có). Tìm 5–8 đối thủ trực tiếp, đọc trang App Store, trang sản phẩm và review của người dùng.
-- Mỗi insight là một `MKT` có `Source:` là link bạn **đã thực sự mở**, kèm ngày truy cập. Không có link thì không có MKT.
-- Một MKT là một phát hiện có hệ quả cho sản phẩm (điểm đau lặp lại trong review, khoảng trống không ai làm, xu hướng nền tảng), không phải bản mô tả đối thủ.
-- Nếu agent không có công cụ web: nói rõ với người dùng, đề nghị họ dán thông tin, và đánh dấu mọi nhận định là `Assumption:`.
+Ask at most 6 questions in a single turn, then **stop and wait for the answers**:
 
-### 3. Persona → `PER`
-2–3 persona, mỗi persona trace tới MKT chứng minh họ tồn tại. Viết theo **khoảnh khắc dùng app** (lúc nào, ở đâu, tâm trạng gì) vì bước thiết kế màn hình cần đúng thông tin này.
+- Who is the main user and what problem do they have?
+- What makes this app different from the apps that already exist?
+- Constraints: timeline, budget, monetization, minimum iOS version, backend or not.
+- Competitors or reference apps they already know?
+- **Targets:** iPhone is always built. Do they also want an Apple Watch app, widgets (including Live Activities), or app extensions (share, action, notification, intents, keyboard, safari)?
+- **Market research:** run it now (recommended when the user cannot name competitors, or plans to charge money), or skip it?
 
-### 4. Tính năng → `F`
-- Mỗi `F` trace tới `MKT` hoặc `PER`, có `Priority:` (Must/Should/Could/Won't), nêu giá trị cho người dùng và **điểm khác biệt** so với đối thủ cụ thể.
-- Chấm RICE theo `research-method.md`.
-- Giữ MVP gọn: số `Must` nên ≤ 6–8. Nhiều hơn thì hỏi người dùng muốn cắt gì — MVP phình là nguyên nhân số một khiến roadmap không bao giờ xong.
-- Tính năng chỉ "chép đối thủ" mà không có khác biệt: hạ xuống Could hoặc bỏ.
+Skip any question already answered in the request. The answers go into `## 1. Overview` and the `targets:` / `market:` frontmatter of `01-prd.md`.
 
-### 5. Yêu cầu phi chức năng → `NFR`
-Tối thiểu chốt: phiên bản iOS tối thiểu, nơi lưu dữ liệu (cục bộ/đồng bộ), quyền riêng tư, offline, accessibility (Dynamic Type, VoiceOver), hiệu năng có con số. Với dữ liệu nhạy cảm (sức khoẻ, cảm xúc, tài chính) phải có NFR riêng về bảo vệ dữ liệu.
+## Step A — Market research → `00-market.md` (only when the user wants research)
 
-### 6. Ngoài phạm vi
-Liệt kê rõ những gì **không** làm ở phiên bản này và lý do. Mục này chặn các bước sau tự thêm tính năng.
+1. **Find sources.** Use your web search tool if the agent has one. Otherwise run the bundled fallback `bash SKILL_DIR/scripts/ddg.sh "query"` (prints `URL | title` per line) and open the results with your fetch tool or `curl -sL <url>`. If neither works, tell the user and ask them to paste material; mark every claim as `Assumption:`.
+2. **Competitors** (`## 1. Competitors`): 3–5 direct, 1–2 indirect, 1 platform (what Apple already ships). Table: name, type, App Store link, price model, strengths, weaknesses from reviews. Keep the weaknesses column concrete — `ios-design-direction` reads it.
+3. **Insights `MKT`** (`## 2. Market insights`): each `MKT` is one finding with product consequences (a pain point recurring in reviews, a gap nobody covers, a platform trend), not a description of a competitor. `Source:` is a link you **actually opened**; `Collected:` is the date you read it. No link, no MKT.
+4. **Business model** (`## 3. Business model`): `Monetization:` line (free, paid, freemium, subscription, IAP, ads), price points benchmarked against competitors (cite `MKT`), cost drivers, rough break-even. Mark guesses as `Assumption:`.
+5. **Business metrics `KPI`** (`## 4. Business metrics`): 3–6 measurable targets (activation, D1/D7/D30 retention, conversion to paid, crash-free sessions…), each with a number, a measurement window and `Trace:` to the `MKT` that justifies the target. Also list the analytics events needed to measure them.
+6. Copy `SKILL_DIR/assets/00-market.template.md` to `spec/00-market.md` and fill it. Frontmatter: `spec: 00-market`, `built_from: []`.
+7. Set `status: review`, run `python3 SKILL_DIR/scripts/trace.py scan --layer 1` and fix every error in `00-market.md` (the `[kpi] … not measured by any F` warnings are expected until the PRD exists).
+8. Present: competitors, MKT count, monetization, KPI list, open questions. **Stop and ask the user to approve.** Only after approval set `status: approved` and continue to step B.
 
-## Đầu ra
+When the user skips research: write no `00-market.md`, set `market: skipped` in `01-prd.md`, and record competitor or market claims in the PRD as `Assumption:` lines.
 
-Copy `SKILL_DIR/assets/01-prd.template.md` thành `spec/01-prd.md` rồi điền. Giữ đúng các heading `##` của template — script kiểm tra chúng. Frontmatter: `spec: 01-prd`, `built_from: []`.
+## Step B — PRD → `01-prd.md`
 
-## Self-check (đã có sẵn trong template, đổi ⬜ thành ✅/❌)
+Gate first when research was run: `python3 SKILL_DIR/scripts/trace.py gate 00-market`. Not `approved` → stop and name the blocking file.
 
-- Mọi `MKT` có `Source:` là link đã mở được.
-- Mọi `PER` và `F` có `Trace:` hợp lệ.
-- Mọi `F` có `Priority:` và nêu điểm khác biệt cụ thể.
-- Số `Must` ≤ 8, hoặc người dùng đã đồng ý vượt.
-- Có NFR cho: iOS tối thiểu, lưu trữ, quyền riêng tư, accessibility.
-- Mọi giả định được ghi bằng `Assumption:` (không quá 3, quá thì đã hỏi người dùng).
-- Không dùng từ chung chung mà thiếu bằng chứng (luật chung 10.7).
+1. **Overview** (`## 1. Overview`): idea, problem, core differentiator (cite `MKT` when researched), constraints.
+2. **Target platforms** (`## 2. Target platforms`): set `targets:` in the frontmatter — `iphone` always first, then the optional targets the user chose (`watch`, `widget`, `extension:<type>`). For each target write one short subsection: what job it does for the user, which features use it, platform limits that shape scope (widget timeline refresh budget, watch session length, extension memory limits). No layout.
+3. **Personas `PER`** (`## 3. Personas`): 2–3 personas, each tracing to the `MKT` that proves they exist (no trace needed when `market: skipped`). Write them around **moments of use** (when, where, which mood) because screen design needs exactly that.
+4. **Features `F`** (`## 4. Features`): each `F` has `Trace:` (`MKT` or `PER`), `Priority:` (Must/Should/Could/Won't), `Release:` (`MVP`, `v1.1`… — `none` for Won't), `Target:` when it is not iPhone-only, optional `KPI:`. State the user value, the **difference from a named competitor**, and a RICE score (see `research-method.md`).
+   - Keep the MVP small: at most 6–8 `Must`. More than that → ask the user what to cut. A bloated MVP is the main reason a roadmap never finishes.
+   - Every `Must` ships in `MVP`. A feature that only copies a competitor with no difference drops to Could or goes.
+   - Each optional target needs at least one feature with that `Target:`.
+5. **NFR** (`## 5. Non-functional requirements`): at minimum the minimum iOS version, data storage (local / synced), privacy, offline behaviour, accessibility (Dynamic Type, VoiceOver), performance with numbers. Sensitive data (health, mood, finance) needs its own data-protection NFR. Per optional target: minimum watchOS version for `watch`; data sharing between app and widget/extension (App Group) for `widget` and `extension:*`.
+6. **Release plan** (`## 6. Release plan`): one row per release — features (`F` IDs), targets, exit criteria a tester can check. `MVP` holds every Must. `ios-roadmap` orders its phases by this table.
+7. **Out of scope** (`## 7. Out of scope`): what this version will **not** do and why. This section stops later steps from adding features.
 
-## Kết thúc bước (gate)
+## Output
 
-1. Đặt `status: review` (không bao giờ tự đặt `approved`).
-2. Chạy `python3 SKILL_DIR/scripts/trace.py scan`. Sửa hết lỗi ❌ thuộc file của bạn.
-3. Trình bày cho người dùng: số MKT/PER/F/NFR, danh sách F theo Priority, các `Assumption:`, câu hỏi mở, kết quả scan.
-4. Dừng. Hỏi người dùng duyệt. Chỉ khi họ đồng ý mới đổi `status: approved` và báo bước sau là `ios-design-direction`.
+Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `spec: 01-prd`, `market: researched|skipped`, `targets: iphone[, …]`, `built_from: [00-market@<version>]` when researched, otherwise `built_from: []`.
 
-## Bẫy thường gặp
+## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
-- **Bịa số liệu / đối thủ.** Không có nguồn đã mở thì ghi `Assumption:` hoặc bỏ.
-- **PRD chung chung**, đổi tên app là dùng được cho app khác → mỗi F phải nhắc đối thủ và insight cụ thể.
-- **Mô tả UI trong PRD** ("nút to ở giữa màn hình") → đó là việc của bước 3–4. PRD nói *giá trị*, không nói *bố cục*.
+`00-market.md`:
+- Every `MKT` has a `Source:` you opened and a `Collected:` date.
+- Competitor weaknesses come from reviews, not guesses.
+- `Monetization:` is set; price points cite an `MKT` or are marked `Assumption:`.
+- Every `KPI` has a number, a window and a `Trace:` to an `MKT`.
+- No vague words without evidence (conventions 10.7).
+
+`01-prd.md`:
+- `targets:` starts with `iphone`; each optional target has a subsection, a feature and an NFR.
+- `market:` matches whether `00-market.md` exists.
+- Every `PER` and `F` has a valid `Trace:`.
+- Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`.
+- At most 8 `Must`, or the user agreed to more.
+- NFRs cover minimum iOS, storage, privacy, accessibility.
+- The release plan lists every non-Won't feature exactly once.
+- Every assumption is an `Assumption:` line (at most 3, otherwise the user was asked).
+- No vague words without evidence (conventions 10.7).
+
+## End of step (gate)
+
+1. Set `status: review` (never set `approved` yourself).
+2. Run `python3 SKILL_DIR/scripts/trace.py scan`. Fix every ❌ in your files.
+3. Present to the user: targets, PER/F/NFR counts, features by Priority and Release, `Assumption:` lines, open questions, scan result.
+4. Stop. Ask the user to approve. Only when they agree set `status: approved` and name the next step: `ios-design-direction`.
+
+## Common traps
+
+- **Invented numbers or competitors.** No opened source → `Assumption:` or drop it.
+- **Market content in the PRD.** Competitor write-ups, revenue and market size belong in `00-market.md`; the PRD cites `MKT`/`KPI` IDs only.
+- **Generic PRD** that fits another app after renaming → every F names a specific competitor and insight.
+- **UI in the PRD** ("big button in the middle") → that is steps 3–4. The PRD states *value*, not *layout*.
+- **Targets without substance.** Declaring `watch` with no watch feature, no watch NFR and no reason in the persona's moment of use → drop the target or ask the user.

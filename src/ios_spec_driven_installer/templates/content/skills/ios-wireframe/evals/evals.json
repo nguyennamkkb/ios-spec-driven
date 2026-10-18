@@ -3,8 +3,8 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Các màn hình mood tracker đã duyệt. Làm wireframe cho màn hình check-in cảm xúc SCR-02.",
-      "expected_output": "spec/04-wireframes/WF-SCR-02.md đúng template: vùng có ưu tiên, mọi khối SCR-02.Bxx nằm trong vùng, token gọi bằng ID, có S-default và các trạng thái biên; scan không có lỗi [wireframe-cấm].",
+      "prompt": "The mood tracker screens are approved. Write the wireframe for the mood check-in screen SCR-02.",
+      "expected_output": "spec/04-wireframes/WF-SCR-02.md follows the template: regions with priorities, every SCR-02.Bxx block inside a region, tokens referenced by ID, S-default plus the edge-case states; scan reports no [wireframe-forbidden] error.",
       "files": [
         "spec/02-design-direction.md",
         "spec/03-screens/_inventory.md",
@@ -13,8 +13,8 @@
     },
     {
       "id": 2,
-      "prompt": "Vẽ wireframe ASCII cho màn hình lịch sử cho dễ hình dung nhé.",
-      "expected_output": "Agent giải thích vì sao skill không vẽ ASCII và viết wireframe ngữ nghĩa thay thế; file không có ký tự vẽ khung.",
+      "prompt": "Draw an ASCII wireframe for the history screen so it's easier to picture.",
+      "expected_output": "The agent explains why the skill does not draw ASCII and writes a semantic wireframe instead; the file contains no box-drawing or frame characters.",
       "files": [
         "spec/02-design-direction.md",
         "spec/03-screens/SCR-04-mood-history.md"
@@ -22,8 +22,8 @@
     },
     {
       "id": 3,
-      "prompt": "Viết wireframe cho tất cả màn hình còn lại.",
-      "expected_output": "Mỗi SCR approved có đúng một WF file, chất lượng đồng đều (file cuối vẫn đủ vùng, slot, trạng thái, thích ứng).",
+      "prompt": "Write wireframes for all the remaining screens.",
+      "expected_output": "Every approved SCR has exactly one WF file, with even quality (the last file still has full regions, slots, states and adaptivity); iPhone main screens come before watch, widget and extension surfaces.",
       "files": [
         "spec/02-design-direction.md",
         "spec/03-screens/"
@@ -31,11 +31,22 @@
     },
     {
       "id": 4,
-      "prompt": "Làm wireframe cho phần splash và onboarding trước nhé.",
-      "expected_output": "WF cho SCR Kind splash/onboarding được viết trước; màn hình đầu có R0 · Launch screen không chữ; bước xin quyền có S-default, S-permission, S-success, S-error và từ chối vẫn đi tiếp; splash có bản Reduce Motion; dừng cho người dùng xem trước khi làm màn hình chính.",
+      "prompt": "Do the splash and onboarding wireframes first, please.",
+      "expected_output": "WFs for Kind splash/onboarding SCRs are written first; the first screen has R0 · Launch screen with no text; the permission step has S-default, S-permission, S-success, S-error and declining still continues; the splash has a Reduce Motion version; the agent stops for the user to review before doing the main screens.",
       "files": [
         "spec/02-design-direction.md",
         "spec/03-screens/"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Write the wireframe for the home screen widget SCR-09 (Surface: widget, small and medium families, plus the lock screen accessory).",
+      "expected_output": "spec/04-wireframes/WF-SCR-09.md has region groups per family (small, medium, accessory) with every SCR-09.Bxx block placed or marked not shown with a reason; slots sized to real data at the small family; WF-SCR-09.S-placeholder describes redacted content; every tap target names its deep-link intent (target SCR and state); adaptivity covers tinted/accented rendering, always-on and the smallest family instead of iPhone-only items; the agent invoked the apple-design-widget and widget-ux-fundamentals skills; scan reports no [wireframe-forbidden] error.",
+      "files": [
+        "spec/01-prd.md",
+        "spec/02-design-direction.md",
+        "spec/03-screens/_inventory.md",
+        "spec/03-screens/SCR-09-mood-widget.md"
       ]
     }
   ]

@@ -1,36 +1,38 @@
-# Hướng dẫn design token
+# Design token guide
 
-Token là **tên có ý nghĩa** cho một quyết định thiết kế. Các bước sau gọi token bằng ID (`TOK-07`) và tên, không bao giờ bằng giá trị, để khi đổi giá trị chỉ cần sửa một chỗ.
+A token is a **meaningful name** for a design decision. Later steps call a token by ID (`TOK-07`) and name, never by value, so changing a value means editing one place.
 
-## Nhóm token và cách đặt tên
+## Token groups and naming
 
-| Nhóm | Mẫu tên | Ví dụ tên | Ghi chú cho SwiftUI |
+| Group | Name pattern | Example names | SwiftUI notes |
 |---|---|---|---|
-| Màu ngữ nghĩa | `color.<vai trò>.<biến thể>` | `color.surface.primary`, `color.text.secondary`, `color.accent.positive`, `color.mood.low` | Mỗi màu cần bản light + dark; ưu tiên dựa trên màu hệ thống khi hợp |
-| Typography | `type.<vai trò>` | `type.display`, `type.title`, `type.body`, `type.caption` | Map vào text style của Dynamic Type (`.largeTitle`, `.body`…), không cố định cỡ |
-| Spacing | `space.<bậc>` | `space.xs`, `space.s`, `space.m`, `space.l`, `space.xl` | Thang đều, dùng cho padding và khoảng cách |
-| Bo góc | `radius.<bậc>` | `radius.card`, `radius.control`, `radius.pill` | |
-| Material | `material.<vai trò>` | `material.overlay`, `material.bar` | Theo material của hệ thống |
-| Elevation | `elevation.<bậc>` | `elevation.flat`, `elevation.raised` | |
-| Motion | `motion.<loại>` | `motion.feedback`, `motion.transition`, `motion.celebrate` | Ghi kiểu (spring/ease) và cảm giác; giá trị sau |
-| Haptic | `haptic.<sự kiện>` | `haptic.select`, `haptic.success`, `haptic.warning` | Map vào feedback chuẩn của hệ thống |
-| Icon | `icon.<khái niệm>` | `icon.add`, `icon.history` | Ưu tiên SF Symbols, ghi tên symbol khi đã chốt |
+| Semantic color | `color.<role>.<variant>` | `color.surface.primary`, `color.text.secondary`, `color.accent.positive`, `color.mood.low` | Every color needs a light and a dark variant; build on system colors where they fit |
+| Typography | `type.<role>` | `type.display`, `type.title`, `type.body`, `type.caption` | Map to Dynamic Type text styles (`.largeTitle`, `.body`…), never fixed sizes |
+| Spacing | `space.<step>` | `space.xs`, `space.s`, `space.m`, `space.l`, `space.xl` | An even scale, used for padding and gaps |
+| Corner radius | `radius.<step>` | `radius.card`, `radius.control`, `radius.pill` | |
+| Material | `material.<role>` | `material.overlay`, `material.bar` | Follow the system materials |
+| Elevation | `elevation.<step>` | `elevation.flat`, `elevation.raised` | |
+| Motion | `motion.<kind>` | `motion.feedback`, `motion.transition`, `motion.celebrate` | Record the kind (spring/ease) and the feel; values later |
+| Haptic | `haptic.<event>` | `haptic.select`, `haptic.success`, `haptic.warning` | Map to the standard system feedback |
+| Icon | `icon.<concept>` | `icon.add`, `icon.history` | Prefer SF Symbols; record the symbol name once confirmed |
 
-## Mẫu một token
+Tokens specific to an optional target carry the target as a prefix segment: `watch.type.glance`, `widget.color.accented`, `extension.color.accent`. They live in section 7 of the design direction and still trace a `DD`.
+
+## Token example
 
 ```markdown
 ### TOK-04 · color.mood.low
 Trace: DD-02
 Status: active
 
-- Vai trò: biểu thị mức cảm xúc thấp trên mọi biểu đồ và nhãn.
-- Không dùng cho: trạng thái lỗi (dùng `color.status.error`), vì cảm xúc thấp không phải là "sai".
-- Giá trị: để agent vẽ đề xuất theo DD-02 (chưa chốt).
+- Role: marks a low mood level on every chart and label.
+- Not for: error states (use `color.status.error`), because a low mood is not "wrong".
+- Value: drawing agent proposes per DD-02 (not confirmed).
 ```
 
-## Quy tắc
+## Rules
 
-- Tên nói **vai trò**, không nói **giá trị**: `color.accent.positive` thay vì `green`.
-- Mỗi token có dòng "Không dùng cho" khi có khả năng bị dùng nhầm — đây là chỗ agent vẽ hay sai nhất.
-- Không tạo token cho từng màn hình. Token là của cả hệ thống.
-- Số lượng hợp lý cho một app nhỏ: 20–40 token. Hơn 60 là dấu hiệu đang mô tả màn hình thay vì hệ thống.
+- The name states the **role**, not the **value**: `color.accent.positive` rather than `green`.
+- Add a "Not for" line whenever a token could be misused — this is where drawing agents go wrong most often.
+- No per-screen tokens. Tokens belong to the whole system.
+- A reasonable count for a small app: 20–40 tokens. More than 60 is a sign you are describing screens instead of a system.

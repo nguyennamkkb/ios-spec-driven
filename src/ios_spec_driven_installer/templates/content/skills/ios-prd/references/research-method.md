@@ -1,48 +1,72 @@
-# Phương pháp nghiên cứu và chấm điểm
+# Research method and scoring
 
-## 1. Chọn đối thủ
+## 1. Finding sources
 
-| Nhóm | Số lượng | Cách tìm |
+| Situation | Do |
+|---|---|
+| The agent has a web search tool | Use it; open every result you cite |
+| No web search tool | `bash SKILL_DIR/scripts/ddg.sh "query"` → `URL | title` per line; open the page with your fetch tool or `curl -sL <url>` |
+| No network at all | Ask the user to paste App Store pages, reviews or reports; every claim becomes `Assumption:` |
+
+Useful queries: `"<category> app" site:apps.apple.com`, `"<competitor>" review reddit`, `"<competitor>" pricing`, `"<category> app" downloads <year>`.
+
+**Freshness.** Prefer sources from the last 18 months. Older material is allowed only as background and says so in the insight text. Every `MKT` records `Collected: YYYY-MM-DD` (the day you read it); store data (ratings, price, last update) is only valid as of that date.
+
+**Data quality order** (high → low): App Store page and reviews > app-intelligence platforms (Sensor Tower, AppMagic, data.ai — often cited through press) > the company's own pages > reputable tech press > community threads (Reddit, Hacker News). Third-party download or revenue numbers are estimates; say so.
+
+## 2. Choosing competitors
+
+| Group | Count | How to find |
 |---|---|---|
-| Trực tiếp (cùng bài toán, cùng nền tảng) | 3–5 | Từ khoá chính trên App Store, bảng xếp hạng danh mục |
-| Gián tiếp (giải bài toán bằng cách khác) | 1–2 | Ứng dụng ghi chú, nhật ký, tính năng sẵn của iOS |
-| Nền tảng | 1 | Tính năng Apple tự làm có thể thay thế app (ví dụ: ứng dụng có sẵn, API hệ thống) |
+| Direct (same problem, same platform) | 3–5 | Main keywords on the App Store, category charts |
+| Indirect (solves the problem another way) | 1–2 | Notes, journals, spreadsheets, built-in habits |
+| Platform | 1 | What Apple ships that could replace the app (built-in apps, system APIs) |
 
-Không chọn đối thủ chỉ vì nổi tiếng. Đối thủ đáng xem là đối thủ mà persona của bạn **đang thực sự dùng**.
+Do not pick a competitor just because it is famous. The competitors worth studying are the ones your persona **actually uses**.
 
-## 2. Đọc review để tìm điểm đau
+## 3. Reading reviews for pain points
 
-- Ưu tiên review 2–3 sao: người dùng vẫn dùng nhưng có lý do bực mình cụ thể.
-- Gom review theo chủ đề; một chủ đề lặp lại ở ≥ 2 đối thủ là một `MKT` mạnh.
-- Ghi lại theo dạng: *hiện tượng* → *hệ quả cho sản phẩm*.
+- Favour 2–3 star reviews: people still use the app but have a specific reason to be annoyed.
+- Group reviews by theme; a theme repeated across ≥ 2 competitors is a strong `MKT`.
+- Write it as *observation* → *consequence for the product*.
 
-Ví dụ một MKT tốt:
+A good MKT:
 
 ```markdown
-### MKT-03 · Người dùng bỏ app vì ghi nhận mất quá nhiều bước
-Source: <link trang review> (truy cập 2026-10-17)
+### MKT-03 · Users abandon apps because logging takes too many steps
+Source: <review page link>
+Collected: 2026-10-17
 Status: active
 
-Review 2–3 sao của hai đối thủ lặp lại phàn nàn phải qua nhiều màn hình mới ghi được một mục.
-Hệ quả: tốc độ ghi nhận là tiêu chí cạnh tranh; đo bằng số chạm từ lúc mở app.
+2–3 star reviews of two competitors repeat that logging one entry takes several screens.
+Consequence: logging speed is a competitive criterion; measure it in taps from app launch.
 ```
 
-Ví dụ một MKT tồi (bị cấm): "Thị trường app sức khoẻ tinh thần đang tăng trưởng mạnh." — không có nguồn, không có hệ quả cho sản phẩm.
+A bad MKT (forbidden): "The mental health app market is growing fast." — no source, no consequence for the product.
 
-## 3. Chấm RICE cho mỗi F
+## 4. Business model and metrics
 
-| Thành phần | Thang | Hỏi |
+- **Monetization** options: free, paid upfront, freemium, subscription, IAP (consumable / non-consumable), ads. Choose the one the persona will accept — cite competitor prices (`MKT`) when you set a price point.
+- **KPI** targets are numbers with a window: "D7 retention ≥ 25 % in the first 60 days", "≥ 4 % trial-to-paid conversion". Each traces to the `MKT` that makes the number reasonable (a benchmark, a competitor figure).
+- List the analytics events each KPI needs (for example `entry_saved`, `paywall_shown`, `trial_started`). `ios-logic` turns them into FRs only when the PRD has a feature or NFR that needs analytics.
+- When a KPI should drive a feature decision, reference it from the feature: `KPI: KPI-02`.
+
+## 5. RICE score for each F
+
+| Part | Scale | Ask |
 |---|---|---|
-| Reach | 1–10 | Bao nhiêu % persona chạm tới tính năng này mỗi tuần? (10 = gần như tất cả) |
-| Impact | 0.25 / 0.5 / 1 / 2 / 3 | Giải đau lớn tới đâu? Trace về MKT nào? |
-| Confidence | 50% / 80% / 100% | Có bao nhiêu bằng chứng (MKT có nguồn) so với giả định? |
-| Effort | tuần-người | Ước lượng thô cho một dev iOS |
+| Reach | 1–10 | What share of personas touch this feature each week? (10 = nearly all) |
+| Impact | 0.25 / 0.5 / 1 / 2 / 3 | How much pain does it remove? Which MKT? |
+| Confidence | 50% / 80% / 100% | How much evidence (sourced MKT) versus assumption? |
+| Effort | person-weeks | Rough estimate for one iOS developer |
 
-Điểm = Reach × Impact × Confidence ÷ Effort. Dùng điểm để **sắp xếp và tranh luận**, không dùng thay quyết định của người dùng.
+Score = Reach × Impact × Confidence ÷ Effort. Use the score to **sort and argue**, never to replace the user's decision.
 
-## 4. Gán Priority
+## 6. Priority and release
 
-- **Must**: thiếu thì sản phẩm không giải được vấn đề cốt lõi của persona chính.
-- **Should**: tăng giá trị rõ rệt, có thể ra mắt mà chưa có.
-- **Could**: tốt nếu còn thời gian.
-- **Won't**: đã cân nhắc và quyết định không làm ở phiên bản này (ghi lý do; đây là thông tin quan trọng cho các bước sau).
+- **Must**: without it the product does not solve the main persona's core problem. Ships in `MVP`.
+- **Should**: clearly adds value; the product can launch without it. Usually `v1.1`.
+- **Could**: nice if time allows. A later release.
+- **Won't**: considered and rejected for this version (write the reason; later steps need it). `Release: none`.
+
+Optional targets (watch, widget, extensions) rarely belong in `MVP` unless the core problem only happens away from the iPhone screen (for example a glanceable count that must be visible without opening the app).

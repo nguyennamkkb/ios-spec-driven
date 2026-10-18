@@ -1,69 +1,94 @@
 ---
 name: ios-design-direction
-description: Bước 2/7 của bộ spec iOS SwiftUI — định hướng phong cách UI cho cả dự án (spec/02-design-direction.md) gồm tinh thần thương hiệu, nguyên tắc thiết kế DD và design token TOK có ID, dựa trên persona và NFR của PRD. Dùng khi người dùng muốn chốt phong cách, mood, ngôn ngữ thiết kế, màu, typography, motion cho app iOS, viết "design direction"/"design director", hoặc gọi /ios-design-direction — kể cả khi họ chỉ hỏi "app nên trông thế nào".
+description: Step 2/7 of the iOS SwiftUI spec set — the project-wide UI style direction (spec/02-design-direction.md) covering brand spirit, visual positioning against competitors, design principles DD and design tokens TOK with IDs, built from the PRD's personas, NFRs and target platforms (iPhone plus optional watchOS, widget, app extensions) and, when researched, the market file's competitor weaknesses. Use whenever the user wants to settle the style, mood, design language, colors, typography or motion of an iOS app, mentions "design direction" or "design director", or calls /ios-design-direction — even when they only ask "what should the app look like?".
 ---
 
-# ios-design-direction — Định hướng thiết kế
+# ios-design-direction — Design direction
 
-Vị trí trong chuỗi: **bước 2/7** · Đọc `spec/01-prd.md` · Ghi ra `spec/02-design-direction.md` · Bước sau: `ios-screens`.
+Position in the chain: **step 2/7** · Reads `spec/00-market.md` (when researched) and `spec/01-prd.md` · Writes `spec/02-design-direction.md` · Next step: `ios-screens`.
 
-File này là "la bàn" cho mọi agent vẽ giao diện về sau. Nó cần đủ **cụ thể để ra quyết định** (khi phân vân giữa hai cách làm, nguyên tắc nào thắng) nhưng **không vẽ hộ** — không mô tả màn hình nào cả. Wireframe ở bước 4 chỉ gọi tên `DD` và `TOK`, nên mọi thứ ở đây phải có ID và tên rõ nghĩa.
+This file is the compass for every agent that draws UI later. It must be **specific enough to decide** (when two approaches compete, which principle wins) but it **never draws for them** — it describes no screen at all. Wireframes in step 4 only call `DD` and `TOK` by name, so everything here needs an ID and a meaningful name.
 
-## Trước khi bắt đầu
+## Before you start
 
-1. Gọi `SKILL_DIR` là thư mục chứa file SKILL.md này. Đọc `SKILL_DIR/references/spec-conventions.md` (luật chung, thắng khi mâu thuẫn).
-2. Gate: chạy `python3 SKILL_DIR/scripts/trace.py gate 01-prd`. Nếu chưa `approved`: dừng, báo người dùng file nào đang chặn, không viết tiếp.
-3. Đọc `SKILL_DIR/references/token-guide.md` — các nhóm token và cách đặt tên.
-4. Đọc trong `01-prd.md`: phần Persona, NFR, và cột "điểm yếu" của bảng đối thủ. Không cần đọc chi tiết từng F.
-5. Nếu file đã tồn tại: sửa tại chỗ, giữ ID, tăng version, ghi Changelog.
+1. Let `SKILL_DIR` be the directory holding this SKILL.md.
+2. Read `SKILL_DIR/references/spec-conventions.md` — shared rules for the whole set. When it disagrees with this file, it wins.
+3. Gate: run `python3 SKILL_DIR/scripts/trace.py gate 00-market 01-prd`. The gate passes `00-market` automatically when the PRD says `market: skipped`. Anything not `approved` → stop, name the blocking file, write nothing.
+4. Read `SKILL_DIR/references/token-guide.md` — token groups and naming.
+5. Read selectively:
+   - `01-prd.md`: the `targets:` and `market:` frontmatter, `## 2. Target platforms`, `## 3. Personas`, `## 5. Non-functional requirements`. No need to read each `F` in detail.
+   - `00-market.md` (only when `market: researched`): the competitor table in `## 1. Competitors` — especially the "Weaknesses (from reviews)" column — and the `MKT` titles. That is enough for visual positioning.
+6. Platform knowledge — always invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill. Depending on `targets:`:
+   - `watch` → also invoke the `apple-design-watch` skill and the `wearable-ux-fundamentals` skill.
+   - `widget` → also invoke the `apple-design-widget` skill and the `widget-ux-fundamentals` skill.
+   - `extension:<type>` → no extra skill: extensions follow the iPhone HIG plus the conventions of the host app they appear in.
+7. If `spec/02-design-direction.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row (conventions section 8). Get new IDs with `python3 SKILL_DIR/scripts/trace.py next-id DD` (or `TOK`).
 
-## Quy trình
+## Process
 
-### 1. Tinh thần thương hiệu
-Từ `PER` (khoảnh khắc dùng app, tâm trạng) và `NFR`, rút ra 3–5 tính chất cảm xúc app phải truyền tải, mỗi tính chất kèm **cái nó không phải** (ví dụ: "điềm tĩnh — không phải buồn tẻ"). Cặp đối lập giúp agent vẽ biết dừng ở đâu.
+### 1. Brand spirit
+From the `PER` moments of use (when, where, which mood) and the `NFR`s, derive 3–5 emotional qualities the app must convey, each paired with **what it is not** (for example "calm — not dull"). The opposite tells the drawing agent where to stop.
 
-### 2. Định vị thị giác so với đối thủ
-Mô tả ngắn ngôn ngữ thị giác của 3–4 đối thủ chính (từ MKT), chỉ ra khoảng trống và chọn vị trí của mình.
+### 2. Visual positioning against competitors
+Describe in a few words the visual language of 3–4 main competitors, point out the gap and choose your position.
+- `market: researched` → take the competitors from the `00-market.md` table. Their review weaknesses are the strongest signal ("users complain the charts are unreadable at night" is a positioning opportunity). Cite the `MKT` IDs that support the gap.
+- `market: skipped` → ask the user which apps they compare against, and write each line about them as `Assumption:` (conventions 5.2). Never invent competitors.
 
-### 3. Đề xuất hướng — gate nội bộ
-Đưa ra **2–3 hướng** phong cách khác nhau thật sự (không phải ba sắc độ của cùng một ý). Mỗi hướng: tên, 3 câu mô tả, persona nào hợp nhất, rủi ro. **Dừng chờ người dùng chọn** (hoặc trộn). Đây là quyết định tốn kém nhất nếu đi sai, nên không tự chọn thay.
+### 3. Propose directions — internal gate
+Offer **2–3 style directions** that genuinely differ (not three shades of one idea). Each direction: name, 3-sentence description, which persona it fits best, risk. If optional targets exist, add one line per direction on how it carries over to them (a texture-heavy direction may not survive a tinted widget or a small watch face). **Stop and wait for the user to choose** (or blend). This is the most expensive decision to get wrong, so never choose on their behalf.
 
-### 4. Nguyên tắc thiết kế → `DD`
-5–8 nguyên tắc cho hướng đã chọn. Mỗi `DD`:
-- `Trace:` tới `PER` hoặc `NFR` mà nó phục vụ.
-- Một câu nguyên tắc có thể dùng để **phân xử** ("Khi phải chọn giữa thêm thông tin và giảm thao tác, giảm thao tác thắng").
-- **Làm** và **Không làm**, mỗi bên ít nhất một ví dụ cụ thể.
+### 4. Design principles → `DD`
+5–8 principles for the chosen direction. Each `DD` has:
+- `Trace:` to the `PER` or `NFR` it serves.
+- One principle sentence that can **arbitrate** ("When adding information competes with removing a step, removing the step wins").
+- **Do** and **Don't**, at least one concrete example each.
 
 ### 5. Design tokens → `TOK`
-Định nghĩa token theo `token-guide.md`: màu ngữ nghĩa, typography (theo Dynamic Type text styles), spacing, bo góc, material, elevation, motion, haptic, icon. Mỗi `TOK` có `Trace:` tới `DD`, tên ngữ nghĩa (`color.surface.calm`, không phải `blue-500`), vai trò, và giá trị **chỉ khi người dùng đã chốt**; nếu chưa, ghi "giá trị: để agent vẽ đề xuất theo DD-xx".
+Define tokens following `token-guide.md`: semantic colors, typography (on Dynamic Type text styles), spacing, corner radius, material, elevation, motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name (`color.surface.calm`, not `blue-500`), a role, and a value **only when the user has confirmed it**; otherwise write "Value: drawing agent proposes per DD-xx".
 
-### 6. Chuyển động, phản hồi và accessibility
-Nguyên tắc motion (khi nào chuyển động, khi nào đứng yên), haptic cho từng loại hành động, hành vi khi bật Reduce Motion, mức tương phản tối thiểu, hỗ trợ cỡ chữ lớn nhất, dark mode.
+### 6. Motion, feedback and accessibility
+Motion principles (when things move, when they stay still), haptics per kind of action, behaviour with Reduce Motion on, minimum contrast, support for the largest text sizes, dark mode, VoiceOver labelling.
 
-## Đầu ra
+### 7. Platform targets (only when `targets:` has more than `iphone`)
+For each optional target, write one subsection in `## 7. Platform targets`:
+- **Which DDs apply, and which are overridden** for that target and why (for example DD-03 "show the trend, not the number" is overridden on the watch complication, where only one number fits).
+- **Target-specific `TOK`s**, each still with a `Trace:` to a `DD`. Typical needs:
+  - `watch`: typography that stays readable at a glance on small faces, complication-safe colors (legible when the watch face tints them), short haptics on the wrist, always-on dimmed state.
+  - `widget`: rendering in full-color, accented and tinted (monochrome) modes, legibility on any wallpaper and in StandBy, no reliance on color alone.
+  - `extension:<type>`: inherits the host's chrome and system appearance; tokens limit themselves to the content area (brand accent, content typography).
+- Do not repeat iPhone tokens that apply unchanged — reference them by ID.
 
-Copy `SKILL_DIR/assets/02-design-direction.template.md` thành `spec/02-design-direction.md` rồi điền. Frontmatter `built_from: [01-prd@<version hiện tại>]`.
+When `targets:` is just `iphone`, keep the `## 7. Platform targets` heading and write `iPhone only.` under it.
 
-## Self-check
+## Output
 
-- Người dùng đã chọn một trong các hướng đề xuất (ghi rõ trong mục 2).
-- Mọi `DD` có `Trace:`, câu phân xử, Làm và Không làm.
-- Mọi `TOK` có `Trace:` tới DD và tên ngữ nghĩa, không đặt tên theo giá trị.
-- Không có giá trị cụ thể nào người dùng chưa chốt.
-- Có quy định cho Dynamic Type, dark mode, Reduce Motion, tương phản.
-- Không mô tả bất kỳ màn hình cụ thể nào.
-- Không có từ chung chung thiếu bằng chứng.
+Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direction.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter `built_from` lists `01-prd@<current version>`, plus `00-market@<current version>` when `market: researched`.
 
-## Kết thúc bước (gate)
+## Self-check (already in the template — turn ⬜ into ✅/❌)
 
-1. Đặt `status: review`. Chạy `python3 SKILL_DIR/scripts/trace.py scan`, sửa lỗi thuộc file này.
-2. Trình bày: hướng đã chọn, danh sách DD (một dòng mỗi cái), số TOK theo nhóm, câu hỏi mở.
-3. Dừng chờ duyệt. Chỉ khi người dùng đồng ý mới đặt `approved`. Bước sau: `ios-screens`.
-4. Thiếu thông tin ở PRD (ví dụ chưa có NFR accessibility)? Không tự thêm vào PRD — ghi một `CR` vào `spec/00-change-requests.md` (luật chung 10.2).
+- The user chose one of the proposed directions (recorded in section 2).
+- Visual positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when `market: skipped`.
+- Every `DD` has `Trace:`, an arbitration sentence, Do and Don't.
+- Every `TOK` has a `Trace:` to a `DD` and a semantic name, never named after its value.
+- No concrete value the user has not confirmed.
+- Dynamic Type, dark mode, Reduce Motion and contrast are covered.
+- No specific screen is described.
+- No vague words without evidence (conventions 10.7).
+- Only when optional targets exist: each optional target has a subsection stating which DDs apply or are overridden.
+- Only when optional targets exist: every target-specific `TOK` traces a `DD`; watch/widget tokens cover small-size legibility and tinted/accented rendering.
 
-## Bẫy thường gặp
+## End of step (gate)
 
-- **Tính từ rỗng** ("tối giản, tinh tế, hiện đại") → mỗi tính chất phải có cặp đối lập và ví dụ Làm/Không làm.
-- **Nhảy thẳng vào mã màu** khi người dùng chưa chọn hướng.
-- **Bắt chước nguyên văn một app nổi tiếng** → định vị phải nêu khác biệt.
-- **Bỏ qua quy ước iOS**: nút Back, tab bar, sheet, cử chỉ hệ thống có hành vi người dùng đã quen; DD chỉ nên phá quy ước khi có lý do trace được.
+1. Set `status: review` (never set `approved` yourself). Run `python3 SKILL_DIR/scripts/trace.py scan --layer 02` and fix every error in this file.
+2. Present: the chosen direction, the DD list (one line each), TOK count per group, per-target overrides, open questions.
+3. Stop and wait for approval. Only when the user agrees set `status: approved`. Next step: `ios-screens`.
+4. Missing information in the PRD (for example no accessibility NFR, or a target without a reason in the persona)? Do not add it to the PRD yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
+
+## Common traps
+
+- **Empty adjectives** ("minimal, refined, modern") → every quality needs an opposite and Do/Don't examples.
+- **Jumping straight to color codes** before the user has chosen a direction.
+- **Copying a famous app verbatim** → positioning must name the difference.
+- **Ignoring iOS conventions**: Back button, tab bar, sheets and system gestures behave the way users expect; a DD may break a convention only for a traceable reason.
+- **Porting iPhone tokens to the watch or a widget unchanged** → a gradient card or thin body text breaks in tinted widgets and on a 41 mm face; give each optional target its own legibility tokens.
+- **Invented competitors when research was skipped** → ask the user and mark each line `Assumption:`.

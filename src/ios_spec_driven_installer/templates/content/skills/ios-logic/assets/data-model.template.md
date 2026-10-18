@@ -7,36 +7,39 @@ built_from:
 updated: YYYY-MM-DD
 ---
 
-# Data Model · <Tên app>
+# Data Model · <App name>
 
-## Thực thể
+## Entities
 
-### DM-01 · <TênThựcThể>
+### DM-01 · <EntityName>
 Trace: FR-001
 Status: active
 
-| Trường | Kiểu | Bắt buộc | Ràng buộc | Ghi chú |
+| Field | Type | Required | Constraints | Notes |
 |---|---|---|---|---|
-| id | UUID | có | duy nhất | |
+| id | UUID | yes | unique | |
 
-Quan hệ: <với DM nào, một-nhiều / nhiều-nhiều, xoá dây chuyền hay không>
+Relations: <to which DM, one-to-many / many-to-many, cascade delete or not>
 
-## Lưu trữ
+## Storage
 
-- Công nghệ: <ví dụ SwiftData cục bộ> — vì NFR-..
-- Mã hoá / bảo vệ: <…> — vì NFR-..
-- Migrate khi đổi schema: <chiến lược>
-- Sao lưu / xuất dữ liệu: <nếu PRD yêu cầu>
+- Technology: <for example local SwiftData> — because NFR-..
+- Encryption / protection: <…> — because NFR-..
+- Schema migration: <strategy>
+- Backup / export: <if the PRD asks for it>
+- Shared App Group container (only with `widget` or `extension:*`): <which DM live there, who writes, who reads> — because NFR-..
+- Watch-local data (only with `watch`): <which DM or subset the watch keeps, how long, what syncs> — because NFR-..
 
 ## Self-check
 
-- ⬜ Mọi DM trace tới FR cần nó
-- ⬜ Mọi trường có kiểu và ràng buộc
-- ⬜ Lựa chọn lưu trữ khớp NFR
-- ⬜ Có chiến lược migrate
+- ⬜ Every DM traces to an FR that needs it
+- ⬜ Every field has a type and constraints
+- ⬜ Storage choice matches the NFRs
+- ⬜ Shared App Group entities and watch-local data are named (only when those targets exist)
+- ⬜ A migration strategy exists
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

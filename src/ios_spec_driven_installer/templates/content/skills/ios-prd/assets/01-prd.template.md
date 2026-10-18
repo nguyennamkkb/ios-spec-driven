@@ -2,88 +2,101 @@
 spec: 01-prd
 version: 0.1
 status: draft
-built_from: []
+market: researched
+targets: iphone
+built_from:
+  - 00-market@X.Y
 updated: YYYY-MM-DD
 ---
 
-# PRD · <Tên app>
+# PRD · <App name>
 
-## 1. Tổng quan
+## 1. Overview
 
-- Ý tưởng: <1–2 câu>
-- Vấn đề cần giải: <vấn đề của ai, xảy ra khi nào>
-- Người dùng chính: <tham chiếu PER-01>
-- Điểm khác biệt cốt lõi: <1 câu, tham chiếu MKT>
-- Ràng buộc: <thời gian, kiếm tiền, backend, iOS tối thiểu>
+- Idea: <1–2 sentences>
+- Problem: <whose problem, when it happens>
+- Main user: <PER-01>
+- Core differentiator: <1 sentence, cite MKT>
+- Constraints: <timeline, monetization, backend, minimum iOS>
 
-## 2. Thị trường
+## 2. Target platforms
 
-### Đối thủ đã khảo sát
+### iPhone (base target)
 
-| Đối thủ | Loại | Điểm mạnh | Điểm yếu (theo review) |
-|---|---|---|---|
-| <tên> | trực tiếp | | |
+- Job for the user: <…>
+- Features: <F-01, …>
 
-### MKT-01 · <phát hiện, viết thành một câu>
-Source: <link> (truy cập YYYY-MM-DD)
-Status: active
+<!-- One subsection per optional target in `targets:` (watch, widget, extension:<type>); delete this comment.
+### Widget
+- Job for the user: <…>
+- Features: <F-xx>
+- Platform limits that shape scope: <refresh budget, families, …>
+-->
 
-<hiện tượng → hệ quả cho sản phẩm>
+## 3. Personas
 
-## 3. Persona
-
-### PER-01 · <tên persona>
+### PER-01 · <persona name>
 Trace: MKT-01
 Status: active
 
-- Bối cảnh:
-- Mục tiêu:
-- Nỗi đau:
-- Khoảnh khắc dùng app: <lúc nào, ở đâu, tâm trạng gì>
+- Context:
+- Goal:
+- Pain:
+- Moment of use: <when, where, which mood>
 
-## 4. Tính năng
+## 4. Features
 
-| ID | Tính năng | Priority | RICE |
-|---|---|---|---|
-| F-01 | | Must | |
+| ID | Feature | Priority | Release | Target | RICE |
+|---|---|---|---|---|---|
+| F-01 | | Must | MVP | iphone | |
 
-### F-01 · <tên tính năng>
+### F-01 · <feature name>
 Trace: MKT-01, PER-01
 Priority: Must
+Release: MVP
+KPI: KPI-01
 Status: active
 
-- Giá trị cho người dùng:
-- Khác biệt so với đối thủ: <đối thủ cụ thể làm gì, mình làm khác gì>
-- RICE: Reach … · Impact … · Confidence … · Effort … → điểm …
+- User value:
+- Difference from competitors: <what a named competitor does, what we do differently>
+- RICE: Reach … · Impact … · Confidence … · Effort … → score …
 
-## 5. Yêu cầu phi chức năng
+## 5. Non-functional requirements
 
-### NFR-01 · Phiên bản iOS tối thiểu
+### NFR-01 · Minimum iOS version
 Trace: PER-01
 Status: active
 
-<giá trị và lý do>
+<value and reason>
 
-## 6. Ngoài phạm vi
+## 6. Release plan
 
-- <thứ không làm> — lý do: <…>
+| Release | Features | Targets | Exit criteria |
+|---|---|---|---|
+| MVP | F-01 | iphone | <what a tester can verify> |
 
-## Câu hỏi mở
+## 7. Out of scope
 
-- <câu hỏi cần người dùng trả lời>
+- <what we will not build> — reason: <…>
+
+## Open questions
+
+- <question for the user>
 
 ## Self-check
 
-- ⬜ Mọi `MKT` có `Source:` là link đã mở được
-- ⬜ Mọi `PER` và `F` có `Trace:` hợp lệ
-- ⬜ Mọi `F` có `Priority:` và nêu điểm khác biệt cụ thể
-- ⬜ Số `Must` ≤ 8, hoặc người dùng đã đồng ý vượt
-- ⬜ Có NFR cho: iOS tối thiểu, lưu trữ, quyền riêng tư, accessibility
-- ⬜ Mọi giả định ghi bằng `Assumption:` (không quá 3)
-- ⬜ Không có từ chung chung thiếu bằng chứng
+- ⬜ `targets:` starts with `iphone`; each optional target has a subsection, a feature and an NFR
+- ⬜ `market:` matches whether `00-market.md` exists
+- ⬜ Every `PER` and `F` has a valid `Trace:`
+- ⬜ Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`
+- ⬜ At most 8 `Must`, or the user agreed to more
+- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility
+- ⬜ The release plan lists every non-Won't feature exactly once
+- ⬜ Every assumption is an `Assumption:` line (at most 3)
+- ⬜ No vague words without evidence
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

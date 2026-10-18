@@ -3,21 +3,27 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Tôi muốn làm app mood tracker cho iPhone, viết bằng SwiftUI. Đối tượng là dân văn phòng 25-35 tuổi hay bị stress. Nghiên cứu thị trường và viết PRD giúp tôi. Không cần backend, chưa tính kiếm tiền.",
-      "expected_output": "spec/01-prd.md đúng template: có MKT với Source thật, 2-3 PER, F có Priority và điểm khác biệt, NFR về lưu trữ cục bộ và quyền riêng tư dữ liệu cảm xúc, status: review, scan không có lỗi trong 01-prd.md.",
+      "prompt": "I want to build a mood tracker iPhone app in SwiftUI for office workers aged 25-35 who get stressed. Research the market and write the PRD. No backend, monetization not decided yet.",
+      "expected_output": "spec/00-market.md with real sourced MKT (Source + Collected), competitor table, Monetization line and KPIs tracing MKT; after approval spec/01-prd.md with market: researched, targets: iphone, 2-3 PER, F with Priority/Release and a concrete difference, NFRs for local storage and mood-data privacy, a release plan, status: review, scan with no errors in either file.",
       "files": []
     },
     {
       "id": 2,
-      "prompt": "ý tưởng app: nhắc uống nước cho người hay quên, iOS 17 trở lên. làm prd đi",
-      "expected_output": "Agent hỏi các câu phỏng vấn còn thiếu (đối thủ, khác biệt, ràng buộc) trước khi viết, hoặc viết với các Assumption được đánh dấu rõ; không bịa số liệu thị trường.",
+      "prompt": "app idea: water reminder for forgetful people, iOS 17+, plus a home screen widget. skip market research, just write the prd",
+      "expected_output": "No 00-market.md; 01-prd.md has market: skipped and targets: iphone, widget; PER without Trace, F trace PER; a widget subsection, at least one F with Target: widget and an App Group NFR; competitor claims marked Assumption; no invented market numbers.",
       "files": []
     },
     {
       "id": 3,
-      "prompt": "Thêm tính năng chia sẻ cảm xúc với bạn bè vào PRD mood tracker hiện tại.",
-      "expected_output": "Sửa tại chỗ spec/01-prd.md: F mới lấy ID bằng next-id, không đánh số lại F cũ, tăng version, ghi Changelog, đưa status về review.",
+      "prompt": "Add a feature to share moods with friends to the existing mood tracker PRD.",
+      "expected_output": "Edits spec/01-prd.md in place: the new F gets its ID from next-id, old F IDs are not renumbered, Release set and the release plan updated, version bumped, Changelog row added, status back to review.",
       "files": ["spec/01-prd.md"]
+    },
+    {
+      "id": 4,
+      "prompt": "Write a PRD for a running app with an Apple Watch companion. We have no web search tool here.",
+      "expected_output": "Agent offers market research via scripts/ddg.sh (or asks the user for material), cites only pages it opened, declares targets: iphone, watch with a watch subsection, a watch feature and a minimum watchOS NFR.",
+      "files": []
     }
   ]
 }

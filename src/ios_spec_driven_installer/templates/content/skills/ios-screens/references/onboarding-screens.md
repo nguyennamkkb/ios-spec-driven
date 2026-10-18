@@ -1,77 +1,79 @@
-# Splash và onboarding — kiến thức cho bước 3 (màn hình)
+# Splash and onboarding — knowledge for step 3 (screens)
 
-Đọc file này **trước khi** lập danh mục màn hình. Splash và onboarding được xử lý **đầu tiên**: lên danh mục trước, đánh số trước, viết file trước. Lý do: đây là trải nghiệm đầu tiên của mọi người dùng mới, nó quyết định thời điểm xin quyền và dữ liệu cá nhân hoá mà các màn hình chính sẽ dùng. Làm sau cùng thì thường thành phần "dán thêm" và mâu thuẫn với màn hình chính.
+Read this file **before** building the screen inventory. Splash and onboarding are handled **first**: inventoried first, numbered first, written first. Reason: this is every new user's first experience, and it decides when permissions are requested and which personalisation data the main screens will use. Done last, it usually becomes a "bolted-on" part that contradicts the main screens.
 
-Nguồn chính: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (đọc 2026-10-17).
+Splash and onboarding exist **only on the iPhone surface**. Watch, widget and extension surfaces never carry `Kind: splash` or `Kind: onboarding`; they are numbered after every iPhone screen.
+
+Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (read 2026-10-17).
 
 ---
 
-## 1. Ba thứ khác nhau, đừng gộp
+## 1. Three different things — don't merge them
 
-| Thứ | Là gì | Có phải SCR không |
+| Thing | What it is | Is it an SCR? |
 |---|---|---|
-| **Launch screen** | Ảnh tĩnh hệ thống hiện ngay khi mở app, rồi được thay bằng màn hình đầu tiên. Chỉ để app *có vẻ* mở nhanh. | **Không.** Ghi một dòng trong `_inventory.md`: launch screen giống màn hình đầu tiên nào |
-| **Splash** | Một hình ảnh/khoảnh khắc thương hiệu ngắn, *sau khi* app đã mở xong. Tuỳ chọn. | Có, `Kind: splash`, tối đa 1 |
-| **Onboarding** | Chuỗi bước ngắn giúp người mới bắt đầu nhanh. Tuỳ chọn. | Có, `Kind: onboarding`, mỗi bước một SCR |
+| **Launch screen** | A static system image shown the moment the app opens, then replaced by the first screen. It only makes the app *seem* to open fast. | **No.** Write one line in `_inventory.md`: which first screen the launch screen resembles |
+| **Splash** | A short brand image/moment *after* the app has finished launching. Optional. | Yes, `Kind: splash`, at most 1 |
+| **Onboarding** | A short sequence of steps that helps a new user get going quickly. Optional. | Yes, `Kind: onboarding`, one SCR per step |
 
-Quy tắc của Apple cần giữ:
+Apple rules to keep:
 
-- **Launch screen gần như giống hệt màn hình đầu tiên**, không có chữ (không bản địa hoá được), không logo hay quảng cáo trừ khi đó là phần cố định của màn hình đầu tiên. Nó không phải splash.
-- **Splash, nếu có, đặt ở đầu luồng onboarding**; không có onboarding thì hiện ngay sau khi mở xong. Chỉ hiện đủ lâu để nhìn lướt, không được cảm giác như bắt chờ.
-- **Onboarding diễn ra sau khi launch xong**, phải nhanh, dễ chịu và **có thể bỏ qua**.
-- **Người dùng quay lại** không thấy lại splash/onboarding: app khôi phục đúng chỗ họ đang dở.
+- **The launch screen is nearly identical to the first screen**, has no text (it cannot be localised), and no logo or advertising unless that is a fixed part of the first screen. It is not a splash.
+- **A splash, if any, sits at the start of the onboarding flow**; with no onboarding it shows right after launch completes. It shows only long enough to glance at and must never feel like a forced wait.
+- **Onboarding happens after launch completes**, must be quick, pleasant and **skippable**.
+- **Returning users** never see splash/onboarding again: the app restores exactly where they left off.
 
-## 2. Có cần splash không?
+## 2. Do you need a splash?
 
-Mặc định là **không**. Chỉ thêm khi trả lời "có" cho ít nhất một câu và ghi lý do trace được:
+Default is **no**. Add one only when at least one answer is "yes", and write a traceable reason:
 
-- Có việc thật phải làm lúc mở lần đầu (chuẩn bị dữ liệu, migrate) và cần một khoảnh khắc che đi? → splash chỉ kéo dài bằng thời gian việc đó, không thêm thời gian giả.
-- DD có nguyên tắc về cảm xúc thương hiệu mà khoảnh khắc mở đầu thể hiện tốt nhất? → splash chỉ ở lần mở đầu tiên.
+- Is there real work to do on first launch (preparing data, migrating) that needs a moment to cover it? → the splash lasts only as long as that work, with no fake extra time.
+- Does the DD have a brand-emotion principle best expressed by an opening moment? → splash on the very first launch only.
 
-Splash không bao giờ: chặn người dùng quay lại, hiện mỗi lần mở app, chứa điều khoản/quảng cáo.
+A splash never: blocks returning users, shows on every launch, contains terms or advertising.
 
-## 3. Chọn kiểu onboarding
+## 3. Choosing the onboarding style
 
-Chọn **ít nhất có thể**. Tốt nhất là người dùng hiểu app bằng cách dùng nó.
+Choose **as little as possible**. Best of all, users understand the app by using it.
 
-| Kiểu | Dùng khi | Bước điển hình |
+| Style | Use when | Typical steps |
 |---|---|---|
-| **A. Không có onboarding + tip ngữ cảnh** | Tác vụ chính tự giải thích | 0 SCR onboarding; tip là khối trên màn hình chính (TipKit) |
-| **B. Làm thử tác vụ chính** | Giá trị nằm ở một hành động (ví dụ: ghi cảm xúc lần đầu) | 1–2 SCR: làm thật trên dữ liệu thật hoặc an toàn |
-| **C. Cá nhân hoá ngắn** | Câu trả lời **thay đổi thật** trải nghiệm | 1 SCR, 1–3 câu hỏi, có mặc định, bỏ qua được |
-| **D. Giải thích quyền trước** | App **không hoạt động được** khi thiếu quyền (thông báo nhắc check-in, HealthKit…) | 1 SCR mỗi nhóm quyền; còn lại xin quyền khi người dùng chạm tới tính năng |
-| **E. Tài khoản** | PRD bắt buộc có tài khoản trước khi dùng | Trì hoãn tối đa; ưu tiên Sign in with Apple |
+| **A. No onboarding + contextual tips** | The main task explains itself | 0 onboarding SCRs; tips are a block on the main screen (TipKit) |
+| **B. Try the main task** | The value lies in one action (e.g. logging a first mood) | 1–2 SCRs: do it for real, on real or safe data |
+| **C. Short personalisation** | The answers **really change** the experience | 1 SCR, 1–3 questions, with defaults, skippable |
+| **D. Explain permissions first** | The app **cannot work** without a permission (check-in reminder notifications, HealthKit…) | 1 SCR per permission group; request the rest when the user reaches the feature |
+| **E. Account** | The PRD requires an account before use | Delay as long as possible; prefer Sign in with Apple |
 
-Gộp kiểu được (ví dụ B + D), nhưng tổng **không quá 3–5 bước**. Hơn thế phải có lý do trace được và người dùng duyệt.
+Styles can be combined (e.g. B + D), but the total stays **at most 3–5 steps**. More than that needs a traceable reason and user approval.
 
-Không đưa vào onboarding: điều khoản/giấy phép (để App Store hiển thị), cách dùng iOS hay thiết bị, cài đặt không thiết yếu (đặt mặc định hợp lý), xin đánh giá hay mua hàng (để sau khi người dùng đã trải nghiệm).
+Never put in onboarding: terms/licences (let the App Store show them), how to use iOS or the device, non-essential settings (set sensible defaults), rating or purchase prompts (wait until the user has experienced the app).
 
-## 4. Đánh số và danh mục
+## 4. Numbering and inventory
 
-Trong `_inventory.md`, mục **Splash và onboarding** đứng đầu:
+In `_inventory.md`, the **Splash and onboarding** section comes first:
 
-- `SCR-01` là splash (nếu có), tiếp theo là các bước onboarding theo thứ tự hiện, **sau đó** mới tới các màn hình chính.
-- Mỗi SCR splash/onboarding có field `Kind: splash` hoặc `Kind: onboarding`. Script kiểm tra số của chúng phải nhỏ hơn mọi màn hình chính.
-- Ghi dòng **Launch screen**: giống màn hình đầu tiên nào (với người mới: splash hoặc bước onboarding đầu tiên; với người quay lại: màn hình được khôi phục). Hai trường hợp này có thể khác nhau — nói rõ cách xử lý.
-- Ghi dòng **Người dùng quay lại**: bỏ qua splash/onboarding, khôi phục trạng thái thế nào; onboarding/tutorial có thể mở lại ở đâu (thường là Cài đặt hoặc Trợ giúp).
+- `SCR-01` is the splash (if any), followed by the onboarding steps in display order, **then** the iPhone main screens, then other surfaces.
+- Each splash/onboarding SCR carries `Kind: splash` or `Kind: onboarding`. The script checks that their numbers are lower than every iPhone main screen.
+- Write the **Launch screen** line: which first screen it resembles (for new users: the splash or the first onboarding step; for returning users: the restored screen). These two cases may differ — say how that is handled.
+- Write the **Returning users** line: how splash/onboarding are skipped and state restored; where onboarding/tutorial can be reopened (usually Settings or Help).
 
-## 5. Trace của màn hình splash/onboarding
+## 5. Trace for splash/onboarding screens
 
-- `Trace:` tới `F` mà bước đó giới thiệu hoặc phục vụ (ví dụ bước "làm thử" trace F check-in), hoặc tới `NFR` (quyền riêng tư, quyền hệ thống, hiệu năng mở app).
-- PRD không có F/NFR nào để trace (ví dụ muốn cá nhân hoá nhưng PRD không có tính năng dùng dữ liệu đó) → ghi **CR**, không tự thêm. Đây là dấu hiệu bước đó không cần thiết.
+- `Trace:` to the `F` that the step introduces or serves (e.g. a "try it" step traces the check-in F), or to an `NFR` (privacy, system permissions, launch performance).
+- If the PRD has no F/NFR to trace to (e.g. you want personalisation but no feature uses that data) → write a **CR**, do not add it yourself. That is a sign the step is not needed.
 
-## 6. Viết file màn hình onboarding
+## 6. Writing an onboarding screen file
 
-Dùng template SCR như mọi màn hình, thêm các ý sau:
+Use the SCR template like any screen, plus:
 
-- **Mục tiêu**: một điều người dùng *làm được* hoặc *quyết định* sau bước này, không phải "biết về app". Chỉ số: tỷ lệ hoàn thành bước, thời gian, tỷ lệ bỏ qua.
-- **Khối chức năng**: mỗi bước **một ý**. Thường có: khối nội dung chính (tương tác hoặc thông điệp), khối hành động chính, khối bỏ qua. Khối thuần hiển thị → `Static: true`.
-- **Phương án triển khai**: so sánh ít nhất 2 cách cho bước quan trọng nhất, ví dụ "trang giới thiệu 3 slide" với "làm thử ngay tác vụ chính" — đánh giá bằng thời gian tới giá trị đầu tiên và DD.
-- **Trường hợp biên**: bỏ qua giữa chừng; từ chối quyền (app vẫn đi tiếp được, chỉ giảm tính năng); mất mạng ở bước tài khoản; mở app lần hai khi chưa xong onboarding (tiếp tục bước dở hay bắt đầu lại); cỡ chữ lớn nhất làm nội dung dài hơn màn hình.
-- **Điểm hấp dẫn**: thường nằm ở khoảnh khắc người dùng hoàn thành hành động đầu tiên, không phải ở hình minh hoạ.
+- **Goal**: one thing the user *can do* or *decides* after this step, not "learns about the app". Metric: step completion rate, time, skip rate.
+- **Functional blocks**: **one idea** per step. Usually: a main content block (interaction or message), a primary action block, a skip block. A display-only block → `Static: true`.
+- **Implementation options**: compare at least 2 ways for the most important step, e.g. "3-slide intro" versus "try the main task straight away" — assessed by time to first value and DD.
+- **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart); the largest text size making content longer than the screen.
+- **Delight moments**: usually at the moment the user completes their first action, not in an illustration.
 
-## 7. Ghi chú cho các bước sau (chỉ tham chiếu, không viết thay)
+## 7. Notes for later steps (reference only, do not write them here)
 
-- Bước 4 (wireframe): splash/onboarding cũng được làm wireframe trước tiên.
-- Bước 5 (flow): cần cạnh `ENTRY:first-launch` → splash/bước onboarding đầu, và `ENTRY:launch` → màn hình khôi phục.
-- Bước 6 (logic): cờ "đã hoàn thành onboarding", lưu lựa chọn cá nhân hoá, xử lý kết quả xin quyền.
+- Step 4 (wireframe): splash/onboarding are also wireframed first.
+- Step 5 (flow): needs an edge `ENTRY:first-launch` → splash/first onboarding step, and `ENTRY:launch` → the restored screen.
+- Step 6 (logic): an "onboarding completed" flag, storing personalisation choices, handling permission results.

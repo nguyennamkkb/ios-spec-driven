@@ -1,54 +1,71 @@
-# EARS và tiêu chí chấp nhận
+# EARS and acceptance criteria
 
-EARS (Easy Approach to Requirements Syntax) buộc mỗi yêu cầu có cấu trúc cố định, nên ít mơ hồ và dễ viết test. Từ khoá viết tiếng Anh, nội dung tiếng Việt.
+EARS (Easy Approach to Requirements Syntax) forces every requirement into a fixed structure, so it is less ambiguous and easy to turn into tests. Keywords are written in capitals.
 
-## 5 mẫu
+## The 5 patterns
 
-| Mẫu | Cú pháp | Dùng khi |
+| Pattern | Syntax | Use when |
 |---|---|---|
-| Ubiquitous | `THE SYSTEM SHALL <hành vi>` | Luôn đúng |
-| Event-driven | `WHEN <sự kiện> THE SYSTEM SHALL <hành vi>` | Phản hồi một sự kiện |
-| State-driven | `WHILE <trạng thái> THE SYSTEM SHALL <hành vi>` | Đúng trong suốt một trạng thái |
-| Optional feature | `WHERE <tính năng/cấu hình được bật> THE SYSTEM SHALL <hành vi>` | Phụ thuộc cài đặt |
-| Unwanted behaviour | `IF <điều kiện xấu> THEN THE SYSTEM SHALL <hành vi>` | Lỗi, ngoại lệ |
+| Ubiquitous | `THE SYSTEM SHALL <behaviour>` | Always true |
+| Event-driven | `WHEN <event> THE SYSTEM SHALL <behaviour>` | Responding to an event |
+| State-driven | `WHILE <state> THE SYSTEM SHALL <behaviour>` | True for the whole of a state |
+| Optional feature | `WHERE <feature/setting is enabled> THE SYSTEM SHALL <behaviour>` | Depends on a setting |
+| Unwanted behaviour | `IF <bad condition> THEN THE SYSTEM SHALL <behaviour>` | Errors, exceptions |
 
-Có thể ghép: `WHILE <trạng thái>, WHEN <sự kiện> THE SYSTEM SHALL …`.
+Patterns can be combined: `WHILE <state>, WHEN <event> THE SYSTEM SHALL …`.
 
-## Mẫu một FR
+## Example FR
 
 ```markdown
-### FR-004 · Lưu mục cảm xúc bằng một thao tác
+### FR-004 · Save a mood entry with one tap
 Trace: SCR-02.B01
 Status: active
 
-WHEN người dùng chọn một mức cảm xúc THE SYSTEM SHALL lưu một mục mới với mức đó và thời điểm hiện tại, không cần bước xác nhận.
+WHEN the user picks a mood level THE SYSTEM SHALL save a new entry with that level and the current time, without a confirmation step.
 
-#### FR-004.AC1 · Lưu ngay
+#### FR-004.AC1 · Saved immediately
 Status: active
 
-- Given chưa có mục nào hôm nay
-- When người dùng chọn mức 4
-- Then có đúng 1 mục mới với mức 4, thời điểm lệch ≤ 1 giây so với đồng hồ máy, và phản hồi chạm phát ra trong ≤ 100 ms
+- Given no entry exists for today
+- When the user picks level 4
+- Then exactly 1 new entry exists with level 4, its time is within 1 second of the device clock, and haptic feedback fires within ≤ 100 ms
 
-#### FR-004.AC2 · Không mất dữ liệu khi thoát app ngay
+#### FR-004.AC2 · No data loss when leaving the app at once
 Status: active
 
-- Given người dùng vừa chọn mức
-- When app bị đưa xuống nền trong vòng 1 giây
-- Then mục vẫn còn khi mở lại app
+- Given the user has just picked a level
+- When the app is sent to the background within 1 second
+- Then the entry is still there when the app is reopened
 ```
 
-## Quy tắc cho AC
-
-- Given/When/Then, mỗi phần một dòng.
-- Then phải **quan sát được** và có **giá trị**: số lượng, thời gian, nội dung, trạng thái.
-- Mỗi FR: ít nhất một AC đường chính; FR có thể thất bại thì thêm một AC cho đường lỗi.
-
-## Bảng state machine
+## Example cross-target FR (widget)
 
 ```markdown
-| Trạng thái | Sự kiện | Điều kiện | Trạng thái mới | FR |
+### FR-021 · Reload the widget after a new entry
+Trace: SCR-02.B01
+Status: active
+
+WHEN a new mood entry is saved THE SYSTEM SHALL write today's latest entry to the shared App Group store and request a widget timeline reload.
+
+#### FR-021.AC1 · Widget shows the new level
+Status: active
+
+- Given the home-screen widget shows level 2
+- When the user saves level 4 in the app
+- Then the widget shows level 4 within ≤ 5 seconds of returning to the home screen
+```
+
+## Rules for ACs
+
+- Given/When/Then, one line each.
+- Then must be **observable** and carry a **value**: a count, a time, content, a state.
+- Each FR: at least one happy-path AC; an FR that can fail gets one more AC for the failure path.
+
+## State machine table
+
+```markdown
+| State | Event | Condition | New state | FR |
 |---|---|---|---|---|
-| streak.active(n) | lưu mục ngày mới | ngày liền kề | streak.active(n+1) | FR-010 |
-| streak.active(n) | sang ngày mới | hôm qua không có mục | streak.broken | FR-011 |
+| streak.active(n) | save entry on a new day | consecutive day | streak.active(n+1) | FR-010 |
+| streak.active(n) | day rolls over | no entry yesterday | streak.broken | FR-011 |
 ```

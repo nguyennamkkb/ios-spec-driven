@@ -9,80 +9,88 @@ built_from:
 updated: YYYY-MM-DD
 ---
 
-# SCR-NN · <Tên màn hình>
+# SCR-NN · <Screen name>
 Trace: F-01
 Kind: main
+Surface: iphone
 Status: active
 
-<!-- Kind: main | splash | onboarding. Splash/onboarding: đọc references/onboarding-screens.md -->
+<!-- Kind: main | splash | onboarding — iPhone surface only; splash/onboarding: read references/onboarding-screens.md.
+     Surface: iphone (default; the line may be omitted) | watch | widget | extension:<type> — must be declared in 01-prd targets.
+     Non-iPhone surfaces: drop the Kind line (or keep Kind: main); read references/screen-guide.md section 6. -->
 
-## Mục tiêu
+## Goal
 
-<Một câu: người dùng đến đây để làm gì.>
-Chỉ số thành công: <con số đo được>
+<One sentence: what the user comes here to do.>
+Success metric: <measurable number>
 
-## Bối cảnh sử dụng
+## Usage context
 
 - Persona: PER-01
-- Thời điểm và tâm trạng:
-- Đến từ: <màn hình/điểm vào, chỉ để tham khảo — flow chi tiết ở bước 5>
+- Moment and mood:
+- Comes from: <screen/entry point, for reference only — detailed flow is step 5>
+- Surface context: <iPhone in hand / wrist raise / Home Screen or Lock Screen glance / inside the host app — widget: supported families; watch: complications>
 
-## Khối chức năng
+## Functional blocks
 
-### SCR-NN.B01 · <tên khối quan trọng nhất>
+### SCR-NN.B01 · <most important block>
 Trace: F-01
 Status: active
 
-- Chức năng:
-- Dữ liệu: <hiển thị / nhập gì, độ dài thực tế>
-- Hành động: <người dùng làm được gì>
+- Function:
+- Data: <what is shown / entered, realistic length>
+- Actions: <what the user can do; widget/extension: deep-link or hand-off target>
 
-### SCR-NN.B02 · <tên khối>
+### SCR-NN.B02 · <block name>
 Trace: F-01
 Status: active
 
-- Chức năng:
-- Dữ liệu:
-- Hành động:
+- Function:
+- Data:
+- Actions:
 
-## Phương án triển khai
+## Implementation options
 
-### Khối SCR-NN.B01
+### Block SCR-NN.B01
 
-| Tiêu chí | Phương án A: <tên> | Phương án B: <tên> |
+| Criterion | Option A: <name> | Option B: <name> |
 |---|---|---|
-| Số thao tác cho tác vụ chính | | |
-| Phù hợp DD-01 | | |
-| Rủi ro / chi phí làm | | |
+| Steps for the main task | | |
+| Fit with DD-01 | | |
+| Risk / build cost | | |
 | Accessibility | | |
 
-**Chọn:** <A/B> — vì <lý do trace DD/MKT/PER>.
+**Choice:** <A/B> — because <reason tracing DD/MKT/PER>.
 
-## Điểm hấp dẫn
+## Delight moments
 
-- <hành vi + cảm giác> (DD-01)
+- <behaviour + feeling> (DD-01)
 
-## Trường hợp biên
+## Edge cases
 
-- Lần đầu mở:
-- Chưa có dữ liệu:
-- Dữ liệu rất nhiều:
-- Lỗi / mất quyền:
+- First launch:
+- No data:
+- A lot of data:
+- Error / lost permission:
+- (Widget/extension) Stale data, app never opened:
+- (Watch) Phone disconnected:
 
 ## Self-check
 
-- ⬜ Mục tiêu một câu, có chỉ số đo được
-- ⬜ (Splash/onboarding) Kind đúng, bỏ qua được, không có điều khoản/xin đánh giá/hướng dẫn dùng iOS
-- ⬜ Mọi khối có `Trace:` tới F, khớp `_inventory.md`
-- ⬜ Khối xếp theo thứ tự giá trị, có dữ liệu và hành động
-- ⬜ Có so sánh ≥ 2 phương án kèm lựa chọn và lý do theo DD
-- ⬜ Có điểm hấp dẫn trace DD
-- ⬜ Có trường hợp biên: lần đầu, rỗng, lỗi
-- ⬜ Không có từ chỉ vị trí, kích thước, màu, component bố cục
-- ⬜ Không thêm tính năng ngoài PRD
+- ⬜ Goal is one sentence with a measurable metric
+- ⬜ `Surface:` is iphone (or omitted) or a target declared in `01-prd` `targets:`, and matches `_inventory.md`
+- ⬜ (Splash/onboarding) Kind correct, iPhone surface only, skippable, no terms/rating prompt/iOS how-to
+- ⬜ (Non-iPhone surface) Served F has a matching `Target:`; few blocks, glanceable, hand-off to the app named
+- ⬜ Every block has `Trace:` to an F, matching `_inventory.md`
+- ⬜ Blocks ordered by value, with data and actions
+- ⬜ Comparison of ≥ 2 options with a choice and a DD-based reason
+- ⬜ Delight moment traced to DD
+- ⬜ Edge cases: first time, empty, error
+- ⬜ No words for position, size, colour, layout components
+- ⬜ No feature beyond the PRD
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |

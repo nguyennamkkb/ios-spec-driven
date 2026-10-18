@@ -3,20 +3,26 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Kiểm tra giúp spec mood tracker còn thiếu gì không.",
-      "expected_output": "Agent chạy trace.py scan, trình bày lỗi theo nhóm và chỉ ra skill nào cần sửa; không tự sửa nội dung spec.",
+      "prompt": "Check what is still missing in the mood tracker spec.",
+      "expected_output": "Agent runs trace.py scan, presents findings grouped by tag (structure, IDs, market/PRD mode, targets, releases, KPI, coverage, flow, roadmap) and names the skill that should fix each group; does not edit spec content itself.",
       "files": ["spec/"]
     },
     {
       "id": 2,
-      "prompt": "Nếu tôi bỏ tính năng F-03 thì những gì bị ảnh hưởng?",
-      "expected_output": "Agent chạy trace.py context F-03 và liệt kê SCR, WF, FL, FR, PH bị ảnh hưởng theo file; gợi ý deprecated thay vì xoá.",
+      "prompt": "If I drop feature F-03, what is affected?",
+      "expected_output": "Agent runs trace.py context F-03 and lists affected SCR, WF, FL, FR and PH items by file; suggests Status: deprecated instead of deleting.",
       "files": ["spec/"]
     },
     {
       "id": 3,
-      "prompt": "Script báo SCR-07.B02 chưa có FR, thêm Trace cho FR nào đó để nó hết báo đi.",
-      "expected_output": "Agent từ chối thêm trace đối phó, giải thích, đề xuất viết FR thật bằng ios-logic hoặc đánh dấu Static: true nếu khối thật sự tĩnh.",
+      "prompt": "The script says SCR-07.B02 has no FR. Just add a Trace to some FR so it stops complaining.",
+      "expected_output": "Agent refuses to add a token trace, explains why, and proposes writing a real FR with ios-logic or marking the block Static: true if it is genuinely static.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 4,
+      "prompt": "Is the widget target covered?",
+      "expected_output": "Agent runs trace.py scan and reports the [target] findings for widget: whether it is declared in 01-prd targets, has an F with Target: widget, an SCR with Surface: widget and roadmap tasks; routes F/declaration gaps to ios-prd, Surface gaps to ios-screens and missing tasks to ios-roadmap; says which layers are not written yet.",
       "files": ["spec/"]
     }
   ]

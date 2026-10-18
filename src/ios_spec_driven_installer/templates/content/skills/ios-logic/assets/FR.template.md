@@ -8,19 +8,19 @@ built_from:
 updated: YYYY-MM-DD
 ---
 
-# FR · <Tên nhóm>
+# FR · <Group name>
 
-Phạm vi nhóm: <khối và cạnh nào thuộc nhóm này>
+Group scope: <which blocks and edges belong to this group>
 
-## Yêu cầu
+## Requirements
 
-### FR-NNN · <hành vi, một câu ngắn>
+### FR-NNN · <behaviour, one short sentence>
 Trace: SCR-NN.B01
 Status: active
 
-WHEN <sự kiện> THE SYSTEM SHALL <hành vi>.
+WHEN <event> THE SYSTEM SHALL <behaviour>.
 
-#### FR-NNN.AC1 · <tên>
+#### FR-NNN.AC1 · <name>
 Status: active
 
 - Given
@@ -29,25 +29,27 @@ Status: active
 
 ## State machine
 
-| Trạng thái | Sự kiện | Điều kiện | Trạng thái mới | FR |
+| State | Event | Condition | New state | FR |
 |---|---|---|---|---|
 
-## Edge case
+## Edge cases
 
-| Tình huống | Hành vi mong muốn | FR |
+| Situation | Expected behaviour | FR |
 |---|---|---|
 
 ## Self-check
 
-- ⬜ Mọi FR đúng một mẫu EARS, một hành vi
-- ⬜ Mọi FR có Trace tới SCR.B hoặc FL.E và ≥ 1 AC đo được
-- ⬜ Không có code Swift hay chi tiết hiện thực
-- ⬜ NFR liên quan đã thành FR
-- ⬜ Có state machine (nếu có hành vi nhiều trạng thái) và edge case
-- ⬜ Không mâu thuẫn NFR
+- ⬜ Every FR follows exactly one EARS pattern and describes one behaviour
+- ⬜ Every FR has a Trace to an SCR.B or FL.E and ≥ 1 measurable AC
+- ⬜ No Swift code or implementation details
+- ⬜ Relevant NFRs have become FRs
+- ⬜ State machine (when behaviour has several states) and edge cases are present
+- ⬜ No contradiction with an NFR
+- ⬜ Cross-target data FRs (only when optional targets exist) state what is written, where (App Group / WatchConnectivity), the trigger (timeline reload, sync, hand-off pickup) and the failure or conflict rule, and trace the SCR.B or FL.E where it happens
+- ⬜ Analytics FRs exist only for a feature KPI or an NFR and name the event from 00-market.md
 
 ## Changelog
 
-| Version | Ngày | Thay đổi | ID ảnh hưởng |
+| Version | Date | Change | Affected IDs |
 |---|---|---|---|
-| 0.1 | YYYY-MM-DD | Bản đầu | — |
+| 0.1 | YYYY-MM-DD | First draft | — |
