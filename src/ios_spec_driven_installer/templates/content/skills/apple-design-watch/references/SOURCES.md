@@ -1,6 +1,6 @@
 # Sources — apple-design-watch
 
-Platform: **Apple Watch (watchOS)** · Research set: `../../../research/03-watchos/`
+Platform: **Apple Watch (watchOS)**
 
 | Skill document | Contents |
 |---|---|
@@ -23,14 +23,7 @@ Platform: **Apple Watch (watchOS)** · Research set: `../../../research/03-watch
 | [`ALWAYS-ON-AND-HAPTICS.md`](ALWAYS-ON-AND-HAPTICS.md) | Always-On + haptics rules |
 | [`SYNC-AND-CONNECTIVITY.md`](SYNC-AND-CONNECTIVITY.md) | Compatibility, WatchConnectivity, iPhone ↔ Watch sync, background budget |
 | [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | arm64, Device Hub, runtime constraints, test matrix |
-
-## Source data map (in repo)
-
-- `../../../research/03-watchos/notes/` — full contents of each Apple documentation page
-- `../../../research/03-watchos/transcripts/` — video transcripts (WWDC/Tech Talks)
-- `../../../research/03-watchos/images/` — research images
-- `../../../research/03-watchos/DIGEST.md` — rough summary of each source
-- `../../../research/OVERVIEW.md` — overview of all 5 platforms
+| [`GLANCE-AND-MICRO-INTERACTION.md`](GLANCE-AND-MICRO-INTERACTION.md) | Glanceability, feedback, haptics, Digital Crown, Action button, Always On |
 
 Provenance: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.
+Accessed via Kimi WebBridge on 2026-09-24.

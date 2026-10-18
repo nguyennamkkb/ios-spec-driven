@@ -1,6 +1,6 @@
 # HIG dictionary — apple-design-ipad
 
-Distills **11 Apple Human Interface Guidelines pages** in `research/02-ipad/notes/`. A synthesis, not verbatim.
+Distills **11 Apple Human Interface Guidelines pages**. A synthesis, not verbatim.
 
 ## Apple Pencil and Scribble | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/apple-pencil-and-scribble
@@ -138,6 +138,3 @@ Distills **11 Apple Human Interface Guidelines pages** in `research/02-ipad/note
 - **Specs:**
   - By default, a window measures 1280x720 pt.
 
-## Tablet & large-screen adaptive design — Material 3
-`web` · https://m3.material.io/foundations/adaptive-design/overview
-- **Structure:** Tablet / large-screen (Material 3) · Breakpoints (replacing "window size classes") · Canonical layouts · Adaptive strategies · Rules · Checklist

@@ -18,7 +18,5 @@ Distilled from 11 sources read. Use as tokens/checks while designing.
 | 12 | Made with 35% recycled material by weight. | iPhone Duo - Apple |
 | 13 | Manufactured with 60% renewable electricity. | iPhone Duo - Apple |
 | 14 | Ships in 100% fiber-based packaging. | iPhone Duo - Apple |
-| 15 | Taxes and shipping on items purchased using ACMI are subject to your card’s variable APR, not the ACMI 0% APR. | iPhone Duo - Apple |
-| 16 | As of July 1, 2026, the variable APR on new Apple Card accounts ranges from 17.49% to 27.74%. | iPhone Duo - Apple |
 | 17 | A compact width layout for the outer display and a regular width layout for the inner display give you the fundamentals for every pose. | Designing for iPhone Duo / Apple Develop |
 | 18 | Instead, focus on two size classes: compact width on the outer display and regular width on the inner display. | Design for iPhone Duo - Tech Talks - Vid |

@@ -19,8 +19,8 @@ A "screen" here is any user-facing surface: an iPhone screen, a watch screen, a 
 4. Read `targets:` in the `01-prd.md` frontmatter, the `Target:` of every feature and, when present, `## 7. Platform targets` in `02-design-direction.md`. These decide which surfaces you must cover.
 5. Platform knowledge:
    - Always: invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill.
-   - When `targets:` includes `watch`: invoke the `apple-design-watch` skill and the `wearable-ux-fundamentals` skill.
-   - When `targets:` includes `widget`: invoke the `apple-design-widget` skill and the `widget-ux-fundamentals` skill.
+   - When `targets:` includes `watch`: invoke the `apple-design-watch` skill.
+   - When `targets:` includes `widget`: invoke the `apple-design-widget` skill.
    Use them for platform rules and patterns only; this skill still decides the file format.
 
 ## Process

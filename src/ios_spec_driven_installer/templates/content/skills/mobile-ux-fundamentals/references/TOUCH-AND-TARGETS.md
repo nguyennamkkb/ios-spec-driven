@@ -33,9 +33,11 @@
 
 | Position | Minimum | Reason |
 |---|---|---|
-| **Top** edge | ~**11 mm** (31 pt / 42 px) | Thumb struggles to reach; poor approach angle |
-| **Middle** | ~**7 mm** (20 pt / 27 px) | Most accurate zone |
-| **Bottom** | ~**12 mm** (34 pt / 46 px) | Thumb approaches at a **flatter angle** ⇒ needs a larger area |
+| **Top** edge | ~**11 mm** (≈ 68 iOS pt) | Thumb struggles to reach; poor approach angle |
+| **Middle** | ~**7 mm** (≈ 44 iOS pt) | Most accurate zone |
+| **Bottom** | ~**12 mm** (≈ 74 iOS pt) | Thumb approaches at a **flatter angle** ⇒ needs a larger area |
+
+Conversion: one iOS point is about 0.16 mm on current iPhones, so millimetres convert to points at roughly × 6.2. These are hit-region sizes; the visible control may be smaller. None of them is below the 44 pt floor.
 
 ⇒ Placing the **primary action at the bottom** is both ergonomic and permissive... but don't use that as an excuse to shrink bottom targets.
 

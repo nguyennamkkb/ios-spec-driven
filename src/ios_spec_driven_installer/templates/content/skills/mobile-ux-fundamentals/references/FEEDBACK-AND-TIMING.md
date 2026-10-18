@@ -28,7 +28,7 @@
 ## 4. Animation & frame budget
 
 - Per-frame budget **16 ms** (60 fps); ~6 ms logic processing ⇒ ~**10 ms/frame** for render.
-- UI transitions **150–300 ms**; ease-out on enter, ease-in on exit.
+- UI transitions **~150–300 ms** for small changes, up to **~400 ms** for full-screen transitions; ease-out on enter, ease-in on exit.
 - Every motion must **have a purpose** (explaining a state change), never decoration.
 - Respect **Reduce Motion**.
 
@@ -44,5 +44,5 @@
 - [ ] Operations > 1 s have an indicator; > 10 s have progress + cancel.
 - [ ] No white screen/indeterminate spinner for work of known duration.
 - [ ] Loading buttons keep their label; prevent double-submit.
-- [ ] Animations 150–300 ms, purposeful; 60 fps.
+- [ ] Animations ~150–300 ms (≤ ~400 ms full-screen), purposeful; 60 fps.
 - [ ] Respect Reduce Motion.

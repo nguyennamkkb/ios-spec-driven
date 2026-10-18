@@ -7,20 +7,20 @@ metadata:
   version: "1.1"
   platform: "Apple Watch (watchOS)"
   updated: "2026-09-24"
-  sources: "research/03-watchos/"
 ---
 
 # Apple Watch Design — Senior Skill
 
 <!-- refs -->
-> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [COMPLICATIONS](references/COMPLICATIONS.md) · [SMART-STACK-AND-RELEVANCE](references/SMART-STACK-AND-RELEVANCE.md) · [NAVIGATION-AND-LAYOUT](references/NAVIGATION-AND-LAYOUT.md) · [LIVE-ACTIVITIES-ON-WATCH](references/LIVE-ACTIVITIES-ON-WATCH.md) · [ALWAYS-ON-AND-HAPTICS](references/ALWAYS-ON-AND-HAPTICS.md) · [SYNC-AND-CONNECTIVITY](references/SYNC-AND-CONNECTIVITY.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
+> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [COMPLICATIONS](references/COMPLICATIONS.md) · [SMART-STACK-AND-RELEVANCE](references/SMART-STACK-AND-RELEVANCE.md) · [NAVIGATION-AND-LAYOUT](references/NAVIGATION-AND-LAYOUT.md) · [LIVE-ACTIVITIES-ON-WATCH](references/LIVE-ACTIVITIES-ON-WATCH.md) · [ALWAYS-ON-AND-HAPTICS](references/ALWAYS-ON-AND-HAPTICS.md) · [SYNC-AND-CONNECTIVITY](references/SYNC-AND-CONNECTIVITY.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md) · [GLANCE-AND-MICRO-INTERACTION](references/GLANCE-AND-MICRO-INTERACTION.md)
+
+> **Version note:** watchOS 26/27, Xcode 27 and WWDC26 details come from sources read on 2026-09-24. Verify them against the current Human Interface Guidelines and SDK before treating them as fact.
 
 
 
 > Background sources: Apple HIG (Designing for watchOS, Complications, Notifications, Playing haptics, Digital Crown,
 > Always-On, Action button, Watch faces) + **WWDC26 watchOS Group Lab**, WWDC25 334/278,
 > WWDC24 10068/10098/10205/10084, WWDC23 10026/10029/10138 + WWDC26 *Principles of great design*.
-> Raw detail: `research/03-watchos/`.
 
 ## 1. Platform Mindset
 
@@ -292,5 +292,4 @@ IF using Foundation Models       THEN check availability + fallback (network-onl
 IF rendering 3D                  THEN SwiftUI Canvas (SceneKit deprecated; no RealityKit)
 ```
 
-**Sources:** `research/03-watchos/{SUMMARY,CHECKLIST,DIGEST,INDEX}.md` · `notes/hig-*.md` ·
-`transcripts/` (12 lectures 2021–2026) · `assets/` (16 images).
+**Sources:** see [references/SOURCES.md](references/SOURCES.md).

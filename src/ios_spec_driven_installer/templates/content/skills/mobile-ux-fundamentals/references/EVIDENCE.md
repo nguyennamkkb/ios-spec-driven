@@ -1,7 +1,7 @@
 # Evidence & citations
 
 Every number in this skill comes from the sources below. Accessed 2026-09-25 via web search;
-full records in `research/07-mobile-ux/notes/`.
+full records.
 
 ## Touch areas
 

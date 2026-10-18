@@ -2,7 +2,7 @@
 
 Read this file before wireframing any screen whose `Surface:` is not `iphone`. These surfaces are numbered after every iPhone screen (conventions section 12), so they are wireframed last. Every rule of `wireframe-guide.md` still applies: no ASCII, no coordinates, no px/pt, no color codes — only regions, hierarchy, slots, interactions, states and adaptivity.
 
-Platform grounds: invoke the `apple-design-widget` and `widget-ux-fundamentals` skills for widget surfaces, and the `apple-design-watch` and `wearable-ux-fundamentals` skills for watch surfaces. When `02-design-direction.md` has `## 7. Platform targets`, use its target-specific DD/TOK in preference to the iPhone ones.
+Platform grounds: invoke the `apple-design-widget` skill for widget surfaces, and the `apple-design-watch` skill for watch surfaces. When `02-design-direction.md` has `## 7. Platform targets`, use its target-specific DD/TOK in preference to the iPhone ones.
 
 ---
 

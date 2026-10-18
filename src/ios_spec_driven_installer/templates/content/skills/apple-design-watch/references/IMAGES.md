@@ -6,7 +6,7 @@ Direct analysis of the 16 images in `assets/`.
 
 | Image | Insight |
 |---|---|
-| `assets/complications-intro.png` | Watch face with **slots**: **Top Left** (Earth), **Date** (FRI 23), **Middle** = text complication (**8:00–9:00AM / Yoga / Gym** — time + title + subtitle), **Bottom Left** (Activity rings), **Bottom Middle** (Compass — compass dial), **Bottom Right** (Temperature — gauge showing **72** with range **64–88**). ⇒ Slot-based design, one role per slot; short data, high contrast on dark backgrounds. |
+| `assets/complications-intro.png` | Watch face with **slots**: **Top Left** (Earth), **Date** (FRI 23), **Middle** = text complication (**8:00–AM / Yoga / Gym** — time + title + subtitle), **Bottom Left** (Activity rings), **Bottom Middle** (Compass — compass dial), **Bottom Right** (Temperature — gauge showing **72** with range **64–88**). ⇒ Slot-based design, one role per slot; short data, high contrast on dark backgrounds. |
 | `assets/watch-face.png` | Three watch faces: **Solar Graph** (full-screen color + line chart + temperature), **GMT** (analog, **complications spread around the bezel**), **Unity Lights** (radial pattern). ⇒ Watch faces use **full-screen color/graphics** and **tint** complications to match the face tone. |
 | `assets/complication-circular-stack-text.png` | Round complication: **"AAPL"** (white) + **"121.96"** (green = up). ⇒ Two-line text stack; **color signals up/down** but must stay readable when color is lost. |
 | `assets/complication-circular-stack.png` | Sun icon + **7:24**: **icon + a single value** on a pure black background — the "one idea" spirit. |

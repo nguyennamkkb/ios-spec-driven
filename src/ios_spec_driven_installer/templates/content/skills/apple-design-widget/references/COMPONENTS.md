@@ -1,6 +1,6 @@
 # Per-Section Knowledge — apple-design-widget
 
-Each entry is an interface section/concept distilled from the matching HIG page in `research/04-widget/notes/` (read in a real browser).
+Each entry is an interface section/concept distilled from the matching HIG page (read in a real browser).
 
 ## Widget
 

@@ -1,6 +1,6 @@
 # Session takeaways — apple-design-iphone-duo
 
-Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/transcripts/` — the reasoning behind the standards.
+Distilled from **6 sessions** (WWDC / Tech Talks) — the reasoning behind the standards.
 
 ## Build a great camera experience for iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111465/
@@ -14,8 +14,8 @@ Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/tra
   - But you can do even more by responding to camera direction changes.
   - It's also important to note that depth is only supported when accessing individual cameras.
   - For example, you could be looking at the inner display, but be streaming from the outer front camera.
-  - 3:40If you flip the device while it's open, you can take a selfie with the back cameras.
-  - 4:37If you flip the device while it's open, you can move a camera app to the outer display.
+  - If you flip the device while it's open, you can take a selfie with the back cameras.
+  - If you flip the device while it's open, you can move a camera app to the outer display.
 
 ## Design for iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111466/
@@ -24,13 +24,13 @@ Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/tra
   - Avoid fixed widths, breakpoints, or any metrics tied to a specific screen.
   - Don't limit functionality to one pose or another.
   - Use these components whenever possible to get the same fold avoidance behavior in your app.
-  - 2:56This new 50/50 split divides the display into two halves that work independently, so you can easily keep a task on one side while using the other half.
-  - 3:21And when a video is playing in picture-in-picture, you can now pin it to the top of the screen to keep watching it.
+  - This new 50/50 split divides the display into two halves that work independently, so you can easily keep a task on one side while using the other half.
+  - And when a video is playing in picture-in-picture, you can now pin it to the top of the screen to keep watching it.
   - You can also mix both approaches, a full-width background image or header with scrollable foreground content that's inset.
   - Just to make sure every interactive element lives inside that scrollable area so nothing gets covered up.
-  - 7:51Just to make sure your hierarchy doesn't change between the outer and inner displays.
-  - 8:12Following this example from Music, you can have a vertically stacked layout that rearranges itself into a two-column layout when there's more horizontal space.
-  - 8:23And a third option for apps with tab bars: You can present your tab bar as a sidebar on the inner display.
+  - Just to make sure your hierarchy doesn't change between the outer and inner displays.
+  - Following this example from Music, you can have a vertically stacked layout that rearranges itself into a two-column layout when there's more horizontal space.
+  - And a third option for apps with tab bars: You can present your tab bar as a sidebar on the inner display.
 - **Specs:**
   - Instead, focus on two size classes: compact width on the outer display and regular width on the inner display.
 
@@ -41,7 +41,7 @@ Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/tra
   - Make sure you handle errors when requesting new scenes.
   - Use UIWindowSceneActivationAction, which automatically hides when new windows aren't available.
   - Update your app to support split view multitasking, use the Hinge API to build impressive interactions and effects,
-  - 2:10I'll make sure to add an else condition, so the pitch bend is reset when the app is not reading the hinge angle.
+  - I'll make sure to add an else condition, so the pitch bend is reset when the app is not reading the hinge angle.
 
 ## Prepare your app for iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111461/
@@ -53,9 +53,9 @@ Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/tra
   - Make sure to account for, and test, asymmetrical safe areas and layout margins.
   - They avoid making assumptions about display sizes or device capabilities based on user interface idioms.
   - As with Idiom, avoid checking interface orientation for layout decisions.
-  - 3:57On a device with two displays, avoid referencing the main screen in your code.
-  - 4:18To make sure your UI fits the corners of the screen perfectly, use Concentricity APIs introduced in iOS 26.
-  - 5:39On the inner display, you can opt into a sidebar with richer navigation.
+  - On a device with two displays, avoid referencing the main screen in your code.
+  - To make sure your UI fits the corners of the screen perfectly, use Concentricity APIs introduced in iOS 26.
+  - On the inner display, you can opt into a sidebar with richer navigation.
   - They automatically avoid system UI like the status bar and hardware features like the camera.
 
 ## Raise the bar with iPhone Duo - Tech Talks - Videos - Apple Developer
@@ -70,8 +70,8 @@ Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/tra
   - Use visibilityPriority APIs in SwiftUI and UIKit to configure this priority.
   - Use the toolbarVerticalBehavior and preferredVerticalBarBehavior APIs to disable this.
   - Update any custom items so they're ready to be placed vertically.
-  - 1:15And remember, these are the same components, just adapted to a different layout.
-  - 1:20Now that you understand the principles behind it, here are a few things to keep in mind when designing and implementing great bar experiences on iPhone Duo.
+  - And remember, these are the same components, just adapted to a different layout.
+  - Now that you understand the principles behind it, here are a few things to keep in mind when designing and implementing great bar experiences on iPhone Duo.
 
 ## Strike a pose with adaptive layouts on iPhone Duo - Tech Talks - Videos - Apple Developer
 `techtalk` · https://developer.apple.com/videos/play/tech-talks/111463/
@@ -84,6 +84,6 @@ Distilled from **6 sessions** (WWDC / Tech Talks) in `research/05-iphone-duo/tra
   - Consider whether you can make it a two-column layout, or what displacement pattern makes sense in that use case.
   - If its viewfinder is central to your experience, keep important content and controls clear of that area.
   - call displacement, which adjusts the frame of the existing elements based on the available space, keeping important content visible, reachable, and unobstructed even when the device is partially
-  - 5:11Once you've chosen where something should move, consider how it adapts to its new surroundings.
+  - Once you've chosen where something should move, consider how it adapts to its new surroundings.
   - You can query the frame property of a reserved region to incorporate it into your own layout.
-  - 7:16By default, only active ones will be returned, but you can query for inactive ones using the includeInactive query option on the reservedRegion method.
+  - By default, only active ones will be returned, but you can query for inactive ones using the includeInactive query option on the reservedRegion method.

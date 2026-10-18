@@ -7,13 +7,12 @@ metadata:
   version: "1.1"
   platform: "iPad (iPadOS)"
   updated: "2026-09-24"
-  sources: "research/02-ipad/"
 ---
 
 # iPad Design — Senior Skill
 
 <!-- refs -->
-> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [WINDOWS-AND-MULTITASKING](references/WINDOWS-AND-MULTITASKING.md) · [NAVIGATION-SIDEBAR-TABS](references/NAVIGATION-SIDEBAR-TABS.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
+> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [WINDOWS-AND-MULTITASKING](references/WINDOWS-AND-MULTITASKING.md) · [NAVIGATION-SIDEBAR-TABS](references/NAVIGATION-SIDEBAR-TABS.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md) · [ADAPTIVE-LAYOUT-AND-INPUT](references/ADAPTIVE-LAYOUT-AND-INPUT.md)
 
 
 
@@ -21,7 +20,6 @@ metadata:
 
 > Background sources: Apple HIG (Designing for iPadOS, Split views, Sidebars, Multitasking, Drag and drop,
 > Pointing devices, Keyboards, Apple Pencil and Scribble, Windows, Popovers) + WWDC25 208.
-> Raw details: `research/02-ipad/`.
 
 ## 1. Platform Mindset
 
@@ -73,15 +71,15 @@ Sidebars must be **collapsible** and keep their state as the window narrows.
 ## 4. Layout Rules
 
 - **Size class follows the window, not the device.** `regular width` when wide enough; `compact` for Slide Over/narrow.
-- **Default window reference:** **1280 × 720 pt** (the HIG value for the default window) — but must
-  run well at every smaller/larger size.
+- **No fixed window size:** windows resize freely (see `references/WINDOWS-AND-MULTITASKING.md`); design for
+  compact and regular widths and every size in between.
 - **Multitasking:** Slide Over (narrow → compact), Split View (split in half → can be regular/compact),
   Stage Manager (multiple free windows → continuous resize).
 - **Safe area:** iPad has a home indicator; windows in Stage Manager have their own title bars.
 - **On-screen keyboard:** covers the bottom — scroll content and keep the focused field visible.
 - **Landscape is first-class**, but portrait must not break.
-- **Pointer:** virtual hover region expansion (pointer "snaps" to controls) — keep at least 60 pt between centers for
-  easy touch/hover targets; don't let hover shift layout.
+- **Pointer:** virtual hover region expansion (pointer "snaps" to controls) — keep hit regions ≥ 44×44 pt with spacing between
+  adjacent targets; don't let hover shift layout.
 - **Pencil:** don't block drawing areas with finger zones; distinguish finger vs. pen where needed (Pencil-only zones);
   support left/right hands (avoid placing controls where the hand covers them).
 - **Dynamic Type** is still mandatory; large windows don't exempt large-text support.
@@ -216,4 +214,4 @@ IF an action is only in long-press/hover THEN ADD a visible button/menu
 IF data is long with many columns      THEN cap reading width + reflow for Dynamic Type
 ```
 
-**Sources:** `research/02-ipad/{SUMMARY,CHECKLIST,DIGEST}.md` · `notes/hig-*.md` · `transcripts/2025-208-*.md`.
+**Sources:** see [references/SOURCES.md](references/SOURCES.md).

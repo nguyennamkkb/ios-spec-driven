@@ -13,4 +13,3 @@ Extracted from 21 sources read. Use as tokens/checks during design.
 | 7 | 31x31 pt (62x62 px @2x) | Complications / Apple Developer Document |
 | 8 | 32x32 pt (64x64 px @2x) | Complications / Apple Developer Document |
 | 9 | If you want to match the background color of other system notifications, use white with 18% opacity; otherwise, you can use a custom color, such as a color within your brand’s palette. | Notifications / Apple Developer Document |
-| 10 | 15:56Second, the happy hours tend to happen around the same time. | What’s new in widgets - WWDC25 - Videos  |

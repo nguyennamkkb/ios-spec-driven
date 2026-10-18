@@ -12,8 +12,6 @@ Extracted from 10 sources read. Use as tokens/checks while designing.
 | 6 | In general, display text using fonts at 11 points or larger. | Widgets / Apple Developer Documentation |
 | 7 | Text in a font that’s smaller than 11 points can be too hard for many people to read. | Widgets / Apple Developer Documentation |
 | 8 | Size in mm (scaled to 100%) | Widgets / Apple Developer Documentation |
-| 9 | - Grid estimate: 1 cell ≈ **40 dp**, n cells ≈ **70×n − 30 dp**; declare `minWidth/minHeight` conservatively | Glanceable widgets — Android/Material |
-| 10 | 8:30Each template size can be resized using the corner affordance, scaling from 75% to 125% while still preserving your layout. | Design widgets for visionOS - WWDC25 - V |
-| 11 | 15:56Second, the happy hours tend to happen around the same time. | What’s new in widgets - WWDC25 - Videos  |
+| 10 | Each template size can be resized using the corner affordance, scaling from 75% to 125% while still preserving your layout. | Design widgets for visionOS - WWDC25 - V |
 | 12 | Avoid including content past 340 points in height, which will require scrolling and introduce unexpected friction. | Design interactive snippets - WWDC25 - V |
-| 13 | 11:19In this presentation, the Lock Screen view is used, scaled up to 200%. | Live Activities essentials - WWDC26 - Vi |
+| 13 | In this presentation, the Lock Screen view is used, scaled up to 200%. | Live Activities essentials - WWDC26 - Vi |

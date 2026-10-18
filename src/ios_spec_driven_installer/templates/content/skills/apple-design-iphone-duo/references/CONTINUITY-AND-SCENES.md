@@ -15,6 +15,10 @@
 - The app may **scale** on the inner display (including Split View multitasking).
 - In PiP: video can **pin to the top**; the current app compresses vertically; if partially folded, the video
   **expands to half the display** ⇒ the app must adapt **in real time**.
+- **State that must survive every fold/unfold**: typed text in
+  fields, keyboard focus, scroll position, media playback position, selection and navigation path.
+- **The two layouts complement each other:** what the outer display shows stays on the inner display, which adds
+  context (an item's image + description outside → the same plus specs and reviews inside), never a different set.
 
 ## 2. Multitasking
 

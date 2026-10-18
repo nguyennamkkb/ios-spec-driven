@@ -41,7 +41,7 @@
     {
       "id": 5,
       "prompt": "Write the wireframe for the home screen widget SCR-09 (Surface: widget, small and medium families, plus the lock screen accessory).",
-      "expected_output": "spec/04-wireframes/WF-SCR-09.md has region groups per family (small, medium, accessory) with every SCR-09.Bxx block placed or marked not shown with a reason; slots sized to real data at the small family; WF-SCR-09.S-placeholder describes redacted content; every tap target names its deep-link intent (target SCR and state); adaptivity covers tinted/accented rendering, always-on and the smallest family instead of iPhone-only items; the agent invoked the apple-design-widget and widget-ux-fundamentals skills; scan reports no [wireframe-forbidden] error.",
+      "expected_output": "spec/04-wireframes/WF-SCR-09.md has region groups per family (small, medium, accessory) with every SCR-09.Bxx block placed or marked not shown with a reason; slots sized to real data at the small family; WF-SCR-09.S-placeholder describes redacted content; every tap target names its deep-link intent (target SCR and state); adaptivity covers tinted/accented rendering, always-on and the smallest family instead of iPhone-only items; the agent invoked the apple-design-widget skill; scan reports no [wireframe-forbidden] error.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md",

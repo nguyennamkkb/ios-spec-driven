@@ -7,13 +7,12 @@ metadata:
   version: "1.1"
   platform: "Widget / WidgetKit"
   updated: "2026-09-24"
-  sources: "research/04-widget/"
 ---
 
 # Widget Design — Senior Skill
 
 <!-- refs -->
-> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [SURFACE-SELECTION](references/SURFACE-SELECTION.md)
+> **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [SURFACE-SELECTION](references/SURFACE-SELECTION.md) · [FRESHNESS-AND-LEGIBILITY](references/FRESHNESS-AND-LEGIBILITY.md)
 
 
 
@@ -23,7 +22,7 @@ metadata:
 
 
 > Background: Apple HIG (Widgets, Live Activities, Controls, Snippets) + WWDC25 278/255/281,
-> WWDC24 10098. Raw details: `research/04-widget/`.
+> WWDC24 10098.
 
 ## 1. Platform Mindset
 
@@ -77,12 +76,12 @@ Rule: **one widget = one idea**; when hierarchy is needed, use a larger size ins
 - **Standard margins:** **16 pt** for most widgets; **11 pt** is fine when grouping content/graphics.
 - **Type:** use fonts **≥ 11 pt**; smaller type is hard for many people to read.
 - **Live Activity:** Lock Screen margin **14 pt**; Dynamic Island corner radius **44 pt**; tapping transitions
-  to the Lock Screen scaled up **2×**; custom views max **400 pt** tall.
+  to the Lock Screen scaled up **2×**; keep the Lock Screen view compact — the system truncates tall content (check the current limit in the HIG).
 - **Concentric:** margins/spacing must be **concentric** with the container's corner radius.
 - **Tinted/vibrant:** content must look good in tinted mode (Lock Screen/tinted Home).
 - **Dynamic Type/scale:** widgets can be scaled; content must survive size changes.
 - **No scrolling, no text input** — everything fits inside the frame.
-- **Template resize:** widgets can stretch **75%–125%** — design to survive both extremes.
+- **Template resize (visionOS):** widget templates scale **75%–125%** — design to survive both extremes.
 
 ## 5. Component Library
 
@@ -210,4 +209,4 @@ IF updates are irregular         THEN timeline policy + clear stale state
 IF content needs a long read     THEN open the app — the widget is for glancing only
 ```
 
-**Sources:** `research/04-widget/{SUMMARY,CHECKLIST,DIGEST}.md` · `notes/hig-*.md` · `transcripts/2025-278-*.md`.
+**Sources:** see [references/SOURCES.md](references/SOURCES.md).

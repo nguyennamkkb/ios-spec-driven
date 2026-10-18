@@ -1,6 +1,6 @@
 # HIG dictionary — apple-design-watch
 
-Distilled from **9 Apple Human Interface Guidelines pages** in `research/03-watchos/notes/`. A synthesis, not verbatim.
+Distilled from **9 Apple Human Interface Guidelines pages**. A synthesis, not verbatim.
 
 ## Action button | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/action-button
@@ -105,6 +105,3 @@ Distilled from **9 Apple Human Interface Guidelines pages** in `research/03-watc
   - Display a preview of each watch face you share.
   - Aim to offer shareable watch faces for all Apple Watch devices.
 
-## Wearable UX principles — Wear OS
-`web` · https://developer.android.com/design/ui/wear/guides/get-started/design-for-wearables/principles
-- **Structure:** Wearable principles (Wear OS + Apple Watch) · Five principles (Wear OS) · Apps on watch (Wear OS) · M3 Expressive (watch) · Checklist

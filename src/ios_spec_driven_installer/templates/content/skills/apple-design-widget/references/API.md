@@ -60,8 +60,8 @@ the system optimizes by **platform + engagement level**.
 | Tint | `widgetAccentable()` + `widgetAccentedRenderingMode` (`nil`/`primary`/`accent`/`desaturated`) |
 | Margins | **16 pt** standard; **11 pt** when grouping is needed; must be **concentric** with the corner radius |
 | Type | **≥ 11 pt**; **medium** weight or higher for key information |
-| Live Activity | Lock Screen margin **14 pt**; Dynamic Island corner **44 pt**; custom view ≤ **400 pt**; 2× scale when opened |
-| Resize | Widget templates stretch **75%–125%** |
+| Live Activity | Lock Screen margin **14 pt**; Dynamic Island corner **44 pt**; compact view (system truncates tall content); 2× scale when opened |
+| Resize (visionOS) | Widget templates scale **75%–125%** |
 | Tinted mode | Must stay legible with color removed |
 
 ## 6. Platforms

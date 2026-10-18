@@ -1,6 +1,6 @@
 # Per-component knowledge — apple-design-ipad
 
-Each entry covers one interface element/concept, distilled from the matching HIG page in `research/02-ipad/notes/` (read in a real browser).
+Each entry covers one interface element/concept, distilled from the matching HIG page (read in a real browser).
 
 ## Sidebar
 
@@ -238,8 +238,6 @@ Each entry covers one interface element/concept, distilled from the matching HIG
 **Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 
 **Specs:**
-- - Respect the safe area: inset primary content **60 pt** top/bottom, **80 pt** on the sides.
-- - Control spacing: button centers at least **60 pt** apart.
 
 **Accessibility:**
 - - Support **Dynamic Type**: side-by-side views may need to stack vertically, table rows grow taller so text isn’t clipped.

@@ -7,7 +7,6 @@ metadata:
   version: "1.0"
   platform: "Cross-platform mobile (iOS / Android / mobile web)"
   updated: "2026-09-25"
-  sources: "research/07-mobile-ux/"
 ---
 
 # Mobile UX Fundamentals — Senior Skill
@@ -15,7 +14,7 @@ metadata:
 > **References:** [TOUCH-AND-TARGETS](references/TOUCH-AND-TARGETS.md) · [INTERACTION-STATES](references/INTERACTION-STATES.md) · [HIERARCHY](references/HIERARCHY.md) · [PRESENTATION](references/PRESENTATION.md) · [STATE-LIFECYCLE](references/STATE-LIFECYCLE.md) · [FEEDBACK-AND-TIMING](references/FEEDBACK-AND-TIMING.md) · [GESTURES-AND-A11Y](references/GESTURES-AND-A11Y.md) · [EVIDENCE](references/EVIDENCE.md) · [SOURCES](references/SOURCES.md)
 
 > Sources: WCAG 2.2 (W3C), Apple HIG, Material Design 3, IBM Carbon, Nielsen Norman Group,
-> Steven Hoober's ergonomics research + industry practice. Raw detail: `research/07-mobile-ux/`.
+> Steven Hoober's ergonomics research + industry practice.
 > This is the shared **foundation layer**; when working in the Apple ecosystem, pair it with the matching platform skill.
 
 ## 1. Platform Mindset
@@ -92,7 +91,7 @@ the design is failing.*
 | **Dialog / alert** | Blocking decision | Title, message, ≤2 buttons | open/closed | Only when a **decision** is needed; clear cancel button | Focus on default button | Abusing it for every notice |
 | **Snackbar / toast** | Light feedback | Text ± 1 action | appears/dismissed | ≤1 action; doesn't cover nav/FAB; no stacking | Live region announces | The only path to a core use case |
 | **Banner** | Persistent state | Icon + text ± action | info/warning/error | Offline/disconnected/global errors | role/status | Banner carrying the only action |
-| **Skeleton** | Loading | Blocks matching layout | shimmer | Matches real layout; shows **after 200 ms**; cap ~5 s | `aria-hidden` blocks + `aria-busy` container | Skeleton mismatching layout ⇒ shift |
+| **Skeleton** | Loading | Blocks matching layout | shimmer | Matches real layout; shown for work that may exceed 1 s, not before ~200 ms; cap ~5 s | `aria-hidden` blocks + `aria-busy` container | Skeleton mismatching layout ⇒ shift |
 | **Empty state** | Explains emptiness | Visual, header, explainer, CTA | first-run/no-results/error | Answers *what/why/what-next*; doubles as onboarding | Readable | Blank screen |
 | **Error state** | Error + recovery | Icon, message, action | inline/field/page | Specific, actionable, recoverable | Announced via screen reader | "Something went wrong" |
 | **Progress** | Progress | bar/ring/spinner | determinate/indeterminate | Determinate when % known; > 10 s cancellable | Announces value | Indeterminate spinner for known work |
@@ -105,7 +104,7 @@ the design is failing.*
 | Touch area to build | **44×44 pt** (Apple) · **48×48 dp** (Material); enhanced AAA **44×44** |
 | Size by position | top ~11 mm · middle ~7 mm · bottom ~12 mm |
 | Feedback | **< 100 ms**; > 1 s needs an indicator; > 10 s needs progress + cancel |
-| Skeleton | shows after **200 ms**, cap **~5 s** |
+| Skeleton | for work that may exceed 1 s: show it once content is pending (not before ~200 ms, to avoid flashing); cap **~5 s** |
 | Contrast | text **4.5:1** (large 3:1); UI/graphics **3:1** |
 | Rhythm/margins | 4/8 pt grid; 16 pt margins; 12/24 pt padding |
 | State layer (Material) | hover 8% · focus 10% · press 10% · drag 16% · disabled 38% |
@@ -170,7 +169,7 @@ the design is failing.*
 - **No layout shift:** skeletons match layout; images have dimensions upfront.
 - **No cognitive overload:** 1 goal/screen; ≤ 3 same-level choices.
 - **No deep hierarchy:** ≤ 3 levels to core content.
-- **No decorative animation:** every motion has a purpose; 150–300 ms for UI.
+- **No decorative animation:** every motion has a purpose; ~150–300 ms for small UI changes, up to ~400 ms for full-screen transitions.
 - **Loading:** never leave users staring at a white screen; useful content early.
 
 ## 11. Senior Review Checklist
@@ -214,7 +213,7 @@ the design is failing.*
 | **Typography** | Clear scale (display → caption); secondary text ≥ 11 pt; supports font scale |
 | **Radius** | Consistent per container; no ad-hoc mixing |
 | **Elevation** | Prefer material/contrast over shadows; max 1 shadow layer |
-| **Motion** | 150–300 ms; ease-out on enter, ease-in on exit; respects Reduce Motion |
+| **Motion** | ~150–300 ms small changes, up to ~400 ms full-screen; ease-out on enter, ease-in on exit; respects Reduce Motion |
 | **Color** | Semantic; contrast 4.5:1 text / 3:1 UI; never color-only signalling |
 | **States** | Define full enabled/disabled/pressed/loading/focus; Material state layers (8/10/10/16/38%) |
 | **Content** | Short microcopy, verbs, states the outcome; errors state the fix |
@@ -235,8 +234,8 @@ THEN
 
 # Picking touch size
 IF target < 24 px                          THEN FAIL (WCAG 2.5.8) — add padding or spacing
-IF control sits at top/middle edge         THEN grow ≥ 31/20 pt (11/7 mm)
-IF control is heavily used at the bottom   THEN grow ≥ 34 pt (12 mm) + place in green zone
+IF control sits at the top edge            THEN grow the hit region toward 11 mm (≈ 68 pt)
+IF control is heavily used at the bottom   THEN grow the hit region toward 12 mm (≈ 74 pt) + place in green zone
 
 # Picking presentation surface
 IF a DECISION is needed to continue        THEN dialog/alert (≤2 buttons, clear cancel)
@@ -246,7 +245,7 @@ IF state is PERSISTENT (offline/no net/err) THEN banner
 IF content is a long page/info             THEN dedicated screen, not a sheet
 
 # States
-IF loading > 200 ms                        THEN skeleton matching layout (no white spinner)
+IF loading may exceed 1 s                  THEN skeleton matching layout once pending ≥ ~200 ms (no white spinner)
 IF loading > 5 s                           THEN switch to progress/timeout + retry
 IF data is empty                           THEN empty state: what + why + CTA (onboarding)
 IF error                                   THEN specific + actionable + recoverable (retry)
@@ -260,5 +259,4 @@ IF large text scale                        THEN reflow, don't clip text
 IF destructive action                      THEN separate from primary + confirm/undo
 ```
 
-**Sources:** `research/07-mobile-ux/notes/*.md` (WCAG 2.2, Material 3, Carbon, NN/g, Hoober, industry practice).
-Matching Apple platform skill: `apple-design-iphone` (and other platform skills).
+**Sources:** see [references/SOURCES.md](references/SOURCES.md).

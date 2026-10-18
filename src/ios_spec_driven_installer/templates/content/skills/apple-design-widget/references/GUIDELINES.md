@@ -1,6 +1,6 @@
 # HIG Dictionary — apple-design-widget
 
-Distilled from **5 Apple Human Interface Guidelines pages** in `research/04-widget/notes/`. A synthesis, not verbatim.
+Distilled from **5 Apple Human Interface Guidelines pages**. A synthesis, not verbatim.
 
 ## Controls | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/controls
@@ -61,8 +61,3 @@ Distilled from **5 Apple Human Interface Guidelines pages** in `research/04-widg
   - Text in a font that’s smaller than 11 points can be too hard for many people to read.
   - Size in mm (scaled to 100%)
 
-## Glanceable widgets — Android/Material
-`web` · https://developer.android.com/design/ui/widget
-- **Structure:** Glanceable widget (Android/Material) · Principles · Sizing & resizing · Style & theme · Checklist
-- **Specs:**
-  - - Grid estimate: 1 cell ≈ **40 dp**, n cells ≈ **70×n − 30 dp**; declare `minWidth/minHeight` conservatively

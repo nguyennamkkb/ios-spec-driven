@@ -1,6 +1,6 @@
 # HIG dictionary — apple-design-iphone-duo
 
-Distilled from **5 Apple Human Interface Guidelines pages** in `research/05-iphone-duo/notes/`. A synthesis, not verbatim.
+Distilled from **5 Apple Human Interface Guidelines pages**. A synthesis, not verbatim.
 
 ## iPhone Duo - Technical Specifications - Apple
 `spec` · https://www.apple.com/iphone-duo/specs/
@@ -8,8 +8,6 @@ Distilled from **5 Apple Human Interface Guidelines pages** in `research/05-ipho
 - **Takeaways:**
   - Support for display of multiple languages and characters simultaneously
   - Take 8MP still photos while recording 4K video
-  - Use the Wallet app to apply for, manage, and use Apple Card
-  - Do not attempt to charge a wet iPhone; refer to the user guide for cleaning and drying instructions.
   - Use of these features is subject to the Apple Intelligence Terms and Conditions.
   - Use of an eSIM requires a carrier that supports eSIM and a wireless service plan.
 - **Specs:**
@@ -34,7 +32,6 @@ Distilled from **5 Apple Human Interface Guidelines pages** in `research/05-ipho
   - Let us help you find what you need and answer all of your questions, one on one, at an Apple Store or online.
   - Use the Apple Store app to get a more personal way to shop.
   - Use of these features is subject to the Apple Intelligence Terms and Conditions.
-  - Do not attempt to charge a wet iPhone; refer to the user guide for cleaning and drying instructions.
   - Use of an eSIM requires a carrier that supports eSIM and a wireless service plan.
 - **Specs:**
   - 50% larger display than iPhone 18 Pro Max
@@ -43,8 +40,6 @@ Distilled from **5 Apple Human Interface Guidelines pages** in `research/05-ipho
   - Made with 35% recycled material by weight.
   - Manufactured with 60% renewable electricity.
   - Ships in 100% fiber-based packaging.
-  - Taxes and shipping on items purchased using ACMI are subject to your card’s variable APR, not the ACMI 0% APR.
-  - As of July 1, 2026, the variable APR on new Apple Card accounts ranges from 17.49% to 27.74%.
 
 ## Get Ready for iPhone Duo - Apple Developer
 `product` · https://developer.apple.com/iphone-duo/
@@ -66,7 +61,3 @@ Distilled from **5 Apple Human Interface Guidelines pages** in `research/05-ipho
   - Prefer a layout container that adapts automatically, like the split view in Notes that adjusts the width of each pane to stay clearly visible as the device folds.
 - **Specs:**
   - A compact width layout for the outer display and a regular width layout for the inner display give you the fundamentals for every pose.
-
-## Foldable UX — postures, continuity, hinge
-`web` · https://developer.android.com/develop/adaptive-apps/guides/foldables/learn-about-foldables
-- **Structure:** Foldable (Android) — compared against iPhone Duo · Postures · Continuity (required) · Multitasking & multi-instance · Checklist

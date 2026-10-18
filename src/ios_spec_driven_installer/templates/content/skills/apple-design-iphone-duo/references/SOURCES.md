@@ -1,6 +1,6 @@
 # Sources — apple-design-iphone-duo
 
-Platform: **iPhone Duo (foldable)** · Research set: `../../../research/05-iphone-duo/`
+Platform: **iPhone Duo (foldable)**
 
 | Skill document | Contents |
 |---|---|
@@ -23,13 +23,5 @@ Platform: **iPhone Duo (foldable)** · Research set: `../../../research/05-iphon
 | [`CONTINUITY-AND-SCENES.md`](CONTINUITY-AND-SCENES.md) | Multitasking, scenes, accessories, hinge, camera |
 | [`ADOPTION-TESTING.md`](ADOPTION-TESTING.md) | SDK levels, Device Hub, test matrix |
 
-## Original data map (in repo)
-
-- `../../../research/05-iphone-duo/notes/` — full content of each Apple documentation page
-- `../../../research/05-iphone-duo/transcripts/` — video transcripts (WWDC/Tech Talks)
-- `../../../research/05-iphone-duo/images/` — research images
-- `../../../research/05-iphone-duo/DIGEST.md` — raw digest of each source
-- `../../../research/OVERVIEW.md` — overview of the 5 platforms
-
 Origin: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.
+Accessed via Kimi WebBridge on 2026-09-24.

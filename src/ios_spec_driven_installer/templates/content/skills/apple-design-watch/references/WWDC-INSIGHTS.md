@@ -1,6 +1,6 @@
 # Session insights — apple-design-watch
 
-Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/transcripts/` — the reasoning behind the conventions.
+Distilled from **12 sessions** (WWDC / Tech Talks) — the reasoning behind the conventions.
 
 ## There and back again: Data transfer on Apple Watch - WWDC21 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2021/10003/
@@ -52,14 +52,14 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
 - **Distilled:**
   - Strive to make your detail view so unmistakable at a glance that it doesn’t need a title.
   - And if I’m looking for the weather in New York, for example, my list of cities is just a single tap away from any of these detail views.
-  - 4:16When designing for watchOS, consider the journey people will take from the moment they raise their wrist.
-  - 4:37When you design your app, you can begin by thinking about which information would make the best Smart Stack widget and then design around those relevant and timely experiences to architect your
-  - 9:32Matthew: Now you may be wondering, “Can I do that, too?” And the answer is, you can!
-  - 9:37In watchOS 10, you can now drive animations based on the selection value of the TabView.
-  - 10:12If your app can’t do what it needs to do by pivoting between a detail and source list, or in a few vertically paginated tabs, consider using a NavigationStack.
-  - 11:17Jennifer: Now that you have chosen the best navigation structure for your app, let’s talk about the resources you can use to build each view.
+  - When designing for watchOS, consider the journey people will take from the moment they raise their wrist.
+  - When you design your app, you can begin by thinking about which information would make the best Smart Stack widget and then design around those relevant and timely experiences to architect your
+  - Matthew: Now you may be wondering, “Can I do that, too?” And the answer is, you can!
+  - In watchOS 10, you can now drive animations based on the selection value of the TabView.
+  - If your app can’t do what it needs to do by pivoting between a detail and source list, or in a few vertically paginated tabs, consider using a NavigationStack.
+  - Jennifer: Now that you have chosen the best navigation structure for your app, let’s talk about the resources you can use to build each view.
   - Matthew: And you can use the same SwiftUI APIs on watchOS as you might already do on other platforms.
-  - 15:23Jennifer: We also added a full screen background gradient that you can tint with your own accent colors.
+  - Jennifer: We also added a full screen background gradient that you can tint with your own accent colors.
 
 ## Bring your Live Activity to Apple Watch - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10068/
@@ -67,11 +67,11 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
 - **Distilled:**
   - Let’s modify it to customize the Live Activity view for Apple Watch.
   - Ensure your Dynamic Island Compact Views are timely, relevant, and informative.
-  - 0:53Then I’ll show you how you can customize your Live Activity view for the SmartStack.
+  - Then I’ll show you how you can customize your Live Activity view for the SmartStack.
   - This is a great opportunity for you to consider whether your compact views are making the best use of the space available to keep people up to date.
   - But if you do have a Watch App, you can also opt-in to open it from a tap on the Live Activity in the Smart Stack.
   - On Apple Watch, there are a few additional things you should know to make sure your Live Activity is showing the most up-to-date information possible and works just how you intended.
-  - 7:15In your iOS app, consider cases where your Live Activity is updated locally with ActivityKit.
+  - In your iOS app, consider cases where your Live Activity is updated locally with ActivityKit.
   - Also consider adjustments your activity view may need for Always On Display.
 
 ## Build custom swimming workouts with WorkoutKit - WWDC24 - Videos - Apple Developer
@@ -83,14 +83,14 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
   - Starting in watchOS 10.4, you can specify between current and average power alerts for both range and threshold alerts.
   - You can set a custom step name by using the new displayName property on WorkoutStep.
   - the brand new view you can reach simply by scrolling down.
-  - 5:04To create this goal, you can use the new poolSwimDistanceWithTime goal type, and pass in a Measurement for the distance length and time duration.
+  - To create this goal, you can use the new poolSwimDistanceWithTime goal type, and pass in a Measurement for the distance length and time duration.
   - And, using these new enhancements you can do even more to customize your workouts!
 
 ## Design Live Activities for Apple Watch - WWDC24 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2024/10098/
 - **Structure:** Design Live Activities for Apple Watch - WWDC24 - Videos - Apple Developer
 - **Distilled:**
-  - 0:50So in this session, we’re going to cover: the improvements we’re bringing to Smart Stack, which is the primary surface for Live Activities; all the different ways you can interact with Live
+  - So in this session, we’re going to cover: the improvements we’re bringing to Smart Stack, which is the primary surface for Live Activities; all the different ways you can interact with Live
   - For example, this new precipitation widget shows up 15 minutes before it rains and then disappears once the skies clear up.
   - So you can track its progress just by raising your wrist.
   - New, in watchOS 11, the Smart Stack will remain visible when you put your wrist down so you can continue to glance at both the time and the Live Activity you are tracking.
@@ -131,7 +131,6 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
   - Widget interactions are supported on touchscreens, and you can use the CarPlay simulator available on the developer site to test your widget.
   - And check out “Meet Push Notifications Console” to see how you can easily test push notification requests.
 - **Specs:**
-  - 15:56Second, the happy hours tend to happen around the same time.
 
 ## What’s new in watchOS 26 - WWDC25 - Videos - Apple Developer
 `wwdc` · https://developer.apple.com/videos/play/wwdc2025/334/
@@ -141,9 +140,9 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
   - Let’s keep exploring and keep going new places together with your apps.
   - My name is Anne, and I’m happy to be with you today to share some of the great new features for watchOS 26 and tips on how you can use them in your apps.
   - I’m going to introduce you to updates to watchOS 26, show you how you can take your watchOS and iOS apps to more places on Apple Watch, and share new ways to show timely and relevant content from
-  - 3:15And make sure to test both on the simulator and on devices.
-  - 5:09If you have a Watch app, you can also build Apple Watch controls using the same API used to build controls for iOS.
-  - 5:51Build a widget to display information throughout the day, for example to display weather information or upcoming events.
+  - And make sure to test both on the simulator and on devices.
+  - If you have a Watch app, you can also build Apple Watch controls using the same API used to build controls for iOS.
+  - Build a widget to display information throughout the day, for example to display weather information or upcoming events.
   - For example, in my beach app, I’d like to provide an additional configuration for my meditation timer control.
   - You can search for a nearby point of interest like a grocery store, get routes to locations using a transport type like driving, walking, or cycling, and show routes as an overlay on a map with
   - You can show people the information and actions they want when it matters most, and keep that information up to date. watchOS 26 introduces a new framework: RelevanceKit.
@@ -158,8 +157,8 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
   - Make sure every element helps clarify your point.
   - It's focusing on what's most important to people, so you can build something they will truly value.
   - These are valuable things you can't afford to waste.
-  - 1:08Purpose, is one of the foundational principles, that you can use to design great experiences on Apple platforms.
-  - 3:16People really appreciate it, when you help them avoid disaster.
+  - Purpose, is one of the foundational principles, that you can use to design great experiences on Apple platforms.
+  - People really appreciate it, when you help them avoid disaster.
   - And even though there's tons of information you can request from someone, it's not the best way to build a relationship.
   - That could do real-world harm and it's just something you can't leave to chance.
 
@@ -169,11 +168,11 @@ Distilled from **12 sessions** (WWDC / Tech Talks) in `research/03-watchos/trans
 - **Distilled:**
   - Let's talk about foundation models on watch.
   - Think about those core moments and experiences that really shine on the platform, with the intimate qualities of the
-  - 3:22You can use PCC or you can use anything that conforms to the language model.
-  - 3:36But you can conform to language model yourself, but it will require a network call.
-  - 3:45But I've had a lot of fun this year working with that team and playing with that framework, and there's so many fun things that you can do with that that are great use cases on watch, like
-  - 4:31And now you can go see how it applies and you can use it to build some really amazing experiences.
-  - 4:40But I think it's things like that, the text summarization, or take all this data and go and go feed it to an LLM and see like what kind of insights you can provide to your users to be such an
+  - You can use PCC or you can use anything that conforms to the language model.
+  - But you can conform to language model yourself, but it will require a network call.
+  - But I've had a lot of fun this year working with that team and playing with that framework, and there's so many fun things that you can do with that that are great use cases on watch, like
+  - And now you can go see how it applies and you can use it to build some really amazing experiences.
+  - But I think it's things like that, the text summarization, or take all this data and go and go feed it to an LLM and see like what kind of insights you can provide to your users to be such an
   - So make sure that you're checking that before you're making these calls.
   - Or you can use another language model conforming protocol.
   - What core architectural paradigms or hidden pitfalls should we keep in mind when handling heavy off main thread work like CloudKit syncing without relying on iOS habits.

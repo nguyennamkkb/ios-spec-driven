@@ -7,7 +7,6 @@ metadata:
   version: "1.1"
   platform: "iPhone (iOS)"
   updated: "2026-09-24"
-  sources: "research/01-mobile-design/"
 ---
 
 # iPhone Design — Senior Skill
@@ -23,7 +22,6 @@ metadata:
 > Background sources: Apple HIG (Layout, Typography, Color, Materials, Motion, Accessibility, Navigation & search,
 > Tab bars, Toolbars, Buttons, Lists & tables, Menus & actions, Modality, Searching, Onboarding, Feedback,
 > Loading, Settings, Undo & redo, Entering data) + WWDC25 (356, 219, 323, 284, 359, 220, 337, 316).
-> Raw details: `research/01-mobile-design/`.
 
 ## 1. Platform Mindset
 
@@ -90,7 +88,7 @@ repeats content; lateral navigation = tab bar, vertical = push, tasks = modal.
 | Component | Purpose | Anatomy | States | Best practices | A11y | Failure |
 |---|---|---|---|---|---|---|
 | **Button** | Triggers an action | Label ± icon, background, hit region | normal/pressed/disabled/loading | Max 1 "primary" button per region; labels are **verbs** | Hit region ≥ 44x44 pt; readable labels | Disabled buttons with no explanation; generic "OK" labels |
-| **Tab bar** | Peer navigation | 2–5 items, icon + label | selected/unselected/badge | **68 pt** tall, top edge **46 pt** from the top (system); not for actions | VoiceOver announces "tab, 2 of 5" | More than 5 tabs; switching tabs = destructive action |
+| **Tab bar** | Peer navigation | 2–5 items, icon + label | selected/unselected/badge | system height — use the system tab bar, never a custom-height copy; not for actions | VoiceOver announces "tab, 2 of 5" | More than 5 tabs; switching tabs = destructive action |
 | **Navigation bar / Toolbar** | Screen context + actions | Title, back, actions | inline/large title | Short titles; ≤ 3 actions; Liquid Glass | Header is a heading in the focus order | Cramming 6 actions; titles wrapping to 2 lines |
 | **List** | Sequential, scannable data | Row (leading, content, trailing) | plain/inset-grouped; swipe actions | Prefer lists for row-shaped content; rows tall enough for Dynamic Type | Each row = 1 element; swipes have alternatives | Dense desktop-style tables; missing separators |
 | **Grid / Collection** | Uniform, visual content | Cell, spacing, section header | grid/horizontal scroll | 2 columns on iPhone; stable cell aspect ratios | Cells have meaningful labels | 4–5 columns on iPhone = unreadable |
@@ -142,7 +140,7 @@ repeats content; lateral navigation = tab bar, vertical = push, tasks = modal.
 
 | Input | Rules |
 |---|---|
-| **Touch** | Hit regions ≥ 44x44 pt; ≥ 60 pt center spacing where mis-taps are likely |
+| **Touch** | Hit regions ≥ 44x44 pt; add spacing between adjacent targets where mis-taps are likely |
 | **Gestures** | Tap, long-press, swipe, pinch, drag. Only **system-standard** gestures; every hidden gesture needs a visible alternative |
 | **Haptics** | Feedback for meaningful actions (success, warnings); no gratuitous buzzing |
 | **Keyboard** | Support Full Keyboard Access; respect system shortcuts |
@@ -206,7 +204,7 @@ repeats content; lateral navigation = tab bar, vertical = push, tasks = modal.
 | **Spacing** | 4/8 pt rhythm; standard 16 pt margins; 12/24 pt control padding (with/without bezel) |
 | **Radius** | Consistent corner radii per container; system controls keep system radii; no arbitrary radius mixing |
 | **Elevation** | Prefer **materials** (Liquid Glass) over shadows; light shadows, max 1 layer |
-| **Motion** | 200–400 ms UI transitions; springs for direct manipulation; ease-out entering, ease-in exiting; respect Reduce Motion |
+| **Motion** | ~150–300 ms for small UI changes, up to ~400 ms for full-screen transitions (prefer system springs); springs for direct manipulation; ease-out entering, ease-in exiting; respect Reduce Motion |
 | **Color** | System semantic colors; standard contrast; never color alone; dark mode is first-class |
 | **Adaptivity** | Size-class layouts; expanding text; components adapt before drawing new ones |
 
@@ -231,4 +229,4 @@ IF loading >1s                   THEN skeleton; >10s THEN progress + cancel
 IF sensitive data                THEN hide on lock; never show on the lock screen
 ```
 
-**Sources:** `research/01-mobile-design/{SUMMARY,CHECKLIST,DIGEST}.md` · `notes/hig-*.md` · `transcripts/2025-*.md`.
+**Sources:** see [references/SOURCES.md](references/SOURCES.md).

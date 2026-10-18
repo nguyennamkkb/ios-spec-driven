@@ -7,7 +7,6 @@ metadata:
   version: "1.1"
   platform: "iPhone Duo (foldable)"
   updated: "2026-09-24"
-  sources: "research/05-iphone-duo/"
 ---
 
 # iPhone Duo Design — Senior Skill
@@ -15,13 +14,15 @@ metadata:
 <!-- refs -->
 > **References:** [COMPONENTS](references/COMPONENTS.md) · [GUIDELINES](references/GUIDELINES.md) · [WWDC-INSIGHTS](references/WWDC-INSIGHTS.md) · [SPECS](references/SPECS.md) · [IMAGES](references/IMAGES.md) · [SOURCES](references/SOURCES.md) · [API](references/API.md) · [POSES](references/POSES.md) · [RESERVED-REGIONS](references/RESERVED-REGIONS.md) · [ARRANGEMENTS](references/ARRANGEMENTS.md) · [VERTICAL-BARS](references/VERTICAL-BARS.md) · [CONTINUITY-AND-SCENES](references/CONTINUITY-AND-SCENES.md) · [ADOPTION-TESTING](references/ADOPTION-TESTING.md)
 
+> **Version note:** iPhone Duo hardware, SDK 27.x and Tech Talk details come from sources read on 2026-09-24. Verify them against the current Human Interface Guidelines and SDK before treating them as fact.
+
 
 
 
 
 > Background sources: HIG *Designing for iPhone Duo* (9/2026) + **6 Tech Talks 2026**: *Design for iPhone Duo*,
 > *Prepare your app*, *Raise the bar*, *Strike a pose*, *Leverage multiple displays and scenes*,
-> *Build a great camera experience* + apple.com/iphone-duo specs. Raw detail: `research/05-iphone-duo/`.
+> *Build a great camera experience* + apple.com/iphone-duo specs.
 
 ## 1. Platform Mindset
 
@@ -116,7 +117,7 @@ no selection, no scroll/form/media reset.
 | Size | 7.6" folding OLED | 5.4" OLED |
 | Resolution | 1878 × 2670 px | 1398 × 2034 px |
 | Density | 430 ppi | 460 ppi |
-| Points (3×) | **669 × 951 pt** | **466 × 678 pt** |
+| Points (3×) | **626 × 890 pt** | **466 × 678 pt** |
 | Refresh | ProMotion up to 120 Hz | — |
 | Brightness | 1000 / 1600 / 3000 nits (typical/HDR/outdoor) | — |
 | Front camera | under-display 1080p60 (max) | ultrawide 4K120 (max) |
@@ -315,5 +316,4 @@ IF layout is centered                  THEN offset to dodge controls; or span fu
 IF Dynamic Type is large               THEN reflow columns (2→1) instead of clipping
 ```
 
-**Sources:** `research/05-iphone-duo/{SUMMARY,CHECKLIST,DIGEST,INDEX}.md` · `notes/hig-designing-for-iphone-duo.md` ·
-`notes/apple-iphone-duo-specs.md` · `transcripts/2026-techtalk-*.md` (6 talks) · `assets/` (22 images).
+**Sources:** see [references/SOURCES.md](references/SOURCES.md).

@@ -41,7 +41,7 @@
     {
       "id": 5,
       "prompt": "The PRD declares targets: iphone, widget, with F-06 'Today's mood at a glance' marked Target: widget. Build the screen inventory including the widget.",
-      "expected_output": "The agent invokes the apple-design-widget and widget-ux-fundamentals skills (besides apple-design-iphone and mobile-ux-fundamentals). _inventory.md numbers iPhone screens first, then at least one SCR with Surface: widget (one SCR per widget kind) that F-06 maps to in the F→SCR matrix; the Other targets section lists the widget with its supported families, refresh needs and the iPhone screen each tap deep-links to; no Kind: splash/onboarding on the widget; no surface outside the declared targets.",
+      "expected_output": "The agent invokes the apple-design-widget skill (besides apple-design-iphone and mobile-ux-fundamentals). _inventory.md numbers iPhone screens first, then at least one SCR with Surface: widget (one SCR per widget kind) that F-06 maps to in the F→SCR matrix; the Other targets section lists the widget with its supported families, refresh needs and the iPhone screen each tap deep-links to; no Kind: splash/onboarding on the widget; no surface outside the declared targets.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md"

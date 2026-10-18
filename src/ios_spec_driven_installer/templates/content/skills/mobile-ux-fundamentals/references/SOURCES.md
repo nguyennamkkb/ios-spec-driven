@@ -1,6 +1,6 @@
 # Sources — mobile-ux-fundamentals
 
-Platform: **Cross-platform mobile (iOS / Android / mobile web)** · Research set: `../../../research/07-mobile-ux/`
+Platform: **Cross-platform mobile (iOS / Android / mobile web)**
 
 | Skill document | Contents |
 |---|---|
@@ -12,13 +12,6 @@ Platform: **Cross-platform mobile (iOS / Android / mobile web)** · Research set
 | [`FEEDBACK-AND-TIMING.md`](FEEDBACK-AND-TIMING.md) | 0.1/1/10 s thresholds, first load, frame budget, waiting controls |
 | [`GESTURES-AND-A11Y.md`](GESTURES-AND-A11Y.md) | WCAG 2.5.1 / 2.5.7 / 2.5.2 + mobile a11y checklist |
 | [`EVIDENCE.md`](EVIDENCE.md) | Evidence & citations for every number |
-
-## Source-data map (in repo)
-
-- `../../../research/07-mobile-ux/notes/` — web source notes (WCAG, Material, Carbon, NN/g, Hoober…)
-- `../../../research/07-mobile-ux/DIGEST.md` — raw per-source summaries
-- `../../../research/07-mobile-ux/CHECKLIST.md` — device / process / spec checklists
-- `../../../research/OVERVIEW.md` — overview of Apple platforms
 
 ## Origins
 

@@ -1,6 +1,6 @@
 # HIG dictionary — apple-design-iphone
 
-Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mobile-design/notes/`. A synthesis, not verbatim.
+Distilled from **26 Apple Human Interface Guidelines pages**. A synthesis, not verbatim.
 
 ## Accessibility | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/accessibility
@@ -46,13 +46,11 @@ Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mob
   - Ensure that each button clearly communicates its purpose.
   - Consider using text when a short label communicates more clearly than an icon.
   - Use a flexible-height push button only when you need to display tall or variable height content.
-  - Use square buttons in a view, not in the window frame.
   - Prefer using a symbol in a square button.
   - Avoid using labels to introduce square buttons.
 - **Specs:**
   - As a general rule, a button needs a hit region of at least 44x44 pt — in visionOS, 60x60 pt — to ensure that people can select it easily, whether they use a fingertip, a pointer, their eyes, or a remote.
-  - Aim to place buttons so their centers are always at least 60 pts apart.
-  - If your buttons measure 60 pts or larger, add 4 pts of padding around them to keep the hover effect from overlapping.
+  - (visionOS only) Aim to place buttons so their centers are always at least 60 pts apart; buttons of 60 pts or larger get 4 pts of padding so hover effects don't overlap.
 
 ## Color | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/color
@@ -62,7 +60,6 @@ Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mob
   - Use color consistently throughout your interface, especially when you use it to help communicate information like status or interactivity.
   - Make sure all your app’s colors work well in light, dark, and increased contrast contexts. iOS, iPadOS, macOS, and tvOS offer both light and dark appearance settings.
   - Test your app’s color scheme under a variety of lighting conditions.
-  - Test tvOS apps on multiple brands of HD and 4K TVs, and with different display settings.
   - Consider how artwork and translucency affect nearby colors.
   - Avoid relying solely on color to differentiate between objects, indicate interactivity, or communicate essential information.
   - Avoid using colors that make it hard to perceive content in your app.
@@ -126,8 +123,6 @@ Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mob
 `hig` · https://developer.apple.com/design/human-interface-guidelines/layout
 - **Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 - **Specs:**
-  - Respect the safe area: inset main content **60 pt** top/bottom, **80 pt** on the sides.
-  - Control spacing: button centers **≥ 60 pt** apart.
 
 ## Lists and tables | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/lists-and-tables
@@ -164,8 +159,6 @@ Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mob
   - Consider contrast and visual separation when choosing a material to combine with blur and vibrancy effects.
   - Choose when to allow vibrancy in custom views and controls.
   - Test your interface in a variety of contexts to discover when vibrancy enhances the appearance and improves communication.
-  - Choose a background blending mode that complements your interface design. macOS defines two modes that blend background content: behind window and within window.
-  - Prefer translucency to opaque colors in windows.
 - **Specs:**
   - If the underlying content is bright, consider adding a dark dimming layer of 35% opacity.
 
@@ -244,8 +237,6 @@ Distilled from **26 Apple Human Interface Guidelines pages** in `research/01-mob
   - Respect people’s systemwide settings and avoid including redundant versions of them in your custom settings area.
   - Add only the most rarely changed options to the system-provided Settings app.
   - Include a settings item in the App menu.
-  - Avoid adding settings buttons to a window’s toolbar, because doing so decreases the space available for essential commands that people use frequently.
-  - Update the window’s title to reflect the currently visible pane.
 
 ## Tab bars | Apple Developer Documentation
 `hig` · https://developer.apple.com/design/human-interface-guidelines/tab-bars

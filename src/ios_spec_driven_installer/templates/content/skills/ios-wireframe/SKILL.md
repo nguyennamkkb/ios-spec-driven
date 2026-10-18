@@ -21,8 +21,8 @@ The agent that draws the UI (human or AI) does its best work when it knows the *
 6. Read the DD and TOK lists (names and roles only) in `02-design-direction.md`, plus `## 7. Platform targets` when it exists (target-specific DD/TOK). Read `## Splash and onboarding` in `03-screens/_inventory.md` (onboarding type, which screen the launch screen resembles) and `## Other targets` when it exists.
 7. Platform knowledge:
    - Always: invoke the `apple-design-iphone` skill and the `mobile-ux-fundamentals` skill.
-   - When any screen has `Surface: widget`: invoke the `apple-design-widget` skill and the `widget-ux-fundamentals` skill.
-   - When any screen has `Surface: watch`: invoke the `apple-design-watch` skill and the `wearable-ux-fundamentals` skill.
+   - When any screen has `Surface: widget`: invoke the `apple-design-widget` skill.
+   - When any screen has `Surface: watch`: invoke the `apple-design-watch` skill.
 
    Use what they return as grounds for hierarchy and interaction decisions; cite DD/TOK IDs in the file, not the skills.
 8. If a `WF-SCR-NN.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.

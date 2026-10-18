@@ -1,6 +1,6 @@
 # Knowledge by section — apple-design-iphone
 
-Each entry is a UI section/concept distilled from the matching HIG page in `research/01-mobile-design/notes/` (read in a real browser).
+Each entry is a UI section/concept distilled from the matching HIG page (read in a real browser).
 
 ## Button
 
@@ -15,12 +15,9 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 - Ensure that each button clearly communicates its purpose.
 - Consider using text when a short label communicates more clearly than an icon.
 - Use a flexible-height push button only when you need to display tall or variable height content.
-- Use square buttons in a view, not in the window frame.
 - Prefer using a symbol in a square button.
 - Use the system-provided help button to display your help documentation.
-- Include no more than one help button per window.
 - Use the following locations for guidance.
-- Use a help button within a view, not in the window frame.
 
 **Avoid:**
 - Avoid applying a similar color to button labels and content layer backgrounds.
@@ -29,7 +26,7 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 - Avoid creating a custom button that uses a white background fill and black text or icons.
 
 **Specs:**
-- If your buttons measure 60 pts or larger, add 4 pts of padding around them to keep the hover effect from overlapping.
+- (visionOS only) If your buttons measure 60 pts or larger, add 4 pts of padding around them to keep the hover effect from overlapping.
 
 **Accessibility:**
 - As a general rule, a button needs a hit region of at least 44x44 pt — in visionOS, 60x60 pt — to ensure that people can select it easily, whether they use a fingertip, a pointer, their eyes, or a remote.
@@ -182,7 +179,6 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 - Let people dismiss a modal view before presenting another one.
 
 **Accessibility:**
-- In contrast, apps may also offer nonmodal types of full-screen experiences; for guidance, see Going full screen. visionOS apps can offer a range of immersive experiences; for guidance, see Immersive experiences.
 
 ## Search
 
@@ -263,11 +259,9 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 - Respect people’s systemwide settings and avoid including redundant versions of them in your custom settings area.
 - Add only the most rarely changed options to the system-provided Settings app.
 - Include a settings item in the App menu.
-- Update the window’s title to reflect the currently visible pane.
 
 **Avoid:**
 - Avoid using settings to ask for setup information you can get in other ways.
-- Avoid adding settings buttons to a window’s toolbar, because doing so decreases the space available for essential commands that people use frequently.
 
 **Accessibility:**
 - On all Apple platforms, the system-provided Settings app lets people adjust things like the overall appearance of the system, network connections, account details, accessibility requirements, and language and region settings.
@@ -311,7 +305,6 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 **Principles:**
 - Use color consistently throughout your interface, especially when you use it to help communicate information like status or interactivity.
 - Test your app’s color scheme under a variety of lighting conditions.
-- Test tvOS apps on multiple brands of HD and 4K TVs, and with different display settings.
 - Consider how artwork and translucency affect nearby colors.
 - Consider how the colors you use might be perceived in other countries and cultures.
 - Make sure the colors in your app send the message you intend.
@@ -378,8 +371,6 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 - Choose materials and effects based on semantic meaning and recommended usage.
 - Choose when to allow vibrancy in custom views and controls.
 - Test your interface in a variety of contexts to discover when vibrancy enhances the appearance and improves communication.
-- Choose a background blending mode that complements your interface design. macOS defines two modes that blend background content: behind window and within window.
-- Prefer translucency to opaque colors in windows.
 - Use the following examples for guidance.
 - Use UIVibrancyEffectStyle.label for standard text.
 - Use UIVibrancyEffectStyle.secondaryLabel for descriptive text like footnotes and subtitles.
@@ -424,7 +415,6 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 
 **Accessibility:**
 - System components might also adjust their motion in response to factors like accessibility settings or different input methods.
-- Although adjusting translucency and contrast can help in this scenario, consider also keeping a window’s size fairly small.
 - In contrast, if the entire surrounding area appears to move — for example, in a game that automatically moves a player through space — people can feel unwell.
 
 ## Layout
@@ -434,8 +424,6 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 **Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 
 **Specs:**
-- Respect the safe area: inset main content **60 pt** top/bottom, **80 pt** on the sides.
-- Control spacing: button centers **≥ 60 pt** apart.
 
 **Accessibility:**
 - Support **Dynamic Type**: side-by-side views may need to stack vertically, table rows grow taller so text isn't clipped.
@@ -466,7 +454,6 @@ Each entry is a UI section/concept distilled from the matching HIG page in `rese
 **Avoid:**
 - Avoid overriding system-defined keyboard shortcuts and evaluate your app to ensure it works well with Full Keyboard Access.
 - Avoid autoplaying audio and video content without also providing controls to start and stop it.
-- Avoid anchoring content to the wearer’s head, which may make them feel stuck and confined, and also prevent them from using assistive technologies like Pointer Control.
 
 **Specs:**
 - In general, it works well to add about 12 points of padding around elements that include a bezel.

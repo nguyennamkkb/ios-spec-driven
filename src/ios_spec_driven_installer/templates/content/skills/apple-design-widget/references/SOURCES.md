@@ -1,6 +1,6 @@
 # Sources — apple-design-widget
 
-Platform: **Widget / WidgetKit** · Research set: `../../../research/04-widget/`
+Platform: **Widget / WidgetKit**
 
 | Skill document | Contents |
 |---|---|
@@ -17,14 +17,8 @@ Platform: **Widget / WidgetKit** · Research set: `../../../research/04-widget/`
 |---|---|
 | [`API.md`](API.md) | WidgetKit/ActivityKit: entries, provider, families, updates, controls, Live Activity |
 | [`SURFACE-SELECTION.md`](SURFACE-SELECTION.md) | Picking widget / live activity / control / complication + update strategy |
-
-## Source Data Map (in repo)
-
-- `../../../research/04-widget/notes/` — full text of each Apple documentation page
-- `../../../research/04-widget/transcripts/` — video transcripts (WWDC/Tech Talks)
-- `../../../research/04-widget/images/` — research images
-- `../../../research/04-widget/DIGEST.md` — rough summary of each source
-- `../../../research/OVERVIEW.md` — overview of all 5 platforms
+| [`FRESHNESS-AND-LEGIBILITY.md`](FRESHNESS-AND-LEGIBILITY.md) | Freshness mechanisms and budgets, families, legibility, rendering modes, placeholders |
 
 Origins: Apple Human Interface Guidelines, Apple Developer (WWDC / Tech Talks), apple.com.
-Accessed via Kimi WebBridge on 2026-09-24; distilled by `scripts/build_references.py`.
+Accessed via Kimi WebBridge on 2026-09-24.
+

@@ -1,6 +1,6 @@
 # Component knowledge — apple-design-watch
 
-Each entry covers one interface element/concept, distilled from the corresponding HIG page in `research/03-watchos/notes/` (read in a real browser).
+Each entry covers one interface element/concept, distilled from the corresponding HIG page (read in a real browser).
 
 ## Complication
 
@@ -151,8 +151,6 @@ Each entry covers one interface element/concept, distilled from the correspondin
 **Structure:** HIG — Layout · TL;DR · Visual hierarchy · Adaptability · Size classes · Guides & safe area · Platform considerations · macOS · tvOS · visionOS
 
 **Specs:**
-- - Respect the safe area: inset main content **60 pt** top/bottom, **80 pt** on both sides.
-- - Control spacing: button centers at least **≥ 60 pt** apart.
 
 **Accessibility:**
 - - Support **Dynamic Type**: side-by-side views may need to stack vertically, and table rows grow taller so text isn't clipped.
