@@ -38,8 +38,8 @@ JS_EXTRACT = r"""
     if (seen.has(key)) return;
     seen.add(key);
     const alt = (img.alt || '').trim();
-    let title = alt.replace(/^Mục này có hình ảnh của:\s*/,'')
-                   .replace(/^Phần này chứa:\s*/,'').trim();
+    let title = alt.replace(/^M\u1ee5c n\u00e0y c\u00f3 h\u00ecnh \u1ea3nh c\u1ee7a:\s*/,'')
+                   .replace(/^Ph\u1ea7n n\u00e0y ch\u1ee9a:\s*/,'').trim();
     if (!title) {
       const card = img.closest('div');
       const h = card ? card.querySelector('h1,h2,h3,h4,[role="heading"]') : null;

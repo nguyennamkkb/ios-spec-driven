@@ -20,6 +20,10 @@ TRACE = SHARED / "trace.py"
 SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / "skills"
 SPEC_SKILLS = ["ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe",
                "ios-flow", "ios-logic", "ios-roadmap", "ios-trace"]
+UI_SKILLS = ["mobile-ui-master", "mobile-ux-fundamentals", "apple-design-iphone", "apple-design-ipad",
+             "apple-design-watch", "apple-design-widget", "apple-design-iphone-duo", "liquid-glass-design",
+             "pinterest-scout", "icon-scout", "generating-oneshot-image-prompts", "mcp-figma",
+             "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
 
 _spec = importlib.util.spec_from_file_location("ios_trace", TRACE)
 trace = importlib.util.module_from_spec(_spec)
@@ -286,17 +290,17 @@ class ShippedSpecSkills(unittest.TestCase):
             missing = [h for h in need if h not in found]
             self.assertEqual([], missing, f"{rel} lacks required headings")
 
-    def test_spec_skills_are_english(self):
+    def test_spec_and_ui_skills_are_english(self):
         vietnamese = re.compile(r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹĂÂĐÊÔƠƯ]")
         hits = []
-        for s in SPEC_SKILLS:
+        for s in SPEC_SKILLS + UI_SKILLS:
             for f in sorted((SKILLS / s).rglob("*")):
                 if f.is_file() and f.suffix in (".md", ".py", ".json", ".sh"):
                     for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
                         if vietnamese.search(line):
                             hits.append(f"{f.relative_to(SKILLS)}:{n}")
                             break
-        self.assertEqual([], hits, "non-English text left in spec skills")
+        self.assertEqual([], hits, "non-English text left in spec or UI skills")
 
 
 if __name__ == "__main__":
