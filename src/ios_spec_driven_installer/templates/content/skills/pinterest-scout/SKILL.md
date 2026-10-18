@@ -28,6 +28,9 @@ across 8 categories, scrapped). The layout rule:
 skill as its mandatory first step and passes the home: the brief goes to
 `spec/references/visual-research/SEARCH-BRIEF.md` and each batch to
 `spec/references/visual-research/bN-direction-<slug>/` (same inside layout).
+The `ios-screens` skill runs it for functional patterns into
+`spec/references/visual-research/bN-pattern-<slug>/` and asks for functional
+cards (3b′) instead of style cards.
 All four scripts take paths as arguments, so pass those folders as
 `--outdir` / `--images`. Standalone use keeps `<topic>/research-screen/`.
 
@@ -97,6 +100,24 @@ Avoid (<=2, incl. dark-pattern / container-debt): <...>
 Informs: <what this keep feeds: a direction, a screen, a pattern>
 ```
 Rules: use the style-vocabulary names, never invent axes; describe how-it-reads, never turn a pin into a requirement or a design token.
+
+**3b′. Functional card (pattern batches)** — when the caller is `ios-screens` (batch
+`bN-pattern-<slug>`), write this card instead of the style card. It studies **how the
+screen does its job**, not its style:
+```markdown
+## PATTERN <nn> — <file> — <pin_url> — collected <date>
+Serves: <F-xx / SCR-xx the caller is researching>
+Job pattern: <how the screen solves the job — e.g. one-tap log, calendar heatmap, stepped wizard>
+Blocks: <functional blocks in order of value, as the reference shows them>
+Interaction: <gestures, feedback, progressive disclosure>
+States shown: <empty / loading / error / success / … visible in the reference>
+Steal (<=3, structural): <...>
+Avoid (<=2, incl. dark-pattern / container-debt): <...>
+Fits direction: <yes / no — which DD or anti-goal of the approved direction it follows or breaks>
+```
+Rules: a pattern that breaks a DD or an anti-goal is recorded with `Fits direction: no`
+and never chosen; a reference that suggests a feature the PRD lacks is noted for a `CR`,
+never adopted.
 
 **3c. Grouping** — closing block of the same `ANALYSIS.md`:
 ```markdown

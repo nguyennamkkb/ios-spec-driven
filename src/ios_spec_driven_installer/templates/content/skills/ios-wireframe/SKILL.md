@@ -25,7 +25,10 @@ The agent that draws the UI (human or AI) does its best work when it knows the *
    - When any screen has `Surface: watch`: invoke the `apple-design-watch` skill.
 
    Use what they return as grounds for hierarchy and interaction decisions; cite DD/TOK IDs in the file, not the skills.
-8. If a `WF-SCR-NN.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.
+8. **UI/UX method:** invoke the `mobile-ui-master` skill for its screen-architecture, creative-composition and accessibility methods (regions and relationships, Screen Value Contract, information budget, container justification, accessibility reality check). Take its reasoning, not its values: tokens stay `TOK` IDs, layout stays semantic.
+9. **Direction brief and vocabulary:** read `### Direction brief` in `02-design-direction.md` and the surface levels, depth levels and anti-slop list in `{{IDE_CONFIG_DIR}}skills/ios-design-direction/references/style-vocabulary.md`. Re-read the brief before every wireframe (conventions 14).
+10. **Patterns:** read the screen's functional cards (`informed-by:` in its SCR file) — the text only, never the images (conventions 13, fence 1).
+11. If a `WF-SCR-NN.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.
 
 ## Order of work
 
@@ -39,7 +42,7 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
 
 1. Run `trace.py context SCR-NN` and read that screen's file (goal, blocks, chosen option, `Surface:`).
 2. Copy `SKILL_DIR/assets/WF.template.md` to `spec/04-wireframes/WF-SCR-NN.md`. Trace to `SCR-NN` and the `DD`s that govern the screen (for non-iPhone surfaces, include the target-specific DD when `## 7. Platform targets` defines one).
-3. **Layout regions**: split the screen into named regions (R1, R2…). Each region: role, the `SCR-NN.Bxx` blocks it holds, visual priority (`primary` / `secondary` / `tertiary`), relation to other regions ("R2 must be visible without scrolling while R1 is collapsed"). Every block of the screen sits in exactly one region; add no element that belongs to no block.
+3. **Layout regions**: split the screen into named regions (R1, R2…). Each region: role, the `SCR-NN.Bxx` blocks it holds, visual priority (`primary` / `secondary` / `tertiary`), surface level (L0 none · L1 tonal · L2 primary · L3 elevated · L4 expressive) with its reason, governing DD, relation to other regions ("R2 must be visible without scrolling while R1 is collapsed"). Every block of the screen sits in exactly one region; add no element that belongs to no block.
    - Widget: regions **per supported family** (small / medium / large / accessory for the lock screen); Live Activity: compact / minimal / expanded / lock screen presentations.
    - Watch: one glance region is `primary`; everything else is reachable by scrolling or the Digital Crown.
    - Extension: name the host-provided chrome (not drawn by the app), keep the app's own regions minimal, and name the hand-off to the main app.
@@ -50,13 +53,17 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
    - iPhone: largest Dynamic Type size, smallest supported screen, dark mode, VoiceOver reading order (by region/slot name), Reduce Motion.
    - Widget / watch: tinted and accented rendering modes, always-on / luminance-reduced display, smallest family or case size, largest Dynamic Type the surface supports, VoiceOver. Drop iPhone-only items that do not apply (for example orientation or scrolling for a widget) instead of filling them with "not applicable" padding.
    - Extension: host size limits, dark mode, Dynamic Type, VoiceOver.
+8. **Direction check** (before Self-check): the governing DDs and how each region / slot / interaction honours them, every anti-goal measured here, which region carries which signature motif, an anti-slop scan against the style vocabulary, and the lowfi review result. Fix drift before writing the verdict. `built_from` lists `02-design-direction@<version>`.
+
+**Subagents.** If wireframes are written by subagents, each brief carries the full Direction brief, the screen's SCR file, its functional cards (text) and this process. Every returned wireframe goes through `mobile-ui-master` `mode=review target=lowfi` and a check against the brief before it is accepted; a drifting file is redone (conventions 14).
 
 ## Self-check (already in the template — turn ⬜ into ✅/❌)
 
 - Traces to the right `SCR-NN` and at least one DD.
 - (Splash/onboarding) Meets the criteria of section 6 of `onboarding-wireframes.md`; the first screen has region R0 · Launch screen.
 - Every `SCR-NN.Bxx` block sits in exactly one region; no element outside a block.
-- Every region has a visual priority and a reason.
+- Every region has a visual priority, a surface level (L0–L4) with a reason, and a governing DD.
+- Direction check cites the governing DDs, every anti-goal, the motifs, the anti-slop scan and the lowfi review; verdict "on direction".
 - Color, type, spacing, motion and haptics are referenced only by `TOK` ID.
 - Has `default` and every state the screen's edge cases require.
 - Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, dark mode, VoiceOver, Reduce Motion).
@@ -86,3 +93,5 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
 - **Widget without a placeholder**: the gallery and the first load show an empty or broken widget. `S-placeholder` is mandatory.
 - **Watch screen that needs reading**: long text or several equal-priority regions. One glance region wins; the rest scrolls.
 - **Extension redrawing the host**: describing a navigation bar or a Cancel button the host already provides.
+- **Card soup**: every region at surface L2 with no reason. Start from L0 (spacing and type), climb only with a reason from the style vocabulary.
+- **Direction drift across files**: later wireframes forget the motifs and anti-goals the first ones respected. Re-read the Direction brief before every file.

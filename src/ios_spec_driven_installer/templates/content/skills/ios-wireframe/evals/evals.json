@@ -48,6 +48,15 @@
         "spec/03-screens/_inventory.md",
         "spec/03-screens/SCR-09-mood-widget.md"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Screens are approved. Write the wireframes; you may use subagents for the main screens.",
+      "expected_output": "Agent reads the Direction brief and the style vocabulary, invokes mobile-ui-master for method; each region has priority, surface level L0-L4 with a reason and a governing DD; each WF has a ## Direction check (DDs, anti-goals, motifs, anti-slop scan, lowfi review) and built_from 02-design-direction; subagent briefs carry the full Direction brief, and every returned file is reviewed with mobile-ui-master mode=review target=lowfi before it is accepted; drifting files are redone.",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/"
+      ]
     }
   ]
 }

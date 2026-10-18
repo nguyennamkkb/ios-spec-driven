@@ -30,6 +30,7 @@ Status: active
 ### R1 · <region name>
 - Blocks: SCR-NN.B01
 - Priority: primary | secondary | tertiary — <reason>
+- Surface: L0 none | L1 tonal | L2 primary | L3 elevated | L4 expressive — <reason: grouping / interaction / emphasis / state / hierarchy / focus / navigation / readability / brand>
 - Relation: <to other regions, visibility conditions>
 - Principle: DD-01
 
@@ -71,12 +72,25 @@ Status: active
 - VoiceOver: reading order <R1 → R2 …>; labels for controls without text
 - Reduce Motion: <which motion is replaced by what>
 
+## Direction check
+
+| DD | How this wireframe honours it |
+|---|---|
+| DD-01 | <concrete: which region / slot / interaction follows it> |
+
+- Anti-goals respected: <each anti-goal of the chosen direction — measured here>
+- Signature motifs used: <which region carries which motif>
+- Anti-slop scan (style vocabulary section 5): <none found | found and fixed: …>
+- Review: `mobile-ui-master` mode=review target=lowfi — <BLOCKER/HIGH findings fixed>
+- Verdict: <on direction | drift found and fixed: …>
+
 ## Self-check
 
 - ⬜ Traces to the right SCR-NN and at least one DD
 - ⬜ (Splash/onboarding/first screen) Meets section 6 of onboarding-wireframes.md; R0 only on the screen the launch screen resembles
 - ⬜ Every SCR-NN.Bxx block sits in exactly one region; no element outside a block
-- ⬜ Every region has a visual priority and a reason
+- ⬜ Every region has a visual priority, a surface level with a reason, and a governing DD
+- ⬜ Direction check cites the governing DDs, every anti-goal, the motifs, the anti-slop scan and the lowfi review; verdict "on direction"
 - ⬜ Color, type, spacing, motion and haptics referenced only by TOK ID
 - ⬜ Has the default state and every state the edge cases require
 - ⬜ Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, dark mode, VoiceOver, Reduce Motion)

@@ -23,6 +23,8 @@ Status: active
 
 <One sentence: what the user comes here to do.>
 Success metric: <measurable number>
+First Glance: <what must win attention first and why — intent, not layout>
+Value contract: <the one thing the user must understand without reading every block>
 
 ## Usage context
 
@@ -51,12 +53,21 @@ Status: active
 
 ## Implementation options
 
+### Pattern research
+
+informed-by: references/visual-research/bN-pattern-<slug>/ANALYSIS.md#G1
+
+| Keep | Job pattern | Steal | Avoid | Fits the direction? |
+|---|---|---|---|---|
+| <file> | <how it solves the job> | <structural device> | <dark pattern / container debt> | <DD-.. yes / no — why> |
+
 ### Block SCR-NN.B01
 
 | Criterion | Option A: <name> | Option B: <name> |
 |---|---|---|
 | Steps for the main task | | |
 | Fit with DD-01 | | |
+| Informed by | <pattern group or keep> | <pattern group or keep> |
 | Risk / build cost | | |
 | Accessibility | | |
 
@@ -75,9 +86,21 @@ Status: active
 - (Widget/extension) Stale data, app never opened:
 - (Watch) Phone disconnected:
 
+## Direction check
+
+| DD | How this screen honours it |
+|---|---|
+| DD-01 | <concrete: which block / option / delight moment follows it> |
+
+- Anti-goals respected: <each anti-goal of the chosen direction — how this screen stays inside it>
+- Signature motifs used: <which, where — or "none needed" with a reason>
+- Verdict: <on direction | drift found and fixed: …>
+
 ## Self-check
 
-- ⬜ Goal is one sentence with a measurable metric
+- ⬜ Goal is one sentence with a measurable metric; First Glance and value contract stated as intent
+- ⬜ Pattern research cited (`informed-by:` a finished batch); every pattern row says whether it fits the direction
+- ⬜ Direction check cites the DDs that govern this screen, every anti-goal and the signature motifs; verdict "on direction"
 - ⬜ `Surface:` is iphone (or omitted) or a target declared in `01-prd` `targets:`, and matches `_inventory.md`
 - ⬜ (Splash/onboarding) Kind correct, iPhone surface only, skippable, no terms/rating prompt/iOS how-to
 - ⬜ (Non-iPhone surface) Served F has a matching `Target:`; few blocks, glanceable, hand-off to the app named

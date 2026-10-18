@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.4 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.5 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -89,9 +89,9 @@ REQUIRED_HEADINGS = {
     "inventory": ["Splash and onboarding", "Screen inventory", "F → SCR matrix",
                   "Features without screens", "Self-check", "Changelog"],
     "screen": ["Goal", "Usage context", "Functional blocks", "Implementation options",
-               "Delight moments", "Edge cases", "Self-check", "Changelog"],
+               "Delight moments", "Edge cases", "Direction check", "Self-check", "Changelog"],
     "wireframe": ["References", "Layout regions", "Content slots", "Interactions", "States",
-                  "Adaptivity", "Self-check", "Changelog"],
+                  "Adaptivity", "Direction check", "Self-check", "Changelog"],
     "flows": ["1. Entry points", "2. Navigation structure", "3. Flows", "4. Overall map",
               "Self-check", "Changelog"],
     "fr": ["Requirements", "Self-check", "Changelog"],
@@ -539,6 +539,7 @@ class Model:
         self._check_refs(r)
         self._check_targets(r)
         self._check_visual_research(r)
+        self._check_direction(r)
         self._check_coverage(r)
         self._check_flows(r)
         self._check_roadmap(r)
@@ -762,30 +763,61 @@ class Model:
             if self.of_type("SCR", active_only=False) and not [s for s in self.of_type("SCR") if s.surface == t]:
                 r.err(f"[target] '{t}' is declared in 01-prd targets but no SCR has Surface: {t}", 3)
 
-    def _check_visual_research(self, r):
-        """02-design-direction must cite a finished pinterest-scout batch (mandatory, fail-closed)."""
-        dd = next((f for f in self.files if f.kind == "dd"), None)
-        if not dd:
-            return
-        batches = sorted({m.group(1) for line in dd.lines for m in VISUAL_CITE_RE.finditer(line)})
+    def _read_text(self, path):
+        if not os.path.isfile(path):
+            return ""
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+
+    def _section(self, f, heading):
+        """Lines of the `## heading` section of a spec file (empty when absent)."""
+        out, inside = [], False
+        for line in f.lines:
+            if line.startswith("## "):
+                inside = line[3:].strip() == heading
+                continue
+            if inside:
+                out.append(line)
+        return out
+
+    def _check_batches(self, r, f, layer, hint):
+        """A spec file must cite >= 1 finished pinterest-scout batch under references/visual-research/."""
+        batches = sorted({m.group(1) for line in f.lines for m in VISUAL_CITE_RE.finditer(line)})
         if not batches:
-            r.err("[visual-research] 02-design-direction.md cites no references/visual-research/<batch>/ — "
-                  "run pinterest-scout first (ios-design-direction step 0)", 2)
+            r.err(f"[visual-research] {f.rel} cites no references/visual-research/<batch>/ — {hint}", layer)
             return
         root = os.path.join(self.spec_dir, REFERENCES_DIR, "visual-research")
         for b in batches:
             loc = f"references/visual-research/{b}/"
             if not os.path.isdir(os.path.join(root, b)):
-                r.err(f"[visual-research] {loc} is cited but does not exist", 2)
+                r.err(f"[visual-research] {f.rel}: {loc} is cited but does not exist", layer)
                 continue
-            sel = os.path.join(root, b, "SELECTION.md")
-            if not os.path.isfile(sel) or not re.search(r"\bKEEP\b", open(sel, encoding="utf-8").read()):
-                r.err(f"[visual-research] {loc}SELECTION.md is missing or has no KEEP row", 2)
-            ana = os.path.join(root, b, "ANALYSIS.md")
-            text = open(ana, encoding="utf-8").read() if os.path.isfile(ana) else ""
-            grouping = text.split("## GROUPING", 1)
+            if not re.search(r"\bKEEP\b", self._read_text(os.path.join(root, b, "SELECTION.md"))):
+                r.err(f"[visual-research] {loc}SELECTION.md is missing or has no KEEP row", layer)
+            grouping = self._read_text(os.path.join(root, b, "ANALYSIS.md")).split("## GROUPING", 1)
             if len(grouping) < 2 or not re.search(r"(?m)^Verdict:\s*\S", grouping[1]):
-                r.err(f"[visual-research] {loc}ANALYSIS.md has no '## GROUPING' section ending in 'Verdict:'", 2)
+                r.err(f"[visual-research] {loc}ANALYSIS.md has no '## GROUPING' section ending in 'Verdict:'", layer)
+
+    def _check_visual_research(self, r):
+        """Mandatory, fail-closed research: the design direction and every screen file cite finished batches."""
+        for f in self.files:
+            if f.kind == "dd":
+                self._check_batches(r, f, 2, "run pinterest-scout first (ios-design-direction step 0)")
+            elif f.kind == "screen":
+                self._check_batches(r, f, 3, "run the pattern research for this screen (ios-screens)")
+
+    def _check_direction(self, r):
+        """Screens and wireframes are checked against the approved design direction, file by file."""
+        for f in self.files:
+            layer = {"screen": 3, "wireframe": 4}.get(f.kind)
+            if not layer:
+                continue
+            if not any(e.partition("@")[0].strip() == "02-design-direction" for e in f.built_from):
+                r.err(f"[direction] {f.rel}: built_from must list 02-design-direction@<version>", layer)
+            if "Direction check" in f.headings2:
+                ids = {i for line in self._section(f, "Direction check") for i in ID_RE.findall(line)}
+                if not any(id_type(i) == "DD" for i in ids):
+                    r.err(f"[direction] {f.rel}: ## Direction check cites no DD", layer)
 
     def inventory_plan(self):
         """F mapped to screens in _inventory.md (lines holding both F-xx and SCR-xx)."""

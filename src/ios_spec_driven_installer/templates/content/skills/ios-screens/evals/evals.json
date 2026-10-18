@@ -46,6 +46,15 @@
         "spec/01-prd.md",
         "spec/02-design-direction.md"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Inventory is approved. Write the screen files for the habit app.",
+      "expected_output": "Before each SCR file the agent re-reads the Direction brief; for every screen it first reuses step-2 keeps and, where missing, checks the daemon and runs pinterest-scout into spec/references/visual-research/bN-pattern-<slug>/ with functional cards (Serves, Job pattern, Blocks, Interaction, States shown, Steal, Avoid, Fits direction); each SCR has First Glance and value contract, a Pattern research table with an informed-by cite, options drawn from fitting patterns, and a ## Direction check citing the governing DDs, anti-goals and motifs; built_from lists 02-design-direction; trace.py scan --layer 03 shows no [visual-research] or [direction] error.",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/03-screens/_inventory.md"
+      ]
     }
   ]
 }

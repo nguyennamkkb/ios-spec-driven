@@ -59,6 +59,17 @@ informed-by: references/visual-research/b1-direction-<slug>/ANALYSIS.md#G1
 2. Interaction signature:
 3. Structural signature:
 
+### Direction brief
+
+<!-- Fill last, after DD and TOK. Downstream steps and subagents re-read this block before every screen and wireframe. Keep it ≤ 20 lines. -->
+
+- Direction: <name> — <one line>
+- Signatures: visual <…> · interaction <…> · structural <…>
+- Principles: DD-01 <arbitration sentence> · DD-02 <…>
+- Anti-goals: <measurable prohibitions>
+- Motifs: <signature motifs>
+- Tokens: <TOK names by group>
+
 ### Directions archive
 
 | Direction | Why rejected | Why the winner wins |
@@ -155,6 +166,7 @@ Status: active
 - ⬜ ≥ 3 structurally different directions were proposed, each with a structural bet, ≥ 1 quantified anti-goal and a research cite
 - ⬜ The user chose the direction (recorded with their reason); losers are in the archive; only the winner's card remains
 - ⬜ The Identity Statement has three signatures (visual, interaction, structural)
+- ⬜ The Direction brief lists the direction, signatures, every DD with its arbitration sentence, the anti-goals, motifs and TOK names
 - ⬜ Visual positioning cites MKT / competitor weaknesses, or is marked `Assumption:` when market is skipped
 - ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
 - ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present

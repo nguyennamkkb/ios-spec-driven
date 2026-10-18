@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.4 · Shared rules for the 8 skills: `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`.
+Version 1.5 · Shared rules for the 8 skills: `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -21,8 +21,9 @@ spec/
 ├── 00-change-requests.md   ← every skill (upstream change proposals, see 10.2)
 ├── 00-market.md            ← ios-prd step A (optional: market research + business)
 ├── references/             ← research material, not spec files (ios-trace skips it)
-│   ├── visual-research/    ←   ios-design-direction via pinterest-scout (mandatory, see 13)
-│   │   └── bN-<slug>/      ←     SEARCH-BRIEF.md, SELECTION.md, ANALYSIS.md, images/
+│   ├── visual-research/    ←   pinterest-scout batches (mandatory, see 13)
+│   │   ├── bN-direction-<slug>/ ← ios-design-direction (style cards)
+│   │   └── bN-pattern-<slug>/   ← ios-screens (functional cards)
 │   └── figma/<slug>/       ←   figma-layout-scout design-vs-code reports (optional)
 ├── 01-prd.md               ← ios-prd step B
 ├── 02-design-direction.md  ← ios-design-direction
@@ -170,7 +171,8 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Check | Level |
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
-| `02-design-direction.md` cites ≥1 `references/visual-research/<batch>/` that exists, whose `SELECTION.md` has a `KEEP` row and whose `ANALYSIS.md` has `## GROUPING` ending in `Verdict:` | Error |
+| `02-design-direction.md` and every `03-screens/SCR-*.md` cite ≥1 `references/visual-research/<batch>/` that exists, whose `SELECTION.md` has a `KEEP` row and whose `ANALYSIS.md` has `## GROUPING` ending in `Verdict:` | Error |
+| Every `SCR-*.md` and `WF-SCR-*.md` has `## Direction check` citing ≥1 `DD`, and lists `02-design-direction` in `built_from` | Error |
 | `targets:` includes `iphone`; every value is a known target | Error |
 | Every optional target has an `F` (`Target:`) and an `SCR` (`Surface:`) | Error |
 | `SCR` `Surface:` and `F` `Target:` only use declared targets | Error |
@@ -210,8 +212,8 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `Open questions`, `Self-check`, `Changelog` |
 | `02-design-direction.md` | `1. Brand spirit`, `2. Visual positioning`, `3. Design principles`, `4. Design tokens`, `5. Motion and feedback`, `6. Accessibility`, `Open questions`, `Self-check`, `Changelog` (+ `7. Platform targets` when an optional target is declared) |
 | `03-screens/_inventory.md` | `Splash and onboarding`, `Screen inventory`, `F → SCR matrix`, `Features without screens`, `Self-check`, `Changelog` (+ `Other targets` when an optional target is declared) |
-| `03-screens/SCR-*.md` | `Goal`, `Usage context`, `Functional blocks`, `Implementation options`, `Delight moments`, `Edge cases`, `Self-check`, `Changelog` |
-| `04-wireframes/WF-SCR-*.md` | `References`, `Layout regions`, `Content slots`, `Interactions`, `States`, `Adaptivity`, `Self-check`, `Changelog` |
+| `03-screens/SCR-*.md` | `Goal`, `Usage context`, `Functional blocks`, `Implementation options`, `Delight moments`, `Edge cases`, `Direction check`, `Self-check`, `Changelog` |
+| `04-wireframes/WF-SCR-*.md` | `References`, `Layout regions`, `Content slots`, `Interactions`, `States`, `Adaptivity`, `Direction check`, `Self-check`, `Changelog` |
 | `05-flows.md` | `1. Entry points`, `2. Navigation structure`, `3. Flows`, `4. Overall map`, `Self-check`, `Changelog` |
 | `06-logic/FR-*.md` | `Requirements`, `Self-check`, `Changelog` |
 | `06-logic/data-model.md` | `Entities`, `Storage`, `Self-check`, `Changelog` |
@@ -329,16 +331,26 @@ Splash and onboarding are every new user's first experience, and they decide whe
 - The launch screen is **not** an SCR and not a splash: it is only a static image resembling the first screen.
 - This rule applies to the iPhone surface. Watch, widget and extension surfaces are numbered after the iPhone screens.
 
-## 13. Visual research (mandatory in step 2)
+## 13. Visual research (mandatory in steps 2 and 3)
 
-`ios-design-direction` starts by invoking the `pinterest-scout` skill. There is no opt-out: when the Kimi WebBridge daemon is down, the step stops and asks the user to start it — it never drafts directions without research.
+`ios-design-direction` starts by invoking the `pinterest-scout` skill for style; `ios-screens` analyses functional patterns for **every** screen (re-using step-2 keeps first, running `bN-pattern-<slug>` batches for the rest). There is no opt-out: when the Kimi WebBridge daemon is needed and is down, the step stops and asks the user to start it.
 
-- **Home:** `spec/references/visual-research/bN-<slug>/` (one folder per batch; `b1-direction-<slug>`, `b2-…`). Each batch keeps `SEARCH-BRIEF.md` (or a link to the shared brief), `SELECTION.md` (one row per image: KEEP / MAYBE / DROP + reason, `pin_url`, collected date), `ANALYSIS.md` (one style card per keep + `## GROUPING` with a closing `Verdict:` line) and `images/*_keep.jpg` / `*_maybe.jpg`.
+- **Home:** `spec/references/visual-research/bN-<slug>/` (one folder per batch: `bN-direction-<slug>` for step 2, `bN-pattern-<slug>` for step 3). Each batch keeps `SEARCH-BRIEF.md` (or a link to the shared brief), `SELECTION.md` (one row per image: KEEP / MAYBE / DROP + reason, `pin_url`, collected date), `ANALYSIS.md` (one card per keep — a style card in direction batches, a functional card in pattern batches — + `## GROUPING` with a closing `Verdict:` line) and `images/*_keep.jpg` / `*_maybe.jpg`.
 - **Cite form:** `informed-by: references/visual-research/bN-<slug>/ANALYSIS.md#Gx` (group `Gx` of the GROUPING section). A bare pin URL is not a cite.
 - **Fences:**
-  1. Pixels inform step 2 only. Later steps read the `DD` / `TOK` IDs, never the images.
+  1. Pixels inform steps 2 (style) and 3 (functional patterns) only. From step 4 on, agents read the cards' text and the `DD` / `TOK` IDs, never the images.
   2. An image is never a source of behavior: it never creates, removes or reprioritises an `F`, `SCR.B` or `FR`. It informs how the app reads, not what it does.
   3. A reference is not an asset. Downloaded pins are study material and never ship in the app.
   4. Inspiration is not evidence. Pins never become `MKT`; every pin row carries its `pin_url` and collected date.
-  5. Principles, not pixels. Style cards are turned into principles (`DD`) and token roles (`TOK`); no value is copied from an image.
+  5. Principles, not pixels. Style cards become principles (`DD`) and token roles (`TOK`); functional cards become implementation options in screen files. No value or layout is copied from an image.
+  6. The direction wins. A pattern that contradicts a `DD` or an anti-goal of the chosen direction is rejected, however good it looks.
+
+## 14. Staying on direction
+
+The approved `02-design-direction.md` is the yardstick for every screen and wireframe. Drift is caught file by file, not at the end.
+
+- **Direction brief.** `02-design-direction.md` carries a `### Direction brief` under `## 2. Visual positioning`: the chosen direction in one line, the Identity Statement signatures, every `DD` with its arbitration sentence, the anti-goals and the `TOK` names. It is what an agent re-reads before each file.
+- **Direction check.** Every `SCR-*.md` and `WF-SCR-*.md` ends with `## Direction check` (before `## Self-check`): the governing `DD`s and how the file honours each, every anti-goal and how the file stays inside it, the signature motifs used, and a verdict. ios-trace fails a file whose check cites no `DD` or whose `built_from` lacks `02-design-direction`.
+- **Subagents.** When screens or wireframes are written by subagents, each brief includes the full Direction brief plus the file's governing `DD`s, and the subagent fills the Direction check. The orchestrating agent re-checks every returned file against the brief (for wireframes through `mobile-ui-master` `mode=review target=lowfi`) before accepting it; a drifting file is redone, never patched over.
+- **Direction changes.** Editing `02-design-direction.md` bumps its version; ios-trace then flags every screen and wireframe built from the old version as stale.
 

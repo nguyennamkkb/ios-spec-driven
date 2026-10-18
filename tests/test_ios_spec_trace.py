@@ -48,6 +48,9 @@ def heads(*names):
     return "".join(f"\n## {n}\n\nText.\n" for n in names)
 
 
+DIRECTION_CHECK = "\n## Direction check\n\n| DD | How this file honours it |\n|---|---|\n| DD-01 | one tap |\n"
+
+
 def phases(n_mvp=13, n_later=2):
     out = []
     for i in range(1, n_mvp + n_later + 1):
@@ -82,14 +85,16 @@ def build(market=True):
         heads("Splash and onboarding", "Screen inventory") +
         "\n## F → SCR matrix\n\n| SCR-01 | F-01 |\n| SCR-02 | F-02 |\n" +
         heads("Features without screens", "Other targets") + tail(),
-        "03-screens/SCR-01-home.md": fm("03-screens/SCR-01-home", ["01-prd"]) +
+        "03-screens/SCR-01-home.md": fm("03-screens/SCR-01-home", ["01-prd", "02-design-direction"]) +
         "# SCR-01 · Home\nTrace: F-01\n" + heads("Goal", "Usage context") +
         "\n## Functional blocks\n\n### SCR-01.B01 · Log button\nTrace: F-01\n" +
-        heads("Implementation options", "Delight moments", "Edge cases") + tail(),
-        "03-screens/SCR-02-widget.md": fm("03-screens/SCR-02-widget", ["01-prd"]) +
+        "\n## Implementation options\n\ninformed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n" +
+        heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail(),
+        "03-screens/SCR-02-widget.md": fm("03-screens/SCR-02-widget", ["01-prd", "02-design-direction"]) +
         "# SCR-02 · Today widget\nTrace: F-02\nSurface: widget\n" + heads("Goal", "Usage context") +
         "\n## Functional blocks\n\n### SCR-02.B01 · Today count\nTrace: F-02\n" +
-        heads("Implementation options", "Delight moments", "Edge cases") + tail(),
+        "\n## Implementation options\n\ninformed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n" +
+        heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail(),
         "05-flows.md": fm("05-flows", ["01-prd"]) + "# Flows\n" +
         heads("1. Entry points", "2. Navigation structure") +
         "\n## 3. Flows\n\n### FL-01 · Daily log\nTrace: F-01\n\n#### FL-01.E01 · Open app\n"
@@ -105,6 +110,11 @@ def build(market=True):
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
     }
+    pr = "references/visual-research/b2-pattern-log/"
+    files[pr + "SELECTION.md"] = ("# Selection\n\n| File | Verdict | pin_url | Collected | Reason |\n|---|---|---|---|---|\n"
+                                  "| log_01_a.jpg | KEEP | https://pinterest.com/pin/2 | 2026-10-18 | one-tap log |\n")
+    files[pr + "ANALYSIS.md"] = ("# Analysis\n\n## PATTERN 01 — log_01_a.jpg — https://pinterest.com/pin/2 — collected 2026-10-18\n"
+                                 "Serves: F-01\n\n## GROUPING — 2-4 groups\n- Group G1 \"One tap\": members 01\nVerdict: G1 chosen\n")
     vr = "references/visual-research/b1-direction-calm/"
     files[vr + "SELECTION.md"] = ("# Selection\n\n| File | Verdict | pin_url | Collected | Reason |\n|---|---|---|---|---|\n"
                                   "| calm_01_a.jpg | KEEP | https://pinterest.com/pin/1 | 2026-10-18 | quiet hierarchy |\n")
@@ -113,10 +123,10 @@ def build(market=True):
                                  "- Group G1 \"Quiet\": members 01 — thesis calm\nVerdict: G1 chosen\n")
     for n, state in ((1, "default"), (2, "placeholder")):
         files[f"04-wireframes/WF-SCR-0{n}.md"] = (
-            fm(f"04-wireframes/WF-SCR-0{n}", ["01-prd"]) + f"# WF-SCR-0{n} · Wireframe\nTrace: SCR-0{n}, DD-01\n"
+            fm(f"04-wireframes/WF-SCR-0{n}", ["02-design-direction"]) + f"# WF-SCR-0{n} · Wireframe\nTrace: SCR-0{n}, DD-01\n"
             + heads("References", "Layout regions") + "\n## Content slots\n\nUses TOK-01.\n"
             + heads("Interactions") + f"\n## States\n\n### WF-SCR-0{n}.S-{state} · State\n"
-            + heads("Adaptivity") + tail())
+            + heads("Adaptivity") + DIRECTION_CHECK + tail())
     if market:
         files["00-market.md"] = (
             fm("00-market") + "# Market\n" + heads("1. Competitors") +
@@ -244,6 +254,30 @@ class TraceScan(unittest.TestCase):
         key = "references/visual-research/b1-direction-calm/ANALYSIS.md"
         files[key] = files[key].replace("Verdict: G1 chosen\n", "")
         self.assert_error(files, "ending in 'Verdict:'")
+
+    def test_screen_must_cite_pattern_research(self):
+        files = build()
+        key = "03-screens/SCR-01-home.md"
+        files[key] = files[key].replace("informed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n", "")
+        self.assert_error(files, "run the pattern research")
+
+    def test_screen_needs_direction_check(self):
+        files = build()
+        key = "03-screens/SCR-01-home.md"
+        files[key] = files[key].replace("## Direction check", "## Notes")
+        self.assert_error(files, "missing heading ## Direction check")
+
+    def test_direction_check_must_cite_a_dd(self):
+        files = build()
+        key = "04-wireframes/WF-SCR-01.md"
+        files[key] = files[key].replace("| DD-01 | one tap |", "| — | one tap |")
+        self.assert_error(files, "Direction check cites no DD")
+
+    def test_built_from_must_list_design_direction(self):
+        files = build()
+        key = "04-wireframes/WF-SCR-02.md"
+        files[key] = files[key].replace("  - 02-design-direction@1.0\n", "")
+        self.assert_error(files, "built_from must list 02-design-direction")
 
     def test_reference_files_are_not_spec_files(self):
         res = self.scan(build())

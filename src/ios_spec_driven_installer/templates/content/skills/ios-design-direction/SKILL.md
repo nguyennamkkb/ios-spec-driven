@@ -79,6 +79,10 @@ For each optional target, one subsection in `## 7. Platform targets`:
 
 When `targets:` is just `iphone`, keep the heading and write `iPhone only.` under it.
 
+### 8. Direction brief
+
+Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the chosen direction in one line, the three signatures, every `DD` with its arbitration sentence, the anti-goals, the signature motifs and the `TOK` names by group. `ios-screens` and `ios-wireframe` re-read it before every file, and it goes verbatim into every subagent brief (conventions 14). Anything not in the brief is not binding downstream — keep it complete.
+
 ## Output
 
 Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direction.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter `built_from` lists `01-prd@<version>`, plus `00-market@<version>` when researched. Research stays under `spec/references/visual-research/`.
@@ -89,6 +93,7 @@ Copy `SKILL_DIR/assets/02-design-direction.template.md` to `spec/02-design-direc
 - ≥ 3 structurally different directions were proposed; each had a structural bet, ≥ 1 quantified anti-goal and a research cite.
 - The user chose the direction (recorded with their reason); losers sit in the archive; only the winner's card remains.
 - The Identity Statement has three signatures (visual, interaction, structural).
+- The Direction brief is complete: direction, signatures, every DD with its arbitration sentence, anti-goals, motifs, TOK names.
 - Positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when market is skipped.
 - Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth.
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
