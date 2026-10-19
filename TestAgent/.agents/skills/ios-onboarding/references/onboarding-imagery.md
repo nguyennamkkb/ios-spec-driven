@@ -1,6 +1,6 @@
 # Onboarding imagery
 
-How images carry the onboarding without becoming a slideshow. Sizes and prompt writing come from the `generating-oneshot-image-prompts` skill (its `ios-asset-sizing` and `series-consistency` references); this file decides **which** screens get **what** image and **where**; `visual-patterns.md` decides the layout pattern, the kind of picture and the series rhythm.
+How images carry the onboarding without becoming a slideshow. Surfaces, sizes, composition and checks come from the `ios-app-imagery` skill (surface codes `onb-hero`, `onb-tile`, `onb-spot`); prompt writing from the `generating-oneshot-image-prompts` skill; this file decides **which** screens get **what** image and **where**; `visual-patterns.md` decides the layout pattern, the kind of picture and the series rhythm.
 
 ## 1. Image need per archetype
 

@@ -42,7 +42,7 @@ Status: active
 ## Content slots
 
 - **<slot name>** · <kind> · source: <data> · <realistic length / value range> · type TOK-.. · color TOK-.. · overflow: <behaviour>
-- **<image slot>** · image · AST-NN · <role> · <placement: full-bleed | inset | spot | background> · <aspect> · pattern: <V1–V9 or in-app> · coverage: <e.g. spans 90 % width / bleeds past top and sides> · <what the text/CTA zone leaves free> · native layers: <chips, bubbles, cards over it, or none> · alt: <what it shows, or `decorative`>
+- **<image slot>** · image · AST-NN · <role> · <placement: full-bleed | inset | spot | background> · <aspect> · surface: <code from ios-app-imagery surfaces.md> · concept: <one line> · pattern: <V1–V9 or in-app> · coverage: <e.g. spans 90 % width / bleeds past top and sides> · <what the text/CTA zone leaves free> · native layers: <chips, bubbles, cards over it, or none> · alt: <what it shows, or `decorative`>
 
 ## Interactions
 

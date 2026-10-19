@@ -9,6 +9,23 @@ Before writing tokens, record one line in `## 4. Design tokens`:
 - **Adopt** — build on Apple's system styles (system colors, Dynamic Type styles, materials) and add only the brand layer. Default for most apps.
 - **Derive** — a new visual system from the chosen direction. Its quality bar may not be lower than Adopt: every group below is covered, light and dark, all states.
 
+## Foundations (concrete values)
+
+`## 4. Design tokens` opens with four tables that hold every concrete value of the system (the template shows the columns). Later layers cite tokens; the values live only here.
+
+| Table | Holds | Rules |
+|---|---|---|
+| `### Color palette` | Token · Role · Light · Dark · Against · Min | Light and dark hex for every `color.*` role; `Against` is the row it sits on; Min 4.5 for text, 3 for large text and non-text (WCAG 1.4.3 / 1.4.11). `ios-trace` computes the ratios. |
+| `### Type scale` | Token · Text style · Weight · Design · Use | Dynamic Type text styles only (`largeTitle` … `caption2`), so sizes follow the user's setting; one design per app unless a DD justifies a second. |
+| `### Spacing scale` | Token · pt · Use | Even values on a 4-pt grid, ascending (e.g. 4, 8, 12, 16, 24, 32, 48); 5–8 steps. |
+| `### Layout metrics` | Metric · Value · Token · Note | At least: screen margin, section gap, card padding, control height, touch target (≥ 44 pt); plus list row height, corner radii per shape family, icon sizes. |
+
+How to choose them:
+- **From the direction, not a theme.** Airy directions use a larger step between groups (24–32 pt) and fewer containers; dense ones a tighter 8–12 pt rhythm. Warm directions shift neutrals warm (#F4F2EF rather than #F2F2F7); the accent comes from the signature motif.
+- **Dark mode is designed, not inverted.** Raise the dark ground slightly off black, lighten the accent until it holds 3:1, keep text at 4.5:1.
+- **iOS defaults as the floor.** Screen margins 16 pt (20 pt on wide phones), 44 pt minimum targets, Dynamic Type styles, continuous corners; deviate only with a DD.
+- **The Imagery palette is a subset.** Every hex of `### Imagery palette` comes from the Color palette, so pictures and UI share one colour world.
+
 ## Token groups and naming
 
 | Group | Name pattern | Example names | SwiftUI notes |
@@ -21,7 +38,7 @@ Before writing tokens, record one line in `## 4. Design tokens`:
 | Material | `material.<role>` | `material.tonal`, `material.overlay`, `material.bar` | Follow system materials; maps surface levels L1–L3 |
 | Elevation | `elevation.<level>` | `elevation.flat`, `elevation.raised`, `elevation.floating`, `elevation.overlay` | Depth levels from the style vocabulary; not every level is a shadow |
 | Imagery | `imagery.<role>` | `imagery.hero`, `imagery.empty`, `imagery.avatar` | Role, treatment (photo / illustration / symbol) and allowed crop: `1:1`, `3:4`, `4:3`, `16:9`, `9:16` |
-| Motion | `motion.<kind>` | `motion.feedback`, `motion.transition`, `motion.celebrate` | Record the kind (spring / ease) and the feel; values later; a Reduce Motion variant for each |
+| Motion | `motion.<kind>` | `motion.feedback`, `motion.transition`, `motion.celebrate` | The kind with values (spring response and damping, or duration and curve) and a Reduce Motion variant for each |
 | Haptic | `haptic.<event>` | `haptic.select`, `haptic.success`, `haptic.warning` | Map to the standard system feedback |
 | Icon | `icon.<concept>` | `icon.add`, `icon.history` | Prefer SF Symbols; one weight per context; record the symbol name once confirmed |
 
@@ -50,7 +67,7 @@ Status: active
 - Role: marks a low mood level on every chart and label.
 - Not for: error states (use `color.status.error`), because a low mood is not "wrong".
 - Contrast: ≥ 3:1 against `color.surface.primary` in light and dark (non-text).
-- Value: drawing agent proposes per DD-02 (not confirmed).
+- Value: see ### Color palette (light #B4533A · dark #E58A73).
 ```
 
 ## Rules

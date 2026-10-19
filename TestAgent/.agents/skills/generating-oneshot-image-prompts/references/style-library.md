@@ -83,9 +83,9 @@ Each style block below is a template: fill the hex values from the confirmed Ima
 - **Look:** portraits with matching warm light, cut into circles and tall capsules (the cut is native), arranged with native UI chips and sparkles on a gradient wash.
 - **Fits:** family, social, community, services with real people.
 - **What is generated:** each portrait (one AST each) and optionally the gradient wash; chips, cards, icons, sparkles and the arrangement are native.
-- **Portrait style block:** `Photographic head-and-shoulders portrait, soft warm window light from the left, gentle smile, natural skin texture, plain [ground] seamless studio background, 85 mm lens, eye level, centred`
+- **Portrait style block:** `Photographic head-and-shoulders portrait, soft warm key light from the left, gentle smile, natural skin texture, plain [ground] seamless studio background, 85 mm lens, eye level, centred`
 - **Skeleton:** style block + `[age, ethnicity, hair, clothing colour within the palette], [expression]` — vary people, never light, lens or background.
-- **Traps:** mixed lighting; stock-photo grins; generating the whole collage as one picture.
+- **Traps:** mixed lighting; stock-photo grins; generating the whole collage as one picture; "window light" — the model paints the window into the background (tested 2026-10-19), so name the light, never its source.
 
 ### S8 · Abstract gradient object
 
@@ -130,6 +130,6 @@ Left alone, generators centre a small subject in a wide empty margin; placed in 
 | Spot / icon spot (V7, A9) | the subject fills 80–90 % of the square; only a thin even margin |
 | Full-bleed 9:19.5 | the scene covers every edge; the text zone is plain ground *inside* the scene, not an empty margin |
 
-Generators under-fill: in testing (Gemini image, 2026-10-19) a prompt asking for 90 % of the width gave 82 %. Generators treat percentages as hints (a 92 % request came back at 81 × 69 %). Write the target plus 5 percentage points (target 85 % → write 90 %), name the edges the art touches, and after generation measure it with `scripts/measure_coverage.py`. On a solid ground, fix an under-filled image with `--fit OUT.png` (crops to the art and re-pads to the aspect — nothing is lost); regenerate only when the composition itself is wrong. Full-bleed art (gradient fields, V2 scenes) is checked with `--bleed`.
+Generators under-fill: in testing (Gemini image, 2026-10-19) a prompt asking for 90 % of the width gave 82 %. Generators treat percentages as hints (a 92 % request came back at 81 × 69 %). Write the target plus 5 percentage points (target 85 % → write 90 %), name the edges the art touches, and after generation measure it with the `ios-app-imagery` skill's `scripts/measure_coverage.py`. On a solid ground, fix an under-filled image with `--fit OUT.png` (crops to the art and re-pads to the aspect — nothing is lost); regenerate only when the composition itself is wrong. Full-bleed art (gradient fields, V2 scenes) and art cut by an edge on purpose (portraits cut at the shoulders, V6 tiles) are checked with `--bleed`, then the ground is checked by eye.
 
 Write it as geometry, never as a feeling: "the characters fill 85 percent of the height and are cut at the waist by the bottom edge", "the blob spans 80 percent of the width". Never write "generous negative space", "small", "centred in the frame with margins" for a hero. Export the image at the slot's exact aspect so no letterboxing or extra padding is added on placement (`scaledToFill` for heroes and tiles, `scaledToFit` only for spots).

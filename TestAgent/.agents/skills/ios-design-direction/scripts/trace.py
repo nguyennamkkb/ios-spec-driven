@@ -134,6 +134,17 @@ AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
 HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
 GROUND_RE = re.compile(r"(?<!dark )\bground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
 IMAGE_SLOT_RE = re.compile(r"·\s*image\s*·", re.IGNORECASE)
+# Surface codes of the ios-app-imagery skill (references/surfaces.md); every image slot names one.
+SURFACES = {"launch-mark", "onb-hero", "onb-tile", "onb-spot", "paywall-header", "upsell-banner", "unlock-card",
+            "store-promo", "empty-state", "success", "milestone-badge", "error-state", "home-header",
+            "feature-card", "category-thumb", "insight-art", "avatar-default", "widget-background",
+            "notification-attachment", "share-card", "store-screenshot-bg"}
+# Design foundations in 02-design-direction.md ## 4: concrete values every later layer builds on.
+FOUNDATIONS = ["Color palette", "Type scale", "Spacing scale", "Layout metrics"]
+TEXT_STYLES = {"largetitle", "title", "title2", "title3", "headline", "subheadline", "body", "callout",
+               "footnote", "caption", "caption2"}
+LAYOUT_METRICS = ["Screen margin", "Section gap", "Card padding", "Control height", "Touch target"]
+SURFACE_RE = re.compile(r"surface:\s*`?([a-z-]+)", re.IGNORECASE)
 FILE_STATUS = {"draft", "review", "approved", "stale"}
 CR_STATUS = {"open", "accepted", "rejected"}
 MIN_PHASES = 15
@@ -222,6 +233,20 @@ def release_rank(v):
 
 
 # ---------------------------------------------------------------- model
+
+def contrast_ratio(a, b):
+    """WCAG contrast ratio of two hex colours."""
+    def lum(h):
+        h = h.lstrip("#")
+        h = "".join(c * 2 for c in h) if len(h) == 3 else h
+        def ch(v):
+            v /= 255
+            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+        r_, g, b_ = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+        return 0.2126 * ch(r_) + 0.7152 * ch(g) + 0.0722 * ch(b_)
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
 
 class Item:
     def __init__(self, iid, title, file, line, level):
@@ -574,6 +599,7 @@ class Model:
         self._check_visual_research(r)
         self._check_direction(r)
         self._check_brief(r)
+        self._check_foundations(r)
         self._check_naming(r)
         self._check_assets(r)
         self._check_coverage(r)
@@ -869,6 +895,75 @@ class Model:
                 out.append(line)
         return out if found else None
 
+    @staticmethod
+    def _table_rows(lines):
+        """Cells of each markdown table body row (header and separator skipped)."""
+        rows = [[c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+                for line in lines if line.strip().startswith("|")]
+        return [r for r in rows[1:] if not all(set(c) <= set("-: ") for c in r)]
+
+    def _check_foundations(self, r):
+        """Concrete palette, type, spacing and layout values, with contrast computed from the hex values."""
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if not dd:
+            return
+        tables = {name: self._subsection(dd, "4. Design tokens", name) for name in FOUNDATIONS}
+        for name, lines in tables.items():
+            if lines is None or not self._table_rows(lines):
+                r.err(f"[foundation] 02-design-direction.md has no '### {name}' table under ## 4. Design tokens", 2)
+        colors = {}
+        for row in self._table_rows(tables["Color palette"] or []):
+            if len(row) < 6:
+                r.err(f"[foundation] Color palette row needs Token | Role | Light | Dark | Against | Min → {row[0]}", 2)
+                continue
+            token, light, dark = row[0], row[2], row[3]
+            if not (HEX_RE.fullmatch(light) and HEX_RE.fullmatch(dark)):
+                r.err(f"[foundation] Color palette {token}: Light and Dark must be hex values (got '{light}', '{dark}')", 2)
+                continue
+            colors[token] = (light, dark, row[4], row[5])
+        for token, (light, dark, against, minimum) in colors.items():
+            if against in ("—", "-", ""):
+                continue
+            if against not in colors:
+                r.err(f"[foundation] Color palette {token}: 'Against' {against} is not a row of the table", 2)
+                continue
+            try:
+                need = float(minimum.rstrip(":1").strip())
+            except ValueError:
+                r.err(f"[foundation] Color palette {token}: Min must be a number such as 4.5 or 3", 2)
+                continue
+            for mode, i in (("light", 0), ("dark", 1)):
+                ratio = contrast_ratio((light, dark)[i], colors[against][i])
+                if ratio + 1e-9 < need:
+                    r.err(f"[foundation] Color palette {token} on {against} ({mode}): {ratio:.2f}:1 is under {need}:1", 2)
+        for t in self.of_type("TOK"):
+            if t.title.startswith("color.") and t.active and t.title not in colors:
+                r.err(f"[foundation] {t.id} {t.title} has no row in ### Color palette", 2)
+        for row in self._table_rows(tables["Type scale"] or []):
+            style = row[1].lstrip(".").replace(" ", "").lower() if len(row) > 1 else ""
+            if style not in TEXT_STYLES:
+                r.err(f"[foundation] Type scale {row[0]}: '{row[1] if len(row) > 1 else ''}' is not a Dynamic Type text style", 2)
+        last = 0
+        for row in self._table_rows(tables["Spacing scale"] or []):
+            m = re.match(r"(\d+)", row[1]) if len(row) > 1 else None
+            if not m or int(m.group(1)) % 2 or int(m.group(1)) <= last:
+                r.err(f"[foundation] Spacing scale {row[0]}: values must be even pt and ascending (4-pt grid)", 2)
+            else:
+                last = int(m.group(1))
+        metrics = {row[0].lower(): row[1] for row in self._table_rows(tables["Layout metrics"] or []) if len(row) > 1}
+        if tables["Layout metrics"] is not None:
+            for name in LAYOUT_METRICS:
+                if name.lower() not in metrics:
+                    r.err(f"[foundation] Layout metrics has no '{name}' row", 2)
+            m = re.match(r"(\d+)", metrics.get("touch target", ""))
+            if m and int(m.group(1)) < 44:
+                r.err("[foundation] Layout metrics: Touch target must be at least 44 pt", 2)
+        palette = self._subsection(dd, "4. Design tokens", "Imagery palette") or []
+        known = {h.lower() for c in colors.values() for h in c[:2]}
+        stray = {h.lower() for line in palette for h in HEX_RE.findall(line)} - known
+        if colors and stray:
+            r.err("[foundation] Imagery palette uses hex values that are not in ### Color palette: " + ", ".join(sorted(stray)), 2)
+
     def _check_brief(self, r):
         """The Direction brief names every DD, so downstream files and subagents get all of them."""
         dd = next((f for f in self.files if f.kind == "dd"), None)
@@ -929,6 +1024,11 @@ class Model:
             for line in slots:
                 if not any(id_type(i) == "AST" for i in ID_RE.findall(line)):
                     r.err(f"[asset] {f.rel}: image slot without an AST-NN → \"{line.strip()[:60]}\"", 4)
+                m = SURFACE_RE.search(line)
+                if not m:
+                    r.err(f"[asset] {f.rel}: image slot without a surface code (surface: <code> from ios-app-imagery) → \"{line.strip()[:60]}\"", 4)
+                elif m.group(1).lower() not in SURFACES:
+                    r.err(f"[asset] {f.rel}: unknown surface '{m.group(1)}' — use a code from ios-app-imagery surfaces.md", 4)
             m = re.match(r"WF-SCR-(\d{2})", os.path.basename(f.rel))
             if m and f"SCR-{m.group(1)}" in onboarding and not slots:
                 r.warn(f"[asset] {f.rel}: onboarding wireframe has no image slot — check the archetype's image need", 4)
