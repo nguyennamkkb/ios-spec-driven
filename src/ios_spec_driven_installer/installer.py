@@ -36,20 +36,16 @@ class Installer:
         # Target paths based on IDE
         if ide == "claude":
             self.target_config_dir = self.target_dir / ".claude"
-            self.target_mcp = self.target_dir / ".mcp.json"
             self.target_config_file = None
         elif ide == "opencode":
             self.target_config_dir = self.target_dir / ".opencode"
             self.target_config_file = self.target_dir / "opencode.json"
-            self.target_mcp = None
         elif ide == "agents":
             self.target_config_dir = self.target_dir / ".agents"
             self.target_config_file = self.target_dir / "agents.json"
-            self.target_mcp = None
         else:  # trae
             self.target_config_dir = self.target_dir / ".trae"
             self.target_config_file = self.target_dir / ".trae" / "trae.json"
-            self.target_mcp = None
 
     def is_installed(self) -> bool:
         """Check if toolkit is already installed
@@ -283,11 +279,6 @@ class Installer:
                     self.target_dir / "CLAUDE.md",
                 )
 
-            # Copy MCP config
-            mcp_source = self.templates_dir / ".mcp.json"
-            if mcp_source.exists():
-                shutil.copy2(mcp_source, self.target_mcp)
-
         elif self.ide == "opencode":
             # Copy OpenCode config
             if (self.format_dir / "opencode.json").exists():
@@ -357,7 +348,6 @@ class Installer:
 
         # IDE-specific root-level files
         if self.ide == "claude":
-            required.append(".mcp.json")
             required.append("CLAUDE.md")
         elif self.ide == "opencode":
             required.append("opencode.json")
@@ -419,7 +409,7 @@ class Installer:
 
         Removes:
         - Config directory (.claude/, .opencode/, .agents/, or .trae/)
-        - Config files (.mcp.json, opencode.json, agents.json, or .trae/trae.json)
+        - Config files (opencode.json, agents.json, or .trae/trae.json)
         - Behavioral guidelines (CLAUDE.md or AGENTS.md)
         """
         # Remove config directory
@@ -427,15 +417,12 @@ class Installer:
             shutil.rmtree(self.target_config_dir)
 
         # Remove config files
-        if self.ide == "claude" and self.target_mcp and self.target_mcp.exists():
-            self.target_mcp.unlink()
-        elif self.ide == "opencode" and self.target_config_file and self.target_config_file.exists():
+        if self.ide == "opencode" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
         elif self.ide == "agents" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
         elif self.ide == "trae" and self.target_config_file and self.target_config_file.exists():
             self.target_config_file.unlink()
-
         # Remove behavioral guidelines from project root
         if self.ide == "claude":
             claude_md = self.target_dir / "CLAUDE.md"
@@ -459,8 +446,8 @@ class Installer:
                 for name in ("ios-swiftui-architect", "project-recon", "ios-prd")
             ),
             "Config": (
-                self.target_mcp.exists()
-                if self.ide == "claude" and self.target_mcp
+                (self.target_config_dir / "settings.json").exists()
+                if self.ide == "claude"
                 else (self.target_config_file.exists() if self.target_config_file else False)
             ),
         }

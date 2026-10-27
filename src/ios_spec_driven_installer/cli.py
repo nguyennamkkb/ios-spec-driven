@@ -186,7 +186,7 @@ def uninstall(target_dir, ide, force):
     - .opencode/ directory (OpenCode)
     - .trae/ directory (Trae IDE)
     - .agents/ directory (Agents)
-    - Config files (.mcp.json, opencode.json, agents.json, .trae/trae.json)
+    - Config files (opencode.json, agents.json, .trae/trae.json)
 
     Examples:
         ios-spec-driven uninstall
@@ -260,7 +260,7 @@ def status(target_dir, ide):
         details = {
             "Skills": "36 skills: ios-spec chain, design, research, SwiftUI",
             "Workflow Skills": "ios-prd, ios-swiftui-architect, project-recon entry points",
-            "Config": "MCP + IDE settings",
+            "Config": "IDE settings",
         }
 
         for name, installed in components.items():
@@ -301,7 +301,6 @@ def info():
     console.print("\n[bold cyan]Components:[/bold cyan]")
     console.print("• 36 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
     console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
-    console.print("• MCP config (Xcode + Figma integration)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")
     console.print(
