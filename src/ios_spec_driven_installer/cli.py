@@ -258,9 +258,9 @@ def status(target_dir, ide):
 
         components = installer.get_installed_components()
         details = {
-            "Skills": "ios-spec entry point, 8 ios-* spec steps, design, research and SwiftUI skills",
-            "Scripts": "Validation tools",
-            "MCP Config": "Xcode + Figma integration",
+            "Skills": "36 skills: ios-spec chain, design, research, SwiftUI",
+            "Workflow Skills": "ios-prd, ios-swiftui-architect, project-recon entry points",
+            "Config": "MCP + IDE settings",
         }
 
         for name, installed in components.items():
@@ -299,7 +299,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 33 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
+    console.print("• 36 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, apple-design-*, ios-swiftui-architect, ...)")
     console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
     console.print("• MCP config (Xcode + Figma integration)")
 
@@ -328,6 +328,7 @@ def info():
     console.print("• Claude Code (--ide claude)")
     console.print("• OpenCode (--ide opencode)")
     console.print("• Trae IDE (--ide trae)")
+    console.print("• Agents (--ide agents)")
 
     console.print("\n[bold cyan]Quick Start:[/bold cyan]")
     console.print("1. Install: [bold]ios-spec-driven install --ide trae[/bold]")

@@ -2,7 +2,6 @@
 Installation logic for iOS Spec-Driven Toolkit
 """
 
-import re
 import shutil
 import sys
 from pathlib import Path
@@ -127,12 +126,12 @@ class Installer:
         # Ensure target directory exists
         self.target_dir.mkdir(parents=True, exist_ok=True)
 
-        # Spec output lives at the project root (`specs/`, sibling of the
+        # Spec output lives at the project root (`spec/`, sibling of the
         # config dir) so reinstalls never touch it. One-time migration for
-        # installs made before the move: carry a legacy `<config>/specs/`
-        # out to `<target>/specs/`. If both exist, leave both alone.
-        legacy_specs = self.target_config_dir / "specs"
-        new_specs = self.target_dir / "specs"
+        # installs made before the move: carry a legacy `<config>/spec/`
+        # out to `<target>/spec/`. If both exist, leave both alone.
+        legacy_specs = self.target_config_dir / "spec"
+        new_specs = self.target_dir / "spec"
         if legacy_specs.is_dir() and not new_specs.exists():
             shutil.move(str(legacy_specs), str(new_specs))
 
@@ -169,24 +168,15 @@ class Installer:
         # Create config directory
         self.target_config_dir.mkdir(parents=True, exist_ok=True)
 
-        # Copy content (skills, agents)
+        # Copy content (skills)
         self._copy_content()
 
         # Apply IDE-specific format
         self._apply_format()
 
-    def _run_agent_compatibility_preflight(self):
-        """DEPRECATED: no-op retained for backward compatibility.
-
-        Agent system was replaced by skill-based orchestration. The agents/
-        directory in templates/content/ now contains only a placeholder.md.
-        This method is kept as a stub so external callers (if any) don't
-        break, but it does nothing.
-        """
-        return
 
     def _transform_content_file(
-        self, source_file: Path, target_file: Path, kind: str = "generic"
+        self, source_file: Path, target_file: Path
     ):
         """Transform content file paths for target IDE
 
@@ -198,12 +188,6 @@ class Installer:
 
         Also handles {{{{IDE_CONFIG_DIR}}}} (escaped for Python f-strings)
         Also handles legacy .claude/ references for backward compatibility
-
-        `kind` selects kind-specific frontmatter rewrites:
-        - "agent": Claude Code subagent schema requires `tools:` not
-          `allowed-tools:` (skills use `allowed-tools:` — do NOT rewrite
-          those). Match is anchored to start-of-line so body text containing
-          the literal string is left alone.
         """
         content = source_file.read_text(encoding="utf-8")
 
@@ -221,19 +205,8 @@ class Installer:
         if self.ide in ("opencode", "trae", "agents"):
             content = content.replace(".claude/", ".opencode/" if self.ide == "opencode" else ".agents/" if self.ide == "agents" else ".trae/")
 
-        # Kind-specific frontmatter rewrites
-        if kind == "agent":
-            # Claude Code subagent schema: `tools` not `allowed-tools`.
-            # Skills use `allowed-tools` — only agent files get this rewrite.
-            content = re.sub(
-                r"^allowed-tools:\s*$",
-                "tools:",
-                content,
-                count=1,
-                flags=re.MULTILINE,
-            )
-
         # Ensure parent dir exists (skills/<name>/references/ subfolder case)
+
         target_file.parent.mkdir(parents=True, exist_ok=True)
         target_file.write_text(content, encoding="utf-8")
         # Transformed copies are rewritten via write_text, which creates
@@ -286,20 +259,6 @@ class Installer:
                         # mtime, and exec bit. Safe for any file type
                         # since none of our skill assets are binary.
                         shutil.copy2(skill_file, target_file)
-
-        # Copy agents (agents are now optional — only placeholder.md ships.
-        # Use _transform_content_file for plain content transformation, no
-        # special frontmatter rewriting needed.)
-        if (self.content_dir / "agents").exists():
-            agents_target = self.target_config_dir / "agents"
-            agents_target.mkdir(parents=True, exist_ok=True)
-
-            for agent_file in (self.content_dir / "agents").glob("*.md"):
-                self._transform_content_file(
-                    agent_file,
-                    agents_target / agent_file.name,
-                    kind="agent",
-                )
 
     def _apply_format(self):
         """Apply IDE-specific format and config files"""
@@ -495,7 +454,6 @@ class Installer:
         """
         return {
             "Skills": (self.target_config_dir / "skills").exists(),
-            "Agents": (self.target_config_dir / "agents").exists() if (self.content_dir / "agents").exists() else False,
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
                 for name in ("ios-swiftui-architect", "project-recon", "ios-prd")

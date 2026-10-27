@@ -1,9 +1,9 @@
 """Re-installing must not delete the user's specs.
 
-Spec output lives at the project root (`specs/`, sibling of the config
+Spec output lives at the project root (`spec/`, sibling of the config
 dir), so reinstalls never touch it — the config dir is wiped and rebuilt
-while `specs/` sits outside it. A one-time migration carries a legacy
-`<config>/specs/` out to `<target>/specs/` (leaving both alone if both
+while `spec/` sits outside it. A one-time migration carries a legacy
+`<config>/spec/` out to `<target>/spec/` (leaving both alone if both
 exist).
 """
 
@@ -30,7 +30,7 @@ class InstallerPreservesSpecsTests(unittest.TestCase):
             target = Path(tmp)
             Installer(target, ide="agents", backup=False).install(force=True, backup=False)
 
-            legacy = target / ".agents/specs/MoodTracker/feature-screens/FS-001.md"
+            legacy = target / ".agents/spec/MoodTracker/feature-screens/FS-001.md"
             legacy.parent.mkdir(parents=True)
             legacy.write_text("# Feature Screen — FS-001 Demo\n", encoding="utf-8")
 
@@ -38,11 +38,11 @@ class InstallerPreservesSpecsTests(unittest.TestCase):
                 force=True, backup=False
             )
 
-            new = target / "specs/MoodTracker/feature-screens/FS-001.md"
+            new = target / "spec/MoodTracker/feature-screens/FS-001.md"
             self.assertTrue(new.is_file(), "re-install did not migrate legacy specs")
             self.assertIn("FS-001", new.read_text(encoding="utf-8"))
             self.assertFalse(
-                (target / ".agents/specs").exists(),
+                (target / ".agents/spec").exists(),
                 "legacy specs path should be gone after migration",
             )
 
@@ -51,7 +51,7 @@ class InstallerPreservesSpecsTests(unittest.TestCase):
             target = Path(tmp)
             Installer(target, ide="agents", backup=False).install(force=True, backup=False)
 
-            spec = target / "specs/MoodTracker/feature-screens/FS-001.md"
+            spec = target / "spec/MoodTracker/feature-screens/FS-001.md"
             spec.parent.mkdir(parents=True)
             spec.write_text("# Feature Screen — FS-001 Demo\n", encoding="utf-8")
 
