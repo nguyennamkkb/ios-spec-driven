@@ -65,4 +65,4 @@ src/ios_spec_driven_installer/__pycache__/
 herdr-context/
 
 # Local architectural blueprints (quick-plan output) — same class as herdr-context/
-q-plan/
+/q-plan/
