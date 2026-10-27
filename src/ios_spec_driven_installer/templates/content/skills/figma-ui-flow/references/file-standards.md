@@ -38,6 +38,9 @@ Emoji make the page list quick to scan; if the team dislikes emoji, use number p
 
 ### 1.3 Cover
 A 1920×960 frame with: project name, status (🟡 In progress / 🟢 Ready / ⚪ Archived), owner, last updated date, PRD/ticket link. Update it every time the status changes.
+- Put the app icon (or logo) on it, use the file's own colour variables and fonts, and add one "Start here →" line that names the flow board.
+- Set it as the file thumbnail (`figma.setFileThumbnailNodeAsync(cover)`), so the file list shows it.
+- A file that only has Screens/Components still gets the Cover page; the other standard pages are added when that stage is actually done.
 
 ## 2. Naming rules
 
@@ -118,6 +121,28 @@ Respect safe areas: status bar, Dynamic Island, home indicator (iOS); status bar
 - A 4pt baseline grid on mobile keeps text aligned; optional for web.
 
 ## 5. Sections, status and versions
+
+### 5.1 Screens page layout
+1. **The flow board comes first and is always kept.** One frame `00 · Flow · Overall map` holds one representative frame per screen, wired with arrows in the order the user moves (onboarding → main tabs → sheets → paywall), plus flow-level boards such as a notification copy board. It sits top-left, before every Section, and is the board people read first. Every new screen gets a frame on it.
+2. **Sections next, one per screen, in flow order:** `SCR-NN · <Name>` (e.g. `SCR-09 · Today`), ordered like the inventory's `Order` column. In the iOS spec chain this name is the key `ios-wireframe` step 4d finds the screen by (spec conventions 13.3).
+3. **Inside a Section, the default state sits at the top; its variants stack below it in the same column:** empty, loading, error, locked/paid, edge data, largest text size; the other appearance sits in the next column. Name each frame `SCR-NN · <Name> · <State> · <Dark|Light>` (e.g. `SCR-09 · Today · Empty · Dark`).
+4. Spacing: 200 px between frames in a column and between columns, 400 px between Sections; Sections stack top → bottom, except boards that sit beside the onboarding row.
+5. No loose layers on the page: empty frames, empty text and empty Sections are removed during hygiene (§6).
+
+### 5.2 Core and optional Sections (iOS app)
+Core Sections every app gets: onboarding, each main tab, each modal/sheet flow, settings and paywall. The Sections below are **optional**: draw them when the product has that surface. When one exists, it should cover the items listed, so it can be built without guessing.
+
+| Optional Section | Draw at least |
+|---|---|
+| **Apple Watch** | Each watch screen at 41/45/49 mm; first launch and "iPhone not reachable"; Always-On (dimmed) variant; every complication family used (circular, corner, rectangular, inline) and the Smart Stack widget; where the Digital Crown and haptics act |
+| **Widgets & Live Activity** | Every family shipped (small, medium, large; Lock Screen circular, rectangular, inline; StandBy); placeholder/redacted, empty and stale-data states; tinted/accented rendering; Live Activity on the Lock Screen and in the Dynamic Island (compact, minimal, expanded) plus its ended state |
+| **Intents & system integrations** | Siri / Shortcuts snippet and its confirmation, Action Button and Control Center control, Spotlight result, Share Sheet entry and the share extension UI, the result or error each returns, and what opens in the app |
+| **Alerts & dialogs** | Every system alert (title, message, button roles, destructive in red), confirmation dialogs (action sheets), permission pre-prompts beside the system permission alert with its Info.plist copy, discard-changes and delete confirmations |
+| **Toasts & banners** | Each toast with its placement, duration and queue order, toasts with Undo, success/error/info variants, inline banners inside content (offline, sync, limits), and the VoiceOver announcement |
+| **Bottom sheets (UX)** | Each sheet at its detents (content-fit height, medium, large), grabber and close button, the sheet with the keyboard up, scrolling inside the sheet, the discard confirmation when swipe-to-dismiss would lose input, and the largest text size; never a sheet over a sheet |
+| **Notifications** | A copy board with one card per kind: title, body, hidden-preview line, attached image, the signal that sends it and the screen it opens; plus the permission flow |
+| **Appearance & accessibility** | Each main screen in the second appearance (light/dark), the largest Dynamic Type size, and annotations for Reduce Motion and VoiceOver order |
+| **First-visit tips** | Each tip or spotlight with its anchor, dismiss controls and the order tips appear in |
 
 - Use **Sections** to group screens by flow; name each Section after its flow. Mark "Ready for dev" per Section.
 - Status labels on the canvas (component or sticky): `🟡 WIP`, `🔵 In review`, `🟢 Approved`, `🔴 Needs changes`.
