@@ -67,4 +67,4 @@ Each state is a sub-heading:
 - No empty chart is shown (DD-03: never make the user feel they have "failed")
 ```
 
-Use only states from the allowed list in section 3.2 of the conventions (`S-placeholder` is for widget placeholder / redacted content).
+Write one state per row of the screen's `## States` table: a shared state from section 3.2 of the conventions, or a screen-specific state that table declares (`S-placeholder` is for widget placeholder / redacted content).

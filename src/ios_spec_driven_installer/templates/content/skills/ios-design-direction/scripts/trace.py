@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.6 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.7 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -21,8 +21,8 @@ from datetime import date
 
 # ---------------------------------------------------------------- constants
 
-ID_PATTERN = (r"(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|AST|FL|FR|DM|PH|CR)-\d{2,3}"
-              r"(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?")
+ID_PATTERN = (r"(?:MKT|KPI|PER|F|NFR|DD|TOK|CMP|SCR|FBK|TIP|WF-SCR|AST|FL|FR|DM|PH|CR)-\d{2,3}"
+              r"(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+(?:-[a-z]+)*))?")
 ID_RE = re.compile(r"\b" + ID_PATTERN + r"\b")
 DEF_HEADING_RE = re.compile(r"^(#{1,6})\s+`?(" + ID_PATTERN + r")`?\s*·\s*(.+?)\s*$")
 LOOSE_DEF_RE = re.compile(r"^(#{1,6})\s+`?(" + ID_PATTERN + r")`?(\s|$)")
@@ -31,8 +31,8 @@ FIELD_RE = re.compile(r"^([A-Z][A-Za-z-]*):\s*(.*?)\s*$")
 
 LAYER = {
     "MKT": 1, "KPI": 1, "PER": 1, "F": 1, "NFR": 1,
-    "DD": 2, "TOK": 2,
-    "SCR": 3, "SCR.B": 3,
+    "DD": 2, "TOK": 2, "CMP": 2,
+    "SCR": 3, "SCR.B": 3, "FBK": 3, "TIP": 3,
     "WF": 4, "WF.S": 4, "AST": 4,
     "FL": 5, "FL.E": 5,
     "FR": 6, "FR.AC": 6, "DM": 6,
@@ -48,8 +48,11 @@ TRACE_RULES = {
     "NFR": [{"F", "PER", "MKT"}],
     "DD": [{"PER", "NFR"}],
     "TOK": [{"DD"}],
+    "CMP": [{"DD", "TOK"}],
     "SCR": [{"F", "NFR"}],
     "SCR.B": [{"F", "NFR"}],
+    "FBK": [{"SCR", "SCR.B"}],
+    "TIP": [{"SCR", "SCR.B"}],
     "WF": [{"SCR"}, {"DD"}],
     "AST": [{"SCR"}],
     "FL": [{"F"}],
@@ -65,7 +68,8 @@ KIND_TYPES = {
     "market": {"MKT", "KPI"},
     "prd": {"PER", "F", "NFR"},
     "dd": {"DD", "TOK"},
-    "inventory": set(),
+    "components": {"CMP"},
+    "inventory": {"FBK", "TIP"},
     "screen": {"SCR", "SCR.B"},
     "wireframe": {"WF", "WF.S"},
     "assets": {"AST"},
@@ -74,10 +78,13 @@ KIND_TYPES = {
     "datamodel": {"DM"},
     "roadmap": {"PH", "PH.T"},
     "cr": {"CR"},
+    "figmatodo": set(),
 }
 
-KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "inventory": 3, "screen": 3, "wireframe": 4, "assets": 4,
-              "flows": 5, "fr": 6, "datamodel": 6, "roadmap": 7, "cr": 0}
+KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "components": 2, "inventory": 3, "screen": 3, "wireframe": 4,
+              "assets": 4, "flows": 5, "fr": 6, "datamodel": 6, "roadmap": 7, "cr": 0, "figmatodo": 0}
+# Kinds without frontmatter: change requests and the Figma to-do list are running logs, not versioned layers.
+NO_FRONTMATTER = {"cr", "figmatodo"}
 
 REQUIRED_HEADINGS = {
     "market": ["1. Competitors", "2. Market insights", "3. Business model", "4. Business metrics",
@@ -90,10 +97,11 @@ REQUIRED_HEADINGS = {
            "Open questions", "Self-check", "Changelog"],
     "inventory": ["Splash and onboarding", "Screen inventory", "F → SCR matrix",
                   "Features without screens", "Self-check", "Changelog"],
-    "screen": ["Goal", "Usage context", "Functional blocks", "Implementation options",
+    "components": ["Components", "Self-check", "Changelog"],
+    "screen": ["Goal", "Usage context", "Functional blocks", "Options", "States", "Copy",
                "Delight moments", "Edge cases", "Direction check", "Self-check", "Changelog"],
     "wireframe": ["References", "Layout regions", "Content slots", "Interactions", "States",
-                  "Adaptivity", "Direction check", "Self-check", "Changelog"],
+                  "Adaptivity", "Figma index", "Direction check", "Self-check", "Changelog"],
     "flows": ["1. Entry points", "2. Navigation structure", "3. Flows", "4. Overall map",
               "Self-check", "Changelog"],
     "fr": ["Requirements", "Self-check", "Changelog"],
@@ -102,6 +110,7 @@ REQUIRED_HEADINGS = {
                 "Self-check", "Changelog"],
     "assets": ["Changelog"],
     "cr": ["Change requests"],
+    "figmatodo": ["To draw"],
 }
 
 # Required only when 01-prd declares an optional target (watch, widget, extension:*).
@@ -117,7 +126,12 @@ MARKET_MODES = {"researched", "skipped"}
 RELEASE_RE = re.compile(r"^(?:MVP|v\d+(?:\.\d+)*)$")
 
 WF_STATES = {"default", "empty", "loading", "error", "success", "offline", "permission",
-             "placeholder"}
+             "placeholder", "locked", "largest-text"}
+STATE_RE = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
+APPEARANCES = {"Dark", "Light"}
+NODE_RE = re.compile(r"\b\d+:\d+\b")
+COPY_KEY_RE = re.compile(r"^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2,}$")
+ACCESS_VALUES = ("free", "plus-locked", "plus")
 NAV_VALUES = {"push", "sheet", "fullScreenCover", "tab", "replace", "pop", "dismiss", "open-app"}
 ENTRY_VALUES = {"first-launch", "launch", "notification", "widget", "deeplink", "shortcut",
                 "live-activity", "watch-launch", "extension"}
@@ -131,6 +145,8 @@ TRANSPARENCY_RE = re.compile(r"\b(transparen\w*|alpha|checker\w*)\b", re.IGNOREC
 # Coverage keeps art filling its slot: a percentage of the frame, or the edges that crop it.
 COVERAGE_RE = re.compile(r"\d+\s*(?:%|percent)|\bedges?\b", re.IGNORECASE)
 AST_ASPECTS = {"1:1", "3:4", "4:3", "2:3", "3:2", "16:9", "9:16", "9:19.5"}
+# Art exported from Figma keeps its frame's own proportions.
+FREE_ASPECT_RE = re.compile(r"^\d+(?:\.\d+)?:\d+(?:\.\d+)?$")
 HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
 GROUND_RE = re.compile(r"(?<!dark )\bground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
 IMAGE_SLOT_RE = re.compile(r"·\s*image\s*·", re.IGNORECASE)
@@ -165,8 +181,7 @@ WF_FORBIDDEN = [
 ]
 
 GENERATED = {"00-registry.md", "00-matrix.md"}
-REFERENCES_DIR = "references"  # research material (visual research, Figma notes) — not spec files
-VISUAL_CITE_RE = re.compile(r"references/visual-research/([A-Za-z0-9._-]+)/")
+REFERENCES_DIR = "references"  # reference material (Figma notes) — not spec files
 
 
 # ---------------------------------------------------------------- ID helpers
@@ -331,6 +346,10 @@ def classify(rel):
         return "prd"
     if rel == "02-design-direction.md":
         return "dd"
+    if rel == "02-components.md":
+        return "components"
+    if rel == "00-figma-todo.md":
+        return "figmatodo"
     if rel == "03-screens/_inventory.md":
         return "inventory"
     if rel.startswith("03-screens/") and re.match(r"SCR-\d{2}", name):
@@ -596,7 +615,8 @@ class Model:
         self._check_items(r)
         self._check_refs(r)
         self._check_targets(r)
-        self._check_visual_research(r)
+        self._check_figma(r)
+        self._check_screen_data(r)
         self._check_direction(r)
         self._check_brief(r)
         self._check_foundations(r)
@@ -616,7 +636,7 @@ class Model:
             if f.kind is None:
                 r.warn(f"[file] {f.rel}: not part of the standard spec/ layout")
                 continue
-            if f.kind != "cr":
+            if f.kind not in NO_FRONTMATTER:
                 if not f.fm:
                     r.err(f"[frontmatter] {f.rel}: missing frontmatter")
                 else:
@@ -706,8 +726,8 @@ class Model:
                 if cont not in self.by_id:
                     r.err(f"[sub-item] {loc}: {it.id} has no parent {cont}")
                 st = it.id.split(".S-")[1]
-                if st not in WF_STATES:
-                    r.err(f"[state] {loc}: S-{st} is not in the allowed state list")
+                if st not in WF_STATES | self.declared_states(cont[3:]):
+                    r.err(f"[state] {loc}: S-{st} is neither in the shared state list nor in {cont[3:]}'s ## States table")
             status = it.status
             if it.type == "CR":
                 if clean_enum(it.fields.get("Status", "")) not in CR_STATUS:
@@ -842,31 +862,118 @@ class Model:
                 out.append(line)
         return out
 
-    def _check_batches(self, r, f, layer, hint):
-        """A spec file must cite >= 1 finished pinterest-scout batch under references/visual-research/."""
-        batches = sorted({m.group(1) for line in f.lines for m in VISUAL_CITE_RE.finditer(line)})
-        if not batches:
-            r.err(f"[visual-research] {f.rel} cites no references/visual-research/<batch>/ — {hint}", layer)
-            return
-        root = os.path.join(self.spec_dir, REFERENCES_DIR, "visual-research")
-        for b in batches:
-            loc = f"references/visual-research/{b}/"
-            if not os.path.isdir(os.path.join(root, b)):
-                r.err(f"[visual-research] {f.rel}: {loc} is cited but does not exist", layer)
-                continue
-            if not re.search(r"\bKEEP\b", self._read_text(os.path.join(root, b, "SELECTION.md"))):
-                r.err(f"[visual-research] {loc}SELECTION.md is missing or has no KEEP row", layer)
-            grouping = self._read_text(os.path.join(root, b, "ANALYSIS.md")).split("## GROUPING", 1)
-            if len(grouping) < 2 or not re.search(r"(?m)^Verdict:\s*\S", grouping[1]):
-                r.err(f"[visual-research] {loc}ANALYSIS.md has no '## GROUPING' section ending in 'Verdict:'", layer)
+    @staticmethod
+    def _table_dicts(lines):
+        """Body rows of the first markdown table in `lines`, as dicts keyed by the lower-cased header cells."""
+        rows = [[c.strip() for c in line.strip().strip("|").split("|")]
+                for line in lines if line.strip().startswith("|")]
+        if not rows:
+            return []
+        head = [h.strip("`* ").lower() for h in rows[0]]
+        body = [r for r in rows[1:] if not all(set(c) <= set("-: ") for c in r)]
+        return [dict(zip(head, (c.strip("`") for c in r))) for r in body]
 
-    def _check_visual_research(self, r):
-        """Mandatory, fail-closed research: the design direction and every screen file cite finished batches."""
+    def _screen_file(self, scr_id):
+        it = self.by_id.get(scr_id)
+        return next((f for f in self.files if it and f.rel == it.file), None)
+
+    def declared_states(self, scr_id):
+        """States listed in a screen's ## States table."""
+        f = self._screen_file(scr_id)
+        if not f:
+            return set()
+        return {clean_enum(row.get("state", "")) for row in self._table_dicts(self._section(f, "States"))}
+
+    def inventory_rows(self):
+        """Rows of the ## Screen inventory table: (order, SCR id, name), or None when the columns are missing."""
+        inv = next((f for f in self.files if f.kind == "inventory"), None)
+        if not inv:
+            return None
+        rows = self._table_dicts(self._section(inv, "Screen inventory"))
+        if not rows or "order" not in rows[0] or "name" not in rows[0]:
+            return None
+        out = []
+        for row in rows:
+            ids = [i for c in row.values() for i in ID_RE.findall(c) if id_type(i) == "SCR"]
+            m = re.match(r"\d+", row.get("order", ""))
+            if ids and m:
+                out.append((int(m.group(0)), ids[0], row.get("name", "").strip()))
+        return sorted(out)
+
+    def _check_figma(self, r):
+        """The design direction and components are read from one Figma file and carry its node and variable ids."""
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if dd and not clean_enum(dd.fm.get("figma", "")):
+            r.err("[figma] 02-design-direction.md has no 'figma: <file key> · <file name>' in its frontmatter — "
+                  "step 2 reads an existing Figma file (conventions 13.1)", 2)
+        for d in self.of_type("DD"):
+            if len(set(NODE_RE.findall(d.fields.get("Evidence", "")))) < 2:
+                r.err(f"[figma] {d.file}:{d.line}: {d.id} needs Evidence: with at least 2 Figma node ids", 2)
+        for t in self.of_type("TOK"):
+            if t.title.startswith(("color.", "color/")) and "VariableID:" not in t.fields.get("Figma", ""):
+                r.err(f"[figma] {t.file}:{t.line}: {t.id} needs Figma: <variable name> · VariableID:<id>", 2)
+        for c in self.of_type("CMP"):
+            if not NODE_RE.search(c.fields.get("Figma", "")):
+                r.err(f"[figma] {c.file}:{c.line}: {c.id} needs Figma: <node id> of its component set", 2)
+
+    def _check_screen_data(self, r):
+        """Screen files carry their standard name, state matrix, copy keys and, once drawn, their Figma frames."""
+        plan = {scr: name for (_, scr, name) in (self.inventory_rows() or [])}
+        names = defaultdict(list)
+        for s in self.of_type("SCR"):
+            loc = f"{s.file}:{s.line}"
+            name = s.fields.get("Name", "").strip()
+            if not name:
+                r.err(f"[naming] {loc}: {s.id} needs Name: <standard screen name> (conventions 13.3)", 3)
+            else:
+                names[name.lower()].append(s.id)
+                if s.id in plan and plan[s.id] != name:
+                    r.err(f"[naming] {loc}: {s.id} Name '{name}' differs from the inventory ('{plan[s.id]}')", 3)
+                if len(name.split()) > 3:
+                    r.warn(f"[naming] {loc}: {s.id} Name '{name}' is long — one to three words", 3)
+            f = self._screen_file(s.id)
+            if not f:
+                continue
+            rows = self._table_dicts(self._section(f, "States"))
+            have = {(clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))) for x in rows}
+            need = [("default", "Dark"), ("default", "Light")]
+            if s.surface == BASE_TARGET:
+                need.append(("largest-text", "Dark"))
+            for st, ap in need:
+                if (st, ap) not in have and not (st == "largest-text" and ("largest-text", "Light") in have):
+                    r.err(f"[states] {f.rel}: ## States has no '{st}' row" + ("" if st == "largest-text" else f" in {ap}"), 3)
+            for x in rows:
+                st, ap = clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))
+                if not STATE_RE.match(st):
+                    r.err(f"[states] {f.rel}: state '{st}' must be lowercase words joined by '-'", 3)
+                if ap not in APPEARANCES:
+                    r.err(f"[states] {f.rel}: appearance '{ap}' must be Dark or Light", 3)
+                frame, node = x.get("frame", "").strip(), x.get("node", "").strip()
+                prefix = f"{s.id} · {name} · "
+                if not (frame.startswith(prefix) and frame.endswith(f" · {ap}")):
+                    r.err(f"[figma] {f.rel}: frame '{frame or '—'}' for {st}/{ap} must be named "
+                          f"'{prefix}<State> · {ap}'", 4)
+                if not NODE_RE.fullmatch(node):
+                    r.err(f"[figma] {f.rel}: {st}/{ap} has no Figma node id — sync the frame (ios-wireframe step 4d)", 4)
+            for x in self._table_dicts(self._section(f, "Copy")):
+                key = x.get("key", "")
+                if key and not COPY_KEY_RE.match(key):
+                    r.err(f"[copy] {f.rel}: key '{key}' must read area.screen.element", 3)
+            if not NODE_RE.search(s.fields.get("Figma", "")):
+                r.err(f"[figma] {loc}: {s.id} needs Figma: <node id> of its section", 4)
+        for key, ids in names.items():
+            if len(ids) > 1:
+                r.err(f"[naming] {', '.join(ids)} share the name '{key}' — screen names are unique", 3)
+        for b in self.of_type("SCR.B"):
+            access = clean_enum(b.fields.get("Access", ""))
+            if access and not access.startswith(ACCESS_VALUES):
+                r.err(f"[field] {b.file}:{b.line}: Access must be free | plus | plus-locked — <behaviour>", 3)
         for f in self.files:
-            if f.kind == "dd":
-                self._check_batches(r, f, 2, "run pinterest-scout first (ios-design-direction step 0)")
-            elif f.kind == "screen":
-                self._check_batches(r, f, 3, "run the pattern research for this screen (ios-screens)")
+            if f.kind != "wireframe":
+                continue
+            rows = self._table_dicts(self._section(f, "Figma index"))
+            if not any(NODE_RE.search(" ".join(x.values())) for x in rows):
+                r.err(f"[figma] {f.rel}: ## Figma index has no row with a node id — sync it (ios-wireframe step 4d)", 4)
 
     def _check_direction(self, r):
         """Screens and wireframes are checked against the approved design direction, file by file."""
@@ -913,13 +1020,15 @@ class Model:
                 r.err(f"[foundation] 02-design-direction.md has no '### {name}' table under ## 4. Design tokens", 2)
         colors = {}
         for row in self._table_rows(tables["Color palette"] or []):
-            if len(row) < 6:
-                r.err(f"[foundation] Color palette row needs Token | Role | Light | Dark | Against | Min → {row[0]}", 2)
+            if len(row) < 7:
+                r.err(f"[foundation] Color palette row needs Token | Role | Light | Dark | Against | Min | Figma → {row[0]}", 2)
                 continue
             token, light, dark = row[0], row[2], row[3]
             if not (HEX_RE.fullmatch(light) and HEX_RE.fullmatch(dark)):
                 r.err(f"[foundation] Color palette {token}: Light and Dark must be hex values (got '{light}', '{dark}')", 2)
                 continue
+            if row[6] in ("", "—", "-"):
+                r.err(f"[figma] Color palette {token}: the Figma column names no variable", 2)
             colors[token] = (light, dark, row[4], row[5])
         for token, (light, dark, against, minimum) in colors.items():
             if against in ("—", "-", ""):
@@ -937,7 +1046,7 @@ class Model:
                 if ratio + 1e-9 < need:
                     r.err(f"[foundation] Color palette {token} on {against} ({mode}): {ratio:.2f}:1 is under {need}:1", 2)
         for t in self.of_type("TOK"):
-            if t.title.startswith("color.") and t.active and t.title not in colors:
+            if t.title.startswith(("color.", "color/")) and t.active and t.title not in colors:
                 r.err(f"[foundation] {t.id} {t.title} has no row in ### Color palette", 2)
         for row in self._table_rows(tables["Type scale"] or []):
             style = row[1].lstrip(".").replace(" ", "").lower() if len(row) > 1 else ""
@@ -946,10 +1055,12 @@ class Model:
         last = 0
         for row in self._table_rows(tables["Spacing scale"] or []):
             m = re.match(r"(\d+)", row[1]) if len(row) > 1 else None
-            if not m or int(m.group(1)) % 2 or int(m.group(1)) <= last:
-                r.err(f"[foundation] Spacing scale {row[0]}: values must be even pt and ascending (4-pt grid)", 2)
-            else:
-                last = int(m.group(1))
+            if not m or int(m.group(1)) <= last:
+                r.err(f"[foundation] Spacing scale {row[0]}: values must be pt and ascending", 2)
+                continue
+            if int(m.group(1)) % 2:
+                r.warn(f"[foundation] Spacing scale {row[0]}: {m.group(1)} pt is odd — confirm it in Figma", 2)
+            last = int(m.group(1))
         metrics = {row[0].lower(): row[1] for row in self._table_rows(tables["Layout metrics"] or []) if len(row) > 1}
         if tables["Layout metrics"] is not None:
             for name in LAYOUT_METRICS:
@@ -994,20 +1105,28 @@ class Model:
                 r.err(f"[naming] {f.rel}: rename to 04-wireframes/WF-SCR-{m.group(1)}-{want}.md (same slug as its screen file)", 4)
 
     def _check_assets(self, r):
-        """Image assets: one spec line and copy-ready blocks per AST, every image slot cites one, prompts state the palette and screen ground."""
+        """Image assets: a Source and one spec line per AST; generated ones carry copy-ready prompts that state the palette and screen ground."""
         for a in self.of_type("AST"):
             loc = f"{a.file}:{a.line}"
+            source = a.fields.get("Source", "").strip()
+            figma = source.startswith("figma")
+            if not (source == "generated" or (figma and NODE_RE.search(source))):
+                r.err(f"[asset] {loc}: {a.id} needs Source: figma <node id> | generated", 4)
             spec = a.fields.get("Spec", "")
             parts = [p.strip() for p in spec.split("·")]
-            if set(a.fields) - {"Spec"} or len(parts) != 3:
-                r.err(f"[asset] {loc}: {a.id} needs one line `<aspect> · <size> · SCR-NN` under its heading", 4)
+            if set(a.fields) - {"Spec", "Source"} or len(parts) != 3:
+                r.err(f"[asset] {loc}: {a.id} needs one line `<aspect> · <size> · SCR-NN` under its Source", 4)
             else:
-                if parts[0] not in AST_ASPECTS:
+                if figma and not FREE_ASPECT_RE.match(parts[0]):
+                    r.err(f"[asset] {loc}: aspect '{parts[0]}' must read W:H", 4)
+                elif not figma and parts[0] not in AST_ASPECTS:
                     r.err(f"[asset] {loc}: aspect '{parts[0]}' is invalid ({' | '.join(sorted(AST_ASPECTS))})", 4)
                 if not re.search(r"\bpt\b", parts[1]) or "@3x" not in parts[1]:
                     r.err(f"[asset] {loc}: {a.id} size needs pt and @3x px, e.g. `120 pt (@3x 360 px)`", 4)
                 if not any(id_type(i) == "SCR" for i in ID_RE.findall(parts[2])):
                     r.err(f"[asset] {loc}: {a.id} must name the SCR-NN it appears on", 4)
+            if figma:
+                continue
             for block in AST_BLOCKS:
                 if not a.blocks.get(block):
                     r.err(f"[asset] {loc}: {a.id} is missing its ```{block} block", 4)
@@ -1037,14 +1156,15 @@ class Model:
         if assets:
             palette = self._subsection(dd, "4. Design tokens", "Imagery palette") if dd else None
             allowed = {h.lower() for line in (palette or []) for h in HEX_RE.findall(line)}
-            used = {h.lower() for line in assets.lines for h in HEX_RE.findall(line)}
+            generated = [a for a in self.of_type("AST") if a.fields.get("Source", "").strip() == "generated"]
+            used = {h.lower() for a in generated for b in AST_BLOCKS for h in HEX_RE.findall(a.blocks.get(b, ""))}
             if used and palette is None:
                 r.err("[asset] 04-wireframes/_assets.md uses hex values but 02-design-direction.md has no '### Imagery palette' under ## 4. Design tokens", 4)
             elif used - allowed:
                 r.err("[asset] 04-wireframes/_assets.md uses hex values outside the confirmed Imagery palette: " + ", ".join(sorted(used - allowed)), 4)
-            # Every prompt names the screen background it sits on, so the image matches the app.
+            # Every generated prompt names the screen background it sits on, so the image matches the app.
             grounds = {h.lower() for line in palette or [] for h in GROUND_RE.findall(line)}
-            for a in self.of_type("AST"):
+            for a in generated:
                 loc = f"{a.file}:{a.line}"
                 prompt = {h.lower() for h in HEX_RE.findall(a.blocks.get("prompt", ""))}
                 if a.blocks.get("prompt") and not prompt:
@@ -1067,7 +1187,7 @@ class Model:
         return planned
 
     def _check_screen_kinds(self, r):
-        """iPhone order: splash (optional, SCR-01) → onboarding (7–13, consecutive) → home (one) → other main screens."""
+        """iPhone order, read from the inventory Order column: splash (optional) → onboarding (7–13, consecutive) → home (one) → other main screens."""
         by_kind = defaultdict(list)
         for s in self.of_type("SCR"):
             kind = clean_enum(s.fields.get("Kind", "main")) or "main"
@@ -1081,28 +1201,37 @@ class Model:
                 by_kind[kind].append(s)
         if not any(by_kind.values()):
             return
-        num = lambda x: id_number(x.id)
-        splash, onb, home, main = (sorted(by_kind[k], key=num) for k in ("splash", "onboarding", "home", "main"))
+        rows = self.inventory_rows()
+        if rows is None:
+            r.err("[order] 03-screens/_inventory.md needs a '## Screen inventory' table with Order and Name columns", 3)
+            return
+        order = {scr: o for (o, scr, _) in rows}
+        for s in (x for k in by_kind.values() for x in k):
+            if s.id not in order:
+                r.err(f"[order] {s.file}:{s.line}: {s.id} has no row in the inventory's ## Screen inventory table", 3)
+        pos = lambda x: order.get(x.id, 10 ** 6)
+        seq = sorted((x for k in by_kind.values() for x in k), key=pos)
+        splash, onb, home, main = (sorted(by_kind[k], key=pos) for k in ("splash", "onboarding", "home", "main"))
         if len(splash) > 1:
             r.err(f"[order] {len(splash)} splash screens (" + ", ".join(x.id for x in splash) + "); at most 1", 3)
-        if splash and num(splash[0]) != 1:
-            r.err(f"[order] the splash {splash[0].id} must be SCR-01", 3)
+        if splash and seq[0] is not splash[0]:
+            r.err(f"[order] the splash {splash[0].id} must be the first row of the inventory", 3)
         if not ONBOARDING_MIN <= len(onb) <= ONBOARDING_MAX:
             r.err(f"[onboarding] {len(onb)} onboarding screens — {ONBOARDING_MIN}–{ONBOARDING_MAX} required (ios-onboarding)", 3)
-        first = min(len(splash), 1) + 1
-        if [num(x) for x in onb] != list(range(first, first + len(onb))):
-            r.err(f"[order] onboarding screens must be numbered consecutively from SCR-{first:02d}, right after the splash", 3)
+        first = min(len(splash), 1)
+        if [x.id for x in seq[first:first + len(onb)]] != [x.id for x in onb]:
+            r.err("[order] onboarding screens must follow each other in the inventory, right after the splash", 3)
         if not home:
             r.err("[order] no iPhone screen has Kind: home — the first screen after onboarding is the home", 3)
             return
         if len(home) > 1:
             r.err("[order] " + ", ".join(x.id for x in home) + " all have Kind: home; exactly one is allowed", 3)
         want = first + len(onb)
-        if num(home[0]) != want:
-            r.err(f"[order] home {home[0].id} must be SCR-{want:02d}, right after the last onboarding screen", 3)
+        if len(seq) <= want or seq[want] is not home[0]:
+            r.err(f"[order] home {home[0].id} must be the inventory row right after the last onboarding screen", 3)
         for s in main:
-            if num(s) < num(home[0]):
-                r.err(f"[order] main screen {s.id} is numbered before home {home[0].id}", 3)
+            if pos(s) < pos(home[0]):
+                r.err(f"[order] main screen {s.id} comes before home {home[0].id} in the inventory", 3)
 
     def _check_coverage(self, r):
         self._check_screen_kinds(r)
@@ -1410,7 +1539,7 @@ def cmd_next_id(args):
         return 0
     prefix = t.rstrip("-")
     if prefix not in LAYER or prefix in ("WF",):
-        print("Invalid type. Use: MKT KPI PER F NFR DD TOK SCR FL FR DM PH CR, or SCR-05.B, FL-02.E, FR-018.AC, PH-09.T")
+        print("Invalid type. Use: MKT KPI PER F NFR DD TOK CMP SCR FBK TIP FL FR DM PH CR, or SCR-05.B, FL-02.E, FR-018.AC, PH-09.T")
         return 2
     nums = [id_number(i) for i in pool if "." not in i and i.rsplit("-", 1)[0] == prefix]
     n = max(nums, default=0) + 1

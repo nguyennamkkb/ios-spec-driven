@@ -34,9 +34,7 @@ Do not read everything at once. Each stage below states which file it needs.
 
 | Need | Skill |
 |---|---|
-| Touch targets, states, feedback, sheet/dialog/snackbar, thumb zone, gestures | `mobile-ux-fundamentals` |
-| Layout, information density, avoiding card stacks/meaningless emptiness, visual review | `mobile-ui-master` |
-| iPhone / iPad / Watch / Widget per HIG | `apple-design-iphone`, `apple-design-ipad`, `apple-design-watch`, `apple-design-widget` |
+| Layout, information density, avoiding card stacks/meaningless emptiness, touch targets, states, accessibility, visual review | `mobile-ui-master` |
 | Prompts for illustrations, hero images, backgrounds | `generating-oneshot-image-prompts` |
 
 ## 11 core rules (they override any personal habit)

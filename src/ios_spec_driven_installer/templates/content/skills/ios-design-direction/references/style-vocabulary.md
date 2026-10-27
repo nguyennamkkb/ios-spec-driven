@@ -1,6 +1,6 @@
 # Style vocabulary
 
-Shared names for reading references and writing principles and tokens. pinterest-scout style cards use the archetype names in section 1; principles and tokens use the rest. All terms are semantic — they name a role or a relationship, never a value.
+Shared names for reading the Figma screens and writing principles and tokens. The direction names its archetype from section 1; principles and tokens use the rest. All terms are semantic — they name a role or a relationship, never a value.
 
 ## 1. Screen archetypes
 

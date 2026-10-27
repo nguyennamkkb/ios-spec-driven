@@ -47,7 +47,7 @@ These belong to the wireframe and the design direction. Writing them here locks 
 
 ## 6. Non-iPhone surfaces
 
-Plan these only for targets declared in `01-prd` `targets:`. Each surface is its own `SCR` with `Surface:` set, numbered after every iPhone screen. Trace each block to the F that carries the matching `Target:`. The banned-words rule in section 5 still applies. Use the platform skills named in SKILL.md for the platform rules.
+Plan these only for targets declared in `01-prd` `targets:`. Each surface is its own `SCR` with `Surface:` set, ordered after every iPhone screen in the inventory. Trace each block to the F that carries the matching `Target:`. The banned-words rule in section 5 still applies. Use the platform skills named in SKILL.md for the platform rules.
 
 ### 6.1 Widgets (`Surface: widget`)
 

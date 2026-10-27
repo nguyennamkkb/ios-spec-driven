@@ -9,11 +9,18 @@ updated: YYYY-MM-DD
 
 # Image assets · <App name>
 
-<!-- One section per image, in order. The line under each heading is `<aspect> · <size> · SCR-NN`.
-     Copy only the text inside the boxes. AST-01 is generated first and is the style reference for the rest.
-     Hex values only from 02-design-direction.md `### Imagery palette`; the background is always the solid Ground hex. -->
+<!-- One section per image, in order. Under each heading: `Source:` then the spec line `<aspect> · <size> · SCR-NN`.
+     Source: figma <node id> — art that exists in Figma, exported with export_assets; aspect is its own W:H; no prompt.
+     Source: generated — art made from the prompt; copy only the text inside the boxes. The first generated asset is
+     the style reference for the rest. Hex values only from 02-design-direction.md `### Imagery palette`; the
+     background is always the solid Ground hex. Once placed in Figma, its node is the asset's home. -->
 
-## AST-01 · <asset name>
+## AST-01 · <asset exported from Figma>
+Source: figma <node id>
+<W:H> · <W × H pt (@3x W × H px)> · SCR-NN
+
+## AST-02 · <asset to generate>
+Source: generated
 <aspect> · <W × H pt (@3x W × H px)> · SCR-NN
 
 ```prompt

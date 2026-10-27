@@ -1,6 +1,6 @@
 # Splash and onboarding — knowledge for step 4 (wireframe)
 
-Read this file **before** writing the first wireframe. `Kind: splash` and `Kind: onboarding` screens (iPhone surface only) have the lowest IDs, so they are wireframed **first**, in ID order. Every rule of `wireframe-guide.md` still applies: no ASCII, no coordinates, no px/pt, no color codes — only regions, hierarchy, slots, interactions, states and adaptivity.
+Read this file **before** writing the first wireframe. `Kind: splash` and `Kind: onboarding` screens (iPhone surface only) take the first rows of the inventory's `Order`, so they are briefed and drawn **first**, in that order. Every rule of `wireframe-guide.md` still applies: no ASCII, no coordinates, no px/pt, no color codes — only regions, hierarchy, slots, interactions, states and adaptivity.
 
 Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (read 2026-10-17).
 

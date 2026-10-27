@@ -12,14 +12,14 @@ This skill writes no spec content. It decides **which step comes next** and invo
 | Step | Skill | Writes | Stops for the user |
 |---|---|---|---|
 | 1 | `ios-prd` | `spec/00-market.md` (optional), `spec/01-prd.md` | approve market file · approve PRD |
-| 2 | `ios-design-direction` | `spec/02-design-direction.md`, `spec/references/visual-research/` | confirm image shortlist · choose a direction · approve |
-| 3 | `ios-screens` (+ `ios-onboarding`) | `spec/03-screens/` (inventory with the onboarding plan, then one file per screen: splash → 7–13 onboarding → home → inner) | confirm pattern shortlists · approve inventory · approve screens |
-| 4 | `ios-wireframe` (+ `ios-onboarding`, `generating-oneshot-image-prompts`) | `spec/04-wireframes/WF-SCR-NN-<slug>.md`, `_assets.md` | review splash + onboarding · approve |
+| 2 | `ios-design-direction` | `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md`; foundations and components in Figma | confirm the foundations read from Figma · approve |
+| 3 | `ios-screens` (+ `ios-onboarding`) | `spec/03-screens/` (inventory with order, names, FBK and TIP, then one file per screen with states and copy: splash → 7–13 onboarding → home → inner) | approve inventory · approve screens |
+| 4 | `ios-wireframe` (+ `ios-onboarding`, `generating-oneshot-image-prompts`) | per screen: 4a brief `spec/04-wireframes/WF-SCR-NN-<slug>.md` → 4b draw in Figma → 4c self-review → 4d sync node ids; `_assets.md` | review splash + onboarding · approve |
 | 5 | `ios-flow` | `spec/05-flows.md` | approve |
 | 6 | `ios-logic` | `spec/06-logic/` | approve |
 | 7 | `ios-roadmap` | `spec/07-roadmap.md` | approve, then hand off to `/q-plan` |
 
-`ios-trace` checks IDs and traceability throughout. Steps 2 and 3 need the Kimi WebBridge daemon (`~/.kimi-webbridge/bin/kimi-webbridge status`) for mandatory visual research.
+`ios-trace` checks IDs and traceability throughout. Steps 2–4 work on the user's Figma file through the figma-agent MCP (`figma_status`): step 2 stops when no file with at least a few drawn screens is connected (conventions 13.1).
 
 Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFIG_DIR}}skills/ios-trace/scripts/trace.py <command>`, run from the project root.
 
@@ -27,7 +27,7 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFI
 
 1. No `spec/` folder → **new spec**, go to section 2.
 2. Otherwise run `trace.py scan` and read `spec/00-registry.md` (Files table: version, status, drift) and `spec/00-matrix.md` (coverage, errors).
-3. Map files to steps: `00-market` + `01-prd` → 1 · `02-design-direction` → 2 · `03-screens/` → 3 · `04-wireframes/` → 4 · `05-flows` → 5 · `06-logic/` → 6 · `07-roadmap` → 7.
+3. Map files to steps: `00-market` + `01-prd` → 1 · `02-design-direction` + `02-components` → 2 · `03-screens/` → 3 · `04-wireframes/` → 4 · `05-flows` → 5 · `06-logic/` → 6 · `07-roadmap` → 7.
 4. The **current step** is the first step whose files are missing or not all `approved`. Within it:
    - files in `review` → the step is waiting for the user: present what is ready and ask for approval (or the requested changes);
    - files in `draft`, or missing → the step is unfinished: invoke its skill to continue;
@@ -38,7 +38,7 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFI
 
 ## 2. Start a new spec
 
-1. In one short message: the 7 steps, the stops where the user decides, that every file is English, that steps 2–3 need the Kimi WebBridge daemon, and that nothing advances without their approval.
+1. In one short message: the 7 steps, the stops where the user decides, that every file is English, that step 2 needs a Figma file with the user's first screens connected through the figma-agent-UI plugin, and that nothing advances without their approval.
 2. Invoke the `ios-prd` skill with whatever the user already said about the idea (it runs its own interview).
 
 ## 3. Resume or continue
@@ -57,12 +57,12 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFI
 | 3 | ios-screens | 03-screens/ | not started | blocked by step 2 |
 ```
 
-Add one line each for: scan errors per layer, stale files, open CRs, and the daemon state when step 2 or 3 is next.
+Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, and the Figma connection (`figma_status`) when step 2, 3 or 4 is next.
 
 ## Rules
 
 - Never write or edit spec files; never set `status: approved` — only the user approves (conventions 10.4).
 - Never skip a step or run a downstream skill while its gate fails; each skill refuses anyway.
-- Never answer a step's questions on the user's behalf (direction choice, inventory, shortlist).
+- Never answer a step's questions on the user's behalf (foundations, inventory, names, paid boundary).
 - When steps 3–4 are delegated to subagents, remind the owning skill's rule: every brief carries the Direction brief from `02-design-direction.md`, and every returned file is checked against it before it is accepted (conventions 14).
 - After step 7 is approved, suggest `/q-plan` for `PH-01` with the phase's ID list as context.

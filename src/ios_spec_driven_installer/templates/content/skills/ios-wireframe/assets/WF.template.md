@@ -4,6 +4,7 @@ version: 0.1
 status: draft
 built_from:
   - 02-design-direction@X.Y
+  - 02-components@X.Y
   - 03-screens/SCR-NN-slug@X.Y
 updated: YYYY-MM-DD
 ---
@@ -33,6 +34,7 @@ Status: active
 - Surface: L0 none | L1 tonal | L2 primary | L3 elevated | L4 expressive — <reason: grouping / interaction / emphasis / state / hierarchy / focus / navigation / readability / brand>
 - Relation: <to other regions, visibility conditions>
 - Principle: DD-01
+- Built from: <CMP-NN, or new — reason>
 
 <!-- Widget: one region group per supported family, family in the title, e.g. "R1 · <name> (small)".
      Live Activity: per presentation (compact leading/trailing, minimal, expanded, lock screen).
@@ -41,16 +43,18 @@ Status: active
 
 ## Content slots
 
-- **<slot name>** · <kind> · source: <data> · <realistic length / value range> · type TOK-.. · color TOK-.. · overflow: <behaviour>
+- **<slot name>** · <kind> · source: <data> · copy: <key from the screen's ## Copy> · <realistic length / value range> · type TOK-.. · color TOK-.. · overflow: <behaviour>
 - **<image slot>** · image · AST-NN · <role> · <placement: full-bleed | inset | spot | background> · <aspect> · surface: <code from ios-app-imagery surfaces.md> · concept: <one line> · pattern: <V1–V9 or in-app> · coverage: <e.g. spans 90 % width / bleeds past top and sides> · <what the text/CTA zone leaves free> · native layers: <chips, bubbles, cards over it, or none> · alt: <what it shows, or `decorative`>
 
 ## Interactions
 
-| Control | Gesture | Result | Feedback | Intent |
-|---|---|---|---|---|
-| <slot> | tap | <…; widget: deep-link intent to SCR-NN and state> | TOK-.. | <why, DD-..> |
+| Control | Gesture | Result | Feedback | Intent | Interaction rule |
+|---|---|---|---|---|---|
+| <slot> | tap | <…; widget: deep-link intent to SCR-NN and state> | TOK-.. | <why, DD-..> | <tappable text / dismissal / lock / —> |
 
 ## States
+
+<!-- One state per row of the screen's ## States table (both appearances share one WF.S). -->
 
 ### WF-SCR-NN.S-default · Default
 - <short description>
@@ -73,6 +77,16 @@ Status: active
 - VoiceOver: reading order <R1 → R2 …>; labels for controls without text
 - Reduce Motion: <which motion is replaced by what>
 
+## Figma index
+
+<!-- Filled by step 4d from find_nodes: the section, every state frame, and region → CMP → instance node id. -->
+
+| Item | CMP | Node |
+|---|---|---|
+| Section `SCR-NN · <Name>` | — | <node id> |
+| Frame `SCR-NN · <Name> · Default · Dark` | — | <node id> |
+| R1 · <region name> | CMP-NN | <node id> |
+
 ## Direction check
 
 | DD | How this wireframe honours it |
@@ -81,21 +95,24 @@ Status: active
 
 - Anti-goals respected: <each anti-goal of the chosen direction — measured here>
 - Signature motifs used: <which region carries which motif>
+- Interaction rules used: <which, where>
 - Vocabulary: PRD §8 words only — <scales shown in slots>
 - Anti-slop scan (style vocabulary section 5): <none found | found and fixed: …>
-- Review: `mobile-ui-master` mode=review target=lowfi — <BLOCKER/HIGH findings fixed>
+- Review: brief `mobile-ui-master` mode=review target=lowfi · Figma 4c (`audit_design`, `stress_test`, mode=review target=highfi) — <BLOCKER/HIGH findings fixed>
 - Verdict: <on direction | drift found and fixed: …>
 
 ## Self-check
 
-- ⬜ Traces to the right SCR-NN and at least one DD
+- ⬜ Traces to the right SCR-NN and at least one DD; every region names its CMP or "new" with a reason
 - ⬜ (Splash/onboarding/first screen) Meets section 6 of onboarding-wireframes.md; R0 only on the screen the launch screen resembles
 - ⬜ Every SCR-NN.Bxx block sits in exactly one region; no element outside a block
 - ⬜ Every region has a visual priority, a surface level with a reason, and a governing DD
-- ⬜ Direction check cites the governing DDs, every anti-goal, the motifs, the anti-slop scan and the lowfi review; verdict "on direction"
+- ⬜ One WF.S per row of the screen's ## States; slots cite copy keys from ## Copy
+- ⬜ Direction check cites the governing DDs, every anti-goal, the interaction rules, the motifs, the anti-slop scan and the reviews; verdict "on direction"
 - ⬜ Color, type, spacing, motion and haptics referenced only by TOK ID
-- ⬜ Has the default state and every state the edge cases require
-- ⬜ Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, dark mode, VoiceOver, Reduce Motion)
+- ⬜ Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, both appearances, VoiceOver, Reduce Motion)
+- ⬜ Figma: one frame per ## States row with the standard name; the user's drawn screen kept as Default; audit_design and stress_test clean
+- ⬜ Sync: the screen file's Figma: and Node column filled; ## Figma index complete; 00-figma-todo.md up to date
 - ⬜ (Widget) Regions per supported family or Live Activity presentation; slots sized to real data; S-placeholder present; every tap target names its deep-link intent; tinted/accented rendering and smallest family covered
 - ⬜ (Watch) One primary glance region; Digital Crown/scroll interactions; short-session states; always-on and smallest case covered
 - ⬜ (Extension) Host chrome named and not redrawn; minimal regions; hand-off described

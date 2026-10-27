@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.6 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
+Version 1.7 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -19,16 +19,15 @@ spec/
 ├── 00-registry.md          ← ios-trace (generated, never edit by hand)
 ├── 00-matrix.md            ← ios-trace (generated, never edit by hand)
 ├── 00-change-requests.md   ← every skill (upstream change proposals, see 10.2)
+├── 00-figma-todo.md        ← ios-design-direction, ios-wireframe (what Figma still has to draw, see 13.5)
 ├── 00-market.md            ← ios-prd step A (optional: market research + business)
-├── references/             ← research material, not spec files (ios-trace skips it)
-│   ├── visual-research/    ←   pinterest-scout batches (mandatory, see 13)
-│   │   ├── bN-direction-<slug>/ ← ios-design-direction (style cards)
-│   │   └── bN-pattern-<slug>/   ← ios-screens (functional cards)
+├── references/             ← reference material, not spec files (ios-trace skips it)
 │   └── figma/<slug>/       ←   figma-layout-scout design-vs-code reports (optional)
 ├── 01-prd.md               ← ios-prd step B
-├── 02-design-direction.md  ← ios-design-direction
+├── 02-design-direction.md  ← ios-design-direction (read from the Figma file, see 13)
+├── 02-components.md        ← ios-design-direction (component catalogue CMP)
 ├── 03-screens/             ← ios-screens
-│   ├── _inventory.md       ←   screen inventory (internal gate)
+│   ├── _inventory.md       ←   screen inventory, feedback surfaces FBK, tips TIP (internal gate)
 │   └── SCR-01-<slug>.md …
 ├── 04-wireframes/          ← ios-wireframe
 │   ├── WF-SCR-01-<slug>.md …  ←   same number and slug as its screen file
@@ -43,7 +42,7 @@ spec/
 - Each skill **writes only** to its own location (and `00-change-requests.md`). It may **read** every upstream file.
 - File slugs: lowercase ASCII, words joined by `-`. Example: `SCR-03-mood-checkin.md`.
 - `00-market.md` and `01-prd.md` are both layer 1. `00-market.md` is optional (see 5.2).
-- `references/` holds research material only. It never defines IDs and is never cited as evidence for `MKT`.
+- `references/` holds reference material only. It never defines IDs and is never cited as evidence for `MKT`.
 
 ## 3. ID system
 
@@ -58,8 +57,11 @@ spec/
 | `NFR` | Non-functional requirement | `NFR-NN` | `NFR-02` | 01-prd |
 | `DD` | Design principle | `DD-NN` | `DD-03` | 02-design-direction |
 | `TOK` | Design token | `TOK-NN` | `TOK-12` | 02-design-direction |
+| `CMP` | Figma component (set) | `CMP-NN` | `CMP-05` | 02-components |
 | `SCR` | Screen (or surface: watch, widget, extension) | `SCR-NN` | `SCR-05` | 03-screens |
 | `SCR.B` | Functional block inside a screen | `SCR-NN.BNN` | `SCR-05.B02` | 03-screens |
+| `FBK` | Feedback surface (toast, banner, dialog, popover, system alert) | `FBK-NN` | `FBK-03` | 03-screens/_inventory |
+| `TIP` | First-visit tip | `TIP-NN` | `TIP-02` | 03-screens/_inventory |
 | `WF` | Wireframe of a screen | `WF-SCR-NN` | `WF-SCR-05` | 04-wireframes |
 | `WF.S` | Wireframe state | `WF-SCR-NN.S-<state>` | `WF-SCR-05.S-empty` | 04-wireframes |
 | `AST` | Image asset (aspect, size, prompt) | `AST-NN` | `AST-04` | 04-wireframes/_assets |
@@ -74,16 +76,18 @@ spec/
 
 `N` is a digit, always zero-padded (`F-07`, never `F-7`). `FR` uses 3 digits, every other type 2.
 
-### 3.2 Allowed wireframe states
+### 3.2 Allowed states
 
-`S-default`, `S-empty`, `S-loading`, `S-error`, `S-success`, `S-offline`, `S-permission`, `S-placeholder` (widget placeholder / redacted content).
-Need another state? Add it to this list first (bump the convention version); never invent one ad hoc.
+Shared list: `default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder` (widget placeholder / redacted content), `locked` (a paid feature seen on the free plan), `largest-text` (the largest Dynamic Type size).
+A state only one screen has (`heavy-day`, `stopped-early`…) is declared in that screen's `## States` table first; its wireframe may then use it. States are lowercase words joined by `-`. Never invent a state in a wireframe that the screen file does not list.
 
 ### 3.3 Canonical regex (used by ios-trace)
 
 ```
-\b(?:MKT|KPI|PER|F|NFR|DD|TOK|SCR|WF-SCR|AST|FL|FR|DM|PH|CR)-\d{2,3}(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+))?\b
+\b(?:MKT|KPI|PER|F|NFR|DD|TOK|CMP|SCR|FBK|TIP|WF-SCR|AST|FL|FR|DM|PH|CR)-\d{2,3}(?:\.(?:B\d{2}|E\d{2}|T\d{2}|AC\d+|S-[a-z]+(?:-[a-z]+)*))?\b
 ```
+
+A Figma node id is written as Figma prints it, `<number>:<number>` (`12:345`); a variable id as `VariableID:<number>:<number>`.
 
 ## 4. Definitions and references
 
@@ -115,7 +119,13 @@ Status: active
 | `Target:` | `F` | targets from `01-prd` frontmatter, comma-separated; default `iphone` |
 | `KPI:` | `F` (optional) | `KPI-NN` that measures the feature |
 | `Kind:` | `SCR` | `main` (default), `home`, `splash` or `onboarding` — all but `main` only on `Surface: iphone`; order in section 12 |
-| spec line `<aspect> · <size> · SCR-NN` | `AST` (required, the first line under the heading, no fields) | aspect (1:1 · 3:4 · 4:3 · 2:3 · 3:2 · 16:9 · 9:16 · 9:19.5), size in pt with the @3x px (`120 pt (@3x 360 px)`), the SCR the image sits on; then the copy-ready fenced blocks ```` ```prompt ```` and ```` ```negative ```` |
+| `Name:` | `SCR` (required) | the screen's standard name, identical to its `_inventory.md` row (13.3) |
+| `Figma:` | `SCR` (required once step 4 has drawn it), `CMP` (required), `TOK` colour (required) | `SCR`: the node id of its Figma section · `CMP`: the node id of the component set · `TOK`: the variable name and id (`color/bg/app · VariableID:12:3`) |
+| `Evidence:` | `DD` (required) | ≥ 2 Figma node ids where the principle can be seen |
+| `Access:` | `SCR.B` (when `01-prd` sells a paid plan) | `free`, `plus`, or `plus-locked — <what the free user sees and what a tap does>` |
+| `Platform:` | `SCR.B` (when the block needs one) | the permission, system API, `Info.plist` key or entitlement the block depends on |
+| `Source:` | `AST` (required, before the spec line) | `figma <node id>` (exported from the file) or `generated` (made from the prompt) |
+| spec line `<aspect> · <size> · SCR-NN` | `AST` (required, the line after `Source:`) | aspect — for `generated`: 1:1 · 3:4 · 4:3 · 2:3 · 3:2 · 16:9 · 9:16 · 9:19.5; for `figma`: the frame's own `W:H` —, size in pt with the @3x px (`120 pt (@3x 360 px)`), the SCR the image sits on; a `generated` asset then carries the copy-ready fenced blocks ```` ```prompt ```` and ```` ```negative ```` |
 | `Surface:` | `SCR` | `iphone` (default), `watch`, `widget`, `extension:<type>`; must be a declared target |
 | `Static:` | `SCR.B` | `true` when the block only shows static content and needs no logic |
 | `From:` / `To:` | `FL.E` (required) | `SCR-NN`, or `From: ENTRY:<name>` for an entry point |
@@ -146,8 +156,10 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `NFR` | `F`, `PER` or `MKT` (`F` or `PER` when `market: skipped`) |
 | `DD` | `PER` or `NFR` |
 | `TOK` | `DD` |
+| `CMP` | `DD` or `TOK` |
 | `SCR` | `F` or `NFR` |
 | `SCR.B` | `F` or `NFR` |
+| `FBK` / `TIP` | `SCR` or `SCR.B` (the screen or block it appears on) |
 | `WF-SCR` | `SCR` **and** `DD` |
 | `AST` | `SCR` (from its spec line) |
 | `WF.S` | — (belongs to its `WF-SCR`) |
@@ -176,17 +188,20 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Check | Level |
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
-| `02-design-direction.md` and every `03-screens/SCR-*.md` cite ≥1 `references/visual-research/<batch>/` that exists, whose `SELECTION.md` has a `KEEP` row and whose `ANALYSIS.md` has `## GROUPING` ending in `Verdict:` | Error |
+| `02-design-direction.md` names its Figma file (`figma:`); every `DD` has `Evidence:` with ≥ 2 node ids; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
+| Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in Dark and Light (and `largest-text` on iPhone); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
+| Once wireframes exist: every `SCR` has `Figma:`; every `## States` row has a frame named `SCR-NN · <Name> · <State> · <Dark\|Light>` and a node id; every wireframe `## Figma index` has ≥ 1 row with a node id | Error |
 | Every `SCR-*.md` and `WF-SCR-*.md` has `## Direction check` citing ≥1 `DD`, and lists `02-design-direction` in `built_from` | Error |
 | `targets:` includes `iphone`; every value is a known target | Error |
 | Every optional target has an `F` (`Target:`) and an `SCR` (`Surface:`) | Error |
 | `SCR` `Surface:` and `F` `Target:` only use declared targets | Error |
 | Every `F` has `Release:`; every `Must` ships in `MVP` | Error |
 | Every Must/Should `F` has ≥1 `SCR` or `SCR.B` pointing to it (before screen files exist: listed in `_inventory.md`) | Error |
-| iPhone order: optional splash = `SCR-01`, then 7–13 consecutive onboarding screens, then exactly one `Kind: home`, then every other main screen | Error |
+| iPhone order, read from the `Order` column of the screen inventory: optional splash first, then 7–13 consecutive onboarding screens, then exactly one `Kind: home`, then every other main screen | Error |
 | Wireframe file named `WF-SCR-NN-<slug>.md` with the same slug as `SCR-NN-<slug>.md` | Error |
-| Every wireframe image slot cites an `AST` and a known surface code (`surface: <code>`); every `AST` has its spec line (valid aspect, pt and @3x size, a real SCR) and its ```` ```prompt ```` and ```` ```negative ```` blocks; every hex in `_assets.md` is in the design direction's `### Imagery palette`; every prompt names the palette `Ground` hex, states its coverage (a percentage or the cropping edges) and never asks for transparency in words | Error |
-| `02-design-direction.md` has the four foundation tables; every colour row has light and dark hex and passes its contrast minimum against its ground in both modes; every `color.*` `TOK` has a row; type rows use Dynamic Type styles; spacing is even and ascending; layout metrics include margin, section gap, card padding, control height and a touch target ≥ 44 pt; Imagery palette hex come from the Color palette | Error |
+| Every wireframe image slot cites an `AST` and a known surface code (`surface: <code>`); every `AST` has `Source:` and its spec line (valid aspect, pt and @3x size, a real SCR); a `generated` `AST` also has its ```` ```prompt ```` and ```` ```negative ```` blocks, uses only hex from the design direction's `### Imagery palette`, names the palette `Ground` hex, states its coverage (a percentage or the cropping edges) and never asks for transparency in words | Error |
+| `02-design-direction.md` has the four foundation tables; every colour row has light and dark hex and passes its contrast minimum against its ground in both modes; every colour `TOK` has a row; type rows use Dynamic Type styles; spacing is ascending; layout metrics include margin, section gap, card padding, control height and a touch target ≥ 44 pt; Imagery palette hex come from the Color palette | Error |
+| Spacing value that is odd (off the 4-pt grid) | Warning |
 | `### Direction brief` lists every `DD`; every `## Direction check` has a `Vocabulary: PRD §8` line | Error |
 | Onboarding wireframe without an image slot | Warning |
 | Every `SCR` has exactly 1 `WF-SCR` | Error |
@@ -222,8 +237,10 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `8. Value vocabulary`, `Open questions`, `Self-check`, `Changelog` |
 | `02-design-direction.md` | `1. Brand spirit`, `2. Visual positioning`, `3. Design principles`, `4. Design tokens`, `5. Motion and feedback`, `6. Accessibility`, `Open questions`, `Self-check`, `Changelog` (+ `7. Platform targets` when an optional target is declared) |
 | `03-screens/_inventory.md` | `Splash and onboarding`, `Screen inventory`, `F → SCR matrix`, `Features without screens`, `Self-check`, `Changelog` (+ `Other targets` when an optional target is declared) |
-| `03-screens/SCR-*.md` | `Goal`, `Usage context`, `Functional blocks`, `Implementation options`, `Delight moments`, `Edge cases`, `Direction check`, `Self-check`, `Changelog` |
-| `04-wireframes/WF-SCR-*.md` | `References`, `Layout regions`, `Content slots`, `Interactions`, `States`, `Adaptivity`, `Direction check`, `Self-check`, `Changelog` |
+| `02-components.md` | `Components`, `Self-check`, `Changelog` |
+| `03-screens/SCR-*.md` | `Goal`, `Usage context`, `Functional blocks`, `Options`, `States`, `Copy`, `Delight moments`, `Edge cases`, `Direction check`, `Self-check`, `Changelog` |
+| `04-wireframes/WF-SCR-*.md` | `References`, `Layout regions`, `Content slots`, `Interactions`, `States`, `Adaptivity`, `Figma index`, `Direction check`, `Self-check`, `Changelog` |
+| `00-figma-todo.md` | `To draw` |
 | `05-flows.md` | `1. Entry points`, `2. Navigation structure`, `3. Flows`, `4. Overall map`, `Self-check`, `Changelog` |
 | `06-logic/FR-*.md` | `Requirements`, `Self-check`, `Changelog` |
 | `06-logic/data-model.md` | `Entities`, `Storage`, `Self-check`, `Changelog` |
@@ -249,6 +266,7 @@ updated: 2026-10-17
 - `status`: `draft`, `review`, `approved` or `stale`.
 - `built_from` records the upstream versions at the time of writing. ios-trace compares them with current versions to detect drift and reports it in `00-registry.md`.
 - `stale` is only written by ios-trace's `mark-stale` command, after the user agrees. Never set it by hand.
+- `02-design-direction.md` also carries `figma: <file key> · <file name>` — the one Figma file the spec is read from and drawn into.
 
 ## 7. Approval gate (after each step)
 
@@ -267,8 +285,8 @@ updated: 2026-10-17
 
 - Each layer only adds new information; it never restates an upstream layer.
 - Separate **sourced facts** (`Source:`) from **assumptions** (lines starting with `Assumption:`).
-- No concrete values (color codes, font sizes, coordinates) outside `02-design-direction.md`. Downstream layers call tokens by ID.
-- `02-design-direction.md` therefore holds **every** value the app is built from: `## 4. Design tokens` opens with `### Color palette` (light and dark hex, the ground each sits on, the contrast minimum), `### Type scale` (Dynamic Type styles), `### Spacing scale` (4-pt grid) and `### Layout metrics` (screen margin, section gap, card padding, control height, touch target ≥ 44 pt, radii). A value left "for later" is a gap, not flexibility.
+- No concrete values (color codes, font sizes, coordinates) outside `02-design-direction.md` and `02-components.md`. Downstream layers call tokens and components by ID.
+- `02-design-direction.md` therefore holds **every** value the app is built from, read from the Figma variables and styles (13.2): `## 4. Design tokens` opens with `### Color palette` (light and dark hex, the ground each sits on, the contrast minimum, the Figma variable), `### Type scale` (Dynamic Type styles), `### Spacing scale` (4-pt grid) and `### Layout metrics` (screen margin, section gap, card padding, control height, touch target ≥ 44 pt, radii). A value left "for later" is a gap, not flexibility.
 - `04-wireframes/` also follows the forbidden list in the `ios-wireframe` skill.
 
 ## 10. Staying on course
@@ -345,47 +363,82 @@ Every skill ships an identical copy at `scripts/trace.py` (next to its SKILL.md)
 
 ## 12. Screen order: splash → onboarding → home → inner screens
 
-The first-run path decides what users believe about the app, when permissions are requested and which personalisation the main screens use, so it is designed first and numbered first.
+The first-run path decides what users believe about the app, when permissions are requested and which personalisation the main screens use, so it is designed first.
 
-- **Splash (optional, `SCR-01`).** Only with a real job (route the user, load what the first screen needs) and a written reason; never a brand interlude. The launch screen is **not** an SCR and not a splash: it is a static, text-free image of the first screen.
-- **Onboarding (7–13 screens, consecutive after the splash).** Designed with the `ios-onboarding` skill: a researched philosophy, a personalization map (every question changes something later), an interactive first-value step, permission priming only where needed, honest progress, skippable, and — when the PRD monetizes — a soft paywall after first value.
-- **Home (exactly one `Kind: home`).** Numbered right after the last onboarding screen; the onboarding hands over to it.
-- **Inner screens** follow home in ID order; watch, widget and extension surfaces come after every iPhone screen.
-- Steps 3 and 4 write and wireframe in this order, and show the user the splash + onboarding set before the rest.
+The order lives in the `Order` column of the screen inventory table (`03-screens/_inventory.md`), not in the ID numbers: IDs only ever grow and are never renumbered (8), so a screen added later — a splash, a new onboarding step — gets the next free ID and its place in the `Order` column.
 
-## 13. Visual research (mandatory in steps 2 and 3)
+- **Splash (optional, first in `Order`).** Only with a real job (route the user, load what the first screen needs) and a written reason; never a brand interlude. The launch screen is **not** an SCR and not a splash: it is a static, text-free image of the first screen.
+- **Onboarding (7–13 screens, consecutive in `Order` after the splash).** Designed with the `ios-onboarding` skill: a philosophy, a personalization map (every question changes something later), an interactive first-value step, permission priming only where needed, honest progress, skippable, and — when the PRD monetizes — a soft paywall after first value.
+- **Home (exactly one `Kind: home`).** Right after the last onboarding screen in `Order`; the onboarding hands over to it.
+- **Inner screens** follow home; watch, widget and extension surfaces come after every iPhone screen.
+- Steps 3 and 4 write and draw in this order, and show the user the splash + onboarding set before the rest.
 
-`ios-design-direction` starts by invoking the `pinterest-scout` skill for style; `ios-screens` analyses functional patterns for **every** screen (re-using step-2 keeps first, running `bN-pattern-<slug>` batches for the rest). There is no opt-out: when the Kimi WebBridge daemon is needed and is down, the step stops and asks the user to start it.
+## 13. Figma source (mandatory from step 2)
 
-- **Home:** `spec/references/visual-research/bN-<slug>/` (one folder per batch: `bN-direction-<slug>` for step 2, `bN-pattern-<slug>` for step 3). Each batch keeps `SEARCH-BRIEF.md` (or a link to the shared brief), `SELECTION.md` (one row per image: KEEP / MAYBE / DROP + reason, `pin_url`, collected date), `ANALYSIS.md` (one card per keep — a style card in direction batches, a functional card in pattern batches — + `## GROUPING` with a closing `Verdict:` line) and `images/*_keep.jpg` / `*_maybe.jpg`.
-- **Cite form:** `informed-by: references/visual-research/bN-<slug>/ANALYSIS.md#Gx` (group `Gx` of the GROUPING section). A bare pin URL is not a cite.
-- **Fences:**
-  1. Pixels inform steps 2 (style) and 3 (functional patterns) only. From step 4 on, agents read the cards' text and the `DD` / `TOK` IDs, never the images.
-  2. An image is never a source of behavior: it never creates, removes or reprioritises an `F`, `SCR.B` or `FR`. It informs how the app reads, not what it does.
-  3. A reference is not an asset. Downloaded pins are study material and never ship in the app.
-  4. Inspiration is not evidence. Pins never become `MKT`; every pin row carries its `pin_url` and collected date.
-  5. Principles, not pixels. Style cards become principles (`DD`) and token roles (`TOK`); functional cards become implementation options in screen files. No value or layout is copied from an image.
-  6. The direction wins. A pattern that contradicts a `DD` or an anti-goal of the chosen direction is rejected, however good it looks.
+The design lives in one Figma file, read and drawn through the `figma-agent` MCP (tool handbook: the `figma-agent-tools` skill; build standard: the `figma-ui-flow` skill).
+
+### 13.1 Precondition
+
+Step 2 needs a Figma file that holds at least a few drawn screens; foundations (variables, styles) and components may still be missing — step 2 builds them. With no file, no connection (`figma_status`) or no drawn screen, step 2 **stops** and tells the user what it needs. There is no research fallback.
+
+### 13.2 Who owns what
+
+1. **Appearance goes Figma → spec.** Colour, type, spacing, radius, component, asset and every drawn state exist in the file first; the spec records them with their node or variable ids. The spec never invents a visual value: a new value is proposed, the user approves it, it is written into Figma, and only then read into the spec.
+2. **Behaviour goes spec → Figma.** Flows, edge cases, errors, permissions, haptics, Reduce Motion and accessibility live in the spec first; the file then draws the state for them.
+3. **One side changes, the other follows the same day.** A Figma edit that changes a screen re-opens its screen file (`status: review`, version bump); a spec edit that changes what a screen shows adds a line to `00-figma-todo.md`.
+4. Motion, timing and haptics have no Figma source; they stay in the spec as `TOK`.
+
+### 13.3 Names — one screen, one name
+
+A screen has one standard name, used the same way in the inventory, the screen file (`Name:`), the Figma file and conversation: one to three words, Title Case, unique (`Today`, `Check-in`, `Entry Detail`).
+
+| Figma object | Name |
+|---|---|
+| Pages | `🎨 Foundations` · `🧩 Components` · `📱 Screens` · `🗺 Flow` |
+| Section, one per screen | `SCR-NN · <Name>` |
+| Frame, one per state and appearance | `SCR-NN · <Name> · <State> · <Dark\|Light>` — `<State>` is the state from the screen's `## States` table in Title Case (`Largest Text`, `Heavy Day`) |
+| Feedback surface | `FBK-NN · <Screen name> · <Event>` |
+| Tip | `TIP-NN · <Screen name> · <Target>` |
+| Component set | `CMP-NN <Name>`; variant properties only `State`, `Theme`, `Size` |
+
+### 13.4 Node ids in the spec
+
+The name is the stable key; the node id is the shortcut. Both are written side by side:
+
+| Where | What |
+|---|---|
+| `02-design-direction.md` | `figma:` frontmatter; `Evidence:` node ids on each `DD`; the variable name and id on each colour row and colour `TOK` |
+| `02-components.md` | `Figma:` node id of each `CMP` set |
+| `03-screens/SCR-*.md` | `Figma:` node id of its section; the `Frame` and `Node` of every row of `## States` |
+| `04-wireframes/WF-SCR-*.md` | `## Figma index`: region → `CMP` → node id of the instance |
+| `04-wireframes/_assets.md` | `Source: figma <node id>` for exported art |
+
+Node ids change when a frame is deleted and redrawn. Every sync (step 4d) finds each frame again by its name (`find_nodes`) and rewrites the ids that moved.
+
+### 13.5 `00-figma-todo.md`
+
+The list of what Figma still has to draw: gaps step 2 found (a missing appearance, an unbound value, a pressed state) and every spec change that needs a frame (13.2 rule 3). One row per item — ID, what to draw, raised by, `open` or `done` — under `## To draw`. Step 4 works it down; no row is deleted, done rows stay as history.
 
 ## 14. Staying on direction
 
 The approved `02-design-direction.md` is the yardstick for every screen and wireframe. Drift is caught file by file, not at the end.
 
-- **Direction brief.** `02-design-direction.md` carries a `### Direction brief` under `## 2. Visual positioning`: the chosen direction in one line, the Identity Statement signatures, every `DD` with its arbitration sentence, the anti-goals and the `TOK` names. It is what an agent re-reads before each file.
-- **Direction check.** Every `SCR-*.md` and `WF-SCR-*.md` ends with `## Direction check` (before `## Self-check`): the governing `DD`s and how the file honours each, every anti-goal and how the file stays inside it, the signature motifs used, and a verdict. ios-trace fails a file whose check cites no `DD` or whose `built_from` lacks `02-design-direction`.
-- **Subagents.** When screens or wireframes are written by subagents, each brief includes the full Direction brief plus the file's governing `DD`s, and the subagent fills the Direction check. The orchestrating agent re-checks every returned file against the brief (for wireframes through `mobile-ui-master` `mode=review target=lowfi`) before accepting it; a drifting file is redone, never patched over.
+- **Direction brief.** `02-design-direction.md` carries a `### Direction brief` under `## 2. Visual positioning`: the direction in one line, the Identity Statement signatures, every `DD` with its arbitration sentence, the anti-goals, the interaction rules (how a tappable text, a hit target, navigation chrome, a dismissal and a paid lock look and behave) and the `TOK` / `CMP` names. It is what an agent re-reads before each file and each Figma screen.
+- **Direction check.** Every `SCR-*.md` and `WF-SCR-*.md` ends with `## Direction check` (before `## Self-check`): the governing `DD`s and how the file honours each, every anti-goal and how the file stays inside it, the interaction rules it uses, and a verdict. ios-trace fails a file whose check cites no `DD` or whose `built_from` lacks `02-design-direction`.
+- **Subagents.** When screens, wireframes or Figma screens are made by subagents, each brief includes the full Direction brief plus the file's governing `DD`s, and the subagent fills the Direction check. The orchestrating agent re-checks every returned file and frame against the brief (for wireframes and frames through `mobile-ui-master` `mode=review`) before accepting it; a drifting file is redone, never patched over.
 - **Direction changes.** Editing `02-design-direction.md` bumps its version; ios-trace then flags every screen and wireframe built from the old version as stale.
 
 ## 15. Imagery and assets
 
 Images are designed, sized and placed — never left to "the drawing agent".
 
+- **Two sources.** Art that already exists in the Figma file is exported from it (`Source: figma <node id>`, `export_assets` at 1x/2x/3x, its own aspect) and is never redrawn. Art that does not exist yet is generated (`Source: generated`) under the rules below, then placed into Figma, and from then on the Figma node is its home.
 - **Palette and style first.** `02-design-direction.md` holds `### Imagery palette` under `## 4. Design tokens` with hex values the user has confirmed, and the imagery style (treatment, illustration style, recurring character, if any). These are the only hex values an asset prompt may use. The palette names `Ground`, the screen background the images sit on.
 - **Style and taste.** The imagery uses one style from the `generating-oneshot-image-prompts` style library, with a character sheet and visual metaphors fixed in the design direction. Every prompt passes that skill's taste gate: a subject that acts, the screen's metaphor, three depth layers, a lead colour, and variation from the previous image. Pure geometry (dots, rings, bars) is drawn natively, never generated.
 - **Need per screen.** Each screen file states its image need (none, or a role with a reason and a visual metaphor). Onboarding screens also name a layout pattern from `ios-onboarding` `visual-patterns.md`; onboarding archetypes that carry a hero image get one.
 - **Surfaces.** Where a picture sits, its concept, composition, native layers and checks are decided with the `ios-app-imagery` skill; its `surfaces.md` defines the surface codes (`onb-hero`, `upsell-banner`, `empty-state`, …). Geometry and loading states are native; a picture needs a one-line meaning.
 - **Slots.** A wireframe image slot names role, placement, aspect, its `AST-NN`, its surface code (`surface: <code>`), the concept, the layout pattern, the coverage, the zone kept free for text and controls, the native layers laid over the picture (text, chips, bubbles, cards — never painted in), and alt text or `decorative`. A composite picture is split: one `AST` per generated layer. Sizes, pixel values and hex never appear in wireframe files.
-- **One lean file, one image per asset.** `04-wireframes/_assets.md` keeps the frontmatter and title, then one `## AST-NN · <name>` per image, in order: the spec line `<aspect> · <size> · SCR-NN`, a ```` ```prompt ```` block and a ```` ```negative ```` block, each holding only the text the user pastes into the generator; a `## Changelog` closes the file. Each asset is generated once — no light/dark pair — so the image works on both appearances once its ground is removed.
+- **One lean file, one image per asset.** `04-wireframes/_assets.md` keeps the frontmatter and title, then one `## AST-NN · <name>` per image, in order: `Source:`, the spec line `<aspect> · <size> · SCR-NN`, and for a generated asset a ```` ```prompt ```` block and a ```` ```negative ```` block, each holding only the text the user pastes into the generator; a `## Changelog` closes the file. Each asset is generated once — no light/dark pair — so the image works on both appearances once its ground is removed.
 - **Explicit colour in every prompt.** Each prompt is self-contained: the same style block in every prompt, every colour as a palette hex, and a solid `Ground` hex as the background, so the image matches the project and the screen behind it. A prompt never asks for transparency in words ("transparent", "alpha", "checkerboard") — models paint a checkerboard; transparency is a generator setting, or the ground is removed afterwards. Each prompt states its **coverage** — how much of the frame the art fills, as a percentage, or which edges crop it — so the image fills its slot instead of sitting shrunk in an empty margin. Prompts are written with the `generating-oneshot-image-prompts` skill in Series mode; no text inside images; the first asset is the style anchor the others reference.
 - **Delivery.** PNG for flat art (HEIC/JPEG only for photographs), generated at ≥ @3x and exported @2x/@3x from the spec line.
 - **Accessibility.** Meaningful images get alt text; decorative images are hidden from VoiceOver; no text is baked into an image (WCAG 1.4.5); colours are chosen so the single image reads on both light and dark screens.

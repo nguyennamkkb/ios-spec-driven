@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "The mood tracker screens are approved. Write the wireframe for the mood check-in screen SCR-02.",
-      "expected_output": "spec/04-wireframes/WF-SCR-02.md follows the template: regions with priorities, every SCR-02.Bxx block inside a region, tokens referenced by ID, S-default plus the edge-case states; scan reports no [wireframe-forbidden] error.",
+      "expected_output": "spec/04-wireframes/WF-SCR-02-mood-checkin.md follows the template: regions with priorities and the CMP each is built from, every SCR-02.Bxx block inside a region, slots citing copy keys, tokens referenced by ID, one WF.S per row of the screen's ## States; scan reports no [wireframe-forbidden] error.",
       "files": [
         "spec/02-design-direction.md",
         "spec/03-screens/_inventory.md",
@@ -41,7 +41,7 @@
     {
       "id": 5,
       "prompt": "Write the wireframe for the home screen widget SCR-09 (Surface: widget, small and medium families, plus the lock screen accessory).",
-      "expected_output": "spec/04-wireframes/WF-SCR-09.md has region groups per family (small, medium, accessory) with every SCR-09.Bxx block placed or marked not shown with a reason; slots sized to real data at the small family; WF-SCR-09.S-placeholder describes redacted content; every tap target names its deep-link intent (target SCR and state); adaptivity covers tinted/accented rendering, always-on and the smallest family instead of iPhone-only items; the agent invoked the apple-design-widget skill; scan reports no [wireframe-forbidden] error.",
+      "expected_output": "spec/04-wireframes/WF-SCR-09.md has region groups per family (small, medium, accessory) with every SCR-09.Bxx block placed or marked not shown with a reason; slots sized to real data at the small family; WF-SCR-09.S-placeholder describes redacted content; every tap target names its deep-link intent (target SCR and state); adaptivity covers tinted/accented rendering, always-on and the smallest family instead of iPhone-only items; scan reports no [wireframe-forbidden] error.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md",
@@ -56,6 +56,26 @@
       "files": [
         "spec/02-design-direction.md",
         "spec/03-screens/"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "The wireframe brief for Today (SCR-08) is approved and my Figma file already has my Today screen drawn. Draw the rest in Figma and sync it back.",
+      "expected_output": "Agent invokes figma-agent-tools and figma-ui-flow, finds the existing frame with find_nodes, keeps it as 'SCR-08 · Today · Default · Dark' (renamed, raw values bound), clones it for every other ## States row (Light, Empty, Largest Text…) inside section 'SCR-08 · Today', uses CMP instances and copy verbatim from ## Copy; runs get_node, audit_design, stress_test and a mobile-ui-master mode=review target=highfi pass and fixes findings; then find_nodes by name and writes Figma: and the Node column into SCR-08, fills ## Figma index in the WF, exports Figma art as AST with Source: figma <node id>, marks 00-figma-todo rows done; trace.py scan --layer 04 shows no [figma] error.",
+      "files": [
+        "spec/02-design-direction.md",
+        "spec/02-components.md",
+        "spec/03-screens/SCR-08-today.md",
+        "spec/04-wireframes/WF-SCR-08-today.md"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "I moved and redrew a few frames in Figma yesterday. Update the spec.",
+      "expected_output": "Agent runs only 4d: find_nodes by the standard names, rewrites the node ids that moved in ## States, Figma: and ## Figma index, reports frames it could not find as 00-figma-todo rows, raises a CR when a redrawn frame now differs from the screen's spec (states, copy, blocks), and does not edit behaviour in the spec to match the drawing silently.",
+      "files": [
+        "spec/03-screens/",
+        "spec/04-wireframes/"
       ]
     }
   ]

@@ -21,18 +21,16 @@ SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / 
 SPEC_SKILLS = ["ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe",
                "ios-flow", "ios-logic", "ios-roadmap", "ios-trace"]
 FOUNDATIONS = (
-    "### Color palette\n\n| Token | Role | Light | Dark | Against | Min |\n|---|---|---|---|---|---|\n"
-    "| color.surface.calm | ground | #FAF6F0 | #101014 | — | — |\n"
-    "| color.text.primary | text | #1A1918 | #F5F5F7 | color.surface.calm | 4.5 |\n"
+    "### Color palette\n\n| Token | Role | Light | Dark | Against | Min | Figma |\n|---|---|---|---|---|---|---|\n"
+    "| color.surface.calm | ground | #FAF6F0 | #101014 | — | — | VariableID:1:5 |\n"
+    "| color.text.primary | text | #1A1918 | #F5F5F7 | color.surface.calm | 4.5 | VariableID:1:6 |\n"
     "\n### Type scale\n\n| Token | Text style | Weight | Design | Use |\n|---|---|---|---|---|\n"
     "| type.body | body | regular | default | reading |\n"
     "\n### Spacing scale\n\n| Token | pt | Use |\n|---|---|---|\n| space.s | 8 | tight |\n| space.m | 16 | padding |\n"
     "\n### Layout metrics\n\n| Metric | Value | Token | Note |\n|---|---|---|---|\n"
     "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
     "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
-UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "mobile-ux-fundamentals", "apple-design-iphone", "apple-design-ipad",
-             "apple-design-watch", "apple-design-widget", "apple-design-iphone-duo", "liquid-glass-design",
-             "pinterest-scout", "icon-scout", "generating-oneshot-image-prompts", "ios-app-imagery", "mcp-figma",
+UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "generating-oneshot-image-prompts", "ios-app-imagery", "mcp-figma",
              "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
 
 _spec = importlib.util.spec_from_file_location("ios_trace", TRACE)
@@ -64,7 +62,7 @@ DIRECTION_CHECK = ("\n## Direction check\n\n| DD | How this file honours it |\n|
 N_ONB = 7  # onboarding screens SCR-01..SCR-07; home is SCR-08, the widget SCR-09
 HOME, WIDGET = "03-screens/SCR-08-home.md", "03-screens/SCR-09-widget.md"
 WF_HOME, WF_WIDGET = "04-wireframes/WF-SCR-08-home.md", "04-wireframes/WF-SCR-09-widget.md"
-PATTERN_CITE = "informed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n"
+INVENTORY = "03-screens/_inventory.md"
 
 
 def phases(n_mvp=13, n_later=2):
@@ -78,13 +76,18 @@ def phases(n_mvp=13, n_later=2):
     return "\n".join(out)
 
 
-def screen(n, slug, head_fields, block):
+def screen(n, slug, name, head_fields, block, iphone=True):
     sid = f"SCR-{n:02d}"
+    states = [("default", "Dark"), ("default", "Light")] + ([("largest-text", "Dark")] if iphone else [])
+    rows = "".join(f"| {st} | {ap} | base | {sid} · {name} · {st.title()} · {ap} | {n}:{i} |\n"
+                   for i, (st, ap) in enumerate(states, 1))
     return (f"03-screens/{sid}-{slug}.md",
             fm(f"03-screens/{sid}-{slug}", ["01-prd", "02-design-direction"]) +
-            f"# {sid} · {slug}\n{head_fields}" + heads("Goal", "Usage context") +
+            f"# {sid} · {slug}\nName: {name}\nFigma: {n}:0\n{head_fields}" + heads("Goal", "Usage context") +
             f"\n## Functional blocks\n\n### {sid}.B01 · Block\n{block}" +
-            "\n## Implementation options\n\n" + PATTERN_CITE +
+            heads("Options") +
+            "\n## States\n\n| State | Appearance | Why | Frame | Node |\n|---|---|---|---|---|\n" + rows +
+            f"\n## Copy\n\n| Key | Text | Note |\n|---|---|---|\n| screen.{slug.replace('-', '')}.title | {name} | |\n" +
             heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail())
 
 
@@ -94,7 +97,16 @@ def wireframe(n, slug, state, slots):
             fm(f"04-wireframes/{wid}-{slug}", ["02-design-direction"]) + f"# {wid} · Wireframe\nTrace: SCR-{n:02d}, DD-01\n"
             + heads("References", "Layout regions") + f"\n## Content slots\n\n{slots}\n"
             + heads("Interactions") + f"\n## States\n\n### {wid}.S-{state} · State\n"
-            + heads("Adaptivity") + DIRECTION_CHECK + tail())
+            + heads("Adaptivity")
+            + f"\n## Figma index\n\n| Region | CMP | Node |\n|---|---|---|\n| body | — | {n}:9 |\n"
+            + DIRECTION_CHECK + tail())
+
+
+def inventory_table(n_onb):
+    rows = [(i, f"SCR-{i:02d}", f"Intro {i}") for i in range(1, n_onb + 1)]
+    rows += [(n_onb + 1, f"SCR-{n_onb + 1:02d}", "Home"), (n_onb + 2, f"SCR-{n_onb + 2:02d}", "Glance Widget")]
+    return ("\n## Screen inventory\n\n| Order | ID | Name | Kind |\n|---|---|---|---|\n"
+            + "".join(f"| {o} | {i} | {name} | — |\n" for o, i, name in rows))
 
 
 def build(market=True, n_onb=N_ONB):
@@ -114,17 +126,17 @@ def build(market=True, n_onb=N_ONB):
         "\n### F-02 · Glance widget\nTrace: PER-01\nPriority: Should\nRelease: v1.1\nTarget: widget\n"
         "\n## 5. Non-functional requirements\n\n### NFR-01 · Minimum iOS\nTrace: PER-01\n" +
         heads("6. Release plan", "7. Out of scope", "8. Value vocabulary", "Open questions") + tail(),
-        "02-design-direction.md": fm("02-design-direction", ["01-prd"]) + "# DD\n" +
-        heads("1. Brand spirit") + "\n## 2. Visual positioning\n\n"
-        "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n"
+        "02-design-direction.md": fm("02-design-direction", ["01-prd"]).replace(
+            "updated:", "figma: AbC123 · Calm app\nupdated:") + "# DD\n" +
+        heads("1. Brand spirit") + "\n## 2. Visual positioning\n"
         "\n### Direction brief\n\n- Principles: DD-01 speed wins — removing a step beats adding information\n" +
-        "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\n"
+        "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\nEvidence: 1:2, 3:4\n"
         "\n## 4. Design tokens\n\n" + FOUNDATIONS +
-        "\n### TOK-01 · color.surface.calm\nTrace: DD-01\n"
+        "\n### TOK-01 · color.surface.calm\nTrace: DD-01\nFigma: color/surface/calm · VariableID:1:5\n"
         "\n### Imagery palette\n\n- ground #FAF6F0 · ink #1A1918 (confirmed by the user 2026-10-18)\n" +
         heads("5. Motion and feedback", "6. Accessibility", "7. Platform targets", "Open questions") + tail(),
         "03-screens/_inventory.md": fm("03-screens/_inventory", ["01-prd"]) + "# Inventory\n" +
-        heads("Splash and onboarding", "Screen inventory") +
+        heads("Splash and onboarding") + inventory_table(n_onb) +
         f"\n## F → SCR matrix\n\n| SCR-{home_n:02d} | F-01 |\n| SCR-{widget_n:02d} | F-02 |\n" +
         heads("Features without screens", "Other targets") + tail(),
         "05-flows.md": fm("05-flows", ["01-prd"]) + "# Flows\n" +
@@ -144,35 +156,24 @@ def build(market=True, n_onb=N_ONB):
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
         "04-wireframes/_assets.md": fm("04-wireframes/_assets", ["02-design-direction"]) + "# Assets\n" +
-        "\n## AST-01 · Welcome hero\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n"
+        "\n## AST-01 · Welcome hero\nSource: generated\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n"
         "\n```prompt\nEditorial flat vector scene on a solid ground #FAF6F0 with ink #1A1918, spanning 90 percent of the width\n```\n"
         "\n```negative\ntext, letters, logos\n```\n" + tail(),
     }
     for i in range(1, n_onb + 1):
-        rel, text = screen(i, f"onboarding-{i}", "Trace: F-01\nKind: onboarding\n", "Trace: F-01\nStatic: true\n")
+        rel, text = screen(i, f"onboarding-{i}", f"Intro {i}", "Trace: F-01\nKind: onboarding\n", "Trace: F-01\nStatic: true\n")
         files[rel] = text
         rel, text = wireframe(i, f"onboarding-{i}", "default",
                               "- **hero** · image · AST-01 · full-bleed · 9:19.5 · surface: onb-hero" if i == 1
                               else "- **hero** · image · AST-01 · reused · surface: onb-hero")
         files[rel] = text
-    rel, text = screen(home_n, "home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
+    rel, text = screen(home_n, "home", "Home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
     files[rel] = text
-    rel, text = screen(widget_n, "widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n")
+    rel, text = screen(widget_n, "widget", "Glance Widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n", iphone=False)
     files[rel] = text
     for n, slug, state in ((home_n, "home", "default"), (widget_n, "widget", "placeholder")):
         rel, text = wireframe(n, slug, state, "Uses TOK-01.")
         files[rel] = text
-    pr = "references/visual-research/b2-pattern-log/"
-    files[pr + "SELECTION.md"] = ("# Selection\n\n| File | Verdict | pin_url | Collected | Reason |\n|---|---|---|---|---|\n"
-                                  "| log_01_a.jpg | KEEP | https://pinterest.com/pin/2 | 2026-10-18 | one-tap log |\n")
-    files[pr + "ANALYSIS.md"] = ("# Analysis\n\n## PATTERN 01 — log_01_a.jpg — https://pinterest.com/pin/2 — collected 2026-10-18\n"
-                                 "Serves: F-01\n\n## GROUPING — 2-4 groups\n- Group G1 \"One tap\": members 01\nVerdict: G1 chosen\n")
-    vr = "references/visual-research/b1-direction-calm/"
-    files[vr + "SELECTION.md"] = ("# Selection\n\n| File | Verdict | pin_url | Collected | Reason |\n|---|---|---|---|---|\n"
-                                  "| calm_01_a.jpg | KEEP | https://pinterest.com/pin/1 | 2026-10-18 | quiet hierarchy |\n")
-    files[vr + "ANALYSIS.md"] = ("# Analysis\n\n## KEEP 01 — calm_01_a.jpg — https://pinterest.com/pin/1 — collected 2026-10-18\n"
-                                 "Archetype: tracker\n\n## GROUPING — 2-4 groups\n"
-                                 "- Group G1 \"Quiet\": members 01 — thesis calm\nVerdict: G1 chosen\n")
     if market:
         files["00-market.md"] = (
             fm("00-market") + "# Market\n" + heads("1. Competitors") +
@@ -277,35 +278,54 @@ class TraceScan(unittest.TestCase):
             "Surface: widget", "Surface: widget\nKind: splash")
         self.assert_error(files, "only allowed on Surface: iphone")
 
-    def test_design_direction_must_cite_visual_research(self):
+    def test_design_direction_needs_a_figma_file(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("figma: AbC123 · Calm app\n", "")
+        self.assert_error(files, "has no 'figma: <file key> · <file name>'")
+
+    def test_principle_needs_figma_evidence(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("Evidence: 1:2, 3:4", "Evidence: 1:2")
+        self.assert_error(files, "DD-01 needs Evidence: with at least 2 Figma node ids")
+
+    def test_color_token_needs_a_figma_variable(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace(
-            "informed-by: references/visual-research/b1-direction-calm/ANALYSIS.md#G1\n", "")
-        self.assert_error(files, "cites no references/visual-research")
+            "Figma: color/surface/calm · VariableID:1:5\n", "")
+        self.assert_error(files, "TOK-01 needs Figma: <variable name> · VariableID:<id>")
 
-    def test_cited_batch_must_exist(self):
+    def test_screen_needs_a_name_matching_the_inventory(self):
         files = build()
-        for k in [k for k in files if k.startswith("references/")]:
-            del files[k]
-        self.assert_error(files, "is cited but does not exist")
+        files[HOME] = files[HOME].replace("Name: Home\n", "")
+        self.assert_error(files, "SCR-08 needs Name:")
+        files = build()
+        files[INVENTORY] = files[INVENTORY].replace("| Home |", "| Today |")
+        self.assert_error(files, "SCR-08 Name 'Home' differs from the inventory ('Today')")
 
-    def test_batch_needs_a_keep_row(self):
+    def test_screen_states_need_largest_text(self):
         files = build()
-        key = "references/visual-research/b1-direction-calm/SELECTION.md"
-        files[key] = files[key].replace("KEEP", "DROP")
-        self.assert_error(files, "has no KEEP row")
+        files[HOME] = files[HOME].replace("| largest-text | Dark |", "| loading | Dark |")
+        self.assert_error(files, "## States has no 'largest-text' row")
 
-    def test_batch_needs_a_grouping_verdict(self):
+    def test_state_frame_follows_the_naming_rule(self):
         files = build()
-        key = "references/visual-research/b1-direction-calm/ANALYSIS.md"
-        files[key] = files[key].replace("Verdict: G1 chosen\n", "")
-        self.assert_error(files, "ending in 'Verdict:'")
+        files[HOME] = files[HOME].replace("SCR-08 · Home · Default · Dark", "Home dark")
+        self.assert_error(files, "frame 'Home dark' for default/Dark must be named 'SCR-08 · Home · <State> · Dark'")
 
-    def test_screen_must_cite_pattern_research(self):
+    def test_state_needs_a_node_id(self):
         files = build()
-        key = HOME
-        files[key] = files[key].replace("informed-by: references/visual-research/b2-pattern-log/ANALYSIS.md#G1\n", "")
-        self.assert_error(files, "run the pattern research")
+        files[HOME] = files[HOME].replace("| 8:1 |", "| node-1 |")
+        self.assert_error(files, "default/Dark has no Figma node id")
+
+    def test_copy_keys_follow_area_screen_element(self):
+        files = build()
+        files[HOME] = files[HOME].replace("| screen.home.title |", "| Home title |")
+        self.assert_error(files, "key 'Home title' must read area.screen.element")
+
+    def test_wireframe_needs_a_figma_index(self):
+        files = build()
+        files[WF_HOME] = files[WF_HOME].replace("| body | — | 8:9 |", "| body | — | — |")
+        self.assert_error(files, "## Figma index has no row with a node id")
 
     def test_screen_needs_direction_check(self):
         files = build()
@@ -353,7 +373,27 @@ class TraceScan(unittest.TestCase):
         files = build()
         key = "03-screens/SCR-07-onboarding-7.md"
         files[key] = files[key].replace("Kind: onboarding", "Kind: main")
-        self.assert_error(files, "SCR-07 is numbered before home")
+        self.assert_error(files, "main screen SCR-07 comes before home SCR-08 in the inventory")
+
+    def test_order_comes_from_the_inventory_column(self):
+        files = build()
+        files[INVENTORY] = files[INVENTORY].replace("| 8 | SCR-08 |", "| 0 | SCR-08 |")
+        self.assert_error(files, "home SCR-08 must be the inventory row right after the last onboarding screen")
+        files = build()
+        files[INVENTORY] = files[INVENTORY].replace("| Order |", "| Step |")
+        self.assert_error(files, "needs a '## Screen inventory' table with Order and Name columns")
+
+    def test_late_splash_is_ordered_by_the_inventory(self):
+        files = build()
+        rel, text = screen(10, "splash", "Splash", "Trace: F-01\nKind: splash\n", "Trace: F-01\nStatic: true\n")
+        files[rel] = text
+        rel, text = wireframe(10, "splash", "default", "Uses TOK-01.")
+        files[rel] = text
+        files[INVENTORY] = files[INVENTORY].replace("|---|---|---|---|\n", "|---|---|---|---|\n| 0 | SCR-10 | Splash | — |\n")
+        files["05-flows.md"] = files["05-flows.md"].replace(
+            "From: ENTRY:first-launch\nTo: SCR-01\nNav: replace\n",
+            "From: ENTRY:first-launch\nTo: SCR-10\nNav: replace\n\n#### FL-03.E20 · Splash done\nFrom: SCR-10\nTo: SCR-01\nNav: replace\n")
+        self.assert_clean(files)
 
     def test_wireframe_file_mirrors_screen_slug(self):
         files = build()
@@ -394,6 +434,21 @@ class TraceScan(unittest.TestCase):
         key = "04-wireframes/_assets.md"
         files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n", "Placed-on: SCR-01\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n")
         self.assert_error(files, "AST-01 needs one line")
+
+    def test_figma_asset_has_free_aspect_and_no_prompt(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        start = files[key].index("Source: generated")
+        end = files[key].index("\n## Self-check")
+        files[key] = (files[key][:start] + "Source: figma 40:2\n321:181 · 321 × 181 pt (@3x 963 × 543 px) · SCR-01\n"
+                      + files[key][end:])
+        self.assert_clean(files)
+
+    def test_asset_needs_a_source(self):
+        files = build()
+        key = "04-wireframes/_assets.md"
+        files[key] = files[key].replace("Source: generated\n", "")
+        self.assert_error(files, "AST-01 needs Source: figma <node id> | generated")
 
     def test_asset_hex_must_come_from_the_palette(self):
         files = build()
@@ -454,10 +509,17 @@ class TraceScan(unittest.TestCase):
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("| Touch target | 44 pt |", "| Touch target | 40 pt |")
         self.assert_error(files, "Touch target must be at least 44 pt")
 
-    def test_spacing_is_on_the_grid(self):
+    def test_odd_spacing_is_a_warning(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("| space.m | 16 |", "| space.m | 15 |")
-        self.assert_error(files, "Spacing scale space.m")
+        res = self.scan(files)
+        self.assertEqual(0, res.returncode, res.stdout)
+        self.assertIn("15 pt is odd", res.stdout)
+
+    def test_spacing_must_ascend(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("| space.m | 16 |", "| space.m | 6 |")
+        self.assert_error(files, "Spacing scale space.m: values must be pt and ascending")
 
     def test_imagery_palette_comes_from_color_palette(self):
         files = build()
@@ -511,6 +573,7 @@ class ShippedSpecSkills(unittest.TestCase):
             "market": "ios-prd/assets/00-market.template.md",
             "prd": "ios-prd/assets/01-prd.template.md",
             "dd": "ios-design-direction/assets/02-design-direction.template.md",
+            "components": "ios-design-direction/assets/02-components.template.md",
             "inventory": "ios-screens/assets/_inventory.template.md",
             "screen": "ios-screens/assets/SCR.template.md",
             "wireframe": "ios-wireframe/assets/WF.template.md",

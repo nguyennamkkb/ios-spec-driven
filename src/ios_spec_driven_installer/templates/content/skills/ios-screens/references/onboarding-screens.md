@@ -1,8 +1,8 @@
 # Splash and onboarding — knowledge for step 3 (screens)
 
-Read this file **before** building the screen inventory. The onboarding itself is designed with the `ios-onboarding` skill (philosophy, 7–13 screen sequence, personalization map, compliance); this file covers what `ios-screens` records. Splash and onboarding are handled **first**: inventoried first, numbered first, written first. Reason: this is every new user's first experience, and it decides when permissions are requested and which personalisation data the main screens will use. Done last, it usually becomes a "bolted-on" part that contradicts the main screens.
+Read this file **before** building the screen inventory. The onboarding itself is designed with the `ios-onboarding` skill (philosophy, 7–13 screen sequence, personalization map, compliance); this file covers what `ios-screens` records. Splash and onboarding are handled **first**: inventoried first, ordered first, written first. Reason: this is every new user's first experience, and it decides when permissions are requested and which personalisation data the main screens will use. Done last, it usually becomes a "bolted-on" part that contradicts the main screens.
 
-Splash and onboarding exist **only on the iPhone surface**. Watch, widget and extension surfaces never carry `Kind: splash` or `Kind: onboarding`; they are numbered after every iPhone screen.
+Splash and onboarding exist **only on the iPhone surface**. Watch, widget and extension surfaces never carry `Kind: splash` or `Kind: onboarding`; they are ordered after every iPhone screen.
 
 Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (read 2026-10-17).
 
@@ -15,7 +15,7 @@ Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human
 | **Launch screen** | A static system image shown the moment the app opens, then replaced by the first screen. It only makes the app *seem* to open fast. | **No.** Write one line in `_inventory.md`: which first screen the launch screen resembles |
 | **Splash** | A short brand image/moment *after* the app has finished launching. Optional. | Yes, `Kind: splash`, at most 1 |
 | **Onboarding** | The first-run argument: 7–13 steps that personalise, prove the promise and let the user do the core action once (`ios-onboarding`). Required. | Yes, `Kind: onboarding`, one SCR per step |
-| **Home** | The first main screen; onboarding hands over to it. | Yes, exactly one `Kind: home`, numbered right after the last onboarding step |
+| **Home** | The first main screen; onboarding hands over to it. | Yes, exactly one `Kind: home`, the inventory row right after the last onboarding step |
 
 Apple rules to keep:
 
@@ -35,7 +35,7 @@ A splash never: blocks returning users, shows on every launch, contains terms or
 
 ## 3. Designing the onboarding
 
-Invoke the `ios-onboarding` skill. It researches the category (Pinterest pattern batch, leaders' flows), writes the philosophy and aha moment, and picks 7–13 archetypes (welcome, goal and context questions, personalised insight, first-value action, permission priming, commitment, plan building, soft paywall when the PRD monetizes, handover), each justified by the personalization map. Record its output in `_inventory.md` `## Splash and onboarding`.
+Invoke the `ios-onboarding` skill. It reads the category leaders' flows, writes the philosophy and aha moment, and picks 7–13 archetypes (welcome, goal and context questions, personalised insight, first-value action, permission priming, commitment, plan building, soft paywall when the PRD monetizes, handover), each justified by the personalization map. Record its output in `_inventory.md` `## Splash and onboarding`.
 
 Never put in onboarding: terms/licences (the App Store shows them), how to use iOS or the device, questions that change nothing, rating prompts, required account/name/email unless the PRD is account-based, or a purchase prompt before the first-value step.
 
@@ -61,7 +61,7 @@ Use the SCR template like any screen, plus:
 - **Functional blocks**: **one idea** per step. Usually: a main content block (interaction or message), a primary action block, a skip block. A display-only block → `Static: true`.
 - **Archetype and map row**: the archetype from `ios-onboarding`, the principle it uses, and its personalization-map row (what the answer changes later).
 - **Image need**: role and reason, or "none" (`ios-onboarding` `onboarding-imagery.md`).
-- **Implementation options**: compare at least 2 researched ways for the step (pattern cards), assessed by time to first value and DD.
+- **Options**: compare at least 2 viable ways for the step, assessed by time to first value and DD.
 - **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart); the largest text size making content longer than the screen.
 - **Delight moments**: usually at the moment the user completes their first action, not in an illustration.
 

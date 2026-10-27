@@ -5,6 +5,7 @@ status: draft
 built_from:
   - 01-prd@X.Y
   - 00-market@X.Y
+figma: <file key> · <file name>
 updated: YYYY-MM-DD
 ---
 
@@ -20,44 +21,51 @@ updated: YYYY-MM-DD
 
 ## 2. Visual positioning
 
-### Visual research
-
-| Batch | Queries | Keeps | GROUPING verdict |
-|---|---|---|---|
-| `references/visual-research/b1-direction-<slug>/` | <q1>, <q2> | <n> | <group chosen + thesis> |
-
 ### Competitors
 
 | Competitor | Visual language | Weakness we answer (from reviews) | Gap |
 |---|---|---|---|
 | | | <cite MKT, or `Assumption:` when market is skipped> | |
 
-### Chosen direction
+### Direction
 
-**Chosen direction:** <name> — chosen by the user on YYYY-MM-DD. Reason: <user's why>
+**Direction:** <name> — confirmed by the user on YYYY-MM-DD from <n> screens in <file name>. Reason: <user's why>
 
-#### Direction <letter> · <name that describes the idea>
-informed-by: references/visual-research/b1-direction-<slug>/ANALYSIS.md#G1
-
+- Observations (node ids): <fact> (`12:40`, `18:2`) · <fact> (`12:51`, `20:7`)
 - Mental model:
 - Gesture vocabulary (signature gestures):
 - Information pacing:
 - Motion personality:
 - Navigation bet:
-- Entry path (cold start → first value):
 - Structural bet (assumes / sacrifices):
 - Anti-goal(s): <measurable prohibition>
 - Personality levers: density … · geometry … · contrast … · typography … · imagery … · whitespace … · layering … · motion …
-- Fits best: PER-.. · Serves best / worst: F-.. / F-..
+- Fits best: PER-..
 - On other targets:
 
 ### Identity Statement
 
 <One paragraph: with the logo hidden, what is unlike any competitor?>
 
-1. Visual signature:
-2. Interaction signature:
-3. Structural signature:
+1. Visual signature: <…> (`node id`, `node id`)
+2. Interaction signature: <…> (`node id`)
+3. Structural signature: <…> (`node id`)
+
+### Interaction rules
+
+| Rule | How it looks and behaves | Example node |
+|---|---|---|
+| Tappable text | <weight / colour / chevron that marks a text that acts> | <node id, or the 00-figma-todo row> |
+| Hit targets | ≥ 44 × 44 pt, also for icon-only and inline controls | |
+| Navigation chrome | <which screens show a tab bar, a navigation bar, back, close> | |
+| Dismissal | <how a sheet, the keyboard and a dialog close> | |
+| Paid lock | <how a locked feature looks to a free user and what a tap does — drop the row when nothing is sold> | |
+
+### Rejected patterns
+
+| Pattern | Seen at | Why rejected |
+|---|---|---|
+| <pattern the user disowned> | <node ids> | <user's reason> — fix in 00-figma-todo.md |
 
 ### Direction brief
 
@@ -69,20 +77,17 @@ informed-by: references/visual-research/b1-direction-<slug>/ANALYSIS.md#G1
   - DD-01 — <When … competes with …, … wins.>
   - DD-02 — <…>
 - Anti-goals: <measurable prohibitions>
+- Interaction rules: tappable text <…> · targets ≥ 44 pt · chrome <…> · dismissal <…> · lock <…>
 - Motifs: <signature motifs>
 - Tokens: <TOK names by group>
-
-### Directions archive
-
-| Direction | Why rejected | Why the winner wins |
-|---|---|---|
-| <name> | | |
+- Components: <CMP-NN names>
 
 ## 3. Design principles
 
 ### DD-01 · <principle name>
 Trace: PER-01
 Status: active
+Evidence: <node id>, <node id>
 
 **Arbitration:** When … competes with …, … wins.
 
@@ -93,25 +98,26 @@ Status: active
 
 Strategy: <Adopt — system styles + brand layer | Derive — new system>
 
-<!-- Foundations: the concrete values every screen, wireframe and line of SwiftUI is built from. Proposed here,
-     shown to the user, confirmed by the user's approval of this file. ios-trace computes the contrast.
-     The values below only show the format: replace every one from the chosen direction and its research. -->
+<!-- Foundations: the concrete values every screen, wireframe and line of SwiftUI is built from. Read from the Figma
+     file (clustered, confirmed by the user, written back as variables and styles). ios-trace computes the contrast.
+     The values below only show the format: replace every one with the file's values and variable ids. -->
 
 ### Color palette
 
-| Token | Role | Light | Dark | Against | Min |
-|---|---|---|---|---|---|
-| color.surface.primary | page ground | #FFFFFF | #101014 | — | — |
-| color.surface.secondary | grouped card ground | #F4F2EF | #1C1C20 | — | — |
-| color.text.primary | body and titles | #1C1C1E | #F5F5F7 | color.surface.primary | 4.5 |
-| color.text.secondary | captions, metadata | #5E5B57 | #A8A6A3 | color.surface.primary | 4.5 |
-| color.accent.primary | primary action, selection | #A4602A | #E2A06A | color.surface.primary | 3 |
-| color.accent.on | text on the accent | #FFFFFF | #1C1C1E | color.accent.primary | 4.5 |
-| color.border.subtle | separators, input boundary | #8E8A85 | #6E6B67 | color.surface.primary | 3 |
-| color.status.error | errors only | #C0362C | #FF7A6E | color.surface.primary | 4.5 |
+| Token | Role | Light | Dark | Against | Min | Figma |
+|---|---|---|---|---|---|---|
+| color.surface.primary | page ground | #FFFFFF | #101014 | — | — | color/surface/primary · VariableID:1:2 |
+| color.surface.secondary | grouped card ground | #F4F2EF | #1C1C20 | — | — | color/surface/secondary · VariableID:1:3 |
+| color.text.primary | body and titles | #1C1C1E | #F5F5F7 | color.surface.primary | 4.5 | color/text/primary · VariableID:1:4 |
+| color.text.secondary | captions, metadata | #5E5B57 | #A8A6A3 | color.surface.primary | 4.5 | color/text/secondary · VariableID:1:5 |
+| color.accent.primary | primary action, selection | #A4602A | #E2A06A | color.surface.primary | 3 | color/accent/primary · VariableID:1:6 |
+| color.accent.on | text on the accent | #FFFFFF | #1C1C1E | color.accent.primary | 4.5 | color/accent/on · VariableID:1:7 |
+| color.border.subtle | separators, input boundary | #8E8A85 | #6E6B67 | color.surface.primary | 3 | color/border/subtle · VariableID:1:8 |
+| color.status.error | errors only | #C0362C | #FF7A6E | color.surface.primary | 4.5 | color/status/error · VariableID:1:9 |
 
 <!-- Every color.* TOK has a row. Neutrals first, then accent, then status and scale colours (PRD §8 scales).
-     Against = the ground the colour sits on; Min = 4.5 for text, 3 for large text and non-text. -->
+     Against = the ground the colour sits on; Min = 4.5 for text, 3 for large text and non-text;
+     Figma = the variable name and id (Light / Dark modes). -->
 
 ### Type scale
 
@@ -156,6 +162,7 @@ Strategy: <Adopt — system styles + brand layer | Derive — new system>
 ### TOK-01 · color.surface.primary
 Trace: DD-01
 Status: active
+Figma: color/surface/primary · VariableID:1:2
 
 - Role:
 - Not for:
@@ -179,7 +186,7 @@ Status: active
 - Style: <S1–S9 from generating-oneshot-image-prompts style-library.md §2> · style block: <the filled sentence pasted into every prompt>
 - Character: <mascot or recurring figure with its sheet: shape, proportions, colours by hex, face, signature prop — or none>
 - Metaphors: <core action → picture · progress → picture · calm or empty → picture>
-- References: <2–3 KEEP images from spec/references/visual-research/ that show this style>
+- References: <node ids of 2–3 images already in the Figma file that show this style, or none yet>
 - Ground: <#RRGGBB = light screen background, e.g. color.surface.primary> · Ink: <#RRGGBB> · Accent: <#RRGGBB> — every hex taken from ### Color palette, confirmed by the user on YYYY-MM-DD
 
 ### Motion and haptics
@@ -234,19 +241,22 @@ Status: active
 
 ## Self-check
 
-- ⬜ Visual research ran first: ≥ 1 finished batch (KEEP rows + GROUPING verdict) is cited with `informed-by:`
-- ⬜ ≥ 3 structurally different directions were proposed, each with a structural bet, ≥ 1 quantified anti-goal and a research cite
-- ⬜ The user chose the direction (recorded with their reason); losers are in the archive; only the winner's card remains
-- ⬜ The Identity Statement has three signatures (visual, interaction, structural)
-- ⬜ The Direction brief lists the direction, signatures, every DD with its arbitration sentence, the anti-goals, motifs and TOK names
+- ⬜ The Figma file was connected and read; `figma:` is in the frontmatter
+- ⬜ The user confirmed the foundations, merges, gap values and components before anything was written to Figma
+- ⬜ Figma holds the variables (Light / Dark), styles and component sets; `audit_design` reports no raw value on the drawn screens
+- ⬜ Every Color palette row and colour `TOK` names its Figma variable and id
+- ⬜ Every `DD` has `Trace:`, `Evidence:` with ≥ 2 node ids, an arbitration sentence, Do and Don't; one covers surfaces and depth
+- ⬜ The Identity Statement has three signatures with node ids
+- ⬜ Interaction rules cover tappable text, hit targets, navigation chrome, dismissal and (paid plan) the lock
+- ⬜ The Direction brief lists the direction, signatures, every DD with its arbitration sentence, the anti-goals, interaction rules, motifs, TOK and CMP names
 - ⬜ Visual positioning cites MKT / competitor weaknesses, or is marked `Assumption:` when market is skipped
-- ⬜ Every `DD` has `Trace:`, an arbitration sentence, Do and Don't; one covers surfaces and depth
 - ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
-- ⬜ Foundations hold concrete values: Color palette (light + dark, contrast passes), Type scale (Dynamic Type styles), Spacing scale (4-pt grid), Layout metrics (margin, gaps, padding, control height, 44 pt targets, radii); the user saw and approved them
-- ⬜ Imagery: roles defined; style (style library), character, metaphors, references and the Imagery palette are confirmed by the user (hex values only here)
+- ⬜ Foundations hold concrete values: Color palette (light + dark, contrast passes), Type scale (Dynamic Type styles), Spacing scale, Layout metrics (margin, gaps, padding, control height, 44 pt targets, radii)
+- ⬜ Imagery: roles defined; style (style library), character, metaphors and the Imagery palette are confirmed by the user (hex values only here)
 - ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
 - ⬜ No specific screen is described
 - ⬜ No vague words without evidence
+- ⬜ Every open gap is a row in `00-figma-todo.md`
 - ⬜ (optional targets only) Each optional target has a subsection stating which DDs apply or are overridden
 - ⬜ (optional targets only) Every target-specific `TOK` traces a DD; watch/widget tokens cover small-size legibility and tinted/accented rendering
 

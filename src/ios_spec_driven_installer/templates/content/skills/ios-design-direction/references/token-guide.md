@@ -7,20 +7,22 @@ A token is a **meaningful name** for a design decision. Later steps call a token
 Before writing tokens, record one line in `## 4. Design tokens`:
 
 - **Adopt** — build on Apple's system styles (system colors, Dynamic Type styles, materials) and add only the brand layer. Default for most apps.
-- **Derive** — a new visual system from the chosen direction. Its quality bar may not be lower than Adopt: every group below is covered, light and dark, all states.
+- **Derive** — a new visual system read from the Figma screens. Its quality bar may not be lower than Adopt: every group below is covered, light and dark, all states.
 
 ## Foundations (concrete values)
 
-`## 4. Design tokens` opens with four tables that hold every concrete value of the system (the template shows the columns). Later layers cite tokens; the values live only here.
+`## 4. Design tokens` opens with four tables that hold every concrete value of the system (the template shows the columns). Every value is read from the Figma file — its variables and styles, or the raw values of the drawn screens clustered and then written back as variables (conventions 13.2). Later layers cite tokens; the values live only here and in Figma.
 
 | Table | Holds | Rules |
 |---|---|---|
-| `### Color palette` | Token · Role · Light · Dark · Against · Min | Light and dark hex for every `color.*` role; `Against` is the row it sits on; Min 4.5 for text, 3 for large text and non-text (WCAG 1.4.3 / 1.4.11). `ios-trace` computes the ratios. |
+| `### Color palette` | Token · Role · Light · Dark · Against · Min · Figma | Light and dark hex for every `color.*` role; `Against` is the row it sits on; Min 4.5 for text, 3 for large text and non-text (WCAG 1.4.3 / 1.4.11); Figma = the variable name and id. `ios-trace` computes the ratios. |
 | `### Type scale` | Token · Text style · Weight · Design · Use | Dynamic Type text styles only (`largeTitle` … `caption2`), so sizes follow the user's setting; one design per app unless a DD justifies a second. |
-| `### Spacing scale` | Token · pt · Use | Even values on a 4-pt grid, ascending (e.g. 4, 8, 12, 16, 24, 32, 48); 5–8 steps. |
+| `### Spacing scale` | Token · pt · Use | Ascending values, 5–8 steps, on a 4-pt grid where the screens allow (an odd value is kept only when the user confirms it; ios-trace warns). |
 | `### Layout metrics` | Metric · Value · Token · Note | At least: screen margin, section gap, card padding, control height, touch target (≥ 44 pt); plus list row height, corner radii per shape family, icon sizes. |
 
-How to choose them:
+How to read them:
+- **Cluster, then confirm.** Count every raw value on the drawn screens, merge near-duplicates (#F4F2EF and #F5F2EE are one colour; 15 and 16 pt are one gap) and show the user the merge list before anything is written to Figma.
+- **Fill the gaps the screens do not show** — the second appearance, error and status colours, a colour per PRD §8 scale value, pressed and disabled — by proposal: the user approves the value, it goes into Figma first, then into this file.
 - **From the direction, not a theme.** Airy directions use a larger step between groups (24–32 pt) and fewer containers; dense ones a tighter 8–12 pt rhythm. Warm directions shift neutrals warm (#F4F2EF rather than #F2F2F7); the accent comes from the signature motif.
 - **Dark mode is designed, not inverted.** Raise the dark ground slightly off black, lighten the accent until it holds 3:1, keep text at 4.5:1.
 - **iOS defaults as the floor.** Screen margins 16 pt (20 pt on wide phones), 44 pt minimum targets, Dynamic Type styles, continuous corners; deviate only with a DD.
@@ -63,6 +65,7 @@ Omit a state only with a written reason it cannot occur. Disabled is never shown
 ### TOK-04 · color.mood.low
 Trace: DD-02
 Status: active
+Figma: color/mood/low · VariableID:12:31
 
 - Role: marks a low mood level on every chart and label.
 - Not for: error states (use `color.status.error`), because a low mood is not "wrong".
@@ -72,6 +75,7 @@ Status: active
 
 ## Rules
 
+- Colour tokens carry `Figma: <variable name> · VariableID:<id>`; the Figma variable path mirrors the token name (`color.mood.low` ↔ `color/mood/low`).
 - The name states the **role**, not the **value**: `color.accent.positive` rather than `green`.
 - Add a "Not for" line whenever a token could be misused — this is where drawing agents go wrong most often.
 - Color tokens state their contrast target: text roles ≥ 4.5:1 (≥ 3:1 for large text), non-text roles (icons, borders, focus rings, chart marks) ≥ 3:1 — WCAG 1.4.3 / 1.4.11, checked in light and dark.
