@@ -160,6 +160,19 @@ final class LoginViewModel {
 }
 ```
 
+## Proven conventions
+
+Rules that held up across a shipped app's whole build; follow them unless the project's guide says otherwise.
+
+- **Loading vs refreshing.** `.loading` shows only on the first read, while no snapshot exists; a refresh keeps the current `.loaded` value on screen and swaps it when the new one arrives.
+- **Freshness.** Views never call `load()` from `onAppear`. They use `.task(id: container.dataRevision)`; a mutating ViewModel takes an `onChange` closure that the container wires to `dataRevision += 1`, so every screen reading that data reloads. Add a local tick for `scenePhase == .active` and day changes (`.NSCalendarDayChanged`) when the screen shows "today".
+- **Auxiliary data stays outside `ViewState`.** Secondary data (`habits: [HabitDay]?`) is its own optional property; its read failure degrades to `nil` or "—" instead of failing the screen.
+- **Intents vs loading.** User actions run in `Task { await viewModel.save() }`; `.task` is for loading only.
+- **Pure calculators.** Aggregation, scoring and rules live in `nonisolated` case-less enums with static functions (`InsightCalculator.summary(entries:calendar:)`); the ViewModel is the only impure layer. Calendar, `now` and `UserDefaults` are injected so tests are deterministic.
+- **Routes carry payloads.** `AppRoute` cases hold what the destination needs (`.entryDetail(day:)`), not ids of nested models.
+- **Previews from the ViewModel.** Each ViewModel has a DEBUG `static func preview(_ state: …) -> Self` built on mock services seeded synchronously (a mock `init(stored:)`), never in an unstructured `Task`, which races the first load. `#Preview`s use only these factories and cover every row of the screen's `## States`.
+- **One message queue.** Toasts go through one app-wide FIFO queue (one visible at a time, fixed durations, swipe to dismiss); tests assert the whole queue, because a follow-up toast changes it. An Undo rides on its toast: the pending delete commits when that toast stops being current, on background, on disappear, and before edit mode; durations are injectable so tests pass `.zero`.
+
 ## When you DON'T need a ViewModel
 
 A screen that only displays data passed in, does no I/O, and has no complex state (About, static detail, components) → View + local `@State` is enough. Don't create an empty ViewModel just to look "proper".

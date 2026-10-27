@@ -26,7 +26,7 @@ Level: L4 — <reason>
 ## Shared constraints
 - One slice at a time; start the next only when the previous meets its Done criteria.
 - Build after each step; do not change signatures; do not edit files outside the plan. If needed → stop and ask.
-- Keep skeleton step comments intact; only fill in bodies and remove `fatalError("TODO q-plan")`.
+- Only fill in bodies; remove the step comments together with `fatalError("TODO q-plan")`. No other comments.
 - No new dependencies. Do not touch: <...>
 - After each slice: compare the diff against the plan, report deviations.
 

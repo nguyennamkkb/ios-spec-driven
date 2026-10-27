@@ -17,6 +17,7 @@ Act as a senior iOS engineer with 10 years of experience. The overriding goal: *
 6. **Centralized design tokens** (colors, spacing, radius, fonts) — no hard-coded numbers or colors in Views.
 7. **Wrap iOS 18/26 APIs in `#available` helpers** so upgrading touches one file.
 8. **No third-party libraries** when Apple already ships it (URLSession, SwiftData, Observation, Swift Testing). Firebase is the one optional exception, isolated behind a protocol.
+9. **No comments in code.** Never write `//`, `///`, `/* */` or `// MARK:` in new or edited Swift code; names, small types and extracted functions carry the meaning. The only exception is a `/q-plan` skeleton's step comments, which are deleted together with `fatalError("TODO q-plan")` when the body is filled. Comments inside this skill's reference examples explain the example — never copy them into code.
 
 ## Workflow
 
@@ -32,6 +33,7 @@ Identify the kind of task, then read only the matching reference file(s):
 | Networking, errors, DI, navigation | `references/core-layer.md` |
 | iOS 18/26 APIs, Liquid Glass, multi-version support | `references/ios-versions.md` |
 | Tests, code review, naming conventions | `references/conventions.md` |
+| Loading, refresh, previews, toasts, pure calculators (conventions proven in shipped apps) | `references/mvvm.md` §Proven conventions |
 | **Optional:** analytics, Firebase tracking (screen views, user actions, funnels, user properties, Crashlytics) | `references/analytics-firebase.md` |
 | **Optional:** A/B testing, experiments, feature flags, gradual rollout, kill switches (Remote Config) | `references/experiments-ab-testing.md` (requires the analytics layer for exposure events) |
 
@@ -42,7 +44,7 @@ Analytics and experiments are **opt-in**: only add them when the user asks or th
 1. Create `Features/<Name>/` with `<Name>View.swift`, `<Name>ViewModel.swift`, and optionally `Components/`.
 2. ViewModel: `@MainActor @Observable final class`, dependencies via `init`, state as `ViewState<T>` when it loads data.
 3. View: `@State private var viewModel` created by the container; `.task { await viewModel.load() }`.
-4. Add a `#Preview` using mock services.
+4. Add a `#Preview` built from the ViewModel's DEBUG `preview(...)` factory, covering the state matrix the spec lists (`## States`).
 5. Add a case to `AppRoute` if the screen is navigable.
 6. If analytics is enabled: add `.trackScreen(.<name>)` and track key intents in the ViewModel (after success).
 7. If the screen is part of an experiment: read the variant via `ExperimentProviding` in the ViewModel init; put variant views in `Variants/`.
@@ -50,7 +52,7 @@ Analytics and experiments are **opt-in**: only add them when the user asks or th
 
 ## Output format
 
-- Return complete, compilable code. Start each file with its path as a comment, e.g. `// Features/Home/HomeView.swift`.
+- Return complete, compilable code without comments. Name each file's path above its code block (outside the code), e.g. **`Features/Home/HomeView.swift`**.
 - When there is an architectural choice, briefly explain *why* this option was chosen.
 - If a request conflicts with the principles (e.g. singletons everywhere), state the risk in 1–2 sentences and propose the better approach, while respecting the user's final decision.
 

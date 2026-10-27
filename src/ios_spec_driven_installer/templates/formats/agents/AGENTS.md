@@ -64,9 +64,37 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
+## Building from the spec
+
+- **Never invent.** Every colour, size, spacing, radius, string and behaviour has a source in Figma or `spec/`. Missing → read more of both; still missing → record a change request (`spec/00-change-requests.md`) or ask.
+- **Figma vs spec** (spec conventions 13.2): appearance (colour, type, layout, drawn states) follows Figma; behaviour (flows, edge cases, errors, haptics, Reduce Motion, accessibility) follows the spec. Every disagreement is recorded as a change request; the user accepts or rejects it.
+- **Copy** is quoted verbatim from the screen's `## Copy`; its `area.screen.element` keys are the localization keys.
+- **Tokens and images come from Figma**, never from screenshots: tokens from its variables and styles (`get_design_system`) into the project's token files; images with `export_assets` as PNG 1x/2x/3x into the asset catalogue under the names of `spec/04-wireframes/_assets.md`. Check that no export is empty — a hidden instance exports blank, so export its main component. Never hard-code a value a token covers; add a token only when a matching Figma variable exists.
+- **No comments in code** — no `//`, `///`, `/* */` or `// MARK:` in new or edited Swift. The only exception is a `/q-plan` skeleton's step comments, deleted with `fatalError("TODO q-plan")` when the body is filled.
+- **Plans:** implement `/q-plan` plans one slice at a time; a slice starts only when the previous one meets its Done criteria. With subagents: the lead writes a compiling skeleton and owns the shared files, the spec and the change requests; one agent takes models, services, ViewModels and tests (plus a DEBUG `preview(...)` factory per ViewModel), one takes views, components, Figma assets and previews; no two agents edit the same file; the lead reviews the whole diff against Figma and the spec before committing.
+- **Build and test** only with the `xcodebuild-runner` skill. Routine verification is the build plus unit tests; UI tests run only for the screens a change touched (map in Project facts), the whole UI bundle only after a large plan or on request.
+- **Xcode project:** never add a target by hand-editing `project.pbxproj`; the user creates targets in Xcode. Do not run the app on a simulator unless asked.
+- **Git:** stage only your own paths; leave another session's uncommitted files alone.
+
+## Project facts
+
+<!-- Filled by ios-spec when the spec hands over to code. A value still written as <…> is unknown: ask, never guess. -->
+
+- Bundle id: `<com.example.app>` · App Group: `<group.com.example.app or none>` · Scheme: `<App>` · Unit-test target: `<AppTests>` · UI-test target: `<AppUITests>`
+- Figma file and spec: the `figma:` line of `spec/02-design-direction.md`; the spec lives in `<spec/>`
+- Token files: colour `<path>` · type `<path>` · spacing and radius `<path>` · motion `<path>`
+- Asset catalogue: `<App/Resources/Assets.xcassets>`
+- Localization: `<String Catalog path or strings files>` · areas `<common, onboarding, …>`
+- UI tests per screen:
+
+  | Changed area | UI tests |
+  |---|---|
+  | `<Screen name>` | `<Class/testName>` |
+
 ## Toolkit Skills (invoke by name)
 
 - Invoke the `ios-spec` skill to start, resume or check the iOS spec — it routes to the right step. The spec is written by the `ios-*` skills, one per step, in this order: `ios-prd` → `ios-design-direction` → `ios-screens` → `ios-wireframe` → `ios-flow` → `ios-logic` → `ios-roadmap`. `ios-prd` first offers optional market research (`spec/00-market.md`), then writes the PRD with iPhone as the base target plus optional watchOS, widget and app-extension targets. `ios-design-direction` reads the Figma file with the user's first screens through the figma-agent MCP (it stops without one) and turns it into foundations, components and principles; `ios-wireframe` draws every screen and state in that file and syncs the node ids back into the spec. Screens and wireframes follow splash → a 7–13 screen onboarding designed with `ios-onboarding` → home → inner screens, and every image is art-directed with `ios-app-imagery` (surface, concept, composition, checks) and prompted with `generating-oneshot-image-prompts`. Each step writes into `spec/` in English and refuses to run until the previous step is `approved`. `ios-trace` checks IDs and traceability throughout.
 - Invoke the `project-recon` skill to map an unfamiliar codebase into RECON.md (what it does, how it runs, layering, flows, risks) before editing, adding features, or estimating.
 - Invoke the `ios-swiftui-architect` skill to design and write iOS SwiftUI code (MVVM, iOS 17/18/26) or review SwiftUI code.
+- Invoke the `q-plan` skill before coding a change, and the `xcodebuild-runner` skill for every build and test.
 - Always invoke skills by name; read a skill's SKILL.md file directly only when the harness has no skill invocation.

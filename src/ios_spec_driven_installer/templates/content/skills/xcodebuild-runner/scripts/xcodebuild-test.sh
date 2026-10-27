@@ -148,29 +148,44 @@ test_command=(
 if [ "${#test_selection_args[@]}" -gt 0 ]; then
     test_command+=("${test_selection_args[@]}")
 fi
-"${test_command[@]}" > "$test_log" 2>&1 &
+# Keep the Mac awake for the whole run: an idle sleep pauses xcodebuild and
+# the simulator, and the run then looks hung for as long as the Mac sleeps.
+caffeinate -i -w "$$" < /dev/null > /dev/null 2>&1 &
+
+"${test_command[@]}" > "$test_log" 2>&1 < /dev/null &
 xcodebuild_pid=$!
-(
-    sleep "$timeout_seconds"
-    if kill -0 "$xcodebuild_pid" 2>/dev/null; then
+
+# Poll a wall-clock deadline in this shell instead of a background `sleep`
+# watchdog: a backgrounded `sleep` outlives the script and keeps the caller's
+# stdout pipe open, so `script | sed` waits for it to finish.
+deadline=$((start_time + timeout_seconds))
+while kill -0 "$xcodebuild_pid" 2>/dev/null; do
+    if [ "$(date +%s)" -ge "$deadline" ]; then
         touch "$timeout_marker"
-        "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1
+        "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
+        break
     fi
-) &
-watchdog_pid=$!
+    sleep 1
+done
 wait "$xcodebuild_pid" 2>/dev/null || test_exit=$?
-kill "$watchdog_pid" 2>/dev/null || true
-wait "$watchdog_pid" 2>/dev/null || true
 end_time=$(date +%s)
 test_time=$((end_time - start_time))
+cp "$test_log" "$project_dir/.build-cli/last-test.log" 2>/dev/null || true
 
 test_summary=$(grep -E 'Executed [0-9]+ tests?, with [0-9]+ failures?' "$test_log" | tail -1 || true)
 test_count=$(printf '%s\n' "$test_summary" | sed -nE 's/.*Executed ([0-9]+) tests?, with.*/\1/p')
 failure_count=$(printf '%s\n' "$test_summary" | sed -nE 's/.*with ([0-9]+) failures?.*/\1/p')
-test_count=${test_count:-0}
-failure_count=${failure_count:-0}
-compile_errors=$(grep -E 'error:' "$test_log" | grep -v -E '^[[:space:]]{8,}error:|swiftinterface|swiftmodule|could not read priors|sendLog|print\(|/Pods/|SourcePackages/|\.build/checkouts/' || true)
-test_failures=$(grep -E "Test Case '.*' failed|:[0-9]+: error:" "$test_log" || true)
+# Swift Testing has no XCTest "Executed N tests" line. It ends with
+# "✔/✘ Test run with N tests in M suites …" and marks each failed test with
+# "✘ Test name() failed"; parallel runs print "Test case '…' failed" instead.
+swift_test_count=$(grep -E 'Test run with [0-9]+ tests?' "$test_log" | tail -1 | sed -nE 's/.*Test run with ([0-9]+) tests?.*/\1/p' || true)
+swift_failure_count=$(grep -cE "^✘ Test [^ ]+\(.*\) failed|^Test case '.*' failed" "$test_log" || true)
+test_count=$(( ${test_count:-0} + ${swift_test_count:-0} ))
+failure_count=$(( ${failure_count:-0} + ${swift_failure_count:-0} ))
+# Only compiler-shaped errors ("error: …" or "path:line:col: error: …"); runtime
+# log lines such as "save failed with error: …" are not build errors.
+compile_errors=$(grep -E '(^|: )error:' "$test_log" | grep -v -E '^[[:space:]]{8,}error:|swiftinterface|swiftmodule|could not read priors|sendLog|print\(|/Pods/|SourcePackages/|\.build/checkouts/' || true)
+test_failures=$(grep -E "Test Case '.*' failed|^Test case '.*' failed|recorded an issue|:[0-9]+: error:" "$test_log" || true)
 warnings=$(grep -E 'warning:' "$test_log" | grep -v -E '^[[:space:]]{8,}warning:|swiftinterface|swiftmodule|DEBUG_INFORMATION_FORMAT|Skipping duplicate build file|no rule to process file|Could not read priors|/Pods/|SourcePackages/|\.build/checkouts/' | head -50 || true)
 compile_error_count=$(printf '%s\n' "$compile_errors" | grep -c 'error:' || true)
 warning_count=$(printf '%s\n' "$warnings" | grep -c 'warning:' || true)
@@ -182,6 +197,10 @@ if [ -f "$timeout_marker" ]; then
     echo "[STATUS] TIMEOUT"
     echo "[TEST_TIME] ${test_time}s"
     echo "[HINT] The run exceeded ${timeout_seconds}s and was stopped to release simulator resources."
+    echo "[LOG] $project_dir/.build-cli/last-test.log"
+    echo
+    echo "[LAST_LINES]"
+    tail -n 15 "$test_log" | cut -c1-300
     exit 3
 fi
 if [ "$test_exit" -eq 0 ]; then

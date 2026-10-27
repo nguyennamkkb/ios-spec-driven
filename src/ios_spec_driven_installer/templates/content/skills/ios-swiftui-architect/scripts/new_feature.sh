@@ -46,34 +46,24 @@ TRACK_LINE=""
 $ANALYTICS && TRACK_LINE="        .trackScreen(.${CAMEL})"
 
 cat > "$DIR/${NAME}ViewModel.swift" <<EOF
-// Features/$NAME/${NAME}ViewModel.swift
 import Observation
 
 @MainActor
 @Observable
 final class ${NAME}ViewModel {
-    // MARK: State
-    // TODO: replace String with the real model type
     private(set) var state: ViewState<String> = .idle
-
-    // MARK: Dependencies
-    // @ObservationIgnored private let service: SomeServiceProtocol
 
     init() {}
 
-    // MARK: Intents
     func load() async {
         guard !state.isLoading else { return }
         state = .loading
-        // do { state = .loaded(try await service.fetch()) }
-        // catch { state = .failed(error.userMessage) }
         state = .loaded("$NAME")
     }
 }
 EOF
 
 cat > "$DIR/${NAME}View.swift" <<EOF
-// Features/$NAME/${NAME}View.swift
 import SwiftUI
 
 struct ${NAME}View: View {

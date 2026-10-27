@@ -50,11 +50,16 @@ Create or edit real files in the project, matching the agreed signatures:
 - Write step comments only for functions with real logic: branching, async, error handling, order-sensitive work. Obvious functions get only the TODO.
 - Comments say **what** to do, not near-code; max 6 steps per function.
 - The build must pass after the skeleton is created.
+- Step comments are the only comments allowed in the project's code, and they are temporary: they disappear with `fatalError("TODO q-plan")` when the body is filled.
+
+## Executing L3/L4 plans
+
+When the plan is implemented by subagents, follow `references/slice-execution.md` (lead + logic + UI lanes, file ownership, gates, spec upkeep).
 
 ## Constraints for the implementing agent
 
 Listed in the Constraints section of L3/L4 plans; the implementing agent follows them for L2 as well:
 - Follow the Order; build after each step and fix errors immediately.
 - Do not change agreed signatures; do not edit files outside the plan. If needed → stop and ask.
-- Keep skeleton step comments intact; only fill in function bodies.
+- Only fill in function bodies; delete each body's step comments together with its `fatalError("TODO q-plan")`. Write no other comments.
 - When done, compare the diff against the plan and report any deviations.

@@ -147,6 +147,8 @@ UDID=$(echo "$SIM_OUTPUT" | grep "^\[UDID\]" | awk '{print $2}')
 # ============================================================
 
 echo "[BUILDING]..."
+# Keep the Mac awake while building; an idle sleep pauses xcodebuild.
+caffeinate -i -w "$$" < /dev/null > /dev/null 2>&1 &
 START_TIME=$(date +%s)
 NUM_CORES=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
 if [ "$NUM_CORES" -gt 8 ]; then NUM_CORES=8; fi

@@ -43,7 +43,18 @@ Pass `--scheme` whenever the app scheme is known. Auto-detection prefers the pro
 
 ### Test timeout
 
-Tests run serially on one simulator destination and default to a five-minute timeout. Use `--timeout SECONDS` only for a known long-running suite. A timed-out run is stopped and returns `[STATUS] TIMEOUT`.
+Tests run serially on one simulator destination and default to a five-minute timeout. Use `--timeout SECONDS` only for a known long-running suite. A timed-out run is stopped and returns `[STATUS] TIMEOUT`. The timeout is measured in wall-clock time, the Mac is kept awake with `caffeinate` for the length of a build or test run, and the full log of the last test run is kept at `.build-cli/last-test.log` (a timeout also prints its last lines).
+
+### Reading results
+
+- `[TESTS]` counts XCTest and Swift Testing results. When in doubt, trust the exit code and `.build-cli/last-test.log` (`grep "passed on"`), not the counter.
+- A `TIMEOUT` after the tests had already finished is not a failure: read the log.
+- A failing suite is reproduced test by test with `--only-testing <Target>/<Class>/<test>` before the code is blamed.
+- Editor (SourceKit) diagnostics such as "No such module 'Testing'" are indexing noise; only this runner's build result counts.
+
+### UI tests are targeted
+
+Every UI test relaunches the app, so a whole UI bundle costs minutes. Routine verification is the build plus the unit-test target (`--only-testing <UnitTests>`). Run UI tests only when asked, and then only those of the screens the change touched (`--only-testing` may repeat); run the whole UI bundle after a large plan or on request. Keep a map of screen → UI tests in the project guide.
 
 ### Find the scheme when it is unknown
 

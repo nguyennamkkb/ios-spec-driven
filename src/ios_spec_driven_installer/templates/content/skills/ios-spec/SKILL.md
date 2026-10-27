@@ -57,12 +57,13 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFI
 | 3 | ios-screens | 03-screens/ | not started | blocked by step 2 |
 ```
 
-Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, and the Figma connection (`figma_status`) when step 2, 3 or 4 is next.
+Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, the Figma connection (`figma_status`) when step 2, 3 or 4 is next, and — once step 7 is approved — how many `<…>` values are still unfilled under `## Project facts` in the project guide (`CLAUDE.md` / `AGENTS.md`).
 
 ## Rules
 
-- Never write or edit spec files; never set `status: approved` — only the user approves (conventions 10.4).
+- Never write or edit spec files; never set `status: approved` — only the user approves (conventions 10.4). The one file this skill writes is the project guide's `## Project facts` (below).
 - Never skip a step or run a downstream skill while its gate fails; each skill refuses anyway.
 - Never answer a step's questions on the user's behalf (foundations, inventory, names, paid boundary).
 - When steps 3–4 are delegated to subagents, remind the owning skill's rule: every brief carries the Direction brief from `02-design-direction.md`, and every returned file is checked against it before it is accepted (conventions 14).
-- After step 7 is approved, suggest `/q-plan` for `PH-01` with the phase's ID list as context.
+- After step 7 is approved, fill `## Project facts` in the project guide (`CLAUDE.md` and/or `AGENTS.md` at the project root): read what the Xcode project already states (`xcodebuild -list` for schemes and targets, `-showBuildSettings` for `PRODUCT_BUNDLE_IDENTIFIER`, the entitlements for the App Group, the existing token, asset and localization files), ask the user for the rest in one message, and leave a value as `<…>` only when the user does not know it yet — never guess one. The guide is not a spec file; this is the one file this skill writes.
+- Then suggest `/q-plan` for `PH-01` with the phase's ID list as context.

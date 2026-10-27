@@ -24,7 +24,7 @@ struct XView: View {
     // 3. Stored input properties
     // 4. init (if needed)
     // 5. body
-    // 6. Private subviews (// MARK: - Subviews)
+    // 6. Private subviews
     // 7. Private functions
 }
 // 8. #Preview
@@ -35,8 +35,8 @@ struct XView: View {
 - `private` by default; widen only when needed.
 - `final class` for every class not designed for inheritance.
 - `struct` for models; case-less `enum` for namespaces (`AppSpacing`).
-- User-facing strings go through a String Catalog (`Localizable.xcstrings`); `Text("key")` localizes automatically.
-- Don't comment what the code already says; comment *why*.
+- User-facing strings go through a String Catalog (`Localizable.xcstrings`); `Text("key")` localizes automatically. In a spec-driven project the keys are the `area.screen.element` keys of the screen's `## Copy`, and the English value is quoted verbatim from it.
+- No comments in code (SKILL.md principle 9): if a line needs explaining, rename or extract until it does not.
 - Share one SwiftLint/SwiftFormat config when the team has more than one person.
 
 ## Testing with Swift Testing
@@ -70,6 +70,8 @@ struct ProductListViewModelTests {
     }
 }
 ```
+
+Test rules: suites are `@MainActor` structs with hand-written stub repositories, a fixed UTC Gregorian calendar and an explicit `now`; assertions on user-facing text quote the English copy verbatim from the spec.
 
 Testing priority: ViewModels (logic + error mapping + tracked events) > Services (decoding against sample JSON) > UI tests for critical flows (sign-in, checkout).
 
