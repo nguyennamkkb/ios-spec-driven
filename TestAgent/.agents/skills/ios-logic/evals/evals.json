@@ -1,0 +1,23 @@
+{
+  "skill_name": "ios-logic",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The flows are approved. Write the logic for the whole mood tracker app.",
+      "expected_output": "spec/06-logic/ holds FR-<group>.md files and data-model.md; every non-static SCR.B has an FR; FRs use EARS with measurable ACs; state machines exist for streaks and reminders; scan shows no layer-06 errors.",
+      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/04-wireframes/", "spec/05-flows.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "Just go ahead and write iCloud sync logic for the mood data.",
+      "expected_output": "If the NFR says local-only storage: the agent points out the contradiction with the NFR, raises a CR, and writes no sync FR.",
+      "files": ["spec/01-prd.md", "spec/06-logic/FR-checkin.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "The PRD has targets: iphone, widget. Write the logic for the home-screen widget that shows today's mood.",
+      "expected_output": "An FR group (e.g. FR-widget.md) states what the app writes to the shared App Group container, which events trigger a widget timeline reload, and what the widget shows when the shared store is empty; the widget tap's open-app edge has an FR stating what the app receives; every FR traces the widget SCR.B or the FL.E where it happens and has measurable ACs; data-model.md ## Storage names the entities in the App Group container; the cross-target self-check items are ✅.",
+      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/05-flows.md"]
+    }
+  ]
+}

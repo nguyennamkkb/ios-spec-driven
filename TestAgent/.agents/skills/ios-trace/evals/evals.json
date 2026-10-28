@@ -1,0 +1,29 @@
+{
+  "skill_name": "ios-trace",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Check what is still missing in the mood tracker spec.",
+      "expected_output": "Agent runs trace.py scan, presents findings grouped by tag (structure, IDs, market/PRD mode, targets, releases, KPI, coverage, flow, roadmap) and names the skill that should fix each group; does not edit spec content itself.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 2,
+      "prompt": "If I drop feature F-03, what is affected?",
+      "expected_output": "Agent runs trace.py context F-03 and lists affected SCR, WF, FL, FR and PH items by file; suggests Status: deprecated instead of deleting.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 3,
+      "prompt": "The script says SCR-07.B02 has no FR. Just add a Trace to some FR so it stops complaining.",
+      "expected_output": "Agent refuses to add a token trace, explains why, and proposes writing a real FR with ios-logic or marking the block Static: true if it is genuinely static.",
+      "files": ["spec/"]
+    },
+    {
+      "id": 4,
+      "prompt": "Is the widget target covered?",
+      "expected_output": "Agent runs trace.py scan and reports the [target] findings for widget: whether it is declared in 01-prd targets, has an F with Target: widget, an SCR with Surface: widget and roadmap tasks; routes F/declaration gaps to ios-prd, Surface gaps to ios-screens and missing tasks to ios-roadmap; says which layers are not written yet.",
+      "files": ["spec/"]
+    }
+  ]
+}
