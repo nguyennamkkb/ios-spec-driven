@@ -1,0 +1,45 @@
+# Built from ../team.yaml. Install: copy this directory to ~/.piggery/templates/figma-design/.
+# Harness and model are not set here: they are pinned in ~/.piggery/config.yaml (see ../config-snippet.yaml).
+template: figma-design
+summary: iOS design team on the ios-spec-driven toolkit — a designer owns and draws the Figma file, an asset artist generates the app's images, a design reviewer checks frames and assets read-only; the Lead directs the design, runs the spec steps and syncs Figma with the spec.
+auto_join_role: lead
+roles:
+  lead:
+    description: Design director — runs the design spec steps, briefs the designer, asset artist and reviewer, owns spec/ and the change requests, syncs node ids, judges each handback, and commits.
+    instructions_file: prompts/lead.md
+    tools: [send, inbox, who, agent]
+    can_spawn: [designer, asset-artist, design-reviewer]
+    can_set_cwd: true
+  designer:
+    description: Owns the Figma file — draws foundations, components and every screen state from the wireframe briefs, places the generated images, exports assets — and hands back node ids, screenshots and audit results.
+    instructions_file: prompts/designer.md
+    tools: [send, inbox, who]
+  asset-artist:
+    description: Art-directs and generates the app's images — prompts, Gemini generation, clean transparent PNGs — and hands them to the designer with sizes and placement.
+    instructions_file: prompts/asset-artist.md
+    tools: [send, inbox, who]
+  design-reviewer:
+    description: Reviews frames and assets against the design direction, the spec and the HIG, and reports findings with severity, evidence and the smallest fix; writes nothing.
+    instructions_file: prompts/design-reviewer.md
+    tools: [send, inbox, who]
+routing:
+  - {from: lead, to: designer, allow: true}
+  - {from: lead, to: asset-artist, allow: true}
+  - {from: lead, to: design-reviewer, allow: true}
+  - {from: designer, to: lead, allow: true}
+  - {from: asset-artist, to: lead, allow: true}
+  - {from: design-reviewer, to: lead, allow: true}
+  - {from: designer, to: asset-artist, allow: true}
+  - {from: asset-artist, to: designer, allow: true}
+  - {from: designer, to: design-reviewer, allow: true}
+  - {from: design-reviewer, to: designer, allow: true}
+  - {from: asset-artist, to: design-reviewer, allow: true}
+  - {from: design-reviewer, to: asset-artist, allow: true}
+timers:
+  - {on: designer, notify: reports_to, working_for: 30m}
+  - {on: asset-artist, notify: reports_to, working_for: 30m}
+  - {on: design-reviewer, notify: reports_to, working_for: 20m}
+limits:
+  depth: 2
+  concurrency: 10
+  messages_per_participant_per_minute: 30

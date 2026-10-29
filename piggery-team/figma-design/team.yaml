@@ -1,0 +1,27 @@
+# The design team for an iOS app built with the ios-spec-driven toolkit, declared once.
+# The lead reads it on "khởi động team" and builds the template + config pins from it.
+# Another project wants other harnesses: copy this folder, rename `template`, change the roles.
+template: figma-design             # template name = the key for the pins in ~/.piggery/config.yaml
+roles:
+  lead:
+    harness: claude                # the session that founds the team (it chooses its own model)
+    skills: [ios-spec, ios-design-direction, ios-screens, ios-wireframe, ios-onboarding, ios-app-imagery, ios-trace]
+    owns: the design plan, spec/ (design direction, screens, wireframe briefs, _assets.md), change requests, node-id sync, commits
+  designer:
+    harness: claude                # needs the figma-agent MCP
+    model: claude-opus-5-5
+    count: 1
+    skills: [figma-ui-flow, figma-agent-tools, ios-wireframe]
+    owns: the Figma file (the only role that writes it), spec/00-figma-todo.md, assets exported from Figma
+  asset-artist:
+    harness: claude                # needs the gemini-image MCP
+    model: claude-opus-5-5
+    count: 1
+    skills: [ios-app-imagery, generating-oneshot-image-prompts, app-asset-generator]
+    owns: image prompts and the generated transparent PNGs (the designer places them in Figma)
+  design-reviewer:
+    harness: omp                   # omp has figma-agent globally; reads only
+    model: inherit                 # inherit = omp's own default
+    count: 1
+    skills: [mobile-ui-master]
+    duty: Reviews frames and assets against the design direction, the spec and the HIG; writes nothing.
