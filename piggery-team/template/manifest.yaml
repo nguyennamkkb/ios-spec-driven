@@ -1,40 +1,64 @@
-# Built from ../team.yaml. Install: copy this directory to ~/.piggery/templates/ios-spec-driven/.
+# Built from ../team.yaml. Install: copy this directory to ~/.piggery/templates/ios-app/.
 # Harness and model are not set here: they are pinned in ~/.piggery/config.yaml (see ../config-snippet.yaml).
-template: ios-spec-driven
-summary: ios-spec-driven team — a claude engineer changes skills and code, an omp reviewer reads the diff and an omp tester runs the checks; the Lead holds the plan and integrates.
+template: ios-app
+summary: iOS app team on the ios-spec-driven toolkit — a designer owns Figma and the image assets, two engineers split logic and UI, a reviewer checks diffs against Figma and the spec, a tester builds and runs the tests; the Lead holds the plan and the skeleton and integrates.
 auto_join_role: lead
 roles:
   lead:
-    description: Splits the goal into scopes with one owner each, briefs the engineer, reviewer and tester, weighs their evidence, judges each handback, and integrates.
+    description: Plans with q-plan, writes the compiling skeleton, owns shared files, the spec and the change requests, briefs every role, judges each handback, and commits.
     instructions_file: prompts/lead.md
     tools: [send, inbox, who, agent]
-    can_spawn: [engineer, reviewer, tester]
+    can_spawn: [designer, engineer-logic, engineer-ui, reviewer, tester]
     can_set_cwd: true
-  engineer:
-    description: Owns one scope of skills or code; changes it, runs the project checks, and hands back the diff with real check results.
-    instructions_file: prompts/engineer.md
+  designer:
+    description: Owns the Figma file — draws and fixes screens, components and foundations, generates and exports image assets — and hands back node ids and asset names.
+    instructions_file: prompts/designer.md
+    tools: [send, inbox, who]
+  engineer-logic:
+    description: Owns models, services, ViewModels and their unit tests for one slice; builds and tests, and hands back the diff with real results.
+    instructions_file: prompts/engineer-logic.md
+    tools: [send, inbox, who]
+  engineer-ui:
+    description: Owns views, components, previews and token files for one slice, matched to Figma; builds, and hands back the diff with real results.
+    instructions_file: prompts/engineer-ui.md
     tools: [send, inbox, who]
   reviewer:
-    description: Reads one diff hunk by hunk against the repo and reports findings with severity, evidence and the smallest fix; edits nothing.
+    description: Reads one diff hunk by hunk against the repo, Figma and the spec, and reports findings with severity, evidence and the smallest fix; edits nothing.
     instructions_file: prompts/reviewer.md
     tools: [send, inbox, who]
   tester:
-    description: Runs one change through the project checks and its edge cases and reports bugs with reproduction steps and evidence; does not edit the code.
+    description: Builds and runs the unit tests and the touched screens' UI tests through xcodebuild-runner, and reports bugs with reproduction steps and evidence; does not edit the code.
     instructions_file: prompts/tester.md
     tools: [send, inbox, who]
 routing:
-  - {from: lead, to: engineer, allow: true}
-  - {from: engineer, to: lead, allow: true}
+  - {from: lead, to: designer, allow: true}
+  - {from: lead, to: engineer-logic, allow: true}
+  - {from: lead, to: engineer-ui, allow: true}
   - {from: lead, to: reviewer, allow: true}
-  - {from: reviewer, to: lead, allow: true}
   - {from: lead, to: tester, allow: true}
+  - {from: designer, to: lead, allow: true}
+  - {from: engineer-logic, to: lead, allow: true}
+  - {from: engineer-ui, to: lead, allow: true}
+  - {from: reviewer, to: lead, allow: true}
   - {from: tester, to: lead, allow: true}
-  - {from: engineer, to: reviewer, allow: true}
-  - {from: reviewer, to: engineer, allow: true}
-  - {from: engineer, to: tester, allow: true}
-  - {from: tester, to: engineer, allow: true}
+  - {from: designer, to: engineer-ui, allow: true}
+  - {from: engineer-ui, to: designer, allow: true}
+  - {from: engineer-logic, to: engineer-ui, allow: true}
+  - {from: engineer-ui, to: engineer-logic, allow: true}
+  - {from: engineer-logic, to: reviewer, allow: true}
+  - {from: engineer-ui, to: reviewer, allow: true}
+  - {from: designer, to: reviewer, allow: true}
+  - {from: reviewer, to: engineer-logic, allow: true}
+  - {from: reviewer, to: engineer-ui, allow: true}
+  - {from: reviewer, to: designer, allow: true}
+  - {from: engineer-logic, to: tester, allow: true}
+  - {from: engineer-ui, to: tester, allow: true}
+  - {from: tester, to: engineer-logic, allow: true}
+  - {from: tester, to: engineer-ui, allow: true}
 timers:
-  - {on: engineer, notify: reports_to, working_for: 20m}
+  - {on: designer, notify: reports_to, working_for: 30m}
+  - {on: engineer-logic, notify: reports_to, working_for: 20m}
+  - {on: engineer-ui, notify: reports_to, working_for: 20m}
   - {on: reviewer, notify: reports_to, working_for: 20m}
   - {on: tester, notify: reports_to, working_for: 20m}
 limits:
