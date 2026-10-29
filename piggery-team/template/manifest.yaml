@@ -1,0 +1,43 @@
+# Built from ../team.yaml. Install: copy this directory to ~/.piggery/templates/ios-spec-driven/.
+# Harness and model are not set here: they are pinned in ~/.piggery/config.yaml (see ../config-snippet.yaml).
+template: ios-spec-driven
+summary: ios-spec-driven team — a claude engineer changes skills and code, an omp reviewer reads the diff and an omp tester runs the checks; the Lead holds the plan and integrates.
+auto_join_role: lead
+roles:
+  lead:
+    description: Splits the goal into scopes with one owner each, briefs the engineer, reviewer and tester, weighs their evidence, judges each handback, and integrates.
+    instructions_file: prompts/lead.md
+    tools: [send, inbox, who, agent]
+    can_spawn: [engineer, reviewer, tester]
+    can_set_cwd: true
+  engineer:
+    description: Owns one scope of skills or code; changes it, runs the project checks, and hands back the diff with real check results.
+    instructions_file: prompts/engineer.md
+    tools: [send, inbox, who]
+  reviewer:
+    description: Reads one diff hunk by hunk against the repo and reports findings with severity, evidence and the smallest fix; edits nothing.
+    instructions_file: prompts/reviewer.md
+    tools: [send, inbox, who]
+  tester:
+    description: Runs one change through the project checks and its edge cases and reports bugs with reproduction steps and evidence; does not edit the code.
+    instructions_file: prompts/tester.md
+    tools: [send, inbox, who]
+routing:
+  - {from: lead, to: engineer, allow: true}
+  - {from: engineer, to: lead, allow: true}
+  - {from: lead, to: reviewer, allow: true}
+  - {from: reviewer, to: lead, allow: true}
+  - {from: lead, to: tester, allow: true}
+  - {from: tester, to: lead, allow: true}
+  - {from: engineer, to: reviewer, allow: true}
+  - {from: reviewer, to: engineer, allow: true}
+  - {from: engineer, to: tester, allow: true}
+  - {from: tester, to: engineer, allow: true}
+timers:
+  - {on: engineer, notify: reports_to, working_for: 20m}
+  - {on: reviewer, notify: reports_to, working_for: 20m}
+  - {on: tester, notify: reports_to, working_for: 20m}
+limits:
+  depth: 2
+  concurrency: 10
+  messages_per_participant_per_minute: 30
