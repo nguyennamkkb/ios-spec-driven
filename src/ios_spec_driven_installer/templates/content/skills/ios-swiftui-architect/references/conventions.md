@@ -73,7 +73,7 @@ struct ProductListViewModelTests {
 
 Test rules: suites are `@MainActor` structs with hand-written stub repositories, a fixed UTC Gregorian calendar and an explicit `now`; assertions on user-facing text quote the English copy verbatim from the spec.
 
-Testing priority: ViewModels (logic + error mapping + tracked events) > Services (decoding against sample JSON) > UI tests for critical flows (sign-in, checkout).
+Testing priority: ViewModels (logic + error mapping + tracked events) > Services (decoding against sample JSON) > UI tests for critical flows (sign-in, checkout) and for every gesture or drawing bug. Bug fixes, UI-test harness, pixel and frame assertions: `testing.md`.
 
 ## SwiftUI code review checklist
 
