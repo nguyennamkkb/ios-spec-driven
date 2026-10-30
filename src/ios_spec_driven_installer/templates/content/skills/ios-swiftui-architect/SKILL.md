@@ -29,6 +29,7 @@ Identify the kind of task, then read only the matching reference file(s):
 | New screen / feature | `references/mvvm.md` (run `scripts/new_feature.sh` if a shell is available) |
 | UI building, reusable components | `references/ui-components.md` |
 | Color, size, layout, View extensions | `references/extensions.md` |
+| SwiftUI screen layout (overflow, safe area, keyboard, Dynamic Type, iPad, rotation, overlays, canvas) | `references/layout.md` (full detail: `swiftui-layout` skill) |
 | Helpers (logging, haptics, keychain, formatting…) | `references/helpers.md` |
 | Networking, errors, DI, navigation | `references/core-layer.md` |
 | iOS 18/26 APIs, Liquid Glass, multi-version support | `references/ios-versions.md` |
