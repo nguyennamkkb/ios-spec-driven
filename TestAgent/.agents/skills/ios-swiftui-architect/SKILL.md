@@ -29,10 +29,12 @@ Identify the kind of task, then read only the matching reference file(s):
 | New screen / feature | `references/mvvm.md` (run `scripts/new_feature.sh` if a shell is available) |
 | UI building, reusable components | `references/ui-components.md` |
 | Color, size, layout, View extensions | `references/extensions.md` |
+| SwiftUI screen layout (overflow, safe area, keyboard, Dynamic Type, iPad, rotation, overlays, canvas) | `references/layout.md` (full detail: `swiftui-layout` skill) |
 | Helpers (logging, haptics, keychain, formatting…) | `references/helpers.md` |
 | Networking, errors, DI, navigation | `references/core-layer.md` |
 | iOS 18/26 APIs, Liquid Glass, multi-version support | `references/ios-versions.md` |
 | Tests, code review, naming conventions | `references/conventions.md` |
+| Bug fixes, UI tests, gestures/canvas, layout alignment, "it passes but the screen is wrong" | `references/testing.md` |
 | Loading, refresh, previews, toasts, pure calculators (conventions proven in shipped apps) | `references/mvvm.md` §Proven conventions |
 | **Optional:** analytics, Firebase tracking (screen views, user actions, funnels, user properties, Crashlytics) | `references/analytics-firebase.md` |
 | **Optional:** A/B testing, experiments, feature flags, gradual rollout, kill switches (Remote Config) | `references/experiments-ab-testing.md` (requires the analytics layer for exposure events) |
@@ -48,7 +50,7 @@ Analytics and experiments are **opt-in**: only add them when the user asks or th
 5. Add a case to `AppRoute` if the screen is navigable.
 6. If analytics is enabled: add `.trackScreen(.<name>)` and track key intents in the ViewModel (after success).
 7. If the screen is part of an experiment: read the variant via `ExperimentProviding` in the ViewModel init; put variant views in `Variants/`.
-8. Write at least one ViewModel test with Swift Testing.
+8. Write at least one ViewModel test with Swift Testing. Decisions a view makes (which source, which regions, where a control sits) go into pure functions with their own tests; gesture and drawing behaviour gets a UI test that asserts frames or pixels (`references/testing.md`).
 
 ## Output format
 

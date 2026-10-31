@@ -5,6 +5,8 @@ set -euo pipefail
 scheme_override=""
 only_testing=()
 timeout_seconds="${XCODEBUILD_TEST_TIMEOUT:-300}"
+finish_grace_seconds="${XCODEBUILD_FINISH_GRACE:-15}"
+stall_seconds="${XCODEBUILD_STALL_SECONDS:-180}"
 
 usage() {
     echo "Usage: $0 [--scheme NAME] [--only-testing IDENTIFIER]... [--timeout SECONDS]"
@@ -154,13 +156,45 @@ caffeinate -i -w "$$" < /dev/null > /dev/null 2>&1 &
 
 "${test_command[@]}" > "$test_log" 2>&1 < /dev/null &
 xcodebuild_pid=$!
+echo "[LIVE_LOG] $test_log"
 
 # Poll a wall-clock deadline in this shell instead of a background `sleep`
 # watchdog: a backgrounded `sleep` outlives the script and keeps the caller's
 # stdout pipe open, so `script | sed` waits for it to finish.
+# xcodebuild sometimes prints its final result ("** TEST … **", XCTest's
+# "Test Suite 'Selected tests' …" or Swift Testing's "Test run with N tests …")
+# and then never exits, or stops writing while the simulator sits idle. Both used to wait
+# for the full deadline: stop after a short grace once the result line is
+# out, and treat a log that has not grown for stall_seconds as hung.
+finish_pattern="\\*\\* TEST (SUCCEEDED|FAILED|EXECUTE FAILED|INTERRUPTED) \\*\\*|^Test Suite '(Selected tests|All tests)' (passed|failed)|Test run with [0-9]+ tests?.* (passed|failed)"
 deadline=$((start_time + timeout_seconds))
+finished_at=""
+finished_hung=no
+stalled=no
+last_size=-1
+last_growth=$start_time
 while kill -0 "$xcodebuild_pid" 2>/dev/null; do
-    if [ "$(date +%s)" -ge "$deadline" ]; then
+    now=$(date +%s)
+    size=$(wc -c < "$test_log" 2>/dev/null || echo 0)
+    if [ "$size" -ne "$last_size" ]; then
+        last_size=$size
+        last_growth=$now
+    fi
+    if [ -z "$finished_at" ] && grep -qE "$finish_pattern" "$test_log"; then
+        finished_at=$now
+    fi
+    if [ -n "$finished_at" ] && [ $((now - finished_at)) -ge "$finish_grace_seconds" ]; then
+        finished_hung=yes
+        "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
+        break
+    fi
+    if [ -z "$finished_at" ] && [ $((now - last_growth)) -ge "$stall_seconds" ]; then
+        stalled=yes
+        touch "$timeout_marker"
+        "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
+        break
+    fi
+    if [ "$now" -ge "$deadline" ]; then
         touch "$timeout_marker"
         "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
         break
@@ -168,6 +202,9 @@ while kill -0 "$xcodebuild_pid" 2>/dev/null; do
     sleep 1
 done
 wait "$xcodebuild_pid" 2>/dev/null || test_exit=$?
+if [ "$finished_hung" = yes ]; then
+    if grep -qE "\\*\\* TEST (FAILED|EXECUTE FAILED|INTERRUPTED) \\*\\*|^Test Suite '(Selected tests|All tests)' failed|Test run with [0-9]+ tests?.* failed" "$test_log"; then test_exit=1; else test_exit=0; fi
+fi
 end_time=$(date +%s)
 test_time=$((end_time - start_time))
 cp "$test_log" "$project_dir/.build-cli/last-test.log" 2>/dev/null || true
@@ -193,10 +230,17 @@ cache_corrupt=no
 grep -qE '(swiftinterface|swiftmodule).*error' "$test_log" && cache_corrupt=yes || true
 
 echo
+if [ "$finished_hung" = yes ]; then
+    echo "[HINT] xcodebuild printed its result but did not exit within ${finish_grace_seconds}s; it was stopped."
+fi
 if [ -f "$timeout_marker" ]; then
     echo "[STATUS] TIMEOUT"
     echo "[TEST_TIME] ${test_time}s"
-    echo "[HINT] The run exceeded ${timeout_seconds}s and was stopped to release simulator resources."
+    if [ "$stalled" = yes ]; then
+        echo "[HINT] The log did not grow for ${stall_seconds}s before any result line; the run was stopped as hung."
+    else
+        echo "[HINT] The run exceeded ${timeout_seconds}s and was stopped to release simulator resources."
+    fi
     echo "[LOG] $project_dir/.build-cli/last-test.log"
     echo
     echo "[LAST_LINES]"
