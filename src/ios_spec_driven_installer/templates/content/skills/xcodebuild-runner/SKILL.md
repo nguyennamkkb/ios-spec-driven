@@ -43,17 +43,17 @@ Pass `--scheme` whenever the app scheme is known. Auto-detection prefers the pro
 
 ### Test timeout
 
-Tests run serially on one simulator destination and default to a five-minute timeout. Use `--timeout SECONDS` only for a known long-running suite. A timed-out run is stopped and returns `[STATUS] TIMEOUT`. The timeout is measured in wall-clock time, the Mac is kept awake with `caffeinate` for the length of a build or test run, and the full log of the last test run is kept at `.build-cli/last-test.log` (a timeout also prints its last lines).
+Tests run serially on one simulator destination and default to a fifteen-minute timeout (`XCODEBUILD_TEST_TIMEOUT`). Each test also has its own allowance (`XCODEBUILD_TEST_ALLOWANCE`, default 120 s, rounded up to whole minutes by Xcode): a stuck test is ended by XCTest and reported as a failure instead of holding the run until the deadline. Use `--timeout SECONDS` only for a known long-running suite. A timed-out run is stopped and returns `[STATUS] TIMEOUT`. The timeout is measured in wall-clock time, the Mac is kept awake with `caffeinate` for the length of a build or test run, and the full log of the last test run is kept at `.build-cli/last-test.log` (a timeout also prints its last lines).
 
 The runner also ends a run early instead of waiting for the deadline:
-- once the result line is printed (`** TEST … **`, XCTest's `Test Suite 'Selected tests' passed/failed`, or Swift Testing's `Test run with N tests … passed/failed`) and xcodebuild has not exited within `XCODEBUILD_FINISH_GRACE` seconds (default 15), it is stopped and the status comes from that line, with a `[HINT]`;
+- once the result line is printed (`** TEST … **`, XCTest's `Test Suite 'Selected tests' passed/failed`, or Swift Testing's `Test run with N tests … passed/failed`) for every test bundle that started (unit and UI tests are separate bundles, each with its own `Selected tests` result), and xcodebuild has not exited after the log has been quiet for `XCODEBUILD_FINISH_GRACE` seconds (default 30), or the deadline arrives, it is stopped and the status comes from that line, with a `[HINT]`;
 - when the log has not grown for `XCODEBUILD_STALL_SECONDS` (default 180) before any result line, the run is stopped as `[STATUS] TIMEOUT` with a stall hint.
 - `[LIVE_LOG]` prints the live log path at the start, so a long run can be followed with `tail -f`.
 
 ### Reading results
 
 - `[TESTS]` counts XCTest and Swift Testing results. When in doubt, trust the exit code and `.build-cli/last-test.log` (`grep "passed on"`), not the counter.
-- A `TIMEOUT` after the tests had already finished is not a failure: read the log.
+- `TIMEOUT` now means no result line was ever printed; a run whose result line is out always reports `SUCCESS` or `FAILED`.
 - A failing suite is reproduced test by test with `--only-testing <Target>/<Class>/<test>` before the code is blamed.
 - Editor (SourceKit) diagnostics such as "No such module 'Testing'" are indexing noise; only this runner's build result counts.
 

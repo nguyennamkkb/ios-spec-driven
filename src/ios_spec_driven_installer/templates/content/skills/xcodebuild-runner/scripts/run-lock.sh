@@ -35,6 +35,10 @@ acquire_run_lock() {
 
 release_run_lock() {
     [ -n "$RUN_LOCK_PATH" ] || return 0
+    # Only the holder releases: a run that got BUSY must not delete the
+    # active run's lock on exit, or the next run reclaims it and kills the
+    # active xcodebuild.
+    [ "$(sed -n '1p' "$RUN_LOCK_PATH/pid" 2>/dev/null)" = "$$" ] || return 0
     rm -f "$RUN_LOCK_PATH/pid"
     rmdir "$RUN_LOCK_PATH" 2>/dev/null || true
 }

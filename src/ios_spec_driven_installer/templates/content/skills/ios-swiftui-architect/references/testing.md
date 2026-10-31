@@ -21,7 +21,7 @@ Goal: a test fails exactly when the user would see the bug. Read this before wri
 | Something is not drawn / drawn blank | UI test | pixel difference inside the element's frame |
 | A gesture does nothing (inside, outside, handle, pinch, rotate) | UI test | element frame before vs after |
 | Two things should line up | UI test | `abs(a.frame.midY - b.frame.midY) <= 2` |
-| Controls overlap or move with the keyboard | UI test | frames before/after the keyboard opens |
+| Controls overlap or move with the keyboard | UI test | frames before the keyboard opens and after **each** way it closes (Done, Return, tap outside, panel switch); one path passing proves nothing about the others |
 
 Unit tests run in seconds on every change; UI tests take ~30–40 s each, so run only the suites of the screens a change touched.
 

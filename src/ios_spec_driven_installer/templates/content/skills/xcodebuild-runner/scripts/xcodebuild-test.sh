@@ -4,9 +4,10 @@ set -euo pipefail
 
 scheme_override=""
 only_testing=()
-timeout_seconds="${XCODEBUILD_TEST_TIMEOUT:-300}"
-finish_grace_seconds="${XCODEBUILD_FINISH_GRACE:-15}"
+timeout_seconds="${XCODEBUILD_TEST_TIMEOUT:-900}"
+finish_grace_seconds="${XCODEBUILD_FINISH_GRACE:-30}"
 stall_seconds="${XCODEBUILD_STALL_SECONDS:-180}"
+test_allowance_seconds="${XCODEBUILD_TEST_ALLOWANCE:-120}"
 
 usage() {
     echo "Usage: $0 [--scheme NAME] [--only-testing IDENTIFIER]... [--timeout SECONDS]"
@@ -142,6 +143,8 @@ test_command=(
     -configuration Debug
     -parallel-testing-enabled NO
     -maximum-concurrent-test-simulator-destinations 1
+    -test-timeouts-enabled YES
+    -default-test-execution-time-allowance "$test_allowance_seconds"
     COMPILER_INDEX_STORE_ENABLE=NO
     ONLY_ACTIVE_ARCH=YES
     BUILD_LIBRARY_FOR_DISTRIBUTION=NO
@@ -167,6 +170,19 @@ echo "[LIVE_LOG] $test_log"
 # for the full deadline: stop after a short grace once the result line is
 # out, and treat a log that has not grown for stall_seconds as hung.
 finish_pattern="\\*\\* TEST (SUCCEEDED|FAILED|EXECUTE FAILED|INTERRUPTED) \\*\\*|^Test Suite '(Selected tests|All tests)' (passed|failed)|Test run with [0-9]+ tests?.* (passed|failed)"
+suite_started_pattern="Test Suite '(Selected tests|All tests)' started"
+suite_ended_pattern="Test Suite '(Selected tests|All tests)' (passed|failed)"
+# Unit and UI tests run as separate bundles, each printing its own
+# "Selected tests" result, so a result line only means the run is over when
+# every started suite has ended.
+run_finished() {
+    grep -qE "\\*\\* TEST (SUCCEEDED|FAILED|EXECUTE FAILED|INTERRUPTED) \\*\\*" "$test_log" && return 0
+    grep -qE "$finish_pattern" "$test_log" || return 1
+    local started ended
+    started=$(grep -cE "$suite_started_pattern" "$test_log" || true)
+    ended=$(grep -cE "$suite_ended_pattern" "$test_log" || true)
+    [ "$ended" -ge "$started" ]
+}
 deadline=$((start_time + timeout_seconds))
 finished_at=""
 finished_hung=no
@@ -180,10 +196,12 @@ while kill -0 "$xcodebuild_pid" 2>/dev/null; do
         last_size=$size
         last_growth=$now
     fi
-    if [ -z "$finished_at" ] && grep -qE "$finish_pattern" "$test_log"; then
-        finished_at=$now
+    if run_finished; then
+        finished_at=${finished_at:-$now}
+    else
+        finished_at=""
     fi
-    if [ -n "$finished_at" ] && [ $((now - finished_at)) -ge "$finish_grace_seconds" ]; then
+    if [ -n "$finished_at" ] && [ $((now - finished_at)) -ge "$finish_grace_seconds" ] && [ $((now - last_growth)) -ge "$finish_grace_seconds" ]; then
         finished_hung=yes
         "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
         break
@@ -195,6 +213,11 @@ while kill -0 "$xcodebuild_pid" 2>/dev/null; do
         break
     fi
     if [ "$now" -ge "$deadline" ]; then
+        if run_finished; then
+            finished_hung=yes
+            "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
+            break
+        fi
         touch "$timeout_marker"
         "$script_dir/kill-processes.sh" "--$target_type" "$target_path" >> "$test_log" 2>&1 || true
         break
@@ -209,9 +232,10 @@ end_time=$(date +%s)
 test_time=$((end_time - start_time))
 cp "$test_log" "$project_dir/.build-cli/last-test.log" 2>/dev/null || true
 
-test_summary=$(grep -E 'Executed [0-9]+ tests?, with [0-9]+ failures?' "$test_log" | tail -1 || true)
+test_summary=$(grep -E 'Executed [0-9]+ tests?, with ([0-9]+ tests? skipped and )?[0-9]+ failures?' "$test_log" | tail -1 || true)
 test_count=$(printf '%s\n' "$test_summary" | sed -nE 's/.*Executed ([0-9]+) tests?, with.*/\1/p')
-failure_count=$(printf '%s\n' "$test_summary" | sed -nE 's/.*with ([0-9]+) failures?.*/\1/p')
+skipped_count=$(printf '%s\n' "$test_summary" | sed -nE 's/.*with ([0-9]+) tests? skipped and.*/\1/p')
+failure_count=$(printf '%s\n' "$test_summary" | sed -nE 's/.*(with|and) ([0-9]+) failures?.*/\2/p')
 # Swift Testing has no XCTest "Executed N tests" line. It ends with
 # "✔/✘ Test run with N tests in M suites …" and marks each failed test with
 # "✘ Test name() failed"; parallel runs print "Test case '…' failed" instead.
@@ -231,7 +255,7 @@ grep -qE '(swiftinterface|swiftmodule).*error' "$test_log" && cache_corrupt=yes 
 
 echo
 if [ "$finished_hung" = yes ]; then
-    echo "[HINT] xcodebuild printed its result but did not exit within ${finish_grace_seconds}s; it was stopped."
+    echo "[HINT] xcodebuild printed its result but did not exit; it was stopped and the status comes from the result line."
 fi
 if [ -f "$timeout_marker" ]; then
     echo "[STATUS] TIMEOUT"
@@ -250,6 +274,7 @@ fi
 if [ "$test_exit" -eq 0 ]; then
     echo "[STATUS] SUCCESS"
     echo "[TESTS] $test_count"
+    [ -n "$skipped_count" ] && echo "[SKIPPED] $skipped_count"
     echo "[FAILURES] 0"
     echo "[ERRORS] $compile_error_count"
     echo "[WARNINGS] $warning_count"
@@ -265,6 +290,7 @@ fi
 
 echo "[STATUS] FAILED"
 echo "[TESTS] $test_count"
+[ -n "$skipped_count" ] && echo "[SKIPPED] $skipped_count"
 echo "[FAILURES] $failure_count"
 echo "[ERRORS] $compile_error_count"
 echo "[WARNINGS] $warning_count"

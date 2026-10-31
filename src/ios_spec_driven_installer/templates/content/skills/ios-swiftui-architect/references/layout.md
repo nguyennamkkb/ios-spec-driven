@@ -71,6 +71,7 @@ Rules: background never sizes content; canvas never pushes chrome; chrome never 
 | Overflow/clipping | child chose larger than proposed; missing `.clipped()` |
 | Layout jump on show/hide | `if` where space should be kept → use `.opacity` |
 | Keyboard covers input | input row not following keyboard; missing `.scrollDismissesKeyboard` |
+| Bottom bar stuck at the old keyboard height after an input overlay closes | screen under the overlay still follows the keyboard → `.ignoresSafeArea(.keyboard)` on it; only the overlay's input row follows |
 | Touch target too small | visible shape <44 pt without second frame |
 | Handle unreachable | handle inside rotated/scaled container |
 | Text truncation at AX5 | fixed height; missing scroll path |
