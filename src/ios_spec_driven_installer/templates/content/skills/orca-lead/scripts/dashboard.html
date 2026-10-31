@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Board</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --surface: #fcfcfb;
+  --surface-2: #efeee9;
+  --line: #e2e0d8;
+  --text: #0b0b0b;
+  --text-2: #52514e;
+  --text-3: #7a7973;
+  --accent: #2a78d6;
+  --s-todo: #a3a29b;
+  --s-running: #2a78d6;
+  --s-review: #fab219;
+  --s-blocked: #ec835a;
+  --s-done: #0ca30c;
+  --s-failed: #d03b3b;
+  --s-cancelled: #c9c8c1;
+  --shadow: 0 1px 2px rgba(20, 20, 15, .06), 0 4px 16px rgba(20, 20, 15, .05);
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #31312e;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8d8c84; --accent: #3987e5;
+    --s-todo: #6f6e68; --s-running: #3987e5; --s-cancelled: #45443f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #31312e;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8d8c84; --accent: #3987e5;
+  --s-todo: #6f6e68; --s-running: #3987e5; --s-cancelled: #45443f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+h1 { font-size: 22px; letter-spacing: -.01em; margin: 0; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 0 0 12px; font-weight: 600; }
+.meta { color: var(--text-3); font-size: 12px; display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+html, body { overflow-x: hidden; }
+.panel { min-width: 0; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--s-done); box-shadow: 0 0 0 0 rgba(12, 163, 12, .5); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(12, 163, 12, 0); } 100% { box-shadow: 0 0 0 0 rgba(12, 163, 12, 0); } }
+@media (prefers-reduced-motion: reduce) { .pulse, .live-dot { animation: none !important; } }
+.spacer { flex: 1; }
+.controls { display: flex; gap: 8px; align-items: center; }
+select, button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--text-3); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { position: relative; overflow: hidden; }
+.tile .k { color: var(--text-2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.tile .v { font-size: 30px; font-weight: 650; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tile .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-2); margin-bottom: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.plan-row { display: grid; grid-template-columns: minmax(110px, 180px) 1fr 52px; gap: 12px; align-items: center; padding: 7px 0; }
+.plan-row + .plan-row { border-top: 1px dashed var(--line); }
+.plan-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stack { display: flex; gap: 2px; height: 14px; }
+.stack i { display: block; height: 100%; min-width: 4px; }
+.stack i:first-child { border-radius: 4px 0 0 4px; }
+.stack i:last-child { border-radius: 0 4px 4px 0; }
+.stack i:only-child { border-radius: 4px; }
+.pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 12px; }
+.agents { display: grid; gap: 10px; }
+.agent { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.avatar { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; position: relative; }
+.live-dot { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--surface-2); animation: pulse 2s infinite; }
+.agent .t { font-weight: 600; font-size: 13px; }
+.agent .s { color: var(--text-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elapsed { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--text-2); text-align: right; }
+.empty { color: var(--text-3); font-size: 13px; padding: 12px 4px; }
+.board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 4px; }
+.col { background: var(--surface-2); border-radius: 12px; padding: 10px; min-height: 120px; }
+.col-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 2px 4px 10px; }
+.col-h .n { margin-left: auto; color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 9px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.card .id { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+.card .title { font-weight: 600; font-size: 13px; margin: 2px 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--line); white-space: nowrap; }
+.chip.mono { font-family: var(--mono); }
+.note { font-size: 12px; color: var(--text-2); margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.timeline { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+.timeline li { display: grid; grid-template-columns: 62px 14px 1fr; gap: 8px; padding: 6px 0; font-size: 12.5px; }
+.timeline .when { color: var(--text-3); font-variant-numeric: tabular-nums; text-align: right; }
+.timeline .rail { position: relative; display: flex; justify-content: center; }
+.timeline .rail::before { content: ""; position: absolute; top: 14px; bottom: -14px; width: 2px; background: var(--line); }
+.timeline li:last-child .rail::before { display: none; }
+.timeline .rail .dot { margin-top: 4px; position: relative; }
+.timeline .what b { font-family: var(--mono); font-weight: 600; font-size: 11.5px; }
+.timeline .what .n { color: var(--text-2); }
+dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(620px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+dialog::backdrop { background: rgba(10, 10, 8, .35); }
+.dlg-h { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; }
+.dlg-b { padding: 14px 18px 18px; max-height: 70vh; overflow: auto; }
+.kv { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; font-size: 13px; margin-bottom: 14px; }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; word-break: break-all; }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+#tip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface); font-size: 12px; padding: 6px 9px; border-radius: 7px; opacity: 0; transition: opacity .1s; z-index: 10; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Agent Board</h1>
+    <div class="meta"><span class="pulse"></span><span id="updated"></span></div>
+    <div class="spacer"></div>
+    <div class="controls">
+      <select id="plan" aria-label="Plan"></select>
+      <button id="theme" type="button" aria-label="Toggle light and dark">◐</button>
+    </div>
+  </header>
+  <section class="tiles" id="tiles"></section>
+  <section class="grid2">
+    <div class="panel">
+      <h2>Agents at work</h2>
+      <div class="agents" id="agents"></div>
+    </div>
+    <div class="panel">
+      <h2>Progress by plan</h2>
+      <div class="legend" id="legend"></div>
+      <div id="plans"></div>
+    </div>
+  </section>
+  <section class="panel" style="margin-bottom:16px">
+    <h2>Task board</h2>
+    <div class="board" id="board"></div>
+  </section>
+  <section class="panel">
+    <h2>Recent activity</h2>
+    <ul class="timeline" id="timeline"></ul>
+  </section>
+</div>
+<dialog id="dlg"></dialog>
+<div id="tip" role="tooltip"></div>
+<script>
+const BOARD = /*BOARD*/{"tasks": []}/*END*/;
+const STATUS = {
+  todo: { label: "To do", icon: "⬜" },
+  running: { label: "Running", icon: "🔵" },
+  review: { label: "Review", icon: "🟡" },
+  blocked: { label: "Blocked", icon: "⛔" },
+  done: { label: "Done", icon: "✅" },
+  failed: { label: "Failed", icon: "❌" },
+  cancelled: { label: "Cancelled", icon: "⏹" }
+};
+const ORDER = ["todo", "running", "review", "blocked", "done", "failed", "cancelled"];
+const COLUMNS = [["todo"], ["running"], ["review"], ["blocked", "failed"], ["done", "cancelled"]];
+const ROLE_HUE = { logic: "#2a78d6", ui: "#8a5cd6", engineer: "#2a78d6", tester: "#1baf7a", fixer: "#eb6834", translator: "#e87ba4", reviewer: "#5b6b7f", asset: "#c98500", research: "#199e9e", lead: "#3d3d3a" };
+const color = s => `var(--s-${s})`;
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const base = p => (p || "").split("/").filter(Boolean).pop() || "";
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+function ago(iso) {
+  if (!iso) return "";
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return `${Math.floor(s)}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`;
+  return `${Math.floor(s / 86400)}d`;
+}
+const lastNote = t => [...(t.history || [])].reverse().find(h => h.note)?.note;
+function since(t) {
+  const h = t.history || [];
+  let i = h.length - 1;
+  while (i > 0 && h[i - 1].status === t.status) i--;
+  return h[i]?.at || t.updated;
+}
+const initials = t => (t.agent || t.executor || "?").replace(/^claude\//, "").split(/[\/\-]/)[0].slice(0, 2).toUpperCase();
+
+function chips(t) {
+  const out = [`<span class="chip" style="border-color:${ROLE_HUE[t.role] || "var(--line)"}">${esc(t.role)}</span>`, `<span class="chip">${esc(t.executor)}</span>`];
+  if (t.agent) out.push(`<span class="chip">${esc(t.agent)}</span>`);
+  if (t.files?.length) out.push(`<span class="chip">${t.files.length} files</span>`);
+  if (t.deps?.length) out.push(`<span class="chip mono">← ${esc(t.deps.join(", "))}</span>`);
+  if (t.sha) out.push(`<span class="chip mono">${esc(t.sha.slice(0, 7))}</span>`);
+  return `<div class="chips">${out.join("")}</div>`;
+}
+
+function render() {
+  const plan = document.getElementById("plan").value;
+  const tasks = BOARD.tasks.filter(t => !plan || t.plan === plan);
+  const count = s => tasks.filter(t => t.status === s).length;
+
+  document.getElementById("updated").textContent = BOARD.updated ? `updated ${new Date(BOARD.updated).toLocaleString()} · ${ago(BOARD.updated)} ago` : "no data yet";
+
+  const tiles = [
+    ["Total", tasks.length, "var(--text-3)"],
+    ["Running", count("running"), color("running")],
+    ["Review", count("review"), color("review")],
+    ["Blocked / failed", count("blocked") + count("failed"), color("blocked")],
+    ["Done", count("done"), color("done")]
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([k, v, c]) => `<div class="panel tile"><div class="bar" style="background:${c}"></div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  const active = tasks.filter(t => t.status === "running" || t.status === "review");
+  document.getElementById("agents").innerHTML = active.length ? active.map(t => `
+    <div class="agent" data-id="${t.id}">
+      <div class="avatar" style="background:${ROLE_HUE[t.role] || "#5b6b7f"}">${esc(initials(t))}${t.status === "running" ? `<span class="live-dot" style="background:${color("running")}"></span>` : ""}</div>
+      <div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="s">${STATUS[t.status].icon} ${STATUS[t.status].label} · ${esc(t.id)} · ${esc(t.agent || t.executor)}${t.worktree ? " · " + esc(base(t.worktree)) : ""}</div><div class="s">${esc(lastNote(t) || "")}</div></div>
+      <div class="elapsed">${ago(since(t))}</div>
+    </div>`).join("") : `<div class="empty">No agent is working.</div>`;
+
+  const shown = ORDER.filter(s => BOARD.tasks.some(t => t.status === s));
+  document.getElementById("legend").innerHTML = shown.map(s => `<span><i class="dot" style="background:${color(s)}"></i>${STATUS[s].label}</span>`).join("");
+  const plans = [...new Set(tasks.map(t => t.plan || "(no plan)"))];
+  document.getElementById("plans").innerHTML = plans.length ? plans.map(p => {
+    const ts = tasks.filter(t => (t.plan || "(no plan)") === p);
+    const closed = ts.filter(t => t.status === "done" || t.status === "cancelled").length;
+    const segs = ORDER.map(s => [s, ts.filter(t => t.status === s).length]).filter(([, n]) => n);
+    return `<div class="plan-row"><div class="plan-name" title="${esc(p)}">${esc(p)}</div>
+      <div class="stack">${segs.map(([s, n]) => `<i data-tip="${esc(p)} · ${STATUS[s].label}: ${n}" style="flex:${n};background:${color(s)}"></i>`).join("")}</div>
+      <div class="pct">${Math.round(closed / ts.length * 100)}%</div></div>`;
+  }).join("") : `<div class="empty">No tasks yet.</div>`;
+
+  document.getElementById("board").innerHTML = COLUMNS.map(cols => {
+    const list = tasks.filter(t => cols.includes(t.status)).sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
+    const head = cols.map(s => `<i class="dot" style="background:${color(s)}"></i>`).join("") + cols.map(s => STATUS[s].label).join(" / ");
+    return `<div class="col"><div class="col-h">${head}<span class="n">${list.length}</span></div>${list.map(t => `
+      <div class="card" data-id="${t.id}" style="--c:${color(t.status)}">
+        <div class="id">${STATUS[t.status].icon} ${esc(t.id)}${t.plan ? " · " + esc(t.plan) : ""}</div>
+        <div class="title">${esc(t.title)}</div>${chips(t)}
+        ${lastNote(t) ? `<div class="note">↳ ${esc(lastNote(t))}</div>` : ""}
+      </div>`).join("") || `<div class="empty">—</div>`}</div>`;
+  }).join("");
+
+  const events = tasks.flatMap(t => (t.history || []).map((h, i) => ({ ...h, i, id: t.id, title: t.title }))).sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id) || b.i - a.i).slice(0, 40);
+  document.getElementById("timeline").innerHTML = events.length ? events.map(e => `
+    <li data-id="${e.id}"><span class="when">${ago(e.at)}</span><span class="rail"><i class="dot" style="background:${color(e.status)}"></i></span>
+    <span class="what"><b>${esc(e.id)}</b> ${STATUS[e.status].label.toLowerCase()} · ${esc(e.title)}${e.note ? `<div class="n">↳ ${esc(e.note)}</div>` : ""}</span></li>`).join("") : `<li class="empty">No activity yet.</li>`;
+}
+
+function openTask(id) {
+  const t = BOARD.tasks.find(x => x.id === id);
+  if (!t) return;
+  const rows = [["Role", t.role], ["Executor", t.executor], ["Agent", t.agent], ["Plan", t.plan], ["Size", t.size], ["Worktree", t.worktree], ["Dispatch", t.dispatch], ["Agent id", t.agentId], ["Terminal", t.terminal], ["Sha", t.sha], ["Evidence", t.evidence], ["Files", (t.files || []).join("\n")], ["Deps", (t.deps || []).join(", ")]].filter(([, v]) => v);
+  const dlg = document.getElementById("dlg");
+  dlg.innerHTML = `<div class="dlg-h"><div style="flex:1"><div class="id" style="font-family:var(--mono);font-size:12px;color:var(--text-3)">${esc(t.id)}</div><div style="font-weight:650;font-size:16px">${esc(t.title)}</div></div>
+    <span class="status-pill"><i class="dot" style="background:${color(t.status)}"></i>${STATUS[t.status].icon} ${STATUS[t.status].label}</span><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+    <div class="dlg-b"><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd style="white-space:pre-line">${esc(v)}</dd>`).join("")}</dl>
+    <h2>History</h2><ul class="timeline">${[...(t.history || [])].reverse().map(h => `<li><span class="when">${ago(h.at)}</span><span class="rail"><i class="dot" style="background:${color(h.status)}"></i></span><span class="what">${STATUS[h.status].label} <span style="color:var(--text-3)">${new Date(h.at).toLocaleString()}</span>${h.note ? `<div class="n">↳ ${esc(h.note)}</div>` : ""}</span></li>`).join("")}</ul></div>`;
+  dlg.showModal();
+}
+
+const planSel = document.getElementById("plan");
+const allPlans = [...new Set(BOARD.tasks.map(t => t.plan).filter(Boolean))].sort();
+planSel.innerHTML = `<option value="">All plans</option>` + allPlans.map(p => `<option>${esc(p)}</option>`).join("");
+const savedPlan = store.get("board.plan");
+if (savedPlan && allPlans.includes(savedPlan)) planSel.value = savedPlan;
+planSel.onchange = () => { store.set("board.plan", planSel.value); render(); };
+
+const savedTheme = store.get("board.theme");
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+document.getElementById("theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  store.set("board.theme", document.documentElement.dataset.theme);
+};
+
+document.addEventListener("click", e => { const el = e.target.closest("[data-id]"); if (el) openTask(el.dataset.id); });
+const tip = document.getElementById("tip");
+document.addEventListener("mousemove", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) { tip.style.opacity = 0; return; }
+  tip.textContent = el.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = e.clientY + 14 + "px";
+  tip.style.opacity = 1;
+});
+
+render();
+try { const y = sessionStorage.getItem("board.scroll"); if (y) scrollTo(0, +y); } catch {}
+setInterval(() => {
+  if (document.hidden || document.getElementById("dlg").open) return;
+  try { sessionStorage.setItem("board.scroll", scrollY); } catch {}
+  location.reload();
+}, 10000);
+</script>
+</body>
+</html>
