@@ -30,14 +30,15 @@ Lead     :           triage ▲                      gate+merge A ▲
 
 | Role | Agent | Lives in | Does | Never |
 |---|---|---|---|---|
-| Lead (you) | main session | main checkout | picks plans, writes plan + skeleton + shared-file edits, dispatches, triages, reviews diffs, merges, closes | delegates the final diff review or the merge |
-| Engineer | `claude --model claude-opus-5-5` (logic and UI alike) | one plan worktree | fills the plan's bodies, builds, commits | runs tests, edits shared files, leaves its worktree |
+| Lead (you) | main session | main checkout | picks plans, writes plan + skeleton + shared-file edits, decides spec changes (the doc writer types them), dispatches, triages, reviews diffs, merges, closes | delegates the final diff review or the merge |
+| Engineer | logic lane `claude --model claude-sonnet-5-5`; UI lane `claude --model claude-opus-5-5` (never Sonnet for UI) | one plan worktree | fills the plan's bodies, builds, commits | runs tests, edits shared files, leaves its worktree |
 | Tester | `omp` (fallback `opencode`) | the worktree under test | runs the test ladder, reports failures | edits or commits code |
-| Translator | `codex` (fallback `opencode`) | the plan worktree that owns the `.strings` | translates every other `.lproj` from `en.lproj`, keeps keys and format specifiers, commits | edits Swift or any non-`.strings` file |
+| Translator | `omp` (fallback `opencode`) | the plan worktree that owns the `.strings` | translates every other `.lproj` from `en.lproj`, keeps keys and format specifiers, commits | edits Swift or any non-`.strings` file |
+| Doc writer | `opencode` | the main checkout (or the plan worktree that owns the docs) | writes the lead's decided spec and doc edits: `spec/` files, change requests, roadmap, matrix/registry, wireframe briefs, other Markdown docs; runs `ios-trace` checks | edits Swift, `.strings` or `project.pbxproj`; decides a change request on its own |
 | Fixer | `claude --model claude-sonnet-5-5` | the failing plan's worktree | writes a reproducing test, fixes, builds, commits | touches files outside the failure |
 | Reviewer (optional) | `omp` | the plan worktree | read-only diff review against plan + spec | edits |
 
-This is the default team; the Agent team rules in CLAUDE.md override it. Agent choice is fixed per role: tests always go to `omp`, translation always to `codex`; switch to the fallback `opencode` only when the primary cannot start (worker-start fails or the agent is not enabled), and use any other agent only when the user names it for that task. Never launch `qwen-code`. At most three workers live at once (one tester + two code workers). Two engineers may share a plan worktree only with disjoint files (logic lane / UI lane, as in `q-plan/references/slice-execution.md`).
+This is the default team; the Agent team rules in CLAUDE.md override it. Agent choice is fixed per role: tests always go to `omp`, translation always to `omp`, spec and doc edits always to `opencode`; switch to the fallback `opencode` only when the primary cannot start (worker-start fails or the agent is not enabled), and use any other agent only when the user names it for that task. Never launch `qwen-code`. At most three workers live at once (one tester + two code workers). Two engineers may share a plan worktree only with disjoint files (logic lane / UI lane, as in `q-plan/references/slice-execution.md`).
 
 ## Choosing what runs in parallel
 
@@ -164,6 +165,13 @@ Merge with `git merge --no-ff plan/<slug>` from the main checkout, stage nothing
 ## Coordinator loop
 
 Start a Run per working session (`run-create`), dispatch the whole independent wave, then wait with `scripts/orca-inbox.py wait` (it strips Orca's keepalive lines that break JSON parsing). For each delivery: process every message — answer questions, validate `worker_done` against the expected dispatch and its sha, move the plan's state, decide the settled worker's next owner — then `orca-inbox.py ack <delivery>`. Keep waiting until every dispatch settles; an empty wait is a checkpoint, never a failure.
+
+Inbox rules (learned from a missed report):
+- **Wait for every message type.** `orca-inbox.py wait` has no type filter by default; a worker's result can arrive as `status`, `escalation` or `heartbeat`, not only `worker_done`. Narrow `--types` only for a short targeted wait.
+- **One waiter, no gaps.** Keep exactly one wait running (foreground or a background command); when it returns, process and `ack` that delivery, then re-arm the wait at once. Never stop a waiter before its replacement is running, and never poll with a loop that reads without acking (unacked deliveries replay and hide new ones).
+- **Before telling the user "still waiting", run `orca-inbox.py wait --timeout-ms 1000`** to drain anything already delivered.
+- **A dispatch closed too early** (a placeholder or test `worker_done`, or `worker_done` before the work is finished): do not ask the worker to report by `status`. Check `worker-list`; if the work is unfinished, start a new dispatch for the same task on the same terminal (`worker-start --task <task_id> --terminal <handle> --worktree <wt>`), so the final report is again a `worker_done` the wait catches.
+- **A dispatch that fails at `dispatch_input`** (the agent sits idle at its prompt): close that terminal, then retry the same task with `worker-start --task <task_id> --retry-of <dispatch_id> …` (`--retry-of` needs `--task`, not `--spec`); confirm `stage.detail` is `input_accepted` before waiting.
 
 ## Closing a session
 

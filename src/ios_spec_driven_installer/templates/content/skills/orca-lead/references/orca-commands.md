@@ -33,7 +33,7 @@ Worktrees land in `~/orca/workspaces/<repo name>/plan-<slug>` (`plan-wt.sh open`
 
 ```
 orca orchestration worker-start --worktree path:<wt> --agent omp --task-title "tester: <slug>" --spec "<spec>" --json      # tester; omp takes --model only, never --effort
-orca orchestration worker-start --worktree path:<wt> --agent codex --task-title "translator: <slug>" --spec "<spec>" --json  # translator
+orca orchestration worker-start --worktree path:<wt> --agent omp --task-title "translator: <slug>" --spec "<spec>" --json  # translator
 orca orchestration worker-start --worktree path:<wt> --agent opencode --task-title … --spec … --json                         # fallback for either when the primary cannot start
 orca orchestration worker-start --worktree path:<wt> --agent claude --model claude-sonnet-5-5 --effort low \
   --task-title "<role>: <slug>" --spec "<spec>" --json

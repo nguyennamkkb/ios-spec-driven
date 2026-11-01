@@ -22,7 +22,7 @@ Read your inbox before starting each new file and after every build (orca orches
 **REPORT** (all workers)
 
 ```
-Send one orchestration message when you start and one with the result, then exactly one worker_done with --outcome succeeded|failed, --files-modified <comma list> and the runner's [STATUS] line. Send worker_done only after `git log -1 --format=%H` shows your commit; put that sha in the summary.
+Send one orchestration message when you start and one with the result, then exactly one worker_done with --outcome succeeded|failed, --files-modified <comma list> and the runner's [STATUS] line. worker_done is final and closes your dispatch: send it exactly once, only when all work is finished, never as a test, placeholder or to try the CLI (learn flags with --help). If you sent one by mistake, send an escalation saying so and keep working; the lead re-dispatches you. Copy ids (UDIDs, shas, dispatch ids) from command output, never retype them. Send worker_done only after `git log -1 --format=%H` shows your commit; put that sha in the summary.
 ```
 
 ## Engineer
@@ -66,11 +66,21 @@ You do not run tests (the tester will rerun them). If the fix needs a signature,
 <REPORT>
 ```
 
-## Translator (codex, fallback opencode)
+## Translator (omp, fallback opencode)
 
 ```
 ROLE: translator for plan <slug>. Translate the values of <target .lproj files> from the matching en.lproj files into natural, concise <language> UI copy (Apple's terms for system features in that language). Keep every key, the order, the comments-free .strings format and every format specifier (%@, %d, %lld…) exactly. Keep brand names, product names and language names unchanged (<App>, iPhone, iPad…) and list any other value you leave identical.
 You own only those .strings files. Check with plutil -lint (and the project's key checker if CLAUDE.md names one). Commit "<slug>: <language> translation" + blank line + "Co-Authored-By: …". Do not push.
+<INBOX>
+<REPORT>
+```
+
+## Doc writer (opencode)
+
+```
+ROLE: doc writer for <slug>. Apply these decided documentation changes, nothing else: <list: file → change, CR/FR/DM/PH ids, exact copy>. Follow CLAUDE.md "Building from the spec" and the spec's ID and Copy conventions; quote the user verbatim in a CR's Raised-by.
+You own only: <spec/… and other .md files>. Never edit Swift, .strings or project.pbxproj. If a change needs a decision the list does not give, ask the lead instead of inventing.
+Check IDs with the ios-trace skill (or its script) when IDs change. Do not commit unless told.
 <INBOX>
 <REPORT>
 ```

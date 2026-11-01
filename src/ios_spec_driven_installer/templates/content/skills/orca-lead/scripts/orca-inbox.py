@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Wait for or acknowledge the coordinator's Orca inbox, printing a compact view.
 
-  orca-inbox.py wait [--timeout-ms N] [--types worker_done,escalation,question]
+  orca-inbox.py wait [--timeout-ms N] [--types worker_done,escalation,question]   (default: every type)
   orca-inbox.py ack <delivery_id>
 """
 import json
@@ -41,14 +41,14 @@ def main():
     if sys.argv[1] == "ack":
         show(run(["--ack", sys.argv[2]]))
         return
-    timeout, types = "600000", "worker_done,escalation,question"
+    timeout, types = "600000", ""
     rest = sys.argv[2:]
     for flag, value in zip(rest[::2], rest[1::2]):
         if flag == "--timeout-ms":
             timeout = value
         elif flag == "--types":
             types = value
-    show(run(["--wait", "--types", types, "--timeout-ms", timeout]))
+    show(run(["--wait", *(["--types", types] if types else []), "--timeout-ms", timeout]))
 
 
 if __name__ == "__main__":
