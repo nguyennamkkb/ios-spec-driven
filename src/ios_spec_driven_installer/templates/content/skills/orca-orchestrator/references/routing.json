@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "note": "Candidates are \"agent:model@effort\". claude: @low|medium|high \u2192 --effort. omp: @level must be one of the model's thinking levels in `omp models --json` \u2192 sent as --model <id>:<level> (Orca rejects --effort for omp). opencode: no @effort \u2014 Orca rejects --effort and ignores #variant; it runs the variant saved in opencode. Every role needs a non-empty fallback. Tried left to right: use, then fallback; after 2 failed rounds escalate first. A model keeps one effort everywhere. Any id matching deny is refused. Validate: route.py --check --live",
+  "deny": [
+    "*free*"
+  ],
+  "roles": {
+    "orchestrator": {
+      "runs": "lead",
+      "use": [
+        "claude:claude-opus-5-5@medium"
+      ],
+      "fallback": [
+        "claude:claude-sonnet-5-5@low",
+        "omp:op-go-nam/muse-spark-1.3-contributor@medium"
+      ]
+    },
+    "engineer": {
+      "use": [
+        "claude:claude-sonnet-5-5@low",
+        "omp:op-go-nam/muse-spark-1.3-contributor@medium"
+      ],
+      "fallback": [
+        "omp:op-go-nam/deepseek-v4.1-flash@low"
+      ],
+      "escalate": [
+        "claude:claude-opus-5-5@medium"
+      ]
+    },
+    "designer": {
+      "use": [
+        "claude:claude-opus-5-5@medium"
+      ],
+      "fallback": [
+        "claude:claude-sonnet-5-5@low"
+      ],
+      "escalate": [
+        "orchestrator"
+      ]
+    },
+    "reviewer": {
+      "use": [
+        "omp:op-go-nam/muse-spark-1.3-contributor@medium",
+        "claude:claude-sonnet-5-5@low"
+      ],
+      "fallback": [
+        "claude:claude-haiku-5-5@low"
+      ],
+      "escalate": [
+        "claude:claude-opus-5-5@medium"
+      ]
+    },
+    "tester": {
+      "use": [
+        "omp:op-go-nam/muse-spark-1.3-contributor@medium",
+        "claude:claude-haiku-5-5@low"
+      ],
+      "fallback": [
+        "omp:op-go-nam/deepseek-v4.1-flash@low"
+      ],
+      "escalate": [
+        "claude:claude-sonnet-5-5@low"
+      ]
+    },
+    "fixer": {
+      "use": [
+        "claude:claude-sonnet-5-5@low"
+      ],
+      "fallback": [
+        "omp:op-go-nam/muse-spark-1.3-contributor@medium"
+      ],
+      "escalate": [
+        "claude:claude-opus-5-5@medium"
+      ]
+    },
+    "writer": {
+      "use": [
+        "opencode:opencode-go/deepseek-v4.1-flash",
+        "claude:claude-haiku-5-5@low"
+      ],
+      "fallback": [
+        "omp:op-go-nam/deepseek-v4.1-flash@low"
+      ],
+      "escalate": [
+        "claude:claude-sonnet-5-5@low"
+      ]
+    },
+    "researcher": {
+      "runs": "subagent",
+      "use": [
+        "claude:claude-haiku-5-5@low",
+        "claude:claude-sonnet-5-5@low"
+      ],
+      "fallback": [
+        "claude:claude-opus-5-5@medium"
+      ]
+    }
+  }
+}

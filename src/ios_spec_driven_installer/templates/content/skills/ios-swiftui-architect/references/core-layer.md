@@ -51,84 +51,41 @@ final class AppContainer {
                             authService: AuthService(api: api, keychain: KeychainStore()))
     }
 
-    static func preview() -> AppContainer {
-        AppContainer(api: APIClient(baseURL: URL(string: "https://example.com")!),
-                     productService: MockProductService(),
-                     authService: MockAuthService())
-    }
-
-    // MARK: Factories
-    func makeProductListViewModel() -> ProductListViewModel { .init(service: productService) }
-    func makeProductDetailViewModel(id: Product.ID) -> ProductDetailViewModel {
-        .init(id: id, service: productService)
-    }
 }
 ```
 
-Why manual DI: no library, compile-time safe, and one file shows the whole dependency graph. (If analytics is enabled, add `let analytics: AnalyticsTracking` here — see `analytics-firebase.md`.)
-
-## 2. Navigation: NavigationStack + route enum
+`AppContainer` holds **shared services only** (api, auth, stores used by several features) and the router. It has no `makeXViewModel()` and no `preview()`: a feature builds its own ViewModel from a small `Dependencies` struct and a `Factory` that live in the feature folder.
 
 ```swift
-// App/AppRouter.swift
-import SwiftUI
-
-enum AppRoute: Hashable {
-    case productDetail(Product.ID)
-    case settings
-}
-
-enum AppSheet: Identifiable {
-    case login, filter
-    var id: Self { self }
+// Features/Checkout/CheckoutFactory.swift
+struct CheckoutDependencies {
+    let orders: OrderServiceProtocol
+    let payments: PaymentServiceProtocol
 }
 
 @MainActor
-@Observable
-final class AppRouter {
-    var path = NavigationPath()
-    var sheet: AppSheet?
+struct CheckoutFactory {
+    let dependencies: CheckoutDependencies
 
-    func push(_ route: AppRoute) { path.append(route) }
-    func pop() { if !path.isEmpty { path.removeLast() } }
-    func popToRoot() { path = NavigationPath() }
-    func present(_ sheet: AppSheet) { self.sheet = sheet }
-}
-```
-
-```swift
-// App/RootView.swift
-struct RootView: View {
-    @Environment(AppContainer.self) private var container
-    @Environment(AppRouter.self) private var router
-
-    var body: some View {
-        @Bindable var router = router
-        NavigationStack(path: $router.path) {
-            ProductListView(viewModel: container.makeProductListViewModel())
-                .navigationDestination(for: AppRoute.self) { route in
-                    destination(for: route)
-                }
-        }
-        .sheet(item: $router.sheet) { sheet in
-            switch sheet {
-            case .login: LoginView(viewModel: .init(auth: container.authService))
-            case .filter: FilterView()
-            }
-        }
+    func makeViewModel(cartID: Cart.ID) -> CheckoutViewModel {
+        .init(cartID: cartID, orders: dependencies.orders, payments: dependencies.payments)
     }
+}
 
-    @ViewBuilder
-    private func destination(for route: AppRoute) -> some View {
-        switch route {
-        case .productDetail(let id): ProductDetailView(viewModel: container.makeProductDetailViewModel(id: id))
-        case .settings: SettingsView()
-        }
+extension AppContainer {
+    var checkoutFactory: CheckoutFactory {
+        CheckoutFactory(dependencies: .init(orders: orderService, payments: paymentService))
     }
 }
 ```
 
-With a TabView: give each tab its own `AppRouter` (or `[Tab: NavigationPath]`) so stacks stay independent. Deep links: parse the URL → `[AppRoute]` → assign to `path`.
+A new feature adds its `Dependencies` + `Factory` (and the `AppContainer` extension line) in its own folder; it does not edit `AppContainer.swift`, so parallel work never collides on it. Previews and tests do not use the container (`mvvm.md` → Previews).
+
+Why manual DI: no library, compile-time safe, and the shared dependency graph is one short file. (If analytics is enabled, add `let analytics: AnalyticsTracking` here — see `analytics-firebase.md`.)
+
+## 2. Navigation
+
+One `AppRouter` owns every navigation state (path, tab, sheet, cover); there are no Coordinators. Every transition is a named router function, routes are self-contained values, and deep links go through one table. Full rules, samples and tests: `navigation.md`.
 
 ## 3. Networking
 
@@ -263,7 +220,6 @@ struct MockProductService: ProductServiceProtocol {
     var error: Error?
     func fetchProducts() async throws -> [Product] {
         if let error { throw error }
-        try? await Task.sleep(for: .milliseconds(300))
         return products
     }
     func fetchProduct(id: Product.ID) async throws -> Product {
@@ -292,6 +248,8 @@ enum AppConfig {
 ```
 
 Put values in per-scheme `.xcconfig` files (Debug/Staging/Release) → Info.plist `API_BASE_URL = $(API_BASE_URL)`. Never hard-code secrets in code.
+
+Launch arguments for tests are parsed in one `#if DEBUG` `LaunchHooks.parse(...)` that `AppContainer` reads (`testing.md` §3); nothing else reads `ProcessInfo.arguments`.
 
 ## 6. Local storage
 

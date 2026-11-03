@@ -1,0 +1,25 @@
+{
+  "name": "Lumen (iOS, SwiftUI)",
+  "mainBranch": "main",
+  "plansDir": ".plans",
+  "rulesFile": "CLAUDE.md",
+  "planSkill": "q-plan",
+  "roadmap": "spec/07-roadmap.md",
+  "changeRequests": "spec/00-change-requests.md",
+  "build": "bash .claude/skills/xcodebuild-runner/scripts/xcodebuild.sh --scheme Lumen",
+  "test": {
+    "command": "bash .claude/skills/xcodebuild-runner/scripts/xcodebuild-test.sh --scheme Lumen --timeout 900",
+    "exclusive": "simulator",
+    "scope": "python3 .claude/skills/orca-orchestrator/examples/lumen-ios/ui-scope.py"
+  },
+  "leadFiles": ["AppContainer.swift", "AppRouter.swift", "RootView.swift", "MainTabView.swift",
+                "CreationCoverView.swift", ".strings", "project.pbxproj"],
+  "maxWorkers": 3,
+  "maxPlanWorktrees": 3,
+  "notes": [
+    "Every test (unit tests too) installs the app on the first booted simulator: two concurrent test runs kill each other's host, so test.exclusive=simulator. Builds are safe in parallel.",
+    "Class-1 environment recovery: pgrep -fl 'xcodebuild test'; xcrun simctl shutdown <udid> && xcrun simctl boot <udid>.",
+    "UI tests are the slow lane (~40 min for the whole bundle): run only test.scope's list; the whole bundle only when the user asks.",
+    "Vietnamese-only .strings changes need no UI test; check them with scripts/l10n/check-keys.py."
+  ]
+}

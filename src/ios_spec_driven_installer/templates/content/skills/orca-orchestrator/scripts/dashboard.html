@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -175,41 +175,41 @@ mark { background: color-mix(in srgb, var(--s-review) 30%, transparent); color: 
     <div class="meta"><span class="pulse" id="pulse"></span><span id="updated"></span></div>
     <div class="spacer"></div>
     <div class="controls">
-      <input id="q" type="search" placeholder="Tìm id, tiêu đề, agent, file…" aria-label="Tìm task">
+      <input id="q" type="search" placeholder="Search id, title, agent, model, file…" aria-label="Search tasks">
       <select id="plan" aria-label="Plan"></select>
-      <div class="seg" role="group" aria-label="Phạm vi">
-        <button type="button" data-view="open">Đang mở</button>
-        <button type="button" data-view="all">Tất cả</button>
+      <div class="seg" role="group" aria-label="Scope">
+        <button type="button" data-view="open">Open</button>
+        <button type="button" data-view="all">All</button>
       </div>
-      <button id="theme" type="button" aria-label="Đổi giao diện sáng tối">◐</button>
+      <button id="theme" type="button" aria-label="Toggle light/dark theme">◐</button>
     </div>
   </header>
   <section class="kpis" id="kpis"></section>
   <section class="panel attn">
-    <div class="ph"><h2>Cần xử lý</h2><span class="n" id="attn-n"></span><span class="chips" id="attn-sum"></span><span class="spacer"></span><span id="attn-more"></span></div>
+    <div class="ph"><h2>Needs attention</h2><span class="n" id="attn-n"></span><span class="chips" id="attn-sum"></span><span class="spacer"></span><span id="attn-more"></span></div>
     <div class="attn-list" id="attn"></div>
   </section>
   <section class="grid2">
     <div class="panel">
-      <div class="ph"><h2>Đang chạy</h2><span class="n" id="run-n"></span><span class="spacer"></span><span id="run-more"></span></div>
+      <div class="ph"><h2>Running</h2><span class="n" id="run-n"></span><span class="spacer"></span><span id="run-more"></span></div>
       <div id="running"></div>
     </div>
     <div class="panel">
-      <div class="ph"><h2>Tiến độ theo plan</h2></div>
+      <div class="ph"><h2>Progress by plan</h2></div>
       <div class="legend" id="legend" style="margin:-4px 0 6px"></div>
       <div id="plans"></div>
     </div>
   </section>
   <section class="panel">
-    <div class="ph"><h2>Bảng công việc</h2><span class="n" id="board-n"></span></div>
+    <div class="ph"><h2>Task board</h2><span class="n" id="board-n"></span></div>
     <div class="board" id="board"></div>
   </section>
   <section class="panel closed" id="closed-panel">
-    <div class="ph"><h2>Đã đóng</h2><span class="n" id="closed-n"></span><span class="spacer"></span><span id="closed-more"></span></div>
+    <div class="ph"><h2>Closed</h2><span class="n" id="closed-n"></span><span class="spacer"></span><span id="closed-more"></span></div>
     <div id="closed"></div>
   </section>
   <section class="panel closed">
-    <div class="ph"><h2>Hoạt động gần đây</h2><span class="spacer"></span><span id="tl-more"></span></div>
+    <div class="ph"><h2>Recent activity</h2><span class="spacer"></span><span id="tl-more"></span></div>
     <ul class="timeline" id="timeline"></ul>
   </section>
 </div>
@@ -221,14 +221,14 @@ const STALE_RUNNING_MIN = 120;
 const SLOW_REVIEW_MIN = 30;
 const LIMITS = { attn: 6, running: 8, plans: 8, closed: 12, timeline: 24 };
 const STATUS = {
-  todo: "Chờ làm", running: "Đang chạy", review: "Chờ duyệt", blocked: "Bị chặn",
-  done: "Xong", failed: "Lỗi", cancelled: "Huỷ"
+  todo: "To do", running: "Running", review: "In review", blocked: "Blocked",
+  done: "Done", failed: "Failed", cancelled: "Cancelled"
 };
 const ORDER = ["todo", "running", "review", "blocked", "failed", "done", "cancelled"];
 const OPEN = ["todo", "running", "review", "blocked", "failed"];
 const CLOSED = ["done", "cancelled"];
 const COLUMNS = [["todo"], ["running"], ["review"], ["blocked", "failed"]];
-const ROLE_HUE = { logic: "#2a6fd6", engineer: "#2a6fd6", ui: "#7c55cf", tester: "#16956a", fixer: "#d8612b", translator: "#c95a8c", reviewer: "#5b6b7f", asset: "#b07a00", research: "#178c8c", lead: "#3d3d3a" };
+const ROLE_HUE = { engineer: "#2a6fd6", designer: "#7c55cf", tester: "#16956a", fixer: "#d8612b", writer: "#c95a8c", reviewer: "#5b6b7f", researcher: "#178c8c", lead: "#3d3d3a" };
 const ICON = {
   todo: '<circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/>',
   running: '<circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/>',
@@ -270,13 +270,13 @@ function planKey(p) {
   return p.split("/").pop().replace(/\.md$/, "").replace(/^\d{8}-/, "");
 }
 function planLabel(k) {
-  if (!k) return "Không thuộc plan";
+  if (!k) return "No plan";
   const m = k.match(/^ph(\d+)-(.*)$/i);
   return m ? `PH-${m[1]} · ${m[2].replace(/-/g, " ")}` : k.replace(/-/g, " ");
 }
-const who = t => (t.agent || t.executor || "?").replace(/^claude\//, "");
+const who = t => [(t.agent || t.executor || "?").replace(/^claude\//, ""), (t.model || "").replace(/^claude-/, ""), t.tier, t.level].filter(Boolean).join(" · ");
 const initials = t => who(t).split(/[\/\-\s]/)[0].slice(0, 2).toUpperCase();
-function hay(t) { return [t.id, t.title, t.role, t.agent, t.executor, t.plan, t.dispatch, t.agentId, t.sha, lastNote(t), ...(t.files || [])].join(" ").toLowerCase(); }
+function hay(t) { return [t.id, t.title, t.role, t.agent, t.model, t.tier, t.level, t.executor, t.plan, t.dispatch, t.agentId, t.sha, lastNote(t), ...(t.files || [])].join(" ").toLowerCase(); }
 function hl(text) {
   const s = esc(text);
   if (!state.q) return s;
@@ -293,15 +293,15 @@ function ageClass(t) {
 function roleChip(t) { return `<span class="chip"><i class="rd" style="background:${ROLE_HUE[t.role] || "var(--text-3)"}"></i>${esc(t.role)}</span>`; }
 function chips(t) {
   const out = [roleChip(t), `<span class="chip">${esc(who(t))}</span>`];
-  if (t.size === "long") out.push(`<span class="chip">dài</span>`);
+  if (t.size === "long") out.push(`<span class="chip">long</span>`);
   if (t.files?.length) out.push(`<span class="chip" data-tip="${esc(t.files.join(", "))}">${t.files.length} file</span>`);
-  if (t.deps?.length) out.push(`<span class="chip mono" data-tip="Phụ thuộc">← ${esc(t.deps.join(", "))}</span>`);
+  if (t.deps?.length) out.push(`<span class="chip mono" data-tip="Depends on">← ${esc(t.deps.join(", "))}</span>`);
   if (t.sha) out.push(`<span class="chip mono">${esc(t.sha.slice(0, 7))}</span>`);
   return `<div class="chips">${out.join("")}</div>`;
 }
 function more(key, total, limit) {
   if (total <= limit) return "";
-  return `<button type="button" class="link" data-more="${key}">${state.more[key] ? "Thu gọn" : `Xem tất cả ${total}`}</button>`;
+  return `<button type="button" class="link" data-more="${key}">${state.more[key] ? "Show less" : `Show all ${total}`}</button>`;
 }
 const cap = (key, list, limit) => state.more[key] ? list : list.slice(0, limit);
 
@@ -309,10 +309,11 @@ function attention(tasks) {
   const items = [];
   for (const t of tasks) {
     const m = mins(since(t));
-    if (t.status === "failed") items.push({ t, rank: 0, cls: "bad", why: "Lỗi", m });
-    else if (t.status === "blocked") items.push({ t, rank: 1, cls: "bad", why: "Bị chặn", m });
-    else if (t.status === "running" && m >= STALE_RUNNING_MIN) items.push({ t, rank: 2, cls: "warn", why: "Chạy lâu, không cập nhật", m });
-    else if (t.status === "review") items.push({ t, rank: m >= SLOW_REVIEW_MIN ? 3 : 4, cls: m >= SLOW_REVIEW_MIN ? "warn" : "info", why: "Chờ lead duyệt", m });
+    if (t.question) items.push({ t, rank: 0, cls: "bad", why: "Question waiting for the lead: " + t.question.text.slice(0, 80), m });
+    else if (t.status === "failed") items.push({ t, rank: 0, cls: "bad", why: "Failed", m });
+    else if (t.status === "blocked") items.push({ t, rank: 1, cls: "bad", why: "Blocked", m });
+    else if (t.status === "running" && m >= STALE_RUNNING_MIN) items.push({ t, rank: 2, cls: "warn", why: "Running long without updates", m });
+    else if (t.status === "review") items.push({ t, rank: m >= SLOW_REVIEW_MIN ? 3 : 4, cls: m >= SLOW_REVIEW_MIN ? "warn" : "info", why: "Waiting for lead review", m });
   }
   return items.sort((a, b) => a.rank - b.rank || b.m - a.m);
 }
@@ -325,7 +326,7 @@ function render() {
 
   const age = mins(BOARD.updated);
   document.getElementById("pulse").className = "pulse" + (age > 30 ? " stale" : "");
-  document.getElementById("updated").textContent = BOARD.updated ? `cập nhật ${ago(BOARD.updated)} trước · ${new Date(BOARD.updated).toLocaleString("vi-VN")}` : "chưa có dữ liệu";
+  document.getElementById("updated").textContent = BOARD.updated ? `updated ${ago(BOARD.updated)} ago · ${new Date(BOARD.updated).toLocaleString("en-GB")}` : "no data yet";
 
   const closedN = count("done") + count("cancelled");
   const today = new Date().toDateString();
@@ -334,17 +335,17 @@ function render() {
   const bad = count("blocked") + count("failed");
   const runStale = tasks.filter(t => t.status === "running" && mins(since(t)) >= STALE_RUNNING_MIN).length;
   const kpis = [
-    { k: "running", label: "Đang chạy", v: count("running"), sub: runStale ? `${runStale} chạy lâu` : "đều đang cập nhật", hot: runStale ? "hot-warn" : "" },
-    { k: "review", label: "Chờ duyệt", v: count("review"), sub: "lead cần xem", hot: count("review") ? "hot-warn" : "" },
-    { k: "failed", label: "Bị chặn / lỗi", v: bad, sub: bad ? `${count("failed")} lỗi · ${count("blocked")} chặn` : "không có", hot: bad ? "hot-bad" : "" },
-    { k: "done", label: "Xong", v: count("done"), sub: `+${doneToday} hôm nay`, hot: "" },
-    { k: "todo", label: "Tiến độ", v: `${pct}%`, sub: `${closedN}/${tasks.length} đã đóng · ${count("todo")} chờ`, hot: "", meter: pct }
+    { k: "running", label: "Running", v: count("running"), sub: runStale ? `${runStale} running long` : "all updating", hot: runStale ? "hot-warn" : "" },
+    { k: "review", label: "In review", v: count("review"), sub: "lead to verify", hot: count("review") ? "hot-warn" : "" },
+    { k: "failed", label: "Blocked / failed", v: bad, sub: bad ? `${count("failed")} failed · ${count("blocked")} blocked` : "none", hot: bad ? "hot-bad" : "" },
+    { k: "done", label: "Done", v: count("done"), sub: `+${doneToday} today`, hot: "" },
+    { k: "todo", label: "Progress", v: `${pct}%`, sub: `${closedN}/${tasks.length} closed · ${count("todo")} to do`, hot: "", meter: pct }
   ];
   document.getElementById("kpis").innerHTML = kpis.map(x => `<div class="panel kpi ${x.hot}"><div class="k">${icon(x.k)}${x.label}</div><div class="v">${x.v}</div><div class="sub">${x.sub}</div>${x.meter != null ? `<div class="meter"><i style="width:${x.meter}%"></i></div>` : ""}</div>`).join("");
 
   const att = attention(tasks);
   document.getElementById("attn-n").textContent = att.length || "";
-  const sum = [["failed", "lỗi", att.filter(a => a.t.status === "failed").length], ["blocked", "bị chặn", att.filter(a => a.t.status === "blocked").length], ["running", "chạy lâu", att.filter(a => a.t.status === "running").length], ["review", "chờ duyệt", att.filter(a => a.t.status === "review").length]].filter(([, , n]) => n);
+  const sum = [["failed", "failed", att.filter(a => a.t.status === "failed").length], ["blocked", "blocked", att.filter(a => a.t.status === "blocked").length], ["running", "running long", att.filter(a => a.t.status === "running").length], ["review", "in review", att.filter(a => a.t.status === "review").length]].filter(([, , n]) => n);
   document.getElementById("attn-sum").innerHTML = sum.map(([s, l, n]) => `<span class="chip">${icon(s)}${n} ${l}</span>`).join("");
   document.getElementById("attn-more").innerHTML = more("attn", att.length, LIMITS.attn);
   document.getElementById("attn").innerHTML = att.length ? cap("attn", att, LIMITS.attn).map(a => `
@@ -352,7 +353,7 @@ function render() {
       ${icon(a.t.status)}
       <div style="min-width:0"><div class="t"><span class="why">${a.why}</span> · <b style="font-family:var(--mono);font-size:12px">${esc(a.t.id)}</b> ${hl(a.t.title)}</div>${lastNote(a.t) ? `<div class="t" style="color:var(--text-2);font-size:12px">↳ ${hl(lastNote(a.t))}</div>` : ""}</div>
       <span class="age">${dur(a.m)}</span>
-    </div>`).join("") : `<div class="allclear">${icon("done")}Không có gì cần lead xử lý.</div>`;
+    </div>`).join("") : `<div class="allclear">${icon("done")}Nothing needs the lead.</div>`;
 
   const running = tasks.filter(t => t.status === "running").sort((a, b) => mins(since(b)) - mins(since(a)));
   document.getElementById("run-n").textContent = running.length || "";
@@ -361,8 +362,8 @@ function render() {
     <div class="run" data-id="${t.id}">
       <div class="avatar" style="background:${ROLE_HUE[t.role] || "#5b6b7f"}">${esc(initials(t))}</div>
       <div style="min-width:0"><div class="t">${hl(t.title)}</div><div class="s">${esc(t.id)} · ${esc(t.role)} · ${esc(who(t))}${t.plan ? " · " + esc(planLabel(planKey(t.plan))) : ""}${lastNote(t) ? " · " + hl(lastNote(t)) : ""}</div></div>
-      <span class="age-pill ${ageClass(t)}" data-tip="Thời gian ở trạng thái hiện tại">${ago(since(t))}</span>
-    </div>`).join("") : `<div class="empty">Không có agent nào đang chạy.</div>`;
+      <span class="age-pill ${ageClass(t)}" data-tip="Time in current status">${ago(since(t))}</span>
+    </div>`).join("") : `<div class="empty">No agent is running.</div>`;
 
   const shown = ORDER.filter(s => tasks.some(t => t.status === s));
   document.getElementById("legend").innerHTML = shown.map(s => `<span><i class="rd" style="width:8px;height:8px;border-radius:50%;background:${color(s)};display:inline-block"></i>${STATUS[s]}</span>`).join("");
@@ -377,16 +378,16 @@ function render() {
     const segs = ORDER.map(s => [s, g.ts.filter(t => t.status === s).length]).filter(([, n]) => n);
     const pc = Math.round(g.closed / g.ts.length * 100);
     const flag = g.ts.some(t => t.status === "failed" || t.status === "blocked");
-    return `<div class="plan-row ${state.plan && state.plan === g.k ? "on" : ""}" data-plan="${esc(g.k)}" title="Lọc theo plan này">
+    return `<div class="plan-row ${state.plan && state.plan === g.k ? "on" : ""}" data-plan="${esc(g.k)}" title="Filter by this plan">
       <div class="plan-name">${flag ? icon("blocked") + " " : ""}${esc(planLabel(g.k))}</div>
       <div class="pct">${pc}%</div>
       <div class="stack">${segs.map(([s, n]) => `<i data-tip="${STATUS[s]}: ${n}" style="flex:${n};background:${color(s)}"></i>`).join("")}</div>
-      <div class="plan-sub">${g.closed}/${g.ts.length} đã đóng${g.open ? ` · ${g.open} đang mở` : ""} · ${ago(g.last)} trước</div>
+      <div class="plan-sub">${g.closed}/${g.ts.length} closed${g.open ? ` · ${g.open} open` : ""} · ${ago(g.last)} ago</div>
     </div>`;
-  }).join("") + (groups.length > LIMITS.plans ? `<div style="padding-top:6px">${more("plans", groups.length, LIMITS.plans)}</div>` : "") : `<div class="empty">Chưa có task.</div>`;
+  }).join("") + (groups.length > LIMITS.plans ? `<div style="padding-top:6px">${more("plans", groups.length, LIMITS.plans)}</div>` : "") : `<div class="empty">No tasks yet.</div>`;
 
   const openTasks = tasks.filter(t => OPEN.includes(t.status));
-  document.getElementById("board-n").textContent = `${openTasks.length} đang mở`;
+  document.getElementById("board-n").textContent = `${openTasks.length} open`;
   document.getElementById("board").innerHTML = COLUMNS.map(cols => {
     const list = tasks.filter(t => cols.includes(t.status)).sort((a, b) => (a.status === "failed") - (b.status === "failed") ? (b.status === "failed") - (a.status === "failed") : mins(since(b)) - mins(since(a)));
     const head = cols.map(s => icon(s)).join("") + cols.map(s => STATUS[s]).join(" / ");
@@ -402,11 +403,11 @@ function render() {
   const showClosed = state.view === "all" || !!q;
   document.getElementById("closed-panel").hidden = !showClosed && !closedList.length;
   document.getElementById("closed-n").textContent = closedList.length || "";
-  document.getElementById("closed-more").innerHTML = showClosed ? more("closed", closedList.length, LIMITS.closed) : `<button type="button" class="link" data-view="all">Hiện ${closedList.length} task</button>`;
-  document.getElementById("closed").innerHTML = !showClosed ? "" : closedList.length ? `<table><thead><tr><th></th><th>Id</th><th>Tiêu đề</th><th class="hide-sm">Vai</th><th class="hide-sm">Plan</th><th class="hide-sm" style="text-align:right">Thời gian làm</th><th class="hide-sm">Sha</th><th style="text-align:right">Đóng</th></tr></thead><tbody>${cap("closed", closedList, LIMITS.closed).map(t => {
+  document.getElementById("closed-more").innerHTML = showClosed ? more("closed", closedList.length, LIMITS.closed) : `<button type="button" class="link" data-view="all">Show ${closedList.length} tasks</button>`;
+  document.getElementById("closed").innerHTML = !showClosed ? "" : closedList.length ? `<table><thead><tr><th></th><th>Id</th><th>Title</th><th class="hide-sm">Role</th><th class="hide-sm">Plan</th><th class="hide-sm" style="text-align:right">Work time</th><th class="hide-sm">Sha</th><th style="text-align:right">Closed</th></tr></thead><tbody>${cap("closed", closedList, LIMITS.closed).map(t => {
     const w = workTime(t);
     return `<tr class="row" data-id="${t.id}"><td style="width:18px">${icon(t.status)}</td><td class="id">${esc(t.id)}</td><td class="tt" title="${esc(t.title)}">${hl(t.title)}</td><td class="hide-sm">${roleChip(t)}</td><td class="hide-sm" style="white-space:nowrap;color:var(--text-2)">${esc(planLabel(planKey(t.plan)).split(" · ")[0])}</td><td class="num hide-sm">${w == null ? "—" : dur(w)}</td><td class="sha hide-sm">${esc((t.sha || "").slice(0, 7)) || "—"}</td><td class="num">${ago(t.updated)}</td></tr>`;
-  }).join("")}</tbody></table>` : `<div class="empty">Chưa có task đã đóng.</div>`;
+  }).join("")}</tbody></table>` : `<div class="empty">No closed tasks yet.</div>`;
 
   const events = tasks.flatMap(t => (t.history || []).map((h, i) => ({ ...h, i, id: t.id, title: t.title })))
     .sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id) || b.i - a.i)
@@ -415,11 +416,11 @@ function render() {
   let day = "";
   document.getElementById("timeline").innerHTML = events.length ? cap("timeline", events, LIMITS.timeline).map(e => {
     const d = new Date(e.at);
-    const label = d.toDateString() === today ? "Hôm nay" : d.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "Hôm qua" : d.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric" });
+    const label = d.toDateString() === today ? "Today" : d.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "Yesterday" : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "numeric" });
     const head = label !== day ? `<li class="day">${label}</li>` : "";
     day = label;
-    return `${head}<li class="ev" data-id="${e.id}"><span class="when">${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>${icon(e.status)}<span class="what"><b>${esc(e.id)}</b> ${STATUS[e.status].toLowerCase()} · ${hl(e.title)}${e.note ? `<div class="n" title="${esc(e.note)}">↳ ${hl(e.note)}</div>` : ""}</span></li>`;
-  }).join("") : `<li class="empty">Chưa có hoạt động.</li>`;
+    return `${head}<li class="ev" data-id="${e.id}"><span class="when">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>${icon(e.status)}<span class="what"><b>${esc(e.id)}</b> ${STATUS[e.status].toLowerCase()} · ${hl(e.title)}${e.note ? `<div class="n" title="${esc(e.note)}">↳ ${hl(e.note)}</div>` : ""}</span></li>`;
+  }).join("") : `<li class="empty">No activity yet.</li>`;
 
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
 }
@@ -428,18 +429,18 @@ function openTask(id) {
   const t = BOARD.tasks.find(x => x.id === id);
   if (!t) return;
   const w = workTime(t);
-  const rows = [["Vai trò", t.role], ["Thực hiện", t.executor], ["Agent", t.agent], ["Plan", t.plan ? `${planLabel(planKey(t.plan))}\n${t.plan}` : ""], ["Cỡ", t.size], ["Thời gian làm", w == null ? "" : dur(w)], ["Ở trạng thái", ago(since(t))], ["Worktree", t.worktree], ["Dispatch", t.dispatch], ["Agent id", t.agentId], ["Terminal", t.terminal], ["Sha", t.sha], ["Bằng chứng", t.evidence], ["File", (t.files || []).join("\n")], ["Phụ thuộc", (t.deps || []).join(", ")]].filter(([, v]) => v);
+  const rows = [["Role", t.role], ["Executor", t.executor], ["Agent", t.agent], ["Model", t.model], ["Tier / level", [t.tier, t.level].filter(Boolean).join(" / ")], ["Route", t.route], ["Run", t.run], ["Spec", t.spec], ["Actual files", t.actualFiles], ["Plan", t.plan ? `${planLabel(planKey(t.plan))}\n${t.plan}` : ""], ["Size", t.size], ["Work time", w == null ? "" : dur(w)], ["In status for", ago(since(t))], ["Worktree", t.worktree], ["Dispatch", t.dispatch], ["Agent id", t.agentId], ["Terminal", t.terminal], ["Sha", t.sha], ["Evidence", t.evidence], ["File", (t.files || []).join("\n")], ["Depends on", (t.deps || []).join(", ")]].filter(([, v]) => v);
   const dlg = document.getElementById("dlg");
   dlg.innerHTML = `<div class="dlg-h"><div style="flex:1;min-width:0"><div style="font-family:var(--mono);font-size:12px;color:var(--text-3)">${esc(t.id)}</div><div style="font-weight:650;font-size:16px">${esc(t.title)}</div></div>
-    <span class="status-pill">${icon(t.status)}${STATUS[t.status]}</span><button type="button" onclick="this.closest('dialog').close()" aria-label="Đóng">✕</button></div>
+    <span class="status-pill">${icon(t.status)}${STATUS[t.status]}</span><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
     <div class="dlg-b"><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    <h2 style="margin-bottom:6px">Lịch sử</h2><ul class="timeline">${[...(t.history || [])].reverse().map(h => `<li class="ev" style="cursor:default"><span class="when">${new Date(h.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>${icon(h.status)}<span class="what">${STATUS[h.status]} <span style="color:var(--text-3)">${new Date(h.at).toLocaleDateString("vi-VN")} · ${ago(h.at)} trước</span>${h.note ? `<div style="color:var(--text-2);white-space:pre-line">↳ ${esc(h.note)}</div>` : ""}</span></li>`).join("")}</ul></div>`;
+    <h2 style="margin-bottom:6px">History</h2><ul class="timeline">${[...(t.history || [])].reverse().map(h => `<li class="ev" style="cursor:default"><span class="when">${new Date(h.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>${icon(h.status)}<span class="what">${STATUS[h.status]} <span style="color:var(--text-3)">${new Date(h.at).toLocaleDateString("en-GB")} · ${ago(h.at)} ago</span>${h.note ? `<div style="color:var(--text-2);white-space:pre-line">↳ ${esc(h.note)}</div>` : ""}</span></li>`).join("")}</ul></div>`;
   dlg.showModal();
 }
 
 const planSel = document.getElementById("plan");
 const allPlans = [...new Set(BOARD.tasks.map(t => planKey(t.plan)).filter(Boolean))].sort().reverse();
-planSel.innerHTML = `<option value="">Tất cả plan</option>` + allPlans.map(k => `<option value="${esc(k)}">${esc(planLabel(k))}</option>`).join("");
+planSel.innerHTML = `<option value="">All plans</option>` + allPlans.map(k => `<option value="${esc(k)}">${esc(planLabel(k))}</option>`).join("");
 if (!allPlans.includes(state.plan)) state.plan = "";
 planSel.value = state.plan;
 planSel.onchange = () => { state.plan = planSel.value; store.set("board.plan", state.plan); render(); };

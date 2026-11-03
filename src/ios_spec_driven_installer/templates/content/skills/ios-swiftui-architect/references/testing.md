@@ -10,12 +10,14 @@ Goal: a test fails exactly when the user would see the bug. Read this before wri
 4. **Test invariants over all reference data, not one sample.** When data comes from a table (devices, packs, locales), loop over every row: "no two drawn zones overlap on any device", "every bundled sticker resolves to an image".
 5. **One reason per test, named as the behaviour:** `testDraggingFromInsideTheLayerMovesIt`, not `testDrag2`.
 6. **Never delete a failing test to get green.** Fix the code, or fix the test when the test itself is wrong (and say why).
+7. **Hard layering.** Logic, state, routing and copy are asserted in Swift Testing (milliseconds, no app launch). A UI test exists only for what a unit test cannot see: pixels, frames, gestures, keyboard, accessibility audit. Each rule or flow gets exactly one UI smoke test; variants of the same rule are unit tests. A UI test that asserts state a ViewModel exposes is moved down a layer.
 
 ## 2. Which layer catches what
 
 | Bug kind | Layer | Assertion |
 |---|---|---|
 | State machine (select → manipulate → selected, undo) | Swift Testing on the ViewModel | state after each intent |
+| Navigation (path, tab, sheet), deep links, copy | Swift Testing on the router / `DeepLink.parse` | resulting state or text |
 | Geometry, hit-testing, snapping, clamping | Swift Testing on pure helpers | exact numbers with a tolerance |
 | Which source/asset/zone/variant is chosen | Swift Testing on the extracted function | the chosen value, plus an invariant over all data |
 | Something is not drawn / drawn blank | UI test | pixel difference inside the element's frame |
@@ -36,6 +38,7 @@ extension XCTestCase {
     @MainActor
     func launchEditor(hideTips: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments += ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         if hideTips {
             app.launchArguments.append("-hideTips")
         }
@@ -45,10 +48,8 @@ extension XCTestCase {
     }
 
     @MainActor
-    func canvasElement(_ app: XCUIApplication, labelContaining text: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@", text))
-            .firstMatch
+    func element(_ app: XCUIApplication, id: String) -> XCUIElement {
+        app.descendants(matching: .any)[id]
     }
 
     @MainActor
@@ -86,11 +87,44 @@ extension XCTestCase {
 ```
 
 Harness rules:
-- **Deterministic start.** Drive to the screen through a DEBUG seed (sample project, fixed device) and launch arguments read only under `#if DEBUG` in the `App` init — e.g. `-hideTips` → `Tips.hideAllTipsForTesting()` before `Tips.configure()`. Popovers, onboarding and permission sheets must not appear by chance.
-- **Find elements by content, never by a loose substring.** `label CONTAINS[c] "sticker"` also matches the canvas element "Sticker, sun…" and the test taps the wrong thing. Use the exact button label (`app.buttons["Sun sticker"]`) or a unique content id inside the label.
-- **Give canvas content an accessibility label that carries its identity** (`"<Kind>, <content id>. Actions: …"`), so tests can find a specific element and read its frame.
+- **Deterministic start.** Drive to the screen through a DEBUG seed (sample project, fixed device) and the launch hooks below. Popovers, onboarding and permission sheets must not appear by chance.
+- **Find elements by identifier, never by label or substring.** Every element a UI test touches has `.accessibilityIdentifier("<area>.<screen>.<element>")`, the same dotted shape as its localization key (`app.buttons["checkout.cart.payButton"]`). `label CONTAINS[c] "sticker"` also matches the canvas element "Sticker, sun…" and the test taps the wrong thing. Copy assertions belong to unit tests.
+- **Stable language.** UI-test launches always append `-AppleLanguages (en) -AppleLocale en_US` so labels, dates and layout do not change with the device.
+- **Give canvas content an identifier that carries its identity** (`"canvas.element.<kind>.<content id>"`) and a descriptive label for VoiceOver, so tests can find a specific element and read its frame.
 - **Attach a screenshot only on failure**, before the assertion, with a name; read it from the result bundle (§5).
-- Use `continueAfterFailure = false`; a short `sleep(1)` after a gesture is acceptable, prefer `waitForExistence` everywhere else.
+- Use `continueAfterFailure = false`; prefer `waitForExistence` everywhere. `sleep(1)` is allowed only in a UI test, to let a pixel capture settle after a gesture or animation; it is banned in unit tests (inject `sleep:`, see `conventions.md` → Deterministic time).
+
+**Launch hooks.** Parse launch arguments in exactly one `#if DEBUG` function, `LaunchHooks.parse(arguments) -> LaunchHooks`, returning a value type: `-uiTesting`, `-skipOnboarding`, `-seed N`, `-plan free|pro`, `-noAnimations`, `-hideTips`. App init and `AppContainer` read that value; nothing else touches `ProcessInfo.arguments`. Each flag has a unit test over `parse(...)`. Release builds compile none of it.
+
+```swift
+#if DEBUG
+struct LaunchHooks: Equatable {
+    var uiTesting = false
+    var skipOnboarding = false
+    var seed: Int?
+    var plan: Plan?
+    var noAnimations = false
+    var hideTips = false
+
+    static func parse(_ arguments: [String]) -> LaunchHooks {
+        var hooks = LaunchHooks()
+        hooks.uiTesting = arguments.contains("-uiTesting")
+        hooks.skipOnboarding = arguments.contains("-skipOnboarding")
+        hooks.noAnimations = arguments.contains("-noAnimations")
+        hooks.hideTips = arguments.contains("-hideTips")
+        if let index = arguments.firstIndex(of: "-seed"), arguments.indices.contains(index + 1) {
+            hooks.seed = Int(arguments[index + 1])
+        }
+        if let index = arguments.firstIndex(of: "-plan"), arguments.indices.contains(index + 1) {
+            hooks.plan = Plan(rawValue: arguments[index + 1])
+        }
+        return hooks
+    }
+}
+#endif
+```
+
+**Skips.** Never ship a permanent `XCTSkipIf` / `XCTSkip`. Express the user's plan through launch arguments (`-plan free` / `-plan pro`) so both variants run, and make unreachable fixtures reachable with `-seed`. Unit tests and previews share the DEBUG `preview(...)` factories as fixtures.
 
 ## 4. Test recipes
 
@@ -127,6 +161,7 @@ XCTAssertGreaterThan(difference, 0.03, "the sticker frame is on the canvas but i
 
 - Build and test only through the project's runner (`xcodebuild-runner`). Run one UI suite at a time with `--only-testing <Target>/<Class>`; reproduce a failing suite test by test before blaming code.
 - A run is finished when the log prints XCTest's `Test Suite 'Selected tests' passed|failed`, Swift Testing's `Test run with N tests … passed|failed`, or `** TEST … **`. xcodebuild can hang after that line (seen with a simulator whose build number it cannot parse); the runner stops it after a short grace and takes the result from the line. A log that stops growing for minutes with the simulator on its home screen is a hang, not a slow test.
+- CI fails on any skipped test that is not listed in `skip-whitelist.txt`; each entry carries a reason and an expiry date.
 - Failure screenshots: `xcrun xcresulttool export attachments --path <bundle>.xcresult --output-path <dir>`, then open the PNGs.
 
 ## 7. Bug-fix checklist

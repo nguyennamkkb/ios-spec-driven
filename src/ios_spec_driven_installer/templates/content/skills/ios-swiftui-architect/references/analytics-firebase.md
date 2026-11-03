@@ -522,7 +522,7 @@ var providers: [any AnalyticsTracking] = [FirebaseAnalyticsProvider(), Crashlyti
 providers.append(ConsoleAnalyticsProvider())
 #endif
 let analytics = AnalyticsService(providers: providers)
-// container.preview() → NoopAnalytics()
+// previews and tests: pass NoopAnalytics() to the ViewModel preview(...) factory
 ```
 
 **Info.plist keys:**

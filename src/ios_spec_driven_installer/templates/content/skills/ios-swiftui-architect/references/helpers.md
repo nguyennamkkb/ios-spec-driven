@@ -115,7 +115,7 @@ Simplest: `.task(id:)` — it cancels the previous task whenever the value chang
 }
 ```
 
-When debouncing inside a ViewModel:
+When debouncing inside a ViewModel, inject the clock so tests run without waiting (`sleep: { _ in }`):
 
 ```swift
 // Core/Helpers/Debouncer.swift
@@ -123,12 +123,17 @@ When debouncing inside a ViewModel:
 final class Debouncer {
     private var task: Task<Void, Never>?
     private let delay: Duration
-    init(delay: Duration = .milliseconds(400)) { self.delay = delay }
+    private let sleep: (Duration) async throws -> Void
+    init(delay: Duration = .milliseconds(400),
+         sleep: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+        self.delay = delay
+        self.sleep = sleep
+    }
 
     func run(_ action: @escaping @MainActor () async -> Void) {
         task?.cancel()
         task = Task {
-            try? await Task.sleep(for: delay)
+            try? await sleep(delay)
             guard !Task.isCancelled else { return }
             await action()
         }

@@ -275,7 +275,7 @@ Why exposure matters: users assigned to a variant who never reach the paywall di
 let analytics = AnalyticsService(providers: /* … */)
 let source = FirebaseRemoteConfigSource(minimumFetchInterval: AppConfig.isProduction ? 3600 : 0)
 let experiments = ExperimentService(source: source, analytics: analytics)
-// container.preview() → MockExperiments()
+// previews and tests: pass MockExperiments() to the ViewModel preview(...) factory
 ```
 
 ```swift

@@ -121,7 +121,7 @@ echo "  Components/"
 [[ -n "$ANALYTICS_NOTE" ]] && echo "Analytics: $ANALYTICS_NOTE"
 echo
 echo "Next steps:"
-echo "  - Add make${NAME}ViewModel() to AppContainer"
+echo "  - Add ${NAME}Dependencies + ${NAME}Factory in Features/${NAME}/ (do not edit AppContainer.swift)"
 echo "  - Add a case to AppRoute + destination in RootView (if navigable)"
 echo "  - Create ${NAME}ViewModelTests"
 echo "  - Xcode 16+ synchronized folders pick the files up automatically; with classic groups, add them to the target"

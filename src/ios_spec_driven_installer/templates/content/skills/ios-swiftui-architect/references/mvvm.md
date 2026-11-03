@@ -98,7 +98,7 @@ struct ProductListView: View {
     var body: some View {
         StateView(state: viewModel.state, retry: { await viewModel.load() }) { _ in
             List(viewModel.filtered) { product in
-                Button { router.push(.productDetail(product.id)) } label: {
+                Button { router.showProduct(product.id) } label: {
                     ProductRow(product: product)
                 }
             }
@@ -112,7 +112,7 @@ struct ProductListView: View {
 
 #Preview {
     NavigationStack {
-        ProductListView(viewModel: .init(service: MockProductService()))
+        ProductListView(viewModel: .preview(.loaded(Product.samples)))
     }
     .environment(AppRouter())
 }
@@ -129,11 +129,13 @@ struct ProductListView: View {
 ## Creating ViewModels from the container
 
 ```swift
-// in the AppRouter destination or RootView
-ProductListView(viewModel: container.makeProductListViewModel())
+// in the navigation destination
+ProductListView(viewModel: container.productListFactory.makeViewModel())
 ```
 
-`AppContainer` exposes `makeXViewModel()` factories → all construction lives in one file; switching mock/real implementations is a one-line change.
+Each feature owns a small `Dependencies` struct and a `Factory` in its own folder (`Features/ProductList/ProductListFactory.swift`); `AppContainer` keeps only shared services (`core-layer.md` §1). Adding a feature never edits `AppContainer.swift`.
+
+**Previews don't touch the container.** Every ViewModel has a DEBUG `preview(...)` built from mock protocols; a View receives its ViewModel through `init` and never reads `AppContainer`. `#Preview { AppContainer.preview() }` is forbidden (allowed only in release-readiness tests): previews stay fast and a UI engineer needs no finished logic or storage.
 
 ## Forms & validation
 
@@ -169,7 +171,7 @@ Rules that held up across a shipped app's whole build; follow them unless the pr
 - **Auxiliary data stays outside `ViewState`.** Secondary data (`habits: [HabitDay]?`) is its own optional property; its read failure degrades to `nil` or "—" instead of failing the screen.
 - **Intents vs loading.** User actions run in `Task { await viewModel.save() }`; `.task` is for loading only.
 - **Pure calculators.** Aggregation, scoring and rules live in `nonisolated` case-less enums with static functions (`InsightCalculator.summary(entries:calendar:)`); the ViewModel is the only impure layer. Calendar, `now` and `UserDefaults` are injected so tests are deterministic.
-- **Routes carry payloads.** `AppRoute` cases hold what the destination needs (`.entryDetail(day:)`), not ids of nested models.
+- **Routes carry payloads.** Route cases hold what the destination needs (`.entryDetail(day:)`), not ids of nested models; no `pendingX` hand-off on the router (`navigation.md` §2).
 - **Previews from the ViewModel.** Each ViewModel has a DEBUG `static func preview(_ state: …) -> Self` built on mock services seeded synchronously (a mock `init(stored:)`), never in an unstructured `Task`, which races the first load. `#Preview`s use only these factories and cover every row of the screen's `## States`.
 - **One message queue.** Toasts go through one app-wide FIFO queue (one visible at a time, fixed durations, swipe to dismiss); tests assert the whole queue, because a follow-up toast changes it. An Undo rides on its toast: the pending delete commits when that toast stops being current, on background, on disappear, and before edit mode; durations are injectable so tests pass `.zero`.
 

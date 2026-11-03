@@ -99,7 +99,7 @@ def main():
     opts = parse_args(sys.argv[1:])
     wt = os.path.realpath(opts["worktree"] or git_toplevel())
     run_flag = ["--run", opts["run"]] if opts["run"] else []
-    wl_args = ["orchestration", "worker-list", *run_flag] + (["--include-remote"] if opts["remote"] else [])
+    wl_args = ["orchestration", "worker-list", "--full", *run_flag] + (["--include-remote"] if opts["remote"] else [])
     with ThreadPoolExecutor(4) as pool:
         wl = pool.submit(orca, wl_args)
         tk = pool.submit(orca, ["orchestration", "task-list", *run_flag])

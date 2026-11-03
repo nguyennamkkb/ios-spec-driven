@@ -35,6 +35,7 @@ struct XView: View {
 - `private` by default; widen only when needed.
 - `final class` for every class not designed for inheritance.
 - `struct` for models; case-less `enum` for namespaces (`AppSpacing`).
+- Every element a UI test touches has `.accessibilityIdentifier("<area>.<screen>.<element>")`, the same dotted shape as its localization key (`testing.md` §3).
 - User-facing strings go through a String Catalog (`Localizable.xcstrings`); `Text("key")` localizes automatically. In a spec-driven project the keys are the `area.screen.element` keys of the screen's `## Copy`, and the English value is quoted verbatim from it.
 - No comments in code (SKILL.md principle 9): if a line needs explaining, rename or extract until it does not.
 - Share one SwiftLint/SwiftFormat config when the team has more than one person.
@@ -71,9 +72,13 @@ struct ProductListViewModelTests {
 }
 ```
 
-Test rules: suites are `@MainActor` structs with hand-written stub repositories, a fixed UTC Gregorian calendar and an explicit `now`; assertions on user-facing text quote the English copy verbatim from the spec.
+Test rules: suites are `@MainActor` structs with hand-written stub repositories, a fixed UTC Gregorian calendar and an explicit `now`. Unit tests assert user-facing copy and quote the English text verbatim from the spec; UI tests find elements by accessibility identifier and launch with `-AppleLanguages (en) -AppleLocale en_US`. Unit tests and previews share the DEBUG `preview(...)` factories as fixtures.
 
-Testing priority: ViewModels (logic + error mapping + tracked events) > Services (decoding against sample JSON) > UI tests for critical flows (sign-in, checkout) and for every gesture or drawing bug. Bug fixes, UI-test harness, pixel and frame assertions: `testing.md`.
+Deterministic time: a type that waits, debounces, retries, expires or randomises takes `now: () -> Date`, `sleep: (Duration) async throws -> Void` and `random: () -> Double` (or a seeded generator) in `init`, defaulting to the real ones. Unit tests pass `sleep: { _ in }` or a controllable clock and advance it by hand. No `Task.sleep`, `Date()` or `.random` in a test body, or in production code that has a test.
+
+Testing priority: ViewModels (logic + error mapping + tracked events) > router functions and services (decoding against sample JSON) > UI tests, one smoke per flow (entry → exit, asserting the landing screen identifier) plus one per gesture or drawing bug. Router state is tested by unit tests (`navigation.md` §5). Bug fixes, UI-test harness, pixel and frame assertions: `testing.md`.
+
+File size: a View or ViewModel over ~300 lines is split into responsibility extensions (`structure.md` → Hard limits); the code review checklist below includes it.
 
 ## SwiftUI code review checklist
 
@@ -82,6 +87,8 @@ Testing priority: ViewModels (logic + error mapping + tracked events) > Services
 - [ ] ViewModels are `@MainActor @Observable`, deps injected via init, `@ObservationIgnored` on deps
 - [ ] No `.shared` singletons inside ViewModels
 - [ ] Files live in the right feature folder; shared components in DesignSystem
+- [ ] No View or ViewModel over ~300 lines; `Features -> Core` only
+- [ ] Navigation goes through named router functions; no `path`/`sheet` writes in Views
 
 **UI**
 - [ ] No hard-coded numbers/colors — tokens only
