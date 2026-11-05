@@ -30,6 +30,12 @@
       "prompt": "PRD is approved (market: skipped, targets: iphone, watch). We compare ourselves to Daylio and Bearable. My Figma file has four iPhone screens. Write the design direction.",
       "expected_output": "Gate passes 00-market because market is skipped; the agent reads the Figma file first; competitor lines are marked Assumption:; built_from lists only 01-prd; DDs carry Evidence node ids; section 7 has a Watch subsection naming which DDs apply or are overridden and watch TOKs (glance typography, complication-safe colours, wrist haptics) each tracing a DD; the missing watch frames are rows in 00-figma-todo.md.",
       "files": ["spec/01-prd.md"]
+    },
+    {
+      "id": 6,
+      "prompt": "Foundations, components and the DDs are written into Figma and the spec for the mood tracker. Finish step 2.",
+      "expected_output": "Before presenting, the agent proposes three proof screens from MVP Must features (a daily anchor, a core action, an emotional peak) with the F/PER, DDs and signature each proves and its image need, and stops for confirmation; it gives them names, never SCR IDs. It writes the image prompt with generating-oneshot-image-prompts (Imagery palette hex, Ground hex, coverage), generates the style anchor with gemini-image-mcp image_generate (cut-out subjects through app-asset-generator and remove_bg.py) and has the user confirm it before the rest. It draws each screen with the figma-ui-flow build loop in the Direction proof section, frames named Proof · <Name> · Default · Light/Dark, from CMP instances and bound variables with real PRD copy. It runs audit_design, stress_test, mobile-ui-master mode=review target=highfi and the scorecard, fixes system findings in the variable, style or component (asking before changing a confirmed value), records ### Direction proof with node ids and what changed, and trace.py scan --layer 02 shows no [proof] error.",
+      "files": ["spec/00-market.md", "spec/01-prd.md"]
     }
   ]
 }

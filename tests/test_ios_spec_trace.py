@@ -59,6 +59,11 @@ def heads(*names):
 DIRECTION_CHECK = ("\n## Direction check\n\n| DD | How this file honours it |\n|---|---|\n| DD-01 | one tap |\n"
                    "\n- Vocabulary: PRD §8 words only\n")
 
+PROOF = ("\n### Direction proof\n\n| Screen | Role | Serves | Proves | Light | Dark | Review |\n|---|---|---|---|---|---|---|\n"
+         "| Today | daily anchor | F-01, PER-01 | DD-01 | 5:1 | 5:2 | pass |\n"
+         "| Log | core action | F-01 | DD-01 | 5:3 | 5:4 | pass |\n"
+         "| First Insight | emotional peak | F-01 | DD-01 | 5:5 | 5:6 | pass |\n")
+
 N_ONB = 7  # onboarding screens SCR-01..SCR-07; home is SCR-08, the widget SCR-09
 HOME, WIDGET = "03-screens/SCR-08-home.md", "03-screens/SCR-09-widget.md"
 WF_HOME, WF_WIDGET = "04-wireframes/WF-SCR-08-home.md", "04-wireframes/WF-SCR-09-widget.md"
@@ -130,6 +135,7 @@ def build(market=True, n_onb=N_ONB):
             "updated:", "figma: AbC123 · Calm app\nupdated:") + "# DD\n" +
         heads("1. Brand spirit") + "\n## 2. Visual positioning\n"
         "\n### Direction brief\n\n- Principles: DD-01 speed wins — removing a step beats adding information\n" +
+        PROOF +
         "\n## 3. Design principles\n\n### DD-01 · Speed wins\nTrace: PER-01\nEvidence: 1:2, 3:4\n"
         "\n## 4. Design tokens\n\n" + FOUNDATIONS +
         "\n### TOK-01 · color.surface.calm\nTrace: DD-01\nFigma: color/surface/calm · VariableID:1:5\n"
@@ -293,6 +299,40 @@ class TraceScan(unittest.TestCase):
         files["02-design-direction.md"] = files["02-design-direction.md"].replace(
             "Figma: color/surface/calm · VariableID:1:5\n", "")
         self.assert_error(files, "TOK-01 needs Figma: <variable name> · VariableID:<id>")
+
+    def test_direction_needs_proof_screens(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(PROOF, "")
+        self.assert_error(files, "has no '### Direction proof'")
+
+    def test_proof_needs_three_screens(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "| First Insight | emotional peak | F-01 | DD-01 | 5:5 | 5:6 | pass |\n", "")
+        self.assert_error(files, "Direction proof lists 2 screens")
+
+    def test_proof_screen_needs_both_appearances(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("| 5:3 | 5:4 |", "| 5:3 | — |")
+        self.assert_error(files, "'Log': no Dark frame node id")
+
+    def test_proof_screen_serves_a_feature_and_proves_a_principle(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "| Log | core action | F-01 | DD-01 |", "| Log | core action | PER-01 | — |")
+        res = self.scan(files)
+        self.assertEqual(1, res.returncode, res.stdout)
+        self.assertIn("'Log': Serves must name the F", res.stdout)
+        self.assertIn("'Log': Proves must cite at least one DD", res.stdout)
+
+    def test_principle_missing_from_proof_warns(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "Evidence: 1:2, 3:4\n", "Evidence: 1:2, 3:4\n\n### DD-02 · Calm ground\nTrace: PER-01\nEvidence: 1:5, 3:6\n")
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "DD-01 speed wins", "DD-01 speed wins · DD-02 calm ground")
+        res = self.scan(files)
+        self.assertIn("[proof] DD-02 is not shown on any proof screen", res.stdout)
 
     def test_screen_needs_a_name_matching_the_inventory(self):
         files = build()

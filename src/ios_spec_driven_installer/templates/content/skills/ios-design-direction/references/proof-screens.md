@@ -1,0 +1,106 @@
+# Proof screens
+
+How step 2 tests the direction before the user approves it. Until the direction carries real screens, it is only words and variables. So three key screens are drawn with **nothing but the new system** (variables, styles, `CMP` sets, imagery palette) and real PRD content. Whatever breaks is fixed **in the system**, while that costs one variable instead of twenty screens.
+
+Tools: the `figma-agent-tools` skill (tool mechanics, `gemini-image-mcp`), the `figma-ui-flow` skill (build loop and quality bar), `generating-oneshot-image-prompts` and `app-asset-generator` (images), `mobile-ui-master` (review). Names follow conventions 13.3 and 13.6.
+
+## 1. Choose the three
+
+Inputs come only from step 1 and the Figma file: the `F` list, the `PER` moments of use, PRD §8 and whether a paid plan is sold. Step 3 has not run yet, so a proof screen has a name but **no `SCR` ID**.
+
+| Role | What it proves | Usually |
+|---|---|---|
+| **Daily anchor** | hierarchy, type scale, density, the structural signature | the screen the main `PER` returns to most: home, today, overview |
+| **Core action** | controls and their states, hit targets, the interaction signature, motion and haptics | the `Must` feature with the highest RICE, the aha moment |
+| **Emotional peak** | the imagery style and palette, the visual signature, the brand spirit; the paid lock when the PRD sells a plan | the first-value moment, a success or milestone, or the paywall |
+
+- Pick from MVP `Must` features. Prefer screens the user has **not** drawn, because a drawn screen already proves itself. When the user has drawn one role already, take the next most-used screen and say why.
+- Map every `DD` to at least one of the three, and every signature of the Identity Statement to one of them, **before drawing**. A `DD` that fits none of them is a sign it is not a product-wide principle; raise it with the user.
+- Give each screen a one-to-three-word Title Case name that the step 3 inventory can keep (`Today`, `Check-in`, `First Insight`).
+- Present the trio in one message (name, role, `F` / `PER`, `DD`s and signature it proves, image need) and **stop** for the user to confirm or swap.
+
+## 2. Content before pixels
+
+For each screen, settle these in the conversation, not in the spec, before drawing:
+
+- the goal in one sentence with a number ("log a mood in ≤ 3 taps");
+- **First Glance**: the one thing that must win attention in a one-second look;
+- **real content** from the PRD: realistic names, numbers and dates, the PRD §8 words, and the longest realistic value. No lorem ipsum, and no features the PRD does not hold. A feature the screen seems to need but the PRD lacks is a `CR` (conventions 10.2), never drawn;
+- the regions in order of value, and the `CMP` that builds each one. A missing component is proposed to the user, added to Figma as `CMP-NN <Name>` and to `02-components.md` after they agree;
+- the image need: none, or a role with the one-line meaning it carries (`ios-app-imagery` `surfaces.md`).
+
+## 3. Assets
+
+Generate an image only where it carries meaning for the screen's job. Geometry (rings, bars, dots, charts), icons (SF Symbols) and loading states are drawn natively, never generated.
+
+| Kind | Example | Chain |
+|---|---|---|
+| **Scene** that fills its slot | onboarding hero, empty-state scene, header art | `generating-oneshot-image-prompts` Series mode: the style block from `### Imagery palette`, palette hex only, a solid `Ground` hex background, stated coverage, the negative block → `gemini-image-mcp` `image_generate` with the slot's aspect |
+| **Cut-out subject** laid over native UI | mascot, sticker, object, badge | `app-asset-generator` steps 1–6: subject in palette hex on a chroma key → `image_generate` → `scripts/remove_bg.py` → look at `_preview.png` |
+
+- **Style anchor first.** Generate one image, show it to the user and get it confirmed before generating the others. Later images pass it as `refImagePath`. It stays the style reference for every asset in step 4 (conventions 15).
+- Save files under `<project>/generated-images/proof/<screen>-<role>.png`. Skip `app-asset-generator` step 7: in step 2 nothing goes into a spec asset list. The images become `AST` entries with `Source: figma <node id>` in step 4.
+- Check scenes with `python3 {{IDE_CONFIG_DIR}}skills/ios-app-imagery/scripts/measure_coverage.py <file> --ground <Ground hex>` (add `--bleed` for full-bleed art), and check every image by eye for letter-like marks, hands and clipped edges. Allow one retry per image; if it still fails, show the user.
+- Place an image with `render_tree` `{type: "image", src: "/abs/path.png", scaleMode: "FILL"}` (absolute path). Text, chips and buttons over an image stay native layers, never painted in.
+
+## 4. Draw
+
+Use the `figma-ui-flow` build loop for each screen (New build: layout → fill → lock), one screen finished before the next:
+
+- Page `📱 Screens`, section `Direction proof`, frames `Proof · <Name> · Default · Light` and `Proof · <Name> · Default · Dark`, at the reference iPhone frame of `figma-ui-flow` `references/file-standards.md` §4.
+- Build only from `CMP` instances and bound variables and styles. Make Dark a clone with the variable mode switched, never a repaint.
+- On the screen with the most text, add `Proof · <Name> · Largest Text · Light` at the largest accessibility size.
+- Images from section 3, copy from section 2, verbatim.
+
+## 5. Review — the quality bar
+
+Every screen must pass all of these:
+
+| Check | Tool | Pass when |
+|---|---|---|
+| System | `audit_design{rootId}` | no raw colour, text style or spacing; repeated blocks are instances |
+| Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal `TOK` values; nothing clipped |
+| Stress | `stress_test` | longest copy, largest Dynamic Type and compact width hold |
+| Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` with the Direction brief | no BLOCKER or HIGH finding |
+| Direction | the scorecard below | every line answered yes, with a node id |
+
+**Direction scorecard** (per screen):
+
+1. **First Glance**: in a one-second look at the screenshot, the intended thing wins.
+2. Each `DD` mapped to this screen is visible; name the node.
+3. The signature mapped to this screen is visible.
+4. Every anti-goal holds, counted ("1 accent colour in this view").
+5. **Logo-hidden test**: next to the competitors named in `## 2`, a user could tell this screen apart; name what differs.
+6. **Brand spirit**: each quality reads and its "not" does not ("calm — not dull").
+7. Light and Dark both read; contrast passes in both.
+8. Every tappable element is ≥ 44 pt and tappable text follows the interaction rule.
+9. Imagery: palette hex only, the ground matches the screen behind it, the art fills its slot, no text inside the image.
+
+## 6. Fix the system, not the frame
+
+- A finding that comes from the system goes back to its source: a variable, a text style, a component set or a `DD` sentence. Change it in Figma and in the spec; bound frames update themselves.
+- Only a finding local to one screen (a word, the order of two blocks) is fixed in the frame.
+- A change to a value the user confirmed in the internal gate (foundations, Imagery palette) is **asked first**.
+- Stop after at most three rounds. A finding still open goes to the user with the options.
+- The proof is worth what it changed. Record each system change ("`space.l` 24 → 32: groups merged on Today") in the proof table and in `## Changelog`. Patterns the proof shows to be wrong go to `### Rejected patterns`, and missing states go to `00-figma-todo.md`.
+
+## 7. Record and present
+
+Under `## 2. Visual positioning`, after the Direction brief, add:
+
+```markdown
+### Direction proof
+
+| Screen | Role | Serves | Proves | Light | Dark | Review |
+|---|---|---|---|---|---|---|
+| Today | daily anchor | F-01, PER-01 | DD-01, DD-03 · structural signature | 40:12 | 40:13 | pass · changed space.l 24 → 32 |
+```
+
+The table holds names, IDs, node ids and results, **never a layout description**. The direction stays product-wide. Update the Direction brief when the proof changed a `DD`, `TOK` or `CMP`.
+
+In the end-of-step message, show the three screens side by side in Light and Dark (`select_nodes` plus screenshots), the scorecard per screen, what the proof changed in the system, and the style anchor image.
+
+## 8. Hand-over
+
+- **Step 3** (`ios-screens`) treats the approved proof frames as drawn screens: each one is the starting point of its screen file and keeps its name unless the user renames it.
+- **Step 4** (`ios-wireframe` 4b) moves each proof frame into its `SCR-NN · <Name>` section and renames it to the standard frame name, where it becomes `Default`. It records the placed art as an `AST` with `Source: figma <node id>`.

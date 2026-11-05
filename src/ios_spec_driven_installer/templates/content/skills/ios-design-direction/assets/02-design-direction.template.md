@@ -82,6 +82,18 @@ updated: YYYY-MM-DD
 - Tokens: <TOK names by group>
 - Components: <CMP-NN names>
 
+### Direction proof
+
+<!-- Three key screens drawn in Figma with only the system above (proof-screens.md): section `Direction proof` on 📱 Screens,
+     frames `Proof · <Name> · <State> · <Dark|Light>`. Names, IDs, node ids and results only — never a layout description.
+     Every DD appears in Proves at least once. ios-trace checks the rows. -->
+
+| Screen | Role | Serves | Proves | Light | Dark | Review |
+|---|---|---|---|---|---|---|
+| <Today> | daily anchor | F-01, PER-01 | DD-01 · structural signature | <node id> | <node id> | <pass · what the proof changed> |
+| <Check-in> | core action | F-02 | DD-02 · interaction signature | <node id> | <node id> | |
+| <First Insight> | emotional peak | F-03 | DD-03 · visual signature · style anchor image | <node id> | <node id> | |
+
 ## 3. Design principles
 
 ### DD-01 · <principle name>
@@ -254,7 +266,8 @@ Status: active
 - ⬜ Foundations hold concrete values: Color palette (light + dark, contrast passes), Type scale (Dynamic Type styles), Spacing scale, Layout metrics (margin, gaps, padding, control height, 44 pt targets, radii)
 - ⬜ Imagery: roles defined; style (style library), character, metaphors and the Imagery palette are confirmed by the user (hex values only here)
 - ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
-- ⬜ No specific screen is described
+- ⬜ Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn from the system only in Light and Dark; every DD shows on one; audit_design, stress_test, mobile-ui-master highfi review and the scorecard are clean; the system changes they caused are recorded
+- ⬜ No screen layout is described (the Direction proof table lists only names, IDs, node ids and results)
 - ⬜ No vague words without evidence
 - ⬜ Every open gap is a row in `00-figma-todo.md`
 - ⬜ (optional targets only) Each optional target has a subsection stating which DDs apply or are overridden

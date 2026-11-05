@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.7 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
+Version 1.8 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -189,6 +189,8 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
 | `02-design-direction.md` names its Figma file (`figma:`); every `DD` has `Evidence:` with ≥ 2 node ids; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
+| `02-design-direction.md` has `### Direction proof` with ≥ 3 rows, each naming the `F` it serves, ≥ 1 `DD` it proves and a Light and a Dark frame node id (13.6) | Error |
+| `DD` not shown on any proof screen | Warning |
 | Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in Dark and Light (and `largest-text` on iPhone); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
 | Once wireframes exist: every `SCR` has `Figma:`; every `## States` row has a frame named `SCR-NN · <Name> · <State> · <Dark\|Light>` and a node id; every wireframe `## Figma index` has ≥ 1 row with a node id | Error |
 | Every `SCR-*.md` and `WF-SCR-*.md` has `## Direction check` citing ≥1 `DD`, and lists `02-design-direction` in `built_from` | Error |
@@ -400,6 +402,8 @@ A screen has one standard name, used the same way in the inventory, the screen f
 | Feedback surface | `FBK-NN · <Screen name> · <Event>` |
 | Tip | `TIP-NN · <Screen name> · <Target>` |
 | Component set | `CMP-NN <Name>`; variant properties only `State`, `Theme`, `Size` |
+| Section, step 2 proof screens | `Direction proof` (on `📱 Screens`) |
+| Frame, proof screen | `Proof · <Name> · <State> · <Dark\|Light>` — step 4 renames it to the `SCR-NN` frame name (13.6) |
 
 ### 13.4 Node ids in the spec
 
@@ -407,7 +411,7 @@ The name is the stable key; the node id is the shortcut. Both are written side b
 
 | Where | What |
 |---|---|
-| `02-design-direction.md` | `figma:` frontmatter; `Evidence:` node ids on each `DD`; the variable name and id on each colour row and colour `TOK` |
+| `02-design-direction.md` | `figma:` frontmatter; `Evidence:` node ids on each `DD`; the variable name and id on each colour row and colour `TOK`; the Light and Dark node ids of each proof screen |
 | `02-components.md` | `Figma:` node id of each `CMP` set |
 | `03-screens/SCR-*.md` | `Figma:` node id of its section; the `Frame` and `Node` of every row of `## States` |
 | `04-wireframes/WF-SCR-*.md` | `## Figma index`: region → `CMP` → node id of the instance |
@@ -418,6 +422,14 @@ Node ids change when a frame is deleted and redrawn. Every sync (step 4d) finds 
 ### 13.5 `00-figma-todo.md`
 
 The list of what Figma still has to draw: gaps step 2 found (a missing appearance, an unbound value, a pressed state) and every spec change that needs a frame (13.2 rule 3). One row per item — ID, what to draw, raised by, `open` or `done` — under `## To draw`. Step 4 works it down; no row is deleted, done rows stay as history.
+
+### 13.6 Proof screens (step 2)
+
+Before the direction is approved, step 2 draws three key screens with nothing but the new system: a daily anchor, a core action and an emotional peak, chosen from the MVP `Must` features and confirmed by the user (`ios-design-direction` `references/proof-screens.md`). They prove the variables, styles, components and imagery on real PRD content; a finding is fixed in the system, not in the frame.
+
+- They have names but no `SCR` IDs, because step 3 has not run yet. `02-design-direction.md` records them in `### Direction proof` (name, role, `F`, `DD`s, Light and Dark node ids, review result), never as a layout.
+- Their art is generated under conventions 15. The first image is the style anchor for every later asset.
+- Step 3 treats the approved proof frames as drawn screens. Step 4 moves each one into its `SCR-NN · <Name>` section as `Default` and records its art as `AST` with `Source: figma <node id>`.
 
 ## 14. Staying on direction
 

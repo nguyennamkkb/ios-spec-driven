@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.7 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.8 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -164,6 +164,7 @@ SURFACE_RE = re.compile(r"surface:\s*`?([a-z-]+)", re.IGNORECASE)
 FILE_STATUS = {"draft", "review", "approved", "stale"}
 CR_STATUS = {"open", "accepted", "rejected"}
 MIN_PHASES = 15
+PROOF_SCREENS = 3  # step 2 draws three key screens with the new system before approval (conventions 13.6)
 
 VAGUE_WORDS = ["user-friendly", "clean", "modern", "intuitive", "seamless", "sleek",
                "beautiful", "delightful", "smooth", "optimal", "easy to use", "easy-to-use"]
@@ -619,6 +620,7 @@ class Model:
         self._check_screen_data(r)
         self._check_direction(r)
         self._check_brief(r)
+        self._check_proof(r)
         self._check_foundations(r)
         self._check_naming(r)
         self._check_assets(r)
@@ -1088,6 +1090,35 @@ class Model:
         missing = [d.id for d in self.of_type("DD") if d.file == dd.rel and d.id not in named]
         if missing:
             r.err("[direction] Direction brief misses " + ", ".join(sorted(missing)) + " — list every DD with its arbitration sentence", 2)
+
+    def _check_proof(self, r):
+        """Three proof screens drawn in Figma with the new system, each in Light and Dark (conventions 13.6)."""
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if not dd:
+            return
+        proof = self._subsection(dd, "2. Visual positioning", "Direction proof")
+        if proof is None:
+            r.err("[proof] 02-design-direction.md has no '### Direction proof' under ## 2. Visual positioning — "
+                  "draw the three proof screens (conventions 13.6)", 2)
+            return
+        rows = self._table_dicts(proof)
+        if len(rows) < PROOF_SCREENS:
+            r.err(f"[proof] Direction proof lists {len(rows)} screens — {PROOF_SCREENS} required", 2)
+        shown = set()
+        for row in rows:
+            name = row.get("screen", "").strip() or "—"
+            if not any(id_type(i) == "F" for i in ID_RE.findall(row.get("serves", ""))):
+                r.err(f"[proof] Direction proof '{name}': Serves must name the F it shows", 2)
+            dds = {i for i in ID_RE.findall(row.get("proves", "")) if id_type(i) == "DD"}
+            if not dds:
+                r.err(f"[proof] Direction proof '{name}': Proves must cite at least one DD", 2)
+            shown |= dds
+            for ap in ("light", "dark"):
+                if not NODE_RE.search(row.get(ap, "")):
+                    r.err(f"[proof] Direction proof '{name}': no {ap.title()} frame node id", 2)
+        for d in self.of_type("DD"):
+            if d.file == dd.rel and d.id not in shown:
+                r.warn(f"[proof] {d.id} is not shown on any proof screen", 2)
 
     def _check_naming(self, r):
         """Wireframe files mirror their screen file: SCR-NN-<slug>.md ↔ WF-SCR-NN-<slug>.md."""

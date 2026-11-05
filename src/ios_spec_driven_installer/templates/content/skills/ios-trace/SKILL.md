@@ -63,6 +63,7 @@ Every line starts with a tag. Group them like this:
 | Screens | `[order]` (read from the inventory `Order` column: splash first, consecutive onboarding, exactly one `Kind: home`, inner screens after home; missing Order/Name columns or rows), `[onboarding]` (not 7–13 onboarding screens) | `ios-screens` with `ios-onboarding` |
 | Screen data | `[states]` (`## States` without default Dark/Light or largest-text, bad state or appearance), `[copy]` (key not `area.screen.element`) | `ios-screens` |
 | Figma | `[figma]` at layer 2 (no `figma:` frontmatter, DD without ≥ 2 `Evidence:` node ids, colour row or `TOK` without its variable, `CMP` without its node id) | `ios-design-direction` |
+| | `[proof]` (no `### Direction proof`, fewer than 3 proof screens, a row without its `F`, `DD` or Light/Dark node id; warning: a `DD` no proof screen shows) | `ios-design-direction` |
 | | `[figma]` at layer 4 (screen without `Figma:` section id, `## States` row without a standard frame name or node id, empty `## Figma index`) | `ios-wireframe` (step 4d) |
 | Direction | `[direction]` (Direction check without a DD or `Vocabulary: PRD §8` line, `built_from` without the design direction, Direction brief missing a DD) | `ios-design-direction` for the brief, otherwise the file's owner |
 | Naming | `[naming]` on a screen (no `Name:`, name differs from the inventory, duplicate name) | `ios-screens` |
