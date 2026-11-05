@@ -19,7 +19,8 @@ Let `SKILL_DIR` be the directory containing this file.
 | **Building any screen** — the three-pass outside-in loop, modes, check budget, Definition of Done | `references/build-loop.md` |
 | Session has `figma-agent` tools (`figma_status`, `render_tree`…): stage/pass → tool | `references/run-with-figma-agent.md` + the `figma-agent-tools` skill |
 | Session only has the official Figma MCP (`use_figma`…) | `references/remote-figma-mcp.md` |
-| Page structure, layer/frame naming, Auto Layout, grids | `references/file-standards.md` |
+| Which page holds what, creating pages | `references/page-map.md` |
+| Layer/frame naming, Auto Layout, grids, Screens page layout | `references/file-standards.md` |
 | Variables, tokens, styles, components, variants, libraries | `references/design-system.md` |
 | Moodboards, direction exploration, critique, Motion, shaders, AI | `references/creative-process.md` |
 | QA, accessibility, Dev Mode, developer handoff (iOS/Android/Web) | `references/handoff-qa.md` |
@@ -45,8 +46,8 @@ Do not read everything at once. Each stage below states which file it needs.
 4. **Meaningful names, no default names.** No `Frame 12`, `Rectangle 4`, `Group 7` in anything handed off.
 5. **Semantics first, values second.** Tokens are named by role (`color/text/primary`), not by value (`blue-500`) — except at the primitive level.
 6. **Explore wide before going deep.** Every creative problem gets at least 2–3 genuinely different directions before one is polished.
-7. **Every state is drawn.** Default, pressed, disabled, loading, empty, error, long content, large text, dark mode.
-8. **Keep draft and approved areas separate.** Explore on the `🧪 Explore` page; only approved work goes into `✅ Ready`.
+7. **Every state is drawn.** Default, pressed, disabled, loading, empty, error, long content, dark mode. Large text is checked on a temporary clone that is deleted afterwards, never kept as a frame.
+8. **Keep draft and approved areas separate.** Explore on the `🧪 Explore` page; approved work stays in its section on `📱 Screens`, marked Ready for dev (`references/page-map.md`).
 9. **Non-destructive.** The agent does not delete or overwrite the user's work; edit on a copy or branch, and confirm before changing anything out of scope.
 10. **Check numbers every write, eyes every pass.** After every write, read back sizes (`get_node`): fixed sizes kept, children fit, FILL/HUG as planned. At the end of each pass, screenshot the screen and compare it with the intent; screenshot an individual block only when it is visually unusual. Never report "done" without looking.
 11. **One screen at a time, outside-in, in three passes.** Pass 1 Layout (frame + regions + sized placeholder blocks, locked while empty) → Pass 2 Fill (components first, then content by cluster) → Pass 3 Lock (audit + stress → DoD). Pick the mode first: Sketch, From template, or New build. Start the next screen only once the current one meets the Definition of Done. Details: `references/build-loop.md`.
@@ -75,10 +76,10 @@ Not every task runs all 8. Determine the entry point in Stage 0, then run from t
 
 ### Stage 1 — Brief and file foundation → *gate*
 
-Read `references/file-standards.md` and `assets/brief.template.md`.
+Read `references/page-map.md`, `references/file-standards.md` and `assets/brief.template.md`.
 
 1. Lock a minimal brief: product, users, platform (iOS / Android / Web / cross-platform), business goal, constraints (existing brand, deadline, accessibility), success criteria. Ask about anything missing — at most 3–4 questions, batched in one message.
-2. Set up the file skeleton using the standard pages (Cover, Brief, Explore, Foundations, Components, Screens, Prototype, Ready, Archive).
+2. Create the three core pages of `references/page-map.md` (`🎨 Foundations`, `🧩 Components`, `📱 Screens`); an optional page only when its stage needs it.
 3. **Gate:** present a one-page brief + the file skeleton. Wait for the user's confirmation before continuing.
 
 ### Stage 2 — Foundations
@@ -98,7 +99,7 @@ Read `references/design-system.md` sections 5–8.
 1. Build order: atoms (icon, text, divider) → basic elements (button, input, chip, avatar) → composites (card, list row, nav bar, tab bar, sheet).
 2. Each component: clear anatomy, correct Auto Layout, 100% token binding, component properties instead of redundant variants, all states, a description and documentation link.
 3. Name variants as `Property=Value`. Name properties consistently across the whole library.
-4. Build a "Playground" page to test each component: stretch it, long text, switch modes, change sizes.
+4. Build a `Playground` section on `🧩 Components` to test each component: stretch it, long text, switch modes, change sizes.
 
 ### Stage 4 — Creative exploration → *gate*
 
@@ -119,7 +120,7 @@ Read `references/build-loop.md` — **mandatory** for every screen.
 3. **Pass 1 Layout (1–2 writes):** root frame at the platform size (`file-standards.md` section 4) + named regions + **sized placeholder blocks** carrying their final Auto Layout. Numeric check, then one screenshot: the screen should already read as the final layout in grey boxes.
 4. **Pass 2 Fill:** components first for anything repeated ≥ 3 times (Stage 3), then fill placeholders **by cluster** (several blocks per write) and add real text, icons, images in batches. Numeric check after each write; one screenshot at the end of the pass, extra ones only for unusual blocks.
 5. **Pass 3 Lock:** audit + stress + one final screenshot, fix until it meets the **Definition of Done** (skipped in Sketch).
-6. Screen meets DoD → report in one line → only then move to the next screen, in From-template mode. State variants (empty, loading, error, long text, large text, dark) are From-template screens of the one that met DoD.
+6. Screen meets DoD → report in one line → only then move to the next screen, in From-template mode. State variants (empty, loading, error, long text, dark) are From-template screens of the one that met DoD; large text is checked on a temporary clone and deleted.
 7. Add the screen to the flow board, then place it in its Section: columns left → right by flow, state variants stacked below the default in the same column (`file-standards.md` §5.1). Check the optional Sections (watch, widgets, intents, alerts, toasts, bottom sheets, notifications…) in §5.2 and draw the ones the product has.
 
 ### Stage 6 — Prototype and motion

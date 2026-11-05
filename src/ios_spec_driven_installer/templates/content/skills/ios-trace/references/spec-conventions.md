@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.9 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
+Version 1.10 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -397,7 +397,7 @@ A screen has one standard name, used the same way in the inventory, the screen f
 
 | Figma object | Name |
 |---|---|
-| Pages | `🎨 Foundations` · `🧩 Components` · `📱 Screens` · `🗺 Flow` |
+| Pages | `🎨 Foundations` · `🧩 Components` · `📱 Screens`, plus optional pages only while used — what each page holds: the `figma-ui-flow` skill's `references/page-map.md` |
 | Section, one per screen | `SCR-NN · <Name>` |
 | Frame, one per state and appearance | `SCR-NN · <Name> · <State> · <Dark\|Light>` — `<State>` is the state from the screen's `## States` table in Title Case (`Heavy Day`, `No Results`) |
 | Feedback surface | `FBK-NN · <Screen name> · <Event>` |

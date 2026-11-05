@@ -13,8 +13,8 @@
 ## 1. 6-group QA checklist
 
 ### A. Structure
-- [ ] Pages follow the standard; Cover shows the current status.
-- [ ] No default layer names; screen names follow `Flow / Screen / State`.
+- [ ] Pages follow `page-map.md`: each page holds only what its row allows; no temporary clones or `Stress / …` sections left.
+- [ ] No default layer names; screen names follow `SCR-NN · <Name> · <State> · <Dark|Light>`.
 - [ ] No leftover hidden layers, no stray frames outside a Section.
 - [ ] Instances are not detached (or the reason is noted).
 

@@ -38,7 +38,7 @@ Present in one message (`figma-read.md` section 4): the observations with node i
 
 ### 3. Write the foundations and components into Figma
 
-Follow `figma-read.md` section 5: standard pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles, bind the drawn screens, component sets `CMP-NN <Name>`, standard names, the foundations sheet, then `audit_design` until no raw value is left. Keep every returned id.
+Follow `figma-read.md` section 5: the core pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles, bind the drawn screens, component sets `CMP-NN <Name>`, standard names, the foundations sheet, then `audit_design` until no raw value is left. Keep every returned id.
 
 ### 4. Brand spirit and positioning
 
@@ -110,7 +110,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - `spec/02-design-direction.md` from `SKILL_DIR/assets/02-design-direction.template.md`. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `figma: <file key> · <file name>`; `built_from` lists `01-prd@<version>`, plus `00-market@<version>` when researched.
 - `spec/02-components.md` from `SKILL_DIR/assets/02-components.template.md`; `built_from` lists `02-design-direction@<version>`.
 - `spec/00-figma-todo.md` from `SKILL_DIR/assets/00-figma-todo.template.md` (no frontmatter); keep existing rows.
-- In Figma: the standard pages, variables, styles, component sets and names, and the `Direction proof` section with the three proof screens in Light and Dark.
+- In Figma: the core pages (`figma-ui-flow` `references/page-map.md`), variables, styles, component sets and names, and the `Direction proof` section with the three proof screens in Light and Dark.
 
 ## Self-check (already in the templates — turn ⬜ into ✅/❌)
 

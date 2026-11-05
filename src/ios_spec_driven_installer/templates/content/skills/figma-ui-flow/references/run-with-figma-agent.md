@@ -38,7 +38,7 @@ The bridge between the workflow (this skill) and the tools (the `figma-agent-too
 | Stage | Task | Tool |
 |---|---|---|
 | 0 | Orientation | `figma_status` → `get_document_info` → `get_design_system` |
-| 1 | 9-page skeleton | `manage_pages{template: true, dryRun: true}` to preview, then run for real |
+| 1 | Core pages | `manage_pages{create: [missing core pages], dryRun: true}` to preview, then run for real (`page-map.md` §3; never `template`) |
 | 2 | Tokens from JSON | `import_tokens{path, dryRun: true}`: lints like `check_tokens.py`, then run for real |
 | 2 | Individual variables | `create_variables{collection, modes, variables, onExisting}` |
 | 2 | Text/paint/effect/grid styles | `create_styles{styles: [...]}`; text styles can bind `fontSize: {var}` |
@@ -47,7 +47,7 @@ The bridge between the workflow (this skill) and the tools (the `figma-agent-too
 | 3 | Component set + properties | `create_component_set{name, variants: [{props, tree}], properties}` |
 | 3 | Playground | `stress_test{id, cases, modes}` → `screenshot{id: sectionId}` |
 | 4 | 2–3 directions | One section per direction in `🧪 Explore`, each screen in it is a Sketch per §4 (Pass 1–2, just enough to compare) → **stop at the gate** |
-| 5 | Screens by flow | Empty section `render_tree{page: "📱 Screens", tree: {type: "section", name: "<Flow>"}}`, then **each screen per §4** (first one New build, the rest From template) with `parentId` = section; screen name `Flow / Screen / State` |
+| 5 | Screens by flow | Section `render_tree{page: "📱 Screens", tree: {type: "section", name: "SCR-NN · <Name>"}}`, then **each screen per §4** (first one New build, the rest From template) with `parentId` = section; frame name `SCR-NN · <Name> · <State> · <Dark|Light>` |
 | 5 | Dark mode | Frame with `variableModes: {"Semantic": "Dark"}` (requires a multi-mode plan) |
 | 6 | Prototype | `set_interactions{items: [{id, reactions: [{action: "NAVIGATE", destination, transition: {duration: {var: "duration/base"}, easing: "standard"}}]}], flowStart}` |
 | 6 | Interactive component | `set_interactions` on a variant with `action: "CHANGE_TO"`, `destination` = target variant |

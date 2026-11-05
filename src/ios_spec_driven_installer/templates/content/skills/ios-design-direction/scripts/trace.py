@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.9 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.10 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 

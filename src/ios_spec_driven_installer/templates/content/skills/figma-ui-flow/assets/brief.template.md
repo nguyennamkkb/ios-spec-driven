@@ -1,6 +1,6 @@
 # Design brief — <Project name>
 
-> Place this on the 📝 Brief page (paste as text or link). For anything not yet known, write "TBD" — never leave it blank.
+> Keep this with the project docs (in the iOS spec chain the PRD replaces it); the Figma file has no Brief page (`references/page-map.md` §2). For anything not yet known, write "TBD" — never leave it blank.
 
 ## 1. Product and goals
 - **Product:** <one-sentence description>

@@ -113,7 +113,7 @@ When unsure, use **New build** for the first screen of a set and **From template
 
 ## 10. Moving to the next screen
 
-- Report in one line: `✅ <Flow / Screen / State> meets DoD — audit: 0 Blocker, N Should fix (reviewed)`.
+- Report in one line: `✅ <SCR-NN · Name · State · Appearance> meets DoD — audit: 0 Blocker, N Should fix (reviewed)`.
 - The next screen of the set runs in **From template**: `clone_node` the screen that met DoD, edit what differs, numeric-check the edits, screenshot the changed areas, then Pass 3.
 - State screens (empty, loading, error) are From-template screens of the one that met DoD.
 - Stage 4: each direction is a Sketch; stop at the gate for the user to choose.

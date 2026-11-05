@@ -85,8 +85,8 @@ One Section per direction in Explore:
 Give feedback as: *observation → impact → suggestion*. Avoid "I don't like it".
 
 ### 5.2 Convergence
-- The user picks or blends. Record the **reason for choosing** and the **reason for rejecting** in the Brief page.
-- Turn the winning direction into rules: update tokens, text styles, components. Losing directions → Archive (do not delete).
+- The user picks or blends. Record the **reason for choosing** and the **reason for rejecting** in the brief (in the iOS spec chain: `spec/02-design-direction.md`).
+- Turn the winning direction into rules: update tokens, text styles, components. Losing directions → the `🗄 Archive` page (do not delete).
 
 ## 6. Visual polish
 

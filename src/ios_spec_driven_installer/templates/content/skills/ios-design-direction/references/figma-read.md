@@ -41,7 +41,7 @@ Wait for the user to confirm, change or drop each item. Nothing is written to Fi
 
 In this order, each bulk tool first with `dryRun: true`:
 
-1. `manage_pages{template}` — the four standard pages; existing screens move to `📱 Screens`.
+1. Pages per the `figma-ui-flow` skill's `references/page-map.md`: `manage_pages{create}` for the missing core pages (`🎨 Foundations`, `🧩 Components`, `📱 Screens`), never `template`; existing screens move to `📱 Screens`; the user's other pages are left as they are.
 2. `create_variables` — one collection for colours with `Light` and `Dark` modes, one for spacing and radius; variable paths mirror token names (`color/surface/primary`).
 3. `create_styles` — text styles named after `type.*` tokens; effect styles for elevation.
 4. `bind_variables` — bind the drawn screens' raw values to the new variables.

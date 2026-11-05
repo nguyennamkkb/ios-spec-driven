@@ -44,7 +44,7 @@ Source of truth: tool descriptions in `src/server/index.ts` and input schemas in
 
 | Tool | Key params | Returns / notes |
 |---|---|---|
-| `manage_pages` | `template` (9-page skeleton), `create`, `rename[{page,to}]`, `delete`, `order`, `dryRun` false | Run `dryRun: true` first to show the plan. |
+| `manage_pages` | `template` (9-page skeleton), `create`, `rename[{page,to}]`, `delete`, `order`, `dryRun` false | Run `dryRun: true` first to show the plan. The page set is the `figma-ui-flow` skill's `references/page-map.md`: use `create` for missing pages, not `template`. |
 | `import_tokens` | `tokens` (JSON) **or** `path` (absolute, read by the server), `dryRun`, `onExisting` `skip`, `allowLintErrors` | Lints exactly like `figma-ui-flow/scripts/check_tokens.py` before touching Figma; errors stop the import. Top-level group → collection (`primitives` → `Primitives`), `$extensions.modes` → modes, `{primitives.color.white}` → alias, scopes inferred (primitives `[]`). |
 | `create_variables` | `collection`, `modes` (first = default), `variables[{name, type COLOR|FLOAT|STRING|BOOLEAN, scopes, values{mode: value | {alias}}}]`, `onExisting` `error` | Alias as `"color/gray/900"` or `"Primitives/color/gray/900"`. Free plan: one mode per collection → extra modes come back as warnings. |
 | `create_styles` | `styles[{kind: text|paint|effect|grid, name, …}]`, `onExisting` | Text styles may bind `fontSize: {var}`. Effect needs `effects: […]` (not flat x/y/blur keys). New styles are removed if any spec fails. |

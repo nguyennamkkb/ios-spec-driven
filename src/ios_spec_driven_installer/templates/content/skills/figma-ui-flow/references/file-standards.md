@@ -22,25 +22,13 @@
 
 Small projects (one person, one app) may merge Foundations + Components into the product file, but still keep separate pages.
 
-### 1.2 Standard page order
-```
-📘 Cover            cover image: name, status, owner, last updated
-📝 Brief            goals, users, constraints, document links
-🧪 Explore          drafts, moodboard, exploration directions
-🎨 Foundations      displays variables/styles (swatches, type specimen, spacing)
-🧩 Components       main components + Playground
-📱 Screens          screens organized by flow
-▶️ Prototype        wired flows for testing
-✅ Ready for dev    only approved work
-🗄 Archive          old versions, rejected directions (don't delete, so the reasoning can be looked up)
-```
-Emoji make the page list quick to scan; if the team dislikes emoji, use number prefixes `00 Cover`, `10 Brief`…
+### 1.2 Pages
+Which pages a file has and what each one holds: `page-map.md` — three core pages (`🎨 Foundations`, `🧩 Components`, `📱 Screens`) and optional pages created only while used.
 
-### 1.3 Cover
+### 1.3 Cover (optional page)
 A 1920×960 frame with: project name, status (🟡 In progress / 🟢 Ready / ⚪ Archived), owner, last updated date, PRD/ticket link. Update it every time the status changes.
 - Put the app icon (or logo) on it, use the file's own colour variables and fonts, and add one "Start here →" line that names the flow board.
 - Set it as the file thumbnail (`figma.setFileThumbnailNodeAsync(cover)`), so the file list shows it.
-- A file that only has Screens/Components still gets the Cover page; the other standard pages are added when that stage is actually done.
 
 ## 2. Naming rules
 
@@ -51,8 +39,7 @@ A 1920×960 frame with: project name, status (🟡 In progress / 🟢 Ready / �
 - English for technical names (tokens, components, layers) to match code; other languages may be used for content, descriptions and annotations.
 
 ### 2.2 Screens
-`[Flow] / [Screen] / [State]` — e.g. `Checkout / Payment / Error – card declined`.
-Add a platform suffix for multi-platform work: `… / iOS`, `… / Android`.
+Section `SCR-NN · <Name>`, frame `SCR-NN · <Name> · <State> · <Dark|Light>` — e.g. `SCR-09 · Today · Empty · Dark` (spec conventions 13.3, §5.1). `<Name>` is one to three words in Title Case; `NN` follows the screen inventory, or the flow order when there is none.
 
 ### 2.3 Inner layers
 | Type | Name | Example |
@@ -144,7 +131,7 @@ Core Sections every app gets: onboarding, each main tab, each modal/sheet flow, 
 | **Appearance & accessibility** | Each main screen in the second appearance (light/dark) and annotations for Reduce Motion and VoiceOver order |
 | **First-visit tips** | Each tip or spotlight with its anchor, dismiss controls and the order tips appear in |
 
-- Use **Sections** to group screens by flow; name each Section after its flow. Mark "Ready for dev" per Section.
+- One **Section** per screen (§5.1); several screen Sections may sit in a parent Section `Flow · <Name>`. Mark "Ready for dev" per screen Section.
 - Status labels on the canvas (component or sticky): `🟡 WIP`, `🔵 In review`, `🟢 Approved`, `🔴 Needs changes`.
 - **Versions:** save versions manually (Save to version history) at each milestone: before a major direction change, after each review gate, before publishing the library. Version name: `v1.2 – Add dark mode to Settings`.
 - **Branching** (if your plan has it): every major change to a library file goes through a branch + review before merging.
