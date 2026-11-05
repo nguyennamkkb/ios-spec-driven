@@ -125,7 +125,7 @@ Respect safe areas: status bar, Dynamic Island, home indicator (iOS); status bar
 ### 5.1 Screens page layout
 1. **The flow board comes first and is always kept.** One frame `00 · Flow · Overall map` holds one representative frame per screen, wired with arrows in the order the user moves (onboarding → main tabs → sheets → paywall), plus flow-level boards such as a notification copy board. It sits top-left, before every Section, and is the board people read first. Every new screen gets a frame on it.
 2. **Sections next, one per screen, in flow order:** `SCR-NN · <Name>` (e.g. `SCR-09 · Today`), ordered like the inventory's `Order` column. In the iOS spec chain this name is the key `ios-wireframe` step 4d finds the screen by (spec conventions 13.3).
-3. **Inside a Section, the default state sits at the top; its variants stack below it in the same column:** empty, loading, error, locked/paid, edge data, largest text size; the other appearance sits in the next column. Name each frame `SCR-NN · <Name> · <State> · <Dark|Light>` (e.g. `SCR-09 · Today · Empty · Dark`).
+3. **Inside a Section, the default state sits at the top; its variants stack below it in the same column:** empty, loading, error, locked/paid, edge data; the other appearance sits in the next column. Name each frame `SCR-NN · <Name> · <State> · <Dark|Light>` (e.g. `SCR-09 · Today · Empty · Dark`).
 4. Spacing: 200 px between frames in a column and between columns, 400 px between Sections; Sections stack top → bottom, except boards that sit beside the onboarding row.
 5. No loose layers on the page: empty frames, empty text and empty Sections are removed during hygiene (§6).
 
@@ -139,9 +139,9 @@ Core Sections every app gets: onboarding, each main tab, each modal/sheet flow, 
 | **Intents & system integrations** | Siri / Shortcuts snippet and its confirmation, Action Button and Control Center control, Spotlight result, Share Sheet entry and the share extension UI, the result or error each returns, and what opens in the app |
 | **Alerts & dialogs** | Every system alert (title, message, button roles, destructive in red), confirmation dialogs (action sheets), permission pre-prompts beside the system permission alert with its Info.plist copy, discard-changes and delete confirmations |
 | **Toasts & banners** | Each toast with its placement, duration and queue order, toasts with Undo, success/error/info variants, inline banners inside content (offline, sync, limits), and the VoiceOver announcement |
-| **Bottom sheets (UX)** | Each sheet at its detents (content-fit height, medium, large), grabber and close button, the sheet with the keyboard up, scrolling inside the sheet, the discard confirmation when swipe-to-dismiss would lose input, and the largest text size; never a sheet over a sheet |
+| **Bottom sheets (UX)** | Each sheet at its detents (content-fit height, medium, large), grabber and close button, the sheet with the keyboard up, scrolling inside the sheet, the discard confirmation when swipe-to-dismiss would lose input (check the largest text size on a temporary clone, then delete it); never a sheet over a sheet |
 | **Notifications** | A copy board with one card per kind: title, body, hidden-preview line, attached image, the signal that sends it and the screen it opens; plus the permission flow |
-| **Appearance & accessibility** | Each main screen in the second appearance (light/dark), the largest Dynamic Type size, and annotations for Reduce Motion and VoiceOver order |
+| **Appearance & accessibility** | Each main screen in the second appearance (light/dark) and annotations for Reduce Motion and VoiceOver order |
 | **First-visit tips** | Each tip or spotlight with its anchor, dismiss controls and the order tips appear in |
 
 - Use **Sections** to group screens by flow; name each Section after its flow. Mark "Ready for dev" per Section.

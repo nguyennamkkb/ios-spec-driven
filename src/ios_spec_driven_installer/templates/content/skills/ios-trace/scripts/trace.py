@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.8 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.9 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -126,7 +126,8 @@ MARKET_MODES = {"researched", "skipped"}
 RELEASE_RE = re.compile(r"^(?:MVP|v\d+(?:\.\d+)*)$")
 
 WF_STATES = {"default", "empty", "loading", "error", "success", "offline", "permission",
-             "placeholder", "locked", "largest-text"}
+             "placeholder", "locked"}
+CHECK_ONLY_STATES = {"largest-text"}
 STATE_RE = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
 APPEARANCES = {"Dark", "Light"}
 NODE_RE = re.compile(r"\b\d+:\d+\b")
@@ -939,13 +940,14 @@ class Model:
             rows = self._table_dicts(self._section(f, "States"))
             have = {(clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))) for x in rows}
             need = [("default", "Dark"), ("default", "Light")]
-            if s.surface == BASE_TARGET:
-                need.append(("largest-text", "Dark"))
             for st, ap in need:
-                if (st, ap) not in have and not (st == "largest-text" and ("largest-text", "Light") in have):
-                    r.err(f"[states] {f.rel}: ## States has no '{st}' row" + ("" if st == "largest-text" else f" in {ap}"), 3)
+                if (st, ap) not in have:
+                    r.err(f"[states] {f.rel}: ## States has no '{st}' row in {ap}", 3)
             for x in rows:
                 st, ap = clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))
+                if st in CHECK_ONLY_STATES:
+                    r.err(f"[states] {f.rel}: '{st}' is a 4c check, not a state — remove the row; the result goes in the wireframe's 4c review (conventions 3.2)", 3)
+                    continue
                 if not STATE_RE.match(st):
                     r.err(f"[states] {f.rel}: state '{st}' must be lowercase words joined by '-'", 3)
                 if ap not in APPEARANCES:

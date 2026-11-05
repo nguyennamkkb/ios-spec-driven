@@ -76,8 +76,8 @@ Status: active
 
 ## States
 
-<!-- One row per state × appearance that Figma must draw. Required: default in Dark and Light, largest-text
-     (iPhone screens). Add a row per edge case that changes what the screen shows (empty, loading, error, offline,
+<!-- One row per state × appearance that Figma must draw. Required: default in Dark and Light. Largest text is NOT a
+     state (it is a temporary 4c check in ios-wireframe, conventions 3.2). Add a row per edge case that changes what the screen shows (empty, loading, error, offline,
      permission, locked, or a screen-specific state such as heavy-day). Frame follows conventions 13.3;
      Node stays empty until ios-wireframe step 4d syncs it. -->
 
@@ -85,7 +85,6 @@ Status: active
 |---|---|---|---|---|
 | default | Dark | the everyday view | SCR-NN · <Name> · Default · Dark | |
 | default | Light | the everyday view | SCR-NN · <Name> · Default · Light | |
-| largest-text | Dark | AX5 Dynamic Type reflow | SCR-NN · <Name> · Largest Text · Dark | |
 | empty | Dark | first launch, no data | SCR-NN · <Name> · Empty · Dark | |
 
 ## Copy
@@ -142,7 +141,7 @@ Status: active
 - ⬜ Every block has `Trace:` to an F, matching `_inventory.md`; `Access:` on every block when a paid plan is sold; `Platform:` on every block that needs a permission or system API
 - ⬜ Blocks ordered by value, with data and actions
 - ⬜ Comparison of ≥ 2 options with a choice and a DD-based reason; existing CMPs reused where they fit
-- ⬜ `## States` has default in Dark and Light, largest-text (iPhone), and a row for every edge case that changes the screen
+- ⬜ `## States` has default in Dark and Light, no largest-text row, and a row for every edge case that changes the screen
 - ⬜ `## Copy` holds every string, error and accessibility label, keyed area.screen.element
 - ⬜ Delight moment traced to DD
 - ⬜ Edge cases: first time, empty, error

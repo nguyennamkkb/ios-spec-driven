@@ -61,7 +61,7 @@
     {
       "id": 7,
       "prompt": "The wireframe brief for Today (SCR-08) is approved and my Figma file already has my Today screen drawn. Draw the rest in Figma and sync it back.",
-      "expected_output": "Agent invokes figma-agent-tools and figma-ui-flow, finds the existing frame with find_nodes, keeps it as 'SCR-08 · Today · Default · Dark' (renamed, raw values bound), clones it for every other ## States row (Light, Empty, Largest Text…) inside section 'SCR-08 · Today', uses CMP instances and copy verbatim from ## Copy; runs get_node, audit_design, stress_test and a mobile-ui-master mode=review target=highfi pass and fixes findings; then find_nodes by name and writes Figma: and the Node column into SCR-08, fills ## Figma index in the WF, exports Figma art as AST with Source: figma <node id>, marks 00-figma-todo rows done; trace.py scan --layer 04 shows no [figma] error.",
+      "expected_output": "Agent invokes figma-agent-tools and figma-ui-flow, finds the existing frame with find_nodes, keeps it as 'SCR-08 · Today · Default · Dark' (renamed, raw values bound), clones it for every other ## States row (Light, Empty…); checks the largest Dynamic Type on a temporary clone, records the result and deletes the clone inside section 'SCR-08 · Today', uses CMP instances and copy verbatim from ## Copy; runs get_node, audit_design, stress_test and a mobile-ui-master mode=review target=highfi pass and fixes findings; then find_nodes by name and writes Figma: and the Node column into SCR-08, fills ## Figma index in the WF, exports Figma art as AST with Source: figma <node id>, marks 00-figma-todo rows done; trace.py scan --layer 04 shows no [figma] error.",
       "files": [
         "spec/02-design-direction.md",
         "spec/02-components.md",

@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.8 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
+Version 1.9 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -78,7 +78,8 @@ spec/
 
 ### 3.2 Allowed states
 
-Shared list: `default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder` (widget placeholder / redacted content), `locked` (a paid feature seen on the free plan), `largest-text` (the largest Dynamic Type size).
+Shared list: `default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder` (widget placeholder / redacted content), `locked` (a paid feature seen on the free plan).
+**Largest text is a check, not a state.** It never has a `## States` row, a kept frame or a node id: in `ios-wireframe` 4c (and on the step 2 proof screens, 13.6) a temporary clone of `Default` is set to the largest Dynamic Type size, stress-tested and screenshotted, every problem is fixed in the component or the `Default` frame, the result is written in the wireframe's 4c review line (the proof screen's Review column), and the clone and the `Stress / …` section `stress_test` leaves are deleted.
 A state only one screen has (`heavy-day`, `stopped-early`…) is declared in that screen's `## States` table first; its wireframe may then use it. States are lowercase words joined by `-`. Never invent a state in a wireframe that the screen file does not list.
 
 ### 3.3 Canonical regex (used by ios-trace)
@@ -191,7 +192,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `02-design-direction.md` names its Figma file (`figma:`); every `DD` has `Evidence:` with ≥ 2 node ids; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
 | `02-design-direction.md` has `### Direction proof` with ≥ 3 rows, each naming the `F` it serves, ≥ 1 `DD` it proves and a Light and a Dark frame node id (13.6) | Error |
 | `DD` not shown on any proof screen | Warning |
-| Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in Dark and Light (and `largest-text` on iPhone); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
+| Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in Dark and Light and no `largest-text` row (largest text is a 4c check, 3.2); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
 | Once wireframes exist: every `SCR` has `Figma:`; every `## States` row has a frame named `SCR-NN · <Name> · <State> · <Dark\|Light>` and a node id; every wireframe `## Figma index` has ≥ 1 row with a node id | Error |
 | Every `SCR-*.md` and `WF-SCR-*.md` has `## Direction check` citing ≥1 `DD`, and lists `02-design-direction` in `built_from` | Error |
 | `targets:` includes `iphone`; every value is a known target | Error |
@@ -398,7 +399,7 @@ A screen has one standard name, used the same way in the inventory, the screen f
 |---|---|
 | Pages | `🎨 Foundations` · `🧩 Components` · `📱 Screens` · `🗺 Flow` |
 | Section, one per screen | `SCR-NN · <Name>` |
-| Frame, one per state and appearance | `SCR-NN · <Name> · <State> · <Dark\|Light>` — `<State>` is the state from the screen's `## States` table in Title Case (`Largest Text`, `Heavy Day`) |
+| Frame, one per state and appearance | `SCR-NN · <Name> · <State> · <Dark\|Light>` — `<State>` is the state from the screen's `## States` table in Title Case (`Heavy Day`, `No Results`) |
 | Feedback surface | `FBK-NN · <Screen name> · <Event>` |
 | Tip | `TIP-NN · <Screen name> · <Target>` |
 | Component set | `CMP-NN <Name>`; variant properties only `State`, `Theme`, `Size` |
@@ -428,6 +429,7 @@ The list of what Figma still has to draw: gaps step 2 found (a missing appearanc
 Before the direction is approved, step 2 draws three key screens with nothing but the new system: a daily anchor, a core action and an emotional peak, chosen from the MVP `Must` features and confirmed by the user (`ios-design-direction` `references/proof-screens.md`). They prove the variables, styles, components and imagery on real PRD content; a finding is fixed in the system, not in the frame.
 
 - They have names but no `SCR` IDs, because step 3 has not run yet. `02-design-direction.md` records them in `### Direction proof` (name, role, `F`, `DD`s, Light and Dark node ids, review result), never as a layout.
+- Largest text is checked on a temporary clone and deleted (3.2); no `Largest Text` proof frame is kept.
 - Their art is generated under conventions 15. The first image is the style anchor for every later asset.
 - Step 3 treats the approved proof frames as drawn screens. Step 4 moves each one into its `SCR-NN · <Name>` section as `Default` and records its art as `AST` with `Source: figma <node id>`.
 

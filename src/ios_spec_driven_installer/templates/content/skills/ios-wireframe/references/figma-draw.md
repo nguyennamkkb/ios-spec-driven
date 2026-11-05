@@ -13,7 +13,6 @@ How passes 4b–4d work for one screen. Tool parameters and pitfalls: the `figma
 - **Section** `SCR-NN · <Name>` on `📱 Screens`, holding one frame per row of `## States`, named `SCR-NN · <Name> · <State> · <Dark|Light>`; columns by state, rows by appearance.
 - **Default first.** A frame the user drew, or the step 2 proof frame, becomes `Default` (`rename_by_rule` or `update_nodes`), its raw values bound with `bind_variables`. A new screen follows the three passes of the build loop: layout (`render_tree`: frame, named regions R1…, sized placeholders) → fill (`CMP` instances, copy, images) → lock (4c).
 - **Other states** are clones of `Default` (`clone_node`) changed only where the brief's `WF.S` says. The other appearance switches the variable mode, never repaints colours.
-- **Largest text**: a clone at the largest accessibility size, showing what the brief's adaptivity says reflows.
 - **Copy** verbatim from `## Copy`; the longest realistic value goes into at least one frame.
 - **Images**: `Source: figma` art is used as is; `Source: generated` art is placed once generated (`gemini-image-mcp` or the user's file) and its node becomes the asset's home.
 - **FBK / TIP** frames next to the screen's section, named `FBK-NN · <Screen name> · <Event>` and `TIP-NN · <Screen name> · <Target>`.
@@ -27,7 +26,8 @@ Run on the whole section; fix in Figma, then run again:
 |---|---|---|
 | Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal `TOK` values; nothing clipped |
 | System | `audit_design{rootId}` | no unbound colour, text style or spacing; repeated blocks are instances |
-| Stress | `stress_test{id, cases}` | longest copy, largest Dynamic Type and smallest screen hold without truncating what the brief protects |
+| Stress | `stress_test{id, cases}` | longest copy and smallest screen hold without truncating what the brief protects |
+| Largest text (temporary) | `clone_node` Default → largest Dynamic Type → `stress_test` + `screenshot` → fix in the component / Default → `delete_nodes` the clone and the `Stress / …` section | what the brief's adaptivity says reflows does reflow; the result line is in the wireframe's 4c review; no clone or stress section is left on the page |
 | Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` | no BLOCKER or HIGH finding; on direction against the Direction brief |
 | Spec | compare with `## States`, `## Copy`, the brief | every state drawn, every string identical, no element outside a block |
 

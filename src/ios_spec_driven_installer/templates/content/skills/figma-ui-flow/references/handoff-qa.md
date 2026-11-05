@@ -39,7 +39,7 @@
 - [ ] Contrast meets thresholds.
 - [ ] Touch targets ≥ 44 (iOS) / 48 (Android).
 - [ ] Information is never conveyed by color alone.
-- [ ] The largest text size does not break the layout.
+- [ ] The largest text size does not break the layout — checked on a temporary clone that was deleted afterwards (no Largest Text frames kept in the file).
 
 ### F. Content
 - [ ] No lorem ipsum on handoff screens.

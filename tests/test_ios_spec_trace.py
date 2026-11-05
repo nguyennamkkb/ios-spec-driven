@@ -81,9 +81,9 @@ def phases(n_mvp=13, n_later=2):
     return "\n".join(out)
 
 
-def screen(n, slug, name, head_fields, block, iphone=True):
+def screen(n, slug, name, head_fields, block):
     sid = f"SCR-{n:02d}"
-    states = [("default", "Dark"), ("default", "Light")] + ([("largest-text", "Dark")] if iphone else [])
+    states = [("default", "Dark"), ("default", "Light")]
     rows = "".join(f"| {st} | {ap} | base | {sid} · {name} · {st.title()} · {ap} | {n}:{i} |\n"
                    for i, (st, ap) in enumerate(states, 1))
     return (f"03-screens/{sid}-{slug}.md",
@@ -175,7 +175,7 @@ def build(market=True, n_onb=N_ONB):
         files[rel] = text
     rel, text = screen(home_n, "home", "Home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
     files[rel] = text
-    rel, text = screen(widget_n, "widget", "Glance Widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n", iphone=False)
+    rel, text = screen(widget_n, "widget", "Glance Widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n")
     files[rel] = text
     for n, slug, state in ((home_n, "home", "default"), (widget_n, "widget", "placeholder")):
         rel, text = wireframe(n, slug, state, "Uses TOK-01.")
@@ -342,10 +342,11 @@ class TraceScan(unittest.TestCase):
         files[INVENTORY] = files[INVENTORY].replace("| Home |", "| Today |")
         self.assert_error(files, "SCR-08 Name 'Home' differs from the inventory ('Today')")
 
-    def test_screen_states_need_largest_text(self):
+    def test_largest_text_is_a_check_not_a_state(self):
         files = build()
-        files[HOME] = files[HOME].replace("| largest-text | Dark |", "| loading | Dark |")
-        self.assert_error(files, "## States has no 'largest-text' row")
+        row = "| largest-text | Dark | base | SCR-08 · Home · Largest Text · Dark | 8:9 |\n"
+        files[HOME] = files[HOME].replace("| default | Light |", row + "| default | Light |", 1)
+        self.assert_error(files, "'largest-text' is a 4c check, not a state")
 
     def test_state_frame_follows_the_naming_rule(self):
         files = build()

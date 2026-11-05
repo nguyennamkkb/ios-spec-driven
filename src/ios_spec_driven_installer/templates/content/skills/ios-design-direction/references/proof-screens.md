@@ -49,7 +49,7 @@ Use the `figma-ui-flow` build loop for each screen (New build: layout → fill �
 
 - Page `📱 Screens`, section `Direction proof`, frames `Proof · <Name> · Default · Light` and `Proof · <Name> · Default · Dark`, at the reference iPhone frame of `figma-ui-flow` `references/file-standards.md` §4.
 - Build only from `CMP` instances and bound variables and styles. Make Dark a clone with the variable mode switched, never a repaint.
-- On the screen with the most text, add `Proof · <Name> · Largest Text · Light` at the largest accessibility size.
+- On the screen with the most text, check the largest accessibility size on a temporary clone of `Default` (section 5), then delete it: no `Largest Text` frame is kept (conventions 3.2).
 - Images from section 3, copy from section 2, verbatim.
 
 ## 5. Review — the quality bar
@@ -60,7 +60,8 @@ Every screen must pass all of these:
 |---|---|---|
 | System | `audit_design{rootId}` | no raw colour, text style or spacing; repeated blocks are instances |
 | Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal `TOK` values; nothing clipped |
-| Stress | `stress_test` | longest copy, largest Dynamic Type and compact width hold |
+| Stress | `stress_test` | longest copy and compact width hold |
+| Largest text (temporary) | `clone_node` Default → largest Dynamic Type → `stress_test` + `screenshot` → fix in the component or variable → `delete_nodes` the clone and the `Stress / …` section | the screen reflows without clipping; the result is in the Review column; no clone or stress section is left on the page |
 | Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` with the Direction brief | no BLOCKER or HIGH finding |
 | Direction | the scorecard below | every line answered yes, with a node id |
 

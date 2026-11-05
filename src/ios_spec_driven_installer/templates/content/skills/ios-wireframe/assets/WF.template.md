@@ -99,6 +99,7 @@ Status: active
 - Vocabulary: PRD §8 words only — <scales shown in slots>
 - Anti-slop scan (style vocabulary section 5): <none found | found and fixed: …>
 - Review: brief `mobile-ui-master` mode=review target=lowfi · Figma 4c (`audit_design`, `stress_test`, mode=review target=highfi) — <BLOCKER/HIGH findings fixed>
+- Largest text (AX5): <pass / what was fixed> — checked on a temporary clone of Default, clone deleted
 - Verdict: <on direction | drift found and fixed: …>
 
 ## Self-check

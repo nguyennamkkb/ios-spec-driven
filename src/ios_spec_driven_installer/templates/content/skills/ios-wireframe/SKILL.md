@@ -75,9 +75,10 @@ Follow `figma-draw.md` section 3. A screen is finished only when all of these ar
 
 1. `get_node` on the frames — sizes, gaps and radii match the `TOK` values; fixed sizes kept, children fit.
 2. `audit_design` — no raw colour, text style or spacing; every repeated block is a `CMP` instance.
-3. `stress_test` — the longest copy from `## Copy`, the largest Dynamic Type, the smallest screen.
-4. `screenshot` each frame → the `mobile-ui-master` skill `mode=review target=highfi` with the Direction brief; fix every BLOCKER and HIGH finding in Figma.
-5. Compare every frame with `## States` and every string with `## Copy`: a missing state, a changed word or an extra element is fixed in Figma, or — if the drawing is right and the spec is wrong — becomes a `CR`.
+3. `stress_test` — the longest copy from `## Copy` and the smallest screen.
+4. **Largest-text check (temporary).** Clone `Default`, set it to the largest Dynamic Type size (AX5), run `stress_test` and one `screenshot`; fix every clipped, overlapping or pushed-off element in the component or the `Default` frame; write one line `Largest text (AX5): <pass / what was fixed>` in the wireframe's 4c review; then **delete the clone** and the `Stress / …` section `stress_test` left. No frame, node id or `## States` row is kept (conventions 3.2).
+5. `screenshot` each frame → the `mobile-ui-master` skill `mode=review target=highfi` with the Direction brief; fix every BLOCKER and HIGH finding in Figma.
+6. Compare every frame with `## States` and every string with `## Copy`: a missing state, a changed word or an extra element is fixed in Figma, or — if the drawing is right and the spec is wrong — becomes a `CR`.
 
 ## 4d — Sync
 
