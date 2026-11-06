@@ -7,86 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-11-06
+
+### Changed (breaking)
+
+- **The project-docs pipeline is replaced by the iOS spec chain.**
+  `ios-prd` → `ios-design-direction` → `ios-screens` → `ios-wireframe` →
+  `ios-flow` → `ios-logic` → `ios-roadmap`, with `ios-trace` checking IDs and
+  `ios-spec` as the entry point. Specs written by the old pipeline are not
+  read by the new skills.
+- **Figma-first design.** The design lives in one Figma file worked through
+  the figma-agent MCP; appearance goes Figma → spec, behaviour goes spec →
+  Figma, and what Figma still has to draw is listed in `spec/00-figma-todo.md`.
+- **The installer ships skills only.** Doc templates, commands, the Claude MCP
+  config and the legacy traceability script are gone.
+
 ### Added
 
-- **Onboarding-set contract (`references/_onboarding.md`, Stage-4-owned).**
-  A set with onboarding holds **≥6 distinctly named screens** (zero with a
-  concept-approved no-entry record, never 1–5); each screen carries a §3
-  hero `imagery` line (`role: evidence`/`illustration`, `source: produced`)
-  and a §8 value-proof row naming one `P0`/`P1` function from the frozen
-  map. New machine checks: `onboarding-min-6`, `onboarding-hero-missing`,
-  `onboarding-value-proof` (`validate_handoff.py`, blocks Stage 5) and
-  `onboarding-min-6`, `onboarding-needs-cites`, `onboarding-hero-missing`
-  (`validate_wireframe.py`, blocks Stage 6). New tests in
-  `tests/test_onboarding_contract.py`.
-- **Visual-research parasite (`pinterest-scout` × Steps 3–5), REQUIRED.**
-  New shared contract `project-docs-contract/references/_visual-research.md`:
-  the Stage-3 hook always fires — every spec ships ≥1 batch under
-  `specs/[project]/references/visual-research/` with `SELECTION.md` + ≥1
-  keep file, or all three stage gates fail `visual-research-missing` (no
-  opt-out, no `DEFERRED`; no daemon → hard fail). Pixels feed Stage 3 only
-  (concept anchors + §6C style input); Stages 4–5 read the ANALYSIS
-  structural columns. Per-screen cites stay optional but always resolved
-  (`visual-ref-no-manifest`, `visual-ref-dangling`). New tests in
-  `tests/test_visual_research_contract.py`; existing gate fixtures now carry
-  a demo batch.
-- **Visual-research 3-batch + STYLE-CARD + GROUPING (REQUIRED, append-only).**
-  Every batch now ships `SELECTION.md` with a non-empty `informs:` cell per
-  KEEP/MAYBE row plus `ANALYSIS.md` with one STYLE-CARD per keep
-  (Archetype/Layout/Hierarchy/DNA/ValueCarrier/Steal/Avoid/Informs) and a
-  closing `GROUPING` block (2–4 groups + `Verdict:`). Batch slugs:
-  `b1-concept-*` (Stage 3) + `b2-onboarding-value-*` +
-  `b3-functional-pattern-*` (Stage 4); Stage 5 reuses groups only, never
-  scouts. Three new structural fails across all three stage gates:
-  `visual-analysis-missing`, `visual-grouping-missing`,
-  `visual-informs-missing` (`validate_design_direction.py` A1–A3,
-  `validate_handoff.py` H1–H3, `validate_wireframe.py` W1–W3). Existing
-  strings (`visual-research-missing`, `visual-ref-no-manifest`,
-  `visual-ref-dangling`, `no-state`, `gate-not-recorded`), BARE /
-  `--allow-backfill`, `validator_runs`, and state schema are untouched. New
-  tests in `tests/test_visual_research_contract.py` (plan §3.5); gate
-  fixtures backfilled to the new shape.
+- `ios-onboarding` (7–13 researched screens, one series skeleton, say each
+  thing once), `ios-app-imagery`, `figma-ui-flow`, `swiftui-layout`,
+  `orca-orchestrator` and build-from-spec rules for `ios-swiftui-architect`.
+- `ios-prd`: core job, core loop, aha moment and north star; a `Role:` for
+  every feature (core loop, table stakes, differentiator, expansion); a
+  hypothesis per release; a saturated/gap feature matrix in market research.
+- `ios-design-direction`: three proof screens drawn with the draft system
+  before the foundations and components are confirmed and locked; a colour
+  guide for checking the palette and building missing colours from ramps.
+- `ios-trace`: CR gating, value vocabulary, screen order, wireframe naming,
+  assets and coverage from screens to roadmap.
 
-### Changed
+### Removed
 
-- **Stage-5 wireframes go single-composition (no alternatives).** Each
-  screen gets exactly ONE composition — the best reading of Stage 3 + PRD
-  + platform numbers — with a slim interaction walkthrough (task path +
-  state sequence + Visibility Matrix, depth by importance) and one-line
-  verification notes (Remove-30% + Power User). The UX Direction Gate now
-  verifies (Approve / Revise) instead of selecting; `differs-by:` and the
-  prototype-sprint machinery are retired. §A–§G letters are unchanged;
-  post-gate prune now keeps the §B rationale and archives only §C–§E.
-  `tests/test_functional_prototype_sprint_contract.py` deleted, replaced
-  by a single-composition assertion in
-  `tests/test_doc_evidence_contract.py`; gate fixtures renamed to the new
-  section titles. Old multi-concept specs still pass the machine gate
-  (letters + §G labels unchanged) — new runs follow the single shape.
-
-- **System-row cap 3 → 8.** `Wireframes.md` §3 now shows Splash + 6
-  onboarding (`WF-002`–`WF-007`, distinct names) + Paywall; onboarding rows
-  are first-class (Owner FS + Source UC/EI/F cites, exempt from nothing)
-  and each draws a hero `AST-XXX` slot. `test_system_row_cap_fails` now
-  fails at 9 system rows.
-
-### Migration — existing specs with 1–5 onboarding screens
-
-Both gates are presence-conditional and fail-closed: a set with 1–5
-onboarding screens now fails `onboarding-min-6` at Stage 4 (and Stage 5).
-Either complete the set to 6 (PRD §8 positions + EI theses + P0/P1
-functions + heroes, see `_onboarding.md`) or record a concept-approved
-no-entry onboarding and hold zero onboarding screens — never rename screens
-to dodge the detector.
-
-### Migration — existing specs with old-shape visual batches
-
-Old-shape batches (`SELECTION.md` + keeps, no cards/grouping) fail the three
-new structural checks on the next gate re-run by design — never silently
-grandfathered. Backfill in place, no re-scrape required when keeps already
-resolve: keep existing keep files, append one STYLE-CARD per keep to
-`ANALYSIS.md`, close it with a `GROUPING` block (2–4 groups + `Verdict:`),
-fill the `informs:` column in `SELECTION.md`, then re-run the stage
-validator.
+- `paseo-orchestrator`, the vendored icons and research notes.
 
 ## [3.0.1] - 2026-10-14
 
