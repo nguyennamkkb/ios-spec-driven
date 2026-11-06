@@ -13,8 +13,8 @@ Phases follow the PRD release plan: every `MVP` phase first, then `v1.1`, `v1.2`
 | 03 | Data model, storage and shared data layer | Tests create/read/delete records; App Group container readable when any target needs it | DM, NFR storage / App Group |
 | 04 | Navigation shell | Move between empty tabs/root screens | structure in 05-flows |
 | 05 | Onboarding and first launch | A new user goes through onboarding into the main app | onboarding SCR, first-launch FL |
-| 06 | Core flow #1 (most important Must feature) | Complete the main task, data is saved | FR + SCR of Must F #1 |
-| 07 | Core flow #2 | | |
+| 06 | Core flow #1 (the PRD core loop: trigger → action → reward) | Complete the main task, data is saved | FR + SCR of Must F #1 |
+| 07 | Core flow #2 (next `core loop` or `table stakes` Must) | | |
 | 08 | Core flow #3 | | |
 | 09 | Empty, error and offline states | Every screen shows the right states and leaves them the way the FR says | the FRs that name each WF.S |
 | 10 | Notifications and system entry points | Opening the app from a notification lands on the right screen | FL ENTRY |

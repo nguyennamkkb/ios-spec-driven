@@ -11,7 +11,7 @@ Inputs come only from the PRD and the Figma file: the `F` list, the `PER` moment
 | Role | What it proves | Usually |
 |---|---|---|
 | **Daily anchor** | hierarchy, type scale, density, the structural signature | the screen the main `PER` returns to most: home, today, overview |
-| **Core action** | controls and their states, hit targets, the interaction signature, motion and haptics | the `Must` feature with the highest RICE, the aha moment |
+| **Core action** | controls and their states, hit targets, the interaction signature, motion and haptics | the action step of the PRD core loop, the aha moment |
 | **Emotional peak** | the imagery style and palette, the visual signature, the brand spirit; the paid lock when the PRD sells a plan | the first-value moment, a success or milestone, or the paywall |
 
 - Pick from MVP `Must` features. Prefer screens the user has **not** drawn, because a drawn screen already proves itself. When the user has drawn one role already, take the next most-used screen and say why.

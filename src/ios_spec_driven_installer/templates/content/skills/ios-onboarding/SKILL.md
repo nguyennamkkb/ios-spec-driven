@@ -11,7 +11,7 @@ Onboarding is the product's first argument. This skill turns the PRD and the app
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/philosophy.md`, `sequence-library.md`, `compliance.md`, `personalization-map.md`, `onboarding-imagery.md` and `visual-patterns.md`.
 2. In the `ios-*` chain also read `{{IDE_CONFIG_DIR}}skills/ios-trace/references/spec-conventions.md` sections 10.8–10.9, 12, 13 and 15, and confirm `01-prd` and `02-design-direction` are approved (`python3 {{IDE_CONFIG_DIR}}skills/ios-trace/scripts/trace.py gate 01-prd 02-design-direction`).
-3. Read: personas (moments of use), Must features and the core action, the business model (`00-market` §3) and paid boundary, permission-related NFRs, `01-prd` `## 8. Value vocabulary`, and the `### Direction brief`.
+3. Read: personas (moments of use), the core job, core loop and aha moment (`## 1. Overview`), Must features, the business model (`00-market` §3) and paid boundary, permission-related NFRs, `01-prd` `## 8. Value vocabulary`, and the `### Direction brief`.
 4. Invoke the `mobile-ui-master` skill (`mode=ui`, target `onboarding`; target `splash` for a splash, `showcase` for capability pages) for value-onboarding craft and platform rules. Keep its reasoning; layout and values stay with `ios-wireframe` and the design direction.
 
 ## Process
@@ -26,7 +26,7 @@ Onboarding is the product's first argument. This skill turns the PRD and the app
 Write, in `_inventory.md` `## Splash and onboarding`:
 - **Promise** — one outcome the app can keep, in the user's words.
 - **Believe / feel / do** — what the user must believe, feel and have done before Home (`philosophy.md` §1).
-- **Aha moment** — the single action that delivers first value, and the screen where it happens.
+- **Aha moment** — the PRD's aha moment (`01-prd.md` §1, the first pass through the core loop): the single action that delivers first value, and the screen where it happens. The PRD decides what the first value is; this step decides the action and screen that reach it. When the category leaders show a stronger first value, raise a CR on `01-prd` (conventions 10.2) instead of changing it here.
 - **Will not** — the shortcuts this flow refuses (from `compliance.md` §3 and the direction's anti-goals).
 - **Category leaders** — each finding with its URL and the date you read it.
 

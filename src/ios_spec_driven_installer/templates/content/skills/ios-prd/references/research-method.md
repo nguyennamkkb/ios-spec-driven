@@ -24,9 +24,10 @@ Useful queries: `"<category> app" site:apps.apple.com`, `"<competitor>" review r
 
 Do not pick a competitor just because it is famous. The competitors worth studying are the ones your persona **actually uses**.
 
-## 3. Reading reviews for pain points
+## 3. Reading reviews and the feature matrix
 
-- Favour 2–3 star reviews: people still use the app but have a specific reason to be annoyed.
+- Favour 2–3 star reviews for pain points: people still use the app but have a specific reason to be annoyed.
+- Read 4–5 star reviews for **why people stay** ("I open it every morning because…") and 1-star or "deleted it" reviews for **why they leave** (forgot it existed, nothing new after a week, too much to fill in). Staying and leaving reasons shape the core loop more than any feature request.
 - Group reviews by theme; a theme repeated across ≥ 2 competitors is a strong `MKT`.
 - Write it as *observation* → *consequence for the product*.
 
@@ -41,6 +42,8 @@ Status: active
 2–3 star reviews of two competitors repeat that logging one entry takes several screens.
 Consequence: logging speed is a competitive criterion; measure it in taps from app launch.
 ```
+
+**Feature matrix.** List the jobs the category offers (log an entry, see a trend, get a reminder…) as rows and the competitors as columns. A row most competitors have is `saturated`: users expect it, so the product matches it and never competes on it — adding a better version of a saturated row rarely moves anyone. A row few have, or one users complain about in every app, is a `gap`: the place for a differentiator. A product built only from saturated rows has nothing left to grow into.
 
 A bad MKT (forbidden): "The mental health app market is growing fast." — no source, no consequence for the product.
 
@@ -60,7 +63,7 @@ A bad MKT (forbidden): "The mental health app market is growing fast." — no so
 | Confidence | 50% / 80% / 100% | How much evidence (sourced MKT) versus assumption? |
 | Effort | person-weeks | Rough estimate for one iOS developer |
 
-Score = Reach × Impact × Confidence ÷ Effort. Use the score to **sort and argue**, never to replace the user's decision.
+Score = Reach × Impact × Confidence ÷ Effort. Use the score to **sort and argue** within a role, never to replace the user's decision. RICE favours cheap, broad features; it does not see whether a feature brings the user back, so the core loop and `Role:` decide what is Must, and RICE orders what is left.
 
 ## 6. Priority and release
 
@@ -70,3 +73,14 @@ Score = Reach × Impact × Confidence ÷ Effort. Use the score to **sort and arg
 - **Won't**: considered and rejected for this version (write the reason; later steps need it). `Release: none`.
 
 Optional targets (watch, widget, extensions) rarely belong in `MVP` unless the core problem only happens away from the iPhone screen (for example a glanceable count that must be visible without opening the app).
+
+## 7. Role and growth
+
+| Role | Is | Rule |
+|---|---|---|
+| `core loop` | a step of trigger → action → reward → reason to return | Must; built first and best |
+| `table stakes` | a `saturated` row users expect | Must only when its absence stops adoption; match the leaders, no more |
+| `differentiator` | a `gap` the product wins on | one to three, deep rather than many |
+| `expansion` | a later bet that widens the product | a later release, opened only when the hypothesis before it held |
+
+Long-term growth comes from deepening the loop — more value per use, more reasons to return (history that gets more useful, insights from the user's own data, a better trigger) — before widening it with new areas. Each release row states the hypothesis it tests and the `KPI` that confirms it, so the next release is chosen from evidence rather than from the competitor list.

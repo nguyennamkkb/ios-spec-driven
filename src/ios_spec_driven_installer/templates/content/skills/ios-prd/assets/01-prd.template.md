@@ -18,6 +18,10 @@ updated: YYYY-MM-DD
 - Main user: <PER-01>
 - Core differentiator: <1 sentence, cite MKT>
 - Constraints: <timeline, monetization, backend, minimum iOS>
+- Core job: When <moment>, I want <progress>, so I can <outcome>
+- Core loop: <trigger — F-xx> → <action — F-xx> → <reward — F-xx> → <reason to return — F-xx>
+- Aha moment: <the first time the loop pays off for a new user>
+- North star: <KPI-xx, or a metric with a target and window>
 
 ## 2. Target platforms
 
@@ -46,14 +50,15 @@ Status: active
 
 ## 4. Features
 
-| ID | Feature | Priority | Release | Target | RICE |
-|---|---|---|---|---|---|
-| F-01 | | Must | MVP | iphone | |
+| ID | Feature | Priority | Release | Role | Target | RICE |
+|---|---|---|---|---|---|---|
+| F-01 | | Must | MVP | core loop | iphone | |
 
 ### F-01 · <feature name>
 Trace: MKT-01, PER-01
 Priority: Must
 Release: MVP
+Role: core loop
 KPI: KPI-01
 Status: active
 
@@ -71,9 +76,9 @@ Status: active
 
 ## 6. Release plan
 
-| Release | Features | Targets | Exit criteria |
-|---|---|---|---|
-| MVP | F-01 | iphone | <what a tester can verify> |
+| Release | Features | Targets | Hypothesis | Exit criteria |
+|---|---|---|---|---|
+| MVP | F-01 | iphone | <what this release proves — KPI-xx> | <what a tester can verify> |
 
 ## 7. Out of scope
 
@@ -96,7 +101,9 @@ Status: active
 - ⬜ `targets:` starts with `iphone`; each optional target has a subsection, a feature and an NFR
 - ⬜ `market:` matches whether `00-market.md` exists
 - ⬜ Every `PER` and `F` has a valid `Trace:`
-- ⬜ Every `F` has `Priority:`, `Release:` and a concrete difference; every Must ships in `MVP`
+- ⬜ Overview states the core job, a core loop whose every step names an `F`, the aha moment and the north star
+- ⬜ Every `F` has `Priority:`, `Release:`, `Role:` and a concrete difference; every Must ships in `MVP` and is `core loop` or `table stakes`
+- ⬜ Every release states a hypothesis; later releases deepen the loop before widening it
 - ⬜ At most 8 `Must`, or the user agreed to more
 - ⬜ NFRs cover minimum iOS, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
 - ⬜ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects

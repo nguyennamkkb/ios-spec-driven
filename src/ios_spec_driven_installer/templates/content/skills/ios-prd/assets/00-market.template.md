@@ -16,6 +16,12 @@ updated: YYYY-MM-DD
 | <name> | indirect | | | | |
 | <Apple built-in> | platform | — | free | | |
 
+### Feature matrix
+
+| Job the category offers | <competitor> | <competitor> | <competitor> | Saturated / gap |
+|---|---|---|---|---|
+| <job> | ✓ | ✓ | — | saturated |
+
 ## 2. Market insights
 
 ### MKT-01 · <finding, written as one sentence>
@@ -50,6 +56,7 @@ Status: active
 
 - ⬜ Every `MKT` has a `Source:` you opened and a `Collected:` date
 - ⬜ Competitor weaknesses come from reviews, not guesses
+- ⬜ The feature matrix marks every row `saturated` or `gap`; at least one MKT says why users stay or leave
 - ⬜ `Monetization:` is set; price points cite an `MKT` or are marked `Assumption:`
 - ⬜ Every `KPI` has a number, a window and a `Trace:` to an `MKT`
 - ⬜ No vague words without evidence
