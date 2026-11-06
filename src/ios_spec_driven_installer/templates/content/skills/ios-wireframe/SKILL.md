@@ -26,7 +26,7 @@ The brief describes **what matters more than what, why, and which conditions it 
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md.
 2. Read `SKILL_DIR/references/spec-conventions.md` — shared rules (IDs, states in 3.2, fields in 4.1, headings in 5.5, order in 12, **Figma in 13**, direction in 14, imagery in 15). When it disagrees with this file, it wins.
-3. Read `SKILL_DIR/references/wireframe-guide.md` (brief format, forbidden list, examples), `SKILL_DIR/references/figma-draw.md` (draw, review and sync), and `SKILL_DIR/references/onboarding-wireframes.md` (launch screen, splash, onboarding steps).
+3. Read `SKILL_DIR/references/wireframe-guide.md` (brief format, forbidden list, examples), `{{IDE_CONFIG_DIR}}skills/ios-screens/references/ux-review.md` (heuristics, mobile checks, severity), `SKILL_DIR/references/figma-draw.md` (draw, review and sync), and `SKILL_DIR/references/onboarding-wireframes.md` (launch screen, splash, onboarding steps).
 4. If `01-prd.md` `targets:` declares `watch`, `widget` or `extension:*`, also read `SKILL_DIR/references/surface-wireframes.md`.
 5. Gate: `python3 SKILL_DIR/scripts/trace.py gate 02-design-direction 02-components 03-screens`. Not `approved` → stop and name the blocking file.
 6. Read the DD, TOK and CMP lists (names and roles only), plus `## 7. Platform targets` when it exists. Read `## Splash and onboarding`, `## Screen inventory`, `## Feedback surfaces`, `## Tips` and `## Other targets` in `03-screens/_inventory.md`, and the open rows of `00-figma-todo.md`.
@@ -44,7 +44,7 @@ The brief describes **what matters more than what, why, and which conditions it 
 
 ## 4a — Brief
 
-For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" section of `wireframe-guide.md`.**
+For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" section of `wireframe-guide.md`, then answer the brief questions in `ux-review.md` §0 for yourself.**
 
 1. Run `trace.py context SCR-NN` and read that screen's file (goal, blocks, chosen option, `## States`, `## Copy`, `Surface:`). If the screen is already drawn in Figma, `screenshot` it — the brief describes that drawing's structure and what it still lacks.
 2. Copy `SKILL_DIR/assets/WF.template.md` to `spec/04-wireframes/WF-SCR-NN-<slug>.md`, with the **same number and slug** as `03-screens/SCR-NN-<slug>.md`. Trace to `SCR-NN` and the governing `DD`s.
@@ -57,6 +57,7 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
 5. **Interactions**: one row for every action of every block in the screen file, plus system gestures (swipe back, swipe to dismiss): gesture, result, feedback (haptic/motion TOK), intent, and the interaction rule it follows (tappable text, dismissal, lock). The Result copies the action's result from the screen file: a control that opens another screen writes `→ SCR-NN` (step 5 must draw that edge — the script checks it), one that shows a feedback surface `→ FBK-NN`, one that changes data `→ data: …`, one that changes the screen's state `→ S-<state>`. Widget: every tap target names the deep-link intent. Watch: Digital Crown and scroll. Extension: what is handed back to the host or to the app.
 6. **States**: one `WF-SCR-NN.S-<state>` for every state in the screen's `## States` table (shared states from conventions 3.2, or a state the table declares) — the script checks none is missing. Each: what puts the screen in it (the edge case from the screen file), which regions change, what content replaces them (copy keys), and the way out (the control and its `→` result) — step 6 writes the FR from this. Widget surfaces **must** have `S-placeholder`.
 7. **Adaptivity**: iPhone — largest Dynamic Type, smallest supported screen, both appearances, VoiceOver reading order, Reduce Motion. Widget / watch — tinted and accented rendering, always-on, smallest family or case, largest Dynamic Type, VoiceOver. Extension — host size limits, appearances, Dynamic Type, VoiceOver.
+8. **Review the brief before drawing**: check it against `ux-review.md` §2, §3 and §6 (the layout now shows what the screen file could not: thumb zone, primary action placement, hit-target spacing, destructive actions next to confirm) and run the `mobile-ui-master` skill `mode=review target=lowfi` with the Direction brief. Fix every BLOCKER and HIGH finding in the brief before 4b; record the result in the Direction check's `Review:` line.
 
 ## 4b — Draw in Figma
 
@@ -77,7 +78,7 @@ Follow `figma-draw.md` section 3. A screen is finished only when all of these ar
 2. `audit_design` — no raw colour, text style or spacing; every repeated block is a `CMP` instance.
 3. `stress_test` — the longest copy from `## Copy` and the smallest screen.
 4. **Largest-text check (temporary).** Clone `Default`, set it to the largest Dynamic Type size (AX5), run `stress_test` and one `screenshot`; fix every clipped, overlapping or pushed-off element in the component or the `Default` frame; write one line `Largest text (AX5): <pass / what was fixed>` in the wireframe's 4c review; then **delete the clone** and the `Stress / …` section `stress_test` left. No frame, node id or `## States` row is kept (conventions 3.2).
-5. `screenshot` each frame → the `mobile-ui-master` skill `mode=review target=highfi` with the Direction brief; fix every BLOCKER and HIGH finding in Figma.
+5. `screenshot` each frame → the `mobile-ui-master` skill `mode=review target=highfi` with the Direction brief; fix every BLOCKER and HIGH finding in Figma, and carry each fix into question 6 of the next screen's pre-flight.
 6. Compare every frame with `## States` and every string with `## Copy`: a missing state, a changed word or an extra element is fixed in Figma, or — if the drawing is right and the spec is wrong — becomes a `CR`.
 
 ## 4d — Sync
@@ -94,7 +95,7 @@ Follow `figma-draw.md` section 4:
 
 The governing DDs and how each region / slot / interaction honours them, every anti-goal measured here, the interaction rules used, which region carries which signature motif, an anti-slop scan against the style vocabulary, a `Vocabulary: PRD §8` line, the 4c review result, and a verdict. `built_from` lists `02-design-direction@<version>`.
 
-**Subagents.** If screens are briefed or drawn by subagents, each brief carries the full Direction brief, the screen's SCR file, its section name and this process. Every returned brief goes through `mobile-ui-master` `mode=review target=lowfi`, every returned Figma screen through 4c, both checked against the Direction brief before acceptance; a drifting file or frame is redone (conventions 14). Parallel agents pass `page` to every figma-agent call.
+**Subagents.** If screens are briefed or drawn by subagents, each brief carries the full Direction brief, the screen's SCR file, its section name and this process; the subagent answers the `ux-review.md` §0 questions before it starts. Every returned brief goes through `mobile-ui-master` `mode=review target=lowfi`, every returned Figma screen through 4c, both checked against the Direction brief before acceptance; a drifting file or frame is redone (conventions 14). Parallel agents pass `page` to every figma-agent call.
 
 ## Self-check (already in the template — turn ⬜ into ✅/❌)
 

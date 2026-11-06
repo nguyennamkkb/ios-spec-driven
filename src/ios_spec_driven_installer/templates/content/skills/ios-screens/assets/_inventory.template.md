@@ -55,6 +55,16 @@ updated: YYYY-MM-DD
 |---|---|---|---|
 | F-01 | Must | iphone | SCR-01, SCR-03 |
 
+## Journey walkthrough
+
+<!-- ux-review.md §1: the core loop and the 1–3 most important other tasks, walked through this inventory before approval. -->
+
+| Task | Path (entry → SCR → … → done) | Taps | Screens | Fields typed | Depth | Way back at each step | Findings (severity) |
+|---|---|---|---|---|---|---|---|
+| Core loop: <task> | <Launch → SCR-0x → SCR-0y → done> | | | | | | |
+
+- `mobile-ui-master` mode=review target=prototype: <BLOCKER/HIGH fixed by changing the inventory · open MEDIUM with reason>
+
 ## Feedback surfaces
 
 <!-- Toasts, banners, dialogs, popovers and system alerts — one FBK each. Figma frame: `FBK-NN · <Screen name> · <Event>`. -->
@@ -118,6 +128,7 @@ Status: active
 - ⬜ Onboarding philosophy, aha moment and category leaders written; every onboarding screen has an archetype, an image need and a personalization-map row or a stated non-question job
 - ⬜ First value precedes permissions and the paywall; the paywall (if any) is soft and after value; the flow is skippable
 - ⬜ Launch screen and Returning users lines present
+- ⬜ Journey walkthrough covers the core loop and the core tasks: core action one tap from Home, depth ≤ 3, a way back at every step, no dead end; no open BLOCKER or HIGH
 - ⬜ Every Must/Should F has at least one SCR
 - ⬜ Screens grouped by user goal, not one per F
 - ⬜ Required system screens present (onboarding, permissions, settings…) per NFR; a paywall screen reachable after onboarding when the PRD sells a plan

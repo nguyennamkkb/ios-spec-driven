@@ -71,8 +71,9 @@ Status: active
 | Risk / build cost | | |
 | Accessibility | | |
 | iOS feasibility | <system API, permission or limit it relies on> | |
+| Score (ux-review.md §5: efficiency · familiarity · accessibility · room to grow · cost · risk) | <x/30> | <x/30> |
 
-**Choice:** <A/B> — because <reason tracing DD/MKT/PER>.
+**Choice:** <A/B> — because <reason tracing DD/MKT/PER>. Revisit if <KPI or Goal metric condition>.
 
 ## States
 
@@ -135,6 +136,7 @@ Status: active
 - Signature motifs used: <which, where — or "none needed" with a reason>
 - Interaction rules used: <tappable text, chrome, dismissal, lock — which apply here and how>
 - Vocabulary: PRD §8 words only — <scales used on this screen>
+- UX pass (ux-review.md §2, §3, §6): <BLOCKER/HIGH found and fixed · open MEDIUM with reason · none>
 - Verdict: <on direction | drift found and fixed: …>
 
 ## Self-check
@@ -148,7 +150,8 @@ Status: active
 - ⬜ (Non-iPhone surface) Served F has a matching `Target:`; few blocks, glanceable, hand-off to the app named
 - ⬜ Every block has `Trace:` to an F, matching `_inventory.md`; `Access:` on every block when a paid plan is sold; `Platform:` on every block that needs a permission or system API
 - ⬜ Blocks ordered by value, with data and actions
-- ⬜ Comparison of ≥ 2 options with a choice and a DD-based reason; existing CMPs reused where they fit
+- ⬜ Comparison of ≥ 2 options with a §5 score, a choice, a DD-based reason and a revisit condition; existing CMPs reused where they fit
+- ⬜ UX pass leaves no open BLOCKER or HIGH
 - ⬜ `## States` has default in Dark and Light, no largest-text row, placeholder on a widget, and a row for every edge case that changes the screen
 - ⬜ Every action names its result; every edge case names the state that shows it
 - ⬜ `## Copy` holds every string, error and accessibility label, keyed area.screen.element, plus permission purpose strings and notification texts
