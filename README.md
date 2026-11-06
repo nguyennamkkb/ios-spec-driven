@@ -1,0 +1,48 @@
+# iOS Spec-Driven Toolkit
+
+Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec iOS SwiftUI theo chuỗi `ios-prd` → `ios-design-direction` → `ios-screens` → `ios-wireframe` → `ios-flow` → `ios-logic` → `ios-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP.
+
+## Cài nhanh
+
+Cần [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy trong thư mục dự án iOS:
+
+```bash
+uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven@dev ios-spec-driven install --ide claude
+```
+
+- Thay `@dev` bằng `@main` để lấy bản phát hành.
+- Cài vào thư mục khác: thêm đường dẫn sau `install` (`… install ~/MyiOSApp --ide claude`).
+- Không có uv: `pip install git+https://github.com/nguyennamkkb/ios-spec-driven.git@dev`, rồi chạy `ios-spec-driven install --ide claude`.
+
+| `--ide` | Thư mục được cài |
+|---|---|
+| `claude` | `.claude/` |
+| `opencode` | `.opencode/` |
+| `trae` | `.trae/` |
+| `agents` | `.agents/` |
+
+Không truyền `--ide` thì CLI hỏi. Thư mục cũ được sao lưu thành `.claude.backup.<thời gian>` (bỏ qua bằng `--no-backup`); `--force` ghi đè không hỏi.
+
+## Lệnh khác
+
+Đổi `install` trong lệnh `uvx` ở trên thành:
+
+```bash
+status      # đã cài gì
+uninstall   # gỡ
+info        # phiên bản, link
+```
+
+## Bắt đầu
+
+Mở dự án trong agent và gọi `/ios-spec`. Skill sẽ tạo `spec/`, đi từng bước và dừng chờ bạn duyệt.
+
+Từ bước 2 cần một file Figma đã vẽ vài màn hình, mở plugin **figma-agent-UI** và kết nối (Figma desktop → Plugins → Development → figma-agent-UI).
+
+## Phát triển
+
+```bash
+PYTHONPATH=src python3 -m ios_spec_driven_installer.cli install ./TestAgent --ide claude --force
+python3 -m pytest -q tests
+bash tools/ios-spec-shared/sync.sh   # sau khi sửa spec-conventions.md hoặc trace.py
+```
