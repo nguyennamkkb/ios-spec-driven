@@ -128,7 +128,7 @@ Status: active
 - ⬜ Onboarding philosophy, aha moment and category leaders written; every onboarding screen has an archetype, an image need and a personalization-map row or a stated non-question job
 - ⬜ First value precedes permissions and the paywall; the paywall (if any) is soft and after value; the flow is skippable
 - ⬜ Launch screen and Returning users lines present
-- ⬜ Journey walkthrough covers the core loop and the core tasks: core action one tap from Home, depth ≤ 3, a way back at every step, no dead end; no open BLOCKER or HIGH
+- ⬜ Journey walkthrough covers the core loop and the core tasks for a first-time and a returning user; every step passes want · see · link · progress; no open BLOCKER or HIGH
 - ⬜ Every Must/Should F has at least one SCR
 - ⬜ Screens grouped by user goal, not one per F
 - ⬜ Required system screens present (onboarding, permissions, settings…) per NFR; a paywall screen reachable after onboarding when the PRD sells a plan

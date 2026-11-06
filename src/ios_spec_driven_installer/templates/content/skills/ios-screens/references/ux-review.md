@@ -28,19 +28,16 @@ Long work drifts: by the tenth screen the persona, the direction and the fix mad
 
 ## 1. Journey walkthrough (Phase A, before the inventory is approved)
 
-Walk the **core loop** (`01-prd` §1) and the 1–3 most important other tasks of the Must features through the inventory, from the entry point (app launch, notification, widget) to done.
+Walk the **core loop** (`01-prd` §1) and the 1–3 most important other tasks of the Must features through the inventory, from the entry point (app launch, notification, widget) to done — once as a **first-time user** and once as a user **returning after a week** (is the way in still obvious, is unfinished work kept?). Taps, screens and depth are signals, not limits: a deeper path with clear labels beats a short one with vague ones.
 
 | Task | Path (entry → SCR → … → done) | Taps | Screens | Fields typed | Depth | Way back at each step | Findings |
 |---|---|---|---|---|---|---|---|
 
-Targets, unless the PRD or a DD says otherwise:
-- The core loop's action is reachable from Home in **one tap** and done within the screen's Goal metric.
-- A core task stays within **3 levels** of navigation depth.
-- Every step has a way back or a way out (back, swipe back, close, cancel) and loses no entered data without warning.
-- No dead end: every screen on the path leads on, back or to done.
-- A permission is asked on the step that uses it, never at launch or ahead of value.
-- What the user entered or chose earlier is shown when needed, not recalled from memory.
-- Login, paywall or setup never stands between a new user and the first value (the aha moment).
+At every step ask the four cognitive-walkthrough questions; each "no" is a finding:
+1. **Want** — will the user try to do this here? Nothing (permission, login, paywall, setup) stands before the value it serves.
+2. **See** — is the control visible, not only a gesture or buried in a menu?
+3. **Link** — do its label and place match the goal in the user's words (information scent)?
+4. **Progress** — after acting, does the user see the result and a way on or back, with nothing entered lost and no dead end?
 
 Then run the `mobile-ui-master` skill with `mode=review target=prototype` on the same paths (state sequence per task). Fix BLOCKER and HIGH findings by changing the inventory — add, merge, remove or reorder screens — before asking for approval; show the table and the remaining findings with the inventory.
 
@@ -51,7 +48,7 @@ Nielsen's ten heuristics, read for iOS and for what the spec can already show:
 | # | Heuristic | Check in the screen file / brief |
 |---|---|---|
 | H1 | Visibility of system status | Loading, saving and success are visible (a state, an `FBK` or a haptic); a multi-step task shows where the user is |
-| H2 | Match the real world | Copy uses the persona's words and the PRD §8 vocabulary, not internal terms; dates, numbers and currency follow the locale |
+| H2 | Match the real world | Copy uses the persona's words and the PRD §8 vocabulary, not internal terms; actions are specific verbs ("Save entry", never "Learn more" or a vague "Continue"); dates, numbers and currency follow the locale |
 | H3 | User control and freedom | Back or close on every pushed screen and sheet; undo or confirmation after a destructive action; a long task can be left and resumed |
 | H4 | Consistency and standards | iOS patterns (tab bar for top-level areas, navigation bar, sheets for short independent tasks); the same action has the same `CMP`, icon and place on every screen |
 | H5 | Error prevention | Inline validation, the right keyboard and `textContentType`, sensible defaults, a disabled action says why |
@@ -63,13 +60,13 @@ Nielsen's ten heuristics, read for iOS and for what the spec can already show:
 
 ## 3. Mobile checks
 
-- **Touch:** hit targets at least 44×44 pt with at least 8 pt between them; the primary action of a frequent task sits in the thumb zone (lower half) or in a bottom bar; a destructive action sits away from the primary one and looks different.
-- **Gestures:** a gesture is never the only way to do something; system edges (swipe back, home indicator) are not overridden.
+- **Touch and gestures:** hit targets at least 44×44 pt with at least 8 pt between them; the primary action of a frequent task sits in the thumb zone (lower half) or a bottom bar; a destructive action sits away from it and looks different; a gesture is never the only way, and system edges are not overridden.
 - **Navigation:** 3–5 tabs, each a top-level area; a sheet warns before closing with unsaved input; returning to a screen keeps its scroll position and filters.
-- **Input:** ask only what the task needs now and the rest later; pickers, chips and steppers for small sets; labels stay visible (a placeholder is not a label); the keyboard never covers the active field.
-- **Perceived speed:** structured content loads with a placeholder layout, not a lone spinner; simple actions (save, like, mark) update at once and roll back on failure.
-- **Permissions and notifications:** a priming screen before the system prompt, a path for "denied", notifications the user can tune.
-- **Motion:** each animation guides, confirms or keeps context; it never blocks input (values live in motion `TOK`).
+- **Input:** ask only what the task needs now; pickers, chips and steppers for small sets; labels stay visible (a placeholder is not a label); the keyboard never covers the active field.
+- **Attention (Von Restorff, Hick):** only the primary action stands out; a screen that asks for a quick decision shows few choices, one of them recommended.
+- **Feedback (Doherty):** every tap answers within 400 ms; structured content loads with a placeholder layout, not a lone spinner; simple actions update at once and roll back on failure.
+- **Progress and memory (Goal-gradient, Zeigarnik, Peak-End):** progress is visible and never resets; unfinished work is kept to resume; people judge the experience by its peak and its end, so delight moments sit at the core-loop reward and at task end.
+- **Permissions and motion:** a priming screen before the system prompt and a path for "denied"; each animation guides, confirms or keeps context and never blocks input (values live in motion `TOK`).
 
 Accessibility (contrast, Dynamic Type, VoiceOver, colour not the only signal, Reduce Motion) is checked by the direction's colour guide and `ios-wireframe` 4c; here only flag what the structure already breaks (information carried only by colour, a control with no possible label).
 
