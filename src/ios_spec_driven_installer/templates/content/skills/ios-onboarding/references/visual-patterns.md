@@ -18,7 +18,7 @@ Every reference that reads as "designed" does all five; every bland image misses
 
 | ID | Pattern | Image zone | Text zone | Seen in | Use when |
 |---|---|---|---|---|---|
-| V1 | **Hero-top vignette** — illustration floats on the page ground, no frame | top 50–58 %, subject inside the middle 80 % width | bottom: title (1–2 lines), body (2 lines), indicator, CTA | reading app, food delivery, literary, fintech | default for promise, insight and benefit screens |
+| V1 | **Hero-top vignette** — illustration floats on the page ground, no frame | top 50–58 %, subject inside the middle 80 % width | bottom: title (1–2 lines), body (2 lines), CTA | reading app, food delivery, literary, fintech | default for promise, insight and benefit screens |
 | V2 | **Bleed-top + overlapping sheet** — the illustration fills the top edge to edge on a tinted ground; a white sheet with large top radius rises over it and crops the subject | top 55–60 %, subject cut by the sheet (waist or knee) | inside the sheet | language app, fintech | welcome screens that need energy; scenes with people |
 | V3 | **Product collage** — real or generated portraits in circles/capsules + native UI chips/cards + sparkles on a gradient that fades into the ground | top 55 %, bottom edge fades to the `Ground` hex | below the fade | family organiser | social / shared products; proving "real people use the real product" |
 | V4 | **Content wall / fanned stack** — the product's own content (covers, cards, entries) as the picture; a wall that fades out, or 3 cards fanned with the middle one forward | top 55–65 % | below | book summaries | apps whose content is visual (books, recipes, places); also a swipe-style preference question |
@@ -54,6 +54,26 @@ Rules:
 - Keep fixed: medium, line weight, palette, character sheet, ground, CTA style, progress style.
 - Vary deliberately: metaphor, framing (full figure ↔ close-up hands ↔ objects), backdrop colour within the palette (one accent per screen is allowed when the palette names several), crop.
 - A mascot or recurring character appears at least on the welcome, one middle screen and the handover — it is the thread.
+
+## 4b. Series skeleton and "say it once"
+
+Images vary; the text and chrome around them do not. Fix the skeleton once, before the first onboarding screen file, under `_inventory.md` `## Splash and onboarding`:
+
+| Fixed | One answer for the whole series |
+|---|---|
+| Region order, top to bottom | e.g. back · progress · Skip → image (when the screen has one) → title → description → main content → primary action |
+| Text block | title above description, always; one alignment (leading or centred); one text style each for title and description (`TOK`) |
+| Progress | **exactly one of two**, chosen with the user: a designed progress pattern (bar or segments, a `CMP`) **or** text (`Step x of N`) — never both, never switching between screens; one place, from the first question on (`sequence-library.md` §5); either way VoiceOver reads "Step x of N" |
+| Chrome | Back, Skip and primary action in the same place and style on every screen that has them |
+
+A screen leaves the skeleton only with a reason written in its file (a permission pre-alert has no Skip; a V9 question has no image). Everything else follows it.
+
+**Say it once.** Every piece of information appears once per screen:
+- The progress is the only step marker: a bar never carries a "2 / 7" or "Step 2" next to it, a text progress never sits beside dots or a bar, and no eyebrow, note or caption repeats the step.
+- The description adds what the title does not say; it never restates the title in other words.
+- The primary action names what happens next; it does not repeat the title.
+- No helper note, badge or caption repeats something the screen already shows (an option label, the progress, the title).
+- A sentence that adds nothing is cut, not shortened.
 
 ## 5. Tone by category
 

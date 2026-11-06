@@ -48,6 +48,6 @@ These ranges are planning guides, not quotas; the rule in `philosophy.md` sectio
 
 ## 5. Progress and skipping
 
-- Show "Step x of N" (or a bar) from A2 onward; N is the real number of remaining steps, and a branch that shortens the flow moves the bar forward, never back.
+- Show the progress from A2 onward, as a designed pattern (bar or segments) or as text "Step x of N" — one of the two for the whole flow, never both (`visual-patterns.md` §4b); N is the real number of remaining steps, and a branch that shortens the flow moves the bar forward, never back.
 - Every question screen has "Skip" with a sensible default stated in the map; the whole flow can be left (and is never shown again once skipped or finished).
 - A9 pre-alert screens are the exception: one "Continue" that opens the system alert, no cancel (the user declines in the system alert).

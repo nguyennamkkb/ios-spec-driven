@@ -27,14 +27,14 @@ One moment, **one idea**:
 
 ## 3. Onboarding step — common frame
 
-Each step is one idea, with a clear hierarchy:
+Each step is one idea, with a clear hierarchy, inside the series skeleton fixed in `_inventory.md` (`ios-onboarding` `visual-patterns.md` §4b): the same region order, title above description, one alignment and one progress form on every step.
 
 | Region | Priority | Content |
 |---|---|---|
 | Main content | primary | One try-it action, one question, or one message — not all three |
 | Primary action | primary | One button to continue; the label says exactly what will happen ("Save my first mood", not "Next") — except a permission pre-alert, whose single button is "Continue" and opens the system alert (HIG Privacy) |
 | Skip | secondary | Present on every question and content step, with its stated default; **absent** on a permission pre-alert (the user declines in the system alert) |
-| Progress | tertiary | "Step x of N" from the first question on; N is the real number of remaining steps and only moves forward |
+| Progress | tertiary | the skeleton's one form — a designed pattern (bar or segments) or text "Step x of N", never both — from the first question on; N is the real number of remaining steps and only moves forward; the only step marker on the screen |
 
 Content slots need realistic limits: a short title (one line at the default text size), a description of at most 2 sentences. Give limits in characters, not in sizes.
 
@@ -52,7 +52,7 @@ Interactions:
 
 **Permission explanation** (type D): the app draws the explanation screen, the **system** draws the permission dialog — the wireframe does not describe the system dialog. These states are required:
 
-- `S-default`: explains the concrete benefit to the user, with "turn on" and "later" actions.
+- `S-default`: explains the concrete benefit to the user, with one "Continue" that opens the system dialog and no cancel or "later" (the user declines in the system dialog).
 - `S-permission`: waiting for the user to answer the system dialog.
 - `S-success`: allowed → continue.
 - `S-error`: declined → **still continue**, say briefly which feature is limited and that it can be turned on again in Settings. Never a dead end.
@@ -72,3 +72,4 @@ Interactions:
 - The permission step has `S-default`, `S-permission`, `S-success`, `S-error`, and declining still continues.
 - The primary action and Skip remain reachable at the largest text size; continuing does not rely on a swipe gesture alone.
 - VoiceOver reads the progress ("Step x of N") and a clear label for every control.
+- Series review (4c, after the last onboarding step is drawn): `screenshot` every onboarding frame and compare them side by side — same region order, title above description, one alignment, one progress form in one place, Back / Skip / action in the same place; no step label beside the progress, no description restating the title, no note repeating what the screen shows. A drifting step is fixed before 4d.

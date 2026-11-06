@@ -45,8 +45,8 @@ Fill the table in `personalization-map.md` for every input: options (PRD §8 wor
 
 For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen template:
 - **Goal** names the archetype and the principle it uses; **First Glance** and **value contract** as intent.
-- **Functional blocks** cover the input, the progress ("Step x of N" — N real), Skip with its default, and the CTA.
-- **Image need** — role and reason from `onboarding-imagery.md` §1, the layout pattern (`visual-patterns.md` §2–§3) and the screen's visual metaphor in five words, or "none". Plan the series rhythm (§4) across all onboarding screens before writing the first file.
+- **Functional blocks** cover the input, the progress (the skeleton's one form, N real), Skip with its default, and the CTA; nothing in the copy says twice what another block already shows (`visual-patterns.md` §4b).
+- **Image need** — role and reason from `onboarding-imagery.md` §1, the layout pattern (`visual-patterns.md` §2–§3) and the screen's visual metaphor in five words, or "none". Plan the series rhythm (§4) and fix the series skeleton (§4b) across all onboarding screens before writing the first file.
 - Its personalization-map row, the copy draft (marked UI copy), and edge cases (skip, back, interrupted, returning user).
 - A9 priming screens follow `compliance.md` §1 exactly; A12 follows the paywall checklist (§4).
 
@@ -59,6 +59,7 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 ### 6. Compliance pass and handover
 
 - Run `compliance.md` §2–§4 line by line and record the result in each file's Self-check.
+- **Series review**: after the last onboarding screen is written (and again after it is drawn), lay all of them side by side — the copy decks in step 3, `screenshot` of every frame in step 4 — and check each against the skeleton and "say it once" (`visual-patterns.md` §4b). A screen that drifts is fixed before the step is presented.
 - The last onboarding screen hands over to `Kind: home`, whose first state shows the user's own data or the seeded plan.
 
 ## Self-check
@@ -69,6 +70,7 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 - Progress is real, every question can be skipped with a stated default, the flow never shows again once finished or skipped.
 - Pre-alert screens have one "Continue" and no cancel; no permission at launch unless required.
 - Scales use PRD §8 words; no invented statistics; no fake urgency.
+- Every screen follows the series skeleton (region order, title above description, one alignment, one progress form) or states why not; no screen says the same thing twice; the series review was run on the copy and on the drawn frames.
 - Every image need is decided with a layout pattern and a metaphor; consecutive image screens differ in composition; image slots cite assets; no text inside images.
 
 ## Common traps
@@ -79,4 +81,5 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 - **Permissions upfront** — three system alerts in a row on first launch.
 - **Padding to reach 7** — a filler screen is worse than a missing one; find the missing belief instead.
 - **Copying Noom's tricks** — long can be fine, countdowns and invented numbers are not.
+- **A different screen every time** — the description above the title on one screen, centred text on the next, a step label beside the progress bar; the user re-reads the layout instead of the message.
 - **Clip-art onboarding** — a lone icon or shape centred on white, the same pose on every screen, art shrunk inside its slot; use `visual-patterns.md` §1 and the prompt skill's taste gate.

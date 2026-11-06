@@ -63,6 +63,7 @@ Use the SCR template like any screen, plus:
 - **Image need**: role and reason, or "none" (`ios-onboarding` `onboarding-imagery.md`).
 - **Options**: compare at least 2 viable ways for the step, assessed by time to first value and DD.
 - **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart). Largest text is not an edge case or a state here: `ios-wireframe` checks it on a temporary clone in 4c (conventions 3.2).
+- **Copy deck**: follows the series skeleton and "say it once" (`ios-onboarding` `visual-patterns.md` §4b) — title before description, the progress as the only step marker, a description that adds to the title, an action label that does not repeat it.
 - **Delight moments**: usually at the moment the user completes their first action, not in an illustration.
 
 ## 7. Notes for later steps (reference only, do not write them here)
