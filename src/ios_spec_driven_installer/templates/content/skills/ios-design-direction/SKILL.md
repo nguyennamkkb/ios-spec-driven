@@ -14,7 +14,7 @@ Work like a senior product designer: read before judging, numbers instead of adj
 ## Before you start
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md.
-2. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; it wins on conflict — section 13 governs Figma), `SKILL_DIR/references/figma-read.md`, `SKILL_DIR/references/direction-method.md`, `SKILL_DIR/references/style-vocabulary.md`, `SKILL_DIR/references/token-guide.md` and `SKILL_DIR/references/proof-screens.md`.
+2. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; it wins on conflict — section 13 governs Figma), `SKILL_DIR/references/figma-read.md`, `SKILL_DIR/references/direction-method.md`, `SKILL_DIR/references/style-vocabulary.md`, `SKILL_DIR/references/token-guide.md`, `SKILL_DIR/references/color-guide.md` and `SKILL_DIR/references/proof-screens.md`.
 3. Gate: `python3 SKILL_DIR/scripts/trace.py gate 00-market 01-prd`. The gate passes `00-market` automatically when the PRD says `market: skipped`. Anything not `approved` → stop, name the blocking file, write nothing.
 4. Read selectively:
    - `01-prd.md`: `targets:` and `market:` frontmatter, `## 1. Overview`, `## 2. Target platforms`, `## 3. Personas`, `## 5. Non-functional requirements`, `## 8. Value vocabulary`, and whether a paid plan is sold.
@@ -32,7 +32,7 @@ The system is proved before it is locked: read the drawn screens into a **draft*
 
 ### 1. Read and cluster
 
-Follow `figma-read.md` sections 2–3: screenshot every drawn screen, read the raw values with their node ids, read the existing variables, styles and components, cluster colours, type, spacing and radii, list repeated blocks as component candidates, and propose a value for each gap the screens do not show (second appearance, error and status colours, PRD §8 scale colours, pressed / disabled / focus). No stop here: the user judges these values on the proof screens (step 7).
+Follow `figma-read.md` sections 2–3: screenshot every drawn screen, read the raw values with their node ids, read the existing variables, styles and components, cluster colours, type, spacing and radii, list repeated blocks as component candidates, and propose a value for each gap the screens do not show (second appearance, error and status colours, PRD §8 scale colours, pressed / disabled / focus). Colours: check the read palette against `color-guide.md` sections 1 and 6 and build every missing colour from the drawn ones (sections 2–4); note each finding for step 8. No stop here: the user judges these values on the proof screens (step 7).
 
 ### 2. Draft the foundations in Figma
 
@@ -42,6 +42,7 @@ Follow `figma-read.md` section 4: the core pages, colour variables with `Light` 
 
 - From the `PER` moments of use and the `NFR`s, derive 3–5 emotional qualities, each paired with **what it is not** ("calm — not dull"), and check each against the drawn screens.
 - Describe the visual language of 3–4 competitors and the gap the drawn screens take. `market: researched` → competitors from `00-market.md`, citing `MKT`. `market: skipped` → ask the user which apps they compare against and mark each line `Assumption:` (conventions 5.2). Never invent competitors.
+- Run the colour positioning check (`color-guide.md` section 5): competitor primary hues, the Safe / Distinct label with its numbers.
 
 ### 4. Distil the direction → `DD`
 
@@ -75,7 +76,7 @@ Follow `proof-screens.md`. Until the direction carries real screens, it is only 
 
 ### 8. Confirm the sample and the foundations — internal gate
 
-Present in one message (`figma-read.md` section 5): the three proof screens side by side in Light and Dark with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, and the component candidates with the node ids of their copies on the drawn and the proof screens. **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
+Present in one message (`figma-read.md` section 5): the three proof screens side by side in Light and Dark with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, the colour findings with their proposed fix and the Safe / Distinct label (`color-guide.md`), and the component candidates with the node ids of their copies on the drawn and the proof screens. **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
 
 ### 9. Lock the system in Figma
 
@@ -132,6 +133,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - Positioning cites `MKT` / competitor weaknesses, or is marked `Assumption:` when market is skipped.
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
 - Imagery roles defined; style, character, metaphors and the Imagery palette are confirmed by the user.
+- Colours pass `color-guide.md`: one primary, no status colour doubling it, every gap built from a ramp of the drawn colours, dark appearance per section 3, domain set per section 4; every finding was shown to the user, none applied silently.
 - Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
 - Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn in Figma from the draft variables and styles only, in Light and Dark, and bound to the locked system. Every `DD` shows on one of them. `audit_design`, `stress_test`, the `mobile-ui-master` highfi review and the scorecard are clean. Every system change they caused is recorded.
 - No screen layout is described (the Direction proof table lists only names, IDs, node ids and results); no vague words without evidence (conventions 10.7).
