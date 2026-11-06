@@ -46,7 +46,7 @@ Platform: <permission / system API / Info.plist key / entitlement it needs; drop
 
 - Function:
 - Data: <what is shown / entered, realistic length>
-- Actions: <what the user can do; widget/extension: deep-link or hand-off target>
+- Actions: <action → SCR-NN | → FBK-NN | → data: <what changes> | → system: <alert / share sheet…>; widget/extension: the deep-link or hand-off target>
 
 ### SCR-NN.B02 · <block name>
 Trace: F-01
@@ -54,7 +54,7 @@ Status: active
 
 - Function:
 - Data:
-- Actions:
+- Actions: <action → result>
 
 ## Options
 
@@ -76,10 +76,11 @@ Status: active
 
 ## States
 
-<!-- One row per state × appearance that Figma must draw. Required: default in Dark and Light. Largest text is NOT a
-     state (it is a temporary 4c check in ios-wireframe, conventions 3.2). Add a row per edge case that changes what the screen shows (empty, loading, error, offline,
-     permission, locked, or a screen-specific state such as heavy-day). Frame follows conventions 13.3;
-     Node stays empty until ios-wireframe step 4d syncs it. -->
+<!-- One row per state × appearance that Figma must draw. Required: default in Dark and Light; widget screens also
+     placeholder. Largest text is NOT a state (it is a temporary 4c check in ios-wireframe, conventions 3.2). Add a row
+     per edge case that changes what the screen shows (empty, loading, error, success, offline, permission, locked, or a
+     screen-specific state such as heavy-day). Every state later gets a WF.S (step 4) and an FR saying when it shows and
+     how the user leaves it (step 6). Frame follows conventions 13.3; Node stays empty until ios-wireframe step 4d syncs it. -->
 
 | State | Appearance | Why | Frame | Node |
 |---|---|---|---|---|
@@ -99,10 +100,14 @@ Status: active
 | screen.<slug>.emptyBody | <one sentence> | empty state |
 | screen.<slug>.errorBody | <what happened · what to do> | error state |
 | screen.<slug>.a11y.primaryAction | <VoiceOver label> | accessibility |
+| system.permission.<name> | <Info.plist purpose string> | permission named in a block's Platform: — drop when none |
+| notification.<kind>.title | <title> | notification this screen sends or is opened by — drop when none |
+| notification.<kind>.body | <body> | |
+| notification.<kind>.hiddenPreview | <text shown when previews are hidden> | |
 
 ## Delight moments
 
-- <behaviour + feeling> (DD-01)
+- <behaviour + feeling> (DD-01) · Haptic: <TOK-.. or none> · Reduce Motion: <what replaces the motion>
 
 ## Image need
 
@@ -110,10 +115,13 @@ Status: active
 
 ## Edge cases
 
-- First launch:
-- No data:
-- A lot of data:
-- Error / lost permission:
+<!-- Each edge case names the state that shows it (→ state) or says the screen does not change. -->
+
+- First launch: → <state>
+- No data: → <state>
+- A lot of data: → <state>
+- Error / lost permission: → <state>
+- Success the user must see: → <state or FBK-NN>
 - (Widget/extension) Stale data, app never opened:
 - (Watch) Phone disconnected:
 
@@ -141,9 +149,10 @@ Status: active
 - ⬜ Every block has `Trace:` to an F, matching `_inventory.md`; `Access:` on every block when a paid plan is sold; `Platform:` on every block that needs a permission or system API
 - ⬜ Blocks ordered by value, with data and actions
 - ⬜ Comparison of ≥ 2 options with a choice and a DD-based reason; existing CMPs reused where they fit
-- ⬜ `## States` has default in Dark and Light, no largest-text row, and a row for every edge case that changes the screen
-- ⬜ `## Copy` holds every string, error and accessibility label, keyed area.screen.element
-- ⬜ Delight moment traced to DD
+- ⬜ `## States` has default in Dark and Light, no largest-text row, placeholder on a widget, and a row for every edge case that changes the screen
+- ⬜ Every action names its result; every edge case names the state that shows it
+- ⬜ `## Copy` holds every string, error and accessibility label, keyed area.screen.element, plus permission purpose strings and notification texts
+- ⬜ Delight moment traced to DD, with haptic and Reduce Motion behaviour
 - ⬜ Edge cases: first time, empty, error
 - ⬜ No words for position, size, colour, layout components
 - ⬜ No feature beyond the PRD

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.10 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.11 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -58,7 +58,7 @@ TRACE_RULES = {
     "FL": [{"F"}],
     "FR": [{"SCR.B", "FL.E"}],
     "DM": [{"FR"}],
-    "PH.T": [{"FR", "SCR", "DM", "TOK", "NFR"}],
+    "PH.T": [{"FR", "SCR", "DM", "TOK", "CMP", "NFR"}],
 }
 
 # Without market research (01-prd frontmatter `market: skipped`) there is no MKT to trace to.
@@ -128,6 +128,12 @@ RELEASE_RE = re.compile(r"^(?:MVP|v\d+(?:\.\d+)*)$")
 WF_STATES = {"default", "empty", "loading", "error", "success", "offline", "permission",
              "placeholder", "locked"}
 CHECK_ONLY_STATES = {"largest-text"}
+# ENTRY points the system opens with data the app has to read (deep link, payload) — each needs an FR.
+DATA_ENTRIES = {"notification", "widget", "deeplink", "shortcut", "live-activity", "extension"}
+
+
+def have_states(rows):
+    return {clean_enum(x.get("state", "")) for x in rows}
 STATE_RE = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
 APPEARANCES = {"Dark", "Light"}
 NODE_RE = re.compile(r"\b\d+:\d+\b")
@@ -919,6 +925,14 @@ class Model:
             if not NODE_RE.search(c.fields.get("Figma", "")):
                 r.err(f"[figma] {c.file}:{c.line}: {c.id} needs Figma: <node id> of its component set", 2)
 
+    def _screen_states(self, sid):
+        """States of a screen's ## States table (largest-text excluded: it is a check, not a state)."""
+        f = self._screen_file(sid)
+        if not f:
+            return set()
+        rows = self._table_dicts(self._section(f, "States"))
+        return {clean_enum(x.get("state", "")) for x in rows} - CHECK_ONLY_STATES - {""}
+
     def _check_screen_data(self, r):
         """Screen files carry their standard name, state matrix, copy keys and, once drawn, their Figma frames."""
         plan = {scr: name for (_, scr, name) in (self.inventory_rows() or [])}
@@ -959,6 +973,8 @@ class Model:
                           f"'{prefix}<State> · {ap}'", 4)
                 if not NODE_RE.fullmatch(node):
                     r.err(f"[figma] {f.rel}: {st}/{ap} has no Figma node id — sync the frame (ios-wireframe step 4d)", 4)
+            if s.surface == "widget" and "placeholder" not in have_states(rows):
+                r.err(f"[states] {f.rel}: a widget screen needs a 'placeholder' row (redacted / not yet loaded, conventions 3.2)", 3)
             for x in self._table_dicts(self._section(f, "Copy")):
                 key = x.get("key", "")
                 if key and not COPY_KEY_RE.match(key):
@@ -1292,9 +1308,45 @@ class Model:
                 continue
             if not [c for c in self.children.get(b.id, ()) if id_type(c) == "FR"]:
                 r.err(f"[coverage] {b.id} has no FR (mark Static: true if the block is static)", 6)
+        fr_refs = set()
+        for it in self.of_type("FR") + self.of_type("FR.AC"):
+            fr_refs |= set(it.trace) | it.body_refs
+        for s in self.of_type("SCR"):
+            if ("WF-" + s.id) not in self.by_id:
+                continue
+            for st in sorted(self._screen_states(s.id)):
+                wid = f"WF-{s.id}.S-{st}"
+                if wid not in self.by_id:
+                    r.err(f"[coverage] {s.id} state '{st}' has no {wid} in its wireframe", 4)
+                elif st != "default" and wid not in fr_refs:
+                    r.err(f"[coverage] {wid} has no FR saying when it shows and how the user leaves it — name {wid} in the FR or an AC", 6)
+        for t in ("FBK", "TIP"):
+            for x in self.of_type(t):
+                if x.id not in fr_refs:
+                    r.err(f"[coverage] {x.id} has no FR (trigger, copy and dismissal) — name {x.id} in the FR", 6)
+        for f in self.of_type("F"):
+            if clean_enum(f.fields.get("Priority", "")) in ("Must", "Should"):
+                if not any(id_type(d) == "FR" for d in self.descendants(f.id)):
+                    r.err(f"[coverage] {f.id} ({f.fields.get('Priority')}) has no FR — no logic makes the feature work", 6)
+        for fr in self.of_type("FR"):
+            if not any(x.startswith(fr.id + ".AC") for x in self.by_id):
+                r.err(f"[coverage] {fr.id} has no acceptance criterion ({fr.id}.AC1)", 6)
+        for n in self.of_type("NFR"):
+            if n.id not in fr_refs:
+                r.warn(f"[coverage] {n.id} is named by no FR — make it testable or say why it needs none", 6)
         for fr in self.of_type("FR"):
             if not [c for c in self.children.get(fr.id, ()) if id_type(c) == "PH.T"]:
                 r.err(f"[coverage] {fr.id} has no task in the roadmap", 7)
+        if self.of_type("PH.T"):
+            for s in self.of_type("SCR"):
+                related = {s.id} | {x for x in self.by_id if x.startswith(s.id + ".B")}
+                frs = {c for x in related for c in self.children.get(x, ()) if id_type(c) == "FR"}
+                if not any(id_type(c) == "PH.T" for x in related | frs for c in self.children.get(x, ())):
+                    r.warn(f"[coverage] {s.id} has no roadmap task (directly or through the FRs of its blocks)", 7)
+        if self.of_type("PH.T"):
+            for c in self.of_type("CMP"):
+                if not [x for x in self.children.get(c.id, ()) if id_type(x) == "PH.T"]:
+                    r.warn(f"[coverage] {c.id} has no task in the roadmap", 7)
 
     def _check_flows(self, r):
         edges = self.of_type("FL.E")
@@ -1305,6 +1357,7 @@ class Model:
         in_edge = set()
         out = defaultdict(set)
         incoming_nav = defaultdict(set)
+        sheet_in = set()
         starts = set(roots)
         for e in edges:
             frm = e.fields.get("From", "").strip().strip("`")
@@ -1315,7 +1368,14 @@ class Model:
                 starts.add(to)
             else:
                 out[frm].add(to)
+                if nav == "sheet":
+                    sheet_in.add(to)
             incoming_nav[to].add(nav)
+            entry = frm[len("ENTRY:"):] if frm.startswith("ENTRY:") else ""
+            if (nav == "open-app" or entry in DATA_ENTRIES) and not [
+                    c for c in self.children.get(e.id, ()) if id_type(c) == "FR"]:
+                r.err(f"[coverage] {e.id} ({'open-app' if nav == 'open-app' else 'ENTRY:' + entry}) has no FR — "
+                      "say what data arrives and which stack is built", 6)
         for s in sorted(screens):
             if s not in in_edge:
                 r.err(f"[flow] {s} is not part of any FL.E edge", 5)
@@ -1333,9 +1393,27 @@ class Model:
         for s in sorted(screens):
             if incoming_nav[s] & {"fullScreenCover", "replace"} and not out.get(s):
                 r.err(f"[flow] {s} is entered by {'/'.join(sorted(incoming_nav[s] & {'fullScreenCover', 'replace'}))} but has no outgoing edge (dead end)", 5)
+        for s in sorted(screens & sheet_in):
+            if not out.get(s):
+                r.err(f"[flow] {s} is entered by sheet but has no outgoing edge (add its dismiss edge)", 5)
         for fl in self.of_type("FL"):
             if not [x for x in self.by_id if x.startswith(fl.id + ".E")]:
                 r.err(f"[flow] {fl.id} has no edges", 5)
+        if edges:
+            for f in self.of_type("F"):
+                if clean_enum(f.fields.get("Priority", "")) in ("Must", "Should") and \
+                        not [c for c in self.children.get(f.id, ()) if id_type(c) == "FL"]:
+                    r.warn(f"[flow] {f.id} ({f.fields.get('Priority')}) has no FL — which journey uses it?", 5)
+        pairs = {(e.fields.get("From", "").strip().strip("`"), e.fields.get("To", "").strip().strip("`")) for e in edges}
+        for w in self.of_type("WF"):
+            src = w.id[len("WF-"):]
+            f = next((x for x in self.files if x.rel == w.file), None)
+            if not f:
+                continue
+            for row in self._table_dicts(self._section(f, "Interactions")):
+                for dest in ID_RE.findall(row.get("result", "")):
+                    if id_type(dest) == "SCR" and dest != src and (src, dest) not in pairs:
+                        r.err(f"[flow] {w.file}: interaction '{row.get('control', '?')}' opens {dest} but no FL.E goes {src} → {dest}", 5)
 
     def _check_roadmap(self, r):
         phases = sorted(self.of_type("PH"), key=lambda p: id_number(p.id))
@@ -1357,6 +1435,11 @@ class Model:
                 r.err(f"[roadmap] {b.id} ({clean_enum(b.fields.get('Release'))}) comes after {a.id} ({clean_enum(a.fields.get('Release'))}) — order phases by release", 7)
         if not phases:
             return
+        todo = next((f for f in self.files if f.kind == "figmatodo"), None)
+        if todo:
+            for row in self._table_rows(self._section(todo, "To draw")):
+                if len(row) >= 4 and clean_enum(row[3]).lower() == "open":
+                    r.err(f"[figma-todo] {todo.rel}: '{row[0]} · {row[1]}' is still open — Figma must draw it (ios-wireframe) before the roadmap (conventions 13.5)", 7)
         phase_release = {p.id: clean_enum(p.fields.get("Release", "")) for p in phases}
         for f in self.of_type("F"):
             if clean_enum(f.fields.get("Release", "")) != "MVP":

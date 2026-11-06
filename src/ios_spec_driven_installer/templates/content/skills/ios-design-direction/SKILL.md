@@ -19,7 +19,7 @@ Work like a senior product designer: read before judging, numbers instead of adj
 4. Read selectively:
    - `01-prd.md`: `targets:` and `market:` frontmatter, `## 1. Overview`, `## 2. Target platforms`, `## 3. Personas`, `## 5. Non-functional requirements`, `## 8. Value vocabulary`, and whether a paid plan is sold.
    - `00-market.md` (only when `market: researched`): `## 1. Competitors` — especially "Weaknesses (from reviews)" — and the `MKT` titles.
-5. Invoke the `figma-agent-tools` skill before the first figma-agent call, and the `figma-ui-flow` skill for the file standards.
+5. **Figma design skill set** — invoke each one that is not loaded yet in this session, before the first figma-agent call: `figma-ui-flow` (how to read the file and draw in it: page map, file standards, build loop, quality bar), `figma-agent-tools` (how to call every figma-agent tool), `app-asset-generator` (cut-out art, background removal, export) and `generating-oneshot-image-prompts` (the image prompts for the style anchor and the proof screens).
 6. If `spec/02-design-direction.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version`, add a `## Changelog` row. New IDs come from `python3 SKILL_DIR/scripts/trace.py next-id DD` (or `TOK`, `CMP`).
 
 ## Process

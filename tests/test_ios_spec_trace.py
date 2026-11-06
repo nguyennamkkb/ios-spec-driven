@@ -75,15 +75,15 @@ def phases(n_mvp=13, n_later=2):
     for i in range(1, n_mvp + n_later + 1):
         rel = "MVP" if i <= n_mvp else "v1.1"
         dep = f"Depends: PH-{i - 1:02d}\n" if i > 1 else ""
-        task = {1: "FR-001", n_mvp + 1: "FR-002"}.get(i, "NFR-01")
+        task = {1: "FR-001", n_mvp + 1: "FR-002", n_mvp + 2: "FR-003"}.get(i, "NFR-01")
         out.append(f"### PH-{i:02d} · Phase {i}\nRelease: {rel}\n{dep}QPlan: L2\n\n"
                    f"#### PH-{i:02d}.T01 · Task\nTrace: {task}\n")
     return "\n".join(out)
 
 
-def screen(n, slug, name, head_fields, block):
+def screen(n, slug, name, head_fields, block, extra_states=()):
     sid = f"SCR-{n:02d}"
-    states = [("default", "Dark"), ("default", "Light")]
+    states = [("default", "Dark"), ("default", "Light"), *extra_states]
     rows = "".join(f"| {st} | {ap} | base | {sid} · {name} · {st.title()} · {ap} | {n}:{i} |\n"
                    for i, (st, ap) in enumerate(states, 1))
     return (f"03-screens/{sid}-{slug}.md",
@@ -96,12 +96,13 @@ def screen(n, slug, name, head_fields, block):
             heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail())
 
 
-def wireframe(n, slug, state, slots):
+def wireframe(n, slug, states, slots):
     wid = f"WF-SCR-{n:02d}"
+    state_heads = "".join(f"\n### {wid}.S-{st} · State\n" for st in states)
     return (f"04-wireframes/{wid}-{slug}.md",
             fm(f"04-wireframes/{wid}-{slug}", ["02-design-direction"]) + f"# {wid} · Wireframe\nTrace: SCR-{n:02d}, DD-01\n"
             + heads("References", "Layout regions") + f"\n## Content slots\n\n{slots}\n"
-            + heads("Interactions") + f"\n## States\n\n### {wid}.S-{state} · State\n"
+            + heads("Interactions") + "\n## States\n" + state_heads
             + heads("Adaptivity")
             + f"\n## Figma index\n\n| Region | CMP | Node |\n|---|---|---|\n| body | — | {n}:9 |\n"
             + DIRECTION_CHECK + tail())
@@ -155,7 +156,9 @@ def build(market=True, n_onb=N_ONB):
         heads("4. Overall map") + tail(),
         "06-logic/FR-core.md": fm("06-logic/FR-core", ["01-prd"]) + "# FR\n"
         f"\n## Requirements\n\n### FR-001 · Save entry\nTrace: SCR-{home_n:02d}.B01\n\n#### FR-001.AC1 · Saved\n"
-        f"\n### FR-002 · Widget count\nTrace: SCR-{widget_n:02d}.B01\n\n#### FR-002.AC1 · Count\n" + tail(),
+        f"\n### FR-002 · Widget count\nTrace: SCR-{widget_n:02d}.B01\n\nShows WF-SCR-{widget_n:02d}.S-placeholder until data loads.\n"
+        f"\n#### FR-002.AC1 · Count\n"
+        f"\n### FR-003 · Widget opens the app\nTrace: FL-02.E01\n\n#### FR-003.AC1 · Lands on Home\n" + tail(),
         "06-logic/data-model.md": fm("06-logic/data-model", ["01-prd"]) + "# Data\n"
         "\n## Entities\n\n### DM-01 · Entry\nTrace: FR-001\n" + heads("Storage") + tail(),
         "07-roadmap.md": fm("07-roadmap", ["01-prd"]) + "# Roadmap\n" +
@@ -169,16 +172,17 @@ def build(market=True, n_onb=N_ONB):
     for i in range(1, n_onb + 1):
         rel, text = screen(i, f"onboarding-{i}", f"Intro {i}", "Trace: F-01\nKind: onboarding\n", "Trace: F-01\nStatic: true\n")
         files[rel] = text
-        rel, text = wireframe(i, f"onboarding-{i}", "default",
+        rel, text = wireframe(i, f"onboarding-{i}", ["default"],
                               "- **hero** · image · AST-01 · full-bleed · 9:19.5 · surface: onb-hero" if i == 1
                               else "- **hero** · image · AST-01 · reused · surface: onb-hero")
         files[rel] = text
     rel, text = screen(home_n, "home", "Home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
     files[rel] = text
-    rel, text = screen(widget_n, "widget", "Glance Widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n")
+    rel, text = screen(widget_n, "widget", "Glance Widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n",
+                       [("placeholder", "Dark")])
     files[rel] = text
-    for n, slug, state in ((home_n, "home", "default"), (widget_n, "widget", "placeholder")):
-        rel, text = wireframe(n, slug, state, "Uses TOK-01.")
+    for n, slug, states in ((home_n, "home", ["default"]), (widget_n, "widget", ["default", "placeholder"])):
+        rel, text = wireframe(n, slug, states, "Uses TOK-01.")
         files[rel] = text
     if market:
         files["00-market.md"] = (
@@ -334,6 +338,77 @@ class TraceScan(unittest.TestCase):
         res = self.scan(files)
         self.assertIn("[proof] DD-02 is not shown on any proof screen", res.stdout)
 
+    def test_open_figma_todo_row_blocks_the_roadmap(self):
+        files = build()
+        todo = ("# Figma to-do\n\n## To draw\n\n| ID | What to draw | Raised by | Status |\n|---|---|---|---|\n"
+                "| SCR-08 | Home · Offline · Dark and Light | ios-logic | {} |\n")
+        files["00-figma-todo.md"] = todo.format("done")
+        self.assert_clean(files)
+        files["00-figma-todo.md"] = todo.format("open")
+        self.assert_error(files, "[figma-todo] 00-figma-todo.md: 'SCR-08 · Home · Offline · Dark and Light' is still open")
+
+    def test_task_may_trace_a_component(self):
+        files = build()
+        files["02-components.md"] = (fm("02-components", ["02-design-direction"]) + "# Components\n"
+                                     "\n## Components\n\n### CMP-01 · Button\nTrace: TOK-01\nFigma: 2:3\n" + tail())
+        res = self.scan(files)
+        self.assertEqual(0, res.returncode, res.stdout)
+        self.assertIn("CMP-01 has no task in the roadmap", res.stdout)
+        files["07-roadmap.md"] = files["07-roadmap.md"].replace(
+            "#### PH-02.T01 · Task\nTrace: NFR-01", "#### PH-02.T01 · Task\nTrace: CMP-01", 1)
+        res = self.scan(files)
+        self.assertEqual(0, res.returncode, res.stdout)
+        self.assertNotIn("CMP-01 has no task", res.stdout)
+
+    def test_every_state_needs_a_wireframe_state(self):
+        files = build()
+        files[HOME] = files[HOME].replace("| default | Light |", "| empty | Dark | no data | SCR-08 · Home · Empty · Dark | 8:7 |\n| default | Light |", 1)
+        self.assert_error(files, "SCR-08 state 'empty' has no WF-SCR-08.S-empty in its wireframe")
+
+    def test_every_non_default_state_needs_an_fr(self):
+        files = build()
+        files[HOME] = files[HOME].replace("| default | Light |", "| empty | Dark | no data | SCR-08 · Home · Empty · Dark | 8:7 |\n| default | Light |", 1)
+        files[WF_HOME] = files[WF_HOME].replace("### WF-SCR-08.S-default · State\n", "### WF-SCR-08.S-default · State\n\n### WF-SCR-08.S-empty · State\n", 1)
+        self.assert_error(files, "WF-SCR-08.S-empty has no FR saying when it shows")
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
+            "#### FR-001.AC1 · Saved\n", "#### FR-001.AC1 · Saved\n\nWith no entries the screen shows WF-SCR-08.S-empty.\n", 1)
+        self.assert_clean(files)
+
+    def test_widget_needs_a_placeholder_state(self):
+        files = build()
+        files[WIDGET] = files[WIDGET].replace("| placeholder | Dark |", "| loading | Dark |", 1)
+        self.assert_error(files, "a widget screen needs a 'placeholder' row")
+
+    def test_feedback_surface_needs_an_fr(self):
+        files = build()
+        files[INVENTORY] = files[INVENTORY].replace(
+            "\n## Features without screens", "\n## Feedback surfaces\n\n### FBK-01 · Home · Saved\nTrace: SCR-08\n\n## Features without screens", 1)
+        self.assert_error(files, "FBK-01 has no FR")
+
+    def test_fr_needs_an_acceptance_criterion(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace("#### FR-001.AC1 · Saved\n", "", 1)
+        self.assert_error(files, "FR-001 has no acceptance criterion")
+
+    def test_open_app_edge_needs_an_fr(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace("Trace: FL-02.E01", "Trace: SCR-09.B01", 1)
+        self.assert_error(files, "FL-02.E01 (open-app) has no FR")
+
+    def test_sheet_needs_a_way_out(self):
+        files = build()
+        files["05-flows.md"] = files["05-flows.md"].replace(
+            "\n### FL-02 · Widget tap", "\n#### FL-01.E02 · Open intro\nFrom: SCR-08\nTo: SCR-07\nNav: sheet\n\n### FL-02 · Widget tap", 1)
+        files["05-flows.md"] = files["05-flows.md"].replace("From: SCR-07\nTo: SCR-08\nNav: push\n", "From: SCR-06\nTo: SCR-08\nNav: push\n", 1)
+        self.assert_error(files, "SCR-07 is entered by sheet but has no outgoing edge")
+
+    def test_interaction_to_another_screen_needs_an_edge(self):
+        files = build()
+        files[WF_HOME] = files[WF_HOME].replace(
+            "\n## Interactions\n\nText.\n",
+            "\n## Interactions\n\n| Control | Gesture | Result |\n|---|---|---|\n| settings | tap | → SCR-03 |\n", 1)
+        self.assert_error(files, "interaction 'settings' opens SCR-03 but no FL.E goes SCR-08 → SCR-03")
+
     def test_screen_needs_a_name_matching_the_inventory(self):
         files = build()
         files[HOME] = files[HOME].replace("Name: Home\n", "")
@@ -428,7 +503,7 @@ class TraceScan(unittest.TestCase):
         files = build()
         rel, text = screen(10, "splash", "Splash", "Trace: F-01\nKind: splash\n", "Trace: F-01\nStatic: true\n")
         files[rel] = text
-        rel, text = wireframe(10, "splash", "default", "Uses TOK-01.")
+        rel, text = wireframe(10, "splash", ["default"], "Uses TOK-01.")
         files[rel] = text
         files[INVENTORY] = files[INVENTORY].replace("|---|---|---|---|\n", "|---|---|---|---|\n| 0 | SCR-10 | Splash | — |\n")
         files["05-flows.md"] = files["05-flows.md"].replace(

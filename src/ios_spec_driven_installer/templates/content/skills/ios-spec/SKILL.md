@@ -15,11 +15,11 @@ This skill writes no spec content. It decides **which step comes next** and invo
 | 2 | `ios-design-direction` (+ `generating-oneshot-image-prompts`, `app-asset-generator`) | `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md`; foundations, components and three proof screens in Figma | confirm the foundations read from Figma · confirm the three proof screens and the style anchor image · approve |
 | 3 | `ios-screens` (+ `ios-onboarding`) | `spec/03-screens/` (inventory with order, names, FBK and TIP, then one file per screen with states and copy: splash → 7–13 onboarding → home → inner) | approve inventory · approve screens |
 | 4 | `ios-wireframe` (+ `ios-onboarding`, `generating-oneshot-image-prompts`) | per screen: 4a brief `spec/04-wireframes/WF-SCR-NN-<slug>.md` → 4b draw in Figma → 4c self-review → 4d sync node ids; `_assets.md` | review splash + onboarding · approve |
-| 5 | `ios-flow` | `spec/05-flows.md` | approve |
+| 5 | `ios-flow` | `spec/05-flows.md`; prototype links and the flow board `00 · Flow · Overall map` in Figma | approve |
 | 6 | `ios-logic` | `spec/06-logic/` | approve |
 | 7 | `ios-roadmap` | `spec/07-roadmap.md` | approve, then hand off to `/q-plan` |
 
-`ios-trace` checks IDs and traceability throughout. Steps 2–4 work on the user's Figma file through the figma-agent MCP (`figma_status`): step 2 stops when no file with at least a few drawn screens is connected (conventions 13.1).
+`ios-trace` checks IDs and traceability throughout. Steps 2–5 work on the user's Figma file through the figma-agent MCP (`figma_status`): step 2 stops when no file with at least a few drawn screens is connected (conventions 13.1).
 
 Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFIG_DIR}}skills/ios-trace/scripts/trace.py <command>`, run from the project root.
 
@@ -57,7 +57,7 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFI
 | 3 | ios-screens | 03-screens/ | not started | blocked by step 2 |
 ```
 
-Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, the Figma connection (`figma_status`) when step 2, 3 or 4 is next, and — once step 7 is approved — how many `<…>` values are still unfilled under `## Project facts` in the project guide (`CLAUDE.md` / `AGENTS.md`).
+Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, the Figma connection (`figma_status`) when step 2, 3, 4 or 5 is next, and — once step 7 is approved — how many `<…>` values are still unfilled under `## Project facts` in the project guide (`CLAUDE.md` / `AGENTS.md`).
 
 ## Rules
 

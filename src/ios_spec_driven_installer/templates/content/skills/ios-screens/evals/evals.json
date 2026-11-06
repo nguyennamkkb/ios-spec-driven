@@ -13,7 +13,7 @@
     {
       "id": 2,
       "prompt": "The screen inventory looks good, go ahead and write up each screen in detail.",
-      "expected_output": "One file per SCR following the template, in inventory Order: Name: matching the inventory, SCR.B blocks trace F with Access: (when a paid plan is sold) and Platform: where a permission or API is needed, ## Options comparing 2 viable options with a DD-based choice and CMP reuse, ## States with default Dark and Light (no largest-text row) and a row per state-changing edge case with frame names SCR-NN · <Name> · <State> · <Dark|Light>, ## Copy with every string keyed area.screen.element, delight moments traced to DD, no words for position/size/colour; scan --layer 03 reports no errors in 03-screens.",
+      "expected_output": "One file per SCR following the template, in inventory Order: Name: matching the inventory, SCR.B blocks trace F with Access: (when a paid plan is sold) and Platform: where a permission or API is needed, every action with its result (→ SCR-NN, → FBK-NN, → data, → system), ## Options comparing 2 viable options with a DD-based choice and CMP reuse, ## States with default Dark and Light (no largest-text row) and a row per state-changing edge case (each edge case naming its state) with frame names SCR-NN · <Name> · <State> · <Dark|Light>, ## Copy with every string keyed area.screen.element plus permission purpose strings and notification texts, delight moments traced to DD with haptic and Reduce Motion behaviour, no words for position/size/colour; scan --layer 03 reports no errors in 03-screens.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md",

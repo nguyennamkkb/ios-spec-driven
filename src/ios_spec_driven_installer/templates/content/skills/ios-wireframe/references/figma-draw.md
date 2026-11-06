@@ -16,7 +16,7 @@ How passes 4b–4d work for one screen. Tool parameters and pitfalls: the `figma
 - **Copy** verbatim from `## Copy`; the longest realistic value goes into at least one frame.
 - **Images**: `Source: figma` art is used as is; `Source: generated` art is placed once generated (`gemini-image-mcp` or the user's file) and its node becomes the asset's home.
 - **FBK / TIP** frames next to the screen's section, named `FBK-NN · <Screen name> · <Event>` and `TIP-NN · <Screen name> · <Target>`.
-- Prototype links for the main path with `set_interactions` when the flow is already known.
+- No prototype links and no flow board here: step 5 (`ios-flow`) wires every `FL.E` and draws `00 · Flow · Overall map` once the flows exist.
 
 ## 3. Review (4c)
 

@@ -7,9 +7,9 @@ Ask in this order:
 1. **What is the user trying to achieve right now?** Each different answer is a candidate screen.
 2. **Which F are used together, in the same mood?** Group them.
 3. **Which F need full attention** (long input, an important decision)? Split them out, usually as a sheet or a pushed screen.
-4. **Which system screens are mandatory?** Onboarding, permission requests, settings, biometric lock, a global error screen.
+4. **Which system screens are mandatory?** Onboarding, permission requests, settings, biometric lock, a global error screen, and a paywall reachable after onboarding when the PRD sells a plan.
 
-A sensible size: a small app has 8–15 iPhone screens. Fewer than 6 usually means cramming; more than 20 usually means splitting by feature.
+A sensible size, not counting splash and the 7–13 onboarding screens: a small app has 8–15 iPhone main screens. Fewer than 6 usually means cramming; more than 20 usually means splitting by feature.
 
 ## 2. Order of value for blocks
 
@@ -56,7 +56,7 @@ Plan these only for targets declared in `01-prd` `targets:`. Each surface is its
 - **Supported families**: list them in Usage context (`systemSmall`, `systemMedium`, `systemLarge`, `accessoryCircular`, `accessoryRectangular`, `accessoryInline` for Lock Screen / StandBy) and say which blocks survive in the smallest family. Order of value decides what drops first.
 - **Timeline and refresh**: state when the content changes (time-based, after the user logs something in the app, on a server event) and how fresh it must be. The system rations reloads, so a widget that needs second-by-second updates is a sign the feature belongs elsewhere.
 - **Tap targets that deep-link**: every tap opens the iPhone app at a specific place. Name the destination SCR for the whole widget and for each tappable block; the flow step turns these into `Nav: open-app` edges.
-- **Edge cases**: app never opened (no data yet), stale data, data locked behind Face ID, privacy redaction on the Lock Screen.
+- **Edge cases**: app never opened (no data yet), stale data, data locked behind Face ID, privacy redaction on the Lock Screen. The `placeholder` state (conventions 3.2) is always in `## States`.
 - **Live Activities** are a widget surface too (`Surface: widget`), one SCR per activity type. Describe the start/end trigger (which F starts it, what ends it), the data shown in the Lock Screen presentation and the Dynamic Island (compact, minimal, expanded) as separate blocks, update frequency, and the maximum duration. Only plan one when an F describes an ongoing, time-bound event.
 
 ### 6.2 Apple Watch (`Surface: watch`)

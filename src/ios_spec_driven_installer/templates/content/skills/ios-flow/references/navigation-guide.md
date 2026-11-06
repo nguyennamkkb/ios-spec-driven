@@ -45,6 +45,25 @@ The full toolbox above. Settle TabView vs single NavigationStack first, then glo
 - No stacks inside an extension; a second step is at most a `push` inside its own `NavigationStack`, and memory limits argue against even that.
 - Shared data (the item being shared, the draft) travels through the App Group; name the key in the edge.
 
+## Figma
+
+Tool parameters: the `figma-agent-tools` skill. Flow board layout: the `figma-ui-flow` skill, `references/file-standards.md` §5.1.
+
+| `Nav:` | `set_interactions` action | Destination |
+|---|---|---|
+| `push`, `tab`, `replace`, `open-app` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
+| `sheet` | `OVERLAY` | the `To` screen's `Default · Dark` frame |
+| `fullScreenCover` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
+| `pop` | `BACK` | — |
+| `dismiss` | `CLOSE` | — |
+
+- The reaction sits on the control named in the edge's trigger: its instance node comes from the wireframe's `## Figma index` (region → `CMP` → node). A tap on the whole frame only when the trigger is the whole screen (a splash timer, a widget family).
+- Transition duration and easing come from the motion `TOK`s (`{var: …}`), never typed numbers.
+- When the edge's condition lands on a state that has a frame (`Error`, `Empty`), the destination is that state's frame instead of `Default`.
+- `ENTRY:` edges are not reactions: each `FL` gets one `flowStart` on the frame its first edge opens, named `FL-NN · <flow name>`.
+- `open-app` edges join two surfaces; the reaction goes on the widget, watch or extension frame and navigates to the app frame the deep link opens.
+- The flow board `00 · Flow · Overall map` shows the same nodes and arrows as `## 4. Overall map`; label each arrow with its `FL.E` ID and `Nav:`. A screen added by a later edit gets its frame on the board in the same pass.
+
 ## Edge example
 
 ```markdown

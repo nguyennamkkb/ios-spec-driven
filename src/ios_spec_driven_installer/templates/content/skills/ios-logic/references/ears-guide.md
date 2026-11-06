@@ -38,6 +38,23 @@ Status: active
 - Then the entry is still there when the app is reopened
 ```
 
+## Example state FR
+
+```markdown
+### FR-009 · Show the empty history
+Trace: SCR-04.B01
+Status: active
+
+WHILE no mood entry exists THE SYSTEM SHALL show WF-SCR-04.S-empty with the copy `screen.history.emptyTitle` and `screen.history.emptyAction`.
+
+#### FR-009.AC1 · Empty until the first entry
+Status: active
+
+- Given 0 entries
+- When the user opens History
+- Then WF-SCR-04.S-empty is shown with both copy keys, and tapping `screen.history.emptyAction` opens SCR-02 (FL-01.E03)
+```
+
 ## Example cross-target FR (widget)
 
 ```markdown

@@ -121,7 +121,7 @@ Read `references/build-loop.md` — **mandatory** for every screen.
 4. **Pass 2 Fill:** components first for anything repeated ≥ 3 times (Stage 3), then fill placeholders **by cluster** (several blocks per write) and add real text, icons, images in batches. Numeric check after each write; one screenshot at the end of the pass, extra ones only for unusual blocks.
 5. **Pass 3 Lock:** audit + stress + one final screenshot, fix until it meets the **Definition of Done** (skipped in Sketch).
 6. Screen meets DoD → report in one line → only then move to the next screen, in From-template mode. State variants (empty, loading, error, long text, dark) are From-template screens of the one that met DoD; large text is checked on a temporary clone and deleted.
-7. Add the screen to the flow board, then place it in its Section: columns left → right by flow, state variants stacked below the default in the same column (`file-standards.md` §5.1). Check the optional Sections (watch, widgets, intents, alerts, toasts, bottom sheets, notifications…) in §5.2 and draw the ones the product has.
+7. Add the screen to the flow board (in the iOS spec chain the board and the prototype are drawn by `ios-flow` once the flows exist), then place it in its Section: columns left → right by flow, state variants stacked below the default in the same column (`file-standards.md` §5.1). Check the optional Sections (watch, widgets, intents, alerts, toasts, bottom sheets, notifications…) in §5.2 and draw the ones the product has.
 
 ### Stage 6 — Prototype and motion
 

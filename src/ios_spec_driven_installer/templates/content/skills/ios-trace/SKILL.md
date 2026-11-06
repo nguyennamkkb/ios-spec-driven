@@ -59,9 +59,9 @@ Every line starts with a tag. Group them like this:
 | Releases | `[release]` on an `F` (Must not in `MVP`, Won't with a release; a missing `Release:` shows as `[field]`) | `ios-prd` |
 | | `[release] … ships in MVP but its tasks only sit in …` | `ios-roadmap` |
 | KPI | `[kpi]` (KPI not measured by any `F`) | `ios-prd` (add `KPI:` to a feature, or drop the KPI) |
-| Coverage | `[coverage]` — F without screen → `ios-screens`; SCR without wireframe or unused DD/TOK → `ios-wireframe`; SCR.B without FR → `ios-logic`; FR without task → `ios-roadmap` | as listed |
+| Coverage | `[coverage]` — F without screen → `ios-screens`; SCR without wireframe, a state without its WF.S, or unused DD/TOK → `ios-wireframe`; SCR.B, non-default WF.S, FBK, TIP, open-app / data-entry edge or Must/Should F without FR, FR without AC → `ios-logic`; FR, CMP or SCR without task → `ios-roadmap` | as listed |
 | Screens | `[order]` (read from the inventory `Order` column: splash first, consecutive onboarding, exactly one `Kind: home`, inner screens after home; missing Order/Name columns or rows), `[onboarding]` (not 7–13 onboarding screens) | `ios-screens` with `ios-onboarding` |
-| Screen data | `[states]` (`## States` without default Dark/Light, a `largest-text` row (it is a 4c check), bad state or appearance), `[copy]` (key not `area.screen.element`) | `ios-screens` |
+| Screen data | `[states]` (`## States` without default Dark/Light, a `largest-text` row (it is a 4c check), a widget without `placeholder`, bad state or appearance), `[copy]` (key not `area.screen.element`) | `ios-screens` |
 | Figma | `[figma]` at layer 2 (no `figma:` frontmatter, DD without ≥ 2 `Evidence:` node ids, colour row or `TOK` without its variable, `CMP` without its node id) | `ios-design-direction` |
 | | `[proof]` (no `### Direction proof`, fewer than 3 proof screens, a row without its `F`, `DD` or Light/Dark node id; warning: a `DD` no proof screen shows) | `ios-design-direction` |
 | | `[figma]` at layer 4 (screen without `Figma:` section id, `## States` row without a standard frame name or node id, empty `## Figma index`) | `ios-wireframe` (step 4d) |
@@ -70,7 +70,7 @@ Every line starts with a tag. Group them like this:
 | | `[naming]` on a wireframe (file not named `WF-SCR-NN-<slug>.md` like its screen) | `ios-wireframe` |
 | Assets | `[asset]` (image slot without `AST`, missing `Source:` or spec line, invalid aspect, generated prompt with hex outside the Imagery palette, onboarding wireframe without an image) | `ios-wireframe` (palette: `ios-design-direction`) |
 | Change requests | `[CR]` — an open CR on an approved file is an **error**, and `gate` fails on any file an open CR affects | the user accepts or rejects the CR first |
-| Flow | `[flow]` (screen not in any edge, unreachable, dead end) | `ios-flow` |
+| Flow | `[flow]` (screen not in any edge, unreachable, dead end incl. a sheet with no way out, a wireframe interaction `→ SCR-NN` with no edge) | `ios-flow` |
 | Roadmap | `[roadmap]` (too few phases, bad `Depends:`, phase without tasks, phases not ordered by `Release:`) | `ios-roadmap` |
 | Wireframe | `[wireframe-forbidden]`, `[wireframe]` (colors, px/pt, coordinates, box drawing) | `ios-wireframe` |
 | Review | `[vague]`, `[stale]` | the user decides |

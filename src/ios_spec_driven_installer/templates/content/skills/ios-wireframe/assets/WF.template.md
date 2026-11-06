@@ -50,7 +50,7 @@ Status: active
 
 | Control | Gesture | Result | Feedback | Intent | Interaction rule |
 |---|---|---|---|---|---|
-| <slot> | tap | <…; widget: deep-link intent to SCR-NN and state> | TOK-.. | <why, DD-..> | <tappable text / dismissal / lock / —> |
+| <slot> | tap | <→ SCR-NN | → FBK-NN | → data: … | → S-<state>; widget: deep-link intent → SCR-NN and state> | TOK-.. | <why, DD-..> | <tappable text / dismissal / lock / —> |
 
 ## States
 
@@ -60,9 +60,10 @@ Status: active
 - <short description>
 
 ### WF-SCR-NN.S-empty · No data yet
+- Caused by: <the edge case in the screen file>
 - Regions that change:
-- Replacement content:
-- What the user does next:
+- Replacement content: <copy keys>
+- Way out: <control → result>
 
 <!-- Widget surfaces: WF-SCR-NN.S-placeholder (redacted/placeholder content) is required. -->
 
@@ -108,7 +109,8 @@ Status: active
 - ⬜ (Splash/onboarding/first screen) Meets section 6 of onboarding-wireframes.md; R0 only on the screen the launch screen resembles
 - ⬜ Every SCR-NN.Bxx block sits in exactly one region; no element outside a block
 - ⬜ Every region has a visual priority, a surface level with a reason, and a governing DD
-- ⬜ One WF.S per row of the screen's ## States; slots cite copy keys from ## Copy
+- ⬜ One WF.S per row of the screen's ## States, each with its cause and way out; slots cite copy keys from ## Copy
+- ⬜ Every action of the screen's blocks is an Interactions row whose Result names → SCR-NN, → FBK-NN, → data or → S-<state>
 - ⬜ Direction check cites the governing DDs, every anti-goal, the interaction rules, the motifs, the anti-slop scan and the reviews; verdict "on direction"
 - ⬜ Color, type, spacing, motion and haptics referenced only by TOK ID
 - ⬜ Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, both appearances, VoiceOver, Reduce Motion)

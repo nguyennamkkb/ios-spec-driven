@@ -120,8 +120,8 @@ Status: active
 - ⬜ Launch screen and Returning users lines present
 - ⬜ Every Must/Should F has at least one SCR
 - ⬜ Screens grouped by user goal, not one per F
-- ⬜ Required system screens present (onboarding, permissions, settings…) per NFR
-- ⬜ Screen count is sensible (8–15 iPhone screens for a small app) or explained
+- ⬜ Required system screens present (onboarding, permissions, settings…) per NFR; a paywall screen reachable after onboarding when the PRD sells a plan
+- ⬜ Screen count is sensible (8–15 iPhone main screens for a small app, not counting splash and onboarding) or explained
 - ⬜ Every SCR's Surface is a target declared in `01-prd` `targets:`; iPhone screens ordered before other surfaces
 - ⬜ Each optional target has ≥ 1 SCR with that Surface; every F with `Target: <t>` maps to a screen of surface `<t>`
 - ⬜ Other targets lists every non-iPhone surface, or says `iPhone only.`

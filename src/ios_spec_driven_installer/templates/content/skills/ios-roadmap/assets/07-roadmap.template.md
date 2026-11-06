@@ -4,7 +4,10 @@ version: 0.1
 status: draft
 built_from:
   - 01-prd@X.Y
+  - 02-design-direction@X.Y
+  - 02-components@X.Y
   - 05-flows@X.Y
+  - 06-logic/FR-group@X.Y   # one line per FR file
   - 06-logic/data-model@X.Y
 updated: YYYY-MM-DD
 ---
@@ -75,7 +78,7 @@ Status: active
 - ⬜ Each optional target has its own phase(s), after the iPhone slice and shared data it depends on
 - ⬜ No padding phase
 - ⬜ No phase too big (≤ ~8 tasks, ≤ ~10 FRs)
-- ⬜ Every FR is in at least one task; every task has Trace
+- ⬜ Every FR is in at least one task; every CMP and every SCR has a task; every task has Trace
 - ⬜ Order respects the dependency graph
 - ⬜ Has accessibility, test and release-prep phases
 - ⬜ Has a risks section

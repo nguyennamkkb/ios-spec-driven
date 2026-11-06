@@ -9,18 +9,18 @@ Phases follow the PRD release plan: every `MVP` phase first, then `v1.1`, `v1.2`
 | # | Phase | Demo when done | Mainly covers |
 |---|---|---|---|
 | 01 | Project setup, folder structure, CI build | Empty app runs, automated build is green | NFR (minimum iOS) |
-| 02 | Design system: tokens and shared components | Sample screen shows every token, light/dark | TOK |
+| 02 | Design system: tokens and components | Sample screen shows every token and every `CMP` in each state, light/dark | TOK, CMP |
 | 03 | Data model, storage and shared data layer | Tests create/read/delete records; App Group container readable when any target needs it | DM, NFR storage / App Group |
 | 04 | Navigation shell | Move between empty tabs/root screens | structure in 05-flows |
 | 05 | Onboarding and first launch | A new user goes through onboarding into the main app | onboarding SCR, first-launch FL |
 | 06 | Core flow #1 (most important Must feature) | Complete the main task, data is saved | FR + SCR of Must F #1 |
 | 07 | Core flow #2 | | |
 | 08 | Core flow #3 | | |
-| 09 | Empty, error and offline states | Every screen shows the right states | WF.S |
+| 09 | Empty, error and offline states | Every screen shows the right states and leaves them the way the FR says | the FRs that name each WF.S |
 | 10 | Notifications and system entry points | Opening the app from a notification lands on the right screen | FL ENTRY |
 | 11 | Privacy and security | App lock works, permissions are asked at the right moment | security NFR |
 | 12 | Accessibility | Fully usable with VoiceOver and the largest text size | adaptations in WF |
-| 13 | Motion, feedback, hook moments | Hook moments work and respect Reduce Motion | motion/haptic TOK, hook-moment SCR |
+| 13 | Motion and feedback | Feedback surfaces and delight moments play and respect Reduce Motion | motion/haptic TOK, FBK, `## Delight moments` of SCR |
 | 14 | Performance and stability | Meets the numbers in the performance AC | performance FR/NFR |
 | 15 | Optional target in MVP (e.g. widget), only if the PRD puts it in MVP | Widget shows live data from the shared container, tap opens the right screen | F with `Target:`, SCR with `Surface:` |
 | 16 | Full test pass, MVP release prep | TestFlight build, App Store checklist, MVP exit criteria met | everything in MVP |
@@ -67,7 +67,7 @@ Status: active
 
 - Goal: the user logs a mood and sees it saved.
 - Demo: open the app → check in → close the app → reopen, the entry is still there and the streak went up.
-- Read before coding: SCR-02, WF-SCR-02, FL-01, FR-001…FR-006, DM-01
+- Read before coding: SCR-02, WF-SCR-02, CMP-03, FL-01, FR-001…FR-006, DM-01
 
 #### PH-06.T01 · Save a one-tap mood entry
 Trace: FR-004

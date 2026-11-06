@@ -1,6 +1,6 @@
 ---
 name: ios-roadmap
-description: Step 7/7 of the iOS SwiftUI spec set — builds the full-chain traceability matrix (F → SCR → WF → FL → FR → PH) and an implementation roadmap of at least 15 phases (spec/07-roadmap.md) ordered by the PRD release plan (MVP first, then v1.1…), iPhone core before optional targets (widget, watch, extensions). Every phase has a goal, a Release, covered IDs, dependencies, demoable done-criteria and a suggested /q-plan level; every task traces to FR/SCR/DM/TOK/NFR. Use when the user wants a roadmap, an implementation plan, phases, an ID matrix, or calls /ios-roadmap.
+description: Step 7/7 of the iOS SwiftUI spec set — builds the full-chain traceability matrix (F → SCR → WF → FL → FR → PH) and an implementation roadmap of at least 15 phases (spec/07-roadmap.md) ordered by the PRD release plan (MVP first, then v1.1…), iPhone core before optional targets (widget, watch, extensions). Every phase has a goal, a Release, covered IDs, dependencies, demoable done-criteria and a suggested /q-plan level; every task traces to FR/SCR/DM/TOK/CMP/NFR. Use when the user wants a roadmap, an implementation plan, phases, an ID matrix, or calls /ios-roadmap.
 ---
 
 # ios-roadmap — Matrix and implementation roadmap
@@ -12,24 +12,25 @@ The roadmap is the bridge from spec to code: each phase will later be fed into `
 ## Before you start
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/spec-conventions.md` (when it disagrees with this file, it wins) and `SKILL_DIR/references/phase-guide.md`.
-2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction 03-screens 04-wireframes 05-flows 06-logic`. Anything not `approved` → stop and name the blocking file.
+2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction 02-components 03-screens 04-wireframes 05-flows 06-logic`. Anything not `approved` → stop and name the blocking file.
 3. Run `python3 SKILL_DIR/scripts/trace.py scan --layer 6`. It **must report 0 errors** before you write the roadmap — a roadmap built on a spec with holes carries those holes into the code. If errors remain, stop, tell the user and name the skill that must run again.
-4. Read `01-prd.md`: the `targets:` frontmatter and `## 6. Release plan` (release → features, targets, exit criteria). The roadmap follows this table; it never invents or moves releases.
+4. Read `00-figma-todo.md`. Any `open` row → stop, list the rows and tell the user `ios-wireframe` must draw them first: a phase would plan code for a screen or state the file does not show yet (conventions 13.5).
+5. Read `01-prd.md`: the `targets:` frontmatter and `## 6. Release plan` (release → features, targets, exit criteria). The roadmap follows this table; it never invents or moves releases.
 
 ## Process
 
-1. **Dependency graph**: from the registry, work out what must exist before what: a DM before the FR that uses it; an FR before the screen that shows it; TOK and shared UI components before screens; navigation structure before flows; the shared data layer (App Group) before any widget or extension that reads it. Write it as Mermaid or a list.
+1. **Dependency graph**: from the registry, work out what must exist before what: a DM before the FR that uses it; an FR before the screen that shows it; TOK and the `CMP` components before the screens built from them; navigation structure before flows; the shared data layer (App Group) before any widget or extension that reads it. Write it as Mermaid or a list.
 2. **Split into phases** using the skeleton in `phase-guide.md` (≥ 15 phases, IDs from `trace.py next-id PH`):
    - **Release order = numbering order.** All `MVP` phases come first, then `v1.1`, then `v1.2`, then `v2`. Every phase has `Release:` set to a release from the PRD release plan.
    - **Within a release, iPhone core first.** Optional targets (widget, watch, extensions) get their own phases, placed after the iPhone slice they depend on, in the release the PRD assigns to that target's features.
    - Each phase has a one-sentence goal and **demoable done-criteria** ("run the app, log an entry, quit and reopen, it is still there").
    - `Depends:` only points to lower-numbered phases.
    - `QPlan:` suggests level L1–L4 for `/q-plan` (see the table in `phase-guide.md`).
-   - A list of covered IDs (SCR, FR, DM, TOK) — this is the "read before coding" list.
-3. **Tasks** `PH-NN.TNN` (IDs from `next-id PH-NN.T`): each task is one unit of work with `Trace:` to an FR, SCR, DM, TOK or NFR. Every FR must appear in at least one task. Tasks for an `MVP` feature sit in `MVP` phases.
+   - A list of covered IDs (SCR, CMP, FR, DM, TOK) — this is the "read before coding" list. The SCR and CMP entries lead the developer to the Figma nodes (`Figma:` in the screen file and in `02-components.md`).
+3. **Tasks** `PH-NN.TNN` (IDs from `next-id PH-NN.T`): each task is one unit of work with `Trace:` to an FR, SCR, DM, TOK, CMP or NFR. Every `CMP` gets a task in the design-system phase. Every FR must appear in at least one task, and every SCR is built by some task — directly, or through the FRs of its blocks; a screen of static blocks only (an onboarding message) gets a task tracing the SCR. The state FRs (empty, error, offline…) sit in the phase of their screen, or in the states phase. Tasks for an `MVP` feature sit in `MVP` phases.
 4. **Overview**: list each release with its phase range and its exit criteria copied from the PRD release plan.
 5. **Risks**: which phases are high-risk (new system APIs, permissions, performance, widget timeline budget, watch connectivity) and how to reduce the risk (early spike, do it first).
-6. Run `trace.py scan` (all 7 layers): every FR has a task, ≥ 15 phases, dependencies point the right way, phases are ordered by release, every optional target has tasks. The matrix `00-matrix.md` is generated automatically.
+6. Run `trace.py scan` (all 7 layers): every FR has a task, ≥ 15 phases, dependencies point the right way, phases are ordered by release, every optional target has tasks, no `00-figma-todo.md` row is `open`. The matrix `00-matrix.md` is generated automatically.
 
 ## Self-check (already in the template — turn ⬜ into ✅/❌)
 
@@ -39,7 +40,7 @@ The roadmap is the bridge from spec to code: each phase will later be fed into `
 - Each optional target in `targets:` has its own phase(s), placed after the iPhone slice and shared data layer it depends on.
 - No padding phase: every phase produces a change a user or developer can see.
 - No phase is too big (more than ~8 tasks or ~10 FRs → split).
-- Every FR appears in at least one task; every task has `Trace:`.
+- Every FR appears in at least one task; every `CMP` and every SCR has a task; every task has `Trace:`.
 - Order respects the dependency graph (no UI before the data it needs).
 - There are phases for accessibility, testing and release prep.
 - There is a risks section.

@@ -43,8 +43,8 @@ Never put in onboarding: terms/licences (the App Store shows them), how to use i
 
 In `_inventory.md`, the **Splash and onboarding** section comes first:
 
-- `SCR-01` is the splash (if any), followed by the 7–13 onboarding steps in display order, **then** the home (`Kind: home`), then the other iPhone main screens, then other surfaces.
-- Each splash/onboarding SCR carries `Kind: splash` or `Kind: onboarding`; the home carries `Kind: home`. The script checks the order, the consecutive numbering and the 7–13 count.
+- The `Order` column sets the order, never the ID number (conventions 12): the splash (if any) takes the first row, the 7–13 onboarding steps the next rows in display order, **then** the home (`Kind: home`), then the other iPhone main screens, then other surfaces. IDs come from `trace.py next-id SCR` and are never renumbered; a screen added later takes its place through `Order`.
+- Each splash/onboarding SCR carries `Kind: splash` or `Kind: onboarding`; the home carries `Kind: home`. The script checks, from the `Order` column, that the onboarding rows follow each other, that home comes right after them, and the 7–13 count.
 - Write the **Launch screen** line: which first screen it resembles (for new users: the splash or the first onboarding step; for returning users: the restored screen). These two cases may differ — say how that is handled.
 - Write the **Returning users** line: how splash/onboarding are skipped and state restored; where onboarding/tutorial can be reopened (usually Settings or Help).
 
@@ -62,11 +62,11 @@ Use the SCR template like any screen, plus:
 - **Archetype and map row**: the archetype from `ios-onboarding`, the principle it uses, and its personalization-map row (what the answer changes later).
 - **Image need**: role and reason, or "none" (`ios-onboarding` `onboarding-imagery.md`).
 - **Options**: compare at least 2 viable ways for the step, assessed by time to first value and DD.
-- **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart); the largest text size making content longer than the screen.
+- **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart). Largest text is not an edge case or a state here: `ios-wireframe` checks it on a temporary clone in 4c (conventions 3.2).
 - **Delight moments**: usually at the moment the user completes their first action, not in an illustration.
 
 ## 7. Notes for later steps (reference only, do not write them here)
 
 - Step 4 (wireframe): splash/onboarding are also wireframed first.
 - Step 5 (flow): needs an edge `ENTRY:first-launch` → splash/first onboarding step, and `ENTRY:launch` → the restored screen.
-- Step 6 (logic): an "onboarding completed" flag, storing personalisation choices, handling permission results.
+- Step 6 (logic): an "onboarding completed" flag, an FR that stores each personalization-map answer and one that applies it where the map's "Changes later" column says, handling permission results.

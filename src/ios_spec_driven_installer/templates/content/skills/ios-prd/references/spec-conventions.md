@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.10 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
+Version 1.11 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -19,7 +19,7 @@ spec/
 ├── 00-registry.md          ← ios-trace (generated, never edit by hand)
 ├── 00-matrix.md            ← ios-trace (generated, never edit by hand)
 ├── 00-change-requests.md   ← every skill (upstream change proposals, see 10.2)
-├── 00-figma-todo.md        ← ios-design-direction, ios-wireframe (what Figma still has to draw, see 13.5)
+├── 00-figma-todo.md        ← ios-design-direction, ios-screens, ios-wireframe, ios-flow, ios-logic (what Figma still has to draw, see 13.5)
 ├── 00-market.md            ← ios-prd step A (optional: market research + business)
 ├── references/             ← reference material, not spec files (ios-trace skips it)
 │   └── figma/<slug>/       ←   figma-layout-scout design-vs-code reports (optional)
@@ -78,7 +78,7 @@ spec/
 
 ### 3.2 Allowed states
 
-Shared list: `default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder` (widget placeholder / redacted content), `locked` (a paid feature seen on the free plan).
+Shared list: `default`, `empty`, `loading`, `error`, `success`, `offline`, `permission`, `placeholder` (widget placeholder / redacted content — required on every widget screen), `locked` (a paid feature seen on the free plan).
 **Largest text is a check, not a state.** It never has a `## States` row, a kept frame or a node id: in `ios-wireframe` 4c (and on the step 2 proof screens, 13.6) a temporary clone of `Default` is set to the largest Dynamic Type size, stress-tested and screenshotted, every problem is fixed in the component or the `Default` frame, the result is written in the wireframe's 4c review line (the proof screen's Review column), and the clone and the `Stress / …` section `stress_test` leaves are deleted.
 A state only one screen has (`heavy-day`, `stopped-early`…) is declared in that screen's `## States` table first; its wireframe may then use it. States are lowercase words joined by `-`. Never invent a state in a wireframe that the screen file does not list.
 
@@ -170,8 +170,10 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `FR.AC` | — (belongs to its `FR`) |
 | `DM` | `FR` |
 | `PH` | — (uses `Depends:`) |
-| `PH.T` | `FR`, `SCR`, `DM`, `TOK` or `NFR` |
+| `PH.T` | `FR`, `SCR`, `DM`, `TOK`, `CMP` or `NFR` |
 | `CR` | — (uses `Affects:`) |
+
+**Coverage chain.** Nothing the spec promises may be left without logic or a way in: `F` → `SCR`/`SCR.B` → every `## States` row → its `WF.S` → an `FR` naming it, with `FR.AC`; every interaction that opens a screen → an `FL.E` → an `FR` when the edge carries data or crosses surfaces; every `FBK`/`TIP` → an `FR`; every `FR` → a `PH.T`. 5.4 lists the checks.
 
 ### 5.2 Market research is optional
 
@@ -210,9 +212,18 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Every `SCR` has exactly 1 `WF-SCR` | Error |
 | Every `SCR` appears in ≥1 `FL.E` | Error |
 | Every `SCR` is reachable from an `ENTRY:` (or is a widget / extension root) | Error |
-| `SCR` entered by `fullScreenCover`/`replace` with no outgoing edge (dead end) | Error |
+| `SCR` entered by `fullScreenCover`/`replace`, or by `sheet` from another screen, with no outgoing edge (dead end) | Error |
+| Every row of a screen's `## States` has its `WF-SCR-NN.S-<state>`; a widget screen has a `placeholder` row | Error |
+| A wireframe `## Interactions` row whose Result opens `SCR-NN` has an `FL.E` from its screen to `SCR-NN` | Error |
+| `Must`/`Should` `F` with no `FL` | Warning |
 | Every `SCR.B` has ≥1 `FR` (except `Static: true` blocks) | Error |
+| Every `WF.S` other than `default`, every `FBK` and every `TIP` is named by ≥1 `FR` or `FR.AC` | Error |
+| Every `FL.E` with `Nav: open-app` or from `ENTRY:` notification / widget / deeplink / shortcut / live-activity / extension has an `FR` tracing it | Error |
+| Every `Must`/`Should` `F` reaches ≥1 `FR`; every `FR` has ≥1 `FR.AC` | Error |
+| `NFR` named by no `FR` | Warning |
 | Every `FR` has ≥1 `PH.T` | Error |
+| `SCR` with no `PH.T` (directly or through the `FR`s of its blocks) | Warning |
+| Once the roadmap exists: `00-figma-todo.md` has no `open` row (13.5) | Error |
 | Roadmap has ≥15 `PH`; `Depends:` only points to lower-numbered phases; every `PH` has `Release:` and phases are ordered by release | Error |
 | `MKT` without `Source:` or `Collected:` | Error |
 | Missing required field or `Trace:` of the wrong type (orphan) | Error |
@@ -225,6 +236,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `KPI` not measured by any `F` | Warning |
 | MVP `F` whose tasks only sit in later-release phases | Warning |
 | Optional target with no roadmap task | Warning |
+| `CMP` with no roadmap task | Warning |
 | `DD` / `TOK` not referenced by any `WF-SCR` | Warning |
 | ID referencing a `deprecated` item | Warning |
 | One ID traced unusually often (suspected token tracing) | Warning |
@@ -387,7 +399,7 @@ Step 2 needs a Figma file that holds at least a few drawn screens; foundations (
 ### 13.2 Who owns what
 
 1. **Appearance goes Figma → spec.** Colour, type, spacing, radius, component, asset and every drawn state exist in the file first; the spec records them with their node or variable ids. The spec never invents a visual value: a new value is proposed, the user approves it, it is written into Figma, and only then read into the spec.
-2. **Behaviour goes spec → Figma.** Flows, edge cases, errors, permissions, haptics, Reduce Motion and accessibility live in the spec first; the file then draws the state for them.
+2. **Behaviour goes spec → Figma.** Flows, edge cases, errors, permissions, haptics, Reduce Motion and accessibility live in the spec first; the file then draws the state for them. Step 5 wires every `FL.E` into the file as a prototype link and keeps the flow board `00 · Flow · Overall map` in step with `05-flows.md`.
 3. **One side changes, the other follows the same day.** A Figma edit that changes a screen re-opens its screen file (`status: review`, version bump); a spec edit that changes what a screen shows adds a line to `00-figma-todo.md`.
 4. Motion, timing and haptics have no Figma source; they stay in the spec as `TOK`.
 
@@ -398,6 +410,7 @@ A screen has one standard name, used the same way in the inventory, the screen f
 | Figma object | Name |
 |---|---|
 | Pages | `🎨 Foundations` · `🧩 Components` · `📱 Screens`, plus optional pages only while used — what each page holds: the `figma-ui-flow` skill's `references/page-map.md` |
+| Flow board, top-left of `📱 Screens` | `00 · Flow · Overall map` |
 | Section, one per screen | `SCR-NN · <Name>` |
 | Frame, one per state and appearance | `SCR-NN · <Name> · <State> · <Dark\|Light>` — `<State>` is the state from the screen's `## States` table in Title Case (`Heavy Day`, `No Results`) |
 | Feedback surface | `FBK-NN · <Screen name> · <Event>` |
@@ -417,12 +430,13 @@ The name is the stable key; the node id is the shortcut. Both are written side b
 | `03-screens/SCR-*.md` | `Figma:` node id of its section; the `Frame` and `Node` of every row of `## States` |
 | `04-wireframes/WF-SCR-*.md` | `## Figma index`: region → `CMP` → node id of the instance |
 | `04-wireframes/_assets.md` | `Source: figma <node id>` for exported art |
+| `05-flows.md` | `## 4. Overall map`: the node id of the flow board `00 · Flow · Overall map` |
 
 Node ids change when a frame is deleted and redrawn. Every sync (step 4d) finds each frame again by its name (`find_nodes`) and rewrites the ids that moved.
 
 ### 13.5 `00-figma-todo.md`
 
-The list of what Figma still has to draw: gaps step 2 found (a missing appearance, an unbound value, a pressed state) and every spec change that needs a frame (13.2 rule 3). One row per item — ID, what to draw, raised by, `open` or `done` — under `## To draw`. Step 4 works it down; no row is deleted, done rows stay as history.
+The list of what Figma still has to draw: gaps step 2 found (a missing appearance, an unbound value, a pressed state) and every spec change that needs a frame (13.2 rule 3). One row per item — ID, what to draw, raised by, `open` or `done` — under `## To draw`. Step 4 works it down; no row is deleted, done rows stay as history. Steps 5 and 6 add a row (and a `CR` for step 3) when a flow edge or an edge case needs a state the screen does not have yet. The roadmap is written only when no row is `open`.
 
 ### 13.6 Proof screens (step 2)
 

@@ -4,6 +4,7 @@ version: 0.1
 status: draft
 built_from:
   - 01-prd@X.Y
+  - 03-screens/SCR-NN-slug@X.Y   # one line per screen whose blocks this group traces
   - 05-flows@X.Y
 updated: YYYY-MM-DD
 ---
@@ -41,10 +42,13 @@ Status: active
 
 - ⬜ Every FR follows exactly one EARS pattern and describes one behaviour
 - ⬜ Every FR has a Trace to an SCR.B or FL.E and ≥ 1 measurable AC
+- ⬜ Every non-default state, FBK and TIP of this group is named by an FR with its cause, copy keys and way out
+- ⬜ Open-app and data-entry edges, onboarding answers and permission results of this group have FRs
 - ⬜ No Swift code or implementation details
 - ⬜ Relevant NFRs have become FRs
 - ⬜ State machine (when behaviour has several states) and edge cases are present
 - ⬜ No contradiction with an NFR
+- ⬜ Every edge case that shows something the screen's `## States` lacks has a CR and a 00-figma-todo.md row
 - ⬜ Cross-target data FRs (only when optional targets exist) state what is written, where (App Group / WatchConnectivity), the trigger (timeline reload, sync, hand-off pickup) and the failure or conflict rule, and trace the SCR.B or FL.E where it happens
 - ⬜ Analytics FRs exist only for a feature KPI or an NFR and name the event from 00-market.md
 
