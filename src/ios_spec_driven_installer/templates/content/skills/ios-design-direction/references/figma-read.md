@@ -26,32 +26,41 @@ Read everything before proposing anything.
 - **Spacing and radius**: list every gap, padding and radius with its count; merge 15/16, 23/24; order the survivors.
 - **Components**: a block repeated ≥ 2× with the same structure is a candidate `CMP`, with the states the screens show (rest, selected, disabled…).
 
-## 4. Present and stop
+## 4. Write the draft
 
-Show the user, in one message:
+Right after clustering, without a stop, each bulk tool first with `dryRun: true`:
 
-1. Observations with node ids (direction-method section 2).
-2. The proposed four foundation tables, each row with its use count and the merges made ("#F4F2EF ← #F5F2EE, #F3F1EE").
-3. Candidate components with the node ids of their instances.
-4. Gaps the screens do not show, each with a proposed value: the second appearance, error and status colours, one colour per PRD §8 scale value shown in colour, pressed / disabled / focus, the largest Dynamic Type size.
+1. Pages per the `figma-ui-flow` skill's `references/page-map.md`: `manage_pages{create}` for the missing core pages (`🎨 Foundations`, `🧩 Components`, `📱 Screens`), never `template`; existing screens move to `📱 Screens`; the user's other pages are left as they are.
+2. `create_variables` — one collection for colours with `Light` and `Dark` modes, one for spacing and radius; variable paths mirror token names (`color/surface/primary`). Values: the clustered values plus a proposed value for each gap the screens do not show — the second appearance, error and status colours, one colour per PRD §8 scale value shown in colour, pressed / disabled / focus.
+3. `create_styles` — text styles named after `type.*` tokens; effect styles for elevation.
 
-Wait for the user to confirm, change or drop each item. Nothing is written to Figma before that.
+That is the whole draft. The drawn screens stay unbound, no component set is created and no foundations sheet is rendered before the user confirms (section 5). The proof screens are drawn with these variables and styles.
 
-## 5. Write into Figma
+## 5. Present with the proof and stop
+
+After the proof screens pass their review (`proof-screens.md`), show the user, in one message:
+
+1. The three proof screens side by side in Light and Dark, their scorecard and what the proof changed in the draft.
+2. Observations with node ids (direction-method section 2).
+3. The four foundation tables, each row with its use count and the merges made ("#F4F2EF ← #F5F2EE, #F3F1EE").
+4. The gap values, each with the proof node where it shows, and the largest Dynamic Type size checked.
+5. Candidate components with the node ids of their copies on the drawn and the proof screens, including blocks the proof added.
+
+Wait for the user to confirm, change or drop each item. Nothing is bound and no component set is created before that.
+
+## 6. Lock the system
 
 In this order, each bulk tool first with `dryRun: true`:
 
-1. Pages per the `figma-ui-flow` skill's `references/page-map.md`: `manage_pages{create}` for the missing core pages (`🎨 Foundations`, `🧩 Components`, `📱 Screens`), never `template`; existing screens move to `📱 Screens`; the user's other pages are left as they are.
-2. `create_variables` — one collection for colours with `Light` and `Dark` modes, one for spacing and radius; variable paths mirror token names (`color/surface/primary`).
-3. `create_styles` — text styles named after `type.*` tokens; effect styles for elevation.
-4. `bind_variables` — bind the drawn screens' raw values to the new variables.
-5. `create_component_set` — one set per confirmed candidate, named `CMP-NN <Name>`, variant properties only `State`, `Theme`, `Size`; replace the drawn copies with instances.
-6. `rename_by_rule` — sections `SCR-NN · <Name>`, frames `SCR-NN · <Name> · <State> · <Dark|Light>` for the screens the user has named.
-7. `render_foundations` on `🎨 Foundations` — the swatch, type and spacing sheet the user can check.
-8. `audit_design` on every screen — no unbound colour or text style left; fix what it reports.
+1. Apply the user's changes to the draft variables and styles; delete the ones the user dropped.
+2. `bind_variables` — bind the drawn screens' raw values to the variables; check the proof screens have no raw value left.
+3. `create_component_set` — one set per confirmed candidate, named `CMP-NN <Name>`, variant properties only `State`, `Theme`, `Size`; replace the copies on the drawn and the proof screens with instances.
+4. `rename_by_rule` — sections `SCR-NN · <Name>`, frames `SCR-NN · <Name> · <State> · <Dark|Light>` for the screens the user has named.
+5. `render_foundations` on `🎨 Foundations` — the swatch, type and spacing sheet the user can check.
+6. `audit_design` on every screen — no unbound colour or text style left; fix what it reports.
 
 Keep every id a write returns: variable ids go into the Color palette and colour `TOK`s, set ids into `02-components.md`, section ids into the screen names list.
 
-## 6. Gaps that stay open
+## 7. Gaps that stay open
 
 Anything the user wants but that is not drawn yet (a dark appearance of a screen, an error state, a component state) is one row in `spec/00-figma-todo.md`. Step 4 draws it.

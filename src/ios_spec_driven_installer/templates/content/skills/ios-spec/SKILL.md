@@ -12,7 +12,7 @@ This skill writes no spec content. It decides **which step comes next** and invo
 | Step | Skill | Writes | Stops for the user |
 |---|---|---|---|
 | 1 | `ios-prd` | `spec/00-market.md` (optional), `spec/01-prd.md` | approve market file · approve PRD |
-| 2 | `ios-design-direction` (+ `generating-oneshot-image-prompts`, `app-asset-generator`) | `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md`; foundations, components and three proof screens in Figma | confirm the foundations read from Figma · confirm the three proof screens and the style anchor image · approve |
+| 2 | `ios-design-direction` (+ `generating-oneshot-image-prompts`, `app-asset-generator`) | `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md`; foundations, components and three proof screens in Figma | confirm the Imagery palette · confirm the three proof screens and the style anchor image · confirm the drawn proof with the foundations and components · approve |
 | 3 | `ios-screens` (+ `ios-onboarding`) | `spec/03-screens/` (inventory with order, names, FBK and TIP, then one file per screen with states and copy: splash → 7–13 onboarding → home → inner) | approve inventory · approve screens |
 | 4 | `ios-wireframe` (+ `ios-onboarding`, `generating-oneshot-image-prompts`) | per screen: 4a brief `spec/04-wireframes/WF-SCR-NN-<slug>.md` → 4b draw in Figma → 4c self-review → 4d sync node ids; `_assets.md` | review splash + onboarding · approve |
 | 5 | `ios-flow` | `spec/05-flows.md`; prototype links and the flow board `00 · Flow · Overall map` in Figma | approve |

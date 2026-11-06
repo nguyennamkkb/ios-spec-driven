@@ -84,7 +84,7 @@ updated: YYYY-MM-DD
 
 ### Direction proof
 
-<!-- Three key screens drawn in Figma with only the system above (proof-screens.md): section `Direction proof` on 📱 Screens,
+<!-- Three key screens drawn in Figma with only the draft variables and styles, before the system is locked (proof-screens.md): section `Direction proof` on 📱 Screens,
      frames `Proof · <Name> · <State> · <Dark|Light>`. Names, IDs, node ids and results only — never a layout description.
      Every DD appears in Proves at least once. ios-trace checks the rows. -->
 
@@ -254,7 +254,7 @@ Status: active
 ## Self-check
 
 - ⬜ The Figma file was connected and read; `figma:` is in the frontmatter
-- ⬜ The user confirmed the foundations, merges, gap values and components before anything was written to Figma
+- ⬜ The draft held only variables and styles; the user confirmed the proof screens, foundations, merges, gap values and components before any drawn screen was bound or any component set created
 - ⬜ Figma holds the variables (Light / Dark), styles and component sets; `audit_design` reports no raw value on the drawn screens
 - ⬜ Every Color palette row and colour `TOK` names its Figma variable and id
 - ⬜ Every `DD` has `Trace:`, `Evidence:` with ≥ 2 node ids, an arbitration sentence, Do and Don't; one covers surfaces and depth
@@ -266,7 +266,7 @@ Status: active
 - ⬜ Foundations hold concrete values: Color palette (light + dark, contrast passes), Type scale (Dynamic Type styles), Spacing scale, Layout metrics (margin, gaps, padding, control height, 44 pt targets, radii)
 - ⬜ Imagery: roles defined; style (style library), character, metaphors and the Imagery palette are confirmed by the user (hex values only here)
 - ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
-- ⬜ Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn from the system only in Light and Dark; every DD shows on one; audit_design, stress_test, mobile-ui-master highfi review and the scorecard are clean; the system changes they caused are recorded
+- ⬜ Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn from the draft variables and styles only in Light and Dark, then bound to the locked system; every DD shows on one; audit_design, stress_test, mobile-ui-master highfi review and the scorecard are clean; the system changes they caused are recorded
 - ⬜ No screen layout is described (the Direction proof table lists only names, IDs, node ids and results)
 - ⬜ No vague words without evidence
 - ⬜ Every open gap is a row in `00-figma-todo.md`

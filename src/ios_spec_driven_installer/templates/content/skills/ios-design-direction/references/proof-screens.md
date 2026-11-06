@@ -1,12 +1,12 @@
 # Proof screens
 
-How step 2 tests the direction before the user approves it. Until the direction carries real screens, it is only words and variables. So three key screens are drawn with **nothing but the new system** (variables, styles, `CMP` sets, imagery palette) and real PRD content. Whatever breaks is fixed **in the system**, while that costs one variable instead of twenty screens.
+How step 2 tests the direction before the user approves it. Until the direction carries real screens, it is only words and variables. So three key screens are drawn with **nothing but the draft system** (the draft variables and styles of `figma-read.md` section 4, the Imagery palette) and real PRD content, before the user confirms the foundations and components. Whatever breaks is fixed **in the draft**, while that costs one variable instead of twenty screens.
 
 Tools: the `figma-agent-tools` skill (tool mechanics, `gemini-image-mcp`), the `figma-ui-flow` skill (build loop and quality bar), `generating-oneshot-image-prompts` and `app-asset-generator` (images), `mobile-ui-master` (review). Names follow conventions 13.3 and 13.6.
 
 ## 1. Choose the three
 
-Inputs come only from step 1 and the Figma file: the `F` list, the `PER` moments of use, PRD §8 and whether a paid plan is sold. Step 3 has not run yet, so a proof screen has a name but **no `SCR` ID**.
+Inputs come only from the PRD and the Figma file: the `F` list, the `PER` moments of use, PRD §8 and whether a paid plan is sold. Step 3 has not run yet, so a proof screen has a name but **no `SCR` ID**.
 
 | Role | What it proves | Usually |
 |---|---|---|
@@ -26,7 +26,7 @@ For each screen, settle these in the conversation, not in the spec, before drawi
 - the goal in one sentence with a number ("log a mood in ≤ 3 taps");
 - **First Glance**: the one thing that must win attention in a one-second look;
 - **real content** from the PRD: realistic names, numbers and dates, the PRD §8 words, and the longest realistic value. No lorem ipsum, and no features the PRD does not hold. A feature the screen seems to need but the PRD lacks is a `CR` (conventions 10.2), never drawn;
-- the regions in order of value, and the `CMP` that builds each one. A missing component is proposed to the user, added to Figma as `CMP-NN <Name>` and to `02-components.md` after they agree;
+- the regions in order of value, and the component candidate that builds each one. A block the proof needs that the drawn screens lack becomes a new candidate, shown to the user at the confirmation;
 - the image need: none, or a role with the one-line meaning it carries (`ios-app-imagery` `surfaces.md`).
 
 ## 3. Assets
@@ -48,7 +48,7 @@ Generate an image only where it carries meaning for the screen's job. Geometry (
 Use the `figma-ui-flow` build loop for each screen (New build: layout → fill → lock), one screen finished before the next:
 
 - Page `📱 Screens`, section `Direction proof`, frames `Proof · <Name> · Default · Light` and `Proof · <Name> · Default · Dark`, at the reference iPhone frame of `figma-ui-flow` `references/file-standards.md` §4.
-- Build only from `CMP` instances and bound variables and styles. Make Dark a clone with the variable mode switched, never a repaint.
+- Build only from the draft variables and styles. A repeated block is a plain frame bound to them; it becomes a component set once the user confirms (`figma-read.md` section 6). Make Dark a clone with the variable mode switched, never a repaint.
 - On the screen with the most text, check the largest accessibility size on a temporary clone of `Default` (section 5), then delete it: no `Largest Text` frame is kept (conventions 3.2).
 - Images from section 3, copy from section 2, verbatim.
 
@@ -58,11 +58,11 @@ Every screen must pass all of these:
 
 | Check | Tool | Pass when |
 |---|---|---|
-| System | `audit_design{rootId}` | no raw colour, text style or spacing; repeated blocks are instances |
-| Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal `TOK` values; nothing clipped |
+| System | `audit_design{rootId}` | no raw colour, text style or spacing |
+| Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal the draft variable values; nothing clipped |
 | Stress | `stress_test` | longest copy and compact width hold |
-| Largest text (temporary) | `clone_node` Default → largest Dynamic Type → `stress_test` + `screenshot` → fix in the component or variable → `delete_nodes` the clone and the `Stress / …` section | the screen reflows without clipping; the result is in the Review column; no clone or stress section is left on the page |
-| Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` with the Direction brief | no BLOCKER or HIGH finding |
+| Largest text (temporary) | `clone_node` Default → largest Dynamic Type → `stress_test` + `screenshot` → fix in the variable, style or block → `delete_nodes` the clone and the `Stress / …` section | the screen reflows without clipping; the result is in the Review column; no clone or stress section is left on the page |
+| Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules | no BLOCKER or HIGH finding |
 | Direction | the scorecard below | every line answered yes, with a node id |
 
 **Direction scorecard** (per screen):
@@ -79,15 +79,15 @@ Every screen must pass all of these:
 
 ## 6. Fix the system, not the frame
 
-- A finding that comes from the system goes back to its source: a variable, a text style, a component set or a `DD` sentence. Change it in Figma and in the spec; bound frames update themselves.
+- A finding that comes from the system goes back to its source: a variable, a text style, a repeated block or a `DD` sentence. Change it in Figma and in the spec; bound frames update themselves.
 - Only a finding local to one screen (a word, the order of two blocks) is fixed in the frame.
-- A change to a value the user confirmed in the internal gate (foundations, Imagery palette) is **asked first**.
+- A change to what the user already confirmed (the Imagery palette, the style anchor) is **asked first**. Changes to the draft foundations are made freely and listed for the confirmation.
 - Stop after at most three rounds. A finding still open goes to the user with the options.
 - The proof is worth what it changed. Record each system change ("`space.l` 24 → 32: groups merged on Today") in the proof table and in `## Changelog`. Patterns the proof shows to be wrong go to `### Rejected patterns`, and missing states go to `00-figma-todo.md`.
 
 ## 7. Record and present
 
-Under `## 2. Visual positioning`, after the Direction brief, add:
+Under `## 2. Visual positioning`, add:
 
 ```markdown
 ### Direction proof
@@ -97,9 +97,9 @@ Under `## 2. Visual positioning`, after the Direction brief, add:
 | Today | daily anchor | F-01, PER-01 | DD-01, DD-03 · structural signature | 40:12 | 40:13 | pass · changed space.l 24 → 32 |
 ```
 
-The table holds names, IDs, node ids and results, **never a layout description**. The direction stays product-wide. Update the Direction brief when the proof changed a `DD`, `TOK` or `CMP`.
+The table holds names, IDs, node ids and results, **never a layout description**. The direction stays product-wide. The node ids stay valid when the system is locked: binding and swapping in instances keep the frames.
 
-In the end-of-step message, show the three screens side by side in Light and Dark (`select_nodes` plus screenshots), the scorecard per screen, what the proof changed in the system, and the style anchor image.
+At the confirmation (`figma-read.md` section 5) and again in the end-of-step message, show the three screens side by side in Light and Dark (`select_nodes` plus screenshots), the scorecard per screen, what the proof changed, and the style anchor image.
 
 ## 8. Hand-over
 

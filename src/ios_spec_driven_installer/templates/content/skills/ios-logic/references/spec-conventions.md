@@ -398,7 +398,7 @@ Step 2 needs a Figma file that holds at least a few drawn screens; foundations (
 
 ### 13.2 Who owns what
 
-1. **Appearance goes Figma → spec.** Colour, type, spacing, radius, component, asset and every drawn state exist in the file first; the spec records them with their node or variable ids. The spec never invents a visual value: a new value is proposed, the user approves it, it is written into Figma, and only then read into the spec.
+1. **Appearance goes Figma → spec.** Colour, type, spacing, radius, component, asset and every drawn state exist in the file first; the spec records them with their node or variable ids. The spec never invents a visual value: a new value is proposed, drafted in Figma, the user approves it there (in step 2, on the proof screens), and only then is it read into the spec.
 2. **Behaviour goes spec → Figma.** Flows, edge cases, errors, permissions, haptics, Reduce Motion and accessibility live in the spec first; the file then draws the state for them. Step 5 wires every `FL.E` into the file as a prototype link and keeps the flow board `00 · Flow · Overall map` in step with `05-flows.md`.
 3. **One side changes, the other follows the same day.** A Figma edit that changes a screen re-opens its screen file (`status: review`, version bump); a spec edit that changes what a screen shows adds a line to `00-figma-todo.md`.
 4. Motion, timing and haptics have no Figma source; they stay in the spec as `TOK`.
@@ -440,7 +440,7 @@ The list of what Figma still has to draw: gaps step 2 found (a missing appearanc
 
 ### 13.6 Proof screens (step 2)
 
-Before the direction is approved, step 2 draws three key screens with nothing but the new system: a daily anchor, a core action and an emotional peak, chosen from the MVP `Must` features and confirmed by the user (`ios-design-direction` `references/proof-screens.md`). They prove the variables, styles, components and imagery on real PRD content; a finding is fixed in the system, not in the frame.
+Before the foundations and components are confirmed, step 2 draws three key screens with nothing but the draft system (variables and styles): a daily anchor, a core action and an emotional peak, chosen from the MVP `Must` features and confirmed by the user (`ios-design-direction` `references/proof-screens.md`). They prove the variables, styles and imagery on real PRD content; a finding is fixed in the draft, not in the frame. The user then confirms the sample, the foundations and the components together; only after that are the screens bound and the component sets created.
 
 - They have names but no `SCR` IDs, because step 3 has not run yet. `02-design-direction.md` records them in `### Direction proof` (name, role, `F`, `DD`s, Light and Dark node ids, review result), never as a layout.
 - Largest text is checked on a temporary clone and deleted (3.2); no `Largest Text` proof frame is kept.

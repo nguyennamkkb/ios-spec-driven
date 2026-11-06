@@ -1,6 +1,6 @@
 ---
 name: ios-design-direction
-description: Step 2/7 of the iOS SwiftUI spec set — the project-wide design direction (spec/02-design-direction.md) and component catalogue (spec/02-components.md), read from the user's Figma file through the figma-agent MCP. It reads the few screens the user has drawn, clusters their raw values into foundations (colour, type, spacing, layout) the user confirms, writes them back into Figma as variables, styles and component sets, then distils the design philosophy as principles DD with Figma evidence, tokens TOK with variable ids, interaction rules and measurable accessibility rules, and proves it by drawing three key screens in Figma with only the new system (generated assets where a picture carries meaning) and fixing what breaks in the system before approval. Stops when there is no Figma file or no drawn screen. Use whenever the user wants to settle the style, design language, colours, typography or motion of an iOS app, mentions "design direction", "design system from Figma" or "design director", or calls /ios-design-direction.
+description: Step 2/7 of the iOS SwiftUI spec set — the project-wide design direction (spec/02-design-direction.md) and component catalogue (spec/02-components.md), read from the user's Figma file through the figma-agent MCP. It reads the few screens the user has drawn, clusters their raw values into draft foundations (colour, type, spacing, layout) written into Figma as variables and styles, distils the design philosophy as principles DD with Figma evidence and interaction rules, and proves the draft by drawing three key screens in Figma with it (generated assets where a picture carries meaning), fixing what breaks in the draft. Only then does the user confirm the sample, foundations and components together; the system is locked in Figma (bound screens, component sets) and recorded as tokens TOK with variable ids, components CMP and measurable accessibility rules. Stops when there is no Figma file or no drawn screen. Use whenever the user wants to settle the style, design language, colours, typography or motion of an iOS app, mentions "design direction", "design system from Figma" or "design director", or calls /ios-design-direction.
 ---
 
 # ios-design-direction — Design direction from Figma
@@ -24,28 +24,26 @@ Work like a senior product designer: read before judging, numbers instead of adj
 
 ## Process
 
+The system is proved before it is locked: read the drawn screens into a **draft** (variables and styles only), distil the direction, draw three proof screens with the draft, and only then ask the user to confirm the sample, the foundations and the components together. Values are judged on real screens, not in tables.
+
 ### 0. Figma precondition — stop without it
 
 `figma_status`, then `get_document_info` (`figma-read.md` section 1). No file connected, or no drawn screen → **stop**: tell the user to open the Figma file with at least the screens they have, connect the figma-agent-UI plugin, and re-run. Write nothing, draft nothing — there is no direction without the file.
 
 ### 1. Read and cluster
 
-Follow `figma-read.md` sections 2–3: screenshot every drawn screen, read the raw values with their node ids, read the existing variables, styles and components, cluster colours, type, spacing and radii, and list repeated blocks as component candidates.
+Follow `figma-read.md` sections 2–3: screenshot every drawn screen, read the raw values with their node ids, read the existing variables, styles and components, cluster colours, type, spacing and radii, list repeated blocks as component candidates, and propose a value for each gap the screens do not show (second appearance, error and status colours, PRD §8 scale colours, pressed / disabled / focus). No stop here: the user judges these values on the proof screens (step 7).
 
-### 2. Present the read — internal gate
+### 2. Draft the foundations in Figma
 
-Present in one message (`figma-read.md` section 4): the observations with node ids, the four proposed foundation tables with use counts and merges, the component candidates, and the gaps the screens do not show with proposed values (second appearance, error and status colours, PRD §8 scale colours, pressed / disabled / focus). **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
+Follow `figma-read.md` section 4: the core pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles — the clustered values plus the proposed gap values. The draft never touches what the user drew: no binding of the drawn screens, no component set, no foundations sheet before step 8. Keep every returned id.
 
-### 3. Write the foundations and components into Figma
-
-Follow `figma-read.md` section 5: the core pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles, bind the drawn screens, component sets `CMP-NN <Name>`, standard names, the foundations sheet, then `audit_design` until no raw value is left. Keep every returned id.
-
-### 4. Brand spirit and positioning
+### 3. Brand spirit and positioning
 
 - From the `PER` moments of use and the `NFR`s, derive 3–5 emotional qualities, each paired with **what it is not** ("calm — not dull"), and check each against the drawn screens.
 - Describe the visual language of 3–4 competitors and the gap the drawn screens take. `market: researched` → competitors from `00-market.md`, citing `MKT`. `market: skipped` → ask the user which apps they compare against and mark each line `Assumption:` (conventions 5.2). Never invent competitors.
 
-### 5. Distil the direction → `DD`
+### 4. Distil the direction → `DD`
 
 Follow `direction-method.md` sections 2–5: observations → patterns seen on ≥ 2 screens → the user gives the reason and the anti-goal → principles. Write the direction line, the Identity Statement with its three signatures (each pointing at node ids), the personality levers and the anti-goals. Patterns the user disowns go under `### Rejected patterns` and into `00-figma-todo.md` as fixes.
 
@@ -55,26 +53,46 @@ Follow `direction-method.md` sections 2–5: observations → patterns seen on �
 - **Do** and **Don't**, at least one concrete example each. Anti-goals become Don'ts; signature motifs (`style-vocabulary.md` section 3) become Dos.
 - At least one `DD` covers surfaces and depth (`style-vocabulary.md` section 4), and none may contradict the anti-slop list (section 5) without evidence.
 
-Stress-test the result with the `mobile-ui-master` skill (`mode=review target=concept`, `direction-method.md` section 7) before presenting it.
+Stress-test the result with the `mobile-ui-master` skill (`mode=review target=concept`, `direction-method.md` section 7) before drawing the proof.
 
-### 6. Interaction rules
+### 5. Interaction rules
 
 Write `### Interaction rules` under `## 2. Visual positioning` (`direction-method.md` section 6): tappable text, hit targets, navigation chrome, dismissal, and — when the PRD sells a paid plan — how a locked feature looks and behaves. Each rule cites a node id where it already shows, or adds a row to `00-figma-todo.md`.
 
-### 7. Tokens → `TOK`
+### 6. Imagery
 
-Record the strategy (Adopt / Derive). The foundations tables hold the values just written into Figma (`token-guide.md` §Foundations); every Color palette row names its variable in the `Figma` column. Then define the tokens following `token-guide.md`: semantic colour, typography, spacing, shape, border, material, elevation, imagery, motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name that mirrors its Figma variable path, a role, a "Not for" line when misuse is likely, its contrast target for colour roles, its value, and — for colour — `Figma: <variable name> · VariableID:<id>`. Motion, timing and haptics have no Figma source; their values are set here (conventions 13.2 rule 4). Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark).
+Name the imagery already in the file (node ids) and decide the treatment for images not drawn yet — **one style** from the `generating-oneshot-image-prompts` skill's `references/style-library.md` §2 (its tone table is in `ios-onboarding` `references/visual-patterns.md` §5), the recurring character or mascot with its sheet (or none), and the app's visual metaphors. Propose an **Imagery palette** of 2–5 hex values from the draft colours — `Ground` is the screen background the images sit on — and **ask the user to confirm it**; the proof assets and the generated image prompts (`04-wireframes/_assets.md`) may use only these.
 
-**Imagery.** Name the imagery already in the file (node ids) and decide the treatment for images not drawn yet — **one style** from the `generating-oneshot-image-prompts` skill's `references/style-library.md` §2 (its tone table is in `ios-onboarding` `references/visual-patterns.md` §5), the recurring character or mascot with its sheet (or none), and the app's visual metaphors; define `imagery.*` roles for onboarding and in-app use. Propose an **Imagery palette** of 2–5 hex values from the Color palette — `Ground` is the screen background the images sit on — and **ask the user to confirm it**; generated image prompts (`04-wireframes/_assets.md`) may use only these.
+### 7. Proof screens — three key screens drawn with the draft
 
-### 8. Motion, feedback and accessibility — with numbers
+Follow `proof-screens.md`. Until the direction carries real screens, it is only words and variables. So before anything is locked, draw three key screens with nothing but the draft and real PRD content, and fix what breaks in the draft while that is still cheap.
+
+1. **Choose** one daily anchor, one core action and one emotional peak from the MVP `Must` features and the `PER` moments of use. Together they must show every `DD` and the three signatures. They get names, never `SCR` IDs. Present the trio and **stop** for the user to confirm or swap.
+2. **Assets**, only where a picture carries meaning. Scenes: the `generating-oneshot-image-prompts` skill in Series mode (Imagery palette, `Ground` hex, coverage) → `gemini-image-mcp` `image_generate`. Cut-out subjects: the `app-asset-generator` skill (chroma key → `remove_bg.py`). The first image is the style anchor: the user confirms it before the rest are generated.
+3. **Draw** with the `figma-agent-tools` and `figma-ui-flow` skills (build loop: layout → fill → lock) on `📱 Screens`, in the section `Direction proof`, with frames named `Proof · <Name> · <State> · <Dark|Light>`. Use the draft variables and styles only, copy from the PRD, and make Dark by switching the variable mode. Repeated blocks are plain frames for now; step 9 turns them into component sets.
+4. **Review** each screen: `audit_design`, `stress_test`, largest text on a temporary clone that is deleted afterwards (conventions 3.2), the `mobile-ui-master` skill `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules, and the direction scorecard (First Glance, every mapped DD and signature visible, anti-goals counted, logo-hidden test against the competitors, brand spirit, both appearances, 44 pt targets, imagery). Fix findings **in the draft** (variable, style, block, DD). Ask before changing the Imagery palette or the style anchor. At most three rounds.
+5. **Record** `### Direction proof` under `## 2. Visual positioning`: one row per screen with its name, role, the `F`/`PER` it serves, the `DD`s it proves, the Light and Dark node ids, the review result, and what the proof changed.
+
+### 8. Confirm the sample and the foundations — internal gate
+
+Present in one message (`figma-read.md` section 5): the three proof screens side by side in Light and Dark with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, and the component candidates with the node ids of their copies on the drawn and the proof screens. **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
+
+### 9. Lock the system in Figma
+
+Follow `figma-read.md` section 6: apply the user's changes to the draft variables and styles, bind the drawn and the proof screens, create the component sets `CMP-NN <Name>` and replace the copies with instances, standard names, the foundations sheet, then `audit_design` until no raw value is left. Keep every returned id.
+
+### 10. Tokens → `TOK`
+
+Record the strategy (Adopt / Derive). The foundations tables hold the values locked in Figma (`token-guide.md` §Foundations); every Color palette row names its variable in the `Figma` column. Then define the tokens following `token-guide.md`: semantic colour, typography, spacing, shape, border, material, elevation, imagery, motion, haptics, icons. Each `TOK` has a `Trace:` to a `DD`, a semantic name that mirrors its Figma variable path, a role, a "Not for" line when misuse is likely, its contrast target for colour roles, its value, and — for colour — `Figma: <variable name> · VariableID:<id>`. Motion, timing and haptics have no Figma source; their values are set here (conventions 13.2 rule 4). Add the state token matrix (rest / pressed / focus / disabled / loading × light / dark). Define `imagery.*` roles for onboarding and in-app use from the treatment, character and palette confirmed in step 6.
+
+### 11. Motion, feedback and accessibility — with numbers
 
 - Motion: when things move and when they stay still, one `motion.*` kind per purpose (feedback, transition, celebration), the Reduce Motion variant of each, haptics per kind of action.
 - Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text (icons, borders, focus indicators, chart marks) ≥ 3:1 (WCAG 1.4.3 / 1.4.11), in light, dark and Increase Contrast.
 - Touch targets ≥ 44 × 44 pt. Dynamic Type through the accessibility sizes, stating what reflows at the largest sizes.
 - Reduce Transparency fallback for every material; meaning never carried by colour alone; VoiceOver labelling principle.
 
-### 9. Platform targets (only when `targets:` has more than `iphone`)
+### 12. Platform targets (only when `targets:` has more than `iphone`)
 
 For each optional target, one subsection in `## 7. Platform targets`:
 - **Which DDs apply and which are overridden** for that target and why.
@@ -83,25 +101,15 @@ For each optional target, one subsection in `## 7. Platform targets`:
 
 When `targets:` is just `iphone`, keep the heading and write `iPhone only.` under it.
 
-### 10. Components → `02-components.md`
+### 13. Components → `02-components.md`
 
-Copy `SKILL_DIR/assets/02-components.template.md` to `spec/02-components.md`. One `### CMP-NN · <Name>` per component set written in step 3: `Trace:` to the `DD` or `TOK`s it embodies, `Figma:` the node id of the set, its variant properties and values, the tokens it binds, its accessibility (label, traits, minimum target), and where it is used (node ids of instances on the drawn screens). Screens later cite these IDs instead of describing the block again.
+Copy `SKILL_DIR/assets/02-components.template.md` to `spec/02-components.md`. One `### CMP-NN · <Name>` per component set created in step 9: `Trace:` to the `DD` or `TOK`s it embodies, `Figma:` the node id of the set, its variant properties and values, the tokens it binds, its accessibility (label, traits, minimum target), and where it is used (node ids of instances on the drawn and the proof screens). Screens later cite these IDs instead of describing the block again.
 
-### 11. Direction brief
+### 14. Direction brief
 
-Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the direction in one line, the three signatures, every `DD` on its own line as `DD-NN — <its arbitration sentence>` (ios-trace fails a brief that misses a DD), the anti-goals, the interaction rules in one line each, the signature motifs, and the `TOK` and `CMP` names by group. `ios-screens` and `ios-wireframe` re-read it before every file and every Figma screen, and it goes verbatim into every subagent brief (conventions 14).
+Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the direction in one line, the three signatures, every `DD` on its own line as `DD-NN — <its arbitration sentence>` (ios-trace fails a brief that misses a DD), the anti-goals, the interaction rules in one line each, the signature motifs, and the `TOK` and `CMP` names by group. It is written after the proof and the lock, so it already carries what they changed. `ios-screens` and `ios-wireframe` re-read it before every file and every Figma screen, and it goes verbatim into every subagent brief (conventions 14).
 
-### 12. Proof screens — three key screens drawn with the system
-
-Follow `proof-screens.md`. Until the direction carries real screens, it is only words and variables. So before presenting it, draw three key screens with nothing but the new system and real PRD content, and fix what breaks in the system while that is still cheap.
-
-1. **Choose** one daily anchor, one core action and one emotional peak from the MVP `Must` features and the `PER` moments of use. Together they must show every `DD` and the three signatures. They get names, never `SCR` IDs. Present the trio and **stop** for the user to confirm or swap.
-2. **Assets**, only where a picture carries meaning. Scenes: the `generating-oneshot-image-prompts` skill in Series mode (Imagery palette, `Ground` hex, coverage) → `gemini-image-mcp` `image_generate`. Cut-out subjects: the `app-asset-generator` skill (chroma key → `remove_bg.py`). The first image is the style anchor: the user confirms it before the rest are generated.
-3. **Draw** with the `figma-agent-tools` and `figma-ui-flow` skills (build loop: layout → fill → lock) on `📱 Screens`, in the section `Direction proof`, with frames named `Proof · <Name> · <State> · <Dark|Light>`. Use `CMP` instances and bound variables only, copy from the PRD, and make Dark by switching the variable mode.
-4. **Review** each screen: `audit_design`, `stress_test`, largest text on a temporary clone that is deleted afterwards (conventions 3.2), the `mobile-ui-master` skill `mode=review target=highfi` with the Direction brief, and the direction scorecard (First Glance, every mapped DD and signature visible, anti-goals counted, logo-hidden test against the competitors, brand spirit, both appearances, 44 pt targets, imagery). Fix findings **in the system** (variable, style, component, DD). Ask before changing a value the user confirmed. At most three rounds.
-5. **Record** `### Direction proof` under `## 2. Visual positioning`: one row per screen with its name, role, the `F`/`PER` it serves, the `DD`s it proves, the Light and Dark node ids, the review result, and what the proof changed. Update the Direction brief when the proof changed a `DD`, `TOK` or `CMP`.
-
-### 13. What Figma still has to draw
+### 15. What Figma still has to draw
 
 Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here — missing appearance, missing component state, a pattern the user disowned, an interaction rule with no example yet.
 
@@ -115,7 +123,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 ## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
 - The Figma file was connected and read; `figma:` is in the frontmatter.
-- The user confirmed the foundations, merges, gap values and components before anything was written to Figma.
+- The draft held only variables and styles; the user confirmed the proof screens, foundations, merges, gap values and components (step 8) before any drawn screen was bound or any component set created.
 - Figma holds the variables (Light / Dark), styles and component sets; `audit_design` reports no raw value on the drawn screens.
 - Every Color palette row and colour `TOK` names its Figma variable and id; every `CMP` names its set's node id.
 - Every `DD` has `Trace:`, `Evidence:` with ≥ 2 node ids, an arbitration sentence, Do and Don't; one covers surfaces and depth.
@@ -125,7 +133,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
 - Imagery roles defined; style, character, metaphors and the Imagery palette are confirmed by the user.
 - Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
-- Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn in Figma from the system only, in Light and Dark. Every `DD` shows on one of them. `audit_design`, `stress_test`, the `mobile-ui-master` highfi review and the scorecard are clean. Every system change they caused is recorded.
+- Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn in Figma from the draft variables and styles only, in Light and Dark, and bound to the locked system. Every `DD` shows on one of them. `audit_design`, `stress_test`, the `mobile-ui-master` highfi review and the scorecard are clean. Every system change they caused is recorded.
 - No screen layout is described (the Direction proof table lists only names, IDs, node ids and results); no vague words without evidence (conventions 10.7).
 - Every open gap is a row in `00-figma-todo.md`.
 - Optional targets only: each has a subsection with DD overrides and target `TOK`s covering small-size legibility and tinted/accented rendering.
@@ -139,8 +147,8 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 
 ## Common traps
 
-- **Inventing a value** → every colour, size and gap is read from Figma or proposed, approved and written into Figma first; the spec only records it.
-- **Writing to Figma before the user confirmed** → step 2 is a stop; bulk tools run with `dryRun: true` first.
+- **Inventing a value** → every colour, size and gap is read from Figma or proposed as a draft, judged on the proof screens and confirmed before the spec records it.
+- **Locking before the proof** → until step 8 the Figma file holds only draft variables and styles: no binding of the user's screens, no component set, no foundations sheet. Bulk tools run with `dryRun: true` first.
 - **One screen is a pattern** → a principle needs evidence on ≥ 2 screens; one occurrence is a question for the user.
 - **Empty adjectives** ("minimal, refined, modern") → every quality needs an opposite, every direction an anti-goal with a number.
 - **Merging too eagerly** → two greys with different jobs are two roles; show the merge list and let the user decide.
@@ -148,6 +156,6 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - **Ignoring iOS conventions**: Back, tab bars, sheets and system gestures behave as users expect; a DD may break a convention only for a traceable reason.
 - **Card soup** → every surface needs a reason (style vocabulary section 4); tonal grouping and spacing come before containers.
 - **Porting iPhone tokens to the watch or a widget unchanged** → give each optional target its own legibility tokens.
-- **Fixing the proof frame instead of the system** → a fix made only in one frame is lost on the next twenty screens; change the variable, style, component or DD.
+- **Fixing the proof frame instead of the system** → a fix made only in one frame is lost on the next twenty screens; change the variable, style or DD, or the block that becomes a component in step 9.
 - **Proof with fake content** → lorem ipsum, invented features or round numbers hide what breaks; use real PRD content and the longest value. A feature the screen seems to need is a `CR`.
 - **Generating what should be native** → rings, charts, icons and dots are drawn in Figma; only a picture with a one-line meaning is generated.
