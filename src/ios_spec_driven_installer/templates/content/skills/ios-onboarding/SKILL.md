@@ -53,7 +53,7 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 ### 5. Wireframes (`ios-wireframe`)
 
 - Regions: content, image (when the archetype has one), progress, Skip, primary action; the text zone and image subject zone never overlap (`onboarding-imagery.md` §2).
-- Image slots follow the screen's layout pattern (`visual-patterns.md` §2): they cite their `AST-NN`, give role, placement, aspect and coverage, and list the native layers (text, chips, bubbles, cards) laid over the picture; spec lines and prompts go to `04-wireframes/_assets.md` via the `generating-oneshot-image-prompts` skill in Series mode, which applies its taste gate.
+- Image slots follow the screen's layout pattern (`visual-patterns.md` §2): they cite their `AST-NN`, give role, placement, aspect and coverage, and list the native layers (text, chips, bubbles, cards) laid over the picture; spec lines and prompts go to `04-wireframes/_assets.md` via the `asset-generator` skill Part A in Series mode, which applies its taste gate.
 - States: default, skipped (default applied), permission declined (the flow continues), paywall closed (Home with the free tier), interrupted (resume at the same step).
 
 ### 6. Compliance pass and handover

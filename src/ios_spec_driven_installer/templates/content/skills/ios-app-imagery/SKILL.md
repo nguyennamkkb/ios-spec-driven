@@ -1,11 +1,11 @@
 ---
 name: ios-app-imagery
-description: Plans and art-directs every image an iOS app shows — launch mark, onboarding heroes and choice tiles, paywall headers and IAP / premium upsell banners, App Store promoted-purchase art, empty / success / error states, milestone badges, home headers, feature cards, insight art, default avatars, widget backgrounds, notification attachments, share cards and App Store screenshot backgrounds. For each surface it decides whether a picture is needed at all, the concept and visual metaphor, the exact size and composition, which layers are generated and which are native SwiftUI, and how the result is checked (coverage, ground, text contrast), then hands the prompts to generating-oneshot-image-prompts. Use whenever the user needs a background, banner, illustration, hero, empty-state art, badge, widget art or any app image — "I need a background for the premium banner", "make the empty state less boring", "what images does my app need" — and from ios-screens / ios-wireframe whenever a screen has an image need.
+description: Plans and art-directs every image an iOS app shows — launch mark, onboarding heroes and choice tiles, paywall headers and IAP / premium upsell banners, App Store promoted-purchase art, empty / success / error states, milestone badges, home headers, feature cards, insight art, default avatars, widget backgrounds, notification attachments, share cards and App Store screenshot backgrounds. For each surface it decides whether a picture is needed at all, the concept and visual metaphor, the exact size and composition, which layers are generated and which are native SwiftUI, and how the result is checked (coverage, ground, text contrast), then hands the prompts to asset-generator. Use whenever the user needs a background, banner, illustration, hero, empty-state art, badge, widget art or any app image — "I need a background for the premium banner", "make the empty state less boring", "what images does my app need" — and from ios-screens / ios-wireframe whenever a screen has an image need.
 ---
 
 # ios-app-imagery — every picture earns its place
 
-An app's images are not decoration added at the end: they are the moments where the product shows its personality — the first promise, the empty page that invites, the success that feels earned, the premium offer that feels worth it. This skill decides **where** pictures go, **what idea** each one carries and **how** it sits in the layout. Writing the prompt itself belongs to the `generating-oneshot-image-prompts` skill.
+An app's images are not decoration added at the end: they are the moments where the product shows its personality — the first promise, the empty page that invites, the success that feels earned, the premium offer that feels worth it. This skill decides **where** pictures go, **what idea** each one carries and **how** it sits in the layout. Writing the prompt itself belongs to the `asset-generator` skill Part A.
 
 Let `SKILL_DIR` be the directory holding this SKILL.md. Read only what the task needs:
 
@@ -20,7 +20,7 @@ Let `SKILL_DIR` be the directory holding this SKILL.md. Read only what the task 
 
 ## Inputs
 
-- **The app's visual language.** In the `ios-*` chain: `02-design-direction.md` — the imagery style (from the prompt skill's style library), the character sheet, the visual metaphors, the 2–3 imagery references and the confirmed `### Imagery palette`. Standalone: ask for the app, its audience, one screenshot or brand colour set, and the style they like; if none exists, propose one style from `generating-oneshot-image-prompts` `references/style-library.md` §2 and get a yes before drawing anything.
+- **The app's visual language.** In the `ios-*` chain: `02-design-direction.md` — the imagery style (from the prompt skill's style library), the character sheet, the visual metaphors, the 2–3 imagery references and the confirmed `### Imagery palette`. Standalone: ask for the app, its audience, one screenshot or brand colour set, and the style they like; if none exists, propose one style from `asset-generator` `references/style-library.md` §2 and get a yes before drawing anything.
 - **What each surface must say.** The screen's job (SCR goal or the user's request), the value words of the product (PRD §8 when present), and for paid surfaces exactly what the paid tier unlocks.
 
 ## Process
@@ -51,7 +51,7 @@ From the surface's row in `surfaces.md` and `composition.md`:
 
 ### 5. Prompts
 
-Invoke the `generating-oneshot-image-prompts` skill in Series mode with: the style and its style block, the character sheet, the chosen concept, the composition and coverage, the palette hex and the `Ground`. It applies its taste gate. In the `ios-*` chain each generated layer becomes an `AST` in `spec/04-wireframes/_assets.md`; the wireframe slot names the surface code (`surface: <code>`), the concept and the native layers.
+Invoke the `asset-generator` skill Part A in Series mode with: the style and its style block, the character sheet, the chosen concept, the composition and coverage, the palette hex and the `Ground`. It applies its taste gate. In the `ios-*` chain each generated layer becomes an `AST` in `spec/04-wireframes/_assets.md`; the wireframe slot names the surface code (`surface: <code>`), the concept and the native layers.
 
 ### 6. Check the result (when images are generated)
 
@@ -84,7 +84,7 @@ Concepts: 1 <…> · 2 <…> · 3 <…> → chosen <n> because <…> · surprise
 Spec: <aspect> · <size> · <screen>
 Composition: text zone <…> (contrast ≥ 4.5:1) · subject <…> · coverage <…> · crop <…>
 Native layers: <title, price from StoreKit, CTA, badge, …>
-Prompt / negative: from generating-oneshot-image-prompts
+Prompt / negative: from asset-generator Part A
 Check: <measure_coverage result, craft tests>
 ```
 

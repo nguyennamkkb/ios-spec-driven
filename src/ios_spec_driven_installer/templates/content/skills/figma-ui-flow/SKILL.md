@@ -36,7 +36,7 @@ Do not read everything at once. Each stage below states which file it needs.
 | Need | Skill |
 |---|---|
 | Layout, information density, avoiding card stacks/meaningless emptiness, touch targets, states, accessibility, visual review | `mobile-ui-master` |
-| Prompts for illustrations, hero images, backgrounds | `generating-oneshot-image-prompts` |
+| Prompts for illustrations, hero images, backgrounds | `asset-generator` |
 
 ## 11 core rules (they override any personal habit)
 

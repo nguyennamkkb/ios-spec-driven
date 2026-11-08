@@ -30,7 +30,7 @@ FOUNDATIONS = (
     "\n### Layout metrics\n\n| Metric | Value | Token | Note |\n|---|---|---|---|\n"
     "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
     "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
-UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "generating-oneshot-image-prompts", "ios-app-imagery", "mcp-figma",
+UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "ios-app-imagery", "mcp-figma",
              "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
 
 _spec = importlib.util.spec_from_file_location("ios_trace", TRACE)

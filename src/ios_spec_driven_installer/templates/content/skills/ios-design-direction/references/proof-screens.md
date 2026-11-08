@@ -2,7 +2,7 @@
 
 How step 2 tests the direction before the user approves it. Until the direction carries real screens, it is only words and variables. So three key screens are drawn with **nothing but the draft system** (the draft variables and styles of `figma-read.md` section 4, the Imagery palette) and real PRD content, before the user confirms the foundations and components. Whatever breaks is fixed **in the draft**, while that costs one variable instead of twenty screens.
 
-Tools: the `figma-agent-tools` skill (tool mechanics, `gemini-image-mcp`), the `figma-ui-flow` skill (build loop and quality bar), `generating-oneshot-image-prompts` and `app-asset-generator` (images), `mobile-ui-master` (review). Names follow conventions 13.3 and 13.6.
+Tools: the `figma-agent-tools` skill (tool mechanics, `gemini-image-mcp`), the `figma-ui-flow` skill (build loop and quality bar), `asset-generator` (images: Part A prompts, Part B cut-out), `mobile-ui-master` (review). Names follow conventions 13.3 and 13.6.
 
 ## 1. Choose the three
 
@@ -35,11 +35,11 @@ Generate an image only where it carries meaning for the screen's job. Geometry (
 
 | Kind | Example | Chain |
 |---|---|---|
-| **Scene** that fills its slot | onboarding hero, empty-state scene, header art | `generating-oneshot-image-prompts` Series mode: the style block from `### Imagery palette`, palette hex only, a solid `Ground` hex background, stated coverage, the negative block → `gemini-image-mcp` `image_generate` with the slot's aspect |
-| **Cut-out subject** laid over native UI | mascot, sticker, object, badge | `app-asset-generator` steps 1–6: subject in palette hex on a chroma key → `image_generate` → `scripts/remove_bg.py` → look at `_preview.png` |
+| **Scene** that fills its slot | onboarding hero, empty-state scene, header art | `asset-generator` Part A Series mode: the style block from `### Imagery palette`, palette hex only, a solid `Ground` hex background, stated coverage, the negative block → `gemini-image-mcp` `image_generate` with the slot's aspect |
+| **Cut-out subject** laid over native UI | mascot, sticker, object, badge | `asset-generator` Part B steps 1–6: subject in palette hex on a chroma key → `image_generate` → `scripts/remove_bg.py` → look at `_preview.png` |
 
 - **Style anchor first.** Generate one image, show it to the user and get it confirmed before generating the others. Later images pass it as `refImagePath`. It stays the style reference for every asset in step 4 (conventions 15).
-- Save files under `<project>/generated-images/proof/<screen>-<role>.png`. Skip `app-asset-generator` step 7: in step 2 nothing goes into a spec asset list. The images become `AST` entries with `Source: figma <node id>` in step 4.
+- Save files under `<project>/generated-images/proof/<screen>-<role>.png`. Skip `asset-generator` Part B step 7: in step 2 nothing goes into a spec asset list. The images become `AST` entries with `Source: figma <node id>` in step 4.
 - Check scenes with `python3 {{IDE_CONFIG_DIR}}skills/ios-app-imagery/scripts/measure_coverage.py <file> --ground <Ground hex>` (add `--bleed` for full-bleed art), and check every image by eye for letter-like marks, hands and clipped edges. Allow one retry per image; if it still fails, show the user.
 - Place an image with `render_tree` `{type: "image", src: "/abs/path.png", scaleMode: "FILL"}` (absolute path). Text, chips and buttons over an image stay native layers, never painted in.
 

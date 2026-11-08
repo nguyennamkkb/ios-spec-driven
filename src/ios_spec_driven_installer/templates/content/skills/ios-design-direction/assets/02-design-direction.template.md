@@ -195,7 +195,7 @@ Figma: color/surface/primary · VariableID:1:2
 
 <!-- Hex values the USER has confirmed for generated images. Asset prompts (04-wireframes/_assets.md) may use only these; ios-trace checks it. -->
 
-- Style: <S1–S9 from generating-oneshot-image-prompts style-library.md §2> · style block: <the filled sentence pasted into every prompt>
+- Style: <S1–S9 from asset-generator style-library.md §2> · style block: <the filled sentence pasted into every prompt>
 - Character: <mascot or recurring figure with its sheet: shape, proportions, colours by hex, face, signature prop — or none>
 - Metaphors: <core action → picture · progress → picture · calm or empty → picture>
 - References: <node ids of 2–3 images already in the Figma file that show this style, or none yet>

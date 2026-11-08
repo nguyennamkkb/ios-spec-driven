@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "MoodTracker is an evening mood journal (palette: white #FFFFFF, charcoal #1C1C1E, amber #C77B3F). I need a background for the premium upsell banner on Home — it should feel premium, not cheap.",
-      "expected_output": "A surface plan for upsell-banner: three concepts on different metaphor-ladder rungs with a chosen one and a named surprise device; spec 5:2 at 370 x 148 pt; text column left 55-60 % with a contrast target; final-frame composition for a 16:9 generation; native layers (eyebrow, title, StoreKit price/trial, CTA, close); prompt handed to generating-oneshot-image-prompts; no crown, diamond or coins.",
+      "expected_output": "A surface plan for upsell-banner: three concepts on different metaphor-ladder rungs with a chosen one and a named surprise device; spec 5:2 at 370 x 148 pt; text column left 55-60 % with a contrast target; final-frame composition for a 16:9 generation; native layers (eyebrow, title, StoreKit price/trial, CTA, close); prompt handed to asset-generator Part A; no crown, diamond or coins.",
       "files": []
     },
     {

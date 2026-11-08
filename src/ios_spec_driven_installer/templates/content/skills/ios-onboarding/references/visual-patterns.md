@@ -1,6 +1,6 @@
 # Onboarding visual patterns
 
-How a professional onboarding *looks*: the screen layouts that carry images, what makes their images feel crafted instead of basic, and how a series varies without breaking. `onboarding-imagery.md` decides which screen needs an image; this file decides **which layout and which kind of picture**. Prompt recipes for each picture style live in the `generating-oneshot-image-prompts` skill (`references/style-library.md`).
+How a professional onboarding *looks*: the screen layouts that carry images, what makes their images feel crafted instead of basic, and how a series varies without breaking. `onboarding-imagery.md` decides which screen needs an image; this file decides **which layout and which kind of picture**. Prompt recipes for each picture style live in the `asset-generator` skill (`references/style-library.md`).
 
 Basis: ten onboarding sets supplied by the user on 2026-10-19 (cards in §6). They show patterns, not rules to copy; every choice still answers to the design direction.
 
