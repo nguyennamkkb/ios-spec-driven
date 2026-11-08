@@ -177,8 +177,8 @@ python scripts/remove_bg.py <filePath> -o assets/AST-004_mascot_happy.png
 Defaults are measured from the image (key color, gradient, noise, spill width) — pass nothing else
 unless Step 6 tells you to. It writes:
 - `AST-004_mascot_happy.png` — transparent PNG, trimmed to the subject (+4px), no key color stored anywhere
-- `..._original.png` — the untouched generation
-- `..._preview.png` — the cut-out on white / black / gray + a 5x zoom of the edge
+- `..._original.png` — the untouched generation (temp artifact, deleted on pass)
+- `..._preview.png` — the cut-out on white / black / gray + a 5x zoom of the edge (temp artifact, deleted on pass)
 - a JSON report on stdout; exit code `0` = pass, `2` = failed checks, `1` = unusable input
 
 ## Step 6 — Verify (mandatory)
@@ -195,9 +195,15 @@ unless Step 6 tells you to. It writes:
 | background not a saturated key color | regenerate; the model ignored the background rule |
 | `halo` warning | fine if the design has a thin dark/light outline; otherwise check the zoom |
 
-Still failing after one retry → stop and show the user the preview with the problem; don't loop.
+Still failing after one retry → stop and show the user the preview with the problem; don't loop. Keep the preview and original in this fail case.
+
+4. On pass, delete the temp artifacts so only one result image remains:
+```bash
+rm <output-stem>_original.png <output-stem>_preview.png
+```
+After this step only `AST-###_<name>.png` exists.
 
 ## Step 7 — Deliver
-- Send the PNG (and the preview if anything looked borderline). Place it in Figma only if asked.
+- Send the PNG only (intermediates were deleted on pass). Place it in Figma only if asked.
 - Name files `AST-###_<name>.png` (lowercase snake_case).
 - Add a row to `spec/assets.md`: ID, screen ID, prompt, key color, file, status (draft/approved).
