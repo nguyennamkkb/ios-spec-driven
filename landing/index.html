@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ios-spec — Viết spec trước. Rồi code.</title>
+<meta name="description" content="Chuỗi skill viết spec iOS SwiftUI: nghiên cứu thị trường, PRD, Figma, wireframe, flow, logic và roadmap — mỗi bước một gate duyệt trước khi code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F2E8;
+    --paper-2:#FFFDF8;
+    --ink:#1C1710;
+    --ink-2:#574C3F;
+    --ink-3:#6E6355;
+    --line:rgba(28,23,16,.11);
+    --line-strong:rgba(28,23,16,.2);
+    --orange:#E8560C;
+    --orange-2:#F97316;
+    --orange-ink:#A63A0B;
+    --peach:#FBE7D7;
+    --green:#047857;
+    --green-soft:#E7F6EF;
+    --chamber:#17110A;
+    --on-chamber:#FAF7F2;
+    --on-orange:#1A0D04;
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-serif:'Playfair Display',Georgia,serif;
+    --font-sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --wrap:1180px;
+    --shadow-paper:0 1px 2px rgba(28,23,16,.05), 0 18px 36px -24px rgba(28,23,16,.28);
+    --shadow-soft:0 1px 1px rgba(28,23,16,.04), 0 8px 18px -14px rgba(28,23,16,.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(28,23,16,.035) .55px, transparent .55px);
+    background-size:5px 5px;
+    color:var(--ink);
+    font-family:var(--font-sans);font-size:16px;line-height:1.65;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--orange);color:var(--on-orange)}
+  a{color:inherit}
+  img,svg{display:block}
+  button{font:inherit}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 36px}
+  .mono{font-family:var(--font-mono)}
+  .sr-only{
+    position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  .skip{
+    position:fixed;left:16px;top:-80px;z-index:300;background:var(--ink);color:var(--paper);
+    padding:12px 16px;border-radius:4px;font-size:13px;transition:top .2s var(--ease);
+  }
+  .skip:focus{top:12px}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+  .well :focus-visible{outline-color:var(--on-chamber)}
+
+  /* ============ Nav ============ */
+  .nav{
+    position:sticky;top:0;z-index:90;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{height:70px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+  .mark{
+    width:35px;height:35px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(145deg,#F97316,var(--orange));
+    border:1px solid rgba(26,13,4,.14);border-radius:9px;
+    box-shadow:0 6px 14px -7px rgba(234,88,12,.55);
+  }
+  .mark svg{width:18px;height:18px;stroke:var(--on-orange);stroke-width:2.4;fill:none;stroke-linecap:round}
+  .brand-txt{display:flex;align-items:baseline;gap:8px}
+  .brand-txt b{font-family:var(--font-display);font-weight:600;font-size:18px;letter-spacing:-.02em}
+  .brand-txt span{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a{
+    text-decoration:none;color:var(--ink-2);font-size:13px;letter-spacing:.01em;
+    transition:color .2s var(--ease);
+  }
+  .nav-links a:hover,.nav-links a.is-active{color:var(--orange-ink)}
+  .nav-cta{display:flex;align-items:center;gap:14px;flex:none}
+  .nav-install{
+    display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;
+    background:var(--orange);color:var(--on-orange);text-decoration:none;
+    border:1px solid rgba(26,13,4,.16);border-radius:5px;
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.03em;
+    box-shadow:0 8px 18px -10px rgba(234,88,12,.6);
+    transition:transform .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+  }
+  .nav-install:hover{transform:translateY(-1px);background:var(--orange-2);box-shadow:0 12px 22px -10px rgba(234,88,12,.65)}
+  .burger{
+    display:none;width:44px;height:44px;border:1px solid var(--line-strong);
+    background:transparent;border-radius:5px;color:var(--ink);cursor:pointer;
+    place-items:center;
+  }
+  .nav-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:rgba(232,86,12,.08);overflow:hidden;pointer-events:none}
+  .nav-progress i{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--orange),#F97316);will-change:transform}
+
+  /* ============ Shared document bits ============ */
+  .folio{
+    display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);border-bottom:1px solid var(--line);padding-bottom:11px;
+  }
+  .folio b{font-weight:500;color:var(--orange-ink)}
+  .kicker{
+    display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);
+    font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--orange-ink);
+  }
+  .kicker::before{content:"";width:18px;height:1px;background:var(--orange)}
+  .display{
+    font-family:var(--font-display);font-weight:600;letter-spacing:-.05em;
+  }
+  .display em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+  .body-copy{font-size:15.5px;line-height:1.68;color:var(--ink-2)}
+  code{
+    font-family:var(--font-mono);font-size:.86em;color:var(--orange-ink);
+    background:rgba(232,86,12,.07);padding:1px 5px;border-radius:3px;
+  }
+
+  /* ============ Thread ============ */
+  .thread{pointer-events:none}
+  .thread path{
+    fill:none;stroke:var(--orange);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .hero-thread,.final-thread{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible}
+  .hero-thread path,.final-thread path{
+    stroke-dasharray:1;stroke-dashoffset:1;
+    transition:stroke-dashoffset 1.8s var(--ease);
+  }
+  .hero-thread.is-drawn path,.final-thread.is-drawn path{stroke-dashoffset:0}
+  .js .draw-thread path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s var(--ease)}
+  .js .draw-thread.in path{stroke-dashoffset:0}
+
+  /* ============ Hero ============ */
+  .hero{
+    position:relative;overflow:hidden;
+    min-height:calc(100svh - 70px);
+    display:flex;align-items:center;
+    padding:42px 0 70px;
+  }
+  .hero-inner{position:relative;z-index:1;width:100%}
+  .hero-meta{
+    display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.03em;color:var(--ink-3);
+    border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:34px;
+  }
+  .hero-meta .live{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2)}
+  .hero-meta .live i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px rgba(232,86,12,.12)}
+  .hero-title{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(58px,10.2vw,152px);line-height:.86;letter-spacing:-.058em;
+    margin:0 0 42px;max-width:12ch;
+  }
+  .hero-title .title-line{display:block}
+  .hero-title .title-line:nth-child(2){margin-left:10.5%}
+  .hero-title em{
+    font-family:var(--font-serif);font-style:italic;font-weight:400;
+    letter-spacing:-.02em;font-size:.97em;
+  }
+  .hero-title .dot{color:var(--orange)}
+  .spec-word{position:relative;display:inline-block;padding:0 .035em}
+  .hero-lede-row{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:52px;align-items:end;
+  }
+  .lede{font-size:17px;line-height:1.66;color:var(--ink-2);max-width:55ch}
+  .lede b{color:var(--ink);font-weight:500}
+  .hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:46px;padding:0 19px;text-decoration:none;border-radius:5px;
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.03em;
+    transition:transform .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease), color .2s var(--ease);
+  }
+  .btn-primary{
+    background:var(--orange);color:var(--on-orange);
+    border:1px solid rgba(26,13,4,.16);box-shadow:0 12px 24px -14px rgba(232,86,12,.7);
+  }
+  .btn-primary:hover{background:var(--orange-2);transform:translateY(-1px);box-shadow:0 16px 28px -14px rgba(232,86,12,.72)}
+  .btn-ghost{border:1px solid var(--line-strong);color:var(--ink);background:transparent}
+  .btn-ghost:hover{background:var(--paper-2);border-color:var(--ink-3);transform:translateY(-1px)}
+  .hint{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3);margin-left:2px}
+  .hero-proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);padding-top:15px}
+  .proof b{
+    display:block;font-family:var(--font-display);font-size:31px;font-weight:600;
+    line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums;
+  }
+  .proof b sup{font-size:.42em;font-weight:500;color:var(--ink-3);letter-spacing:0;vertical-align:super}
+  .proof small{display:block;margin-top:7px;font-family:var(--font-mono);font-size:9.5px;line-height:1.45;color:var(--ink-3)}
+  .receipt{
+    position:relative;margin-top:46px;
+    display:flex;align-items:center;gap:18px;padding:15px 16px 15px 20px;
+    background:var(--paper-2);border:1px solid var(--line-strong);border-radius:3px;
+    box-shadow:var(--shadow-paper);
+    transform:rotate(-.35deg) translateY(var(--pr,0px));
+    transition:transform .35s var(--ease);
+  }
+  .receipt-tag{
+    position:absolute;left:12px;top:-13px;transform:rotate(-2.5deg);
+    background:var(--orange);color:var(--on-orange);border:1px solid rgba(26,13,4,.14);
+    padding:4px 9px;border-radius:3px;
+    font-family:var(--font-mono);font-size:9px;letter-spacing:.05em;
+  }
+  .receipt-cmd{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;padding-top:3px}
+  .receipt-cmd .prompt{font-family:var(--font-mono);font-size:12px;color:var(--orange);flex:none;margin-top:1px}
+  .receipt-cmd .copy-btn{align-self:center}
+  .receipt code{
+    display:block;min-width:0;font-size:11px;line-height:1.6;color:var(--ink);
+    background:none;padding:0;overflow-wrap:anywhere;
+  }
+  .copy-btn{
+    flex:none;min-height:40px;padding:0 12px;cursor:pointer;
+    background:transparent;border:1px solid var(--line-strong);border-radius:4px;
+    font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;color:var(--ink-2);
+    transition:background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .copy-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .receipt-note{
+    flex:none;font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);
+    max-width:120px;line-height:1.45;
+  }
+  .scroll-cue{
+    display:inline-flex;align-items:center;gap:12px;margin-top:34px;
+    text-decoration:none;color:var(--ink-3);
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .scroll-cue i{
+    position:relative;display:block;width:1px;height:42px;overflow:hidden;
+    background:linear-gradient(var(--orange),rgba(232,86,12,0));
+  }
+  .scroll-cue i::after{
+    content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;
+    background:var(--orange);animation:cue 1.9s var(--ease) infinite;
+  }
+  .scroll-cue:hover{color:var(--orange-ink)}
+  @keyframes cue{0%{transform:translateY(-100%)}70%,100%{transform:translateY(350%)}}
+
+  /* ============ Statement ============ */
+  .statement{position:relative;padding:132px 0 150px;overflow:hidden}
+  .statement-inner{position:relative;z-index:1}
+  .statement-title{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(36px,5.3vw,78px);line-height:1.02;letter-spacing:-.05em;
+    max-width:980px;
+  }
+  .statement-title .stmt-keep{display:inline}
+  .statement-title em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+  .statement-sub{
+    max-width:52ch;margin-top:38px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:15.5px;line-height:1.68;color:var(--ink-2);
+  }
+  .statement-sub code{font-size:.85em}
+
+  /* ============ Line scene / pipeline ============ */
+  .line-scene{position:relative;padding:118px 0 0}
+  .line-head{
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:56px;align-items:end;margin-bottom:66px;
+  }
+  .line-head h2{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(44px,6.3vw,96px);line-height:.94;letter-spacing:-.055em;
+  }
+  .line-head h2 em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.025em}
+  .line-head .head-copy{max-width:40ch;padding-bottom:8px}
+  .line-head .head-copy p{font-size:15.5px;line-height:1.68;color:var(--ink-2)}
+  .line-head .head-copy code{white-space:nowrap}
+
+  .stations{position:relative;margin-top:12px}
+  .stations-thread{
+    position:absolute;inset:0;width:100%;height:100%;z-index:0;
+    overflow:visible;pointer-events:none;
+  }
+  .stations-thread path{stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .station-list{list-style:none;position:relative;z-index:1}
+  .station{
+    position:relative;
+    display:grid;grid-template-columns:minmax(0,1fr) 132px minmax(0,1fr);
+    grid-template-rows:1fr auto;
+    column-gap:40px;
+    padding:58px 0 0;
+    min-height:322px;
+  }
+  .station:first-child{padding-top:22px}
+  .station-copy{grid-column:1;grid-row:1;align-self:center;max-width:442px;position:relative}
+  .station-art{grid-column:3;grid-row:1;align-self:center;justify-self:start;width:100%;max-width:318px;position:relative}
+  .station:nth-child(even) .station-copy{grid-column:3}
+  .station:nth-child(even) .station-art{grid-column:1;justify-self:end}
+  .station-top{display:flex;align-items:baseline;gap:15px}
+  .station-num{
+    font-family:var(--font-display);font-size:52px;font-weight:600;line-height:.8;
+    letter-spacing:-.06em;color:var(--orange);font-variant-numeric:tabular-nums;
+  }
+  .station-skill{
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;color:var(--ink-3);
+  }
+  .station h3{
+    font-family:var(--font-display);font-size:clamp(27px,2.4vw,36px);font-weight:600;
+    letter-spacing:-.035em;line-height:1.05;margin:16px 0 10px;
+  }
+  .station p{font-size:15.5px;line-height:1.62;color:var(--ink-2);max-width:44ch}
+  .station p code{font-size:.84em}
+  .station-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:17px;font-family:var(--font-mono);font-size:10px}
+  .station-meta .file{color:var(--ink-2);background:none;padding:0 0 2px;border-bottom:1px solid var(--line-strong);border-radius:0}
+  .gate-label{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3)}
+  .gate-label i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .gate-label b{font-weight:500;color:var(--green);letter-spacing:.01em}
+
+  .station-art .pin{
+    position:absolute;top:-16px;left:50%;width:1px;height:17px;background:var(--orange);
+    z-index:3;
+  }
+  .station-art .pin::before{
+    content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;border-radius:50%;
+    transform:translateX(-50%);background:var(--orange);box-shadow:0 0 0 3px rgba(232,86,12,.12);
+  }
+  .station-art::after{
+    content:"";position:absolute;top:50%;width:84px;border-top:1px dashed rgba(232,86,12,.38);
+    pointer-events:none;
+  }
+  .station-art{transform:rotate(var(--tilt,-1deg));transform-origin:top center;transition:transform .4s var(--ease)}
+  .station:nth-child(odd) .station-art::after{left:-46px}
+  .station:nth-child(even) .station-art::after{right:-46px}
+
+  .gate{grid-column:2;grid-row:2;height:70px;display:flex;align-items:center;justify-content:center;position:relative}
+  .gate-inner{display:flex;align-items:center;gap:7px;transform:translateX(var(--gx,0px));transition:transform .4s var(--ease)}
+  .station:nth-child(odd) .gate-inner{--gx:-19px}
+  .station:nth-child(even) .gate-inner{--gx:19px}
+  .gate-dot{
+    display:block;width:11px;height:11px;border-radius:50%;flex:none;
+    background:var(--paper);border:1.5px solid var(--ink-3);
+    transition:background .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease);
+  }
+  .gate.is-on .gate-dot{
+    background:var(--orange);border-color:var(--orange);
+    box-shadow:0 0 0 5px rgba(232,86,12,.11);
+  }
+  .gate-num{font-family:var(--font-mono);font-size:9px;letter-spacing:.04em;color:var(--ink-3)}
+  .gate.is-on .gate-num{color:var(--orange-ink)}
+
+  .trace-tape{
+    position:relative;z-index:1;width:min(590px,100%);margin:56px auto 0;
+    background:var(--paper-2);border:1px solid var(--line-strong);border-radius:3px;
+    padding:14px 18px 15px;box-shadow:var(--shadow-paper);
+    transform:rotate(.45deg);
+    font-family:var(--font-mono);
+  }
+  .trace-tape .tape-head{display:flex;justify-content:space-between;gap:16px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px dashed var(--line-strong);padding-bottom:8px;margin-bottom:10px}
+  .trace-tape .tape-head span:last-child{color:var(--green)}
+  .trace-tape code{
+    display:block;background:none;padding:0;color:var(--green);font-size:11.5px;line-height:1.6;
+  }
+  .trace-tape p{margin-top:7px;font-family:var(--font-sans);font-size:13px;line-height:1.55;color:var(--ink-2);max-width:54ch}
+  .trace-tape p code{display:inline;font-size:.86em;background:rgba(232,86,12,.07);color:var(--orange-ink);padding:1px 4px}
+
+  /* ============ Specimens ============ */
+  .paper{
+    position:relative;background:var(--paper-2);border:1px solid var(--line-strong);border-radius:3px;
+    box-shadow:var(--shadow-paper);padding:14px;font-family:var(--font-mono);color:var(--ink);
+  }
+  .paper-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+    border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:9px;
+  }
+  .paper-head span:last-child{color:var(--ink-3)}
+  .paper .ok{color:var(--green)!important}
+  .paper .muted{opacity:.55}
+
+  .prd{width:100%;max-width:304px;transform:rotate(-1.1deg);padding-left:34px}
+  .prd::before{
+    content:"";position:absolute;left:25px;top:12px;bottom:12px;width:1px;
+    background:rgba(232,86,12,.2);
+  }
+  .prd .prd-row{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dotted var(--line);font-size:9.5px;line-height:1.4}
+  .prd .prd-row:last-of-type{border-bottom:0}
+  .prd .id{color:var(--orange-ink);flex:none;font-size:8.5px}
+  .prd .prd-foot{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:7.5px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:7px}
+  .market-sticky{
+    position:absolute;top:-15px;right:-12px;transform:rotate(4deg);
+    background:var(--peach);border:1px solid rgba(166,58,11,.22);border-radius:2px;
+    padding:6px 8px;font-size:7.5px;line-height:1.35;color:var(--orange-ink);
+    box-shadow:0 8px 16px -10px rgba(28,23,16,.4);white-space:nowrap;
+  }
+
+  .design{width:100%;max-width:286px;transform:rotate(1deg)}
+  .design-grid{display:flex;align-items:center;gap:16px}
+  .type-spec{font-family:var(--font-display);font-size:37px;font-weight:600;line-height:.9;letter-spacing:-.05em}
+  .type-spec small{display:block;font-family:var(--font-mono);font-size:7px;font-weight:400;letter-spacing:.02em;color:var(--ink-3);margin-top:6px}
+  .chips{display:flex;gap:5px;margin-left:auto}
+  .chips i{display:block;width:17px;height:17px;border-radius:2px;border:1px solid rgba(28,23,16,.12)}
+  .proof-row{display:flex;gap:7px;margin-top:13px}
+  .proof-frame{
+    width:48px;height:68px;border:1px solid var(--line-strong);border-radius:5px;
+    background:linear-gradient(180deg,#FFFDF8,#F7F2E8);position:relative;overflow:hidden;
+  }
+  .proof-frame::before{content:"";position:absolute;left:7px;right:7px;top:8px;height:3px;background:rgba(28,23,16,.18);border-radius:2px}
+  .proof-frame::after{content:"";position:absolute;left:7px;right:14px;top:15px;height:16px;background:rgba(232,86,12,.14);border-radius:2px}
+  .design-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:7.5px;color:var(--ink-3)}
+
+  .phones{position:relative;width:100%;max-width:300px;height:212px}
+  .phone{
+    position:absolute;width:91px;height:180px;background:var(--paper-2);
+    border:1.5px solid var(--ink);border-radius:17px;box-shadow:var(--shadow-paper);
+    padding:12px 9px 9px;
+  }
+  .phone::before{content:"";position:absolute;left:50%;top:7px;width:24px;height:3px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+  .phone.p1{left:0;top:24px;transform:rotate(-7deg);z-index:1}
+  .phone.p2{left:78px;top:4px;z-index:2}
+  .phone.p3{left:157px;top:30px;transform:rotate(6deg);z-index:3}
+  .phone-ui i{display:block;height:4px;border-radius:2px;background:rgba(28,23,16,.16);margin-bottom:5px}
+  .phone-ui i:first-child{margin-top:8px;width:58%;height:16px;border-radius:3px;background:rgba(232,86,12,.18)}
+  .phone-ui i:nth-child(2){width:82%}
+  .phone-ui i:nth-child(3){width:66%}
+  .phone-ui i:nth-child(4){width:74%}
+  .phone small{
+    position:absolute;left:8px;bottom:7px;font-family:var(--font-mono);
+    font-size:6.5px;letter-spacing:.02em;color:var(--ink-3);
+  }
+  .phone-tag{
+    position:absolute;left:-8px;bottom:-24px;font-family:var(--font-mono);font-size:8px;
+    color:var(--ink-3);white-space:nowrap;
+  }
+
+  .wireframe{
+    position:relative;width:100%;max-width:292px;height:188px;
+    background:var(--paper-2);border:1px dashed var(--ink-3);border-radius:2px;
+    transform:rotate(.9deg);padding:18px 16px 14px;box-shadow:var(--shadow-soft);
+  }
+  .wireframe::before,.wireframe::after{
+    content:"";position:absolute;left:10px;right:10px;height:1px;background:rgba(28,23,16,.14);
+  }
+  .wireframe::before{top:8px}
+  .wireframe::after{bottom:8px}
+  .wf-node{position:absolute;top:-9px;left:12px;background:var(--paper);padding:0 5px;font-family:var(--font-mono);font-size:8px;color:var(--orange-ink)}
+  .wf-dim{position:absolute;top:2px;right:12px;font-family:var(--font-mono);font-size:7px;color:var(--ink-3)}
+  .wf-bar{height:7px;background:rgba(28,23,16,.18);border-radius:1px;margin-bottom:9px;width:42%}
+  .wf-title{height:15px;background:rgba(232,86,12,.2);border-radius:2px;margin:4px 0 12px;width:66%}
+  .wf-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+  .wf-cols i{display:block;height:40px;background:rgba(28,23,16,.06);border:1px solid rgba(28,23,16,.12);border-radius:1px}
+  .wf-cols i:nth-child(2){background:rgba(232,86,12,.08);border-color:rgba(232,86,12,.2)}
+  .wf-btn{width:74px;height:15px;border:1px solid var(--ink);border-radius:2px;display:grid;place-items:center;font-family:var(--font-mono);font-size:6.5px}
+  .wf-note{position:absolute;right:12px;bottom:14px;font-family:var(--font-mono);font-size:6.5px;color:var(--green)}
+
+  .flow{position:relative;width:100%;max-width:294px;padding:16px 14px 12px;background:var(--paper-2);border:1px solid var(--line-strong);border-radius:3px;box-shadow:var(--shadow-soft);transform:rotate(-.8deg)}
+  .flow-row{display:flex;align-items:center;gap:6px}
+  .flow-node{
+    flex:none;border:1px solid var(--ink-3);border-radius:3px;padding:6px 7px;
+    font-family:var(--font-mono);font-size:7.5px;line-height:1.2;background:var(--paper);
+  }
+  .flow-node.hot{border-color:var(--orange);color:var(--orange-ink);background:rgba(232,86,12,.06)}
+  .flow-arrow{flex:1;min-width:14px;height:12px;stroke:var(--ink-3);stroke-width:1.3;fill:none}
+  .flow-branch{display:flex;align-items:center;gap:6px;margin:10px 0 0 14px;padding-left:16px;border-left:1px solid var(--line-strong)}
+  .flow-id{display:flex;justify-content:space-between;margin-top:12px;padding-top:7px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:7.5px;color:var(--ink-3)}
+  .flow-id b{font-weight:400;color:var(--green)}
+
+  .logic{width:100%;max-width:286px;transform:rotate(1.1deg)}
+  .logic-table{display:grid;grid-template-columns:1.1fr 1fr 1fr;font-size:8px;line-height:1.5;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  .logic-table span{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px}
+  .logic-table .head{background:rgba(28,23,16,.04);font-size:7px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+  .logic-table .yes{color:var(--green)}
+  .logic-table .no{color:var(--orange-ink)}
+  .logic-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:7px;color:var(--ink-3)}
+
+  .roadmap{width:100%;max-width:292px;transform:rotate(-.9deg)}
+  .rm-row{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px;margin-top:7px;font-size:7.5px;color:var(--ink-3)}
+  .rm-track{height:9px;background:rgba(28,23,16,.07);border-radius:2px;overflow:hidden}
+  .rm-track i{display:block;height:100%;width:var(--w);background:var(--orange);border-radius:2px}
+  .rm-row:nth-child(2) .rm-track i{background:rgba(232,86,12,.45)}
+  .rm-row:nth-child(3) .rm-track i{background:rgba(232,86,12,.22)}
+  .rm-foot{display:flex;justify-content:space-between;margin-top:11px;padding-top:8px;border-top:1px solid var(--line);font-size:8px;color:var(--ink-3)}
+  .rm-foot b{font-weight:400;color:var(--orange-ink)}
+
+  /* ============ Evidence / clothesline ============ */
+  .evidence{position:relative;margin-top:176px;padding-bottom:150px}
+  .evidence-head{
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:56px;align-items:end;margin-bottom:56px;
+  }
+  .evidence-head h2{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(40px,5.4vw,82px);line-height:.96;letter-spacing:-.052em;
+  }
+  .evidence-head h2 em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+  .evidence-head p{font-size:15.5px;line-height:1.65;color:var(--ink-2);max-width:38ch;padding-bottom:7px}
+  .clothesline{position:relative;margin-top:66px}
+  .clothesline::before{
+    content:"";position:absolute;left:0;top:21px;width:19px;height:19px;border-radius:50%;
+    border:1.5px solid var(--orange);background:var(--paper);z-index:2;
+  }
+  .line-thread{position:absolute;left:0;top:0;width:100%;height:62px;z-index:1;overflow:visible}
+  .exhibits{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;z-index:2}
+  .exhibit{position:relative;padding-top:calc(24px + var(--drop,40px));transform:rotate(var(--tilt,-1deg));transform-origin:top center;transition:transform .45s var(--ease)}
+  .exhibit .string{
+    position:absolute;left:50%;top:24px;width:1px;height:var(--drop,40px);
+    background:var(--orange);transform:translateX(-.5px);z-index:0;
+  }
+  .exhibit .string::before{
+    content:"";position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;
+    transform:translateX(-50%);background:var(--paper);border:1.2px solid var(--orange);
+  }
+  .exhibit-art{position:relative;z-index:1;width:100%;max-width:256px;margin:0 auto}
+  .exhibit-caption{max-width:238px;margin:17px auto 0}
+  .exhibit-caption .lab{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-ink)}
+  .exhibit-caption h3{font-family:var(--font-display);font-size:19px;font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:6px 0 6px}
+  .exhibit-caption p{font-size:13px;line-height:1.55;color:var(--ink-2)}
+  .exhibit-caption p b{color:var(--ink);font-weight:500}
+
+  .market{max-width:244px;transform:rotate(-1.2deg)}
+  .market .bars{display:flex;align-items:flex-end;gap:6px;height:70px;padding:8px 2px 0;border-bottom:1px solid var(--line)}
+  .market .bars i{display:block;width:13px;background:rgba(232,86,12,.28);border-radius:1px 1px 0 0}
+  .market .bars i:nth-child(1){height:22px;background:rgba(232,86,12,.55)}
+  .market .bars i:nth-child(2){height:34px}
+  .market .bars i:nth-child(3){height:29px;background:rgba(232,86,12,.55)}
+  .market .bars i:nth-child(4){height:48px}
+  .market .bars i:nth-child(5){height:40px;background:rgba(232,86,12,.55)}
+  .market .bars i:nth-child(6){height:59px}
+  .market .market-labels{display:flex;justify-content:space-between;gap:4px;margin-top:7px;font-size:6.5px;color:var(--ink-3)}
+  .market .market-foot{display:flex;justify-content:space-between;margin-top:9px;padding-top:7px;border-top:1px solid var(--line);font-size:7px;color:var(--ink-3)}
+  .market .market-foot b{font-weight:400;color:var(--orange-ink)}
+
+  .ledger{max-width:250px;transform:rotate(.9deg)}
+  .tag-row{display:flex;flex-wrap:wrap;gap:4px}
+  .tag{
+    display:inline-block;padding:2px 4px;border:1px solid var(--line-strong);border-radius:2px;
+    font-family:var(--font-mono);font-size:7px;line-height:1.25;color:var(--ink-2);
+  }
+  .tag.hot{border-color:var(--orange);color:var(--orange-ink);background:rgba(232,86,12,.06)}
+  .lifecycle{display:flex;align-items:center;gap:5px;margin-top:11px;font-family:var(--font-mono);font-size:6.5px;color:var(--ink-3)}
+  .lifecycle i{flex:1;height:1px;background:var(--line-strong)}
+  .lifecycle .done{color:var(--green)}
+  .stale{margin-top:9px;padding-top:7px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:7px;color:var(--orange-ink)}
+
+  .figma-art{max-width:248px;transform:rotate(-1.3deg)}
+  .proof-stack{position:relative;height:148px}
+  .proof-stack .frame{
+    position:absolute;width:72px;height:124px;background:var(--paper-2);
+    border:1px solid var(--ink);border-radius:6px;box-shadow:var(--shadow-soft);
+    padding:8px 6px;
+  }
+  .proof-stack .frame::before{content:"";display:block;width:56%;height:8px;background:rgba(28,23,16,.16);border-radius:1px;margin-bottom:5px}
+  .proof-stack .frame::after{content:"";display:block;height:38px;background:rgba(232,86,12,.12);border-radius:2px}
+  .proof-stack .f1{left:0;top:16px;transform:rotate(-6deg)}
+  .proof-stack .f2{left:62px;top:0;z-index:2}
+  .proof-stack .f3{left:124px;top:20px;transform:rotate(6deg)}
+  .figma-meta{display:flex;justify-content:space-between;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:7px;color:var(--ink-3)}
+  .figma-meta b{font-weight:400;color:var(--green)}
+
+  .sync-card{max-width:250px;transform:rotate(.8deg)}
+  .sync-row{display:flex;align-items:center;gap:7px;margin-top:4px}
+  .sync-box{border:1px solid var(--line-strong);border-radius:2px;padding:5px 6px;font-family:var(--font-mono);font-size:7.5px;background:var(--paper)}
+  .sync-row svg{flex:1;min-width:26px;height:18px;stroke:var(--orange-ink);stroke-width:1.2;fill:none}
+  .sync-foot{display:flex;justify-content:space-between;gap:4px;margin-top:9px;padding-top:7px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:6.5px;color:var(--ink-3)}
+
+  /* ============ Well / install ============ */
+  .well{position:relative;margin-top:26px}
+  .well-curve{display:block;width:100%;height:82px}
+  .well-curve-top path{fill:var(--chamber)}
+  .well-curve-bottom rect{fill:var(--chamber)}
+  .well-curve-bottom path{fill:var(--paper)}
+  .well-body{position:relative;background:var(--chamber);color:var(--on-chamber);overflow:hidden;padding:26px 0 78px}
+  .well-inner{position:relative;z-index:2}
+  .well-head{max-width:820px}
+  .well .folio{color:rgba(250,247,242,.58);border-bottom-color:rgba(250,247,242,.16)}
+  .well .folio b{color:#FDBA74}
+  .well .kicker{color:#FDBA74}
+  .well .kicker::before{background:#FDBA74}
+  .well h2{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(44px,6.2vw,92px);line-height:.94;letter-spacing:-.055em;
+    margin:32px 0 22px;color:var(--on-chamber);
+  }
+  .well h2 em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.02em;color:#FB923C}
+  .well-head p{max-width:48ch;font-size:16px;line-height:1.66;color:rgba(250,247,242,.7)}
+  .well-head p code{color:#FDBA74;background:rgba(250,247,242,.09)}
+  .well-grid{
+    display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:64px;align-items:center;margin-top:54px;
+  }
+  .well-grid > *{min-width:0}
+  .notes{list-style:none;display:grid;gap:0}
+  .notes li{
+    display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:start;
+    padding:17px 0;border-top:1px solid rgba(250,247,242,.14);
+    font-size:14px;line-height:1.6;color:rgba(250,247,242,.7);
+  }
+  .notes li:last-child{border-bottom:1px solid rgba(250,247,242,.14)}
+  .notes svg{width:15px;height:15px;stroke:#FDBA74;stroke-width:2.2;fill:none;margin-top:4px;flex:none}
+  .notes code{font-size:.84em;background:rgba(250,247,242,.1);color:#F4EFE6;padding:1px 5px;border-radius:3px;white-space:nowrap}
+  .console{
+    background:#0E0A05;border:1px solid rgba(250,247,242,.16);border-radius:14px;
+    box-shadow:0 34px 74px -30px rgba(0,0,0,.8);overflow:hidden;
+  }
+  .console-top{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    padding:11px 16px;border-bottom:1px solid rgba(250,247,242,.12);
+    font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(250,247,242,.55);
+  }
+  .console-top b{font-weight:400;color:rgba(250,247,242,.72)}
+  .tabs{display:flex;padding:0 8px;border-bottom:1px solid rgba(250,247,242,.12);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:none;min-height:48px;padding:0 12px;background:none;border:0;cursor:pointer;
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.02em;color:rgba(250,247,242,.62);
+    transition:color .2s var(--ease),border-color .2s var(--ease);
+  }
+  .tab:hover{color:rgba(250,247,242,.85)}
+  .tab[aria-selected="true"]{color:#FDBA74;border-bottom-color:var(--orange-2)}
+  .console-cmd{display:flex;align-items:flex-start;gap:12px;padding:22px 16px 18px}
+  .console-cmd code{
+    flex:1;min-width:0;background:none;padding:0;color:#F4EFE6;
+    font-size:11px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap;
+  }
+  .console-cmd code .p{color:var(--orange-2)}
+  .console-cmd code.is-swapping{animation:cmdSwap .3s var(--ease)}
+  @keyframes cmdSwap{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .console-cmd .copy-btn{
+    border-color:rgba(250,247,242,.26);color:rgba(250,247,242,.82);min-height:44px;
+  }
+  .console-cmd .copy-btn:hover{background:var(--on-chamber);color:var(--chamber);border-color:var(--on-chamber)}
+  .console-foot{
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:10px 16px;border-top:1px solid rgba(250,247,242,.1);
+    font-family:var(--font-mono);font-size:8.5px;letter-spacing:.03em;color:rgba(250,247,242,.46);
+  }
+  .console-foot span:first-child{color:rgba(250,247,242,.66)}
+  .well-thread{
+    position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;opacity:.9;
+  }
+  .well-thread path{stroke:#F97316;stroke-width:1.6;opacity:.7}
+  .well-body .wrap{position:relative;z-index:2}
+
+  /* ============ Final ============ */
+  .final{position:relative;padding:132px 0 112px;overflow:hidden}
+  .final-inner{position:relative;z-index:1}
+  .final h2{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(46px,7.6vw,118px);line-height:.92;letter-spacing:-.058em;
+    margin:30px 0 40px;max-width:13ch;
+  }
+  .final h2 em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+  .final-row{display:flex;justify-content:space-between;align-items:flex-end;gap:56px}
+  .final-row p{max-width:46ch;font-size:16px;line-height:1.66;color:var(--ink-2)}
+  .final-row p b{color:var(--ink);font-weight:500}
+  .seal{
+    position:relative;flex:none;width:172px;height:172px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    text-decoration:none;text-align:center;
+    border:2px solid var(--orange);color:var(--orange-ink);background:var(--paper);
+    transform:rotate(-8deg);
+    box-shadow:0 18px 34px -24px rgba(28,23,16,.45);
+    transition:transform .28s var(--ease),background .28s var(--ease),color .28s var(--ease),box-shadow .28s var(--ease);
+  }
+  .seal::before{content:"";position:absolute;inset:8px;border:1px solid rgba(232,86,12,.45);border-radius:50%;transition:border-color .28s var(--ease)}
+  .seal .seal-top{font-family:var(--font-mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .seal .seal-main{font-family:var(--font-display);font-size:21px;font-weight:600;line-height:1.05;letter-spacing:-.035em}
+  .seal .seal-bottom{font-family:var(--font-mono);font-size:7.5px;letter-spacing:.05em;opacity:.75}
+  .seal:hover,.seal:focus-visible{
+    background:var(--orange);color:var(--on-orange);transform:rotate(-3deg) scale(.97);
+    box-shadow:0 12px 26px -16px rgba(232,86,12,.8);
+  }
+  .seal:hover::before,.seal:focus-visible::before{border-color:rgba(26,13,4,.25)}
+
+  /* ============ Footer ============ */
+  footer{border-top:1px solid var(--line);padding:30px 0 38px}
+  .foot{display:grid;grid-template-columns:1.1fr .62fr 1.45fr auto;gap:26px;align-items:start}
+  .foot .lbl{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px}
+  .foot-brand{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .foot-brand .mark{width:28px;height:28px;border-radius:7px}
+  .foot-brand .mark svg{width:14px;height:14px}
+  .foot-brand b{font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .foot-col{display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-size:13px;color:var(--ink-2)}
+  .foot-col a{text-decoration:none;transition:color .2s var(--ease)}
+  .foot-col a:hover{color:var(--orange-ink)}
+  .foot-repo a{overflow-wrap:anywhere}
+  .foot-note{font-family:var(--font-mono);font-size:9.5px;line-height:1.7;color:var(--ink-3);text-align:right;white-space:nowrap}
+
+  /* ============ Motion ============ */
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .hero-thread path,.final-thread path,.draw-thread path{stroke-dashoffset:0!important}
+  }
+
+  /* ============ Responsive ============ */
+  @media (max-width:1060px){
+    .station{grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);column-gap:32px}
+    .station-copy{max-width:410px}
+    .station-art::after{width:64px}
+  }
+  @media (max-width:900px){
+    .wrap{padding:0 26px}
+    .nav-links{
+      display:none;position:absolute;left:0;right:0;top:70px;
+      background:var(--paper);border-bottom:1px solid var(--line);
+      padding:8px 26px 18px;flex-direction:column;gap:0;align-items:stretch;
+      box-shadow:0 24px 34px -28px rgba(28,23,16,.4);
+    }
+    .nav-links.open{display:flex}
+    .nav-links a{padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+    .nav-links a:last-child{border-bottom:0}
+    .nav-install{display:none}
+    .burger{display:grid}
+    .hero{min-height:0;padding:36px 0 64px}
+    .hero-title{font-size:clamp(52px,12.5vw,86px);margin-bottom:34px}
+    .hero-title .title-line:nth-child(2){margin-left:6%}
+    .hero-lede-row{grid-template-columns:1fr;gap:34px}
+    .hero-proofs{max-width:520px}
+    .receipt{flex-wrap:wrap;gap:10px 16px}
+    .receipt-cmd{flex-basis:100%}
+    .receipt-note{max-width:none;order:3}
+    .statement{padding:104px 0 118px}
+    .line-scene{padding-top:96px}
+    .line-head{grid-template-columns:1fr;gap:24px;margin-bottom:46px}
+    .line-head .head-copy{max-width:50ch}
+    .station{
+      grid-template-columns:30px minmax(0,1fr);
+      grid-template-rows:auto auto;
+      column-gap:18px;
+      padding:42px 0 0;
+      min-height:0;
+    }
+    .station:first-child{padding-top:8px}
+    .station-copy{grid-column:2;grid-row:1;max-width:none}
+    .station-art{grid-column:2;grid-row:2;justify-self:start;max-width:310px;margin-top:24px;margin-left:0}
+    .station:nth-child(even) .station-copy{grid-column:2;grid-row:1}
+    .station:nth-child(even) .station-art{grid-column:2;grid-row:2;justify-self:start}
+    .station-art::after{display:none}
+    .gate{grid-column:1;grid-row:1 / span 2;height:auto;align-items:flex-end;justify-content:center;padding-bottom:2px}
+    .gate-inner{transform:none!important;flex-direction:column;gap:5px}
+    .gate-num{font-size:8px}
+    .station:nth-child(odd) .gate-inner,.station:nth-child(even) .gate-inner{--gx:0px}
+    .stations-thread{overflow:visible}
+    .trace-tape{margin-top:44px;transform:rotate(0)}
+    .evidence{margin-top:128px;padding-bottom:110px}
+    .evidence-head{grid-template-columns:1fr;gap:22px;margin-bottom:18px}
+    .clothesline{margin-top:36px}
+    .clothesline::before{display:none}
+    .line-thread{display:none}
+    .exhibits{display:block}
+    .exhibits::before{
+      content:"";position:absolute;left:10px;top:14px;bottom:0;width:1px;
+      background:var(--orange);z-index:0;
+    }
+    .exhibit{
+      display:block;padding:0 0 48px 44px;transform:none;position:relative;
+    }
+    .exhibit:last-child{padding-bottom:0}
+    .exhibit .string{display:none}
+    .exhibit::before{
+      content:"";position:absolute;left:7px;top:32px;width:7px;height:7px;border-radius:50%;
+      background:var(--paper);border:1.2px solid var(--orange);z-index:3;
+    }
+    .exhibit-art{margin:0;max-width:300px}
+    .exhibit-caption{margin:16px 0 0;max-width:36ch}
+    .exhibit::after{
+      content:"";position:absolute;left:10px;top:36px;width:26px;height:1px;
+      border-top:1px dashed rgba(232,86,12,.38);
+    }
+    .well-grid{grid-template-columns:1fr;gap:38px;margin-top:40px}
+    .well-curve{height:56px}
+    .well-body{padding-bottom:64px}
+    .well-thread{opacity:.24}
+    .final{padding:104px 0 88px}
+    .final-thread{display:none}
+    .final-row{flex-direction:column;align-items:flex-start;gap:38px}
+    .seal{width:152px;height:152px;margin-left:8px}
+    .foot{grid-template-columns:1fr 1fr}
+    .foot-repo{grid-column:1/-1}
+    .foot-note{text-align:left;grid-column:1/-1;white-space:normal}
+  }
+  @media (max-width:620px){
+    .wrap{padding:0 18px}
+    .nav-links{padding-left:18px;padding-right:18px}
+    .brand-txt span{display:none}
+    .hero-meta{font-size:9.5px;gap:8px 14px}
+    .hero-meta .mid{display:none}
+    .hero-title{font-size:clamp(46px,14.2vw,70px);letter-spacing:-.06em}
+    .hero-title .title-line:nth-child(2){margin-left:0}
+    .lede{font-size:15.5px}
+    .hero-proofs{gap:12px}
+    .proof b{font-size:26px}
+    .proof small{font-size:8.5px}
+    .receipt{padding:14px 13px 14px 15px;margin-top:34px}
+    .receipt-tag{left:9px;font-size:8px}
+    .receipt-cmd .copy-btn{min-height:44px}
+    .receipt code{font-size:10px}
+    .scroll-cue{margin-top:26px}
+    .statement{padding:84px 0 96px}
+    .statement-title{font-size:clamp(33px,8.6vw,48px)}
+    .statement-sub{font-size:14.5px;margin-top:28px}
+    .line-scene{padding-top:78px}
+    .line-head h2{font-size:clamp(38px,10.8vw,58px)}
+    .line-head .head-copy p{font-size:14.5px}
+    .station-num{font-size:42px}
+    .station h3{font-size:26px}
+    .station p{font-size:14.5px}
+    .station-meta{font-size:9px;gap:12px}
+    .station-art{max-width:100%}
+    .phones{max-width:300px;height:204px;transform:scale(.93);transform-origin:left top;margin-bottom:-12px}
+    .prd,.design,.wireframe,.flow,.logic,.roadmap{max-width:100%}
+    .trace-tape code{font-size:10.5px}
+    .trace-tape p{font-size:12.5px}
+    .evidence{margin-top:104px;padding-bottom:88px}
+    .evidence-head h2{font-size:clamp(37px,10vw,54px)}
+    .evidence-head p{font-size:14.5px}
+    .exhibit-caption h3{font-size:18px}
+    .exhibit-caption p{font-size:12.5px}
+    .well h2{font-size:clamp(38px,11vw,58px)}
+    .well-head p{font-size:14.5px}
+    .notes li{font-size:13px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;padding:0}
+    .tab{border-right:1px solid rgba(250,247,242,.08);border-bottom:1px solid rgba(250,247,242,.1)}
+    .tab:nth-child(2n){border-right:0}
+    .tab[aria-selected="true"]{border-bottom-color:var(--orange-2)}
+    .console-cmd{flex-direction:column;align-items:stretch;gap:14px}
+    .console-cmd .copy-btn{align-self:flex-start}
+    .console-foot{font-size:8px}
+    .final h2{font-size:clamp(40px,12vw,64px)}
+    .final-row p{font-size:14.5px}
+    .seal{width:142px;height:142px}
+    .seal .seal-main{font-size:19px}
+    .foot{gap:22px}
+  }
+  @media (max-width:430px){
+    .statement-title .stmt-keep{display:block}
+    .statement-title .stmt-break{display:none}
+  }
+  @media (max-width:380px){
+    .wrap{padding:0 14px}
+    .nav-links{padding-left:14px;padding-right:14px}
+    .hero-title{font-size:clamp(40px,13.8vw,56px)}
+    .phones{transform:scale(.8);height:178px;margin-bottom:-18px}
+    .market-sticky{right:0}
+    .receipt code{font-size:9.5px}
+    .station-meta{font-size:8.5px}
+    .trace-tape{padding:12px 14px}
+    .console-cmd code{font-size:10px}
+    .seal{width:132px;height:132px}
+  }
+  @media (hover:hover) and (pointer:fine){
+    .station-art:hover{transform:rotate(0) translateY(-3px)}
+    .exhibit:hover{transform:rotate(calc(var(--tilt,-1deg) + 1.2deg)) translateY(3px)}
+  }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua điều hướng</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="ios-spec — về đầu trang">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3.5v17M4.4 7.8l15.2 8.4M19.6 7.8 4.4 16.2"/></svg>
+      </span>
+      <span class="brand-txt"><b>ios-spec</b><span>spec-driven</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Chính">
+      <a href="#quy-trinh">Quy trình</a>
+      <a href="#tinh-nang">Bằng chứng</a>
+      <a href="#cai-dat">Cài đặt</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-install" href="#cai-dat">Cài ios-spec</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Mở menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="nav-progress" aria-hidden="true"><i id="navProgress"></i></div>
+</header>
+
+<main id="main">
+
+  <!-- ======================= 00 · MỐI ======================= -->
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <div class="hero-meta">
+        <span class="live"><i></i>ios-spec-driven v1</span>
+        <span class="mid">spec trước · code sau</span>
+        <span>07 bước · 04 IDE</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="title-line">Viết <span class="spec-word"><em>spec</em></span><span class="dot">.</span></span>
+        <span class="title-line">Rồi code<span class="dot">.</span></span>
+      </h1>
+
+      <div class="hero-lede-row">
+        <div>
+          <p class="lede">
+            Bộ skill cho <b>Claude Code, OpenCode, Trae và Agents</b>: research, PRD, Figma,
+            wireframe, flow, logic, roadmap. Mỗi bước dừng lại chờ bạn duyệt.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#cai-dat">Cài ios-spec</a>
+            <a class="btn btn-ghost" href="#quy-trinh">Đi qua 7 bước</a>
+            <span class="hint">≈ 30 giây</span>
+          </div>
+        </div>
+        <div class="hero-proofs" aria-label="Số liệu sản phẩm">
+          <div class="proof"><b>07<sup>/07</sup></b><small>bước · gate duyệt</small></div>
+          <div class="proof"><b>02</b><small>chiều · spec ↔ Figma</small></div>
+          <div class="proof"><b>29</b><small>skills · PRD → wireframe</small></div>
+        </div>
+      </div>
+
+      <div class="receipt">
+        <span class="receipt-tag">07 bước · 7 gate</span>
+        <div class="receipt-cmd">
+          <span class="prompt" aria-hidden="true">$</span>
+          <code id="copyText">uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven@dev ios-spec-driven install --ide claude</code>
+          <button class="copy-btn" id="copyBtn" type="button" aria-label="Sao chép lệnh cài đặt">Copy</button>
+        </div>
+        <span class="receipt-note">spec/ không bị đụng<br>require: uv · git</span>
+      </div>
+
+      <a class="scroll-cue" href="#ly-do"><span>kéo sợi chỉ</span><i aria-hidden="true"></i></a>
+    </div>
+    <svg class="thread hero-thread" aria-hidden="true" focusable="false"></svg>
+  </section>
+
+  <!-- ======================= 01 · LÝ DO ======================= -->
+  <section class="statement" id="ly-do">
+    <div class="wrap statement-inner">
+      <div class="folio"><span><b>00 → 01</b> · lý do</span><span>spec-driven / ios</span></div>
+      <h2 class="statement-title">Một dòng code <span class="stmt-keep">không sai.</span><br class="stmt-break">Sai là khi không ai biết<br><em>nó phục vụ điều gì.</em></h2>
+      <p class="statement-sub">
+        ios-spec bắt đầu trước khi code: research → PRD → Figma → wireframe → flow → logic →
+        roadmap. Bảy bước, bảy <code>gate</code>, một đường trace.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================= 02 · BẢY MẮC ======================= -->
+  <section class="line-scene" id="quy-trinh">
+    <div class="wrap">
+      <div class="line-head">
+        <div>
+          <div class="folio"><span><b>01 — 07</b> · quy trình</span><span>trace / gate</span></div>
+          <h2 style="margin-top:28px">Bảy bước.<br><em>Không nhảy cóc.</em></h2>
+        </div>
+        <div class="head-copy">
+          <span class="kicker">một sợi chỉ, bảy mắc</span>
+          <p style="margin-top:14px">Mỗi bước là một mắc trên sợi chỉ. Bước sau chỉ chạy khi bước trước đã <code>approved</code>. Không có đường tắt.</p>
+        </div>
+      </div>
+
+      <div class="stations" id="stations">
+        <svg class="thread stations-thread" aria-hidden="true" focusable="false"><path d=""/></svg>
+
+        <ol class="station-list">
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">01</span><span class="station-skill">ios-prd</span></div>
+              <h3>PRD</h3>
+              <p>Market research → PRD. iPhone là gốc; watchOS, widget, extension khai báo sau.</p>
+              <div class="station-meta"><code class="file">01-prd.md</code><span class="gate-label"><i></i>gate 01 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:-1.1deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="paper prd">
+                <span class="market-sticky">00-market.md · optional</span>
+                <div class="paper-head"><span>01-prd.md</span><span class="ok">approved</span></div>
+                <div class="prd-row"><span class="id">F-01</span><span>Onboarding 3 bước</span></div>
+                <div class="prd-row"><span class="id">F-02</span><span>Home: Today</span></div>
+                <div class="prd-row"><span class="id">F-03</span><span>Empty state</span></div>
+                <div class="prd-row muted"><span class="id">F-04</span><span>Settings</span></div>
+                <div class="prd-foot"><span>iPhone · base</span><span>watchOS · optional</span></div>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">01</span></span></div>
+          </li>
+
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">02</span><span class="station-skill">ios-design-direction</span></div>
+              <h3>Design direction</h3>
+              <p>Đọc Figma có sẵn, chốt foundations, components và 3 proof screens.</p>
+              <div class="station-meta"><code class="file">02-design-*</code><span class="gate-label"><i></i>gate 02 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:1deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="paper design">
+                <div class="paper-head"><span>design direction</span><span>DD-01</span></div>
+                <div class="design-grid">
+                  <div class="type-spec">Aa<small>Space Grotesk</small></div>
+                  <div class="chips"><i style="background:#E8560C"></i><i style="background:#FBE7D7"></i><i style="background:#1C1710"></i></div>
+                </div>
+                <div class="proof-row"><span class="proof-frame"></span><span class="proof-frame"></span><span class="proof-frame"></span></div>
+                <div class="design-foot"><span>3 proof screens</span><span>TOK · CMP</span></div>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">02</span></span></div>
+          </li>
+
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">03</span><span class="station-skill">ios-screens</span></div>
+              <h3>Screens</h3>
+              <p>Inventory đầy đủ: splash → onboarding → home → inner, kèm state matrix và copy deck.</p>
+              <div class="station-meta"><code class="file">03-screens/</code><span class="gate-label"><i></i>gate 03 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:-.9deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="phones">
+                <div class="phone p1"><div class="phone-ui"><i></i><i></i><i></i><i></i></div><small>SCR-01</small></div>
+                <div class="phone p2"><div class="phone-ui"><i></i><i></i><i></i><i></i></div><small>SCR-02</small></div>
+                <div class="phone p3"><div class="phone-ui"><i></i><i></i><i></i><i></i></div><small>SCR-03</small></div>
+                <span class="phone-tag">splash → onboarding → home</span>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">03</span></span></div>
+          </li>
+
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">04</span><span class="station-skill">ios-wireframe</span></div>
+              <h3>Wireframe</h3>
+              <p>Brief → vẽ Figma → self-review → sync node id về spec.</p>
+              <div class="station-meta"><code class="file">04-wireframes/</code><span class="gate-label"><i></i>gate 04 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:1.2deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="wireframe">
+                <span class="wf-node">WF-04</span>
+                <span class="wf-dim">375 × 812</span>
+                <div class="wf-bar"></div>
+                <div class="wf-title"></div>
+                <div class="wf-cols"><i></i><i></i><i></i></div>
+                <div class="wf-btn">primary</div>
+                <span class="wf-note">self-review ✓</span>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">04</span></span></div>
+          </li>
+
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">05</span><span class="station-skill">ios-flow</span></div>
+              <h3>Flow</h3>
+              <p>Luồng điều hướng và prototype links, nối các màn hình đã duyệt.</p>
+              <div class="station-meta"><code class="file">05-flows.md</code><span class="gate-label"><i></i>gate 05 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:-1deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="flow">
+                <div class="flow-row">
+                  <span class="flow-node">Home</span>
+                  <svg class="flow-arrow" viewBox="0 0 30 12"><path d="M1 6h26M22 1l5 5-5 5"/></svg>
+                  <span class="flow-node hot">Detail</span>
+                  <svg class="flow-arrow" viewBox="0 0 30 12"><path d="M1 6h26M22 1l5 5-5 5"/></svg>
+                  <span class="flow-node">Sheet</span>
+                </div>
+                <div class="flow-branch"><span class="flow-node">Empty</span><svg class="flow-arrow" viewBox="0 0 30 12"><path d="M1 6h26M22 1l5 5-5 5"/></svg><span class="flow-node">Onboarding</span></div>
+                <div class="flow-id"><span>FL-01 · prototype links</span><b>07 links</b></div>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">05</span></span></div>
+          </li>
+
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">06</span><span class="station-skill">ios-logic</span></div>
+              <h3>Logic</h3>
+              <p>Requirements, acceptance criteria, data model và edge cases.</p>
+              <div class="station-meta"><code class="file">06-logic/</code><span class="gate-label"><i></i>gate 06 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:1.1deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="paper logic">
+                <div class="paper-head"><span>FR-02 · logic</span><span>edge cases</span></div>
+                <div class="logic-table">
+                  <span class="head">state</span><span class="head">data</span><span class="head">result</span>
+                  <span>loading</span><span>empty</span><span class="yes">skeleton</span>
+                  <span>success</span><span>items</span><span class="yes">list</span>
+                  <span>error</span><span>nil</span><span class="no">retry</span>
+                  <span>offline</span><span>cache</span><span class="yes">banner</span>
+                </div>
+                <div class="logic-foot"><span>acceptance criteria · 12</span><span>data model · 04</span></div>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">06</span></span></div>
+          </li>
+
+          <li class="station">
+            <div class="station-copy">
+              <div class="station-top"><span class="station-num">07</span><span class="station-skill">ios-roadmap</span></div>
+              <h3>Roadmap</h3>
+              <p>Chia phase MVP và bàn giao cho <code>/q-plan</code>.</p>
+              <div class="station-meta"><code class="file">07-roadmap.md</code><span class="gate-label"><i></i>gate 07 · <b>approved</b></span></div>
+            </div>
+            <div class="station-art" style="--tilt:-1.2deg" aria-hidden="true">
+              <span class="pin"></span>
+              <div class="paper roadmap">
+                <div class="paper-head"><span>07-roadmap.md</span><span>MVP</span></div>
+                <div class="rm-row"><span>now</span><span class="rm-track"><i style="--w:62%"></i></span></div>
+                <div class="rm-row"><span>next</span><span class="rm-track"><i style="--w:84%"></i></span></div>
+                <div class="rm-row"><span>later</span><span class="rm-track"><i style="--w:38%"></i></span></div>
+                <div class="rm-foot"><span>phase 01 → 03</span><b>→ /q-plan</b></div>
+              </div>
+            </div>
+            <div class="gate" aria-hidden="true"><span class="gate-inner"><i class="gate-dot"></i><span class="gate-num">07</span></span></div>
+          </li>
+        </ol>
+
+        <div class="trace-tape">
+          <div class="tape-head"><span>trace.py scan</span><span>exit 0</span></div>
+          <code>✓ 07/07 gates · 0 broken IDs · 0 open CR</code>
+          <p>File chưa duyệt, ID đứt trace hoặc change request còn mở → chặn, không đi tiếp.</p>
+        </div>
+      </div>
+
+      <!-- 03 · BẰNG CHỨNG -->
+      <div class="evidence" id="tinh-nang">
+        <div class="evidence-head">
+          <div>
+            <div class="folio"><span><b>02</b> · bằng chứng</span><span>artifact / approved</span></div>
+            <h2 style="margin-top:28px">Tài liệu và Figma,<br><em>chặt tới từng ID.</em></h2>
+          </div>
+          <p>Bốn artifact giữ cho spec sống sau khi được duyệt. Tất cả treo trên cùng một sợi chỉ.</p>
+        </div>
+
+        <div class="clothesline">
+          <svg class="thread line-thread draw-thread" viewBox="0 0 1200 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path pathLength="1" d="M 10 34 C 120 24 220 42 340 30 C 460 18 540 40 680 28 C 820 16 900 38 1040 26 C 1120 20 1170 30 1200 22"/>
+          </svg>
+
+          <div class="exhibits">
+            <article class="exhibit" style="--drop:32px;--tilt:-1.3deg">
+              <span class="string" aria-hidden="true"></span>
+              <div class="exhibit-art" aria-hidden="true">
+                <div class="paper market">
+                  <div class="paper-head"><span>00-market.md</span><span>optional</span></div>
+                  <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="market-labels"><span>reviews</span><span>persona</span><span>KPI</span></div>
+                  <div class="market-foot"><span>source</span><b>→ 01-prd.md</b></div>
+                </div>
+              </div>
+              <div class="exhibit-caption">
+                <span class="lab">a / research</span>
+                <h3>Nghiên cứu trước khi viết</h3>
+                <p>Đối thủ, review App Store, persona và KPI nằm trong <b>00-market.md</b> — mọi dòng PRD trace được về nguồn, không viết spec từ trí nhớ.</p>
+              </div>
+            </article>
+
+            <article class="exhibit" style="--drop:84px;--tilt:1.1deg">
+              <span class="string" aria-hidden="true"></span>
+              <div class="exhibit-art" aria-hidden="true">
+                <div class="paper ledger">
+                  <div class="paper-head"><span>spec/ · live</span><span>07 IDs</span></div>
+                  <div class="tag-row"><span class="tag hot">SCR</span><span class="tag">WF</span><span class="tag">AST</span><span class="tag">FL</span><span class="tag">FR</span><span class="tag">PH</span><span class="tag">CR</span></div>
+                  <div class="lifecycle"><span>draft</span><i></i><span>review</span><i></i><span class="done">approved</span></div>
+                  <div class="stale">stale · 03-screens/SCR-04</div>
+                </div>
+              </div>
+              <div class="exhibit-caption">
+                <span class="lab">b / documents</span>
+                <h3>Tài liệu sống trong spec/</h3>
+                <p>Mỗi màn hình, trạng thái, câu chữ, asset có ID riêng và vòng đời draft → review → approved. Design đổi là file phụ thuộc bị đánh stale.</p>
+              </div>
+            </article>
+
+            <article class="exhibit" style="--drop:48px;--tilt:-.8deg">
+              <span class="string" aria-hidden="true"></span>
+              <div class="exhibit-art" aria-hidden="true">
+                <div class="figma-art">
+                  <div class="proof-stack">
+                    <span class="frame f1"></span><span class="frame f2"></span><span class="frame f3"></span>
+                  </div>
+                  <div class="figma-meta"><span>3 proof screens</span><b>scorecard ✓</b></div>
+                </div>
+              </div>
+              <div class="exhibit-caption">
+                <span class="lab">c / figma</span>
+                <h3>Agent vẽ Figma cho bạn</h3>
+                <p>Direction được chứng minh bằng <b>3 proof screens thật</b> trước khi lock. Wireframe có self-review, stress test và scorecard.</p>
+              </div>
+            </article>
+
+            <article class="exhibit" style="--drop:104px;--tilt:1.4deg">
+              <span class="string" aria-hidden="true"></span>
+              <div class="exhibit-art" aria-hidden="true">
+                <div class="paper sync-card">
+                  <div class="paper-head"><span>sync</span><span>2-way</span></div>
+                  <div class="sync-row">
+                    <span class="sync-box">spec/</span>
+                    <svg viewBox="0 0 80 18"><path d="M2 5h72M68 1l6 4-6 4M78 13H6M12 9l-6 4 6 4"/></svg>
+                    <span class="sync-box">figma</span>
+                  </div>
+                  <div class="sync-foot"><span>node id</span><span>variable</span><span>hex coverage</span></div>
+                </div>
+              </div>
+              <div class="exhibit-caption">
+                <span class="lab">d / sync</span>
+                <h3>Đồng bộ hai chiều, check liên tục</h3>
+                <p>Node id Figma sync ngược vào spec; màu, typography, spacing gắn variable. Hình ảnh đi theo một style art-direct, prompt nào cũng có coverage và mã hex.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 04 · GIẾNG TỐI ======================= -->
+  <section class="well" id="cai-dat">
+    <svg class="well-curve well-curve-top" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0,26 C360,100 1080,100 1440,26 L1440,90 L0,90 Z"/>
+    </svg>
+
+    <div class="well-body">
+      <svg class="thread well-thread draw-thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path pathLength="1" vector-effect="non-scaling-stroke" d="M50,0 C50,12 42,22 50,34 C58,46 58,58 50,70 C42,82 50,92 50,100"/>
+      </svg>
+
+      <div class="wrap well-inner">
+        <div class="well-head">
+          <div class="folio"><span><b>03</b> · cài đặt</span><span>install / 30s</span></div>
+          <h2>Một lệnh.<br><em>Ba mươi giây.</em></h2>
+          <p>Chạy trong thư mục dự án iOS, chọn IDE, rồi gọi <code>/ios-spec</code>.</p>
+        </div>
+
+        <div class="well-grid">
+          <ul class="notes">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Cài lại bao nhiêu lần cũng không chạm vào thư mục <code>spec/</code> của bạn.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Từ bước 2 cần file Figma có sẵn vài màn hình — mở plugin <code>figma-agent-UI</code> và kết nối.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Homepage tiếng Việt, nhưng toàn bộ spec output là <code>English</code>.</span></li>
+          </ul>
+
+          <div class="console">
+            <div class="console-top"><b>terminal / install</b><span>v1 · dev</span></div>
+            <div class="tabs" role="tablist" aria-label="Chọn IDE">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-ide="claude" id="tab-claude" aria-controls="installCmd">Claude Code</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-ide="opencode" id="tab-opencode" aria-controls="installCmd" tabindex="-1">OpenCode</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-ide="trae" id="tab-trae" aria-controls="installCmd" tabindex="-1">Trae</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-ide="agents" id="tab-agents" aria-controls="installCmd" tabindex="-1">Agents</button>
+            </div>
+            <div class="console-cmd">
+              <code id="installCmd" role="tabpanel" aria-labelledby="tab-claude"><span class="p">$&nbsp;</span>uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven@dev ios-spec-driven install --ide claude</code>
+              <button class="copy-btn" id="copyBtn2" type="button" aria-label="Sao chép lệnh cài đặt">Copy</button>
+            </div>
+            <div class="console-foot"><span>spec/ của bạn không bị đụng</span><span>require: uv · git</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="well-curve well-curve-bottom" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <rect width="1440" height="90"/>
+      <path d="M0,90 L0,58 C480,0 960,0 1440,58 L1440,90 Z"/>
+    </svg>
+  </section>
+
+  <!-- ======================= 05 · NÚT THẮT ======================= -->
+  <section class="final">
+    <div class="wrap final-inner">
+      <div class="folio"><span><b>04</b> · handoff</span><span>approved / 07</span></div>
+      <h2>Đừng viết code<br>khi chưa có <em>spec</em>.</h2>
+      <div class="final-row">
+        <p>Để agent làm văn thư — research, PRD, Figma, wireframe, roadmap. <b>Bạn giữ quyền duyệt từng bước.</b></p>
+        <a class="seal" href="#cai-dat" aria-label="Cài ios-spec — về phần cài đặt">
+          <span class="seal-top">07/07 · approved</span>
+          <span class="seal-main">Cài<br>ios-spec</span>
+          <span class="seal-bottom">≈ 30 giây</span>
+        </a>
+      </div>
+    </div>
+    <svg class="thread final-thread" aria-hidden="true" focusable="false"></svg>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="foot-brand">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v17M4.4 7.8l15.2 8.4M19.6 7.8 4.4 16.2"/></svg></span>
+        <b>ios-spec</b>
+      </div>
+      <span class="lbl">spec trước · code sau</span>
+    </div>
+    <div class="foot-col">
+      <div class="lbl">Pipeline</div>
+      <a href="#quy-trinh">Quy trình</a>
+      <a href="#tinh-nang">Bằng chứng</a>
+      <a href="#cai-dat">Cài đặt</a>
+    </div>
+    <div class="foot-col foot-repo">
+      <div class="lbl">Repo</div>
+      <a href="https://github.com/nguyennamkkb/ios-spec-driven">github.com/nguyennamkkb/ios-spec-driven</a>
+    </div>
+    <div class="foot-note">© 2026 ios-spec-driven<br>Space Grotesk · Playfair · JetBrains Mono</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var docEl = document.documentElement;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var motionReady = false;
+  setTimeout(function(){ if (!motionReady) docEl.classList.remove('js'); }, 2600);
+
+  /* ---------- IDE tabs ---------- */
+  var base = 'uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven@dev ios-spec-driven install --ide ';
+  var cmdEl = document.getElementById('installCmd');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  function selectTab(tab){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    if (cmdEl){
+      cmdEl.innerHTML = '<span class="p">$&nbsp;</span>' + base + tab.getAttribute('data-ide');
+      cmdEl.setAttribute('aria-labelledby', tab.id);
+      cmdEl.classList.remove('is-swapping');
+      void cmdEl.offsetWidth;
+      cmdEl.classList.add('is-swapping');
+    }
+  }
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ selectTab(tab); });
+    tab.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var dir = e.key === 'ArrowRight' ? 1 : -1;
+      var next = tabs[(i + dir + tabs.length) % tabs.length];
+      next.focus();
+      selectTab(next);
+      e.preventDefault();
+    });
+  });
+
+  /* ---------- Copy ---------- */
+  var timers = {};
+  function flash(btn){
+    var original = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', original);
+    btn.textContent = 'Đã copy ✓';
+    clearTimeout(timers[btn.id]);
+    timers[btn.id] = setTimeout(function(){ btn.textContent = original; }, 1600);
+  }
+  function bindCopy(btnId, getText){
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function(){
+      var text = getText();
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ flash(btn); }, function(){ flash(btn); });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        flash(btn);
+      }
+    });
+  }
+  bindCopy('copyBtn', function(){ return document.getElementById('copyText').textContent; });
+  bindCopy('copyBtn2', function(){ return (cmdEl.textContent || '').replace(/^\$\s*/, ''); });
+
+  /* ---------- Mobile nav ---------- */
+  var burger = document.getElementById('burger');
+  var links = document.getElementById('navLinks');
+  if (burger && links){
+    function closeMenu(){
+      links.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Mở menu');
+    }
+    burger.addEventListener('click', function(){
+      var open = links.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    });
+    links.addEventListener('click', function(e){
+      if (e.target.tagName === 'A') closeMenu();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && links.classList.contains('open')){
+        closeMenu(); burger.focus();
+      }
+    });
+    document.addEventListener('pointerdown', function(e){
+      if (!links.classList.contains('open')) return;
+      if (!links.contains(e.target) && !burger.contains(e.target)) closeMenu();
+    });
+  }
+
+  /* ---------- Helpers ---------- */
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  function smoothPath(points, tension){
+    tension = tension || .45;
+    if (points.length < 2) return '';
+    var d = 'M ' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+    for (var i = 0; i < points.length - 1; i++){
+      var p0 = points[i - 1] || points[i];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || p2;
+      var c1x = p1.x + (p2.x - p0.x) * tension / 3;
+      var c1y = p1.y + (p2.y - p0.y) * tension / 3;
+      var c2x = p2.x - (p3.x - p1.x) * tension / 3;
+      var c2y = p2.y - (p3.y - p1.y) * tension / 3;
+      d += ' C ' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ' ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ' ' + p2.x.toFixed(2) + ' ' + p2.y.toFixed(2);
+    }
+    return d;
+  }
+  function ensurePath(svg){
+    var p = svg.querySelector('path');
+    if (!p){
+      p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      svg.appendChild(p);
+    }
+    return p;
+  }
+  function sizeSvg(svg, w, h){
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+  }
+
+  /* ---------- Hero thread: a single clean line in the margin ---------- */
+  var hero = document.querySelector('.hero');
+  var heroSvg = document.querySelector('.hero-thread');
+  function drawHeroThread(){
+    if (!hero || !heroSvg) return;
+    var hr = hero.getBoundingClientRect();
+    if (!hr.width || !hr.height) return;
+    sizeSvg(heroSvg, hr.width, hr.height);
+    var meta = hero.querySelector('.hero-meta');
+    var h1 = hero.querySelector('.hero-title');
+    if (!meta || !h1) return;
+    var contentLeft = meta.getBoundingClientRect().left - hr.left;
+    var x = contentLeft - 28;
+    if (hr.width < 1100 || x < 24){
+      heroSvg.innerHTML = '';
+      return;
+    }
+    var h1r = h1.getBoundingClientRect();
+    var endY = h1r.bottom - hr.top + 20;
+    var d = 'M ' + x.toFixed(1) + ' 0';
+    d += ' C ' + (x - 5).toFixed(1) + ' ' + (endY * .22).toFixed(1) + ' ' + (x + 5).toFixed(1) + ' ' + (endY * .42).toFixed(1) + ' ' + x.toFixed(1) + ' ' + (endY * .6).toFixed(1);
+    d += ' C ' + (x - 5).toFixed(1) + ' ' + (endY * .78).toFixed(1) + ' ' + (x + 4).toFixed(1) + ' ' + (endY * .9).toFixed(1) + ' ' + x.toFixed(1) + ' ' + endY.toFixed(1);
+    d += ' C ' + (x + 8).toFixed(1) + ' ' + (endY + 11).toFixed(1) + ' ' + (x + 19).toFixed(1) + ' ' + (endY + 9).toFixed(1) + ' ' + (x + 23).toFixed(1) + ' ' + (endY - 2).toFixed(1);
+    var p = ensurePath(heroSvg);
+    p.setAttribute('pathLength', '1');
+    p.setAttribute('d', d);
+    if (reduceMotion){
+      heroSvg.classList.add('is-drawn');
+    } else {
+      setTimeout(function(){ heroSvg.classList.add('is-drawn'); }, 220);
+    }
+  }
+
+  /* ---------- Final thread: tie around the seal ---------- */
+  var finalSec = document.querySelector('.final');
+  var finalSvg = document.querySelector('.final-thread');
+  var seal = document.querySelector('.seal');
+  function drawFinalThread(){
+    if (!finalSec || !finalSvg || !seal) return;
+    var fr = finalSec.getBoundingClientRect();
+    var sr = seal.getBoundingClientRect();
+    if (!fr.width || !fr.height || !sr.width) return;
+    sizeSvg(finalSvg, fr.width, fr.height);
+    var cx = sr.left - fr.left + sr.width / 2;
+    var cy = sr.top - fr.top + sr.height / 2;
+    var r = seal.offsetWidth / 2 + 12;
+    var laneX = cx - r;
+    var d = 'M ' + (fr.width * .5).toFixed(1) + ' 0';
+    d += ' C ' + (fr.width * .6).toFixed(1) + ' 52 ' + (laneX - 30).toFixed(1) + ' 96 ' + laneX.toFixed(1) + ' 186';
+    d += ' C ' + (laneX + 6).toFixed(1) + ' ' + (cy * .62).toFixed(1) + ' ' + laneX.toFixed(1) + ' ' + (cy - 90).toFixed(1) + ' ' + laneX.toFixed(1) + ' ' + cy.toFixed(1);
+    d += ' C ' + laneX.toFixed(1) + ' ' + (cy - r).toFixed(1) + ' ' + cx.toFixed(1) + ' ' + (cy - r).toFixed(1) + ' ' + cx.toFixed(1) + ' ' + (cy - r).toFixed(1);
+    d += ' C ' + (cx + r).toFixed(1) + ' ' + (cy - r).toFixed(1) + ' ' + (cx + r).toFixed(1) + ' ' + cy.toFixed(1) + ' ' + (cx + r).toFixed(1) + ' ' + cy.toFixed(1);
+    d += ' C ' + (cx + r).toFixed(1) + ' ' + (cy + r).toFixed(1) + ' ' + cx.toFixed(1) + ' ' + (cy + r).toFixed(1) + ' ' + cx.toFixed(1) + ' ' + (cy + r).toFixed(1);
+    d += ' C ' + (cx - r).toFixed(1) + ' ' + (cy + r).toFixed(1) + ' ' + (cx - r).toFixed(1) + ' ' + cy.toFixed(1) + ' ' + laneX.toFixed(1) + ' ' + cy.toFixed(1);
+    var p = ensurePath(finalSvg);
+    p.setAttribute('pathLength', '1');
+    p.setAttribute('d', d);
+    if (reduceMotion) finalSvg.classList.add('is-drawn');
+  }
+  if ('IntersectionObserver' in window && finalSvg){
+    var finalIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          finalSvg.classList.add('is-drawn');
+          finalIO.disconnect();
+        }
+      });
+    }, { threshold: .1 });
+    finalIO.observe(finalSvg);
+  } else if (finalSvg){
+    finalSvg.classList.add('is-drawn');
+  }
+
+  /* ---------- Pipeline thread ---------- */
+  var stations = document.getElementById('stations');
+  var stationsSvg = stations ? stations.querySelector('.stations-thread') : null;
+  var stationPath = stationsSvg ? ensurePath(stationsSvg) : null;
+  var stationDots = Array.prototype.slice.call(document.querySelectorAll('.gate-dot'));
+  var stationLen = 0;
+
+  function buildStations(){
+    if (!stations || !stationsSvg || !stationPath || !stationDots.length) return;
+    var r = stations.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    sizeSvg(stationsSvg, r.width, r.height);
+    var pts = [];
+    stationDots.forEach(function(dot){
+      var dr = dot.getBoundingClientRect();
+      pts.push({ x: dr.left - r.left + dr.width / 2, y: dr.top - r.top + dr.height / 2 });
+    });
+    if (!pts.length) return;
+    var start = { x: pts[0].x, y: 0 };
+    var end = { x: pts[pts.length - 1].x, y: r.height - 6 };
+    var all = [start].concat(pts, [end]);
+    stationPath.setAttribute('d', smoothPath(all, .38));
+    stationLen = stationPath.getTotalLength();
+    stationPath.style.strokeDasharray = stationLen;
+    stationPath.style.strokeDashoffset = stationLen;
+    updateStations();
+  }
+
+  function updateStations(){
+    if (!stations || !stationPath || !stationDots.length) return;
+    if (reduceMotion){
+      stationPath.style.strokeDashoffset = '0';
+      stationDots.forEach(function(dot){
+        var gate = dot.closest('.gate');
+        if (gate) gate.classList.add('is-on');
+      });
+      return;
+    }
+    var r = stations.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var start = vh * .74;
+    var end = vh * .68;
+    var p = clamp((start - r.top) / (r.height + start - end), 0, 1);
+    stationPath.style.strokeDashoffset = (stationLen * (1 - p)).toFixed(2);
+    stationDots.forEach(function(dot, i){
+      var dr = dot.getBoundingClientRect();
+      var y = dr.top - r.top + dr.height / 2;
+      var frac = y / r.height;
+      if (p >= frac - .012){
+        var gate = dot.closest('.gate');
+        if (gate) gate.classList.add('is-on');
+      }
+    });
+  }
+
+  /* ---------- Scroll progress + active nav ---------- */
+  var navProgress = document.getElementById('navProgress');
+  var navAnchors = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var navSections = [
+    { id: 'quy-trinh', el: document.getElementById('quy-trinh') },
+    { id: 'tinh-nang', el: document.getElementById('tinh-nang') },
+    { id: 'cai-dat', el: document.getElementById('cai-dat') }
+  ];
+  var lastNav = '__none';
+  var queued = false;
+  function onScroll(){
+    var max = docEl.scrollHeight - window.innerHeight;
+    var progress = max > 0 ? clamp(window.pageYOffset / max, 0, 1) : 0;
+    if (navProgress) navProgress.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
+    var active = '';
+    var anchor = window.innerHeight * .46;
+    navSections.forEach(function(s){
+      if (s.el && s.el.getBoundingClientRect().top <= anchor) active = s.id;
+    });
+    if (active !== lastNav){
+      lastNav = active;
+      navAnchors.forEach(function(a){
+        a.classList.toggle('is-active', a.getAttribute('href') === '#' + active);
+      });
+    }
+    updateStations();
+    queued = false;
+  }
+  function requestScroll(){
+    if (!queued){ queued = true; requestAnimationFrame(onScroll); }
+  }
+  window.addEventListener('scroll', requestScroll, { passive: true });
+
+  /* ---------- Draw threads ---------- */
+  if ('IntersectionObserver' in window){
+    var drawIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('in');
+          drawIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .08, rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('.draw-thread'), function(el){ drawIO.observe(el); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll('.draw-thread'), function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- Hero / final threads on load + resize ---------- */
+  function drawAll(){
+    drawHeroThread();
+    drawFinalThread();
+    buildStations();
+  }
+
+  drawAll();
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ drawAll(); });
+  }
+  window.addEventListener('load', function(){ drawAll(); requestScroll(); });
+  var resizeTimer;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ drawAll(); onScroll(); }, 160);
+  });
+
+  /* ---------- Fine-pointer paper tilt ---------- */
+  var receipt = document.querySelector('.receipt');
+  if (receipt && finePointer && !reduceMotion){
+    hero.addEventListener('pointermove', function(e){
+      var hr = hero.getBoundingClientRect();
+      var x = (e.clientX - hr.left) / hr.width - .5;
+      receipt.style.setProperty('--pr', (x * 1.2).toFixed(2) + 'px');
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function(){ receipt.style.setProperty('--pr', '0px'); });
+  }
+
+  /* ---------- Ready ---------- */
+  requestScroll();
+  motionReady = true;
+})();
+</script>
+</body>
+</html>
