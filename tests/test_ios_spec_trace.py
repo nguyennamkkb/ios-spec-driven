@@ -146,7 +146,7 @@ def build(market=True, n_onb=N_ONB):
         f"\n## 3. Personas\n\n### PER-01 · Busy parent\n{per_trace}Status: active\n"
         f"\n## 4. Features\n\n### F-01 · Quick log\nTrace: {f1_trace}\nPriority: Must\nRelease: MVP\n{kpi}"
         "\n### F-02 · Glance widget\nTrace: PER-01\nPriority: Should\nRelease: v1.1\nTarget: widget\n"
-        "\n## 5. Non-functional requirements\n\n### NFR-01 · Minimum iOS\nTrace: PER-01\n" +
+        "\n## 5. Non-functional requirements\n\n### NFR-01 · Minimum iOS\nTrace: PER-01\nBehaviour: none\n" +
         heads("6. Release plan", "7. Out of scope", "8. Value vocabulary", "Open questions") + tail(),
         "02-design-direction.md": fm("02-design-direction", ["01-prd"]).replace(
             "updated:", "figma: AbC123 · Calm app\nupdated:") + "# DD\n" +
@@ -171,12 +171,23 @@ def build(market=True, n_onb=N_ONB):
         f"\n### FL-03 · First launch\nTrace: F-01\n{onb_edges}" +
         heads("4. Overall map") + tail(),
         "06-logic/FR-core.md": fm("06-logic/FR-core", ["01-prd"]) + "# FR\n"
-        f"\n## Requirements\n\n### FR-001 · Save entry\nTrace: SCR-{home_n:02d}.B01\n\n#### FR-001.AC1 · Saved\n"
-        f"\n### FR-002 · Widget count\nTrace: SCR-{widget_n:02d}.B01\n\nShows WF-SCR-{widget_n:02d}.S-placeholder until data loads.\n"
+        f"\n## Requirements\n\n### FR-001 · Save entry\nTrace: SCR-{home_n:02d}.B01\nData: DM-01\n"
+        f"\n#### FR-001.AC1 · Saved\n"
+        f"\n### FR-002 · Widget count\nTrace: SCR-{widget_n:02d}.B01\nData: none\n\n"
+        f"Shows WF-SCR-{widget_n:02d}.S-placeholder until data loads.\n"
         f"\n#### FR-002.AC1 · Count\n"
-        f"\n### FR-003 · Widget opens the app\nTrace: FL-02.E01\n\n#### FR-003.AC1 · Lands on Home\n" + tail(),
+        f"\n### FR-003 · Widget opens the app\nTrace: FL-02.E01\nData: none\n\n#### FR-003.AC1 · Lands on Home\n"
+        "\n## Logic diagram\n\n```mermaid\nflowchart TD\n"
+        f"  FR_001[\"FR-001 · Save entry\"] --> DM_01[\"DM-01 · Entry\"]\n"
+        f"  SCR_{home_n:02d}_B01[\"SCR-{home_n:02d}.B01 · block\"] --> FR_001\n"
+        f"  FR_002[\"FR-002 · Widget count\"] --> WF_SCR_{widget_n:02d}_S_placeholder[\"WF-SCR-{widget_n:02d}.S-placeholder · loading\"]\n"
+        f"  SCR_{widget_n:02d}_B01[\"SCR-{widget_n:02d}.B01 · block\"] --> FR_002\n"
+        f"  FR_003[\"FR-003 · Widget opens the app\"] --> FL_02_E01[\"FL-02.E01 · tap widget\"]\n"
+        "```\n" + tail(),
         "06-logic/data-model.md": fm("06-logic/data-model", ["01-prd"]) + "# Data\n"
-        "\n## Entities\n\n### DM-01 · Entry\nTrace: FR-001\n" + heads("Storage") + tail(),
+        "\n## Entities\n\n### DM-01 · Entry\nTrace: FR-001\n"
+        "\n## Diagram\n\n```mermaid\nflowchart LR\n  DM_01[\"DM-01 · Entry\"]\n```\n"
+        + heads("Storage") + tail(),
         "07-roadmap.md": fm("07-roadmap", ["01-prd"]) + "# Roadmap\n" +
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
@@ -402,7 +413,137 @@ class TraceScan(unittest.TestCase):
         self.assert_error(files, "WF-SCR-08.S-empty has no FR saying when it shows")
         files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
             "#### FR-001.AC1 · Saved\n", "#### FR-001.AC1 · Saved\n\nWith no entries the screen shows WF-SCR-08.S-empty.\n", 1)
+        self.assert_error(files, "the map does not show WF-SCR-08.S-empty")
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
+            "  FR_001[\"FR-001",
+            "  FR_001 --> WF_SCR_08_S_empty[\"WF-SCR-08.S-empty · no entries\"]\n  FR_001[\"FR-001", 1)
         self.assert_clean(files)
+
+    def test_logic_diagram_is_required(self):
+        files = build()
+        text = files["06-logic/FR-core.md"]
+        files["06-logic/FR-core.md"] = text.replace("## Logic diagram", "## Map", 1)
+        self.assert_error(files, "missing heading ## Logic diagram")
+
+    def test_logic_diagram_nodes_need_real_ids(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
+            "flowchart TD\n", "flowchart TD\n  NODE[\"FR-099 · invented\"]\n", 1)
+        self.assert_error(files, "FR-099 is not defined in the spec")
+
+    def test_logic_diagram_must_be_mermaid(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
+            "```mermaid\nflowchart TD", "```text\ndigraph {", 1)
+        self.assert_error(files, "needs a ```mermaid block")
+
+    def test_logic_diagram_must_open_with_a_diagram_type(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
+            "flowchart TD", "boxes and arrows", 1)
+        self.assert_error(files, "must start with flowchart | graph | stateDiagram | erDiagram")
+
+    def test_data_model_needs_its_diagram(self):
+        files = build()
+        files["06-logic/data-model.md"] = files["06-logic/data-model.md"].replace("## Diagram", "## Map", 1)
+        self.assert_error(files, "missing heading ## Diagram")
+
+    def test_fr_declares_the_data_it_touches(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace("Trace: SCR-08.B01\nData: DM-01\n",
+                                                                           "Trace: SCR-08.B01\n", 1)
+        self.assert_error(files, "needs a 'Data: DM-NN' line")
+
+    def test_data_must_name_dm_ids(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace("Data: DM-01", "Data: SCR-08", 1)
+        self.assert_error(files, "Data must name DM ids, not SCR-08")
+
+    def test_data_must_exist(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace("Data: DM-01", "Data: DM-07", 1)
+        self.assert_error(files, "Data names DM-07, which is not defined")
+
+    def test_edge_with_payload_needs_an_fr(self):
+        files = build()
+        files["05-flows.md"] = files["05-flows.md"].replace(
+            "From: ENTRY:launch\nTo: SCR-08\nNav: tab\n",
+            "From: ENTRY:launch\nTo: SCR-08\nNav: tab\nCondition: none\nData: today's entry\n", 1)
+        self.assert_error(files, "FL-01.E01 (carries data) has no FR")
+
+    def test_edge_with_a_condition_needs_an_fr(self):
+        files = build()
+        files["05-flows.md"] = files["05-flows.md"].replace(
+            "From: ENTRY:launch\nTo: SCR-08\nNav: tab\n",
+            "From: ENTRY:launch\nTo: SCR-08\nNav: tab\nCondition: entry not logged yet\nData: none\n", 1)
+        self.assert_error(files, "FL-01.E01 (condition) has no FR")
+
+    def test_light_only_spec_needs_one_appearance_set(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "market: researched", "market: researched")
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "updated:", "appearances: light\nupdated:", 1)
+        for rel in list(files):
+            if rel.startswith("03-screens/SCR-"):
+                text = files[rel].replace("| placeholder | Dark |", "| placeholder | Light |") \
+                    .replace("· Placeholder · Dark", "· Placeholder · Light")
+                files[rel] = "\n".join(l for l in text.splitlines() if "| Dark |" not in l) + "\n"
+        self.assert_clean(files)
+
+    def test_undeclared_appearance_is_an_error(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "updated:", "appearances: light\nupdated:", 1)
+        self.assert_error(files, "is not declared in 02-design-direction.md appearances")
+
+    def test_appearance_value_must_be_dark_or_light(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "updated:", "appearances: dim\nupdated:", 1)
+        self.assert_error(files, "appearances 'dim' is not dark or light")
+
+    def test_proof_needs_two_distinct_frames(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "| Today | daily anchor | F-01, PER-01 | DD-01 | 5:1 | 5:2 | pass |",
+            "| Today | daily anchor | F-01, PER-01 | DD-01 | 5:1 | 5:1 | pass |", 1)
+        self.assert_error(files, "reuse the same node id")
+
+    def test_built_from_cannot_claim_a_future_version(self):
+        files = build()
+        files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace("01-prd@1.0", "01-prd@2.0", 1)
+        self.assert_error(files, "built_from claims 01-prd@2.0")
+
+    def test_layer_six_requires_approved_inputs(self):
+        files = build()
+        files["01-prd.md"] = files["01-prd.md"].replace("status: approved", "status: review", 1)
+        self.assert_error(files, "built from 01-prd@1.0 which is review")
+
+    def test_nfr_can_declare_that_it_carries_no_behaviour(self):
+        files = build()
+        res = self.scan(files)
+        self.assertNotIn("NFR-01 is named by no FR", res.stdout)
+
+    def test_ready_passes_on_a_complete_spec(self):
+        res = self.scan(build(), "ready")
+        self.assertEqual(0, res.returncode, res.stdout)
+        self.assertIn("READY", res.stdout)
+
+    def test_ready_blocks_without_a_roadmap(self):
+        files = build()
+        del files["07-roadmap.md"]
+        res = self.scan(files, "ready")
+        self.assertEqual(1, res.returncode, res.stdout)
+        self.assertIn("NOT READY", res.stdout)
+        self.assertIn("07-roadmap.md has no phases", res.stdout)
+
+    def test_ready_blocks_on_an_unapproved_file(self):
+        files = build()
+        files[WF_HOME] = files[WF_HOME].replace("status: approved", "status: review", 1)
+        res = self.scan(files, "ready")
+        self.assertEqual(1, res.returncode, res.stdout)
+        self.assertIn("04-wireframes/WF-SCR-08-home.md: review", res.stdout)
 
     def test_widget_needs_a_placeholder_state(self):
         files = build()

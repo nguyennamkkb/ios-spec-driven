@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""ios-trace v1.11 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""ios-trace v1.12 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
 Commands:
   trace.py scan [--layer N]          scan, check, write registry + matrix (exit 1 on errors)
   trace.py gate <spec> [<spec> ...]  check that files/folders are approved
+  trace.py ready                     go/no-go: is this spec complete enough to build? (exit 1 when not)
   trace.py next-id <TYPE>            next ID: F, SCR, FR, KPI, SCR-05.B, FL-02.E, FR-018.AC, PH-09.T ...
   trace.py context <ID>              related IDs (up/down) with file:line
   trace.py mark-stale                write status: stale into the frontmatter of drifted files
@@ -104,8 +105,8 @@ REQUIRED_HEADINGS = {
                   "Adaptivity", "Figma index", "Direction check", "Self-check", "Changelog"],
     "flows": ["1. Entry points", "2. Navigation structure", "3. Flows", "4. Overall map",
               "Self-check", "Changelog"],
-    "fr": ["Requirements", "Self-check", "Changelog"],
-    "datamodel": ["Entities", "Storage", "Self-check", "Changelog"],
+    "fr": ["Requirements", "Logic diagram", "Self-check", "Changelog"],
+    "datamodel": ["Entities", "Diagram", "Storage", "Self-check", "Changelog"],
     "roadmap": ["1. Overview", "2. Dependency graph", "3. Phases", "4. Risks",
                 "Self-check", "Changelog"],
     "assets": ["Changelog"],
@@ -130,6 +131,14 @@ WF_STATES = {"default", "empty", "loading", "error", "success", "offline", "perm
 CHECK_ONLY_STATES = {"largest-text"}
 # ENTRY points the system opens with data the app has to read (deep link, payload) — each needs an FR.
 DATA_ENTRIES = {"notification", "widget", "deeplink", "shortcut", "live-activity", "extension"}
+# Values that mean "nothing here" in Data: / Condition: fields.
+NONE_VALUES = {"", "-", "—", "n/a", "no", "none", "nothing"}
+# A logic map (06-logic, conventions 13.7): a ```mermaid block whose every node label carries a spec ID.
+MERMAID_FENCE = "mermaid"
+MERMAID_RE = re.compile(r"^\s*(flowchart|graph|stateDiagram(?:-v2)?|erDiagram)\b")
+# An FR that says Data: none but writes something is a data-model hole in disguise (warning).
+PERSIST_RE = re.compile(r"\b(persist\w*|autosave\w*|stored|stores|writing|writes|written|record\w*)\b",
+                        re.IGNORECASE)
 
 
 def have_states(rows):
@@ -545,6 +554,13 @@ class Model:
         fm = self.prd.fm if self.prd else {}
         self.market_mode = clean_enum(fm.get("market", "researched")) or "researched"
         self.targets = split_list(fm.get("targets", "")) or [BASE_TARGET]
+        # Appearances the product ships (02-design-direction `appearances:`, conventions 13.3):
+        # dark, light by default; one value means the product is single-appearance and only that
+        # frame set is required — no rule has to be broken to build a light-only app.
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        self.appearance_values = split_list((dd.fm.get("appearances", "") if dd else "") or "dark, light")
+        valid = [v.strip().title() for v in self.appearance_values if v.strip().title() in APPEARANCES]
+        self.appearances = valid or ["Dark", "Light"]
         self.optional_targets = [t for t in self.targets if t != BASE_TARGET]
         self.trace_rules = TRACE_RULES_NO_MARKET if self.market_mode == "skipped" else TRACE_RULES
         self._build_graph()
@@ -602,7 +618,12 @@ class Model:
     def of_type(self, t, active_only=True):
         return [it for it in self.by_id.values() if it.type == t and (it.active or not active_only)]
 
-    def stale_files(self):
+    def pin_issues(self):
+        """(file, name, declared, current, kind) for every built_from that does not match reality.
+
+        kind 'stale': the upstream moved on since this file was written.
+        kind 'ahead': the file claims a version the upstream does not have (a false claim).
+        """
         out = []
         for f in self.files:
             for entry in f.built_from:
@@ -611,9 +632,17 @@ class Model:
                 if up is None or not up.version:
                     continue
                 rec = parse_version(ver)
-                if rec and up.version > rec:
-                    out.append((f, name, ver, ".".join(map(str, up.version))))
+                if not rec:
+                    continue
+                cur = ".".join(map(str, up.version))
+                if up.version > rec:
+                    out.append((f, name.strip(), ver, cur, "stale"))
+                elif up.version < rec:
+                    out.append((f, name.strip(), ver, cur, "ahead"))
         return out
+
+    def stale_files(self):
+        return [(f, n, v, c) for (f, n, v, c, kind) in self.pin_issues() if kind == "stale"]
 
     # ------------------------------------------------------------ checks
     def check(self):
@@ -633,11 +662,17 @@ class Model:
         self._check_assets(r)
         self._check_coverage(r)
         self._check_flows(r)
+        self._check_logic(r)
         self._check_roadmap(r)
         self._check_fanin(r)
         self._check_cr(r)
-        for (f, name, ver, cur) in self.stale_files():
-            r.warn(f"[stale] {f.rel}: written from {name}@{ver}, current is {cur}")
+        self._check_pin_gate(r)
+        for (f, name, ver, cur, kind) in self.pin_issues():
+            if kind == "stale":
+                r.warn(f"[stale] {f.rel}: written from {name}@{ver}, current is {cur}")
+            else:
+                r.err(f"[pin] {f.rel}: built_from claims {name}@{ver} but {name} is {cur} — a file cannot be "
+                      f"built from a version that does not exist", KIND_LAYER.get(f.kind, 0))
         return r
 
     def _check_files(self, r):
@@ -958,10 +993,11 @@ class Model:
                 continue
             rows = self._table_dicts(self._section(f, "States"))
             have = {(clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))) for x in rows}
-            need = [("default", "Dark"), ("default", "Light")]
+            posts = " or ".join(self.appearances)
+            need = [("default", ap) for ap in self.appearances]
             for st, ap in need:
                 if (st, ap) not in have:
-                    r.err(f"[states] {f.rel}: ## States has no '{st}' row in {ap}", 3)
+                    r.err(f"[states] {f.rel}: ## States has no '{st}' row in {ap} (declared: {posts})", 3)
             for x in rows:
                 st, ap = clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))
                 if st in CHECK_ONLY_STATES:
@@ -970,7 +1006,10 @@ class Model:
                 if not STATE_RE.match(st):
                     r.err(f"[states] {f.rel}: state '{st}' must be lowercase words joined by '-'", 3)
                 if ap not in APPEARANCES:
-                    r.err(f"[states] {f.rel}: appearance '{ap}' must be Dark or Light", 3)
+                    r.err(f"[states] {f.rel}: appearance '{ap}' must be dark or light", 3)
+                elif ap not in self.appearances:
+                    r.err(f"[states] {f.rel}: appearance '{ap}' is not declared in 02-design-direction.md "
+                          f"appearances: {', '.join(self.appearances)}", 3)
                 frame, node = x.get("frame", "").strip(), x.get("node", "").strip()
                 prefix = f"{s.id} · {name} · "
                 if not (frame.startswith(prefix) and frame.endswith(f" · {ap}")):
@@ -1002,6 +1041,16 @@ class Model:
 
     def _check_direction(self, r):
         """Screens and wireframes are checked against the approved design direction, file by file."""
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if dd:
+            declared = self.appearance_values
+            if not declared:
+                r.err("[appearance] 02-design-direction.md needs appearances: dark, light", 2)
+            bad = [v for v in declared if v.strip().title() not in APPEARANCES]
+            for v in bad:
+                r.err(f"[appearance] 02-design-direction.md: appearances '{v}' is not dark or light", 2)
+            if len({v.strip().title() for v in declared}) != len(declared):
+                r.err("[appearance] 02-design-direction.md: appearances lists the same value twice", 2)
         for f in self.files:
             layer = {"screen": 3, "wireframe": 4}.get(f.kind)
             if not layer:
@@ -1136,9 +1185,17 @@ class Model:
             if not dds:
                 r.err(f"[proof] Direction proof '{name}': Proves must cite at least one DD", 2)
             shown |= dds
-            for ap in ("light", "dark"):
-                if not NODE_RE.search(row.get(ap, "")):
-                    r.err(f"[proof] Direction proof '{name}': no {ap.title()} frame node id", 2)
+            node_ids = {}
+            for ap in self.appearances:
+                cell = row.get(ap.lower(), "")
+                if not NODE_RE.search(cell):
+                    r.err(f"[proof] Direction proof '{name}': no {ap} frame node id", 2)
+                    continue
+                node_ids[ap] = NODE_RE.search(cell).group(0)
+            if len(set(node_ids.values())) != len(node_ids):
+                r.err(f"[proof] Direction proof '{name}': " + " and ".join(self.appearances) +
+                      f" reuse the same node id ({', '.join(sorted(set(node_ids.values())))}) — "
+                      "each appearance is its own frame", 2)
         for d in self.of_type("DD"):
             if d.file == dd.rel and d.id not in shown:
                 r.warn(f"[proof] {d.id} is not shown on any proof screen", 2)
@@ -1337,8 +1394,10 @@ class Model:
             if not any(x.startswith(fr.id + ".AC") for x in self.by_id):
                 r.err(f"[coverage] {fr.id} has no acceptance criterion ({fr.id}.AC1)", 6)
         for n in self.of_type("NFR"):
+            if clean_enum(n.fields.get("Behaviour", "")).lower() == "none":
+                continue
             if n.id not in fr_refs:
-                r.warn(f"[coverage] {n.id} is named by no FR — make it testable or say why it needs none", 6)
+                r.warn(f"[coverage] {n.id} is named by no FR — make it testable or declare 'Behaviour: none'", 6)
         for fr in self.of_type("FR"):
             if not [c for c in self.children.get(fr.id, ()) if id_type(c) == "PH.T"]:
                 r.err(f"[coverage] {fr.id} has no task in the roadmap", 7)
@@ -1355,6 +1414,9 @@ class Model:
 
     def _check_flows(self, r):
         edges = self.of_type("FL.E")
+        fr_refs = set()
+        for it in self.of_type("FR") + self.of_type("FR.AC"):
+            fr_refs |= set(it.trace) | it.body_refs
         screens = {s.id for s in self.of_type("SCR")}
         # Widget and extension surfaces are entered by the system, not by navigation.
         roots = {s.id for s in self.of_type("SCR")
@@ -1377,9 +1439,11 @@ class Model:
                     sheet_in.add(to)
             incoming_nav[to].add(nav)
             entry = frm[len("ENTRY:"):] if frm.startswith("ENTRY:") else ""
-            if (nav == "open-app" or entry in DATA_ENTRIES) and not [
-                    c for c in self.children.get(e.id, ()) if id_type(c) == "FR"]:
-                r.err(f"[coverage] {e.id} ({'open-app' if nav == 'open-app' else 'ENTRY:' + entry}) has no FR — "
+            data, cond = self.edge_payload(e)
+            why = self.edge_fr_reason(e, data, cond)
+            if why and e.id not in fr_refs and \
+                    not [c for c in self.children.get(e.id, ()) if id_type(c) == "FR"]:
+                r.err(f"[coverage] {e.id} ({why}) has no FR — "
                       "say what data arrives and which stack is built", 6)
         for s in sorted(screens):
             if s not in in_edge:
@@ -1419,6 +1483,233 @@ class Model:
                 for dest in ID_RE.findall(row.get("result", "")):
                     if id_type(dest) == "SCR" and dest != src and (src, dest) not in pairs:
                         r.err(f"[flow] {w.file}: interaction '{row.get('control', '?')}' opens {dest} but no FL.E goes {src} → {dest}", 5)
+
+    @staticmethod
+    def edge_fr_reason(e, data=None, cond=None):
+        """Why an edge needs an FR: 'open-app', 'ENTRY:x', 'carries data', 'condition' — else None.
+
+        Data and Condition are bullet fields in 05-flows.md, so the caller passes what it read
+        from the item body when the header block does not carry them.
+        """
+        nav = clean_enum(e.fields.get("Nav", ""))
+        frm = e.fields.get("From", "").strip().strip("`")
+        entry = frm[len("ENTRY:"):] if frm.startswith("ENTRY:") else ""
+        if nav == "open-app":
+            return "open-app"
+        if entry in DATA_ENTRIES:
+            return "ENTRY:" + entry
+        raw_data = data if data is not None else e.fields.get("Data", "")
+        raw_cond = cond if cond is not None else e.fields.get("Condition", "")
+        if clean_enum(raw_data).lower() not in NONE_VALUES:
+            return "carries data"
+        if clean_enum(raw_cond).lower() not in NONE_VALUES:
+            return "condition"
+        return None
+
+    def edge_payload(self, e):
+        """(Data, Condition) of an edge, from its header block or its bullet list."""
+        text = self._item_text(e)
+
+        def pick(key):
+            if key in e.fields:
+                return e.fields[key]
+            m = re.search(r"(?m)^\s*[-*]\s*" + key + r":\s*(.*?)\s*$", text, re.IGNORECASE)
+            return m.group(1) if m else ""
+        return pick("Data"), pick("Condition")
+
+    def _item_text(self, it):
+        """Body text of one item, from its heading to the next heading of the same or a higher level."""
+        f = next((x for x in self.files if x.rel == it.file), None)
+        if not f:
+            return ""
+        lines, out = f.lines, []
+        for idx in range(it.line, len(lines)):
+            m = HEADING_RE.match(lines[idx])
+            if m and len(m.group(1)) <= it.level:
+                break
+            out.append(lines[idx])
+        return "\n".join(out)
+
+    def _mermaid_blocks(self, f, heading):
+        """Fenced ```mermaid blocks of a `## heading` section: [(line number, text)]."""
+        lines, out, inside, idx = f.lines, [], False, 0
+        while idx < len(lines):
+            line = lines[idx]
+            if line.startswith("## "):
+                inside = line[3:].strip() == heading
+                idx += 1
+                continue
+            if inside and line.lstrip().startswith("```"):
+                info = line.strip()[3:].strip().lower()
+                close = idx + 1
+                while close < len(lines) and not lines[close].lstrip().startswith("```"):
+                    close += 1
+                if info == MERMAID_FENCE:
+                    out.append((idx + 1, "\n".join(lines[idx + 1:close])))
+                idx = close + 1
+                continue
+            idx += 1
+        return out
+
+    def _check_diagram(self, r, f, heading, need, label, layer=6):
+        """A logic map in mermaid, every node labelled with a real ID, showing everything the file drives."""
+        blocks = self._mermaid_blocks(f, heading)
+        if not blocks:
+            r.err(f"[diagram] {f.rel}: needs a ```mermaid block under ## {heading} — draw the map "
+                  f"(conventions 13.7)", layer)
+            return
+        shown = set()
+        for ln, text in blocks:
+            first = next((x for x in text.splitlines() if x.strip()), "")
+            if not MERMAID_RE.match(first):
+                r.err(f"[diagram] {f.rel}:{ln}: the mermaid block must start with "
+                      f"flowchart | graph | stateDiagram | erDiagram", layer)
+            ids = set(ID_RE.findall(text))
+            for i in sorted(ids):
+                if i not in self.by_id:
+                    r.err(f"[diagram] {f.rel}:{ln}: {i} is not defined in the spec — "
+                          f"label every node with a real ID", layer)
+            shown |= ids
+        missing = sorted(need - shown)
+        if missing:
+            r.err(f"[diagram] {f.rel}: the map does not show {', '.join(missing)} — {label} "
+                  f"must appear (conventions 13.7)", layer)
+
+    def _check_logic(self, r):
+        """Layer 6: every FR declares the data it touches and every logic file carries its map (13.7)."""
+        cited = set()
+        for fr in self.of_type("FR"):
+            text = self._item_text(fr)
+            loc = f"{fr.file}:{fr.line}"
+            raw = fr.fields.get("Data")
+            if raw is None:
+                r.err(f"[data] {loc}: {fr.id} needs a 'Data: DM-NN' line (or 'Data: none') — "
+                      f"the model must hold what the requirement writes", 6)
+            else:
+                val = clean_enum(raw).lower()
+                if val in NONE_VALUES:
+                    if PERSIST_RE.search(text):
+                        r.warn(f"[data] {loc}: {fr.id} says Data: none but the requirement persists "
+                               f"something — name the DM it writes", 6)
+                else:
+                    ids = ID_RE.findall(raw)
+                    if not ids:
+                        r.err(f"[data] {loc}: {fr.id} Data must name DM ids or 'none'", 6)
+                    for i in ids:
+                        if i not in self.by_id:
+                            r.err(f"[data] {loc}: {fr.id} Data names {i}, which is not defined", 6)
+                        elif id_type(i) != "DM":
+                            r.err(f"[data] {loc}: {fr.id} Data must name DM ids, not {i}", 6)
+                        else:
+                            cited.add(i)
+            clause = len(re.findall(r"(?m)^\s*(?:WHEN|WHILE|IF|WHERE)\b", text))
+            if clause > 1:
+                r.warn(f"[ears] {loc}: {fr.id} carries {clause} conditional clauses — one behaviour per FR, "
+                       f"split it so the roadmap can assign it", 6)
+        for dm in self.of_type("DM"):
+            if dm.id not in cited:
+                r.warn(f"[data] {dm.file}:{dm.line}: {dm.id} is defined but no FR lists it in Data: — "
+                       f"which behaviour writes it?", 6)
+        for f in self.files:
+            if f.kind != "fr":
+                continue
+            need = set()
+            for it in self.of_type("FR"):
+                if it.file != f.rel:
+                    continue
+                need.add(it.id)
+                need |= {i for i in it.trace if id_type(i) in ("SCR.B", "FL.E", "WF.S", "DM")}
+                need |= {i for i in it.body_refs if id_type(i) in ("FL.E", "WF.S", "DM")}
+            self._check_diagram(r, f, "Logic diagram", need,
+                                "every FR of this group and the states, edges and data it names")
+        dm = next((f for f in self.files if f.kind == "datamodel"), None)
+        if dm:
+            self._check_diagram(r, dm, "Diagram", {d.id for d in self.of_type("DM")}, "every DM")
+
+    def _check_pin_gate(self, r):
+        """Layer 6+ files may only build on approved upstream files (ios-logic, Before you start 3)."""
+        for f in self.files:
+            layer = KIND_LAYER.get(f.kind, 0)
+            if layer < 6:
+                continue
+            for entry in f.built_from:
+                name, _, ver = entry.partition("@")
+                up = self.file_by_spec.get(name.strip())
+                if up is None or up.status == "approved":
+                    continue
+                r.err(f"[gate] {f.rel}: built from {name.strip()}@{ver or '?'} which is "
+                      f"{up.status or 'without status'} — approve the upstream layer first "
+                      f"(ios-logic, Before you start 3)", layer)
+
+    def readiness(self):
+        """Go/no-go for building: [(condition, ok, [reasons])]. Used by `trace.py ready`."""
+        out = []
+
+        def add(label, reasons):
+            out.append((label, not reasons, reasons))
+
+        rep = self.check()
+        add("no trace errors", [e for e in rep.errors])
+        add("every spec file approved", [f"{f.rel}: {f.status or 'no status'}" for f in self.files
+                                         if KIND_LAYER.get(f.kind, 0) > 0 and f.status != "approved"])
+        add("no open change request", [cr.id for cr in self.of_type("CR", active_only=False)
+                                       if clean_enum(cr.fields.get("Status", "")) == "open"])
+        todo = next((f for f in self.files if f.kind == "figmatodo"), None)
+        open_rows = []
+        if todo:
+            for row in self._table_rows(self._section(todo, "To draw")):
+                if len(row) >= 4 and clean_enum(row[3]).lower() == "open":
+                    open_rows.append(f"{row[0]} · {row[1]}")
+        add("Figma has drawn every open row", open_rows)
+        add("every Must/Should feature reaches an FR",
+            [f"{f.id} ({f.fields.get('Priority', '?')}) has no FR" for f in self.of_type("F")
+             if clean_enum(f.fields.get("Priority", "")) in ("Must", "Should")
+             and not any(id_type(d) == "FR" for d in self.descendants(f.id))])
+        add("every interactive block has an FR",
+            [b.id for b in self.of_type("SCR.B")
+             if clean_enum(b.fields.get("Static", "")).lower() != "true"
+             and not any(id_type(c) == "FR" for c in self.children.get(b.id, ()))])
+        fr_refs = set()
+        for it in self.of_type("FR") + self.of_type("FR.AC"):
+            fr_refs |= set(it.trace) | it.body_refs
+        states = []
+        for s in self.of_type("SCR"):
+            for st in sorted(self._screen_states(s.id)):
+                wid = f"WF-{s.id}.S-{st}"
+                if wid not in self.by_id:
+                    states.append(f"{s.id} state '{st}': no {wid}")
+                elif st != "default" and wid not in fr_refs:
+                    states.append(f"{wid}: no FR says when it shows or how the user leaves it")
+        add("every state has a wireframe state and an FR", states)
+        add("every feedback, tip and toast has an FR",
+            [x.id for t in ("FBK", "TIP") for x in self.of_type(t) if x.id not in fr_refs])
+        edges = []
+        for e in self.of_type("FL.E"):
+            why = self.edge_fr_reason(e, *self.edge_payload(e))
+            if why and not [c for c in self.children.get(e.id, ()) if id_type(c) == "FR"] \
+                    and e.id not in fr_refs:
+                edges.append(f"{e.id} ({why}) has no FR")
+        add("every edge that carries data or a condition has an FR", edges)
+        add("every FR has an acceptance criterion",
+            [fr.id for fr in self.of_type("FR") if not any(x.startswith(fr.id + ".AC") for x in self.by_id)])
+        add("every NFR is made testable",
+            [n.id for n in self.of_type("NFR")
+             if clean_enum(n.fields.get("Behaviour", "")).lower() != "none" and n.id not in fr_refs])
+        add("every FR declares the data it touches (Data:)",
+            [fr.id for fr in self.of_type("FR") if "Data" not in fr.fields])
+        add("every logic file carries a mermaid map",
+            [f"{f.rel}: no mermaid block" for f in self.files
+             if f.kind in ("fr", "datamodel")
+             and not self._mermaid_blocks(f, "Logic diagram" if f.kind == "fr" else "Diagram")])
+        if not self.of_type("PH"):
+            add("the roadmap assigns every FR a task", ["07-roadmap.md has no phases — run ios-roadmap"])
+        else:
+            add("the roadmap assigns every FR a task",
+                [fr.id for fr in self.of_type("FR")
+                 if not any(id_type(c) == "PH.T" for c in self.children.get(fr.id, ()))])
+        add("no stale or over-claimed built_from",
+            [f"{f.rel}: {n}@{v} but {n} is {c}" for (f, n, v, c, _) in self.pin_issues()])
+        return out
 
     def _check_roadmap(self, r):
         phases = sorted(self.of_type("PH"), key=lambda p: id_number(p.id))
@@ -1646,6 +1937,27 @@ def cmd_gate(args):
     return 0 if ok else 1
 
 
+def cmd_ready(args):
+    m = Model(args.spec)
+    checks = m.readiness()
+    blocking = [(label, reasons) for (label, ok, reasons) in checks if not ok]
+    print(f"ios-trace ready · {len(m.files)} files · {len(m.by_id)} IDs · {len(checks)} conditions")
+    for (label, ok, reasons) in checks:
+        print(("  ✅ " if ok else "  ❌ ") + label)
+        if ok:
+            continue
+        for x in reasons[:6]:
+            print(f"       - {x}")
+        if len(reasons) > 6:
+            print(f"       - … and {len(reasons) - 6} more (trace.py scan)")
+    if blocking:
+        print(f"\nNOT READY — {len(blocking)} blocking condition(s). Close them, then run again.")
+        return 1
+    print("\nREADY — every feature, state, action, edge, requirement and data entity is covered. "
+          "Build from 07-roadmap.md.")
+    return 0
+
+
 def cmd_next_id(args):
     m = Model(args.spec)
     t = args.type.strip()
@@ -1734,6 +2046,7 @@ def main():
     p.add_argument("--layer", type=int, default=None, help="only apply checks up to this layer (1–7)")
     p = sub.add_parser("gate")
     p.add_argument("targets", nargs="+")
+    sub.add_parser("ready")
     p = sub.add_parser("next-id")
     p.add_argument("type")
     p = sub.add_parser("context")
@@ -1746,7 +2059,7 @@ def main():
     if not os.path.isdir(args.spec):
         print(f"Directory {args.spec}/ not found. Run from the project root or pass --spec.")
         return 2
-    return {"scan": cmd_scan, "gate": cmd_gate, "next-id": cmd_next_id,
+    return {"scan": cmd_scan, "gate": cmd_gate, "ready": cmd_ready, "next-id": cmd_next_id,
             "context": cmd_context, "mark-stale": cmd_mark_stale}[args.cmd](args)
 
 

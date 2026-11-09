@@ -21,6 +21,16 @@ Status: active
 
 Relations: <to which DM, one-to-many / many-to-many, cascade delete or not>
 
+## Diagram
+
+<!-- Entity map: one node per DM, its label opens with the DM id. Same alias rule as the FR
+     diagrams — DM_01["DM-01 · Node"]. -->
+
+```mermaid
+flowchart LR
+  DM_01["DM-01 · <EntityName>"] -->|1..n| DM_02["DM-02 · <EntityName>"]
+```
+
 ## Storage
 
 - Technology: <for example local SwiftData> — because NFR-..

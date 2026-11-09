@@ -1,6 +1,6 @@
 # Spec Conventions — ios-* skill set
 
-Version 1.11 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
+Version 1.12 · Shared rules for the spec skills: `ios-spec` (entry point), `ios-prd`, `ios-design-direction`, `ios-screens`, `ios-wireframe`, `ios-flow`, `ios-logic`, `ios-roadmap`, `ios-trace`, plus `ios-onboarding` for the onboarding screens.
 
 Every skill reads this file before running. When this file and a SKILL.md disagree, this file wins.
 
@@ -192,9 +192,10 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
 | `02-design-direction.md` names its Figma file (`figma:`) and, when the direction was read from another product's file, its `reference:`; every `DD` has `Evidence:` with ≥ 2 node ids — in the product file, or in the reference file while the proof screens have not drawn the principle yet; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
-| `02-design-direction.md` has `### Direction proof` with ≥ 3 rows, each naming the `F` it serves, ≥ 1 `DD` it proves and a Light and a Dark frame node id (13.6) | Error |
+| `02-design-direction.md` has `### Direction proof` with ≥ 3 rows, each naming the `F` it serves, ≥ 1 `DD` it proves and a frame node id in every declared appearance, no id used twice (13.6) | Error |
 | `DD` not shown on any proof screen | Warning |
-| Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in Dark and Light and no `largest-text` row (largest text is a 4c check, 3.2); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
+| Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in every declared appearance and no `largest-text` row (largest text is a 4c check, 3.2); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
+| `appearances:` in `02-design-direction.md` lists `dark` and/or `light`, once each; every `## States` row uses a declared appearance | Error |
 | Once wireframes exist: every `SCR` has `Figma:`; every `## States` row has a frame named `SCR-NN · <Name> · <State> · <Dark\|Light>` and a node id; every wireframe `## Figma index` has ≥ 1 row with a node id | Error |
 | Every `SCR-*.md` and `WF-SCR-*.md` has `## Direction check` citing ≥1 `DD`, and lists `02-design-direction` in `built_from` | Error |
 | `targets:` includes `iphone`; every value is a known target | Error |
@@ -218,9 +219,13 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `Must`/`Should` `F` with no `FL` | Warning |
 | Every `SCR.B` has ≥1 `FR` (except `Static: true` blocks) | Error |
 | Every `WF.S` other than `default`, every `FBK` and every `TIP` is named by ≥1 `FR` or `FR.AC` | Error |
-| Every `FL.E` with `Nav: open-app` or from `ENTRY:` notification / widget / deeplink / shortcut / live-activity / extension has an `FR` tracing it | Error |
+| Every `FL.E` with `Nav: open-app`, from `ENTRY:` notification / widget / deeplink / shortcut / live-activity / extension, with a `Data:` payload or with a real `Condition:` has an `FR` tracing it | Error |
 | Every `Must`/`Should` `F` reaches ≥1 `FR`; every `FR` has ≥1 `FR.AC` | Error |
-| `NFR` named by no `FR` | Warning |
+| Every `FR` has a `Data:` line naming `DM` ids or `none`; every named `DM` exists; `Data: none` on an `FR` whose text persists something | Error / Warning |
+| `06-logic/FR-*.md` has `## Logic diagram` and `data-model.md` has `## Diagram`, each holding a `mermaid` block that opens with `flowchart` / `graph` / `stateDiagram` / `erDiagram`, labels every node with an ID that exists, and shows every `FR` of the group plus the `WF.S`, `FL.E` and `DM` those `FR`s name (13.7) | Error |
+| `DM` no `FR` names in `Data:` (which behaviour writes it?) | Warning |
+| `FR` carrying more than one `WHEN`/`WHILE`/`IF`/`WHERE` clause (one behaviour per `FR`) | Warning |
+| `NFR` named by no `FR` and without `Behaviour: none` | Warning |
 | Every `FR` has ≥1 `PH.T` | Error |
 | `SCR` with no `PH.T` (directly or through the `FR`s of its blocks) | Warning |
 | Once the roadmap exists: `00-figma-todo.md` has no `open` row (13.5) | Error |
@@ -243,6 +248,8 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Vague word from 10.7 | Warning |
 | Open `CR` affecting an `approved` file (and `gate` on a file an open CR affects) | Error |
 | File whose `built_from` is older than the upstream's current version (stale) | Warning |
+| File whose `built_from` claims a version the upstream does not have | Error |
+| Layer 6+ file built on an upstream file that is not `approved` | Error |
 
 ### 5.5 Required `##` headings per file
 
@@ -257,8 +264,8 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | `04-wireframes/WF-SCR-*.md` | `References`, `Layout regions`, `Content slots`, `Interactions`, `States`, `Adaptivity`, `Figma index`, `Direction check`, `Self-check`, `Changelog` |
 | `00-figma-todo.md` | `To draw` |
 | `05-flows.md` | `1. Entry points`, `2. Navigation structure`, `3. Flows`, `4. Overall map`, `Self-check`, `Changelog` |
-| `06-logic/FR-*.md` | `Requirements`, `Self-check`, `Changelog` |
-| `06-logic/data-model.md` | `Entities`, `Storage`, `Self-check`, `Changelog` |
+| `06-logic/FR-*.md` | `Requirements`, `Logic diagram`, `Self-check`, `Changelog` |
+| `06-logic/data-model.md` | `Entities`, `Diagram`, `Storage`, `Self-check`, `Changelog` |
 | `07-roadmap.md` | `1. Overview`, `2. Dependency graph`, `3. Phases`, `4. Risks`, `Self-check`, `Changelog` |
 | `04-wireframes/_assets.md` | `Changelog` (each `## AST-NN · <name>` is its own section) |
 | `00-change-requests.md` | `Change requests` |
@@ -282,6 +289,7 @@ updated: 2026-10-17
 - `built_from` records the upstream versions at the time of writing. ios-trace compares them with current versions to detect drift and reports it in `00-registry.md`.
 - `stale` is only written by ios-trace's `mark-stale` command, after the user agrees. Never set it by hand.
 - `02-design-direction.md` also carries `figma: <file key> · <file name>` — the product's own Figma file, the one the spec is drawn into — and, when the direction was read from another product's file, `reference: <file key> · <file name> · <node ids>`.
+- `02-design-direction.md` also carries `appearances: dark, light` (the default when the line is absent). A product that ships one appearance writes only that one (`appearances: dark` or `appearances: light`): the screens then need one frame set, and `## States` rows for the other appearance are an error. Decide this once, in the design direction — never per screen.
 
 ## 7. Approval gate (after each step)
 
@@ -372,6 +380,7 @@ Every skill ships an identical copy at `scripts/trace.py` (next to its SKILL.md)
 | `python3 trace.py scan` | Scan `spec/`, write `00-registry.md` and `00-matrix.md`, print errors/warnings. Exit code 1 on errors |
 | `python3 trace.py scan --layer 03` | Same, but only report errors for layers ≤ 03 (use while later layers are unwritten) |
 | `python3 trace.py gate 01-prd 02-design-direction` | Check those files are `approved`, not stale, and not affected by an open `CR` |
+| `python3 trace.py ready` | Go/no-go for building: every condition from features to states, actions, edges, ACs, data, diagrams and roadmap tasks, plus approvals. Exit code 1 and the blocking list when the spec is not buildable |
 | `python3 trace.py next-id F` | Next ID. Use `SCR-05.B`, `FL-02.E`, `FR-018.AC`, `PH-09.T` for sub-items |
 | `python3 trace.py context SCR-05` | List related IDs (up and down) with file and line |
 | `python3 trace.py mark-stale` | Write `status: stale` into the frontmatter of drifted files |
@@ -451,7 +460,6 @@ Node ids change when a frame is deleted and redrawn. Every sync (step 4d) finds 
 The list of what Figma still has to draw: gaps step 2 found (a missing appearance, an unbound value, a pressed state) and every spec change that needs a frame (13.2 rule 3). One row per item — ID, what to draw, raised by, `open` or `done` — under `## To draw`. Step 4 works it down; no row is deleted, done rows stay as history. Steps 5 and 6 add a row (and a `CR` for step 3) when a flow edge or an edge case needs a state the screen does not have yet. The roadmap is written only when no row is `open`.
 
 ### 13.6 Proof screens (step 2)
-
 Before the foundations and components are confirmed, step 2 draws three key screens with nothing but the draft system (variables and styles): a daily anchor, a core action and an emotional peak, chosen from the MVP `Must` features and confirmed by the user (`ios-design-direction` `references/proof-screens.md`). They prove the variables, styles and imagery on real PRD content; a finding is fixed in the draft, not in the frame. The user then confirms the sample, the foundations and the components together; only after that are the screens bound and the component sets created.
 
 - They have names but no `SCR` IDs, because step 3 has not run yet. `02-design-direction.md` records them in `### Direction proof` (name, role, `F`, `DD`s, Light and Dark node ids, review result), never as a layout.
@@ -460,8 +468,18 @@ Before the foundations and components are confirmed, step 2 draws three key scre
 - **Reference-driven start.** When the direction was read from a reference file, nothing of this product is drawn yet, so all three proof screens are new and they are the only place where the borrowed values are judged. Their `DD` evidence starts at the reference nodes and moves to the proof frames as each principle becomes visible here; a principle that cannot be shown on any of the three screens does not enter the system.
 - Step 3 treats the approved proof frames as drawn screens. Step 4 moves each one into its `SCR-NN · <Name>` section as `Default` and records its art as `AST` with `Source: figma <node id>`.
 
-## 14. Staying on direction
+### 13.7 Logic maps (step 6)
 
+Every `06-logic/FR-*.md` and `06-logic/data-model.md` carries a mermaid map, so the next agent reads the logic as a graph instead of re-deriving it from prose, and a missing state or a dangling action is visible before any code exists.
+
+- **Where.** `## Logic diagram` in every FR group, `## Diagram` in `data-model.md`. ios-trace fails a file without one.
+- **What.** The group's `FR`s plus every `WF-SCR-NN.S-<state>`, `FL-NN.ENN` and `DM-NN` those `FR`s name — states, actions, edges and data are the four things a map has to show. An ID that the map leaves out is an error, so the picture cannot quietly disagree with the words.
+- **Every box carries its ID.** Write `ALIAS["<ID> · <words>"]`, the alias being the ID with `-` and `.` replaced by `_` (`FR_034`, `FL_02_E03`, `WF_SCR_08_S_empty`, `DM_01`). Mermaid cannot parse every raw ID as a node name, and the label is what an agent greps; every ID in a label must exist in the spec.
+- **Edges are behaviour.** A mermaid edge means one behaviour leads to another: `FR_001 -->|tap Start| FL_01_E02`, `FR_034 -->|store unreadable| WF_SCR_08_S_error`. Label the trigger and keep it as an edge, not a box.
+- **Shape.** `flowchart TD` for a group's logic, `flowchart LR` for the entity map, `stateDiagram-v2` when the group is one machine (queue, sync). One map per file — a second block is a second source of truth.
+- **A view, not a spec.** The map never replaces an `FR`, an `AC` or a `## States` table; when they disagree the words win and the map is corrected.
+
+## 14. Staying on direction
 The approved `02-design-direction.md` is the yardstick for every screen and wireframe. Drift is caught file by file, not at the end.
 
 - **Direction brief.** `02-design-direction.md` carries a `### Direction brief` under `## 2. Visual positioning`: the direction in one line, the Identity Statement signatures, every `DD` with its arbitration sentence, the anti-goals, the interaction rules (how a tappable text, a hit target, navigation chrome, a dismissal and a paid lock look and behave) and the `TOK` / `CMP` names. It is what an agent re-reads before each file and each Figma screen.

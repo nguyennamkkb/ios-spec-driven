@@ -17,9 +17,12 @@ Group scope: <which blocks and edges belong to this group>
 
 ### FR-NNN · <behaviour, one short sentence>
 Trace: SCR-NN.B01
+Data: DM-01
 Status: active
 
 WHEN <event> THE SYSTEM SHALL <behaviour>.
+
+<!-- One behaviour per FR: one WHEN/WHILE/IF clause, one Trace. A state gets its own FR. -->
 
 #### FR-NNN.AC1 · <name>
 Status: active
@@ -27,6 +30,20 @@ Status: active
 - Given
 - When
 - Then
+
+## Logic diagram
+
+<!-- Mermaid map of this group: every node label opens with its ID, so the next agent reads the
+     graph instead of the prose. Hit the alias rule: ALIAS["ID · words"] — dashes and dots stay
+     inside the label, the alias replaces them with _ (FR_034, WF_SCR_08_S_empty, FL_02_E03). -->
+
+```mermaid
+flowchart TD
+  FR_NNN["FR-NNN · <behaviour>"] -->|tap| FL_02_E03
+  FL_02_E03["FL-02.E03 · <edge>"] --> FR_NNN_AC1["FR-NNN.AC1 · <criterion>"]
+  FR_NNN --> WF_SCR_08_S_empty["WF-SCR-08.S-empty · <state>"]
+  FR_NNN --> DM_01["DM-01 · <entity>"]
+```
 
 ## State machine
 

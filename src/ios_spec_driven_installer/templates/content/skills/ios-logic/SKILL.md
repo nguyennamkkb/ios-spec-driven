@@ -1,6 +1,6 @@
 ---
 name: ios-logic
-description: Step 6/7 of the iOS SwiftUI spec set — writes the logic that satisfies everything described so far (spec/06-logic/): functional requirements FR in EARS syntax with testable acceptance criteria AC, the data model DM, state machines and edge cases, every FR tracing to a screen block SCR.B or a flow edge FL.E. Covers cross-target data too — App Group sharing and timeline reloads for widgets, WatchConnectivity sync for the watch, extension hand-off — plus analytics events for features that carry a KPI. Use whenever the user wants functional requirements, business logic, a data model, acceptance criteria, "the logic part", or calls /ios-logic.
+description: Step 6/7 of the iOS SwiftUI spec set — writes the logic that satisfies everything described so far (spec/06-logic/): functional requirements FR in EARS syntax with testable acceptance criteria AC, the data model DM, state machines and edge cases, every FR tracing to a screen block SCR.B or a flow edge FL.E, and a mermaid logic map with an ID on every box so the next agent reads the graph instead of the prose. Covers cross-target data too — App Group sharing and timeline reloads for widgets, WatchConnectivity sync for the watch, extension hand-off — plus analytics events for features that carry a KPI. Ends with `trace.py ready`, the go/no-go that says whether the spec can be built. Use whenever the user wants functional requirements, business logic, a data model, acceptance criteria, "the logic part", or calls /ios-logic.
 ---
 
 # ios-logic — Functional requirements and data
@@ -24,11 +24,11 @@ This step turns "what each screen holds" and "where each flow goes" into **testa
    - every `SCR.B` without `Static: true` (on every surface — iPhone, watch, widget, extension), and every action result `→ data: …` in its wireframe's `## Interactions`;
    - every state of every screen other than `default` (`WF-SCR-NN.S-<state>`): the FR names the `WF.S`, says what puts the screen in it (the `Caused by:` line), which copy keys it shows, and how the user leaves it (the `Way out:` line);
    - every `FBK` and `TIP`: trigger, copy keys, dismissal, and for a TIP the rule that it never shows again;
-   - every `FL.E` that has a condition, carries data or changes data; `Nav: open-app` edges and edges from `ENTRY:` notification, widget, deeplink, shortcut, live-activity or extension always do (the payload and the stack built);
+   - every `FL.E` that carries data (`Data:` other than `none`), has a real `Condition:` or changes state — and always every `Nav: open-app` edge and every edge from `ENTRY:` notification, widget, deeplink, shortcut, live-activity or extension (the payload and the stack built). A plain Back edge needs no FR.
    - every NFR that describes behaviour (named in the FR body), and every Must/Should F — the script fails a feature no FR reaches;
    - onboarding: the "onboarding completed" flag, one FR per personalization-map answer that stores it, and one per "Changes later" entry that applies it on the screen it names; each permission result (granted, denied, revoked later).
 2. **Split files by domain**: `FR-<group>.md` (for example `FR-checkin.md`, `FR-history.md`, `FR-reminder.md`, `FR-privacy.md`, `FR-widget.md`, `FR-watch-sync.md`). Copy `SKILL_DIR/assets/FR.template.md` for each group and keep its `##` headings exactly.
-3. **Write FRs**: one behaviour per FR, in one of the 5 EARS patterns, with `Trace:` to the `SCR.B` or `FL.E` it serves; name in the body every `WF.S`, `FBK`, `TIP` or `NFR` it covers. Each FR has ≥ 1 `FR-NNN.ACn` in Given/When/Then form with measurable values; an FR that shows text names the copy keys from the screen's `## Copy`, so the code shows the agreed words.
+3. **Write FRs**: one behaviour per FR — one `WHEN`/`WHILE`/`IF`/`WHERE` clause and one `Trace:`; a state, an action and its dismissal are separate FRs, so the roadmap can assign each. Use one of the 5 EARS patterns, with `Trace:` to the `SCR.B` or `FL.E` it serves and `Data:` naming the `DM` it writes (or `Data: none`); name in the body every `WF.S`, `FBK`, `TIP` or `NFR` it covers. Each FR has ≥ 1 `FR-NNN.ACn` in Given/When/Then form with measurable values; an FR that shows text names the copy keys from the screen's `## Copy`, so the code shows the agreed words.
 4. **Make NFRs concrete**: each relevant NFR (local storage, app lock, performance, privacy, App Group sharing, minimum watchOS) becomes FRs with measurable ACs, traced to the block or edge where it happens.
 5. **Cross-target data** (only for declared optional targets; each FR still traces the `SCR.B` or `FL.E` where it happens):
    - `widget`: what the app writes to the shared App Group container and when; what the widget reads; which events trigger a widget timeline reload (for example saving an entry, midnight rollover) and the reload budget from the PRD; what the widget shows when the shared store is empty or unreadable. A widget tap that opens the app traces its `open-app` edge and states what data the app receives (for example a deep-link target).
@@ -39,13 +39,15 @@ This step turns "what each screen holds" and "where each flow goes" into **testa
 7. **Data model** (`spec/06-logic/data-model.md` from `SKILL_DIR/assets/data-model.template.md`): each entity `DM-NN` traces to the FR that needs it; fields, types, constraints, relations; storage that fits the NFRs (for example local SwiftData) and a migration strategy. The `## Storage` section also states which entities live in the shared App Group container (widget, extension) and what the watch keeps locally.
 8. **State machines**: for anything with several states over time (streaks, reminder schedules, sync), write a state → event → new state table in that group's FR file.
 9. **Edge cases**: for each group list the edge cases (time-zone change, midnight, empty data, delete then undo, revoked permission, phone unreachable from the watch, widget reading a store mid-write) and the FR that handles each. When an edge case changes what a screen shows and the screen's `## States` has no row for it, keep the FR, add a `CR` for step 3 (conventions 10.2) and a row in `00-figma-todo.md` (13.5); never add the state to the screen file yourself.
-10. Run `trace.py scan` until no layer-06 coverage errors remain.
+10. **Draw the logic map** (conventions 13.7): `## Logic diagram` in every group and `## Diagram` in `data-model.md`, each one `mermaid` block whose every box is labelled with its ID — `FR_034["FR-034 · …"]`, `WF_SCR_08_S_empty["WF-SCR-08.S-empty · …"]`, `DM_01["DM-01 · …"]` — and whose edges carry the trigger. The map must show every FR of the group plus every state, edge and entity those FRs name: it is how the next agent sees that a state is reachable and an action has a destination.
+11. Run `trace.py scan` until no layer-06 errors remain, then `trace.py ready`.
 
 ## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
 FR files:
-- Every FR follows exactly one EARS pattern and describes one behaviour.
-- Every FR has `Trace:` to an SCR.B or FL.E, and ≥ 1 AC with measurable values.
+- Every FR follows exactly one EARS pattern, carries one `WHEN`/`WHILE`/`IF`/`WHERE` clause and describes one behaviour.
+- Every FR has `Trace:` to an SCR.B or FL.E, `Data:` naming its `DM`s (or `none`), and ≥ 1 AC with measurable values.
+- The group's `## Logic diagram` shows every FR, state, edge and entity the file names.
 - Every non-default state, FBK and TIP is named by an FR that gives its cause, copy keys and way out; every open-app or data-entry edge has an FR; every Must/Should F reaches an FR.
 - Onboarding answers are stored and applied where the personalization map says; permission results are handled.
 - No Swift code, class names or implementation details (except the storage choice in the data model).
@@ -64,8 +66,8 @@ FR files:
 
 ## End of step (gate)
 
-1. Set every file to `status: review` (never `approved` yourself). `trace.py scan` shows no layer-06 errors.
-2. Present: FR count per group, DM count, the state machines, the important edge cases, the cross-target data rules (shared store, sync, conflict rule, hand-off), the CRs and `00-figma-todo.md` rows raised, and every place where you had to choose between interpretations.
+1. Set every file to `status: review` (never `approved` yourself). `trace.py scan` shows no layer-06 errors, and `trace.py ready` lists what still blocks a build — every remaining line is a gap you either close or name.
+2. Present: FR count per group, DM count, the state machines, the important edge cases, the cross-target data rules (shared store, sync, conflict rule, hand-off), the logic maps, the CRs and `00-figma-todo.md` rows raised, and every place where you had to choose between interpretations.
 3. Stop and wait for approval. Next step: `ios-roadmap`.
 
 ## Common traps
