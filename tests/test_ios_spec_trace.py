@@ -30,8 +30,24 @@ FOUNDATIONS = (
     "\n### Layout metrics\n\n| Metric | Value | Token | Note |\n|---|---|---|---|\n"
     "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
     "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
-UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "ios-app-imagery", "mcp-figma",
-             "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
+UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "ios-app-imagery", "figma-agent-tools",
+             "figma-ui-flow", "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
+
+
+def body_lines(path):
+    """Numbered lines after the YAML frontmatter.
+
+    A skill's `description:` is its trigger field: the Vietnamese phrasings there
+    are what make it fire for Vietnamese users. The body itself stays English.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for i, line in enumerate(lines[1:], 1):
+            if line.strip() == "---":
+                start = i + 1
+                break
+    return list(enumerate(lines[start:], start + 1))
 
 _spec = importlib.util.spec_from_file_location("ios_trace", TRACE)
 trace = importlib.util.module_from_spec(_spec)
@@ -713,7 +729,7 @@ class ShippedSpecSkills(unittest.TestCase):
         for s in SPEC_SKILLS + UI_SKILLS:
             for f in sorted((SKILLS / s).rglob("*")):
                 if f.is_file() and f.suffix in (".md", ".py", ".json", ".sh"):
-                    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                    for n, line in body_lines(f):
                         if vietnamese.search(line):
                             hits.append(f"{f.relative_to(SKILLS)}:{n}")
                             break
