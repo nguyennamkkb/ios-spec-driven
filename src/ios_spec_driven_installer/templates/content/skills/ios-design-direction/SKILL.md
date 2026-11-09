@@ -1,13 +1,13 @@
 ---
 name: ios-design-direction
-description: Step 2/7 of the iOS SwiftUI spec set — the project-wide design direction (spec/02-design-direction.md) and component catalogue (spec/02-components.md), read from the user's Figma file through the figma-agent MCP. It reads the few screens the user has drawn, clusters their raw values into draft foundations (colour, type, spacing, layout) written into Figma as variables and styles, distils the design philosophy as principles DD with Figma evidence and interaction rules, and proves the draft by drawing three key screens in Figma with it (generated assets where a picture carries meaning), fixing what breaks in the draft. Only then does the user confirm the sample, foundations and components together; the system is locked in Figma (bound screens, component sets) and recorded as tokens TOK with variable ids, components CMP and measurable accessibility rules. Stops when there is no Figma file or no drawn screen. Use whenever the user wants to settle the style, design language, colours, typography or motion of an iOS app, mentions "design direction", "design system from Figma" or "design director", or calls /ios-design-direction.
+description: Step 2/7 of the iOS SwiftUI spec set — the project-wide design direction (spec/02-design-direction.md) and component catalogue (spec/02-components.md), read from the product's Figma file — or, when nothing of the product is drawn yet, from a read-only reference file whose style the product inherits — through the figma-agent MCP. It reads the few screens the product or the reference holds, clusters their raw values into draft foundations (colour, type, spacing, layout) written into the product's file as variables and styles, distils the design philosophy as principles DD with Figma evidence and interaction rules, and proves the draft by drawing three key screens in Figma with it (generated assets where a picture carries meaning), fixing what breaks in the draft. Only then does the user confirm the sample, foundations and components together; the system is locked in Figma (bound screens, component sets) and recorded as tokens TOK with variable ids, components CMP and measurable accessibility rules. The user is never asked to pre-draw screens: the proof screens are the gate. Stops only when no Figma file — product or reference — is connected. Use whenever the user wants to settle the style, design language, colours, typography or motion of an iOS app, mentions "design direction", "design system from Figma" or "design director", or calls /ios-design-direction.
 ---
 
 # ios-design-direction — Design direction from Figma
 
 Position in the chain: **step 2/7** · Reads `spec/00-market.md` (when researched), `spec/01-prd.md` and the Figma file · Writes `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md` and the Figma file's foundations and components · Next step: `ios-screens`.
 
-The user has already drawn a few screens. This step names what they drew: it turns the screens into foundations and components that live in Figma, and into principles that let every later screen be decided the same way. Appearance goes Figma → spec, never the other way (conventions 13.2). The direction **never draws a screen** — wireframes in step 4 call `DD`, `TOK` and `CMP` by name, so everything here needs an ID and a meaningful name.
+The direction starts from what exists, in one of two forms: **the product's own drawn screens**, or — when nothing of this product is drawn yet — **a read-only reference file**, another product whose style this one inherits. Either way the output is the same: foundations and components that live in the product's Figma file, and principles that let every later screen be decided the same way. Appearance goes Figma → spec, never the other way (conventions 13.2); a reference lends appearance only, never content, screens or flow (13.2 rule 5). The direction **never specifies a product screen** — wireframes in step 4 call `DD`, `TOK` and `CMP` by name, so everything here needs an ID and a meaningful name — and it **never asks the user to draw**: the three proof screens (step 7) are where the borrowed or clustered values are judged and where the user decides.
 
 Work like a senior product designer: read before judging, numbers instead of adjectives, rules that arbitrate.
 
@@ -24,19 +24,26 @@ Work like a senior product designer: read before judging, numbers instead of adj
 
 ## Process
 
-The system is proved before it is locked: read the drawn screens into a **draft** (variables and styles only), distil the direction, draw three proof screens with the draft, and only then ask the user to confirm the sample, the foundations and the components together. Values are judged on real screens, not in tables.
+The system is proved before it is locked: read the source screens (the product's own, or a reference's) into a **draft** (variables and styles only), distil the direction, draw three proof screens with the draft, and only then ask the user to confirm the sample, the foundations and the components together. Values are judged on real screens, not in tables.
 
-### 0. Figma precondition — stop without it
+### 0. Figma precondition — stop without a file
 
-`figma_status`, then `get_document_info` (`figma-read.md` section 1). No file connected, or no drawn screen → **stop**: tell the user to open the Figma file with at least the screens they have, connect the figma-agent-UI plugin, and re-run. Write nothing, draft nothing — there is no direction without the file.
+`figma_status`, then `get_document_info` (`figma-read.md` section 1). Step 2 accepts either source, and only needs one:
+
+- **the product's file** with at least a few drawn screens, or
+- **a reference file** (another product) worth inheriting the style from, when the product's file is empty or yet to be created.
+
+No file connected, or neither kind of screen to read → **stop**: say which of the two is missing and re-run. Write nothing, draft nothing. With a reference only, the user creates an empty product file (or one free page) — that is the whole request: never ask them to draw a screen.
+
+Record both keys for the frontmatter: `figma:` for the product's file and, when used, `reference: <file key> · <file name> · <node ids>`.
 
 ### 1. Read and cluster
 
-Follow `figma-read.md` sections 2–3: screenshot every drawn screen, read the raw values with their node ids, read the existing variables, styles and components, cluster colours, type, spacing and radii, list repeated blocks as component candidates, and propose a value for each gap the screens do not show (second appearance, error and status colours, PRD §8 scale colours, pressed / disabled / focus). Colours: check the read palette against `color-guide.md` sections 1 and 6 and build every missing colour from the drawn ones (sections 2–4); note each finding for step 8. No stop here: the user judges these values on the proof screens (step 7).
+Follow `figma-read.md` sections 2–3: screenshot every drawn screen — the product's, or the reference's when that is the source — read the raw values with their node ids, read the existing variables, styles and components, cluster colours, type, spacing and radii, list repeated blocks as component candidates, and propose a value for each gap the screens do not show (second appearance, error and status colours, PRD §8 scale colours, pressed / disabled / focus). **A reference is read for appearance only**: colour, type, spacing, radius, component shapes and imagery treatment — its copy, content, screens and flow are skipped, and its nodes are never renamed, bound or edited. Colours: check the read palette against `color-guide.md` sections 1 and 6 and build every missing colour from the drawn ones (sections 2–4); note each finding for step 8. No stop here: the user judges these values on the proof screens (step 7).
 
 ### 2. Draft the foundations in Figma
 
-Follow `figma-read.md` section 4: the core pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles — the clustered values plus the proposed gap values. The draft never touches what the user drew: no binding of the drawn screens, no component set, no foundations sheet before step 8. Keep every returned id.
+Follow `figma-read.md` section 4: the core pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles — the clustered values plus the proposed gap values. Everything is written into the **product's** file, never into the reference. The draft never touches what the user drew or the reference holds: no binding of the drawn screens, no component set, no foundations sheet before step 8. Keep every returned id.
 
 ### 3. Brand spirit and positioning
 
@@ -68,7 +75,7 @@ Name the imagery already in the file (node ids) and decide the treatment for ima
 
 Follow `proof-screens.md`. Until the direction carries real screens, it is only words and variables. So before anything is locked, draw three key screens with nothing but the draft and real PRD content, and fix what breaks in the draft while that is still cheap.
 
-1. **Choose** one daily anchor, one core action and one emotional peak from the MVP `Must` features and the `PER` moments of use. Together they must show every `DD` and the three signatures. They get names, never `SCR` IDs. Present the trio and **stop** for the user to confirm or swap.
+1. **Choose** one daily anchor, one core action and one emotional peak from the MVP `Must` features and the `PER` moments of use. Together they must show every `DD` and the three signatures. When the source was a reference file nothing of the product is drawn yet, so all three are new and they are the only proof the borrowed system works here. They get names, never `SCR` IDs. Present the trio and **stop** for the user to confirm or swap.
 2. **Assets**, only where a picture carries meaning. Scenes: the `asset-generator` skill Part A in Series mode (Imagery palette, `Ground` hex, coverage) → `gemini-image-mcp` `image_generate`. Cut-out subjects: the `asset-generator` skill Part B (chroma key → `remove_bg.py`). The first image is the style anchor: the user confirms it before the rest are generated.
 3. **Draw** with the `figma-agent-tools` and `figma-ui-flow` skills (build loop: layout → fill → lock) on `📱 Screens`, in the section `Direction proof`, with frames named `Proof · <Name> · <State> · <Dark|Light>`. Use the draft variables and styles only, copy from the PRD, and make Dark by switching the variable mode. Repeated blocks are plain frames for now; step 9 turns them into component sets.
 4. **Review** each screen: `audit_design`, `stress_test`, largest text on a temporary clone that is deleted afterwards (conventions 3.2), the `mobile-ui-master` skill `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules, and the direction scorecard (First Glance, every mapped DD and signature visible, anti-goals counted, logo-hidden test against the competitors, brand spirit, both appearances, 44 pt targets, imagery). Fix findings **in the draft** (variable, style, block, DD). Ask before changing the Imagery palette or the style anchor. At most three rounds.
@@ -76,11 +83,11 @@ Follow `proof-screens.md`. Until the direction carries real screens, it is only 
 
 ### 8. Confirm the sample and the foundations — internal gate
 
-Present in one message (`figma-read.md` section 5): the three proof screens side by side in Light and Dark with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, the colour findings with their proposed fix and the Safe / Distinct label (`color-guide.md`), and the component candidates with the node ids of their copies on the drawn and the proof screens. **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
+Present in one message (`figma-read.md` section 5): the three proof screens side by side in Light and Dark with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, the colour findings with their proposed fix and the Safe / Distinct label (`color-guide.md`), and the component candidates with the node ids of their copies on the proof screens (and on the drawn screens when the product has them). **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
 
 ### 9. Lock the system in Figma
 
-Follow `figma-read.md` section 6: apply the user's changes to the draft variables and styles, bind the drawn and the proof screens, create the component sets `CMP-NN <Name>` and replace the copies with instances, standard names, the foundations sheet, then `audit_design` until no raw value is left. Keep every returned id.
+Follow `figma-read.md` section 6: apply the user's changes to the draft variables and styles, bind the product's drawn screens (when it has any) and the proof screens, create the component sets `CMP-NN <Name>` and replace the copies with instances, standard names, the foundations sheet, then `audit_design` until no raw value is left. Keep every returned id.
 
 ### 10. Tokens → `TOK`
 
@@ -116,14 +123,15 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 
 ## Output
 
-- `spec/02-design-direction.md` from `SKILL_DIR/assets/02-design-direction.template.md`. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `figma: <file key> · <file name>`; `built_from` lists `01-prd@<version>`, plus `00-market@<version>` when researched.
+- `spec/02-design-direction.md` from `SKILL_DIR/assets/02-design-direction.template.md`. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `figma: <file key> · <file name>`, plus `reference: <file key> · <file name> · <node ids>` when the direction was read from a reference file; `built_from` lists `01-prd@<version>`, plus `00-market@<version>` when researched.
 - `spec/02-components.md` from `SKILL_DIR/assets/02-components.template.md`; `built_from` lists `02-design-direction@<version>`.
 - `spec/00-figma-todo.md` from `SKILL_DIR/assets/00-figma-todo.template.md` (no frontmatter); keep existing rows.
 - In Figma: the core pages (`figma-ui-flow` `references/page-map.md`), variables, styles, component sets and names, and the `Direction proof` section with the three proof screens in Light and Dark.
 
 ## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
-- The Figma file was connected and read; `figma:` is in the frontmatter.
+- The Figma file was connected and read; `figma:` is in the frontmatter, and `reference:` with its node ids when a reference file was the source.
+- A reference file was read for appearance only: no content, copy, screen or flow of it appears in the direction, none of its nodes was renamed, bound or edited, and every borrowed value is visible on a proof screen or was dropped.
 - The draft held only variables and styles; the user confirmed the proof screens, foundations, merges, gap values and components (step 8) before any drawn screen was bound or any component set created.
 - Figma holds the variables (Light / Dark), styles and component sets; `audit_design` reports no raw value on the drawn screens.
 - Every Color palette row and colour `TOK` names its Figma variable and id; every `CMP` names its set's node id.
@@ -160,4 +168,6 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - **Porting iPhone tokens to the watch or a widget unchanged** → give each optional target its own legibility tokens.
 - **Fixing the proof frame instead of the system** → a fix made only in one frame is lost on the next twenty screens; change the variable, style or DD, or the block that becomes a component in step 9.
 - **Proof with fake content** → lorem ipsum, invented features or round numbers hide what breaks; use real PRD content and the longest value. A feature the screen seems to need is a `CR`.
+- **A reference copied as a template** → its screens, copy, flow and layout are not yours; read colour, type, spacing, radius, component shape and imagery treatment only, then prove the borrowed values on this product's proof screens.
+- **Asking the user to draw first** → the proof screens exist so nobody has to: with an empty product file and a reference, step 2 draws them itself and the user only confirms.
 - **Generating what should be native** → rings, charts, icons and dots are drawn in Figma; only a picture with a one-line meaning is generated.

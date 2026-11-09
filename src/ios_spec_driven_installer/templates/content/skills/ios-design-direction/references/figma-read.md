@@ -1,12 +1,12 @@
 # Reading the Figma file
 
-How step 2 turns a Figma file that holds a few drawn screens into foundations, components and principles. Tool parameters and pitfalls: the `figma-agent-tools` skill. File standards (pages, naming, variables): the `figma-ui-flow` skill, `references/file-standards.md` and `references/design-system.md`. Names follow conventions 13.3.
+How step 2 turns a Figma file that holds a few drawn screens — the product's own, or a read-only reference whose style it inherits — into foundations, components and principles. Tool parameters and pitfalls: the `figma-agent-tools` skill. File standards (pages, naming, variables): the `figma-ui-flow` skill, `references/file-standards.md` and `references/design-system.md`. Names follow conventions 13.3.
 
 ## 1. Connect
 
 1. `figma_status`. No file → stop: ask the user to open the file and connect the figma-agent-UI plugin. Several files → ask which one, then pass `file` to every call.
-2. `get_document_info` → pages and top-level frames. Fewer than one drawn screen → stop (conventions 13.1).
-3. Record `figma: <file key> · <file name>` for the frontmatter.
+2. `get_document_info` → pages and top-level frames. Decide the source (conventions 13.1): the **product's file** when it holds drawn screens of this product; otherwise a **reference file** — another product worth inheriting the style from — read-only, and the product's own file may still be empty. Neither → stop.
+3. Record `figma: <file key> · <file name>` for the product's file and, when a reference is the source, `reference: <file key> · <file name> · <node ids of the screens read>` for the frontmatter.
 
 ## 2. Read
 
@@ -17,7 +17,7 @@ How step 2 turns a Figma file that holds a few drawn screens into foundations, c
 | Raw values | `get_node{ids, depth}` per screen | fills, strokes, fonts (family, size, weight, line height), gaps, paddings, radii, effects — each with the node id it came from |
 | Repeated blocks | `find_nodes{types, name}`, `search_design_system{query}` | blocks that appear ≥ 2× (rows, chips, buttons, cards) and existing components |
 
-Read everything before proposing anything.
+Read everything before proposing anything. **A reference is read for appearance only**: colour, type, spacing, radius, effects, component shapes and imagery treatment. Skip its copy and content, its screen set and its flow, and never rename, bind, move or create a node in it (13.2 rule 5). Its node ids are recorded as `Evidence:` until a proof screen draws the same principle.
 
 ## 3. Cluster
 
@@ -34,7 +34,7 @@ Right after clustering, without a stop, each bulk tool first with `dryRun: true`
 2. `create_variables` — one collection for colours with `Light` and `Dark` modes, one for spacing and radius; variable paths mirror token names (`color/surface/primary`). Values: the clustered values plus a proposed value for each gap the screens do not show — the second appearance, error and status colours, one colour per PRD §8 scale value shown in colour, pressed / disabled / focus.
 3. `create_styles` — text styles named after `type.*` tokens; effect styles for elevation.
 
-That is the whole draft. The drawn screens stay unbound, no component set is created and no foundations sheet is rendered before the user confirms (section 5). The proof screens are drawn with these variables and styles.
+That is the whole draft, written into the product's file. The drawn screens and the reference stay unbound, no component set is created and no foundations sheet is rendered before the user confirms (section 5). The proof screens are drawn with these variables and styles.
 
 ## 5. Present with the proof and stop
 

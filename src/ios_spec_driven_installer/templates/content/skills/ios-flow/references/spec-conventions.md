@@ -191,7 +191,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Check | Level |
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
-| `02-design-direction.md` names its Figma file (`figma:`); every `DD` has `Evidence:` with ≥ 2 node ids; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
+| `02-design-direction.md` names its Figma file (`figma:`) and, when the direction was read from another product's file, its `reference:`; every `DD` has `Evidence:` with ≥ 2 node ids — in the product file, or in the reference file while the proof screens have not drawn the principle yet; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
 | `02-design-direction.md` has `### Direction proof` with ≥ 3 rows, each naming the `F` it serves, ≥ 1 `DD` it proves and a Light and a Dark frame node id (13.6) | Error |
 | `DD` not shown on any proof screen | Warning |
 | Every `SCR` has `Name:` equal to its inventory row; names are unique; every `## States` table has `default` in Dark and Light and no `largest-text` row (largest text is a 4c check, 3.2); every `## Copy` key has the form `area.screen.element`; `Access:` uses an allowed value | Error |
@@ -281,7 +281,7 @@ updated: 2026-10-17
 - `status`: `draft`, `review`, `approved` or `stale`.
 - `built_from` records the upstream versions at the time of writing. ios-trace compares them with current versions to detect drift and reports it in `00-registry.md`.
 - `stale` is only written by ios-trace's `mark-stale` command, after the user agrees. Never set it by hand.
-- `02-design-direction.md` also carries `figma: <file key> · <file name>` — the one Figma file the spec is read from and drawn into.
+- `02-design-direction.md` also carries `figma: <file key> · <file name>` — the product's own Figma file, the one the spec is drawn into — and, when the direction was read from another product's file, `reference: <file key> · <file name> · <node ids>`.
 
 ## 7. Approval gate (after each step)
 
@@ -394,7 +394,16 @@ The design lives in one Figma file, read and drawn through the `figma-agent` MCP
 
 ### 13.1 Precondition
 
-Step 2 needs a Figma file that holds at least a few drawn screens; foundations (variables, styles) and components may still be missing — step 2 builds them. With no file, no connection (`figma_status`) or no drawn screen, step 2 **stops** and tells the user what it needs. There is no research fallback.
+Step 2 needs one Figma file through figma-agent, in either of two forms:
+
+- **The product's own file**, holding at least a few drawn screens.
+- **A reference file** — another product whose style the user wants — read-only, when the product's own file is empty or does not exist yet. Its content, copy, screen set and flow are not read (13.2 rule 5); only its appearance is.
+
+An empty product file, or empty product pages, is all step 2 needs from the user; drawing is never required. When both live in one file, the reference keeps its own pages and is never written to — the product gets its own (`figma-ui-flow` `references/page-map.md`).
+
+Foundations (variables, styles) and components may still be missing in either case — step 2 builds them **in the product's own file**. With no file at all, no connection (`figma_status`), or nothing to read, step 2 **stops** and says what it needs. There is no research fallback.
+
+The **proof screens are the gate, not the user's drawing**: whatever the source, step 2 draws three key screens with its own draft in the product's file and the user confirms those (13.6). A user is never asked to pre-draw screens before the direction can start.
 
 ### 13.2 Who owns what
 
@@ -402,6 +411,7 @@ Step 2 needs a Figma file that holds at least a few drawn screens; foundations (
 2. **Behaviour goes spec → Figma.** Flows, edge cases, errors, permissions, haptics, Reduce Motion and accessibility live in the spec first; the file then draws the state for them. Step 5 wires every `FL.E` into the file as a prototype link and keeps the flow board `00 · Flow · Overall map` in step with `05-flows.md`.
 3. **One side changes, the other follows the same day.** A Figma edit that changes a screen re-opens its screen file (`status: review`, version bump); a spec edit that changes what a screen shows adds a line to `00-figma-todo.md`.
 4. Motion, timing and haptics have no Figma source; they stay in the spec as `TOK`.
+5. **A reference is a style donor, never a template.** A reference file gives appearance only: colour, type, spacing, radius, component shapes and imagery treatment. It is read-only — no renaming, no binding, no creating nodes in it — and its content, copy, screens, flow and layout are never copied. Every borrowed value enters the draft in the product's file, is judged on the proof screens (13.6), and only then becomes a `TOK` or a `DD`; a value that only works with the reference's content is dropped, not stretched.
 
 ### 13.3 Names — one screen, one name
 
@@ -419,20 +429,22 @@ A screen has one standard name, used the same way in the inventory, the screen f
 | Section, step 2 proof screens | `Direction proof` (on `📱 Screens`) |
 | Frame, proof screen | `Proof · <Name> · <State> · <Dark\|Light>` — step 4 renames it to the `SCR-NN` frame name (13.6) |
 
+These names govern the product's file and the spec. A reference file keeps its own names: it is never renamed, and its frames never receive an `SCR` or `CMP` id.
+
 ### 13.4 Node ids in the spec
 
 The name is the stable key; the node id is the shortcut. Both are written side by side:
 
 | Where | What |
 |---|---|
-| `02-design-direction.md` | `figma:` frontmatter; `Evidence:` node ids on each `DD`; the variable name and id on each colour row and colour `TOK`; the Light and Dark node ids of each proof screen |
+| `02-design-direction.md` | `figma:` frontmatter; `reference:` frontmatter when the direction was read from another product's file; `Evidence:` node ids on each `DD`; the variable name and id on each colour row and colour `TOK`; the Light and Dark node ids of each proof screen |
 | `02-components.md` | `Figma:` node id of each `CMP` set |
 | `03-screens/SCR-*.md` | `Figma:` node id of its section; the `Frame` and `Node` of every row of `## States` |
 | `04-wireframes/WF-SCR-*.md` | `## Figma index`: region → `CMP` → node id of the instance |
 | `04-wireframes/_assets.md` | `Source: figma <node id>` for exported art |
 | `05-flows.md` | `## 4. Overall map`: the node id of the flow board `00 · Flow · Overall map` |
 
-Node ids change when a frame is deleted and redrawn. Every sync (step 4d) finds each frame again by its name (`find_nodes`) and rewrites the ids that moved.
+Node ids change when a frame is deleted and redrawn. Every sync (step 4d) finds each frame again by its name (`find_nodes`) and rewrites the ids that moved. A reference's node ids are recorded as evidence only: they are never synced, and once the proof screens show the principle the `Evidence:` line points at the product's own nodes instead.
 
 ### 13.5 `00-figma-todo.md`
 
@@ -445,6 +457,7 @@ Before the foundations and components are confirmed, step 2 draws three key scre
 - They have names but no `SCR` IDs, because step 3 has not run yet. `02-design-direction.md` records them in `### Direction proof` (name, role, `F`, `DD`s, Light and Dark node ids, review result), never as a layout.
 - Largest text is checked on a temporary clone and deleted (3.2); no `Largest Text` proof frame is kept.
 - Their art is generated under conventions 15. The first image is the style anchor for every later asset.
+- **Reference-driven start.** When the direction was read from a reference file, nothing of this product is drawn yet, so all three proof screens are new and they are the only place where the borrowed values are judged. Their `DD` evidence starts at the reference nodes and moves to the proof frames as each principle becomes visible here; a principle that cannot be shown on any of the three screens does not enter the system.
 - Step 3 treats the approved proof frames as drawn screens. Step 4 moves each one into its `SCR-NN · <Name>` section as `Default` and records its art as `AST` with `Source: figma <node id>`.
 
 ## 14. Staying on direction

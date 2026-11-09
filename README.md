@@ -37,7 +37,7 @@ info        # phiên bản, link
 
 Mở dự án trong agent và gọi `/ios-spec`. Skill sẽ tạo `spec/`, đi từng bước và dừng chờ bạn duyệt.
 
-Từ bước 2 cần một file Figma đã vẽ vài màn hình, mở plugin **figma-agent-UI** và kết nối (Figma desktop → Plugins → Development → figma-agent-UI).
+Từ bước 2 cần một file Figma mở qua plugin **figma-agent-UI** (Figma desktop → Plugins → Development → figma-agent-UI): file của chính sản phẩm nếu đã có vài màn, hoặc một file tham chiếu để học phong cách. Bạn không phải vẽ màn nào — skill gom giá trị từ nguồn đó thành variables/styles rồi tự vẽ 3 proof screen bằng nội dung PRD để bạn duyệt.
 
 ## Phát triển
 

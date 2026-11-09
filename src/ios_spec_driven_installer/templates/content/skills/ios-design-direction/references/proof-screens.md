@@ -14,7 +14,7 @@ Inputs come only from the PRD and the Figma file: the `F` list, the `PER` moment
 | **Core action** | controls and their states, hit targets, the interaction signature, motion and haptics | the action step of the PRD core loop, the aha moment |
 | **Emotional peak** | the imagery style and palette, the visual signature, the brand spirit; the paid lock when the PRD sells a plan | the first-value moment, a success or milestone, or the paywall |
 
-- Pick from MVP `Must` features. Prefer screens the user has **not** drawn, because a drawn screen already proves itself. When the user has drawn one role already, take the next most-used screen and say why.
+- Pick from MVP `Must` features. Prefer screens the user has **not** drawn, because a drawn screen already proves itself. When the user has drawn one role already, take the next most-used screen and say why. When the source was a reference file — nothing of the product drawn yet — all three are new: they are the only proof that the borrowed system works on this product, so every borrowed value has to be visible on at least one of them.
 - Map every `DD` to at least one of the three, and every signature of the Identity Statement to one of them, **before drawing**. A `DD` that fits none of them is a sign it is not a product-wide principle; raise it with the user.
 - Give each screen a one-to-three-word Title Case name that the step 3 inventory can keep (`Today`, `Check-in`, `First Insight`).
 - Present the trio in one message (name, role, `F` / `PER`, `DD`s and signature it proves, image need) and **stop** for the user to confirm or swap.

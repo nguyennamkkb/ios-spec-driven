@@ -19,7 +19,7 @@ This skill writes no spec content. It decides **which step comes next** and invo
 | 6 | `ios-logic` | `spec/06-logic/` | approve |
 | 7 | `ios-roadmap` | `spec/07-roadmap.md` | approve, then hand off to `/q-plan` |
 
-`ios-trace` checks IDs and traceability throughout. Steps 2–5 work on the user's Figma file through the figma-agent MCP (`figma_status`): step 2 stops when no file with at least a few drawn screens is connected (conventions 13.1).
+`ios-trace` checks IDs and traceability throughout. Steps 2–5 work on the user's Figma file through the figma-agent MCP (`figma_status`): step 2 reads either the product's drawn screens or a read-only reference file whose style it inherits, draws the three proof screens itself, and stops only when no file at all is connected (conventions 13.1).
 
 Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFIG_DIR}}skills/ios-trace/scripts/trace.py <command>`, run from the project root.
 
@@ -38,7 +38,7 @@ Trace commands below use the copy shipped with `ios-trace`: `python3 {{IDE_CONFI
 
 ## 2. Start a new spec
 
-1. In one short message: the 7 steps, the stops where the user decides, that every file is English, that step 2 needs a Figma file with the user's first screens connected through the figma-agent-UI plugin, and that nothing advances without their approval.
+1. In one short message: the 7 steps, the stops where the user decides, that every file is English, that step 2 needs a Figma file connected through the figma-agent-UI plugin — the product's own drawn screens, or a reference file whose style it inherits (the user is never asked to draw) — and that nothing advances without their approval.
 2. Invoke the `ios-prd` skill with whatever the user already said about the idea (it runs its own interview).
 
 ## 3. Resume or continue

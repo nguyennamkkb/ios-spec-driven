@@ -914,7 +914,12 @@ class Model:
         dd = next((f for f in self.files if f.kind == "dd"), None)
         if dd and not clean_enum(dd.fm.get("figma", "")):
             r.err("[figma] 02-design-direction.md has no 'figma: <file key> · <file name>' in its frontmatter — "
-                  "step 2 reads an existing Figma file (conventions 13.1)", 2)
+                  "step 2 draws the product's own Figma file, read from its drawn screens or a reference file "
+                  "(conventions 13.1)", 2)
+        if dd and dd.fm.get("reference") and not NODE_RE.search(dd.fm.get("reference", "")):
+            r.err("[figma] 02-design-direction.md 'reference:' must read "
+                  "'<file key> · <file name> · <node ids>' — the reference nodes are the evidence until the "
+                  "proof screens draw the principle (conventions 13.6)", 2)
         for d in self.of_type("DD"):
             if len(set(NODE_RE.findall(d.fields.get("Evidence", "")))) < 2:
                 r.err(f"[figma] {d.file}:{d.line}: {d.id} needs Evidence: with at least 2 Figma node ids", 2)

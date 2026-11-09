@@ -309,6 +309,20 @@ class TraceScan(unittest.TestCase):
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("figma: AbC123 · Calm app\n", "")
         self.assert_error(files, "has no 'figma: <file key> · <file name>'")
 
+    def test_reference_needs_node_ids(self):
+        """A reference is evidence only through the nodes it names (conventions 13.6)."""
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "figma: AbC123 · Calm app\n", "figma: AbC123 · Calm app\nreference: Ref999 · Warm app · none\n")
+        self.assert_error(files, "'reference:' must read")
+
+    def test_reference_driven_direction_is_clean(self):
+        """A direction read from a reference file scans clean: product file plus reference nodes."""
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "figma: AbC123 · Calm app\n", "figma: AbC123 · Calm app\nreference: Ref999 · Warm app · 7:8, 9:10\n")
+        self.assert_clean(files)
+
     def test_principle_needs_figma_evidence(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("Evidence: 1:2, 3:4", "Evidence: 1:2")

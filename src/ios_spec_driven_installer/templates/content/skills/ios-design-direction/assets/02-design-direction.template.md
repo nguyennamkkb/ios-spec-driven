@@ -6,10 +6,13 @@ built_from:
   - 01-prd@X.Y
   - 00-market@X.Y
 figma: <file key> · <file name>
+# reference: <file key> · <file name> · <node ids>  (only when the direction was read from a reference file; delete the line otherwise)
 updated: YYYY-MM-DD
 ---
 
-<!-- Drop the `00-market@X.Y` line when 01-prd says `market: skipped`; delete this comment. -->
+<!-- Drop the `00-market@X.Y` line when 01-prd says `market: skipped`; delete this comment.
+     `figma:` is the product's own file, the one this spec is drawn into. `reference:` is the read-only file
+     whose style it inherits, with the node ids that carried the evidence — conventions 13.1 and 13.2 rule 5. -->
 
 # Design Direction · <App name>
 
