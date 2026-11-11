@@ -25,7 +25,7 @@ Run the footer's `inbox` command before starting each new file and after every b
 **REPORT** (all workers)
 
 ```
-Use only the footer's commands. Run `status` when you start and at each milestone. Questions go through `ask`, then end your turn; never wait for the answer in a loop. Finish with exactly one `done --outcome succeeded|failed --summary "…"`, and include the build/test runner's status line in the summary. `done` is final and closes your dispatch, so run it only when all work is finished, never as a test. It checks that you committed since dispatch and that the commit touches only your files, and it refuses otherwise: fix the problem and run it again. Copy ids (device ids, shas) from command output, never retype them.
+Use only the footer's commands. Run `status` when you start and at each milestone before the last step; never run it right before `done`, which already reports the outcome. Questions go through `ask`, then end your turn; never wait for the answer in a loop. Finish with exactly one `done --outcome succeeded|failed --summary "…"`, and include the build/test runner's status line in the summary. `done` is final and closes your dispatch, so run it only when all work is finished, never as a test. It checks that you committed since dispatch and that the commit touches only your files, and it refuses otherwise: fix the problem and run it again. Copy ids (device ids, shas) from command output, never retype them.
 In the summary also give: the number of files you actually changed, and any snag outside the spec (another module touched, a lead-owned file needed, a build or test that behaved unexpectedly) — the lead uses this to grade the next task.
 ```
 

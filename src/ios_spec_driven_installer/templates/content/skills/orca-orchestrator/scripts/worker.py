@@ -2,7 +2,7 @@
 """Worker-side reporting: the only way a dispatched worker talks to its lead. Every call also updates the task board,
 so the dashboard shows the whole lifecycle. Run it from your worktree; <T-id> is your board task (given in your spec).
 
-  worker.py <T-id> status "<one line>"                 progress note (start, milestones)
+  worker.py <T-id> status "<one line>"                 progress note (start, milestones; not right before done)
   worker.py <T-id> ask "<question>"                    question to the lead; then END YOUR TURN — Orca wakes you with the
                                                        answer as mail; read it with `worker.py <T-id> inbox`
   worker.py <T-id> escalate "<reason>" [--body TEXT]   blocked: the lead must act before you can continue
@@ -109,13 +109,24 @@ def cmd_done(t, a):
         die(f"{t['id']} is {t['status']}; done is sent once, while the task is running")
     sha, files = None, []
     if a.outcome == "succeeded" and not a.no_commit:
-        sha = git("rev-parse", "HEAD")
+        head = git("rev-parse", "HEAD")
         base = t.get("baseSha")
-        if base and sha == base:
+        if base and head == base:
             die(f"no commit since dispatch (HEAD is still {base[:9]}); commit your files first")
-        files = git("diff", "--name-only", f"{base}..{sha}").split() if base else git("show", "--name-only", "--format=", sha).split()
         owned = set(t.get("files") or [])
-        outside = sorted(set(files) - owned) if owned else []
+        commits = git("rev-list", "--reverse", f"{base}..{head}").split() if base else [head]
+        mine, touched, outside = [], set(), set()
+        for c in commits:
+            cf = set(git("show", "--name-only", "--format=", c).split())
+            if not owned or cf & owned:
+                mine.append(c)
+                touched |= cf
+                outside |= cf - owned if owned else set()
+        if not mine:
+            die(f"no commit touching your files since dispatch (HEAD {head[:9]}); commit your files first")
+        sha = mine[-1]
+        files = sorted(touched)
+        outside = sorted(outside)
         if outside and not a.force:
             die(f"commit touches files outside {t['id']}: {', '.join(outside)} (revert them, or ask the lead)")
         dirty = [l[3:] for l in git("status", "--porcelain").splitlines() if l[3:] in owned]
