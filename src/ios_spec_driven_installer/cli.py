@@ -258,7 +258,7 @@ def status(target_dir, ide):
 
         components = installer.get_installed_components()
         details = {
-            "Skills": "28 skills: ios-spec chain, design, Figma, SwiftUI",
+            "Skills": "29 skills: ios-spec chain, design, Figma, SwiftUI",
             "Workflow Skills": "ios-prd, ios-swiftui-architect, project-recon entry points",
             "Config": "IDE settings",
         }
@@ -299,7 +299,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 28 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, figma-ui-flow, ios-swiftui-architect, ...)")
+    console.print("• 29 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, figma-ui-flow, ios-swiftui-architect, ...)")
     console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")

@@ -31,7 +31,7 @@ FOUNDATIONS = (
     "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
     "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
 UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "ios-app-imagery", "figma-agent-tools",
-             "figma-ui-flow", "figma-layout-scout", "q-motion-scout", "swiftui-animation"]
+             "figma-ui-flow", "figma-layout-scout", "figma-screen-reader", "q-motion-scout", "swiftui-animation"]
 
 
 def body_lines(path):
