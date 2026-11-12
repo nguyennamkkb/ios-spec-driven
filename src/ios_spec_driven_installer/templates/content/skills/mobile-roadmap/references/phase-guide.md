@@ -2,15 +2,15 @@
 
 ## 1. Target-aware phase skeleton
 
-Phases follow the PRD release plan: every `MVP` phase first, then `v1.1`, `v1.2`, `v2`. Inside a release the order is: setup and shared data → iPhone vertical slices → accessibility and test → optional target phases → release prep. Adapt to the real spec; merge or split, but keep vertical slices with a demo each, and never pad to reach 15.
+Phases follow the PRD release plan: every `MVP` phase first, then `v1.1`, `v1.2`, `v2`. Inside a release the order is: setup and shared data → phone vertical slices → accessibility and test → optional target phases → release prep. Adapt to the real spec; merge or split, but keep vertical slices with a demo each, and never pad to reach 15.
 
 ### MVP
 
 | # | Phase | Demo when done | Mainly covers |
 |---|---|---|---|
-| 01 | Project setup, folder structure, CI build | Empty app runs, automated build is green | NFR (minimum iOS) |
+| 01 | Project setup, folder structure, CI build | Empty app runs, automated build is green | NFR (minimum operating-system version) |
 | 02 | Design system: tokens and components | Sample screen shows every token and every `CMP` in each state, light/dark | TOK, CMP |
-| 03 | Data model, storage and shared data layer | Tests create/read/delete records; App Group container readable when any target needs it | DM, NFR storage / App Group |
+| 03 | Data model, storage and shared data layer | Tests create/read/delete records; `shared-storage` readable when any target needs it | DM, NFR storage / `shared-storage` |
 | 04 | Navigation shell | Move between empty tabs/root screens | structure in 05-flows |
 | 05 | Onboarding and first launch | A new user goes through onboarding into the main app | onboarding SCR, first-launch FL |
 | 06 | Core flow #1 (the PRD core loop: trigger → action → reward) | Complete the main task, data is saved | FR + SCR of Must F #1 |
@@ -19,11 +19,11 @@ Phases follow the PRD release plan: every `MVP` phase first, then `v1.1`, `v1.2`
 | 09 | Empty, error and offline states | Every screen shows the right states and leaves them the way the FR says | the FRs that name each WF.S |
 | 10 | Notifications and system entry points | Opening the app from a notification lands on the right screen | FL ENTRY |
 | 11 | Privacy and security | App lock works, permissions are asked at the right moment | security NFR |
-| 12 | Accessibility | Fully usable with VoiceOver and the largest text size | adaptations in WF |
-| 13 | Motion and feedback | Feedback surfaces and delight moments play and respect Reduce Motion | motion/haptic TOK, FBK, `## Delight moments` of SCR |
+| 12 | Accessibility | Fully usable with `screen-reader` and the largest text size | adaptations in WF |
+| 13 | Motion and feedback | Feedback surfaces and delight moments play and respect `reduced-motion` | motion/haptic TOK, FBK, `## Delight moments` of SCR |
 | 14 | Performance and stability | Meets the numbers in the performance AC | performance FR/NFR |
 | 15 | Optional target in MVP (e.g. widget), only if the PRD puts it in MVP | Widget shows live data from the shared container, tap opens the right screen | F with `Target:`, SCR with `Surface:` |
-| 16 | Full test pass, MVP release prep | TestFlight build, App Store checklist, MVP exit criteria met | everything in MVP |
+| 16 | Full test pass, MVP release prep | `beta-channel` build, store listing checklist, MVP exit criteria met | everything in MVP |
 
 ### Later releases (v1.1, v1.2, v2 …)
 
@@ -31,14 +31,14 @@ Each later release repeats the same order at a smaller scale:
 
 | Phase | Demo when done | Mainly covers |
 |---|---|---|
-| iPhone slices for the release's features (Should/Could) | Each feature works end to end on iPhone | FR + SCR of those F |
-| Optional target phases assigned to the release (widget, watch, extension) — one target per phase, after the iPhone slice and shared data it reads | Target works on device and hands off to the app correctly | F with `Target:`, SCR with `Surface:` |
+| Phone slices for the release's features (Should/Could) | Each feature works end to end on phone | FR + SCR of those F |
+| Optional target phases assigned to the release (widget, watch, extension) — one target per phase, after the phone slice and shared data it reads | Target works on device and hands off to the app correctly | F with `Target:`, SCR with `Surface:` |
 | Release prep for the release | Build submitted, the release's exit criteria met | everything in the release |
 
 Target notes:
 
-- **Widget / Live Activity**: needs the App Group / shared data layer phase first; demo covers timeline refresh and deep link into the app.
-- **Watch**: needs the data layer and the iPhone feature it mirrors; demo covers launch from `ENTRY:watch-launch` and sync with the phone.
+- **Widget / `ongoing-activity`**: needs the `shared-storage` / shared data layer phase first; demo covers timeline refresh and deep link into the app.
+- **Watch**: needs the data layer and the phone feature it mirrors; demo covers launch from `ENTRY:wearable-launch` and sync with the phone.
 - **Extension** (share, action, notification, intents, keyboard, safari): needs the shared data layer; demo covers the system entry point and the memory limit.
 
 ## 2. Phase sizing
@@ -58,7 +58,7 @@ Target notes:
 
 ## 4. Phase example
 
-```markdown
+``markdown
 ### PH-06 · Mood check-in
 Release: MVP
 Depends: PH-03, PH-04
@@ -72,4 +72,4 @@ Status: active
 #### PH-06.T01 · Save a one-tap mood entry
 Trace: FR-004
 Status: active
-```
+``

@@ -13,11 +13,11 @@ Archetypes for a 7–13 screen onboarding. Pick, order and justify; never pad. E
 | A5 | Attribution | "How did you hear about us?" | Measurement (Adapty case ≈ +10 %) | channel | analytics only — state it | none | optional, place late |
 | A6 | Personalised insight | Reflect the answers back with one true, sourced statement | Feeling understood; proof | — | — | illustration | **yes** |
 | A7 | Social proof | Real, dated, sourced numbers or reviews | Social proof | — | — | evidence (screenshot-free) | optional |
-| A8 | First-value action | The user does the core action once (interactive) | Learn by doing (HIG, NN/g) | the first real entry | Home opens on this data | none — the UI is the hero | **yes** |
-| A9 | Permission priming | One pre-alert screen right before the system alert the next step needs | Permission priming (HIG Privacy) | consent via the system alert | the feature it unlocks | spot | only if a feature needs it |
+| A8 | First-value action | The user does the core action once (interactive) | Learn by doing (`platform-guidelines`, NN/g) | the first real entry | Home opens on this data | none — the UI is the hero | **yes** |
+| A9 | Permission priming | One pre-alert screen right before the system alert the next step needs | Permission priming (`platform-guidelines` Privacy) | consent via the system alert | the feature it unlocks | spot | only if a feature needs it |
 | A10 | Commitment | The user sets a target (time, frequency) | Commitment, goal gradient | target | reminders, plan, progress | spot | optional |
 | A11 | Plan building | 3–6 s listing the real inputs being used | Labor illusion (only real work) | — | the plan shown next | illustration | optional (yes when a plan exists) |
-| A12 | Soft paywall | What the user gets, price, trial length, post-trial price, restore, a visible close | Value before purchase (HIG, App Review 3.1.2) | purchase or close | entitlement | hero or none | **yes when the PRD monetizes** |
+| A12 | Soft paywall | What the user gets, price, trial length, post-trial price, restore, a visible close | Value before purchase (`platform-guidelines`, `store-review` rules on subscriptions) | purchase or close | entitlement | hero or none | **yes when the PRD monetizes** |
 | A13 | Handover | The plan or seeded Home, one line on what happens next | Goal gradient — the finish line | — | Home first state | none | optional (Home can be the handover) |
 
 ## 2. Minimum 7-screen set

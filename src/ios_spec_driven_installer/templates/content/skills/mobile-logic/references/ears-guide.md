@@ -16,7 +16,7 @@ Patterns can be combined: `WHILE <state>, WHEN <event> THE SYSTEM SHALL …`.
 
 ## Example FR
 
-```markdown
+``markdown
 ### FR-004 · Save a mood entry with one tap
 Trace: SCR-02.B01
 Status: active
@@ -36,11 +36,11 @@ Status: active
 - Given the user has just picked a level
 - When the app is sent to the background within 1 second
 - Then the entry is still there when the app is reopened
-```
+``
 
 ## Example state FR
 
-```markdown
+``markdown
 ### FR-009 · Show the empty history
 Trace: SCR-04.B01
 Status: active
@@ -53,16 +53,16 @@ Status: active
 - Given 0 entries
 - When the user opens History
 - Then WF-SCR-04.S-empty is shown with both copy keys, and tapping `screen.history.emptyAction` opens SCR-02 (FL-01.E03)
-```
+``
 
 ## Example cross-target FR (widget)
 
-```markdown
+``markdown
 ### FR-021 · Reload the widget after a new entry
 Trace: SCR-02.B01
 Status: active
 
-WHEN a new mood entry is saved THE SYSTEM SHALL write today's latest entry to the shared App Group store and request a widget timeline reload.
+WHEN a new mood entry is saved THE SYSTEM SHALL write today's latest entry to the shared `shared-storage` store and request a widget timeline reload.
 
 #### FR-021.AC1 · Widget shows the new level
 Status: active
@@ -70,7 +70,7 @@ Status: active
 - Given the home-screen widget shows level 2
 - When the user saves level 4 in the app
 - Then the widget shows level 4 within ≤ 5 seconds of returning to the home screen
-```
+``
 
 ## Rules for ACs
 
@@ -80,9 +80,9 @@ Status: active
 
 ## State machine table
 
-```markdown
+``markdown
 | State | Event | Condition | New state | FR |
 |---|---|---|---|---|
 | streak.active(n) | save entry on a new day | consecutive day | streak.active(n+1) | FR-010 |
 | streak.active(n) | day rolls over | no entry yesterday | streak.broken | FR-011 |
-```
+``

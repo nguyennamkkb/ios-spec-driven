@@ -155,7 +155,7 @@ A text role names a purpose. The size and weight come from the Figma text style 
 
 ## 4. Platform-only terms
 
-Banned in the bodies of the spec skills. They may appear in a profile, in an architect skill, in the `Legacy` and platform columns above, and in the `description` line of a skill's frontmatter (which has to name the platforms for the skill to trigger). A spec names a platform only by its id (`ios`, `android`) and a device only by its target (`phone`, `wearable`).
+Banned in the bodies of the spec skills. They may appear in a profile, in an architect skill, in a platform reference file (`references/platform/<platform>-*.md` of a spec skill, read only when that platform is selected), in the `Legacy` and platform columns above, and in the `description` line of a skill's frontmatter (which has to name the platforms for the skill to trigger). A spec names a platform only by its id (`ios`, `android`) and a device only by its target (`phone`, `wearable`).
 
 | Term | Platform | Why banned in the spec |
 |---|---|---|

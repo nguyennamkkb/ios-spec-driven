@@ -2,9 +2,8 @@
 
 The glossary and the two profiles must agree with each other. A scan of the
 spec skills reports every banned spelling (legacy names and platform-only
-terms) outside the files allowed to carry them; it is expected to fail until
-the rewrite is finished, and `python3 tests/test_neutral_vocabulary.py`
-prints the current violations.
+terms) outside the files allowed to carry them; `python3 tests/test_neutral_vocabulary.py --report`
+prints the violations.
 """
 
 import re
@@ -93,7 +92,7 @@ def lint_files():
     files = [SHARED / "spec-conventions.md"]
     for skill in LINT_SKILLS:
         for p in sorted((SKILLS / skill).rglob("*")):
-            if p.is_file() and p.suffix in TEXT_SUFFIXES and p.name not in COPIES and "profiles" not in p.parts:
+            if p.is_file() and p.suffix in TEXT_SUFFIXES and p.name not in COPIES and not {"profiles", "platform"} & set(p.parts):
                 files.append(p)
     return files
 
@@ -188,6 +187,13 @@ class ProfileTests(unittest.TestCase):
             self.assertTrue({"min-touch-target", "screen-margin", "text-scaling", "largest-text",
                              "reduced-motion", "screen-reader"} <= params, name)
 
+    def test_every_nav_and_entry_term_is_realised_on_every_platform(self):
+        nav = {r["Term"].strip("`") for r in self.glossary if r["Kind"] == "nav"}
+        entry = {r["Term"].strip("`") for r in self.glossary if r["Kind"] == "entry"}
+        for name in self.profiles:
+            self.assertEqual(nav, self.column(name, "Nav"), name)
+            self.assertTrue(self.column(name, "Entry") <= entry, name)
+
     def test_every_profile_names_the_phone_target(self):
         for name in self.profiles:
             self.assertIn("phone", self.column(name, "Target"), name)
@@ -232,7 +238,6 @@ class RenameTests(unittest.TestCase):
 
 
 class NeutralBodiesTests(unittest.TestCase):
-    @unittest.expectedFailure
     def test_spec_skills_use_only_neutral_vocabulary(self):
         found = scan()
         self.assertEqual([], [f"{p}:{n} {s}" for p, n, s in found][:20])

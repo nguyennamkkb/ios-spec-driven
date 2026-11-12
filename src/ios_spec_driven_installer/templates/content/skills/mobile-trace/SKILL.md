@@ -1,6 +1,6 @@
 ---
 name: mobile-trace
-description: ID gatekeeper of the iOS SwiftUI spec set (mobile-prd → mobile-roadmap) — runs a script over spec/ to build the ID registry and traceability matrix, and flags orphan, duplicate, undefined and vanished IDs, coverage gaps, market/PRD mode mismatches, undeclared or uncovered targets and surfaces, release and phase-order problems, unmeasured KPIs, stale (drifted) files, layout leaking into wireframes, and approval gates. Use whenever the user asks about IDs, the matrix, coverage, "what is missing", "is the spec consistent", whether a target (watch, widget, extension) is covered, the impact of changing an item, wants to record an upstream change request (CR), or calls /mobile-trace.
+description: ID gatekeeper of the mobile spec set (iOS or Android) (mobile-prd → mobile-roadmap) — runs a script over spec/ to build the ID registry and traceability matrix, and flags orphan, duplicate, undefined and vanished IDs, coverage gaps, market/PRD mode mismatches, undeclared or uncovered targets and surfaces, release and phase-order problems, unmeasured KPIs, stale (drifted) files, layout leaking into wireframes, and approval gates. Use whenever the user asks about IDs, the matrix, coverage, "what is missing", "is the spec consistent", whether a target (watch, widget, extension) is covered, the impact of changing an item, wants to record an upstream change request (CR), or calls /mobile-trace.
 ---
 
 # mobile-trace — Traceability and spec checks
@@ -41,7 +41,7 @@ The chain it checks, in order: `00-market.md` (optional, `mobile-prd` step A) �
 
 **"What happens if I change X":** run `context X`. List the downstream items that need review, by file.
 
-**"Is target T covered?"** (watch, widget, `extension:<type>`): run `scan` and report the `[target]` findings for T — declared in `targets:`, at least one `F` with `Target: T`, at least one `SCR` with `Surface: T`, roadmap tasks. No `[target]` finding for T means it is covered up to the current layer; say which layers are not written yet.
+**"Is target T covered?"** (watch, widget, `extension:<kind>`): run `scan` and report the `[target]` findings for T — declared in `targets:`, at least one `F` with `Target: T`, at least one `SCR` with `Surface: T`, roadmap tasks. No `[target]` finding for T means it is covered up to the current layer; say which layers are not written yet.
 
 **Stale files:** tell the user which files were written from an old version of their upstream. Ask whether to re-run that layer's skill now, or mark them `stale` (`mark-stale`) to handle later.
 
@@ -56,7 +56,7 @@ Every line starts with a tag. Group them like this:
 | Structure | `[structure]`, `[file]`, `[heading]`, `[frontmatter]`, `[self-check]`, `[placeholder]`, `[format]`, `[state]` | the skill that owns the file |
 | IDs | `[orphan]`, `[field]`, `[sub-item]`, `[duplicate]`, `[undefined]`, `[vanished]`, `[deprecated]` | the skill that owns the file |
 | Market / PRD mode | `[prd]` (`market:` does not match whether `00-market.md` exists) | `mobile-prd` |
-| Targets and surfaces | `[target]` in `01-prd.md` (unknown or missing `iphone`, undeclared `Target:`, target with no `F`) | `mobile-prd` |
+| Targets and surfaces | `[target]` in `01-prd.md` (unknown or missing `phone`, undeclared `Target:`, target with no `F`) | `mobile-prd` |
 | | `[target]` on a screen (undeclared `Surface:`, target with no `SCR`) | `mobile-screens` |
 | | `[target] … has no roadmap task` | `mobile-roadmap` |
 | Releases | `[release]` on an `F` (Must not in `MVP`, Won't with a release; a missing `Release:` shows as `[field]`) | `mobile-prd` |

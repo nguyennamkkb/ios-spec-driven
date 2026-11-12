@@ -21,7 +21,7 @@
     {
       "id": 3,
       "prompt": "Add a notification permission screen with Allow and Not now buttons at the start of onboarding.",
-      "expected_output": "Agent refuses both parts with HIG quotes: the pre-alert has one Continue that opens the system alert and no cancel; the priming screen moves right before the step that needs reminders, after the first-value action; declining keeps the flow working.",
+      "expected_output": "Agent refuses both parts with `platform-guidelines` quotes: the pre-alert has one Continue that opens the system alert and no cancel; the priming screen moves right before the step that needs reminders, after the first-value action; declining keeps the flow working.",
       "files": []
     },
     {

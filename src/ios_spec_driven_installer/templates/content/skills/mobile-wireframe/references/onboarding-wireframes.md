@@ -1,8 +1,8 @@
 # Splash and onboarding — knowledge for step 4 (wireframe)
 
-Read this file **before** writing the first wireframe. `Kind: splash` and `Kind: onboarding` screens (iPhone surface only) take the first rows of the inventory's `Order`, so they are briefed and drawn **first**, in that order. Every rule of `wireframe-guide.md` still applies: no ASCII, no coordinates, no px/pt, no color codes — only regions, hierarchy, slots, interactions, states and adaptivity.
+Read this file **before** writing the first wireframe. `Kind: splash` and `Kind: onboarding` screens (phone surface only) take the first rows of the inventory's `Order`, so they are briefed and drawn **first**, in that order. Every rule of `wireframe-guide.md` still applies: no ASCII, no coordinates, no px/pt, no color codes — only regions, hierarchy, slots, interactions, states and adaptivity.
 
-Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (read 2026-10-17).
+Main sources: the `platform-guidelines` of each selected platform for launching and onboarding (links in `profiles/<platform>.md`) (read 2026-10-17).
 
 ---
 
@@ -21,8 +21,8 @@ One moment, **one idea**:
 
 - **Region**: R1 · Brand moment — primary, and the only region. No buttons, no long text, no terms.
 - **Duration**: described by conditions, not a hard number — "ends as soon as data preparation finishes; if there is no real work, only long enough for a glance; never keeps the user waiting longer". If there is long work, state the behaviour when it runs too long (switch to `S-loading` with progress).
-- **Motion**: reference the motion TOK and DD. A static version is required for **Reduce Motion**.
-- **VoiceOver**: reads the app name once or nothing; never forces the user to listen through an introduction.
+- **Motion**: reference the motion TOK and DD. A static version is required for **`reduced-motion`**.
+- **`screen-reader`**: reads the app name once or nothing; never forces the user to listen through an introduction.
 - **First launch only**: state whether the splash appears when the app is reopened (usually not).
 
 ## 3. Onboarding step — common frame
@@ -32,7 +32,7 @@ Each step is one idea, with a clear hierarchy, inside the series skeleton fixed 
 | Region | Priority | Content |
 |---|---|---|
 | Main content | primary | One try-it action, one question, or one message — not all three |
-| Primary action | primary | One button to continue; the label says exactly what will happen ("Save my first mood", not "Next") — except a permission pre-alert, whose single button is "Continue" and opens the system alert (HIG Privacy) |
+| Primary action | primary | One button to continue; the label says exactly what will happen ("Save my first mood", not "Next") — except a permission pre-alert, whose single button is "Continue" and opens the system alert (`platform-guidelines` Privacy) |
 | Skip | secondary | Present on every question and content step, with its stated default; **absent** on a permission pre-alert (the user declines in the system alert) |
 | Progress | tertiary | the skeleton's one form — a designed pattern (bar or segments) or text "Step x of N", never both — from the first question on; N is the real number of remaining steps and only moves forward; the only step marker on the screen |
 
@@ -57,7 +57,7 @@ Interactions:
 - `S-success`: allowed → continue.
 - `S-error`: declined → **still continue**, say briefly which feature is limited and that it can be turned on again in Settings. Never a dead end.
 
-**Account** (type E): `S-loading` while signing in, `S-error` with a way to retry, `S-offline` if the network is required; Sign in with Apple is the first option.
+**Account** (type E): `S-loading` while signing in, `S-error` with a way to retry, `S-offline` if the network is required; the platform account sign-in is the first option where the platform requires it.
 
 ## 5. Last step and handover to the app
 
@@ -66,10 +66,10 @@ Interactions:
 
 ## 6. Additional self-check for splash/onboarding wireframes
 
-- Splash: a single primary region, duration described by conditions, a Reduce Motion version.
+- Splash: a single primary region, duration described by conditions, a `reduced-motion` version.
 - Launch screen (R0) is described in the wireframe of the first screen: no text, matching background and bars.
 - Each onboarding step holds one idea; the primary action has a specific label; Skip is always visible.
 - The permission step has `S-default`, `S-permission`, `S-success`, `S-error`, and declining still continues.
 - The primary action and Skip remain reachable at the largest text size; continuing does not rely on a swipe gesture alone.
-- VoiceOver reads the progress ("Step x of N") and a clear label for every control.
+- `screen-reader` reads the progress ("Step x of N") and a clear label for every control.
 - Series review (4c, after the last onboarding step is drawn): `screenshot` every onboarding frame and compare them side by side — same region order, title above description, one alignment, one progress form in one place, Back / Skip / action in the same place; no step label beside the progress, no description restating the title, no note repeating what the screen shows. A drifting step is fixed before 4d.

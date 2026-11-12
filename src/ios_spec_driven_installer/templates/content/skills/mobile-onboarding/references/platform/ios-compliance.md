@@ -1,6 +1,6 @@
 # Compliance: Apple guidelines and dark-pattern bans
 
-Quotes read on 2026-10-18 from developer.apple.com (HIG) and the App Store Review Guidelines. Re-check before release; Apple updates both.
+Quotes read on 2026-10-18 from developer.apple.com (`platform-guidelines`) and the store listing Review Guidelines. Re-check before release; Apple updates both.
 
 ## 1. Human Interface Guidelines
 
@@ -14,7 +14,7 @@ Quotes read on 2026-10-18 from developer.apple.com (HIG) and the App Store Revie
 - "Avoid requesting permission at launch unless the data or resource is required for your app to function."
 - App Tracking Transparency: no incentives, no "Allow" wording on your screen, no image of the alert, no arrows to its buttons — breaking these "will lead to rejection".
 
-## 2. App Store Review Guidelines
+## 2. store listing Review Guidelines
 
 | Rule | Quote / requirement | What the onboarding must do |
 |---|---|---|

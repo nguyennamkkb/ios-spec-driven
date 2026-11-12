@@ -79,3 +79,22 @@ The mapping is nearest by purpose; the size and weight shown to the user come fr
 ## 8. Toolchain facts the project fills in
 
 Application id, module names, build variants and test tasks are project facts kept in the project's `CLAUDE.md` or `AGENTS.md`, never in the spec.
+
+## 9. Navigation and entry points
+
+| Nav | Realised as |
+|---|---|
+| `push` | navigate to a destination on the back stack (verify) |
+| `modal` | modal bottom sheet or dialog (verify) |
+| `modal-full` | full-screen dialog; needs a `dismiss` or `replace` edge out (verify) |
+| `tab` | bottom navigation destination, each with its own back stack (verify) |
+| `replace` | navigate with the previous destination popped (verify) |
+| `pop` | the system Back action |
+| `dismiss` | dismiss the dialog or sheet |
+| `open-app` | intent into the app with extras; widget click action (verify) |
+
+| Entry | Realised as |
+|---|---|
+| `ongoing-activity` | ongoing notification |
+| `wearable-launch` | Wear OS app launch; tiles and complications are their own entries (verify) |
+| `shortcut` | App Shortcuts and App Actions (verify) |

@@ -15,8 +15,8 @@
     },
     {
       "id": 3,
-      "prompt": "The PRD has targets: iphone, widget. Write the logic for the home-screen widget that shows today's mood.",
-      "expected_output": "An FR group (e.g. FR-widget.md) states what the app writes to the shared App Group container, which events trigger a widget timeline reload, and what the widget shows when the shared store is empty; the widget tap's open-app edge has an FR stating what the app receives; every FR traces the widget SCR.B or the FL.E where it happens and has measurable ACs; data-model.md ## Storage names the entities in the App Group container; the cross-target self-check items are ✅.",
+      "prompt": "The PRD has targets: phone, widget. Write the logic for the home-screen widget that shows today's mood.",
+      "expected_output": "An FR group (e.g. FR-widget.md) states what the app writes to the shared `shared-storage`, which events trigger a widget timeline reload, and what the widget shows when the shared store is empty; the widget tap's open-app edge has an FR stating what the app receives; every FR traces the widget SCR.B or the FL.E where it happens and has measurable ACs; data-model.md ## Storage names the entities in the `shared-storage`; the cross-target self-check items are ✅.",
       "files": ["spec/01-prd.md", "spec/03-screens/", "spec/05-flows.md"]
     }
   ]

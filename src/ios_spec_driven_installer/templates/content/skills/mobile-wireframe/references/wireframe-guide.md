@@ -12,34 +12,34 @@ The script reports these as `[wireframe-forbidden]` errors with the labels in br
 |---|---|---|
 | ASCII art, frames of `+---+`, box-drawing characters, `[ Button ]` (`ASCII frame`, `box-drawing character`) | Gets copied literally, locks the layout | Named region + priority + relation |
 | Coordinates, `x: 16`, `frame(width: 120)` (`coordinate`, `numeric size`) | Depends on screen size | Relations: "always visible without scrolling", "takes most of the space when empty" |
-| px, pt, dp, numeric sizes (`px/pt size`) | Belongs to tokens | `TOK-xx` spacing / radius |
+| px, dp, numeric sizes (`px size`) | Belongs to tokens | `TOK-xx` spacing / radius |
 | Color codes `#A1B2C3`, `rgb()` (`hex color`, `rgb color`) | Belongs to tokens | `TOK-xx` semantic color |
-| Font names, numeric type sizes | Belongs to Dynamic Type + tokens | `TOK-xx` typography |
+| Font names, numeric type sizes | Belongs to `text-scaling` + tokens | `TOK-xx` typography |
 | "Like app X", "like Instagram" | Borrows a layout implicitly | Describe the concrete behaviour you want |
 | Absolute positions when not needed: "top right corner" | Chooses the layout for the drawing agent | "secondary control, does not compete with R2" |
 
-Justified exception: iOS system conventions users already know (a sheet's close button, the navigation Back button, the tab bar, a widget family, a Live Activity presentation, the Digital Crown) may be named as **conventions**, because they are behaviour, not a self-chosen layout.
+Justified exception: system conventions users already know on the selected platform (a sheet's close button, the navigation Back button, the tab bar, a widget family, an `ongoing-activity` presentation, the Digital Crown) may be named as **conventions**, because they are behaviour, not a self-chosen layout.
 
 ## 3. How to write a region
 
-```markdown
+``markdown
 ### R2 · Log mood
 - Blocks: SCR-02.B01
 - Priority: primary — the main task, must be completable without scrolling at the default text size
 - Relation: draws the most attention; R3 only appears once R2 has a value
 - Principle: DD-01 (fewer taps beats more information)
-```
+``
 
-Widget regions carry the family in the title (`### R1 · Today's mood (small)`); Live Activity regions carry the presentation (`### R1 · Timer (compact leading)`).
+Widget regions carry the family in the title (`### R1 · Today's mood (small)`); `ongoing-activity` regions carry the presentation (`### R1 · Timer (compact leading)`).
 
 ## 4. How to write a slot
 
-```markdown
+``markdown
 - **mood-level** · level picker control · source: user input · 5 levels, default unselected
   · label type TOK-11 · color by TOK-04…TOK-08 · overflow: not applicable
 - **note** · free text · source: user input · 0–500 characters, usually 0–80
   · type TOK-12 · overflow: scrolls inside the region, never pushes R2 off screen
-```
+``
 
 ## 5. Good and bad examples
 
@@ -50,7 +50,7 @@ Widget regions carry the family in the title (`### R1 · Today's mood (small)`);
 > R1 · Context question — tertiary, one line, changes with the time of day (morning/evening), type TOK-10.
 > R2 · Log mood — primary, holds SCR-02.B01; picking a level is enough to save (DD-01), no extra confirm step.
 > R3 · Optional details — secondary, holds SCR-02.B02; expands only when the user wants it, never blocks saving.
-> VoiceOver order: R1 → R2 → R3; R2 reads the selected level as text, not only as color.
+> `screen-reader` order: R1 → R2 → R3; R2 reads the selected level as text, not only as color.
 
 **Good (widget, small family):**
 
@@ -61,10 +61,10 @@ Widget regions carry the family in the title (`### R1 · Today's mood (small)`);
 
 Each state is a sub-heading:
 
-```markdown
+``markdown
 ### WF-SCR-04.S-empty · No data yet
 - R2 is replaced by an invitation to log the first entry, leading to SCR-02
 - No empty chart is shown (DD-03: never make the user feel they have "failed")
-```
+``
 
 Write one state per row of the screen's `## States` table: a shared state from section 3.2 of the conventions, or a screen-specific state that table declares (`S-placeholder` is for widget placeholder / redacted content).

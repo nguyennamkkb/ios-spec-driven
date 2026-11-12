@@ -1,6 +1,6 @@
 ---
 name: mobile-spec
-description: Entry point and orchestrator of the iOS SwiftUI spec set (mobile-prd → mobile-design-direction → mobile-screens → mobile-wireframe → mobile-flow → mobile-logic → mobile-roadmap). Starts a new spec, resumes an interrupted one at the right step, reports where the spec stands (approved / in review / not started, stale files, open change requests) and hands off to the skill that owns the next step. Use whenever the user wants to start an iOS app spec or project docs, continue or resume the spec, asks "what's next", "where are we", "status of the spec", or calls /mobile-spec.
+description: Entry point and orchestrator of the mobile spec set (iOS or Android) (mobile-prd → mobile-design-direction → mobile-screens → mobile-wireframe → mobile-flow → mobile-logic → mobile-roadmap). Starts a new spec, resumes an interrupted one at the right step, reports where the spec stands (approved / in review / not started, stale files, open change requests) and hands off to the skill that owns the next step. Use whenever the user wants to start an iOS app spec or project docs, continue or resume the spec, asks "what's next", "where are we", "status of the spec", or calls /mobile-spec.
 ---
 
 # mobile-spec — Start, resume and route the spec
@@ -49,13 +49,13 @@ Trace commands below use the copy shipped with `mobile-trace`: `python3 {{IDE_CO
 
 ## 4. Status table
 
-```markdown
+``markdown
 | Step | Skill | Files | Status | Next action |
 |---|---|---|---|---|
 | 1 | mobile-prd | 00-market, 01-prd | approved | — |
 | 2 | mobile-design-direction | 02-design-direction | review | waiting for your approval |
 | 3 | mobile-screens | 03-screens/ | not started | blocked by step 2 |
-```
+``
 
 Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, the Figma connection (`figma_status`) when step 2, 3, 4 or 5 is next, and — once step 7 is approved — how many `<…>` values are still unfilled under `## Project facts` in the project guide (`CLAUDE.md` / `AGENTS.md`).
 
@@ -65,5 +65,5 @@ Add one line each for: scan errors per layer, stale files, open CRs, the open ro
 - Never skip a step or run a downstream skill while its gate fails; each skill refuses anyway.
 - Never answer a step's questions on the user's behalf (foundations, inventory, names, paid boundary).
 - When steps 3–4 are delegated to subagents, remind the owning skill's rule: every brief carries the Direction brief from `02-design-direction.md`, and every returned file is checked against it before it is accepted (conventions 14).
-- After step 7 is approved, fill `## Project facts` in the project guide (`CLAUDE.md` and/or `AGENTS.md` at the project root): read what the Xcode project already states (`xcodebuild -list` for schemes and targets, `-showBuildSettings` for `PRODUCT_BUNDLE_IDENTIFIER`, the entitlements for the App Group, the existing token, asset and localization files), ask the user for the rest in one message, and leave a value as `<…>` only when the user does not know it yet — never guess one. The guide is not a spec file; this is the one file this skill writes.
+- After step 7 is approved, fill `## Project facts` in the project guide (`CLAUDE.md` and/or `AGENTS.md` at the project root): read what the project already states (the architect skill of each selected platform says where: build targets, application id, the `shared-storage` identifiers, the existing token, asset and localization files), ask the user for the rest in one message, and leave a value as `<…>` only when the user does not know it yet — never guess one. The guide is not a spec file; this is the one file this skill writes.
 - Then suggest `/q-plan` for `PH-01` with the phase's ID list as context.

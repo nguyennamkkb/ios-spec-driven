@@ -30,7 +30,7 @@
     {
       "id": 5,
       "prompt": "app idea: offline-first habit tracker for Android 14+ only, with a home screen widget. skip market research, just write the prd",
-      "expected_output": "01-prd.md has market: skipped, platforms: android and targets: phone, widget; the minimum operating-system NFR names the Android version; no iOS-only target or extension kind (web-extension) is declared; a widget subsection and at least one F with Target: widget; competitor claims marked Assumption; no invented numbers.",
+      "expected_output": "01-prd.md has market: skipped, platforms: android and targets: phone, widget; the minimum operating-system NFR names the minimum API level; no target or extension kind the selected profile does not support (web-extension) is declared; a widget subsection and at least one F with Target: widget; competitor claims marked Assumption; no invented numbers.",
       "files": []
     }
   ]

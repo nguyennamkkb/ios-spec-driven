@@ -16,7 +16,7 @@ Status: active
 ## References
 
 - Screen: SCR-NN — <goal, one line>
-- Surface: iphone | watch | widget | extension:<type> (from the screen file)
+- Surface: phone | watch | widget | extension:<kind> (from the screen file)
 - Governing principles: DD-01 <why>
 - Option chosen in step 3: <option name, one line>
 
@@ -37,9 +37,9 @@ Status: active
 - Built from: <CMP-NN, or new — reason>
 
 <!-- Widget: one region group per supported family, family in the title, e.g. "R1 · <name> (small)".
-     Live Activity: per presentation (compact leading/trailing, minimal, expanded, lock screen).
+     `ongoing-activity`: per presentation (compact leading/trailing, minimal, expanded, lock screen).
      Watch: exactly one primary glance region. Extension: name the host chrome, keep own regions minimal.
-     See references/surface-wireframes.md. Delete this comment for iPhone screens. -->
+     See references/surface-wireframes.md. Delete this comment for phone screens. -->
 
 ## Content slots
 
@@ -69,14 +69,14 @@ Status: active
 
 ## Adaptivity
 
-<!-- iPhone items below. Widget / watch: replace with tinted/accented rendering, always-on / luminance reduced,
-     smallest family or case size, largest Dynamic Type, VoiceOver. Extension: host size limits, dark mode,
-     Dynamic Type, VoiceOver. -->
-- Largest Dynamic Type: <which regions reflow, which slots shorten, what is never truncated>
+<!-- phone items below. Widget / watch: replace with tinted/accented rendering, always-on / luminance reduced,
+     smallest family or case size, largest `text-scaling`, `screen-reader`. Extension: host size limits, dark mode,
+     `text-scaling`, `screen-reader`. -->
+- Largest `text-scaling`: <which regions reflow, which slots shorten, what is never truncated>
 - Smallest supported screen: <which region to keep first>
 - Dark mode: <notes beyond tokens>
-- VoiceOver: reading order <R1 → R2 …>; labels for controls without text
-- Reduce Motion: <which motion is replaced by what>
+- `screen-reader`: reading order <R1 → R2 …>; labels for controls without text
+- `reduced-motion`: <which motion is replaced by what>
 
 ## Figma index
 
@@ -113,10 +113,10 @@ Status: active
 - ⬜ Every action of the screen's blocks is an Interactions row whose Result names → SCR-NN, → FBK-NN, → data or → S-<state>
 - ⬜ Direction check cites the governing DDs, every anti-goal, the interaction rules, the motifs, the anti-slop scan and the reviews; verdict "on direction"
 - ⬜ Color, type, spacing, motion and haptics referenced only by TOK ID
-- ⬜ Adaptivity complete for the surface (iPhone: Dynamic Type, small screen, both appearances, VoiceOver, Reduce Motion)
+- ⬜ Adaptivity complete for the surface (phone: `text-scaling`, small screen, both appearances, `screen-reader`, `reduced-motion`)
 - ⬜ Figma: one frame per ## States row with the standard name; the user's drawn screen kept as Default; audit_design and stress_test clean
 - ⬜ Sync: the screen file's Figma: and Node column filled; ## Figma index complete; 00-figma-todo.md up to date
-- ⬜ (Widget) Regions per supported family or Live Activity presentation; slots sized to real data; S-placeholder present; every tap target names its deep-link intent; tinted/accented rendering and smallest family covered
+- ⬜ (Widget) Regions per supported family or `ongoing-activity` presentation; slots sized to real data; S-placeholder present; every tap target names its deep-link intent; tinted/accented rendering and smallest family covered
 - ⬜ (Watch) One primary glance region; Digital Crown/scroll interactions; short-session states; always-on and smallest case covered
 - ⬜ (Extension) Host chrome named and not redrawn; minimal regions; hand-off described
 - ⬜ No ASCII, coordinates, pixel or point sizes, color codes, "like app X"

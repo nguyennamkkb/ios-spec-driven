@@ -1,15 +1,17 @@
-# Choosing a navigation style in SwiftUI
+# Choosing a navigation style
 
-| Nav | Use when | Do not use when | SwiftUI notes |
+What each value becomes on a platform: `profiles/<platform>.md` section 9.
+
+| Nav | Use when | Do not use when | Constraint |
 |---|---|---|---|
-| `push` | Drilling into detail within the same context; the user can go back | Independent tasks that need a clear finish or cancel | `NavigationStack` + `navigationDestination` |
-| `sheet` | Short, self-contained tasks (create, edit, pick) | Long multi-step tasks, or the main content of the app | `.sheet`; consider detents for very short tasks |
-| `fullScreenCover` | Immersive experiences (onboarding, camera, app lock) | Only because you want it "bigger" | Must have a `dismiss` or `replace` edge out |
-| `tab` | Switching between peer areas | Going to a detail screen | `TabView`; each tab keeps its own stack |
-| `replace` | Swapping the UI root (onboarding done → main app) | Ordinary navigation | Switch the root view on state |
-| `pop` | Going back to the previous screen in the stack | | Default behaviour of the Back button |
-| `dismiss` | Closing a sheet / fullScreenCover | | `@Environment(\.dismiss)` |
-| `open-app` | A widget, extension or watch screen hands off to the iPhone app | Navigation inside one surface | `widgetURL` / `Link`, `extensionContext.open`, `NSUserActivity` handoff |
+| `push` | Drilling into detail within the same context; the user can go back | Independent tasks that need a clear finish or cancel | Needs a `pop` edge back |
+| `modal` | Short, self-contained tasks (create, edit, pick) | Long multi-step tasks, or the main content of the app | Needs a `dismiss` edge out; a very short task may use a partial-height layer |
+| `modal-full` | Immersive experiences (onboarding, camera, app lock) | Only because you want it "bigger" | Must have a `dismiss` or `replace` edge out |
+| `tab` | Switching between peer areas | Going to a detail screen | Each tab keeps its own stack (`tab-navigation`) |
+| `replace` | Swapping the UI root (onboarding done → main app) | Ordinary navigation | Changes the root, so no `pop` back |
+| `pop` | Going back to the previous screen in the stack | | The system Back action |
+| `dismiss` | Closing a `modal` / `modal-full` | | Returns to the screen below |
+| `open-app` | A widget, extension or watch screen hands off to the phone app | Navigation inside one surface | Carries a `handoff-payload` |
 
 ## Rules
 
@@ -19,31 +21,31 @@
 
 ## Surfaces
 
-### iPhone
+### phone
 
-The full toolbox above. Settle TabView vs single NavigationStack first, then global sheets/fullScreenCovers.
+The full toolbox above. Settle `tab-navigation` vs single `stack-navigation` first, then global sheets/`modal-full`.
 
 ### watch
 
-- Root is entered from `ENTRY:watch-launch` (also complications and watch notifications, recorded as their own `ENTRY:` edges when the PRD mentions them).
-- Use a `NavigationStack` with at most two levels of `push`, or vertical paging (`TabView` with `.tabViewStyle(.verticalPage)`) for peer pages. Avoid `fullScreenCover`; short `sheet` confirmations are fine.
+- Root is entered from `ENTRY:wearable-launch` (also complications and watch notifications, recorded as their own `ENTRY:` edges when the PRD mentions them).
+- Use a `stack-navigation` with at most two levels of `push`, or vertical paging (`tab-navigation` as vertical pages) for peer pages. Avoid `modal-full`; short `modal` confirmations are fine.
 - Sessions are seconds long: the most common task should be one tap from the root.
-- Handing off to the phone (editing long text, setup) is an edge `Nav: open-app` with the `NSUserActivity` type and payload.
+- Handing off to the phone (editing long text, setup) is an edge `Nav: open-app` with the `handoff-payload` type and payload.
 
-### widget (incl. Live Activities)
+### widget (incl. `ongoing-activity` surfaces)
 
 - A widget screen is a root: the system shows it, so it has no incoming edge. It has no internal navigation.
 - Each tap target is an edge `From: SCR-<widget>` `Nav: open-app` to the app screen it opens. State the deep-link URL (`widgetURL` or `Link`) and the stack the app builds, e.g. `myapp://checkin?date=today` → Today root, then Check-in sheet.
-- Interactive widget buttons (App Intents) that do not open the app are not edges; they belong to the logic step.
-- If the widget has no SCR of its own, use `From: ENTRY:widget` or `From: ENTRY:live-activity` instead.
+- Interactive widget buttons (`quick-action`) that do not open the app are not edges; they belong to the logic step.
+- If the widget has no SCR of its own, use `From: ENTRY:widget` or `From: ENTRY:ongoing-activity` instead.
 
-### extension (`extension:<type>`)
+### extension (`extension:<kind>`)
 
 - One screen presented by the host app (share sheet, action menu, notification content, keyboard, Safari). It is a root: the checker needs no incoming edge for it.
-- Record how the host presents it as an edge `From: ENTRY:extension` `To: SCR-<extension>` `Nav: sheet`, naming the host and the activation rule (accepted content types) in the trigger.
-- It ends in one of two ways: completes in place (write `Way back: completeRequest returns to the host` on its entry edge — the host is not an SCR, so there is no `dismiss` edge to draw) or opens the app (an edge `Nav: open-app` with the URL or App Group key carrying the payload).
-- No stacks inside an extension; a second step is at most a `push` inside its own `NavigationStack`, and memory limits argue against even that.
-- Shared data (the item being shared, the draft) travels through the App Group; name the key in the edge.
+- Record how the host presents it as an edge `From: ENTRY:extension` `To: SCR-<extension>` `Nav: modal`, naming the host and the activation rule (accepted content types) in the trigger.
+- It ends in one of two ways: completes in place (write `Way back: completeRequest returns to the host` on its entry edge — the host is not an SCR, so there is no `dismiss` edge to draw) or opens the app (an edge `Nav: open-app` with the URL or `shared-storage` key carrying the payload).
+- No stacks inside an extension; a second step is at most a `push` inside its own `stack-navigation`, and memory limits argue against even that.
+- Shared data (the item being shared, the draft) travels through the `shared-storage`; name the key in the edge.
 
 ## Figma
 
@@ -52,8 +54,8 @@ Tool parameters: the `figma-agent-tools` skill. Flow board layout: the `figma-ui
 | `Nav:` | `set_interactions` action | Destination |
 |---|---|---|
 | `push`, `tab`, `replace`, `open-app` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
-| `sheet` | `OVERLAY` | the `To` screen's `Default · Dark` frame |
-| `fullScreenCover` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
+| `modal` | `OVERLAY` | the `To` screen's `Default · Dark` frame |
+| `modal-full` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
 | `pop` | `BACK` | — |
 | `dismiss` | `CLOSE` | — |
 
@@ -66,7 +68,7 @@ Tool parameters: the `figma-agent-tools` skill. Flow board layout: the `figma-ui
 
 ## Edge example
 
-```markdown
+``markdown
 #### FL-01.E02 · Open a day's detail
 From: SCR-04
 To: SCR-05
@@ -77,11 +79,11 @@ Status: active
 - Condition: the day has at least one entry
 - Data: the selected date
 - Way back: pop to SCR-04, keeping the scroll position
-```
+``
 
 ## Cross-surface edge example
 
-```markdown
+``markdown
 #### FL-03.E01 · Widget opens today's check-in
 From: SCR-09
 To: SCR-02
@@ -93,11 +95,11 @@ Status: active
 - Data: deep link `moodapp://checkin?date=today`
 - Stack built: SCR-01 Today as root, SCR-02 presented as a sheet
 - Way back: dismiss to SCR-01
-```
+``
 
 ## Mermaid example
 
-```mermaid
+``mermaid
 flowchart LR
   launch((launch)) --> SCR01["SCR-01 Today"]
   SCR01 -- sheet --> SCR02["SCR-02 Check-in"]
@@ -106,4 +108,4 @@ flowchart LR
     SCR09["SCR-09 Mood widget"]
   end
   SCR09 -- open-app --> SCR02
-```
+``

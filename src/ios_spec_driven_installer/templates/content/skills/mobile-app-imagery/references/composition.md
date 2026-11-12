@@ -6,7 +6,7 @@ How a picture sits with text and controls, and how to compose for a frame the ge
 
 Every slot with text has three zones, written into the wireframe slot and, as geometry, into the prompt:
 
-- **Text zone** — where title, body, price and buttons sit. Plain ground or a calm, even field; low detail; the contrast target is ≥ 4.5:1 for body text and ≥ 3:1 for large titles (WCAG 1.4.3), measured on the worst pixel, with room for the text to grow at large Dynamic Type sizes.
+- **Text zone** — where title, body, price and buttons sit. Plain ground or a calm, even field; low detail; the contrast target is ≥ 4.5:1 for body text and ≥ 3:1 for large titles (WCAG 1.4.3), measured on the worst pixel, with room for the text to grow at large `text-scaling` sizes.
 - **Subject zone** — where the concept lives; never under a control.
 - **Bleed or crop edges** — the edges the art touches or crosses, so the slot reads as a window rather than a sticker.
 
@@ -26,7 +26,7 @@ Tested 2026-10-19: a 16:9 scene cropped to 5:2 lost the top of a garland and pus
 
 ## 3. Fades and grounds
 
-- A hero or header that ends in text fades into the page `Ground` over its last 20–30 %: paint the bottom of the art as plain `Ground` in the prompt, or apply a native gradient mask (more precise, works with Dynamic Type growth).
+- A hero or header that ends in text fades into the page `Ground` over its last 20–30 %: paint the bottom of the art as plain `Ground` in the prompt, or apply a native gradient mask (more precise, works with `text-scaling` growth).
 - Dark premium fields (charcoal, deep tonal) read on both light and dark appearances; a white-ground illustration on a dark screen needs its ground removed (PNG with alpha) or a native card behind it.
 
 ## 4. Layers
@@ -37,7 +37,7 @@ Tested 2026-10-19: a 16:9 scene cropped to 5:2 lost the top of a garland and pus
 
 ## 5. Motion over stills
 
-Stills become alive with native motion: a slow parallax between the field and the subject, sparkles drifting, a lantern lighting on success, the header crossfading at the hour. Every motion has a Reduce Motion fallback (a crossfade or nothing). Animated images (GIF, video) are rarely worth their weight on these surfaces.
+Stills become alive with native motion: a slow parallax between the field and the subject, sparkles drifting, a lantern lighting on success, the header crossfading at the hour. Every motion has a `reduced-motion` fallback (a crossfade or nothing). Animated images (GIF, video) are rarely worth their weight on these surfaces.
 
 ## 6. Checking
 

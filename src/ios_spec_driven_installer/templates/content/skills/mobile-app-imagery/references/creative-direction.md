@@ -62,7 +62,7 @@ Pick one per picture and name it:
 1. **Three-second test** — show it at its real point size; can someone say what it means in three seconds?
 2. **Silhouette test** — fill it black at 25 % size; is the subject still readable? If not, simplify the outline or enlarge the subject.
 3. **Squint test** — blur your eyes; does the lead colour pull to the subject and away from the text zone?
-4. **Thumbnail test** — at 64 pt (thumbnails, badges) does it still read, or is it noise?
+4. **Thumbnail test** — at 64 px (thumbnails, badges) does it still read, or is it noise?
 5. **Neighbour test** — next to the previous and next surfaces, does it belong to the same world and differ in composition?
 6. **Text test** — with the real title and button on it, is the text zone still ≥ 4.5:1 (`measure_coverage.py --text-zone`)?
 

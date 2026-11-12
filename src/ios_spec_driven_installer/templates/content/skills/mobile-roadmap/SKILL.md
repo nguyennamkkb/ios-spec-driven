@@ -1,6 +1,6 @@
 ---
 name: mobile-roadmap
-description: Step 7/7 of the iOS SwiftUI spec set — builds the full-chain traceability matrix (F → SCR → WF → FL → FR → PH) and an implementation roadmap of at least 15 phases (spec/07-roadmap.md) ordered by the PRD release plan (MVP first, then v1.1…), iPhone core before optional targets (widget, watch, extensions). Every phase has a goal, a Release, covered IDs, dependencies, demoable done-criteria and a suggested /q-plan level; every task traces to FR/SCR/DM/TOK/CMP/NFR. Use when the user wants a roadmap, an implementation plan, phases, an ID matrix, or calls /mobile-roadmap.
+description: Step 7/7 of the mobile spec set (iOS or Android) — builds the full-chain traceability matrix (F → SCR → WF → FL → FR → PH) and an implementation roadmap of at least 15 phases (spec/07-roadmap.md) ordered by the PRD release plan (MVP first, then v1.1…), phone core before optional targets (widget, watch, extensions). Every phase has a goal, a Release, covered IDs, dependencies, demoable done-criteria and a suggested /q-plan level; every task traces to FR/SCR/DM/TOK/CMP/NFR. Use when the user wants a roadmap, an implementation plan, phases, an ID matrix, or calls /mobile-roadmap.
 ---
 
 # mobile-roadmap — Matrix and implementation roadmap
@@ -19,10 +19,10 @@ The roadmap is the bridge from spec to code: each phase will later be fed into `
 
 ## Process
 
-1. **Dependency graph**: from the registry, work out what must exist before what: a DM before the FR that uses it; an FR before the screen that shows it; TOK and the `CMP` components before the screens built from them; navigation structure before flows; the shared data layer (App Group) before any widget or extension that reads it. Write it as Mermaid or a list.
+1. **Dependency graph**: from the registry, work out what must exist before what: a DM before the FR that uses it; an FR before the screen that shows it; TOK and the `CMP` components before the screens built from them; navigation structure before flows; the shared data layer (`shared-storage`) before any widget or extension that reads it. Write it as Mermaid or a list.
 2. **Split into phases** using the skeleton in `phase-guide.md` (≥ 15 phases, IDs from `trace.py next-id PH`):
    - **Release order = numbering order.** All `MVP` phases come first, then `v1.1`, then `v1.2`, then `v2`. Every phase has `Release:` set to a release from the PRD release plan.
-   - **Within a release, iPhone core first.** Optional targets (widget, watch, extensions) get their own phases, placed after the iPhone slice they depend on, in the release the PRD assigns to that target's features.
+   - **Within a release, phone core first.** Optional targets (widget, watch, extensions) get their own phases, placed after the phone slice they depend on, in the release the PRD assigns to that target's features.
    - Each phase has a one-sentence goal and **demoable done-criteria** ("run the app, log an entry, quit and reopen, it is still there").
    - `Depends:` only points to lower-numbered phases.
    - `QPlan:` suggests level L1–L4 for `/q-plan` (see the table in `phase-guide.md`).
@@ -37,7 +37,7 @@ The roadmap is the bridge from spec to code: each phase will later be fed into `
 - ≥ 15 phases, each with a goal, demo criteria, `Release:`, `Depends:`, `QPlan:` and an ID list.
 - Phases are ordered by release (all MVP, then v1.1, …) and every `Release:` matches the PRD release plan.
 - MVP coverage: every `MVP` feature has its tasks in `MVP` phases; the MVP phases meet the PRD MVP exit criteria.
-- Each optional target in `targets:` has its own phase(s), placed after the iPhone slice and shared data layer it depends on.
+- Each optional target in `targets:` has its own phase(s), placed after the phone slice and shared data layer it depends on.
 - No padding phase: every phase produces a change a user or developer can see.
 - No phase is too big (more than ~8 tasks or ~10 FRs → split).
 - Every FR appears in at least one task; every `CMP` and every SCR has a task; every task has `Trace:`.
@@ -60,6 +60,6 @@ Copy `SKILL_DIR/assets/07-roadmap.template.md` to `spec/07-roadmap.md` and fill 
 - **Padding to reach 15**: splitting "write code" into "write code part 1, part 2". Each phase must have a different demo.
 - **Phases by technical layer** (all models, then all views, then all tests) → nothing is demoable until the end. Prefer vertical slices: each phase finishes one working feature.
 - **Mixing releases**: a v1.1 phase numbered before an MVP phase, or an MVP feature's tasks parked in a v1.1 phase. Follow the PRD release plan exactly.
-- **Widget before its data**: a widget or extension phase placed before the App Group / shared data layer it reads.
-- **Forgetting non-screen work**: notifications, widgets, permissions, data migration, accessibility, App Store.
+- **Widget before its data**: a widget or extension phase placed before the `shared-storage` / shared data layer it reads.
+- **Forgetting non-screen work**: notifications, widgets, permissions, data migration, accessibility, store listing.
 - **Testing piled at the end**: every phase uses its FRs' AC as done-criteria; the final test phase is only the overall pass.

@@ -1,6 +1,6 @@
 ---
 name: mobile-app-imagery
-description: Plans and art-directs every image an iOS app shows — launch mark, onboarding heroes and choice tiles, paywall headers and IAP / premium upsell banners, App Store promoted-purchase art, empty / success / error states, milestone badges, home headers, feature cards, insight art, default avatars, widget backgrounds, notification attachments, share cards and App Store screenshot backgrounds. For each surface it decides whether a picture is needed at all, the concept and visual metaphor, the exact size and composition, which layers are generated and which are native SwiftUI, and how the result is checked (coverage, ground, text contrast), then hands the prompts to asset-generator. Use whenever the user needs a background, banner, illustration, hero, empty-state art, badge, widget art or any app image — "I need a background for the premium banner", "make the empty state less boring", "what images does my app need" — and from mobile-screens / mobile-wireframe whenever a screen has an image need.
+description: Plans and art-directs every image a mobile (iOS or Android) app shows — launch mark, onboarding heroes and choice tiles, paywall headers and IAP / premium upsell banners, store listing promoted-purchase art, empty / success / error states, milestone badges, home headers, feature cards, insight art, default avatars, widget backgrounds, notification attachments, share cards and store listing screenshot backgrounds. For each surface it decides whether a picture is needed at all, the concept and visual metaphor, the exact size and composition, which layers are generated and which are native SwiftUI, and how the result is checked (coverage, ground, text contrast), then hands the prompts to asset-generator. Use whenever the user needs a background, banner, illustration, hero, empty-state art, badge, widget art or any app image — "I need a background for the premium banner", "make the empty state less boring", "what images does my app need" — and from mobile-screens / mobile-wireframe whenever a screen has an image need.
 ---
 
 # mobile-app-imagery — every picture earns its place
@@ -14,9 +14,9 @@ Let `SKILL_DIR` be the directory holding this SKILL.md. Read only what the task 
 | `references/surfaces.md` | always — the catalogue of surfaces with sizes, composition, native layers and traps |
 | `references/creative-direction.md` | always — how to turn a message into a striking concept; the brand world; craft tests |
 | `references/composition.md` | laying out a picture with text, cropping to a ratio the generator lacks, fades, contrast |
-| `references/premium-recipes.md` | paywall, upsell banner, unlock card, App Store promotional art |
-| `references/compliance.md` | launch screen, paywall / IAP, App Store art, widgets, notifications, share cards |
-| `references/ios-asset-sizing.md` | turning a slot into pt, @2x/@3x px and a generation size |
+| `references/premium-recipes.md` | paywall, upsell banner, unlock card, store listing promotional art |
+| `references/platform/<platform>-compliance.md` (only `ios-compliance.md` exists; for another platform raise a CR) | launch screen, paywall / IAP, store listing art, widgets, notifications, share cards |
+| `references/platform/<platform>-asset-sizing.md` (only `ios-asset-sizing.md` exists) | turning a slot into pt, @2x/@3x px and a generation size |
 
 ## Inputs
 
@@ -28,7 +28,7 @@ Let `SKILL_DIR` be the directory holding this SKILL.md. Read only what the task 
 ### 1. Surface plan
 
 List every place a picture could appear for the request (one banner, one screen, or the whole app) using the codes in `surfaces.md`. For each, decide **picture, native or none**:
-- Pure geometry (dots, rings, bars, progress, charts) and loading states are **native** — drawn in SwiftUI with tokens, never generated.
+- Pure geometry (dots, rings, bars, progress, charts) and loading states are **native** — drawn natively with tokens, never generated.
 - The product's own content (covers, photos, entries, the user's data) is **real**, not generated.
 - A picture is justified only when it carries a meaning the text alone cannot: a promise, a feeling, a metaphor, a reward. Say that meaning in one line; no line, no picture.
 
@@ -57,10 +57,10 @@ Invoke the `asset-generator` skill Part A in Series mode with: the style and its
 
 Generate with the tool the user has (e.g. the `gemini-image-mcp` server, or the user's own generator), then check every file:
 
-```bash
+``bash
 python3 SKILL_DIR/scripts/measure_coverage.py <image> --ground '<Ground hex>' --target <coverage %> \
   [--text-zone x,y,w,h --text-color '<hex>'] [--fit OUT.png] [--bleed]
-```
+``
 
 - `--text-zone` takes fractions of the frame (e.g. `0,0,0.58,1` for a left text column) and fails below 4.5:1 for the worst pixel.
 - `--fit` repairs an under-filled image on a solid ground; `--stage` restages solid-ground art into the final frame (banners and other ratios the generator lacks); `--bleed` is for full-bleed or edge-cut art.
@@ -70,7 +70,7 @@ python3 SKILL_DIR/scripts/measure_coverage.py <image> --ground '<Ground hex>' --
 
 In the `mobile-*` chain: `AST` blocks in `_assets.md` (spec line, prompt, negative) and wireframe slots with `surface:`, concept, coverage, text zone, native layers and alt. Standalone, use this structure:
 
-```markdown
+``markdown
 # Imagery plan · <App>
 
 ## Brand world
@@ -83,10 +83,10 @@ In the `mobile-*` chain: `AST` blocks in `_assets.md` (spec line, prompt, negati
 Concepts: 1 <…> · 2 <…> · 3 <…> → chosen <n> because <…> · surprise: <device>
 Spec: <aspect> · <size> · <screen>
 Composition: text zone <…> (contrast ≥ 4.5:1) · subject <…> · coverage <…> · crop <…>
-Native layers: <title, price from StoreKit, CTA, badge, …>
+Native layers: <title, price from `in-app-purchase`, CTA, badge, …>
 Prompt / negative: from asset-generator Part A
 Check: <measure_coverage result, craft tests>
-```
+``
 
 ## Common traps
 

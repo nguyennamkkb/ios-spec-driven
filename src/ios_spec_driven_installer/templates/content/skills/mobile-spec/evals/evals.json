@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "I want to build a sleep tracker app for iPhone. Start the spec.",
+      "prompt": "I want to build a sleep tracker app for phone. Start the spec.",
       "expected_output": "No spec/ folder: the agent briefly explains the 7 steps, the user stops, English output and that step 2 needs a connected Figma file — the product's own drawn screens or a reference file whose style it inherits — then invokes mobile-prd with the idea; it writes no spec file itself.",
       "files": []
     },

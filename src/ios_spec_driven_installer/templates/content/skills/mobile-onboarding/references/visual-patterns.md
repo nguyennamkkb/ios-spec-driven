@@ -24,7 +24,7 @@ Every reference that reads as "designed" does all five; every bland image misses
 | V4 | **Content wall / fanned stack** — the product's own content (covers, cards, entries) as the picture; a wall that fades out, or 3 cards fanned with the middle one forward | top 55–65 % | below | book summaries | apps whose content is visual (books, recipes, places); also a swipe-style preference question |
 | V5 | **Mascot stage** — the mascot alone, centred, with a soft ground shadow | centre 40 % | below or none | coding app, meditation app | splash or welcome when the app has a mascot; the mascot returns on later screens |
 | V6 | **Illustrated choice tiles** — every answer is a coloured tile with an oversized object or character fragment cropped by the tile edge; label in the tile corner | the answer grid | title and helper above the grid | meditation app, coding app | goal / reason / routine questions (A2–A4, A10): the picture helps choose |
-| V7 | **Recap with icon spots** — each answer recalled as a small round illustration + its sentence | 40–48 pt spots in a list | the list itself | meditation app | plan / handover screens (A11, A13) |
+| V7 | **Recap with icon spots** — each answer recalled as a small round illustration + its sentence | 40–48 px spots in a list | the list itself | meditation app | plan / handover screens (A11, A13) |
 | V8 | **Abstract hero** — a gradient field with one glossy orb or soft shape, a diagonal or curved cut into the ground | top 50 % | bottom-left aligned | craving tracker | sensitive subjects (health, addiction, grief, mood) where depicting people would intrude |
 | V9 | **Text-first question** — no hero; chips, sliders, rings or tiles are the visual | — | the whole screen | book summaries, craving tracker, meditation app | question screens whose options already carry the visual weight |
 
@@ -63,7 +63,7 @@ Images vary; the text and chrome around them do not. Fix the skeleton once, befo
 |---|---|
 | Region order, top to bottom | e.g. back · progress · Skip → image (when the screen has one) → title → description → main content → primary action |
 | Text block | title above description, always; one alignment (leading or centred); one text style each for title and description (`TOK`) |
-| Progress | **exactly one of two**, chosen with the user: a designed progress pattern (bar or segments, a `CMP`) **or** text (`Step x of N`) — never both, never switching between screens; one place, from the first question on (`sequence-library.md` §5); either way VoiceOver reads "Step x of N" |
+| Progress | **exactly one of two**, chosen with the user: a designed progress pattern (bar or segments, a `CMP`) **or** text (`Step x of N`) — never both, never switching between screens; one place, from the first question on (`sequence-library.md` §5); either way `screen-reader` reads "Step x of N" |
 | Chrome | Back, Skip and primary action in the same place and style on every screen that has them |
 
 A screen leaves the skeleton only with a reason written in its file (a permission pre-alert has no Skip; a V9 question has no image). Everything else follows it.

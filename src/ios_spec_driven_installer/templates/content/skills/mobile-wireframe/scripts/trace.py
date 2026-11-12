@@ -182,7 +182,7 @@ VAGUE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in VAGUE_WORDS) 
 WF_FORBIDDEN = [
     (re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b"), "hex color"),
     (re.compile(r"\brgba?\s*\(", re.IGNORECASE), "rgb color"),
-    (re.compile(r"\b\d+(?:\.\d+)?\s?(?:px|pt|dp)\b", re.IGNORECASE), "px/pt size"),
+    (re.compile(r"\b\d+(?:\.\d+)?\s?(?:px|pt|dp)\b", re.IGNORECASE), "px size"),
     (re.compile(r"\b(?:x|y)\s*[:=]\s*\d+", re.IGNORECASE), "coordinate"),
     (re.compile(r"\b(?:width|height|frame|padding)\s*[:=(]\s*\d+", re.IGNORECASE), "numeric size"),
     (re.compile(r"[┌┐└┘─│├┤┬┴┼╔╗╚╝═║▢□■]"), "box-drawing character"),

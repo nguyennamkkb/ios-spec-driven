@@ -9,7 +9,7 @@ Position in the chain: **step 3/7** · Reads `01-prd.md`, `02-design-direction.m
 
 Each screen file answers: **what the user comes here to do**, **which functional blocks the screen offers, in order of value**, **which implementation is best** for the most important block, **which states Figma must draw**, and **every word the screen shows**. A screen file **never describes layout** (top/bottom/left/right, cards, sizes) — that is the wireframe's job. Keeping them apart leaves the wireframe agent room to lay things out instead of copying a rough layout that was fixed too early.
 
-A "screen" here is any user-facing surface: an phone screen, a watch screen, a widget kind (including a `ongoing-activity`), or an app-extension surface. Each is one `SCR` with a `Surface:` field.
+A "screen" here is any user-facing surface: an phone screen, a watch screen, a widget kind (including an `ongoing-activity`), or an app-extension surface. Each is one `SCR` with a `Surface:` field.
 
 ## Before you start
 
@@ -113,5 +113,5 @@ For each `SCR-NN`, copy `SKILL_DIR/assets/SCR.template.md` to `spec/03-screens/S
 - **Direction drift across files** → screen 9 quietly stops following the motifs screen 1 used. Re-read the Direction brief before every file; the Direction check is not a formality.
 - **Shrunken phone screens on other surfaces**: a widget or watch screen that copies the phone screen's blocks. Pick the one thing worth a glance and hand off the rest to the app.
 - **Undeclared surfaces**: planning a widget or a share extension the PRD did not declare in `targets:` → write a CR instead.
-- **Ordering other surfaces in between**: a widget SCR ordered before the phone main screens. phone screens first, then other surfaces.
+- **Ordering other surfaces in between**: a widget SCR ordered before the phone main screens. Phone screens first, then other surfaces.
 - **Renumbering to fix the order** → IDs never change; move the row's `Order` instead.

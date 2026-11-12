@@ -2,11 +2,11 @@
 
 Rules that decide what may be in a picture and where. Apple's documents change; lines marked *verify* come from secondary sources or were not confirmed against the current official page.
 
-## 1. Platform (HIG)
+## 1. Platform (`platform-guidelines`)
 
-- **Launch screen** — not a splash, not an ad, no text (it is not localised), close to the first screen, static (HIG *Launching*).
-- **No text in images** — text in pictures cannot be localised, scaled with Dynamic Type or read by VoiceOver (WCAG 1.4.5). The only exception is a share card the app renders at export time.
-- **Accessibility** — meaningful images get an accessibility label; decorative images are hidden (`Image(decorative:)`, `.accessibilityHidden(true)`); meaning never depends on the image alone; motion has a Reduce Motion fallback.
+- **Launch screen** — not a splash, not an ad, no text (it is not localised), close to the first screen, static (`platform-guidelines` *Launching*).
+- **No text in images** — text in pictures cannot be localised, scaled with `text-scaling` or read by `screen-reader` (WCAG 1.4.5). The only exception is a share card the app renders at export time.
+- **Accessibility** — meaningful images get an accessibility label; decorative images are hidden (`Image(decorative:)`, `.accessibilityHidden(true)`); meaning never depends on the image alone; motion has a `reduced-motion` fallback.
 - **Assets** — @2x/@3x raster from an at-least-@3x source, sRGB (P3 only when the palette needs it), PNG for flat art and alpha, HEIC/JPEG for photographs, PDF/SVG for vector marks (`ios-asset-sizing.md`).
 - **Widgets** — art goes through `containerBackground`; tinted and clear modes can remove it, so content must work without it.
 
@@ -16,17 +16,17 @@ Rules that decide what may be in a picture and where. Apple's documents change; 
 - The paywall art never pushes price or terms below the fold; restore and close are visible.
 - No fake urgency, fake discounts or invented social proof in art or copy.
 
-## 3. App Store art
+## 3. store listing art
 
-- **Promoted In-App Purchase / win-back image** — JPG or PNG (App Store Connect help); 1024 × 1024 px recommended (third-party, *verify*); not a duplicate of the app icon (reported rejections under 2.3.2); text, if any, readable.
+- **Promoted In-App Purchase / win-back image** — JPG or PNG (store listing Connect help); 1024 × 1024 px recommended (third-party, *verify*); not a duplicate of the app icon (reported rejections under 2.3.2); text, if any, readable.
 - **Screenshots** — show the app in use; generated backgrounds frame the real screens, they never replace them (Guideline 2.3.3, *verify* wording).
 
 ## 4. Privacy
 
-- Notification attachments, widgets, Live Activities and share cards can be seen by others: never put the user's private data (moods, health values, names) into an image there unless the user chose to share it.
+- Notification attachments, widgets, `ongoing-activity` surfaces and share cards can be seen by others: never put the user's private data (moods, health values, names) into an image there unless the user chose to share it.
 - People in generated imagery are fictional; never generate a likeness of a real person or imply endorsement.
 
 ## 5. Generated-image rights
 
-- Check the generator's terms for commercial App Store use before shipping (Gemini outputs carry a SynthID watermark; FLUX [dev] weights are non-commercial — see the prompt skill's `series-consistency.md` §3).
+- Check the generator's terms for commercial store listing use before shipping (Gemini outputs carry a SynthID watermark; FLUX [dev] weights are non-commercial — see the prompt skill's `series-consistency.md` §3).
 - Keep the prompt, generator, date and anchor image for every shipped asset so it can be regenerated.

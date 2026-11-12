@@ -73,3 +73,22 @@ What the neutral terms of `glossary.md` become on iOS, and the values that diffe
 ## 8. Toolchain facts the project fills in
 
 Scheme, unit-test target, UI-test target, bundle id and App Group are project facts kept in the project's `CLAUDE.md` or `AGENTS.md`, never in the spec.
+
+## 9. Navigation and entry points
+
+| Nav | Realised as |
+|---|---|
+| `push` | `NavigationStack` with `navigationDestination` |
+| `modal` | sheet; detents for a very short task |
+| `modal-full` | full-screen cover; needs a `dismiss` or `replace` edge out |
+| `tab` | `TabView`; each tab keeps its own stack |
+| `replace` | switch the root view on state |
+| `pop` | the Back button |
+| `dismiss` | the environment `dismiss` action |
+| `open-app` | `widgetURL` or `Link`, `extensionContext.open`, a user-activity hand-off |
+
+| Entry | Realised as |
+|---|---|
+| `ongoing-activity` | Live Activity and Dynamic Island |
+| `wearable-launch` | watch app launch; complications and watch notifications are their own entries |
+| `shortcut` | App Intents and Shortcuts |

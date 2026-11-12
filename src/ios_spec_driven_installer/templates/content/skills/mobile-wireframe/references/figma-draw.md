@@ -27,7 +27,7 @@ Run on the whole section; fix in Figma, then run again:
 | Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal `TOK` values; nothing clipped |
 | System | `audit_design{rootId}` | no unbound colour, text style or spacing; repeated blocks are instances |
 | Stress | `stress_test{id, cases}` | longest copy and smallest screen hold without truncating what the brief protects |
-| Largest text (temporary) | `clone_node` Default → largest Dynamic Type → `stress_test` + `screenshot` → fix in the component / Default → `delete_nodes` the clone and the `Stress / …` section | what the brief's adaptivity says reflows does reflow; the result line is in the wireframe's 4c review; no clone or stress section is left on the page |
+| Largest text (temporary) | `clone_node` Default → largest `text-scaling` → `stress_test` + `screenshot` → fix in the component / Default → `delete_nodes` the clone and the `Stress / …` section | what the brief's adaptivity says reflows does reflow; the result line is in the wireframe's 4c review; no clone or stress section is left on the page |
 | Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` | no BLOCKER or HIGH finding; on direction against the Direction brief |
 | Spec | compare with `## States`, `## Copy`, the brief | every state drawn, every string identical, no element outside a block |
 

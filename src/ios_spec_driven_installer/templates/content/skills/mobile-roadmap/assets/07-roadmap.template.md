@@ -22,8 +22,8 @@ updated: YYYY-MM-DD
 
 | Release | Phases | Targets | Exit criteria (from PRD release plan) |
 |---|---|---|---|
-| MVP | PH-01…PH-NN | iphone | |
-| v1.1 | PH-NN…PH-NN | iphone, widget | |
+| MVP | PH-01…PH-NN | phone | |
+| v1.1 | PH-NN…PH-NN | phone, widget | |
 
 | PH | Name | Release | QPlan | Tasks | Demo when done |
 |---|---|---|---|---|---|
@@ -31,10 +31,10 @@ updated: YYYY-MM-DD
 
 ## 2. Dependency graph
 
-```mermaid
+``mermaid
 flowchart LR
   PH01["PH-01"] --> PH02["PH-02"]
-```
+``
 
 ## 3. Phases
 
@@ -75,7 +75,7 @@ Status: active
 - ⬜ ≥ 15 phases, each with a goal, demo, Release, Depends, QPlan and ID list
 - ⬜ Phases ordered by release (all MVP, then v1.1, …); every Release matches the PRD release plan
 - ⬜ MVP coverage: every MVP feature's tasks sit in MVP phases; MVP phases meet the MVP exit criteria
-- ⬜ Each optional target has its own phase(s), after the iPhone slice and shared data it depends on
+- ⬜ Each optional target has its own phase(s), after the phone slice and shared data it depends on
 - ⬜ No padding phase
 - ⬜ No phase too big (≤ ~8 tasks, ≤ ~10 FRs)
 - ⬜ Every FR is in at least one task; every CMP and every SCR has a task; every task has Trace

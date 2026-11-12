@@ -1,6 +1,6 @@
 # Onboarding philosophy and evidence
 
-Why a 7–13 screen onboarding can be the right call, which mechanisms make it work, and where Apple draws the line. Every number below carries its source; vendor data is labelled as such and is observational, not a controlled experiment. Sources were read on 2026-10-18 — re-check them before quoting in a pitch.
+Why a 7–13 screen onboarding can be the right call, which mechanisms make it work, and where the platform guidelines draw the line. Every number below carries its source; vendor data is labelled as such and is observational, not a controlled experiment. Sources were read on 2026-10-18 — re-check them before quoting in a pitch.
 
 ## 1. What the onboarding is for
 
@@ -33,12 +33,12 @@ Everything that does not serve one of the three is cut.
 | Endowed progress | Nunes & Drèze 2006, *J. Consumer Research* 32(4):504–512 | A progress indicator that starts partly filled only when the user has actually done something | Fake progress, a bar that jumps backwards |
 | Goal gradient | Kivetz, Urminsky & Zheng 2006, *J. Marketing Research* 43(1):39–58 | Visible, honest progress; the last steps are the quickest | Padding the end with extra asks |
 | Labor illusion | Buell & Norton 2011, *Management Science* 57(9):1564–1579 | A short "building your plan" step that lists the real inputs being used | A fake delay that computes nothing |
-| Permission priming | Appcues, appcues.com/blog/mobile-permission-priming; Apple HIG Privacy | One pre-alert screen right before the feature that needs it, stating the benefit | Bundling permissions upfront; a pre-alert with its own "Not now" |
+| Permission priming | Appcues, appcues.com/blog/mobile-permission-priming; the `platform-guidelines` on privacy | One pre-alert screen right before the feature that needs it, stating the benefit | Bundling permissions upfront; a pre-alert with its own "Not now" |
 | Learn by doing | NN/g, nngroup.com/articles/mobile-tutorials/ — deck tutorials: 91 % task success vs 94 % for people who skipped, rated harder, not faster | An interactive first-value step instead of feature slides | "How it works" carousels |
 
-## 4. Apple's position, and how to reconcile it
+## 4. The platform guidelines' position, and how to reconcile it
 
-HIG *Onboarding* (developer.apple.com/design/human-interface-guidelines/onboarding):
+`platform-guidelines` *Onboarding* (developer.apple.com/design/human-interface-guidelines/onboarding):
 
 - "if onboarding is necessary, design a flow that's fast, fun, and optional."
 - "if you try to teach too much, people can feel overwhelmed."

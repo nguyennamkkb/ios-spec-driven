@@ -1,14 +1,14 @@
 # Premium recipes
 
-Pictures for the paid moments: paywall header, upsell banner, unlock card, App Store promotional art. "Premium" comes from light, depth and restraint — and from showing what the tier unlocks — never from crowns, diamonds or gold.
+Pictures for the paid moments: paywall header, upsell banner, unlock card, store listing promotional art. "Premium" comes from light, depth and restraint — and from showing what the tier unlocks — never from crowns, diamonds or gold.
 
 ## 1. Principles
 
 - **Show the outcome of paying.** The picture is what the user gets (the whole year visible, every evening lit, the full map open), climbed up the metaphor ladder (`creative-direction.md` §3).
 - **Light carries value.** A glow, a warm bloom, rising specks, a lit object on a dark field read as precious; flat even light reads as free.
-- **Calm text field.** The offer is text: eyebrow (tier name), title (outcome), one line (what is included), CTA (trial wording true to the StoreKit product). The field under it is even and ≥ 4.5:1.
+- **Calm text field.** The offer is text: eyebrow (tier name), title (outcome), one line (what is included), CTA (trial wording true to the `in-app-purchase` product). The field under it is even and ≥ 4.5:1.
 - **One accent.** The palette's accent is the light; everything else is the dark or tonal field.
-- **Native truth.** Price, period, trial length and terms come from StoreKit at runtime, never from the image (`compliance.md` §2).
+- **Native truth.** Price, period, trial length and terms come from `in-app-purchase` at runtime, never from the image (`platform/ios-compliance.md` §2).
 
 ## 2. Recipes
 
@@ -20,7 +20,7 @@ A deep field (charcoal or the darkest palette tone) with a broad bloom of the ac
 
 ### B2 · Lit object (metaphor)
 
-One object from the brand world lit from within or by a single warm source on a dark field — a journal glowing from its pages, a lantern, a key of light. Object in the art zone only, cut by the outer edge, specks drifting away from the text. Compose for the final frame: the object must stay inside the art column after cropping.
+One object from the brand world lit from within or by a single warm source on a dark field — a journal glowing from its pages, a lantern, a key of light. Object in the art zone only, cut by the outer edge, specks drifting away from the text. Plan the final frame: the object must stay inside the art column after cropping.
 
 ### B3 · World scene
 
@@ -42,4 +42,4 @@ B1, B2 or B3 composed for the top of the paywall: the subject in the upper two t
 
 ## 4. Store promotional art (`store-promo`)
 
-Square, framed by the App Store with the app icon over the lower-left corner (third-party guidance, *verify*): subject inside the central ~70 %, no near-duplicate of the app icon (rejected under 2.3.2 in reported cases), text large or absent. Use the same recipe as the in-app paywall so the promise matches.
+Square, framed by the store listing with the app icon over the lower-left corner (third-party guidance, *verify*): subject inside the central ~70 %, no near-duplicate of the app icon (rejected under 2.3.2 in reported cases), text large or absent. Use the same recipe as the in-app paywall so the promise matches.

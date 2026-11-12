@@ -23,13 +23,13 @@ Source: figma <node id>
 Source: generated
 <aspect> · <W × H pt (@3x W × H px)> · SCR-NN
 
-```prompt
+``prompt
 <style block> <subject in pictorial nouns> <arrangement> <framing for the aspect>, on a solid uniform background #RRGGBB, <each colour as palette hex>
-```
+``
 
-```negative
+``negative
 text, letters, numbers, logos, watermark, UI, buttons, device frame, shadow, reflection, checkerboard pattern
-```
+``
 
 ## Changelog
 

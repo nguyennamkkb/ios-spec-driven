@@ -17,19 +17,19 @@ updated: YYYY-MM-DD
 |---|---|---|---|
 | ENTRY:first-launch | SCR-01 | <…> | F-.. / NFR-.. |
 | ENTRY:launch | | | |
-| <ENTRY:watch-launch — only when `watch` is a target> | | | |
-| <ENTRY:extension — only when an `extension:<type>` target exists> | | | |
+| <ENTRY:wearable-launch — only when `wearable` is a target> | | | |
+| <ENTRY:extension — only when an `extension:<kind>` target exists> | | | |
 
-Widget / Live Activity taps: <edge `From: SCR-<widget>` `Nav: open-app`, or `ENTRY:widget` / `ENTRY:live-activity` when the widget has no SCR>
+Widget / `ongoing-activity` taps: <edge `From: SCR-<widget>` `Nav: open-app`, or `ENTRY:widget` / `ENTRY:ongoing-activity` when the widget has no SCR>
 
 ## 2. Navigation structure
 
-- iPhone frame: <TabView with n tabs / a single NavigationStack / …> — because <DD/PER>
+- Phone frame: <`tab-navigation` with n tabs / a single `stack-navigation` / …> — because <DD/PER>
 - Tabs and root stacks:
-- Global screens (sheet/fullScreenCover):
-- <watch: NavigationStack / vertical paging, root screen — delete if not targeted>
+- Global screens (sheet/`modal-full`):
+- <watch: `stack-navigation` / vertical paging, root screen — delete if not targeted>
 - <widget: tap targets → app screens via open-app — delete if not targeted>
-- <extension:<type>: single host-presented screen; completes in place or opens the app — delete if not targeted>
+- <extension:<kind>: single host-presented screen; completes in place or opens the app — delete if not targeted>
 
 ## 3. Flows
 
@@ -50,27 +50,27 @@ Status: active
 - Data:
 - Way back:
 
-<cross-surface edges (widget / extension / watch → iPhone app): Nav: open-app, Data names the deep-link URL or NSUserActivity type / App Group key, plus a "Stack built:" line — see references/navigation-guide.md>
+<cross-surface edges (widget / extension / watch → phone app): Nav: open-app, Data names the deep-link URL or `handoff-payload` type / `shared-storage` key, plus a "Stack built:" line — see references/navigation-guide.md>
 
 ## 4. Overall map
 
-```mermaid
+``mermaid
 flowchart LR
   launch((launch)) --> SCR01["SCR-01 …"]
-```
+``
 
 - Figma flow board: `00 · Flow · Overall map` · <node id>
 - Prototype: <n>/<n> edges wired; flow starts: <FL-01 · name → node id>
 
 ## Self-check
 
-- ⬜ Every entry point the PRD/NFR mentions has an ENTRY edge (incl. watch-launch / extension when targeted)
+- ⬜ Every entry point the PRD/NFR mentions has an ENTRY edge (incl. wearable-launch / extension when targeted)
 - ⬜ Navigation structure settled for every declared surface, with reasons
 - ⬜ Every flow traces to F; every Must/Should F is in a flow; every edge has From, To, Nav, trigger, data
 - ⬜ Every wireframe interaction with → SCR-NN has its edge
 - ⬜ Every cross-surface edge uses Nav: open-app and names its deep link / handoff payload and the stack built
-- ⬜ Every widget/extension screen appears in an edge and states how it ends; every watch screen is reachable from ENTRY:watch-launch
-- ⬜ Every sheet/fullScreenCover has a way out
+- ⬜ Every widget/extension screen appears in an edge and states how it ends; every watch screen is reachable from ENTRY:wearable-launch
+- ⬜ Every sheet/`modal-full` has a way out
 - ⬜ Cancel/error flows exist for tasks that can fail
 - ⬜ Mermaid diagrams match the edges
 - ⬜ First launch follows the inventory's Order (splash → onboarding → home)
