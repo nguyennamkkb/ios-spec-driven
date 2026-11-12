@@ -449,7 +449,9 @@ These names govern the product's file and the spec; everything they do not name 
 
 ### 13.4 Node ids in the spec
 
-The name is the stable key; the node id is the shortcut. Both are written side by side:
+The name is the stable key; the node id is the shortcut. Both are written side by side.
+
+**File key.** `figma:` (and `reference:`) open with the file's key — the `<key>` of `figma.com/design/<key>/<name>` — never a placeholder such as `local`. `figma_status` gives no key (a local or unsaved file) → ask the user for the file link, or to save the file to the cloud first. Every later step checks it: after `figma_status`, the open file's key must equal the key in `figma:` — a different file → **stop** and ask which one is right; never write node ids of another file into the spec.
 
 | Where | What |
 |---|---|

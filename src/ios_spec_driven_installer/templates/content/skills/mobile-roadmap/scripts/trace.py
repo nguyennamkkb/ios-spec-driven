@@ -143,6 +143,7 @@ def have_states(rows):
 STATE_RE = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
 APPEARANCES = {"Dark", "Light"}
 NODE_RE = re.compile(r"\b\d+:\d+\b")
+FIGMA_KEY_RE = re.compile(r"[A-Za-z0-9]{6,}\s*·\s*\S")  # "<file key> · <file name>"
 COPY_KEY_RE = re.compile(r"^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2,}$")
 ACCESS_VALUES = ("free", "plus-locked", "plus")
 MONETIZATION_VALUES = {"free", "paid", "freemium", "subscription", "iap", "ads"}
@@ -1200,6 +1201,12 @@ class Model:
             r.err("[figma] 02-design-direction.md has no 'figma: <file key> · <file name>' in its frontmatter — "
                   "step 2 draws the product's own Figma file, read from its drawn screens or a reference file "
                   "(conventions 13.1)", 2)
+        for key in ("figma", "reference"):
+            val = clean_enum(dd.fm.get(key, "")) if dd else ""
+            if val and not FIGMA_KEY_RE.match(val):
+                r.err(f"[figma] 02-design-direction.md '{key}: {val}' has no Figma file key — the key is the "
+                      "<key> part of figma.com/design/<key>/<name>; ask the user for the link, and save a local "
+                      "file to the cloud first (conventions 13.4)", 2)
         if dd and dd.fm.get("reference") and not NODE_RE.search(dd.fm.get("reference", "")):
             r.err("[figma] 02-design-direction.md 'reference:' must read "
                   "'<file key> · <file name> · <node ids>' — the reference nodes are the evidence until the "

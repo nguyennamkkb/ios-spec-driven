@@ -40,7 +40,7 @@ The system is proved before it is locked: read the source screens (the product's
 
 No file connected, or neither kind of screen to read → **stop**: say which of the two is missing and re-run. Write nothing, draft nothing. With a reference only, the user creates an empty product file (or one free page) — that is the whole request: never ask them to draw a screen.
 
-Record both keys for the frontmatter: `figma:` for the product's file and, when used, `reference: <file key> · <file name> · <node ids>`.
+Record both keys for the frontmatter: `figma:` for the product's file and, when used, `reference: <file key> · <file name> · <node ids>`. The key comes from `figma_status`; when it gives none (a local or unsaved file), ask the user for the file link (`figma.com/design/<key>/<name>`) or to save the file to the cloud — never write a placeholder (conventions 13.4).
 
 ### 1. Read and cluster
 

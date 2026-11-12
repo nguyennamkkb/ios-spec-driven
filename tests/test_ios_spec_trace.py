@@ -325,6 +325,19 @@ class TraceScan(unittest.TestCase):
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("figma: AbC123 · Calm app\n", "")
         self.assert_error(files, "has no 'figma: <file key> · <file name>'")
 
+    def test_figma_needs_a_file_key(self):
+        """A file without its key cannot be reopened or synced (conventions 13.4)."""
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "figma: AbC123 · Calm app\n", "figma: local (no file key) · Calm app\n")
+        self.assert_error(files, "has no Figma file key")
+
+    def test_reference_needs_a_file_key(self):
+        files = build()
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace(
+            "figma: AbC123 · Calm app\n", "figma: AbC123 · Calm app\nreference: local · Warm app · 7:8, 9:10\n")
+        self.assert_error(files, "'reference: local · Warm app · 7:8, 9:10' has no Figma file key")
+
     def test_reference_needs_node_ids(self):
         """A reference is evidence only through the nodes it names (conventions 13.6)."""
         files = build()

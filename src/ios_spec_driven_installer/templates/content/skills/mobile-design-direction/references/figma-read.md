@@ -6,7 +6,7 @@ How step 2 turns a Figma file that holds a few drawn screens — the product's o
 
 1. `figma_status`. No file → stop: ask the user to open the file and connect the figma-agent-UI plugin. Several files → ask which one, then pass `file` to every call.
 2. `get_document_info` → pages and top-level frames. Decide the source (conventions 13.1): the **product's file** when it holds drawn screens of this product; otherwise a **reference file** — another product worth inheriting the style from — read-only, and the product's own file may still be empty. Neither → stop.
-3. Record `figma: <file key> · <file name>` for the product's file and, when a reference is the source, `reference: <file key> · <file name> · <node ids of the screens read>` for the frontmatter.
+3. Record `figma: <file key> · <file name>` (no key from `figma_status` → ask for the file link; never a placeholder, conventions 13.4) for the product's file and, when a reference is the source, `reference: <file key> · <file name> · <node ids of the screens read>` for the frontmatter.
 
 ## 2. Read
 
