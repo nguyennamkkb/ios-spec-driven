@@ -415,7 +415,7 @@ Step 2 needs one Figma file through figma-agent, in either of two forms:
 - **The product's own file**, holding at least a few drawn screens.
 - **A reference file** — another product whose style the user wants — read-only, when the product's own file is empty or does not exist yet. Its content, copy, screen set and flow are not read (13.2 rule 5); only its appearance is.
 
-An empty product file, or empty product pages, is all step 2 needs from the user; drawing is never required. When both live in one file, the reference keeps its own pages and is never written to — the product gets its own (`figma-ui-flow` `references/page-map.md`).
+An empty product file, or empty product pages, is all step 2 needs from the user; drawing is never required. When both live in one file, the reference keeps its own pages and is never written to — the product gets its own (the `figma-ui-flow` skill, `references/file-standards.md` §1.2).
 
 Foundations (variables, styles) and components may still be missing in either case — step 2 builds them **in the product's own file**. With no file at all, no connection (`figma_status`), or nothing to read, step 2 **stops** and says what it needs. There is no research fallback.
 
@@ -435,17 +435,17 @@ A screen has one standard name, used the same way in the inventory, the screen f
 
 | Figma object | Name |
 |---|---|
-| Pages | `🎨 Foundations` · `🧩 Components` · `📱 Screens`, plus optional pages only while used — what each page holds: the `figma-ui-flow` skill's `references/page-map.md` |
-| Flow board, top-left of `📱 Screens` | `00 · Flow · Overall map` |
+| Pages | the `figma-ui-flow` standard page order (`references/file-standards.md` §1.2): `🏠 Cover` · `01 · Foundations` · `02 · Components` · `03 · Templates` · `04 · Assets` · `05 · Screens & Flows` · `06 · Explore (WIP)` |
+| Flow board, top-left of `05 · Screens & Flows` | `00 · Flow · Overall map` |
 | Section, one per screen | `SCR-NN · <Name>` |
-| Frame, one per state and appearance | `SCR-NN · <Name> · <State> · <Dark\|Light>` — `<State>` is the state from the screen's `## States` table in Title Case (`Heavy Day`, `No Results`) |
+| Frame, one per state and appearance | `SCR-NN · <Name> · <State>[ · <Dark\|Light>]` — `<State>` is the state from the screen's `## States` table in Title Case (`Heavy Day`, `No Results`); the appearance suffix only when `appearances:` lists both |
 | Feedback surface | `FBK-NN · <Screen name> · <Event>` |
 | Tip | `TIP-NN · <Screen name> · <Target>` |
-| Component set | `CMP-NN <Name>`; variant properties only `State`, `Theme`, `Size` |
-| Section, step 2 proof screens | `Direction proof` (on `📱 Screens`) |
-| Frame, proof screen | `Proof · <Name> · <State> · <Dark\|Light>` — step 4 renames it to the `SCR-NN` frame name (13.6) |
+| Component set | `CMP-NN <Name>`; variant properties only `State`, `Size` — appearance is a variable mode, never a variant |
+| Section, step 2 proof screens | `Direction proof` (on `06 · Explore (WIP)`) |
+| Frame, proof screen | `Proof · <Name> · <State>[ · <Dark\|Light>]` — step 4 moves it to `05 · Screens & Flows` and renames it to the `SCR-NN` frame name (13.6) |
 
-These names govern the product's file and the spec. A reference file keeps its own names: it is never renamed, and its frames never receive an `SCR` or `CMP` id.
+These names govern the product's file and the spec; everything they do not name (inner layers, Auto Layout, frame sizes, Cover, `Archive · …` sections) follows the `figma-ui-flow` skill's `references/file-standards.md`. A reference file keeps its own names: it is never renamed, and its frames never receive an `SCR` or `CMP` id.
 
 ### 13.4 Node ids in the spec
 

@@ -53,9 +53,9 @@ Tool parameters: the `figma-agent-tools` skill. Flow board layout: the `figma-ui
 
 | `Nav:` | `set_interactions` action | Destination |
 |---|---|---|
-| `push`, `tab`, `replace`, `open-app` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
-| `modal` | `OVERLAY` | the `To` screen's `Default · Dark` frame |
-| `modal-full` | `NAVIGATE` | the `To` screen's `Default · Dark` frame |
+| `push`, `tab`, `replace`, `open-app` | `NAVIGATE` | the `To` screen's `Default` frame (first appearance) |
+| `modal` | `OVERLAY` | the `To` screen's `Default` frame (first appearance) |
+| `modal-full` | `NAVIGATE` | the `To` screen's `Default` frame (first appearance) |
 | `pop` | `BACK` | — |
 | `dismiss` | `CLOSE` | — |
 

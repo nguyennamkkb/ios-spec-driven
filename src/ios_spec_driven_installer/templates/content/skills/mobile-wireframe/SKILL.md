@@ -63,9 +63,9 @@ For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" s
 
 Follow `figma-draw.md` sections 1–2 and the `figma-ui-flow` build loop (layout → fill → lock), one screen at a time:
 
-- Work on `📱 Screens` inside the section `SCR-NN · <Name>`; one frame per row of `## States`, named `SCR-NN · <Name> · <State> · <Dark|Light>`, states as columns.
+- Work on `05 · Screens & Flows` inside the section `SCR-NN · <Name>`; one frame per row of `## States`, named `SCR-NN · <Name> · <State>[ · <Dark|Light>]` (conventions 13.3), states as columns.
 - A screen the user already drew is **kept** as its `Default` frame: rename it to the standard name, bind its raw values, and build the other states from it (`clone_node`). Never redraw it; a conflict with the spec is a `CR`.
-- A step 2 proof screen (`Proof · <Name> · …` in the `Direction proof` section) is treated the same way: move it into its `SCR-NN · <Name>` section, rename each frame to the `SCR-NN` name, and record its placed art in `_assets.md` with `Source: figma <node id>` (conventions 13.6).
+- A step 2 proof screen (`Proof · <Name> · …` in the `Direction proof` section on `06 · Explore (WIP)`) is treated the same way: move it to `05 · Screens & Flows`, into its `SCR-NN · <Name>` section, rename each frame to the `SCR-NN` name, and record its placed art in `_assets.md` with `Source: figma <node id>` (conventions 13.6).
 - Build from `CMP` instances and bound variables only; text comes verbatim from `## Copy`; images from the `AST` sources.
 - Draw `FBK` and `TIP` frames next to their screen (`FBK-NN · <Screen name> · <Event>`, `TIP-NN · <Screen name> · <Target>`).
 - Work down the open rows of `00-figma-todo.md` that belong to the screen.

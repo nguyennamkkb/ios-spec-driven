@@ -1,6 +1,6 @@
 # Reading the Figma file
 
-How step 2 turns a Figma file that holds a few drawn screens — the product's own, or a read-only reference whose style it inherits — into foundations, components and principles. Tool parameters and pitfalls: the `figma-agent-tools` skill. File standards (pages, naming, variables): the `figma-ui-flow` skill, `references/file-standards.md` and `references/design-system.md`. Names follow conventions 13.3.
+How step 2 turns a Figma file that holds a few drawn screens — the product's own, or a read-only reference whose style it inherits — into foundations, components and principles. Tool parameters and pitfalls: the `figma-agent-tools` skill. How the file is built — pages, layer names, Auto Layout, variable tiers, scopes, modes, text styles, component construction: the `figma-ui-flow` skill (`references/file-standards.md`, `references/design-system.md`, `references/run-with-figma-agent.md` §3). This file adds only what step 2 decides on top of it. Spec-facing names follow conventions 13.3.
 
 ## 1. Connect
 
@@ -30,8 +30,8 @@ Read everything before proposing anything. **A reference is read for appearance 
 
 Right after clustering, without a stop, each bulk tool first with `dryRun: true`:
 
-1. Pages per the `figma-ui-flow` skill's `references/page-map.md`: `manage_pages{create}` for the missing core pages (`🎨 Foundations`, `🧩 Components`, `📱 Screens`), never `template`; existing screens move to `📱 Screens`; the user's other pages are left as they are.
-2. `create_variables` — one collection for colours with `Light` and `Dark` modes, one for spacing and radius; variable paths mirror token names (`color/surface/primary`). Values: the clustered values plus a proposed value for each gap the screens do not show — the second appearance, error and status colours, one colour per PRD §8 scale value shown in colour, pressed / disabled / focus.
+1. Pages: the `figma-ui-flow` standard page order (`file-standards.md` §1.2). An empty product file → `manage_pages{template: true}`; a file with pages → create only the missing standard pages, move the user's existing screens to `05 · Screens & Flows`, and leave their other pages as they are.
+2. `create_variables` — the `figma-ui-flow` three tiers (`design-system.md` §1): **Primitives** hold the clustered raw values as ramps (`color-guide.md` section 2), one mode, no scope; **Semantic** aliases them by role, one mode per value of `appearances:`, each with its scope; spacing and radius likewise. Semantic paths mirror token names (`color/surface/primary` ↔ `color.surface.primary`). Values: the clustered values plus a proposed value for each gap the screens do not show — the second appearance, error and status colours, one colour per PRD §8 scale value shown in colour, pressed / disabled / focus.
 3. `create_styles` — text styles named after `type.*` tokens; effect styles for elevation.
 
 That is the whole draft, written into the product's file. The drawn screens and the reference stay unbound, no component set is created and no foundations sheet is rendered before the user confirms (section 5). The proof screens are drawn with these variables and styles.
@@ -54,9 +54,9 @@ In this order, each bulk tool first with `dryRun: true`:
 
 1. Apply the user's changes to the draft variables and styles; delete the ones the user dropped.
 2. `bind_variables` — bind the drawn screens' raw values to the variables; check the proof screens have no raw value left.
-3. `create_component_set` — one set per confirmed candidate, named `CMP-NN <Name>`, variant properties only `State`, `Theme`, `Size`; replace the copies on the drawn and the proof screens with instances.
-4. `rename_by_rule` — sections `SCR-NN · <Name>`, frames `SCR-NN · <Name> · <State> · <Dark|Light>` for the screens the user has named.
-5. `render_foundations` on `🎨 Foundations` — the swatch, type and spacing sheet the user can check.
+3. `create_component_set` — one set per confirmed candidate, built per `figma-ui-flow` `design-system.md` §5–6 and named `CMP-NN <Name>`; variant properties only `State`, `Size` (appearance is a variable mode), everything else a text, boolean or instance-swap property; replace the copies on the drawn and the proof screens with instances.
+4. `rename_by_rule` — sections and frames per conventions 13.3 for the screens the user has named.
+5. `render_foundations{page: "01 · Foundations"}` — the swatch, type and spacing sheet the user can check.
 6. `audit_design` on every screen — no unbound colour or text style left; fix what it reports.
 
 Keep every id a write returns: variable ids go into the Color palette and colour `TOK`s, set ids into `02-components.md`, section ids into the screen names list.

@@ -24,7 +24,7 @@ How to read them:
 - **Cluster, then confirm.** Count every raw value on the drawn screens, merge near-duplicates (#F4F2EF and #F5F2EE are one colour; 15 and 16 px are one gap) and show the user the merge list before anything is written to Figma.
 - **Fill the gaps the screens do not show** — the second appearance, error and status colours, a colour per PRD §8 scale value, pressed and disabled — by proposal: the user approves the value, it goes into Figma first, then into this file.
 - **From the direction, not a theme.** Airy directions use a larger step between groups (24–32 px) and fewer containers; dense ones a tighter 8–12 px rhythm. Warm directions shift neutrals warm (#F4F2EF rather than #F2F2F7); the accent comes from the signature motif.
-- **Dark mode is designed, not inverted.** Raise the dark ground slightly off black, lighten the accent until it holds 3:1, keep text at 4.5:1.
+- **Dark mode is designed, not inverted** — `color-guide.md` section 3.
 - **Platform defaults as the floor.** The selected profiles' `screen-margin` and `min-touch-target`, text roles, the platform's corner style; deviate only with a DD.
 - **The Imagery palette is a subset.** Every hex of `### Imagery palette` comes from the Color palette, so pictures and UI share one colour world.
 
@@ -75,9 +75,9 @@ Figma: color/mood/low · VariableID:12:31
 
 ## Rules
 
-- Colour tokens carry `Figma: <variable name> · VariableID:<id>`; the Figma variable path mirrors the token name (`color.mood.low` ↔ `color/mood/low`).
+- Colour tokens carry `Figma: <variable name> · VariableID:<id>` of the **semantic** variable (never a primitive, `figma-ui-flow` `design-system.md` §1); its path mirrors the token name (`color.mood.low` ↔ `color/mood/low`).
 - The name states the **role**, not the **value**: `color.accent.positive` rather than `green`.
 - Add a "Not for" line whenever a token could be misused — this is where drawing agents go wrong most often.
-- Color tokens state their contrast target: text roles ≥ 4.5:1 (≥ 3:1 for large text), non-text roles (icons, borders, focus rings, chart marks) ≥ 3:1 — WCAG 1.4.3 / 1.4.11, checked in light and dark.
+- Color tokens state their contrast target (SKILL step 11), checked in every declared appearance; text on the primary button is a text pair (≥ 4.5:1).
 - No per-screen tokens. Tokens belong to the whole system.
 - A reasonable count for a small app: 20–40 tokens. More than 60 is a sign you are describing screens instead of a system (token explosion, style vocabulary section 5).

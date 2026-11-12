@@ -87,8 +87,8 @@ updated: YYYY-MM-DD
 
 ### Direction proof
 
-<!-- Three key screens drawn in Figma with only the draft variables and styles, before the system is locked (proof-screens.md): section `Direction proof` on 📱 Screens,
-     frames `Proof · <Name> · <State> · <Dark|Light>`. Names, IDs, node ids and results only — never a layout description.
+<!-- Three key screens drawn in Figma with only the draft variables and styles, before the system is locked (proof-screens.md): section `Direction proof` on 06 · Explore (WIP),
+     frames `Proof · <Name> · <State>[ · <Dark|Light>]` (conventions 13.3). Names, IDs, node ids and results only — never a layout description.
      Every DD appears in Proves at least once. mobile-trace checks the rows. -->
 
 | Screen | Role | Serves | Proves | Light | Dark | Review |
@@ -132,7 +132,7 @@ Strategy: <Adopt — system styles + brand layer | Derive — new system>
 
 <!-- Every color.* TOK has a row. Neutrals first, then accent, then status and scale colours (PRD §8 scales).
      Against = the ground the colour sits on; Min = 4.5 for text, 3 for large text and non-text;
-     Figma = the variable name and id (Light / Dark modes). -->
+     Figma = the semantic variable name and id (one mode per value of appearances:). -->
 
 ### Type scale
 
@@ -258,7 +258,7 @@ Status: active
 
 - ⬜ The Figma file was connected and read; `figma:` is in the frontmatter
 - ⬜ The draft held only variables and styles; the user confirmed the proof screens, foundations, merges, gap values and components before any drawn screen was bound or any component set created
-- ⬜ Figma holds the variables (Light / Dark), styles and component sets; `audit_design` reports no raw value on the drawn screens
+- ⬜ Figma holds the variables (one mode per declared appearance), styles and component sets; `audit_design` reports no raw value on the drawn screens
 - ⬜ Every Color palette row and colour `TOK` names its Figma variable and id
 - ⬜ Every `DD` has `Trace:`, `Evidence:` with ≥ 2 node ids, an arbitration sentence, Do and Don't; one covers surfaces and depth
 - ⬜ The Identity Statement has three signatures with node ids

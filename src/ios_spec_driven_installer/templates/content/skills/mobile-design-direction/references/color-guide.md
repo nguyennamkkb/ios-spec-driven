@@ -20,7 +20,7 @@ Checks — each failure is a finding:
 
 ## 2. Building a missing colour — ramps, not new hues
 
-1. Build a ramp 50 → 900 in OKLCH from each colour the user drew (primary, neutral, and any status colour they have); the drawn value sits at its natural step, usually 500–600. Lower the chroma toward both ends.
+1. Build a primitive ramp from each colour the user drew (primary, neutral, and any status colour they have) as the `figma-ui-flow` skill builds primitives (`references/design-system.md` §2.2: 50 → 950 in OKLCH); the drawn value sits at its natural step, usually 500–600. Lower the chroma toward both ends.
 2. Step roles: 50–100 subtle fills · 200–300 borders and selected · 500–600 buttons and icons · 700–800 coloured text on light · 900+ strong text and dark grounds.
 3. A missing colour (pressed, disabled, subtle status background, dark variant) is a step of an existing ramp. A new hue is added only for a role nothing covers (a missing status colour, a domain set) and is listed as new at the confirmation.
 4. A contrast failure is fixed by moving to another step of the same ramp, never by inventing a hue.
@@ -51,7 +51,3 @@ Checks — each failure is a finding:
 ## 6. Anti-patterns (findings)
 
 Rainbow UI with no dominant hue · three colours of equal weight · pure grey neutrals · white text on a light colour · neon on white · gradient behind body text · the brand colour on a destructive action · a status colour reused for brand or data.
-
-## 7. Contrast
-
-Text ≥ 4.5:1, large text ≥ 3:1, icons, borders, focus rings and chart marks ≥ 3:1, text on the primary button ≥ 4.5:1 — in light and dark. Write each pair in the Color palette `Against` / `Min` columns.

@@ -4,13 +4,13 @@ How passes 4b–4d work for one screen. Tool parameters and pitfalls: the `figma
 
 ## 1. Before drawing a screen
 
-1. `find_nodes{name: "SCR-NN"}` and `find_nodes{name: "Proof · <Name>"}` on `📱 Screens` — what already exists for this screen (a section, a drawn frame, a step 2 proof frame, earlier states).
+1. `find_nodes{name: "SCR-NN"}` and `find_nodes{name: "Proof · <Name>"}` on `05 · Screens & Flows` and `06 · Explore (WIP)` — what already exists for this screen (a section, a drawn frame, a step 2 proof frame, earlier states).
 2. `screenshot` what exists; read the screen file's `## States`, `## Copy` and blocks, and the wireframe brief.
 3. `search_design_system` and `02-components.md` — the `CMP`s that build its regions. A block repeated on ≥ 3 screens with no `CMP` is a new component set: propose it, and after the user agrees add it to Figma and to `02-components.md` (a change to an approved step-2 file → bump its version).
 
 ## 2. Draw (4b)
 
-- **Section** `SCR-NN · <Name>` on `📱 Screens`, holding one frame per row of `## States`, named `SCR-NN · <Name> · <State> · <Dark|Light>`; columns by state, rows by appearance.
+- **Section** `SCR-NN · <Name>` on `05 · Screens & Flows`, holding one frame per row of `## States`, named `SCR-NN · <Name> · <State>[ · <Dark|Light>]` (conventions 13.3); columns by state, rows by appearance.
 - **Default first.** A frame the user drew, or the step 2 proof frame, becomes `Default` (`rename_by_rule` or `update_nodes`), its raw values bound with `bind_variables`. A new screen follows the three passes of the build loop: layout (`render_tree`: frame, named regions R1…, sized placeholders) → fill (`CMP` instances, copy, images) → lock (4c).
 - **Other states** are clones of `Default` (`clone_node`) changed only where the brief's `WF.S` says. The other appearance switches the variable mode, never repaints colours.
 - **Copy** verbatim from `## Copy`; the longest realistic value goes into at least one frame.

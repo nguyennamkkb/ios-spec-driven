@@ -19,7 +19,10 @@ Work like a senior product designer: read before judging, numbers instead of adj
 4. Read selectively:
    - `01-prd.md`: `targets:` and `market:` frontmatter, `## 1. Overview`, `## 2. Target platforms`, `## 3. Personas`, `## 5. Non-functional requirements`, `## 8. Value vocabulary`, and whether a paid plan is sold.
    - `00-market.md` (only when `market: researched`): `## 1. Competitors` — especially "Weaknesses (from reviews)" — and the `MKT` titles.
-5. **Figma design skill set** — invoke each one that is not loaded yet in this session, before the first figma-agent call: `figma-ui-flow` (how to read the file and draw in it: page map, file standards, build loop, quality bar), `figma-agent-tools` (how to call every figma-agent tool), `asset-generator` (Part A image prompts for the style anchor and proof screens, Part B cut-out art and background removal).
+5. **Figma skills — required before the first figma-agent call.** Invoke each one not loaded yet in this session:
+   - `figma-ui-flow` — **how** to build in Figma; this skill decides **what**. Follow it, do not restate it: page order and naming (`references/file-standards.md` §1–2), frame sizes and templates (§4, `assets/frames/`), the three-tier variables, modes, text styles and component construction (`references/design-system.md`), the build loop and Definition of Done (`references/build-loop.md`), the QA checklist (`references/handoff-qa.md`). Where it and this skill differ, conventions 13 wins (spec IDs, `CMP-NN` names, the flow board, the largest-text clone).
+   - `figma-agent-tools` — the parameters and pitfalls of every figma-agent tool; read its entry before each tool's first use.
+   - `asset-generator` — Part A image prompts for the style anchor and the proof screens, Part B cut-out art and background removal.
 6. If `spec/02-design-direction.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version`, add a `## Changelog` row. New IDs come from `python3 SKILL_DIR/scripts/trace.py next-id DD` (or `TOK`, `CMP`).
 
 ## Process
@@ -43,7 +46,7 @@ Follow `figma-read.md` sections 2–3: screenshot every drawn screen — the pro
 
 ### 2. Draft the foundations in Figma
 
-Follow `figma-read.md` section 4: the core pages, colour variables with `Light` / `Dark` modes, spacing and radius variables, text and effect styles — the clustered values plus the proposed gap values. Everything is written into the **product's** file, never into the reference. The draft never touches what the user drew or the reference holds: no binding of the drawn screens, no component set, no foundations sheet before step 8. Keep every returned id.
+Follow `figma-read.md` section 4: the standard pages, primitive and semantic variables (`figma-ui-flow` `design-system.md` §1) with one mode per appearance in `appearances:`, text and effect styles. Settle `appearances:` first: `dark, light` by default, one value when the user ships a single theme — each extra appearance doubles colour and review work (`figma-ui-flow` *Theme scope*); the frontmatter records it — the clustered values plus the proposed gap values. Everything is written into the **product's** file, never into the reference. The draft never touches what the user drew or the reference holds: no binding of the drawn screens, no component set, no foundations sheet before step 8. Keep every returned id.
 
 ### 3. Brand spirit and positioning
 
@@ -77,13 +80,13 @@ Follow `proof-screens.md`. Until the direction carries real screens, it is only 
 
 1. **Choose** one daily anchor, one core action and one emotional peak from the MVP `Must` features and the `PER` moments of use. Together they must show every `DD` and the three signatures. When the source was a reference file nothing of the product is drawn yet, so all three are new and they are the only proof the borrowed system works here. They get names, never `SCR` IDs. Present the trio and **stop** for the user to confirm or swap.
 2. **Assets**, only where a picture carries meaning. Scenes: the `asset-generator` skill Part A in Series mode (Imagery palette, `Ground` hex, coverage) → `gemini-image-mcp` `image_generate`. Cut-out subjects: the `asset-generator` skill Part B (chroma key → `remove_bg.py`). The first image is the style anchor: the user confirms it before the rest are generated.
-3. **Draw** with the `figma-agent-tools` and `figma-ui-flow` skills (build loop: layout → fill → lock) on `📱 Screens`, in the section `Direction proof`, with frames named `Proof · <Name> · <State> · <Dark|Light>`. Use the draft variables and styles only, copy from the PRD, and make Dark by switching the variable mode. Repeated blocks are plain frames for now; step 9 turns them into component sets.
+3. **Draw** with the `figma-agent-tools` and `figma-ui-flow` skills (build loop: layout → fill → lock) on `06 · Explore (WIP)`, in the section `Direction proof`, with frames named `Proof · <Name> · <State>[ · <Dark|Light>]` (conventions 13.3). Use the draft variables and styles only, copy from the PRD; the second appearance, when there is one, is a variable-mode switch on a copy. Repeated blocks are plain frames for now; step 9 turns them into component sets.
 4. **Review** each screen: `audit_design`, `stress_test`, largest text on a temporary clone that is deleted afterwards (conventions 3.2), the `mobile-ui-master` skill `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules, and the direction scorecard (First Glance, every mapped DD and signature visible, anti-goals counted, logo-hidden test against the competitors, brand spirit, both appearances, the profile's `min-touch-target`, imagery). Fix findings **in the draft** (variable, style, block, DD). Ask before changing the Imagery palette or the style anchor. At most three rounds.
-5. **Record** `### Direction proof` under `## 2. Visual positioning`: one row per screen with its name, role, the `F`/`PER` it serves, the `DD`s it proves, the Light and Dark node ids, the review result, and what the proof changed.
+5. **Record** `### Direction proof` under `## 2. Visual positioning`: one row per screen with its name, role, the `F`/`PER` it serves, the `DD`s it proves, the node id of each declared appearance, the review result, and what the proof changed.
 
 ### 8. Confirm the sample and the foundations — internal gate
 
-Present in one message (`figma-read.md` section 5): the three proof screens side by side in Light and Dark with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, the colour findings with their proposed fix and the Safe / Distinct label (`color-guide.md`), and the component candidates with the node ids of their copies on the proof screens (and on the drawn screens when the product has them). **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
+Present in one message (`figma-read.md` section 5): the three proof screens side by side in every declared appearance with their scorecard and what the proof changed; then the four foundation tables with use counts and merges, the gap values with the proof nodes where they show, the colour findings with their proposed fix and the Safe / Distinct label (`color-guide.md`), and the component candidates with the node ids of their copies on the proof screens (and on the drawn screens when the product has them). **Stop and wait** for the user to confirm, change or drop each item. Never decide a visual value on the user's behalf.
 
 ### 9. Lock the system in Figma
 
@@ -126,14 +129,14 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - `spec/02-design-direction.md` from `SKILL_DIR/assets/02-design-direction.template.md`. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `figma: <file key> · <file name>`, plus `reference: <file key> · <file name> · <node ids>` when the direction was read from a reference file; `built_from` lists `01-prd@<version>`, plus `00-market@<version>` when researched.
 - `spec/02-components.md` from `SKILL_DIR/assets/02-components.template.md`; `built_from` lists `02-design-direction@<version>`.
 - `spec/00-figma-todo.md` from `SKILL_DIR/assets/00-figma-todo.template.md` (no frontmatter); keep existing rows.
-- In Figma: the core pages (`figma-ui-flow` `references/page-map.md`), variables, styles, component sets and names, and the `Direction proof` section with the three proof screens in Light and Dark.
+- In Figma: the standard pages (`figma-ui-flow` `references/file-standards.md` §1.2), variables, styles, component sets and names, and the `Direction proof` section with the three proof screens in every declared appearance.
 
 ## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
 - The Figma file was connected and read; `figma:` is in the frontmatter, and `reference:` with its node ids when a reference file was the source.
 - A reference file was read for appearance only: no content, copy, screen or flow of it appears in the direction, none of its nodes was renamed, bound or edited, and every borrowed value is visible on a proof screen or was dropped.
 - The draft held only variables and styles; the user confirmed the proof screens, foundations, merges, gap values and components (step 8) before any drawn screen was bound or any component set created.
-- Figma holds the variables (Light / Dark), styles and component sets; `audit_design` reports no raw value on the drawn screens.
+- Figma holds the variables (one mode per declared appearance), styles and component sets; `audit_design` reports no raw value on the drawn screens.
 - Every Color palette row and colour `TOK` names its Figma variable and id; every `CMP` names its set's node id.
 - Every `DD` has `Trace:`, `Evidence:` with ≥ 2 node ids, an arbitration sentence, Do and Don't; one covers surfaces and depth.
 - The Identity Statement has three signatures with node ids; interaction rules cover tappable text, hit targets, navigation chrome, dismissal and (paid plan) the lock.
@@ -143,7 +146,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - Imagery roles defined; style, character, metaphors and the Imagery palette are confirmed by the user.
 - Colours pass `color-guide.md`: one primary, no status colour doubling it, every gap built from a ramp of the drawn colours, dark appearance per section 3, domain set per section 4; every finding was shown to the user, none applied silently.
 - Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, the `min-touch-target`, `text-scaling` range, `reduced-motion` and `reduced-transparency`.
-- Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn in Figma from the draft variables and styles only, in Light and Dark, and bound to the locked system. Every `DD` shows on one of them. `audit_design`, `stress_test`, the `mobile-ui-master` highfi review and the scorecard are clean. Every system change they caused is recorded.
+- Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn in Figma from the draft variables and styles only, in every declared appearance, and bound to the locked system. Every `DD` shows on one of them. `audit_design`, `stress_test`, the `mobile-ui-master` highfi review and the scorecard are clean. Every system change they caused is recorded.
 - No screen layout is described (the Direction proof table lists only names, IDs, node ids and results); no vague words without evidence (conventions 10.7).
 - Every open gap is a row in `00-figma-todo.md`.
 - Optional targets only: each has a subsection with DD overrides and target `TOK`s covering small-size legibility and tinted/accented rendering.
@@ -151,7 +154,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 ## End of step (gate)
 
 1. Set `status: review` on both spec files (never `approved` yourself). Run `python3 SKILL_DIR/scripts/trace.py scan --layer 02` and fix every error in these files, including `[figma]`, `[foundation]` and `[proof]`.
-2. Present: the Figma file and what was written into it, the three proof screens side by side in Light and Dark with their scorecard and what they changed in the system, the direction and Identity Statement, the DD list (one line each), TOK count per group, the CMP list, interaction rules, per-target overrides, the open rows of `00-figma-todo.md`, open questions.
+2. Present: the Figma file and what was written into it, the three proof screens side by side in every declared appearance with their scorecard and what they changed in the system, the direction and Identity Statement, the DD list (one line each), TOK count per group, the CMP list, interaction rules, per-target overrides, the open rows of `00-figma-todo.md`, open questions.
 3. Stop and wait for approval. Only when the user agrees set `status: approved`. Next step: `mobile-screens`.
 4. Never change product scope here (features, intents, data, permissions) — that is the PRD's. Missing information in the PRD (no accessibility NFR, a paid plan with no entitlement list, a feature a drawn screen suggests)? Do not add it yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
 

@@ -47,8 +47,8 @@ Generate an image only where it carries meaning for the screen's job. Geometry (
 
 Use the `figma-ui-flow` build loop for each screen (New build: layout → fill → lock), one screen finished before the next:
 
-- Page `📱 Screens`, section `Direction proof`, frames `Proof · <Name> · Default · Light` and `Proof · <Name> · Default · Dark`, at the reference phone frame of `figma-ui-flow` `references/file-standards.md` §4.
-- Build only from the draft variables and styles. A repeated block is a plain frame bound to them; it becomes a component set once the user confirms (`figma-read.md` section 6). Make Dark a clone with the variable mode switched, never a repaint.
+- Page `06 · Explore (WIP)` — the proof is a draft until the user confirms it (`figma-ui-flow` rule 8) — section `Direction proof`, frames `Proof · <Name> · Default[ · <Dark|Light>]` (conventions 13.3). Start each frame from `figma-ui-flow` `assets/frames/mobile.render-tree.json` (size and safe areas: `file-standards.md` §4).
+- Build only from the draft variables and styles. A repeated block is a plain frame bound to them; it becomes a component set once the user confirms (`figma-read.md` section 6). Build in the first value of `appearances:`; the second, when declared, is a copy with the variable mode switched, never a repaint.
 - On the screen with the most text, check the largest accessibility size on a temporary clone of `Default` (section 5), then delete it: no `Largest Text` frame is kept (conventions 3.2).
 - Images from section 3, copy from section 2, verbatim.
 
@@ -58,9 +58,7 @@ Every screen must pass all of these:
 
 | Check | Tool | Pass when |
 |---|---|---|
-| System | `audit_design{rootId}` | no raw colour, text style or spacing |
-| Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal the draft variable values; nothing clipped |
-| Stress | `stress_test` | longest copy and compact width hold |
+| Build | the `figma-ui-flow` Definition of Done (`references/build-loop.md` §9): `audit_design`, `get_node`, `stress_test` | every DoD line holds; the values equal the draft variables |
 | Largest text (temporary) | `clone_node` Default → largest `text-scaling` → `stress_test` + `screenshot` → fix in the variable, style or block → `delete_nodes` the clone and the `Stress / …` section | the screen reflows without clipping; the result is in the Review column; no clone or stress section is left on the page |
 | Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules | no BLOCKER or HIGH finding |
 | Direction | the scorecard below | every line answered yes, with a node id |
@@ -73,7 +71,7 @@ Every screen must pass all of these:
 4. Every anti-goal holds, counted ("1 accent colour in this view").
 5. **Logo-hidden test**: next to the competitors named in `## 2`, a user could tell this screen apart; name what differs.
 6. **Brand spirit**: each quality reads and its "not" does not ("calm — not dull").
-7. Light and Dark both read; contrast passes in both.
+7. Every declared appearance reads; contrast passes in each.
 8. Every tappable element is ≥ 44 px and tappable text follows the interaction rule.
 9. Imagery: palette hex only, the ground matches the screen behind it, the art fills its slot, no text inside the image.
 
@@ -99,9 +97,9 @@ Under `## 2. Visual positioning`, add:
 
 The table holds names, IDs, node ids and results, **never a layout description**. The direction stays product-wide. The node ids stay valid when the system is locked: binding and swapping in instances keep the frames.
 
-At the confirmation (`figma-read.md` section 5) and again in the end-of-step message, show the three screens side by side in Light and Dark (`select_nodes` plus screenshots), the scorecard per screen, what the proof changed, and the style anchor image.
+At the confirmation (`figma-read.md` section 5) and again in the end-of-step message, show the three screens side by side in every declared appearance (`select_nodes` plus screenshots), the scorecard per screen, what the proof changed, and the style anchor image.
 
 ## 8. Hand-over
 
 - **Step 3** (`mobile-screens`) treats the approved proof frames as drawn screens: each one is the starting point of its screen file and keeps its name unless the user renames it.
-- **Step 4** (`mobile-wireframe` 4b) moves each proof frame into its `SCR-NN · <Name>` section and renames it to the standard frame name, where it becomes `Default`. It records the placed art as an `AST` with `Source: figma <node id>`.
+- **Step 4** (`mobile-wireframe` 4b) moves each proof frame to `05 · Screens & Flows`, into its `SCR-NN · <Name>` section, and renames it to the standard frame name, where it becomes `Default`. It records the placed art as an `AST` with `Source: figma <node id>`.
