@@ -23,6 +23,8 @@ Work like a senior product designer: read before judging, numbers instead of adj
    - `figma-ui-flow` — **how** to build in Figma; this skill decides **what**. Follow it, do not restate it: page order and naming (`references/file-standards.md` §1–2), frame sizes and templates (§4, `assets/frames/`), the three-tier variables, modes, text styles and component construction (`references/design-system.md`), the build loop and Definition of Done (`references/build-loop.md`), the QA checklist (`references/handoff-qa.md`). Where it and this skill differ, conventions 13 wins (spec IDs, `CMP-NN` names, the flow board, the largest-text clone).
    - `figma-agent-tools` — the parameters and pitfalls of every figma-agent tool; read its entry before each tool's first use.
    - `asset-generator` — Part A image prompts for the style anchor and the proof screens, Part B cut-out art and background removal.
+
+   These three ship with the figma-agent-UI project, not with this toolkit. One of them missing → **stop**, name it, and ask the user to install it from figma-agent-UI; never draw from memory of it.
 6. If `spec/02-design-direction.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version`, add a `## Changelog` row. New IDs come from `python3 SKILL_DIR/scripts/trace.py next-id DD` (or `TOK`, `CMP`).
 
 ## Process
