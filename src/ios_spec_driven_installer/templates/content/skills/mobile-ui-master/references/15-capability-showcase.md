@@ -80,7 +80,7 @@ Reject or challenge:
 - showcasing a capability the empty state cannot yet populate (e.g. a Live Activity preview with no live data path defined);
 - gating core onboarding completion on enabling an optional capability.
 
-## Spec mapping (`ios-*` spec)
+## Spec mapping (`mobile-*` spec)
 
 - `SCR` › Functional blocks: a capability showcase is a block (`SCR-NN.BNN`) of the screen whose job it serves — onboarding step, empty state, or feature detail — never to a standalone showcase screen. If the screen's goal (per `01-mobile-ux-principles.md` §Core questions) does not need the capability, the showcase has no home; remove it.
 - `WF-SCR` › Interactions (placement / disclosure): placement follows progressive disclosure — deferred, contextual, single-item. Onboarding placement is allowed only when the step's task is the job the capability serves; otherwise disclose at first in-feature use, TipKit-style. Permission disclosure always happens at use, after value is shown.

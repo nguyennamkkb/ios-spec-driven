@@ -125,7 +125,7 @@ because it bypasses the route table.
 - launch-screen bait-and-switch: launch placeholder with a different
 background, theme, or structure than the first screen, causing a visible flash.
 
-## Spec mapping (`ios-*` spec)
+## Spec mapping (`mobile-*` spec)
 
 | Spec surface | What to write |
 |---|---|

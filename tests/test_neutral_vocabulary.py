@@ -8,6 +8,7 @@ prints the current violations.
 """
 
 import re
+import subprocess
 import sys
 import unittest
 from collections import Counter
@@ -18,8 +19,8 @@ SHARED = ROOT / "tools" / "ios-spec-shared"
 GLOSSARY = SHARED / "glossary.md"
 PROFILES = SHARED / "profiles"
 SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / "skills"
-LINT_SKILLS = ["ios-spec", "ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe", "ios-flow",
-               "ios-logic", "ios-roadmap", "ios-trace", "ios-onboarding", "ios-app-imagery"]
+LINT_SKILLS = ["mobile-spec", "mobile-prd", "mobile-design-direction", "mobile-screens", "mobile-wireframe", "mobile-flow",
+               "mobile-logic", "mobile-roadmap", "mobile-trace", "mobile-onboarding", "mobile-app-imagery"]
 COPIES = {"spec-conventions.md", "trace.py", "glossary.md"}
 TEXT_SUFFIXES = {".md", ".json", ".txt", ".template"}
 PLAIN_WORD = re.compile(r"[a-z][a-z0-9 -]*")
@@ -191,12 +192,40 @@ class ProfileTests(unittest.TestCase):
 
 class SyncTests(unittest.TestCase):
     def test_glossary_and_profiles_are_shipped_to_every_spec_skill(self):
-        for skill in ["ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe",
-                      "ios-flow", "ios-logic", "ios-roadmap", "ios-trace"]:
+        for skill in ["mobile-prd", "mobile-design-direction", "mobile-screens", "mobile-wireframe",
+                      "mobile-flow", "mobile-logic", "mobile-roadmap", "mobile-trace"]:
             ref = SKILLS / skill / "references"
             self.assertEqual(GLOSSARY.read_text(), (ref / "glossary.md").read_text(), skill)
             for p in PROFILES.glob("*.md"):
                 self.assertEqual(p.read_text(), (ref / "profiles" / p.name).read_text(), f"{skill}/{p.name}")
+
+
+class RenameTests(unittest.TestCase):
+    OLD_STEMS = ["spec", "prd", "design-direction", "screens", "wireframe", "flow", "logic",
+                 "roadmap", "trace", "onboarding", "app-imagery"]
+
+    def test_only_the_swiftui_architect_keeps_the_ios_prefix(self):
+        self.assertEqual(["ios-swiftui-architect"], sorted(p.name for p in SKILLS.glob("ios-*")))
+
+    def test_every_chain_skill_exists_under_its_mobile_name(self):
+        for stem in self.OLD_STEMS:
+            self.assertTrue((SKILLS / f"mobile-{stem}" / "SKILL.md").is_file(), stem)
+
+    def test_no_tracked_text_still_names_an_old_skill(self):
+        old = re.compile(r"(?<![\w.-])ios-(?:" + "|".join(self.OLD_STEMS) + r")(?![\w]|-driven|-shared)")
+        allowed = {"CHANGELOG.md", "src/ios_spec_driven_installer/installer.py", "tests/test_neutral_vocabulary.py"}
+        files = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0")
+        left = []
+        for f in files:
+            if not f or f.startswith(".claude/") or f in allowed:
+                continue
+            try:
+                text = (ROOT / f).read_text(encoding="utf-8")
+            except (UnicodeDecodeError, FileNotFoundError):
+                continue
+            if old.search(text):
+                left.append(f)
+        self.assertEqual([], left)
 
 
 class NeutralBodiesTests(unittest.TestCase):

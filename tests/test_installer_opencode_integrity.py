@@ -26,9 +26,9 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
             for name in (
                 ".opencode/skills/ios-swiftui-architect/SKILL.md",
                 ".opencode/skills/project-recon/SKILL.md",
-                ".opencode/skills/ios-prd/SKILL.md",
-                ".opencode/skills/ios-trace/scripts/trace.py",
-                ".opencode/skills/ios-prd/scripts/ddg.sh",
+                ".opencode/skills/mobile-prd/SKILL.md",
+                ".opencode/skills/mobile-trace/scripts/trace.py",
+                ".opencode/skills/mobile-prd/scripts/ddg.sh",
                 "opencode.json",
                 "AGENTS.md",
             ):

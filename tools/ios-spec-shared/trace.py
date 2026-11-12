@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ios-trace v1.12 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""mobile-trace v1.12 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
@@ -120,9 +120,6 @@ TARGET_HEADINGS = {
     "inventory": ["Other targets"],
 }
 
-BASE_TARGET = "iphone"
-EXTENSION_TYPES = {"share", "action", "notification", "intents", "keyboard", "safari"}
-OPTIONAL_TARGETS = {"watch", "widget"} | {"extension:" + x for x in EXTENSION_TYPES}
 MARKET_MODES = {"researched", "skipped"}
 RELEASE_RE = re.compile(r"^(?:MVP|v\d+(?:\.\d+)*)$")
 
@@ -130,7 +127,7 @@ WF_STATES = {"default", "empty", "loading", "error", "success", "offline", "perm
              "placeholder", "locked"}
 CHECK_ONLY_STATES = {"largest-text"}
 # ENTRY points the system opens with data the app has to read (deep link, payload) — each needs an FR.
-DATA_ENTRIES = {"notification", "widget", "deeplink", "shortcut", "live-activity", "extension"}
+DATA_ENTRY_TERMS = ("notification", "widget", "deeplink", "shortcut", "ongoing-activity", "extension")
 # Values that mean "nothing here" in Data: / Condition: fields.
 NONE_VALUES = {"", "-", "—", "n/a", "no", "none", "nothing"}
 # A logic map (06-logic, conventions 13.7): a ```mermaid block whose every node label carries a spec ID.
@@ -148,9 +145,6 @@ APPEARANCES = {"Dark", "Light"}
 NODE_RE = re.compile(r"\b\d+:\d+\b")
 COPY_KEY_RE = re.compile(r"^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2,}$")
 ACCESS_VALUES = ("free", "plus-locked", "plus")
-NAV_VALUES = {"push", "sheet", "fullScreenCover", "tab", "replace", "pop", "dismiss", "open-app"}
-ENTRY_VALUES = {"first-launch", "launch", "notification", "widget", "deeplink", "shortcut",
-                "live-activity", "watch-launch", "extension"}
 PRIORITY_VALUES = {"Must", "Should", "Could", "Won't"}
 SCR_KINDS = {"main", "home", "splash", "onboarding"}
 ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
@@ -166,15 +160,13 @@ FREE_ASPECT_RE = re.compile(r"^\d+(?:\.\d+)?:\d+(?:\.\d+)?$")
 HEX_RE = re.compile(r"(?<![\w&/])#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
 GROUND_RE = re.compile(r"(?<!dark )\bground\b[\s:]*(#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\b", re.IGNORECASE)
 IMAGE_SLOT_RE = re.compile(r"·\s*image\s*·", re.IGNORECASE)
-# Surface codes of the ios-app-imagery skill (references/surfaces.md); every image slot names one.
+# Surface codes of the mobile-app-imagery skill (references/surfaces.md); every image slot names one.
 SURFACES = {"launch-mark", "onb-hero", "onb-tile", "onb-spot", "paywall-header", "upsell-banner", "unlock-card",
             "store-promo", "empty-state", "success", "milestone-badge", "error-state", "home-header",
             "feature-card", "category-thumb", "insight-art", "avatar-default", "widget-background",
             "notification-attachment", "share-card", "store-screenshot-bg"}
 # Design foundations in 02-design-direction.md ## 4: concrete values every later layer builds on.
 FOUNDATIONS = ["Color palette", "Type scale", "Spacing scale", "Layout metrics"]
-TEXT_STYLES = {"largetitle", "title", "title2", "title3", "headline", "subheadline", "body", "callout",
-               "footnote", "caption", "caption2"}
 LAYOUT_METRICS = ["Screen margin", "Section gap", "Card padding", "Control height", "Touch target"]
 SURFACE_RE = re.compile(r"surface:\s*`?([a-z-]+)", re.IGNORECASE)
 FILE_STATUS = {"draft", "review", "approved", "stale"}
@@ -303,11 +295,13 @@ class Item:
 
     @property
     def surface(self):
-        return clean_enum(self.fields.get("Surface", BASE_TARGET)) or BASE_TARGET
+        return canon_target(clean_enum(self.fields.get("Surface", BASE_TARGET)) or BASE_TARGET,
+                            f"{self.file}:{self.line}")
 
     @property
     def targets(self):
-        return split_list(self.fields.get("Target", "")) or [BASE_TARGET]
+        where = f"{self.file}:{self.line}"
+        return [canon_target(x, where) for x in split_list(self.fields.get("Target", ""))] or [BASE_TARGET]
 
 
 class SpecFile:
@@ -331,6 +325,172 @@ class SpecFile:
     @property
     def status(self):
         return clean_enum(self.fm.get("status", ""))
+
+
+# ---------------------------------------------------------------- vocabulary
+# The words of the spec (navigation, entry points, targets, extension kinds, text roles) come from
+# glossary.md and profiles/<platform>.md. A legacy spelling is still read, normalised to its term,
+# and reported once as "[deprecated]". Selecting platforms: 01-prd frontmatter `platforms:` (default ios).
+
+DEFAULT_PLATFORMS = ["ios"]
+VOCAB_KINDS = ("target", "ext-kind", "entry", "nav", "role")
+
+
+class VocabularyError(Exception):
+    pass
+
+
+def md_rows(text):
+    """Rows of every markdown table as dicts keyed by that table's header cells."""
+    rows, header = [], None
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            header = None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if set("".join(cells)) <= set("-: "):
+            continue
+        if header is None:
+            header = cells
+        else:
+            rows.append(dict(zip(header, cells)))
+    return rows
+
+
+def cell_words(cell):
+    out = []
+    for part in cell.split(","):
+        part = part.strip().strip("`").strip()
+        if part and part != "—":
+            out.append(part)
+    return out
+
+
+def find_vocabulary_file(*rel):
+    here = os.path.dirname(os.path.abspath(__file__))
+    for base in (here, os.path.join(here, "..", "references")):
+        path = os.path.join(base, *rel)
+        if os.path.exists(path):
+            return path
+    raise VocabularyError(f"{os.path.join(*rel)} not found next to trace.py or in ../references/")
+
+
+def read_platforms(value):
+    """'ios, android' / '[android]' -> ['ios', 'android']; empty -> ['ios'] (conventions 4.2)."""
+    return split_list(value or "") or list(DEFAULT_PLATFORMS)
+
+
+class Vocabulary:
+    def __init__(self, platforms, glossary_text, profile_texts):
+        self.platforms = list(platforms)
+        self.terms = {k: set() for k in VOCAB_KINDS}
+        self.legacy = {k: {} for k in VOCAB_KINDS}
+        for row in md_rows(glossary_text):
+            kind = row.get("Kind", "")
+            if "Legacy" not in row or kind not in self.terms:
+                continue
+            term = row["Term"].strip("`")
+            self.terms[kind].add(term)
+            for old in cell_words(row["Legacy"]):
+                self.legacy[kind][old.lower()] = term
+        for kind in VOCAB_KINDS:
+            for old, new in self.legacy[kind].items():
+                if new not in self.terms[kind]:
+                    raise VocabularyError(f"glossary: legacy '{old}' points at '{new}', which is not a {kind} term")
+        self.base_target = "phone"
+        self.extension_kinds = set()
+        self.optional_targets = set()
+        for name in self.platforms:
+            profile = md_rows(profile_texts[name])
+            for row in profile:
+                if "Kind" in row and not row["Supported"].lower().startswith("no"):
+                    self.extension_kinds.add(row["Kind"].strip("`"))
+                if "Target" in row and not row["Supported"].lower().startswith("no"):
+                    target = row["Target"].strip("`")
+                    if target != "extension:<kind>" and target != self.base_target:
+                        self.optional_targets.add(target)
+        self.optional_targets |= {"extension:" + k for k in self.extension_kinds}
+        self.min_touch_target = 0
+        for name in self.platforms:
+            for row in md_rows(profile_texts[name]):
+                if row.get("Parameter", "").strip("`") == "min-touch-target" and row.get("Value", "").isdigit():
+                    self.min_touch_target = max(self.min_touch_target, int(row["Value"]))
+        if not self.min_touch_target:
+            raise VocabularyError("profiles: min-touch-target has no numeric Value")
+        self.nav_values = set(self.terms["nav"])
+        self.entry_values = set(self.terms["entry"])
+        self.data_entries = {e for e in DATA_ENTRY_TERMS if e in self.entry_values}
+        self.text_roles = set(self.terms["role"])
+
+    def canonical(self, kind, term):
+        """(term used in the spec) -> (glossary term, True when the spelling is deprecated)."""
+        key = term.lower() if kind == "role" else term
+        if term in self.terms[kind]:
+            return term, False
+        legacy = self.legacy[kind].get(key.lower())
+        if legacy:
+            return legacy, True
+        if kind == "role" and key in self.terms[kind]:
+            return key, False
+        return term, False
+
+    def canonical_target(self, term):
+        if term.startswith("extension:"):
+            new, old = self.canonical("ext-kind", term[len("extension:"):])
+            return "extension:" + new, old
+        return self.canonical("target", term)
+
+
+def load_vocabulary(platforms=None):
+    platforms = list(platforms or DEFAULT_PLATFORMS)
+    with open(find_vocabulary_file("glossary.md"), encoding="utf-8") as fh:
+        glossary = fh.read()
+    profiles = {}
+    for name in platforms:
+        try:
+            with open(find_vocabulary_file("profiles", name + ".md"), encoding="utf-8") as fh:
+                profiles[name] = fh.read()
+        except VocabularyError:
+            raise VocabularyError(f"platform '{name}' has no profile (profiles/{name}.md)")
+    return Vocabulary(platforms, glossary, profiles)
+
+
+VOCAB = None
+DEPRECATED = {}
+
+
+def use_vocabulary(vocab):
+    global VOCAB, BASE_TARGET, OPTIONAL_TARGETS, EXTENSION_TYPES, NAV_VALUES, ENTRY_VALUES, DATA_ENTRIES, TEXT_STYLES
+    VOCAB = vocab
+    BASE_TARGET = vocab.base_target
+    OPTIONAL_TARGETS = vocab.optional_targets
+    EXTENSION_TYPES = vocab.extension_kinds
+    NAV_VALUES = vocab.nav_values
+    ENTRY_VALUES = vocab.entry_values
+    DATA_ENTRIES = vocab.data_entries
+    TEXT_STYLES = vocab.text_roles
+    DEPRECATED.clear()
+
+
+def note_deprecated(kind, old, new, where):
+    DEPRECATED.setdefault((kind, old), (new, where))
+
+
+def canon(kind, term, where=""):
+    new, old = VOCAB.canonical(kind, term)
+    if old:
+        note_deprecated(kind, term, new, where)
+    return new
+
+
+def canon_target(term, where=""):
+    new, old = VOCAB.canonical_target(term)
+    if old:
+        note_deprecated("target", term, new, where)
+    return new
+
+
+use_vocabulary(load_vocabulary())
 
 
 class Report:
@@ -553,7 +713,14 @@ class Model:
         self.market = next((f for f in self.files if f.kind == "market"), None)
         fm = self.prd.fm if self.prd else {}
         self.market_mode = clean_enum(fm.get("market", "researched")) or "researched"
-        self.targets = split_list(fm.get("targets", "")) or [BASE_TARGET]
+        self.platforms = read_platforms(fm.get("platforms", ""))
+        self.vocab_error = ""
+        try:
+            use_vocabulary(load_vocabulary(self.platforms))
+        except VocabularyError as e:
+            self.vocab_error = str(e)
+            use_vocabulary(load_vocabulary())
+        self.targets = [canon_target(x, "01-prd.md") for x in split_list(fm.get("targets", ""))] or [BASE_TARGET]
         # Appearances the product ships (02-design-direction `appearances:`, conventions 13.3):
         # dark, light by default; one value means the product is single-appearance and only that
         # frame set is required — no rule has to be broken to build a light-only app.
@@ -673,6 +840,10 @@ class Model:
             else:
                 r.err(f"[pin] {f.rel}: built_from claims {name}@{ver} but {name} is {cur} — a file cannot be "
                       f"built from a version that does not exist", KIND_LAYER.get(f.kind, 0))
+        if self.vocab_error:
+            r.err(f"[prd] 01-prd.md: platforms: {self.vocab_error}", 1)
+        for (kind, old), (new, where) in sorted(DEPRECATED.items()):
+            r.warn(f"[deprecated] {where}: {kind} '{old}' is now '{new}' (glossary.md)")
         return r
 
     def _check_files(self, r):
@@ -844,13 +1015,13 @@ class Model:
         to = it.fields.get("To", "").strip().strip("`")
         if frm:
             if frm.startswith("ENTRY:"):
-                if frm[6:] not in ENTRY_VALUES:
+                if canon("entry", frm[6:], f"{loc}") not in ENTRY_VALUES:
                     r.err(f"[field] {loc}: entry point '{frm}' is invalid", 5)
             elif id_type(frm) != "SCR" or not ID_RE.fullmatch(frm):
                 r.err(f"[field] {loc}: From must be SCR-NN or ENTRY:<name>", 5)
         if to and (not ID_RE.fullmatch(to) or id_type(to) != "SCR"):
             r.err(f"[field] {loc}: To must be SCR-NN", 5)
-        nav = clean_enum(it.fields.get("Nav", ""))
+        nav = canon("nav", clean_enum(it.fields.get("Nav", "")), loc)
         if nav and nav not in NAV_VALUES:
             r.err(f"[field] {loc}: Nav '{nav}' is invalid", 5)
 
@@ -1016,7 +1187,7 @@ class Model:
                     r.err(f"[figma] {f.rel}: frame '{frame or '—'}' for {st}/{ap} must be named "
                           f"'{prefix}<State> · {ap}'", 4)
                 if not NODE_RE.fullmatch(node):
-                    r.err(f"[figma] {f.rel}: {st}/{ap} has no Figma node id — sync the frame (ios-wireframe step 4d)", 4)
+                    r.err(f"[figma] {f.rel}: {st}/{ap} has no Figma node id — sync the frame (mobile-wireframe step 4d)", 4)
             if s.surface == "widget" and "placeholder" not in have_states(rows):
                 r.err(f"[states] {f.rel}: a widget screen needs a 'placeholder' row (redacted / not yet loaded, conventions 3.2)", 3)
             for x in self._table_dicts(self._section(f, "Copy")):
@@ -1037,7 +1208,7 @@ class Model:
                 continue
             rows = self._table_dicts(self._section(f, "Figma index"))
             if not any(NODE_RE.search(" ".join(x.values())) for x in rows):
-                r.err(f"[figma] {f.rel}: ## Figma index has no row with a node id — sync it (ios-wireframe step 4d)", 4)
+                r.err(f"[figma] {f.rel}: ## Figma index has no row with a node id — sync it (mobile-wireframe step 4d)", 4)
 
     def _check_direction(self, r):
         """Screens and wireframes are checked against the approved design direction, file by file."""
@@ -1124,16 +1295,17 @@ class Model:
                 r.err(f"[foundation] {t.id} {t.title} has no row in ### Color palette", 2)
         for row in self._table_rows(tables["Type scale"] or []):
             style = row[1].lstrip(".").replace(" ", "").lower() if len(row) > 1 else ""
+            style = canon("role", style, "02-design-direction.md")
             if style not in TEXT_STYLES:
-                r.err(f"[foundation] Type scale {row[0]}: '{row[1] if len(row) > 1 else ''}' is not a Dynamic Type text style", 2)
+                r.err(f"[foundation] Type scale {row[0]}: '{row[1] if len(row) > 1 else ''}' is not a text role (glossary.md, kind role)", 2)
         last = 0
         for row in self._table_rows(tables["Spacing scale"] or []):
             m = re.match(r"(\d+)", row[1]) if len(row) > 1 else None
             if not m or int(m.group(1)) <= last:
-                r.err(f"[foundation] Spacing scale {row[0]}: values must be pt and ascending", 2)
+                r.err(f"[foundation] Spacing scale {row[0]}: values must be px and ascending", 2)
                 continue
             if int(m.group(1)) % 2:
-                r.warn(f"[foundation] Spacing scale {row[0]}: {m.group(1)} pt is odd — confirm it in Figma", 2)
+                r.warn(f"[foundation] Spacing scale {row[0]}: {m.group(1)} px is odd — confirm it in Figma", 2)
             last = int(m.group(1))
         metrics = {row[0].lower(): row[1] for row in self._table_rows(tables["Layout metrics"] or []) if len(row) > 1}
         if tables["Layout metrics"] is not None:
@@ -1141,8 +1313,8 @@ class Model:
                 if name.lower() not in metrics:
                     r.err(f"[foundation] Layout metrics has no '{name}' row", 2)
             m = re.match(r"(\d+)", metrics.get("touch target", ""))
-            if m and int(m.group(1)) < 44:
-                r.err("[foundation] Layout metrics: Touch target must be at least 44 pt", 2)
+            if m and int(m.group(1)) < VOCAB.min_touch_target:
+                r.err(f"[foundation] Layout metrics: Touch target must be at least {VOCAB.min_touch_target} px", 2)
         palette = self._subsection(dd, "4. Design tokens", "Imagery palette") or []
         known = {h.lower() for c in colors.values() for h in c[:2]}
         stray = {h.lower() for line in palette for h in HEX_RE.findall(line)} - known
@@ -1232,8 +1404,11 @@ class Model:
                     r.err(f"[asset] {loc}: aspect '{parts[0]}' must read W:H", 4)
                 elif not figma and parts[0] not in AST_ASPECTS:
                     r.err(f"[asset] {loc}: aspect '{parts[0]}' is invalid ({' | '.join(sorted(AST_ASPECTS))})", 4)
-                if not re.search(r"\bpt\b", parts[1]) or "@3x" not in parts[1]:
-                    r.err(f"[asset] {loc}: {a.id} size needs pt and @3x px, e.g. `120 pt (@3x 360 px)`", 4)
+                unit = re.search(r"\b(px|pt)\b", parts[1])
+                if not unit or not re.search(r"@3x|3×", parts[1]):
+                    r.err(f"[asset] {loc}: {a.id} size needs px and the 3× pixel size, e.g. `120 px (3× 360 px)`", 4)
+                elif unit.group(1) == "pt":
+                    note_deprecated("unit", "pt", "px", loc)
                 if not any(id_type(i) == "SCR" for i in ID_RE.findall(parts[2])):
                     r.err(f"[asset] {loc}: {a.id} must name the SCR-NN it appears on", 4)
             if figma:
@@ -1256,9 +1431,9 @@ class Model:
                     r.err(f"[asset] {f.rel}: image slot without an AST-NN → \"{line.strip()[:60]}\"", 4)
                 m = SURFACE_RE.search(line)
                 if not m:
-                    r.err(f"[asset] {f.rel}: image slot without a surface code (surface: <code> from ios-app-imagery) → \"{line.strip()[:60]}\"", 4)
+                    r.err(f"[asset] {f.rel}: image slot without a surface code (surface: <code> from mobile-app-imagery) → \"{line.strip()[:60]}\"", 4)
                 elif m.group(1).lower() not in SURFACES:
-                    r.err(f"[asset] {f.rel}: unknown surface '{m.group(1)}' — use a code from ios-app-imagery surfaces.md", 4)
+                    r.err(f"[asset] {f.rel}: unknown surface '{m.group(1)}' — use a code from mobile-app-imagery surfaces.md", 4)
             m = re.match(r"WF-SCR-(\d{2})", os.path.basename(f.rel))
             if m and f"SCR-{m.group(1)}" in onboarding and not slots:
                 r.warn(f"[asset] {f.rel}: onboarding wireframe has no image slot — check the archetype's image need", 4)
@@ -1328,7 +1503,7 @@ class Model:
         if splash and seq[0] is not splash[0]:
             r.err(f"[order] the splash {splash[0].id} must be the first row of the inventory", 3)
         if not ONBOARDING_MIN <= len(onb) <= ONBOARDING_MAX:
-            r.err(f"[onboarding] {len(onb)} onboarding screens — {ONBOARDING_MIN}–{ONBOARDING_MAX} required (ios-onboarding)", 3)
+            r.err(f"[onboarding] {len(onb)} onboarding screens — {ONBOARDING_MIN}–{ONBOARDING_MAX} required (mobile-onboarding)", 3)
         first = min(len(splash), 1)
         if [x.id for x in seq[first:first + len(onb)]] != [x.id for x in onb]:
             r.err("[order] onboarding screens must follow each other in the inventory, right after the splash", 3)
@@ -1424,19 +1599,19 @@ class Model:
         in_edge = set()
         out = defaultdict(set)
         incoming_nav = defaultdict(set)
-        sheet_in = set()
+        modal_in = set()
         starts = set(roots)
         for e in edges:
             frm = e.fields.get("From", "").strip().strip("`")
             to = e.fields.get("To", "").strip().strip("`")
-            nav = clean_enum(e.fields.get("Nav", ""))
+            nav = canon("nav", clean_enum(e.fields.get("Nav", "")), f"{e.file}:{e.line}")
             in_edge.update([frm, to])
             if frm.startswith("ENTRY:"):
                 starts.add(to)
             else:
                 out[frm].add(to)
-                if nav == "sheet":
-                    sheet_in.add(to)
+                if nav == "modal":
+                    modal_in.add(to)
             incoming_nav[to].add(nav)
             entry = frm[len("ENTRY:"):] if frm.startswith("ENTRY:") else ""
             data, cond = self.edge_payload(e)
@@ -1460,11 +1635,11 @@ class Model:
         for s in sorted(screens & in_edge - seen):
             r.err(f"[flow] {s} is not reachable from any entry point", 5)
         for s in sorted(screens):
-            if incoming_nav[s] & {"fullScreenCover", "replace"} and not out.get(s):
-                r.err(f"[flow] {s} is entered by {'/'.join(sorted(incoming_nav[s] & {'fullScreenCover', 'replace'}))} but has no outgoing edge (dead end)", 5)
-        for s in sorted(screens & sheet_in):
+            if incoming_nav[s] & {"modal-full", "replace"} and not out.get(s):
+                r.err(f"[flow] {s} is entered by {'/'.join(sorted(incoming_nav[s] & {'modal-full', 'replace'}))} but has no outgoing edge (dead end)", 5)
+        for s in sorted(screens & modal_in):
             if not out.get(s):
-                r.err(f"[flow] {s} is entered by sheet but has no outgoing edge (add its dismiss edge)", 5)
+                r.err(f"[flow] {s} is entered by modal but has no outgoing edge (add its dismiss edge)", 5)
         for fl in self.of_type("FL"):
             if not [x for x in self.by_id if x.startswith(fl.id + ".E")]:
                 r.err(f"[flow] {fl.id} has no edges", 5)
@@ -1491,9 +1666,9 @@ class Model:
         Data and Condition are bullet fields in 05-flows.md, so the caller passes what it read
         from the item body when the header block does not carry them.
         """
-        nav = clean_enum(e.fields.get("Nav", ""))
+        nav = canon("nav", clean_enum(e.fields.get("Nav", "")), f"{e.file}:{e.line}")
         frm = e.fields.get("From", "").strip().strip("`")
-        entry = frm[len("ENTRY:"):] if frm.startswith("ENTRY:") else ""
+        entry = canon("entry", frm[len("ENTRY:"):], f"{e.file}:{e.line}") if frm.startswith("ENTRY:") else ""
         if nav == "open-app":
             return "open-app"
         if entry in DATA_ENTRIES:
@@ -1627,7 +1802,7 @@ class Model:
             self._check_diagram(r, dm, "Diagram", {d.id for d in self.of_type("DM")}, "every DM")
 
     def _check_pin_gate(self, r):
-        """Layer 6+ files may only build on approved upstream files (ios-logic, Before you start 3)."""
+        """Layer 6+ files may only build on approved upstream files (mobile-logic, Before you start 3)."""
         for f in self.files:
             layer = KIND_LAYER.get(f.kind, 0)
             if layer < 6:
@@ -1639,7 +1814,7 @@ class Model:
                     continue
                 r.err(f"[gate] {f.rel}: built from {name.strip()}@{ver or '?'} which is "
                       f"{up.status or 'without status'} — approve the upstream layer first "
-                      f"(ios-logic, Before you start 3)", layer)
+                      f"(mobile-logic, Before you start 3)", layer)
 
     def readiness(self):
         """Go/no-go for building: [(condition, ok, [reasons])]. Used by `trace.py ready`."""
@@ -1702,7 +1877,7 @@ class Model:
              if f.kind in ("fr", "datamodel")
              and not self._mermaid_blocks(f, "Logic diagram" if f.kind == "fr" else "Diagram")])
         if not self.of_type("PH"):
-            add("the roadmap assigns every FR a task", ["07-roadmap.md has no phases — run ios-roadmap"])
+            add("the roadmap assigns every FR a task", ["07-roadmap.md has no phases — run mobile-roadmap"])
         else:
             add("the roadmap assigns every FR a task",
                 [fr.id for fr in self.of_type("FR")
@@ -1735,7 +1910,7 @@ class Model:
         if todo:
             for row in self._table_rows(self._section(todo, "To draw")):
                 if len(row) >= 4 and clean_enum(row[3]).lower() == "open":
-                    r.err(f"[figma-todo] {todo.rel}: '{row[0]} · {row[1]}' is still open — Figma must draw it (ios-wireframe) before the roadmap (conventions 13.5)", 7)
+                    r.err(f"[figma-todo] {todo.rel}: '{row[0]} · {row[1]}' is still open — Figma must draw it (mobile-wireframe) before the roadmap (conventions 13.5)", 7)
         phase_release = {p.id: clean_enum(p.fields.get("Release", "")) for p in phases}
         for f in self.of_type("F"):
             if clean_enum(f.fields.get("Release", "")) != "MVP":
@@ -1788,7 +1963,7 @@ def esc(s):
 def write_registry(m, report):
     stale = {f.rel: (name, ver, cur) for (f, name, ver, cur) in m.stale_files()}
     out = ["# Registry", "",
-           f"> Generated by ios-trace on {date.today().isoformat()}. **Do not edit by hand.**", "",
+           f"> Generated by mobile-trace on {date.today().isoformat()}. **Do not edit by hand.**", "",
            f"Market: {m.market_mode} · Targets: {', '.join(m.targets)}", "",
            "## Files", "",
            "| File | Version | Status | Built from | Drift |", "|---|---|---|---|---|"]
@@ -1831,7 +2006,7 @@ def write_matrix(m, report):
         return res
 
     out = ["# Traceability Matrix", "",
-           f"> Generated by ios-trace on {date.today().isoformat()}. **Do not edit by hand.**", "",
+           f"> Generated by mobile-trace on {date.today().isoformat()}. **Do not edit by hand.**", "",
            f"Checked up to layer: {m.layer:02d}", "",
            "## Features → full chain", "",
            "| F | Priority | Release | Target | SCR | WF | FL | FR | PH |",
@@ -1887,7 +2062,7 @@ def cmd_scan(args):
     report = m.check()
     write_registry(m, report)
     write_matrix(m, report)
-    print(f"ios-trace · {len(m.files)} files · {len(m.by_id)} IDs · checked up to layer {m.layer:02d}")
+    print(f"mobile-trace · {len(m.files)} files · {len(m.by_id)} IDs · checked up to layer {m.layer:02d}")
     print(f"Errors: {len(report.errors)} · Warnings: {len(report.warnings)}")
     for e in report.errors:
         print("  ❌ " + e)
@@ -1941,7 +2116,7 @@ def cmd_ready(args):
     m = Model(args.spec)
     checks = m.readiness()
     blocking = [(label, reasons) for (label, ok, reasons) in checks if not ok]
-    print(f"ios-trace ready · {len(m.files)} files · {len(m.by_id)} IDs · {len(checks)} conditions")
+    print(f"mobile-trace ready · {len(m.files)} files · {len(m.by_id)} IDs · {len(checks)} conditions")
     for (label, ok, reasons) in checks:
         print(("  ✅ " if ok else "  ❌ ") + label)
         if ok:
@@ -2039,7 +2214,7 @@ def cmd_mark_stale(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="ios-trace — check ID traceability in spec/")
+    ap = argparse.ArgumentParser(description="mobile-trace — check ID traceability in spec/")
     ap.add_argument("--spec", default="spec", help="spec directory (default ./spec)")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("scan")

@@ -12,9 +12,9 @@ Declare `mode` (and `target`, see §11) on the first line of your answer. Each m
 **Purpose**: turn product truth and the structure already decided into implementation-ready UI **without overwriting** decisions the user has approved.
 
 **Input**:
-- Product truth — features, use cases, business rules, functional requirements (in an `ios-*` spec: `F`, `FR`, `NFR`)
-- Structure already decided, when it exists — screens, wireframes, flows (in an `ios-*` spec: `SCR`, `WF-SCR`, `FL`)
-- Design direction, when it exists — principles and tokens (in an `ios-*` spec: `DD`, `TOK`)
+- Product truth — features, use cases, business rules, functional requirements (in an `mobile-*` spec: `F`, `FR`, `NFR`)
+- Structure already decided, when it exists — screens, wireframes, flows (in an `mobile-*` spec: `SCR`, `WF-SCR`, `FL`)
+- Design direction, when it exists — principles and tokens (in an `mobile-*` spec: `DD`, `TOK`)
 - Brand references (optional)
 - Platform constraints
 
@@ -84,7 +84,7 @@ Both modes operate under the core philosophy of §2:
 **Output**:
 - **Review report** (BLOCKER / HIGH / MEDIUM / LOW)
 - **Revision instructions** (per finding: Observation → Impact → Expected → Revision)
-- **Upstream requests** when the issue sits upstream (see the table below; in an `ios-*` spec, record a `CR` in `spec/00-change-requests.md`)
+- **Upstream requests** when the issue sits upstream (see the table below; in an `mobile-*` spec, record a `CR` in `spec/00-change-requests.md`)
 - **Target result**: pass/fail for the declared target only; never reuse one target's result for another
 
 **Review questions** (check each):

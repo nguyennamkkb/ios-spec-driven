@@ -1,0 +1,23 @@
+{
+  "skill_name": "mobile-flow",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "All wireframes are approved. Now connect the mood tracker screens together.",
+      "expected_output": "spec/05-flows.md with entry points (including the check-in reminder notification), a TabView/NavigationStack structure with reasons, FL items tracing to F, every FL.E with From/To/Nav/data, an edge for every wireframe interaction that opens a screen, a dismiss edge for every sheet, cancel/error flows, first launch in the inventory's Order, Mermaid; every FL.E wired with set_interactions on the Default · Dark frames, one flowStart per FL, the 00 · Flow · Overall map board drawn on 📱 Screens with its node id under ## 4. Overall map; an edge needing a state the screen lacks gets a CR and a 00-figma-todo.md row; scan reports no [flow] errors.",
+      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/04-wireframes/"]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a flow that opens the app from the home-screen widget straight into the check-in screen.",
+      "expected_output": "Adds an edge from the widget (From: SCR-<widget> with Nav: open-app, or From: ENTRY:widget when the widget has no SCR) to the check-in screen using next-id, states the deep link and the stack built, bumps version, adds a Changelog row; does not renumber existing edges.",
+      "files": ["spec/05-flows.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "The PRD targets iphone, widget and extension:share. Screens are approved, including a mood widget and a share extension that saves a quote as a journal note. Write the flows.",
+      "expected_output": "spec/05-flows.md lists ENTRY:extension alongside launch entries; navigation structure covers iPhone, widget (tap targets) and the share extension (single host-presented screen that completes or opens the app); the widget SCR has an edge Nav: open-app with a deep-link URL and the stack built; the share extension has an edge From: ENTRY:extension and either completes back to the host or opens the app via Nav: open-app with the App Group key named; self-check covers cross-surface edges; scan reports no [flow] errors.",
+      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/04-wireframes/"]
+    }
+  ]
+}

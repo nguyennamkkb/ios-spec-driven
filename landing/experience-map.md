@@ -33,7 +33,7 @@ Không có “section” theo nghĩa cũ. Mỗi cảnh là một composition; s�
 
 ### 00 — Mối / Hero
 
-- **Mục đích:** trong 3 giây biết đây là ios-spec, spec trước code, và cảm được “trace”.
+- **Mục đích:** trong 3 giây biết đây là mobile-spec, spec trước code, và cảm được “trace”.
 - **Nội dung:** meta version; H1 `Viết spec. / Rồi code.`; lede 2 câu; 2 CTA; 3 proofs;
   receipt chứa lệnh cài thật + copy; tag `07 bước · 7 gate`.
 - **Bố cục:** một cột typography chiếm trọn viewport, không chia đôi hero. Proofs nằm
@@ -104,7 +104,7 @@ Không có “section” theo nghĩa cũ. Mỗi cảnh là một composition; s�
 
 - **Mục đích:** kết thúc bằng nghi thức duyệt, trao quyền cho người đọc.
 - **Nội dung:** “Đừng viết code / khi chưa có spec.”; đoạn bàn giao; con dấu CTA
-  “Cài ios-spec / 07/07 approved”; footer repo.
+  “Cài mobile-spec / 07/07 approved”; footer repo.
 - **Bố cục:** statement trái, con dấu phải, nhiều khoảng thở; chỉ trồi từ giếng lên,
   chạy xuống cạnh phải của headline rồi thắt một vòng quanh con dấu.
 - **Motion:** chỉ vẽ tới con dấu; vòng chỉ khép kín; hover/focus con dấu dập xuống (scale .97, shadow);

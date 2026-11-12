@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **The spec chain skills are renamed `ios-*` → `mobile-*`** (`mobile-spec`,
+  `mobile-prd`, `mobile-design-direction`, `mobile-screens`,
+  `mobile-wireframe`, `mobile-flow`, `mobile-logic`, `mobile-roadmap`,
+  `mobile-trace`, `mobile-onboarding`, `mobile-app-imagery`) so one chain can
+  serve iOS and Android. Re-run `ios-spec-driven install`; the old `ios-*`
+  directories are removed. `ios-swiftui-architect` and the package name are
+  unchanged.
+
 ## [4.0.0] - 2026-11-06
 
 ### Changed (breaking)

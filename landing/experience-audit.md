@@ -1,11 +1,11 @@
-# Experience Audit — ios-spec landing
+# Experience Audit — mobile-spec landing
 
 ## 1. Phạm vi
 
-- Sản phẩm: landing page cho bộ skill `ios-spec`, nằm tại `landing/index.html`.
+- Sản phẩm: landing page cho bộ skill `mobile-spec`, nằm tại `landing/index.html`.
 - Hiện trạng: một file HTML tĩnh, CSS và JavaScript thuần, không build step, không framework.
 - Tài nguyên ngoài: Google Fonts (Space Grotesk, Playfair Display, IBM Plex Sans, JetBrains Mono).
-- Mục tiêu kinh doanh: giới thiệu pipeline spec 7 bước, thuyết phục đội iOS cài và dùng `/ios-spec` trước khi viết code.
+- Mục tiêu kinh doanh: giới thiệu pipeline spec 7 bước, thuyết phục đội iOS cài và dùng `/mobile-spec` trước khi viết code.
 
 ## 2. Cấu trúc hiện tại
 

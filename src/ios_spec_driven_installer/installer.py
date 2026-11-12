@@ -58,7 +58,7 @@ class Installer:
 
         # Check for key skill files (v3 entry-point system)
         docs_entry = (
-            self.target_config_dir / "skills" / "ios-prd" / "SKILL.md"
+            self.target_config_dir / "skills" / "mobile-prd" / "SKILL.md"
         )
         arch_entry = (
             self.target_config_dir / "skills" / "ios-swiftui-architect" / "SKILL.md"
@@ -87,7 +87,8 @@ class Installer:
     # Marker file that indicates a previous toolkit installation.
     # Used to distinguish toolkit-owned dirs from user-owned dirs of the same name.
     _INSTALL_MARKER_FILES = (
-        "skills/ios-trace/SKILL.md",
+        "skills/mobile-trace/SKILL.md",
+        "skills/ios-trace/SKILL.md",  # installs made before the mobile-* rename
         "skills/project-docs-contract/SKILL.md",  # pre-ios-spec installs
     )
 
@@ -343,7 +344,7 @@ class Installer:
                         )
 
         # Commands manifest retired (option B): no
-        # templates/content/commands/*.md ships anymore; the ios-*
+        # templates/content/commands/*.md ships anymore; the mobile-*
         # entry points are skills and are covered by the skills glob above.
 
         # IDE-specific root-level files
@@ -443,7 +444,7 @@ class Installer:
             "Skills": (self.target_config_dir / "skills").exists(),
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
-                for name in ("ios-swiftui-architect", "project-recon", "ios-prd")
+                for name in ("ios-swiftui-architect", "project-recon", "mobile-prd")
             ),
             "Config": (
                 (self.target_config_dir / "settings.json").exists()

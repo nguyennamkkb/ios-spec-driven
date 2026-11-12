@@ -1,6 +1,6 @@
 # Style library — prompts with taste
 
-Picture styles that read as designed, each with a fixed style block, a prompt skeleton and the traps that make it look cheap. Derived from ten professional onboarding sets supplied by the user on 2026-10-19 (layout side: `ios-onboarding` `references/visual-patterns.md`). Pick **one** style for the whole app from the design direction; never mix two in one set.
+Picture styles that read as designed, each with a fixed style block, a prompt skeleton and the traps that make it look cheap. Derived from ten professional onboarding sets supplied by the user on 2026-10-19 (layout side: `mobile-onboarding` `references/visual-patterns.md`). Pick **one** style for the whole app from the design direction; never mix two in one set.
 
 ## 1. The taste gate (every prompt, every style)
 
@@ -130,6 +130,6 @@ Left alone, generators centre a small subject in a wide empty margin; placed in 
 | Spot / icon spot (V7, A9) | the subject fills 80–90 % of the square; only a thin even margin |
 | Full-bleed 9:19.5 | the scene covers every edge; the text zone is plain ground *inside* the scene, not an empty margin |
 
-Generators under-fill: in testing (Gemini image, 2026-10-19) a prompt asking for 90 % of the width gave 82 %. Generators treat percentages as hints (a 92 % request came back at 81 × 69 %). Write the target plus 5 percentage points (target 85 % → write 90 %), name the edges the art touches, and after generation measure it with the `ios-app-imagery` skill's `scripts/measure_coverage.py`. On a solid ground, fix an under-filled image with `--fit OUT.png` (crops to the art and re-pads to the aspect — nothing is lost); regenerate only when the composition itself is wrong. Full-bleed art (gradient fields, V2 scenes) and art cut by an edge on purpose (portraits cut at the shoulders, V6 tiles) are checked with `--bleed`, then the ground is checked by eye.
+Generators under-fill: in testing (Gemini image, 2026-10-19) a prompt asking for 90 % of the width gave 82 %. Generators treat percentages as hints (a 92 % request came back at 81 × 69 %). Write the target plus 5 percentage points (target 85 % → write 90 %), name the edges the art touches, and after generation measure it with the `mobile-app-imagery` skill's `scripts/measure_coverage.py`. On a solid ground, fix an under-filled image with `--fit OUT.png` (crops to the art and re-pads to the aspect — nothing is lost); regenerate only when the composition itself is wrong. Full-bleed art (gradient fields, V2 scenes) and art cut by an edge on purpose (portraits cut at the shoulders, V6 tiles) are checked with `--bleed`, then the ground is checked by eye.
 
 Write it as geometry, never as a feeling: "the characters fill 85 percent of the height and are cut at the waist by the bottom edge", "the blob spans 80 percent of the width". Never write "generous negative space", "small", "centred in the frame with margins" for a hero. Export the image at the slot's exact aspect so no letterboxing or extra padding is added on placement (`scaledToFill` for heroes and tiles, `scaledToFit` only for spots).

@@ -1,10 +1,10 @@
 #!/bin/bash
-# sync.sh — copy the master spec-conventions.md, glossary.md, profiles/ and trace.py into every ios-* spec skill.
+# sync.sh — copy the master spec-conventions.md, glossary.md, profiles/ and trace.py into every mobile-* spec skill.
 # Edit the files next to this script, never the copies inside the skills.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 skills="$here/../../src/ios_spec_driven_installer/templates/content/skills"
-for s in ios-prd ios-design-direction ios-screens ios-wireframe ios-flow ios-logic ios-roadmap ios-trace; do
+for s in mobile-prd mobile-design-direction mobile-screens mobile-wireframe mobile-flow mobile-logic mobile-roadmap mobile-trace; do
   mkdir -p "$skills/$s/references/profiles" "$skills/$s/scripts"
   cp "$here/spec-conventions.md" "$skills/$s/references/spec-conventions.md"
   cp "$here/glossary.md" "$skills/$s/references/glossary.md"

@@ -49,7 +49,7 @@ def install(target_dir, ide, no_backup, force):
     """Install the toolkit to TARGET_DIR (default: current directory)
 
     This will install:
-    - Skills (ios-spec entry point, 8 ios-* spec steps, design, research and SwiftUI skills)
+    - Skills (mobile-spec entry point, 8 mobile-* spec steps, design, research and SwiftUI skills)
     - Config (IDE-specific configuration)
 
     Examples:
@@ -258,8 +258,8 @@ def status(target_dir, ide):
 
         components = installer.get_installed_components()
         details = {
-            "Skills": "29 skills: ios-spec chain, design, Figma, SwiftUI",
-            "Workflow Skills": "ios-prd, ios-swiftui-architect, project-recon entry points",
+            "Skills": "29 skills: mobile-spec chain, design, Figma, SwiftUI",
+            "Workflow Skills": "mobile-prd, ios-swiftui-architect, project-recon entry points",
             "Config": "IDE settings",
         }
 
@@ -299,8 +299,8 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 29 Skills (ios-spec, ios-prd … ios-roadmap, ios-onboarding, ios-app-imagery, mobile-ui-master, figma-ui-flow, ios-swiftui-architect, ...)")
-    console.print("• iOS spec chain (ios-prd → ios-roadmap, checked by ios-trace)")
+    console.print("• 29 Skills (mobile-spec, mobile-prd … mobile-roadmap, mobile-onboarding, mobile-app-imagery, mobile-ui-master, figma-ui-flow, ios-swiftui-architect, ...)")
+    console.print("• iOS spec chain (mobile-prd → mobile-roadmap, checked by mobile-trace)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")
     console.print(

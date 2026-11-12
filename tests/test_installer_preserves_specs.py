@@ -62,7 +62,7 @@ class InstallerPreservesSpecsTests(unittest.TestCase):
             self.assertTrue(spec.is_file(), "re-install deleted the user's specs")
             self.assertIn("FS-001", spec.read_text(encoding="utf-8"))
             # …and the toolkit really was refreshed, not just skipped.
-            self.assertTrue((target / ".agents/skills/ios-trace/scripts/trace.py").is_file())
+            self.assertTrue((target / ".agents/skills/mobile-trace/scripts/trace.py").is_file())
 
 
 if __name__ == "__main__":

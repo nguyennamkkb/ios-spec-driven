@@ -1,6 +1,6 @@
 # iOS Spec-Driven Toolkit
 
-Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec iOS SwiftUI theo chuỗi `ios-prd` → `ios-design-direction` → `ios-screens` → `ios-wireframe` → `ios-flow` → `ios-logic` → `ios-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP.
+Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec iOS SwiftUI theo chuỗi `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP.
 
 ## Cài nhanh
 
@@ -35,7 +35,7 @@ info        # phiên bản, link
 
 ## Bắt đầu
 
-Mở dự án trong agent và gọi `/ios-spec`. Skill sẽ tạo `spec/`, đi từng bước và dừng chờ bạn duyệt.
+Mở dự án trong agent và gọi `/mobile-spec`. Skill sẽ tạo `spec/`, đi từng bước và dừng chờ bạn duyệt.
 
 Từ bước 2 cần một file Figma mở qua plugin **figma-agent-UI** (Figma desktop → Plugins → Development → figma-agent-UI): file của chính sản phẩm nếu đã có vài màn, hoặc một file tham chiếu để học phong cách. Bạn không phải vẽ màn nào — skill gom giá trị từ nguồn đó thành variables/styles rồi tự vẽ 3 proof screen bằng nội dung PRD để bạn duyệt.
 

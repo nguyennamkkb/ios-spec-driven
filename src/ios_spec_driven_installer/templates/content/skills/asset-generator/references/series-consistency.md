@@ -37,6 +37,6 @@ How to make 10+ images look like one product. Generator features were checked on
 - Name files after the asset: `ast-01-welcome-hero@3x.png` and `@2x`.
 - Deliver PNG for flat art and anything transparent (HEIC/JPEG only for photographs — JPEG has no alpha channel), exported at the @2x/@3x pixels of the spec line.
 - A JPEG-only generator (Gemini image studio) gives a solid ground: remove the `Ground` colour to transparency where the image sits on another surface, then export PNG.
-- Open each file before using it and run the `ios-app-imagery` skill's `scripts/measure_coverage.py <file> --ground <hex> --target <percent>`: the ground is the palette hex or real transparency (no painted checkerboard), the art reaches its coverage, no shadow or reflection the negative excludes, no letter- or digit-like marks, the subject keeps the slot's text zone empty.
+- Open each file before using it and run the `mobile-app-imagery` skill's `scripts/measure_coverage.py <file> --ground <hex> --target <percent>`: the ground is the palette hex or real transparency (no painted checkerboard), the art reaches its coverage, no shadow or reflection the negative excludes, no letter- or digit-like marks, the subject keeps the slot's text zone empty.
 - Keep the anchor image (`AST-01`) and every final prompt so the set can be regenerated.
 - Check the licence of the chosen generator for commercial App Store use before shipping.

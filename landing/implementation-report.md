@@ -1,4 +1,4 @@
-# Implementation Report — ios-spec landing
+# Implementation Report — mobile-spec landing
 
 ## 1. Kết quả
 

@@ -1,5 +1,5 @@
 # Creative Direction Protocol
-> Load this file ONLY when: the user explicitly asks this skill for divergent design directions, or `mode=review` target `highfi` with a written divergence reason. Closed in all other rows (§11). (In the `ios-*` spec chain, direction work happens in `ios-design-direction`.)
+> Load this file ONLY when: the user explicitly asks this skill for divergent design directions, or `mode=review` target `highfi` with a written divergence reason. Closed in all other rows (§11). (In the `mobile-*` spec chain, direction work happens in `mobile-design-direction`.)
 > Key sections: invariants vs variables; divergence/convergence; direction card.
 
 ## Contents

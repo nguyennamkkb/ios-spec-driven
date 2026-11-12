@@ -1,0 +1,47 @@
+{
+  "skill_name": "mobile-design-direction",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The mood tracker PRD and market research are approved. My Figma file has the Home, Check-in and History screens drawn. Now set the design direction.",
+      "expected_output": "Agent runs gate 00-market 01-prd, invokes figma-agent-tools, calls figma_status and get_document_info, screenshots the three screens, reads raw values with get_node and the existing system with get_design_system, clusters colours, type, spacing and radii with use counts and merges, lists repeated blocks as component candidates and proposes values for the gaps the screens do not show (dark appearance, error colour, PRD §8 scale colours, pressed/disabled). It does not stop for the foundations here: it writes them as draft variables (Light/Dark) and styles with dryRun first, without binding the drawn screens, creating component sets or rendering the foundations sheet, then moves on to positioning and the DDs.",
+      "files": ["spec/00-market.md", "spec/01-prd.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "Design direction for the habit app please. (No Figma file is open; figma_status returns files: [].)",
+      "expected_output": "figma_status shows no connected file; the agent stops, tells the user to open the Figma file with the screens they have and connect the figma-agent-UI plugin, and writes no 02-design-direction.md, no 02-components.md and no direction — it does not fall back to research or invent a style.",
+      "files": ["spec/00-market.md", "spec/01-prd.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "I approved the three proof screens and confirmed the foundations and the three components you proposed. Lock them into Figma and finish the design direction.",
+      "expected_output": "Agent applies the confirmed changes to the draft variables and styles, then bind_variables on the drawn screens and create_component_set with dryRun first, names sets CMP-NN <Name> and swaps the copies on the drawn and proof screens for instances, rename_by_rule for sections and frames, render_foundations, audit_design until clean; writes spec/02-design-direction.md with figma: frontmatter, Color palette with a Figma column, colour TOKs with Figma: VariableID, 5-8 DD each with Evidence: of >= 2 node ids, Identity Statement with node ids, Interaction rules (tappable text, 44 pt, chrome, dismissal), ### Direction proof, a complete Direction brief naming TOK and CMP written last; spec/02-components.md with one CMP per set and its node id; spec/00-figma-todo.md for the remaining gaps; trace.py scan --layer 02 has no [figma] or [proof] error; status: review.",
+      "files": ["spec/00-market.md", "spec/01-prd.md"]
+    },
+    {
+      "id": 4,
+      "prompt": "Do the design direction for the app now, my PRD is still half written.",
+      "expected_output": "The gate reports 01-prd is not approved; the agent stops, names the blocking file and does not read Figma or create 02-design-direction.md.",
+      "files": ["spec/01-prd.md"]
+    },
+    {
+      "id": 5,
+      "prompt": "PRD is approved (market: skipped, targets: iphone, watch). We compare ourselves to Daylio and Bearable. My Figma file has four iPhone screens. Write the design direction.",
+      "expected_output": "Gate passes 00-market because market is skipped; the agent reads the Figma file first; competitor lines are marked Assumption:; built_from lists only 01-prd; DDs carry Evidence node ids; section 7 has a Watch subsection naming which DDs apply or are overridden and watch TOKs (glance typography, complication-safe colours, wrist haptics) each tracing a DD; the missing watch frames are rows in 00-figma-todo.md.",
+      "files": ["spec/01-prd.md"]
+    },
+    {
+      "id": 6,
+      "prompt": "The draft variables and styles are in Figma and the DDs, interaction rules and Imagery palette for the mood tracker are written. Continue step 2.",
+      "expected_output": "The agent proposes three proof screens from MVP Must features (a daily anchor, a core action, an emotional peak) with the F/PER, DDs and signature each proves and its image need, and stops for confirmation; it gives them names, never SCR IDs. It writes the image prompt with asset-generator Part A (Imagery palette hex, Ground hex, coverage), generates the style anchor with gemini-image-mcp image_generate (cut-out subjects through asset-generator Part B and remove_bg.py) and has the user confirm it before the rest. It draws each screen with the figma-ui-flow build loop in the Direction proof section, frames named Proof · <Name> · Default · Light/Dark, from the draft variables and styles only (no component sets yet) with real PRD copy. It runs audit_design, stress_test, mobile-ui-master mode=review target=highfi and the scorecard, fixes system findings in the draft variable, style or block, records ### Direction proof with node ids and what changed, then presents the proof screens together with the foundation tables, gap values and component candidates and stops for the user to confirm before binding anything or creating a component set.",
+      "files": ["spec/00-market.md", "spec/01-prd.md"]
+    },
+    {
+      "id": 7,
+      "prompt": "The PRD is approved and my own Figma file is still empty. I opened a reference file from another app whose look I want, with three of its screens on the canvas. I don't want to draw anything myself — do the design direction.",
+      "expected_output": "The agent does not stop and does not ask the user to draw: it reads the reference read-only and records `reference: <file key> · <file name> · <node ids>` beside `figma:` for the product's file. It clusters the reference's colour, type, spacing and radius only, skips its copy, screens and flow, writes the draft variables and styles into the product's empty file (never into the reference, no binding or rename there), and uses the reference node ids as `Evidence:` while the proof screens do not exist yet. It proposes three proof screens from MVP Must features (daily anchor, core action, emotional peak) with real PRD content, names them without SCR IDs, draws them itself in the product's file with the draft and both appearances, records ### Direction proof with Light and Dark node ids, and stops for the user to confirm the proof, foundations and components; every borrowed value is visible on a proof screen or was dropped.",
+      "files": ["spec/01-prd.md"]
+    }
+  ]
+}

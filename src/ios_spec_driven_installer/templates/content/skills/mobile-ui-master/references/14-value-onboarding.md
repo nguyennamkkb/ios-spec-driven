@@ -2,7 +2,7 @@
 > Load this file ONLY when: `mode=ui` target `onboarding` (§11 ui-onboarding row).
 > Do NOT load when: splash/showcase/standard screens, or `mode=review` concept/lowfi/prototype (review reads the onboarding `SCR` / `WF-SCR` files instead).
 > Key sections: one-outcome-per-moment; narrative vs demo vs seeded content; permission priming order.
-> In the `ios-*` spec chain the whole 7–13 screen flow (sequence, personalization map, paywall, compliance) is designed by the `ios-onboarding` skill; this file supplies the craft for its narrative, quiz, demo and seeded-state screens. The "≤ 3 narrative pages" rule below limits value-narrative pages inside that longer flow — it is not a cap on the flow.
+> In the `mobile-*` spec chain the whole 7–13 screen flow (sequence, personalization map, paywall, compliance) is designed by the `mobile-onboarding` skill; this file supplies the craft for its narrative, quiz, demo and seeded-state screens. The "≤ 3 narrative pages" rule below limits value-narrative pages inside that longer flow — it is not a cap on the flow.
 
 ## Purpose
 
@@ -100,7 +100,7 @@ Seeded first state (sample content demonstrating value, or empty + one action)
 
 Permission priming never appears as a stage in this sequence. It attaches to the at-use action that needs it, wherever that action first occurs — inside the demo, at the seeded state, or later in normal use.
 
-## Spec mapping (`ios-*` spec)
+## Spec mapping (`mobile-*` spec)
 
 - **Onboarding `SCR` › Functional blocks:** quiz-classified inputs are declared as the personalization block — each row carries `Required?` (always `no` + Skip rule), `default` (the Skip-time fallback), `payoff` (the downstream element the answer shapes), and `skip` (Skip behaviour + recovery). `admin-config` items are NOT rows here; they are recorded as deferred with their defaults and reappear on their post-value screens.
 - **Onboarding `SCR` › Functional blocks (order of value):** the value proof on each narrative page is a block whose description names naming the user value it evidences (e.g. the demo control that proves page 2's claim, with the value cited, never a styling reason).

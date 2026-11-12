@@ -111,7 +111,7 @@ Respect safe areas: status bar, Dynamic Island, home indicator (iOS); status bar
 
 ### 5.1 Screens page layout
 1. **The flow board comes first and is always kept.** One frame `00 · Flow · Overall map` holds one representative frame per screen, wired with arrows in the order the user moves (onboarding → main tabs → sheets → paywall), plus flow-level boards such as a notification copy board. It sits top-left, before every Section, and is the board people read first. Every new screen gets a frame on it.
-2. **Sections next, one per screen, in flow order:** `SCR-NN · <Name>` (e.g. `SCR-09 · Today`), ordered like the inventory's `Order` column. In the iOS spec chain this name is the key `ios-wireframe` step 4d finds the screen by (spec conventions 13.3).
+2. **Sections next, one per screen, in flow order:** `SCR-NN · <Name>` (e.g. `SCR-09 · Today`), ordered like the inventory's `Order` column. In the iOS spec chain this name is the key `mobile-wireframe` step 4d finds the screen by (spec conventions 13.3).
 3. **Inside a Section, the default state sits at the top; its variants stack below it in the same column:** empty, loading, error, locked/paid, edge data; the other appearance sits in the next column. Name each frame `SCR-NN · <Name> · <State> · <Dark|Light>` (e.g. `SCR-09 · Today · Empty · Dark`).
 4. Spacing: 200 px between frames in a column and between columns, 400 px between Sections; Sections stack top → bottom, except boards that sit beside the onboarding row.
 5. No loose layers on the page: empty frames, empty text and empty Sections are removed during hygiene (§6).

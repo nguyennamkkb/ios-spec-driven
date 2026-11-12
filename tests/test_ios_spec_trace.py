@@ -1,4 +1,4 @@
-"""ios-trace (tools/ios-spec-shared/trace.py) and the ios-* spec skills that ship it.
+"""mobile-trace (tools/ios-spec-shared/trace.py) and the mobile-* spec skills that ship it.
 
 A complete 7-layer spec (iPhone + widget target) must scan clean; each
 mutation below must be caught. Shipped copies must match the master, and
@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / "tools" / "ios-spec-shared"
 TRACE = SHARED / "trace.py"
 SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / "skills"
-SPEC_SKILLS = ["ios-prd", "ios-design-direction", "ios-screens", "ios-wireframe",
-               "ios-flow", "ios-logic", "ios-roadmap", "ios-trace"]
+SPEC_SKILLS = ["mobile-prd", "mobile-design-direction", "mobile-screens", "mobile-wireframe",
+               "mobile-flow", "mobile-logic", "mobile-roadmap", "mobile-trace"]
 FOUNDATIONS = (
     "### Color palette\n\n| Token | Role | Light | Dark | Against | Min | Figma |\n|---|---|---|---|---|---|---|\n"
     "| color.surface.calm | ground | #FAF6F0 | #101014 | — | — | VariableID:1:5 |\n"
@@ -30,7 +30,7 @@ FOUNDATIONS = (
     "\n### Layout metrics\n\n| Metric | Value | Token | Note |\n|---|---|---|---|\n"
     "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
     "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
-UI_SKILLS = ["ios-spec", "ios-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "ios-app-imagery", "figma-agent-tools",
+UI_SKILLS = ["mobile-spec", "mobile-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "mobile-app-imagery", "figma-agent-tools",
              "figma-ui-flow", "figma-layout-scout", "figma-screen-reader", "q-motion-scout", "swiftui-animation"]
 
 
@@ -224,7 +224,7 @@ def build(market=True, n_onb=N_ONB):
 
 class TraceScan(unittest.TestCase):
     def scan(self, files, *cmd):
-        with tempfile.TemporaryDirectory(prefix="ios-trace-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="mobile-trace-") as tmp:
             spec = Path(tmp) / "spec"
             for rel, text in files.items():
                 p = spec / rel
@@ -265,7 +265,7 @@ class TraceScan(unittest.TestCase):
     def test_targets_must_include_iphone(self):
         files = build()
         files["01-prd.md"] = files["01-prd.md"].replace("targets: iphone, widget", "targets: widget")
-        self.assert_error(files, "targets must include iphone")
+        self.assert_error(files, "targets must include phone")
 
     def test_unknown_target_fails(self):
         files = build()
@@ -281,7 +281,7 @@ class TraceScan(unittest.TestCase):
         files = build()
         files[WIDGET] = files[WIDGET].replace(
             "Surface: widget", "Surface: watch")
-        self.assert_error(files, "Surface 'watch' is not declared")
+        self.assert_error(files, "Surface 'wearable' is not declared")
 
     def test_must_feature_ships_in_mvp(self):
         files = build()
@@ -313,7 +313,7 @@ class TraceScan(unittest.TestCase):
         files = build()
         files[WIDGET] = files[WIDGET].replace(
             "Surface: widget", "Surface: widget\nKind: splash")
-        self.assert_error(files, "only allowed on Surface: iphone")
+        self.assert_error(files, "only allowed on Surface: phone")
 
     def test_design_direction_needs_a_figma_file(self):
         files = build()
@@ -382,7 +382,7 @@ class TraceScan(unittest.TestCase):
     def test_open_figma_todo_row_blocks_the_roadmap(self):
         files = build()
         todo = ("# Figma to-do\n\n## To draw\n\n| ID | What to draw | Raised by | Status |\n|---|---|---|---|\n"
-                "| SCR-08 | Home · Offline · Dark and Light | ios-logic | {} |\n")
+                "| SCR-08 | Home · Offline · Dark and Light | mobile-logic | {} |\n")
         files["00-figma-todo.md"] = todo.format("done")
         self.assert_clean(files)
         files["00-figma-todo.md"] = todo.format("open")
@@ -571,7 +571,7 @@ class TraceScan(unittest.TestCase):
         files["05-flows.md"] = files["05-flows.md"].replace(
             "\n### FL-02 · Widget tap", "\n#### FL-01.E02 · Open intro\nFrom: SCR-08\nTo: SCR-07\nNav: sheet\n\n### FL-02 · Widget tap", 1)
         files["05-flows.md"] = files["05-flows.md"].replace("From: SCR-07\nTo: SCR-08\nNav: push\n", "From: SCR-06\nTo: SCR-08\nNav: push\n", 1)
-        self.assert_error(files, "SCR-07 is entered by sheet but has no outgoing edge")
+        self.assert_error(files, "SCR-07 is entered by modal but has no outgoing edge")
 
     def test_interaction_to_another_screen_needs_an_edge(self):
         files = build()
@@ -635,13 +635,13 @@ class TraceScan(unittest.TestCase):
     def test_open_cr_on_approved_file_is_an_error(self):
         files = build()
         files["00-change-requests.md"] = ("# Change requests\n\n## Change requests\n\n### CR-01 · Fix F-01\n"
-                                          "Raised-by: ios-screens\nAffects: F-01\nStatus: open\n")
+                                          "Raised-by: mobile-screens\nAffects: F-01\nStatus: open\n")
         self.assert_error(files, "[CR] CR-01 is open and affects F-01")
 
     def test_gate_fails_on_open_cr(self):
         files = build()
         files["00-change-requests.md"] = ("# Change requests\n\n## Change requests\n\n### CR-01 · Fix F-01\n"
-                                          "Raised-by: ios-screens\nAffects: F-01\nStatus: open\n")
+                                          "Raised-by: mobile-screens\nAffects: F-01\nStatus: open\n")
         res = self.scan(files, "gate", "01-prd")
         self.assertEqual(1, res.returncode, res.stdout)
         self.assertIn("must accept or reject it first", res.stdout)
@@ -714,7 +714,7 @@ class TraceScan(unittest.TestCase):
         key = "04-wireframes/_assets.md"
         files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01", "5:4 · 402 × 874 · SCR-01")
         self.assert_error(files, "aspect '5:4' is invalid")
-        self.assert_error(files, "AST-01 size needs pt and @3x px")
+        self.assert_error(files, "AST-01 size needs px and the 3× pixel size")
 
     def test_asset_fields_are_rejected(self):
         files = build()
@@ -794,19 +794,19 @@ class TraceScan(unittest.TestCase):
     def test_layout_metrics_need_touch_target(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("| Touch target | 44 pt |", "| Touch target | 40 pt |")
-        self.assert_error(files, "Touch target must be at least 44 pt")
+        self.assert_error(files, "Touch target must be at least 44 px")
 
     def test_odd_spacing_is_a_warning(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("| space.m | 16 |", "| space.m | 15 |")
         res = self.scan(files)
         self.assertEqual(0, res.returncode, res.stdout)
-        self.assertIn("15 pt is odd", res.stdout)
+        self.assertIn("15 px is odd", res.stdout)
 
     def test_spacing_must_ascend(self):
         files = build()
         files["02-design-direction.md"] = files["02-design-direction.md"].replace("| space.m | 16 |", "| space.m | 6 |")
-        self.assert_error(files, "Spacing scale space.m: values must be pt and ascending")
+        self.assert_error(files, "Spacing scale space.m: values must be px and ascending")
 
     def test_imagery_palette_comes_from_color_palette(self):
         files = build()
@@ -845,31 +845,31 @@ class ShippedSpecSkills(unittest.TestCase):
                                  f"{s}/{rel} drifted from the master — run tools/ios-spec-shared/sync.sh")
 
     def test_surface_codes_match_the_catalogue(self):
-        text = (SKILLS / "ios-app-imagery" / "references" / "surfaces.md").read_text()
+        text = (SKILLS / "mobile-app-imagery" / "references" / "surfaces.md").read_text()
         table = text.split("## 1. Quick table", 1)[1].split("## 2.", 1)[0]
         codes = set(re.findall(r"^\| `([a-z-]+)` \|", table, re.M)) - {"loading"}
         self.assertEqual(trace.SURFACES, codes)
 
     def test_ddg_fallback_ships_executable(self):
-        ddg = SKILLS / "ios-prd" / "scripts" / "ddg.sh"
+        ddg = SKILLS / "mobile-prd" / "scripts" / "ddg.sh"
         self.assertTrue(ddg.is_file())
         self.assertTrue(os.access(ddg, os.X_OK))
 
     def test_templates_carry_required_headings(self):
         templates = {
-            "market": "ios-prd/assets/00-market.template.md",
-            "prd": "ios-prd/assets/01-prd.template.md",
-            "dd": "ios-design-direction/assets/02-design-direction.template.md",
-            "components": "ios-design-direction/assets/02-components.template.md",
-            "inventory": "ios-screens/assets/_inventory.template.md",
-            "screen": "ios-screens/assets/SCR.template.md",
-            "wireframe": "ios-wireframe/assets/WF.template.md",
-            "flows": "ios-flow/assets/05-flows.template.md",
-            "fr": "ios-logic/assets/FR.template.md",
-            "datamodel": "ios-logic/assets/data-model.template.md",
-            "roadmap": "ios-roadmap/assets/07-roadmap.template.md",
-            "assets": "ios-wireframe/assets/_assets.template.md",
-            "cr": "ios-trace/assets/00-change-requests.template.md",
+            "market": "mobile-prd/assets/00-market.template.md",
+            "prd": "mobile-prd/assets/01-prd.template.md",
+            "dd": "mobile-design-direction/assets/02-design-direction.template.md",
+            "components": "mobile-design-direction/assets/02-components.template.md",
+            "inventory": "mobile-screens/assets/_inventory.template.md",
+            "screen": "mobile-screens/assets/SCR.template.md",
+            "wireframe": "mobile-wireframe/assets/WF.template.md",
+            "flows": "mobile-flow/assets/05-flows.template.md",
+            "fr": "mobile-logic/assets/FR.template.md",
+            "datamodel": "mobile-logic/assets/data-model.template.md",
+            "roadmap": "mobile-roadmap/assets/07-roadmap.template.md",
+            "assets": "mobile-wireframe/assets/_assets.template.md",
+            "cr": "mobile-trace/assets/00-change-requests.template.md",
         }
         for kind, rel in templates.items():
             text = (SKILLS / rel).read_text(encoding="utf-8")
