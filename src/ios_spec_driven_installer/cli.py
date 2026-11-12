@@ -299,7 +299,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 30 Skills (mobile-spec, mobile-prd … mobile-roadmap, mobile-onboarding, mobile-app-imagery, mobile-ui-master, figma-ui-flow, ios-swiftui-architect, android-compose-architect, ...)")
+    console.print("• 26 Skills (mobile-spec, mobile-prd … mobile-roadmap, mobile-onboarding, mobile-app-imagery, mobile-ui-master, ios-swiftui-architect, android-compose-architect, ...)")
     console.print("• iOS spec chain (mobile-prd → mobile-roadmap, checked by mobile-trace)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")
