@@ -1,10 +1,10 @@
-# iOS Spec-Driven Toolkit
+# Mobile Spec-Driven Toolkit
 
-Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec iOS SwiftUI theo chuỗi `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP.
+Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec ứng dụng di động (iOS hoặc Android) theo chuỗi `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP. Spec dùng từ vựng trung lập (`tools/ios-spec-shared/glossary.md`); khóa `platforms:` trong `01-prd.md` chọn profile `ios` hoặc `android`, rồi `ios-swiftui-architect` hoặc `android-compose-architect` biến spec thành code.
 
 ## Cài nhanh
 
-Cần [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy trong thư mục dự án iOS:
+Cần [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy trong thư mục dự án (iOS hoặc Android):
 
 ```bash
 uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven@dev ios-spec-driven install --ide claude
@@ -44,5 +44,5 @@ Từ bước 2 cần một file Figma mở qua plugin **figma-agent-UI** (Figma 
 ```bash
 PYTHONPATH=src python3 -m ios_spec_driven_installer.cli install ./TestAgent --ide claude --force
 python3 -m pytest -q tests
-bash tools/ios-spec-shared/sync.sh   # sau khi sửa spec-conventions.md hoặc trace.py
+bash tools/ios-spec-shared/sync.sh   # sau khi sửa spec-conventions.md, glossary.md, profiles/ hoặc trace.py
 ```
