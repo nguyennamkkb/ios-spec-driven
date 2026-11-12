@@ -14,7 +14,7 @@ Two files, two jobs:
 | File | Holds | Never holds |
 |---|---|---|
 | `00-market.md` | Competitors, market insights `MKT`, business model, business metrics `KPI` | Features, personas, release plan |
-| `01-prd.md` | Target platforms, personas `PER`, features `F`, `NFR`, release plan, out of scope | Competitor write-ups, revenue numbers, market sizing |
+| `01-prd.md` | Target platforms, personas `PER`, features `F`, `NFR`, release plan, success criteria, monetization flow, out of scope | Competitor write-ups, revenue numbers, market sizing |
 
 ## Before you start
 
@@ -69,6 +69,8 @@ Gate first when research was run: `python3 SKILL_DIR/scripts/trace.py gate 00-ma
 6. **Release plan** (`## 6. Release plan`): one row per release — features (`F` IDs), targets, the **hypothesis** the release tests (with the `KPI` or north star that confirms it), exit criteria a tester can check. `MVP` holds every Must. Later releases first **deepen** the loop (more value per use, a stronger reason to return) before they **widen** it; an `expansion` feature opens only when the earlier hypothesis held. `mobile-roadmap` orders its phases by this table.
 7. **Out of scope** (`## 7. Out of scope`): what this version will **not** do and why. This section stops later steps from adding features.
 8. **Value vocabulary** (`## 8. Value vocabulary`): every user-facing scale the product records or shows (mood, energy, ratings, levels, quick entries such as a "rough day"): its words in order with one plain line each, the count, the stored value of each word, and how a skipped or quick entry is stored and shown. Every later file uses exactly these words (conventions 10.9) — define the scale once, here, before anyone draws it.
+9. **Success criteria** (`## 9. Success criteria`): for every release, at least one measurable row — metric, numeric target, window, and the `KPI` when `00-market.md` defines one. The release is successful when its rows are met; the release plan's hypothesis points at them. Required even when `market: skipped`.
+10. **Monetization** (`monetization:` in the frontmatter: `free` default, `paid`, `freemium`, `subscription`, `iap`, `ads`; one of the first questions to the user). When the product sells something, write `## 10. Monetization` as the value-to-revenue flow: each plan with price (an `MKT` or `Assumption:`), trial, the `F` it unlocks and the **moment** the offer is shown (after the aha moment, never before value); what is free, what the plans give, what stays after expiry; and a funnel with a numeric target and window for `paywall-view`, `purchase` and, for a subscription, `renewal`. `mobile-screens` marks the matching blocks `Access: plus`, and `mobile-onboarding` places the paywall at the moment you named. Delete the section for `free` and `ads`.
 
 **Examples must be buildable.** Any example in a feature or insight ("your best days were the days you slept over 7 h") may only use data the same release collects; if the data arrives in a later release (sleep data from the health store in v1.1), use an example from the MVP's own data.
 
@@ -96,6 +98,8 @@ Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep
 - At most 8 `Must`, or the user agreed to more.
 - NFRs cover the minimum operating-system version per platform, storage, privacy, accessibility; when widget/extension/watch surfaces exist, the lock-state data-protection NFR says what each surface can do while locked.
 - `## 8. Value vocabulary` defines every scale once (words, count, stored value, skipped/quick entry).
+- `## 9. Success criteria` has a row with a metric, a numeric target and a window for every release.
+- `monetization:` is set; when the product sells, `## 10. Monetization` lists each plan (price, trial, unlocked `F`, offer moment) and the funnel targets, and every paid `Access:` block belongs to a plan.
 - Every example uses data the same release collects.
 - The release plan lists every non-Won't feature exactly once.
 - Every assumption is an `Assumption:` line (at most 3, otherwise the user was asked).

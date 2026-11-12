@@ -92,7 +92,7 @@ REQUIRED_HEADINGS = {
                "Open questions", "Self-check", "Changelog"],
     "prd": ["1. Overview", "2. Target platforms", "3. Personas", "4. Features",
             "5. Non-functional requirements", "6. Release plan", "7. Out of scope",
-            "8. Value vocabulary", "Open questions", "Self-check", "Changelog"],
+            "8. Value vocabulary", "9. Success criteria", "Open questions", "Self-check", "Changelog"],
     "dd": ["1. Brand spirit", "2. Visual positioning", "3. Design principles",
            "4. Design tokens", "5. Motion and feedback", "6. Accessibility",
            "Open questions", "Self-check", "Changelog"],
@@ -145,6 +145,10 @@ APPEARANCES = {"Dark", "Light"}
 NODE_RE = re.compile(r"\b\d+:\d+\b")
 COPY_KEY_RE = re.compile(r"^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2,}$")
 ACCESS_VALUES = ("free", "plus-locked", "plus")
+MONETIZATION_VALUES = {"free", "paid", "freemium", "subscription", "iap", "ads"}
+PAID_MONETIZATION = {"paid", "freemium", "subscription", "iap"}
+FUNNEL_STAGES = ("paywall-view", "purchase")
+HAS_NUMBER_RE = re.compile(r"\d")
 PRIORITY_VALUES = {"Must", "Should", "Could", "Won't"}
 SCR_KINDS = {"main", "home", "splash", "onboarding"}
 ONBOARDING_MIN, ONBOARDING_MAX = 7, 13
@@ -713,6 +717,7 @@ class Model:
         self.market = next((f for f in self.files if f.kind == "market"), None)
         fm = self.prd.fm if self.prd else {}
         self.market_mode = clean_enum(fm.get("market", "researched")) or "researched"
+        self.monetization = (clean_enum(fm.get("monetization", "free")) or "free").lower()
         self.platforms = read_platforms(fm.get("platforms", ""))
         self.vocab_error = ""
         try:
@@ -819,6 +824,7 @@ class Model:
         self._check_items(r)
         self._check_refs(r)
         self._check_targets(r)
+        self._check_business(r)
         self._check_figma(r)
         self._check_screen_data(r)
         self._check_direction(r)
@@ -867,6 +873,8 @@ class Model:
                         if name not in self.file_by_spec:
                             r.warn(f"[frontmatter] {f.rel}: built_from points to missing '{name}'")
             required = list(REQUIRED_HEADINGS[f.kind])
+            if f.kind == "prd" and self.monetization in PAID_MONETIZATION:
+                required.insert(required.index("Open questions"), "10. Monetization")
             if self.optional_targets:
                 required += TARGET_HEADINGS.get(f.kind, [])
             missing = [h for h in required if h not in f.headings2]
@@ -1050,6 +1058,76 @@ class Model:
         for k in self.of_type("KPI"):
             if not any(k.id in f.body_refs for f in self.of_type("F")):
                 r.warn(f"[kpi] {k.id} is not measured by any F (add KPI: {k.id} to a feature)", 1)
+
+    @staticmethod
+    def _tables(lines):
+        """Every markdown table in `lines` as a list of dict rows, in order."""
+        blocks, cur = [], []
+        for line in lines:
+            if line.strip().startswith("|"):
+                cur.append(line)
+            elif cur:
+                blocks.append(cur)
+                cur = []
+        if cur:
+            blocks.append(cur)
+        return [Model._table_dicts(b) for b in blocks]
+
+    def _check_business(self, r):
+        """Success criteria per release and, when the product sells something, the value-to-revenue flow (conventions 5.4)."""
+        prd = self.prd
+        if not prd:
+            return
+        if self.monetization not in MONETIZATION_VALUES:
+            r.err(f"[prd] 01-prd.md: monetization must be {' | '.join(sorted(MONETIZATION_VALUES))} "
+                  f"(is '{self.monetization}')", 1)
+            return
+        releases = sorted({clean_enum(f.fields.get("Release", "")) for f in self.of_type("F")
+                           if release_rank(f.fields.get("Release", "")) is not None})
+        tables = self._tables(self._section(prd, "9. Success criteria"))
+        rows = tables[0] if tables else []
+        if "9. Success criteria" in prd.headings2:
+            for rel in releases:
+                if not [x for x in rows if clean_enum(x.get("release", "")) == rel]:
+                    r.err(f"[success] 01-prd.md: 9. Success criteria has no row for release {rel}", 1)
+            for x in rows:
+                if not x.get("metric") or not HAS_NUMBER_RE.search(x.get("target", "")) or not x.get("window"):
+                    r.err(f"[success] 01-prd.md: success criteria row '{x.get('metric') or '—'}' needs a metric, "
+                          "a numeric target and a measurement window", 1)
+        paid = self.monetization in PAID_MONETIZATION
+        plans, unlocked = [], set()
+        if paid and "10. Monetization" in prd.headings2:
+            mt = self._tables(self._section(prd, "10. Monetization"))
+            plans = mt[0] if mt else []
+            funnel = mt[1] if len(mt) > 1 else []
+            if not plans:
+                r.err("[monetization] 01-prd.md: 10. Monetization needs a plan table "
+                      "(Plan | Price | Trial | Unlocks | Moment)", 1)
+            for x in plans:
+                ids = [i for i in ID_RE.findall(x.get("unlocks", "")) if id_type(i) == "F"]
+                unlocked.update(ids)
+                if not x.get("plan") or not x.get("price") or not x.get("moment") or not ids:
+                    r.err(f"[monetization] 01-prd.md: plan '{x.get('plan') or '—'}' needs a price, the F it unlocks "
+                          "and the moment the offer is shown", 1)
+            stages = list(FUNNEL_STAGES) + (["renewal"] if self.monetization == "subscription" else [])
+            have = {clean_enum(x.get("stage", "")): x for x in funnel}
+            for st in stages:
+                row = have.get(st)
+                if not row or not HAS_NUMBER_RE.search(row.get("target", "")) or not row.get("window"):
+                    r.err(f"[monetization] 01-prd.md: the funnel table needs a '{st}' row with a numeric target "
+                          "and a measurement window", 1)
+        for b in self.of_type("SCR.B"):
+            access = clean_enum(b.fields.get("Access", ""))
+            if not access.startswith(("plus", "plus-locked")):
+                continue
+            if not paid:
+                r.err(f"[monetization] {b.file}:{b.line}: {b.id} has Access: {access.split()[0]} but 01-prd "
+                      f"monetization is '{self.monetization}' — set it and describe the plans in 10. Monetization", 3)
+                continue
+            feats = [x for x in b.trace if id_type(x) == "F"]
+            if feats and unlocked and not set(feats) & unlocked:
+                r.warn(f"[monetization] {b.file}:{b.line}: {b.id} is paid but its feature {', '.join(feats)} "
+                       "is in no plan's Unlocks", 3)
 
     def _check_targets(self, r):
         for t in self.optional_targets:

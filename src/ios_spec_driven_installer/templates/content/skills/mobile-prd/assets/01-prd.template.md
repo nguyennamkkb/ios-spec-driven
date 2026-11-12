@@ -4,6 +4,7 @@ version: 0.1
 status: draft
 market: researched
 platforms: ios
+monetization: free
 targets: phone
 built_from:
   - 00-market@X.Y
@@ -93,6 +94,30 @@ Status: active
 |---|---|---|---|---|---|
 | <mood> | F-01 | <Low — "heavy and flat"> · <Even — "nothing pulled either way"> · … | <1 … 5> | <how a skipped or quick entry is stored and shown> | <5> |
 
+## 9. Success criteria
+
+<!-- One row per release at least. Target = a number, Window = how long it is measured. KPI = the KPI-xx when 00-market.md defines it, otherwise —. A release counts as successful when its rows are met. -->
+
+| Release | Metric | Target | Window | KPI |
+|---|---|---|---|---|
+| MVP | <e.g. activated users who reach the aha moment> | <≥ N %> | <first 7 days> | <KPI-xx or —> |
+
+## 10. Monetization
+
+<!-- Keep this section only when `monetization:` is paid, freemium, subscription or iap; delete it for free or ads. The flow: value moment → offer → purchase → keep. -->
+
+| Plan | Price | Trial | Unlocks | Moment |
+|---|---|---|---|---|
+| <name> | <price per period, Assumption: or MKT-xx> | <length or none> | <F-xx, F-xx> | <the value moment where the offer is shown, e.g. after the aha moment> |
+
+Free gives: <F-xx …>. Plans give: <F-xx …>. After expiry or cancel: <what the user keeps, what locks>.
+
+| Stage | Metric | Target | Window | KPI |
+|---|---|---|---|---|
+| paywall-view | <share of activated users who see the offer> | <N %> | <first 14 days> | <KPI-xx or —> |
+| purchase | <share of offer viewers who buy> | <N %> | <first 14 days> | <KPI-xx or —> |
+| renewal | <share who renew; subscription only, delete the row otherwise> | <N %> | <first renewal> | <KPI-xx or —> |
+
 ## Open questions
 
 - <question for the user>
@@ -108,6 +133,8 @@ Status: active
 - ⬜ At most 8 `Must`, or the user agreed to more
 - ⬜ NFRs cover the minimum operating-system version per platform, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
 - ⬜ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects
+- ⬜ `## 9. Success criteria` has a row (metric, numeric target, window) for every release
+- ⬜ `monetization:` matches the product; when it sells, `## 10. Monetization` lists each plan with price, the `F` it unlocks and the offer moment, and the funnel has a numeric target for `paywall-view`, `purchase` (and `renewal` for a subscription); every `Access: plus` block belongs to a plan
 - ⬜ The release plan lists every non-Won't feature exactly once
 - ⬜ Every assumption is an `Assumption:` line (at most 3)
 - ⬜ No vague words without evidence

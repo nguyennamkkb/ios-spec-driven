@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   serve iOS and Android. Re-run `ios-spec-driven install`; the old `ios-*`
   directories are removed. `ios-swiftui-architect` and the package name are
   unchanged.
+- **`01-prd.md` now needs `## 9. Success criteria`** (a metric, a numeric
+  target and a window for every release) and a `monetization:` key
+  (`free` by default). A product that sells (`paid`, `freemium`,
+  `subscription`, `iap`) also needs `## 10. Monetization`: plans with price,
+  the features they unlock and the offer moment, plus a funnel with targets
+  for `paywall-view`, `purchase` and `renewal`. `Access: plus` on a screen
+  block requires a selling product. `trace.py` checks all of it.
 
 ## [4.0.0] - 2026-11-06
 

@@ -143,6 +143,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Key | Values | Meaning |
 |---|---|---|
 | `market:` | `researched` (default) or `skipped` | whether `00-market.md` exists for this project |
+| `monetization:` | `free` (default), `paid`, `freemium`, `subscription`, `iap`, `ads` | whether and how the product earns. A product that sells needs `## 10. Monetization` (plans, price, unlocked `F`, offer moment, funnel) |
 | `platforms:` | list of profile ids, e.g. `ios`, `android`, `[ios, android]` (default `ios`) | which `profiles/<platform>.md` define the targets, extension kinds and parameters this spec may use; with two platforms every value must satisfy both. A platform without a profile is an error |
 | `targets:` | `phone[, wearable][, widget][, extension:<kind>…]` | `phone` is mandatory. Extension kinds: `share`, `action`, `notification`, `quick-action`, `keyboard`, `web-extension`, limited to what the selected profiles support. An `ongoing-activity` belongs to `widget` |
 
@@ -193,6 +194,10 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | Check | Level |
 |---|---|
 | `01-prd` `market:` matches whether `00-market.md` exists | Error |
+| `01-prd` `## 9. Success criteria` has a row per release (every release used by an `F`) with a metric, a numeric target and a window | Error |
+| `01-prd` `monetization:` is a known value; for `paid`, `freemium`, `subscription`, `iap`: `## 10. Monetization` has a plan table (each plan with price, unlocked `F`, offer moment) and a funnel with numeric targets for `paywall-view`, `purchase` (and `renewal` for `subscription`) | Error |
+| An `SCR.B` with `Access: plus` or `plus-locked` while `monetization:` is `free` or `ads` | Error |
+| A paid `SCR.B` whose `F` is in no plan's `Unlocks` | Warning |
 | `02-design-direction.md` names its Figma file (`figma:`) and, when the direction was read from another product's file, its `reference:`; every `DD` has `Evidence:` with ≥ 2 node ids — in the product file, or in the reference file while the proof screens have not drawn the principle yet; every colour row and colour `TOK` names its Figma variable; every `CMP` has a node id | Error |
 | `02-design-direction.md` has `### Direction proof` with ≥ 3 rows, each naming the `F` it serves, ≥ 1 `DD` it proves and a frame node id in every declared appearance, no id used twice (13.6) | Error |
 | `DD` not shown on any proof screen | Warning |
@@ -258,7 +263,7 @@ Valid `ENTRY:` names: `first-launch`, `launch`, `notification`, `widget`, `deepl
 | File | Headings (exact text) |
 |---|---|
 | `00-market.md` | `1. Competitors`, `2. Market insights`, `3. Business model`, `4. Business metrics`, `Open questions`, `Self-check`, `Changelog` |
-| `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `8. Value vocabulary`, `Open questions`, `Self-check`, `Changelog` |
+| `01-prd.md` | `1. Overview`, `2. Target platforms`, `3. Personas`, `4. Features`, `5. Non-functional requirements`, `6. Release plan`, `7. Out of scope`, `8. Value vocabulary`, `9. Success criteria`, `Open questions`, `Self-check`, `Changelog` (plus `10. Monetization` before `Open questions` when `monetization:` is `paid`, `freemium`, `subscription` or `iap`) |
 | `02-design-direction.md` | `1. Brand spirit`, `2. Visual positioning`, `3. Design principles`, `4. Design tokens`, `5. Motion and feedback`, `6. Accessibility`, `Open questions`, `Self-check`, `Changelog` (+ `7. Platform targets` when an optional target is declared) |
 | `03-screens/_inventory.md` | `Splash and onboarding`, `Screen inventory`, `F → SCR matrix`, `Features without screens`, `Self-check`, `Changelog` (+ `Other targets` when an optional target is declared) |
 | `02-components.md` | `Components`, `Self-check`, `Changelog` |

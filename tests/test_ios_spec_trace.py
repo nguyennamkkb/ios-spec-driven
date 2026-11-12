@@ -68,6 +68,11 @@ def tail():
     return "\n## Self-check\n\n- ✅ ok\n\n## Changelog\n\n| Version | Date | Change | IDs |\n|---|---|---|---|\n"
 
 
+SUCCESS = ("\n## 9. Success criteria\n\n| Release | Metric | Target | Window | KPI |\n|---|---|---|---|---|\n"
+           "| MVP | Logged days per week | ≥ 4 | first 30 days | — |\n"
+           "| v1.1 | Widget users among actives | ≥ 20 % | first 30 days | — |\n")
+
+
 def heads(*names):
     return "".join(f"\n## {n}\n\nText.\n" for n in names)
 
@@ -147,7 +152,7 @@ def build(market=True, n_onb=N_ONB):
         f"\n## 4. Features\n\n### F-01 · Quick log\nTrace: {f1_trace}\nPriority: Must\nRelease: MVP\n{kpi}"
         "\n### F-02 · Glance widget\nTrace: PER-01\nPriority: Should\nRelease: v1.1\nTarget: widget\n"
         "\n## 5. Non-functional requirements\n\n### NFR-01 · Minimum iOS\nTrace: PER-01\nBehaviour: none\n" +
-        heads("6. Release plan", "7. Out of scope", "8. Value vocabulary", "Open questions") + tail(),
+        heads("6. Release plan", "7. Out of scope", "8. Value vocabulary") + SUCCESS + heads("Open questions") + tail(),
         "02-design-direction.md": fm("02-design-direction", ["01-prd"]).replace(
             "updated:", "figma: AbC123 · Calm app\nupdated:") + "# DD\n" +
         heads("1. Brand spirit") + "\n## 2. Visual positioning\n"
