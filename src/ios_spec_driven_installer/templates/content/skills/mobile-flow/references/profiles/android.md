@@ -69,7 +69,7 @@ The mapping is nearest by purpose; the size and weight shown to the user come fr
 
 - Status bar on top and the system navigation bar (gestures or buttons) at the bottom; content is edge to edge and stays inside `safe-insets` (window insets).
 - The `top-bar` is the top app bar; the `primary-nav` is the bottom navigation bar; do not confuse it with the system navigation bar.
-- Back is a system gesture on Android; the spec's `pop` and `dismiss` edges are what it performs (verify against the flow rules when `spec-conventions.md` is rewritten in slice 3).
+- Back is a system gesture on Android; the spec's `pop` and `dismiss` edges are what it performs (verify against the flow rules in `spec-conventions.md`).
 
 ## 7. Permissions and distribution
 

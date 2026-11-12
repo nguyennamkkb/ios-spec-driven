@@ -18,7 +18,7 @@ spec.loader.exec_module(trace)
 
 
 def neutral(files):
-    return {rel: text.replace("iphone", "phone").replace(" pt (@3x ", " px (3× ") for rel, text in files.items()}
+    return {rel: text.replace("iphone", "phone").replace(" pt (@3x ", " px (3× ").replace(" pt |", " px |") for rel, text in files.items()}
 
 
 def with_prd(files, old, new):
@@ -77,7 +77,7 @@ class VocabularyScan(unittest.TestCase):
 
     def test_android_platform_accepts_the_neutral_spec(self):
         files = with_prd(neutral(build()), "targets:", "platforms: android\ntargets:")
-        files["02-design-direction.md"] = files["02-design-direction.md"].replace("| Touch target | 44 pt |", "| Touch target | 48 px |")
+        files["02-design-direction.md"] = files["02-design-direction.md"].replace("| Touch target | 44 px |", "| Touch target | 48 px |")
         res = self.scan(files)
         self.assertEqual(0, res.returncode, res.stdout)
 
