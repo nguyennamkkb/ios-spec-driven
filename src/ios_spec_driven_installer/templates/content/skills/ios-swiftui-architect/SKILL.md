@@ -26,6 +26,7 @@ Identify the kind of task, then read only the matching reference file(s):
 
 | Task | Read |
 |---|---|
+| Building from the mobile spec (`spec/`, platform `ios`) | `references/spec-intake.md` |
 | New project / scaffolding | `references/structure.md` → `references/core-layer.md` |
 | New screen / feature | `references/mvvm.md` (run `scripts/new_feature.sh` if a shell is available) |
 | UI building, reusable components | `references/ui-components.md` |

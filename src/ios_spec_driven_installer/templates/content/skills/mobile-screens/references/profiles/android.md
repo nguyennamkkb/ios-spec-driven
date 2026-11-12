@@ -2,7 +2,7 @@
 
 What the neutral terms of `glossary.md` become on Android, and the values that differ from other platforms. A spec selects this profile with `platforms: [android]` in `01-prd.md`. Edit in `tools/ios-spec-shared/profiles/`, then run `bash tools/ios-spec-shared/sync.sh`.
 
-Status: the iOS profile is taken from the existing spec; the Android values below come from Android and Material documentation and are not yet exercised by a shipped spec. Slice 6 of `.plans/20261112-mobile-spec-universal.md` re-checks every value marked (verify) against the documentation before the profile is called done.
+Status: the iOS profile is taken from the existing spec; the Android values below come from Android and Material documentation and are not yet exercised by a shipped spec. A value marked (verify) has not been confirmed against the current documentation; confirm it before a spec relies on it.
 
 ## 1. Identity
 
@@ -10,7 +10,7 @@ Status: the iOS profile is taken from the existing spec; the Android values belo
 |---|---|
 | Platform id | `android` |
 | Language and UI toolkit | Kotlin, Jetpack Compose |
-| Architect skill | `android-compose-architect` (created in slice 6) |
+| Architect skill | `android-compose-architect`  |
 | Build and test runner | Gradle; no runner skill yet |
 | Minimum OS | fixed by an `NFR` in `01-prd.md` (API level) |
 
@@ -29,10 +29,10 @@ An `ongoing-activity` is declared under `widget` in the spec, as on iOS; on Andr
 
 | Parameter | Value | Unit | Note |
 |---|---|---|---|
-| `min-touch-target` | 48 | px | width and height of every tappable area (verify) |
-| `screen-margin` | 16 | px | (verify) |
+| `min-touch-target` | 48 | px | width and height of every tappable area (48 dp, Android accessibility guidance) |
+| `screen-margin` | 16 | px | compact-width window margin of the Material layout guidance |
 | `text-scaling` | font scale | — | text follows the user's font-size setting |
-| `largest-text` | largest font size the system offers | — | up to 200 % on current versions (verify) |
+| `largest-text` | largest font size the system offers | — | up to 200 % on current versions |
 | `reduced-motion` | animation scale off | — | every motion kind has a reduced-motion variant |
 | `screen-reader` | TalkBack | — | every control has a label pattern and traits |
 
