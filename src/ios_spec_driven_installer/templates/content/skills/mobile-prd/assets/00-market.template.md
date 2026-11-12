@@ -10,11 +10,11 @@ updated: YYYY-MM-DD
 
 ## 1. Competitors
 
-| Competitor | Type | App Store link | Price model | Strengths | Weaknesses (from reviews) |
+| Competitor | Type | store link | Price model | Strengths | Weaknesses (from reviews) |
 |---|---|---|---|---|---|
 | <name> | direct | <link> | <free + IAP / subscription …> | | |
 | <name> | indirect | | | | |
-| <Apple built-in> | platform | — | free | | |
+| <platform built-in> | platform | — | free | | |
 
 ### Feature matrix
 

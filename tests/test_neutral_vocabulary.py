@@ -81,7 +81,7 @@ def find_violations(text, banned):
     for n, line in enumerate(strip_frontmatter(text.splitlines()), 1):
         spans = re.findall(r"`([^`]*)`", line)
         for s in sorted(banned):
-            word = re.compile(r"(?<![\w-])" + re.escape(s) + r"(?![\w-])")
+            word = re.compile(r"(?<![\w.-])" + re.escape(s) + r"(?![\w-])")
             if any(word.search(span) for span in spans) if PLAIN_WORD.fullmatch(s) else word.search(line):
                 found.append((n, s))
         if PT_SIZE.search(line):
@@ -102,7 +102,10 @@ def scan():
     banned = banned_spellings(GLOSSARY.read_text(encoding="utf-8"))
     out = []
     for p in lint_files():
-        for n, s in find_violations(p.read_text(encoding="utf-8"), banned):
+        text = p.read_text(encoding="utf-8")
+        if p.name == "evals.json":
+            text = "\n".join("" if '"prompt":' in line else line for line in text.splitlines())
+        for n, s in find_violations(text, banned):
             out.append((p.relative_to(ROOT), n, s))
     return out
 

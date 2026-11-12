@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "I approved the three proof screens and confirmed the foundations and the three components you proposed. Lock them into Figma and finish the design direction.",
-      "expected_output": "Agent applies the confirmed changes to the draft variables and styles, then bind_variables on the drawn screens and create_component_set with dryRun first, names sets CMP-NN <Name> and swaps the copies on the drawn and proof screens for instances, rename_by_rule for sections and frames, render_foundations, audit_design until clean; writes spec/02-design-direction.md with figma: frontmatter, Color palette with a Figma column, colour TOKs with Figma: VariableID, 5-8 DD each with Evidence: of >= 2 node ids, Identity Statement with node ids, Interaction rules (tappable text, 44 pt, chrome, dismissal), ### Direction proof, a complete Direction brief naming TOK and CMP written last; spec/02-components.md with one CMP per set and its node id; spec/00-figma-todo.md for the remaining gaps; trace.py scan --layer 02 has no [figma] or [proof] error; status: review.",
+      "expected_output": "Agent applies the confirmed changes to the draft variables and styles, then bind_variables on the drawn screens and create_component_set with dryRun first, names sets CMP-NN <Name> and swaps the copies on the drawn and proof screens for instances, rename_by_rule for sections and frames, render_foundations, audit_design until clean; writes spec/02-design-direction.md with figma: frontmatter, Color palette with a Figma column, colour TOKs with Figma: VariableID, 5-8 DD each with Evidence: of >= 2 node ids, Identity Statement with node ids, Interaction rules (tappable text, 44 px, chrome, dismissal), ### Direction proof, a complete Direction brief naming TOK and CMP written last; spec/02-components.md with one CMP per set and its node id; spec/00-figma-todo.md for the remaining gaps; trace.py scan --layer 02 has no [figma] or [proof] error; status: review.",
       "files": ["spec/00-market.md", "spec/01-prd.md"]
     },
     {
@@ -27,7 +27,7 @@
     },
     {
       "id": 5,
-      "prompt": "PRD is approved (market: skipped, targets: iphone, watch). We compare ourselves to Daylio and Bearable. My Figma file has four iPhone screens. Write the design direction.",
+      "prompt": "PRD is approved (market: skipped, targets: phone, watch). We compare ourselves to Daylio and Bearable. My Figma file has four phone screens. Write the design direction.",
       "expected_output": "Gate passes 00-market because market is skipped; the agent reads the Figma file first; competitor lines are marked Assumption:; built_from lists only 01-prd; DDs carry Evidence node ids; section 7 has a Watch subsection naming which DDs apply or are overridden and watch TOKs (glance typography, complication-safe colours, wrist haptics) each tracing a DD; the missing watch frames are rows in 00-figma-todo.md.",
       "files": ["spec/01-prd.md"]
     },

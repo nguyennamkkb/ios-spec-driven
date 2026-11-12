@@ -43,14 +43,14 @@ Then run the `mobile-ui-master` skill with `mode=review target=prototype` on the
 
 ## 2. Heuristics (each screen file in Phase B, each brief in 4a)
 
-Nielsen's ten heuristics, read for iOS and for what the spec can already show:
+Nielsen's ten heuristics, read for the selected platforms and for what the spec can already show:
 
 | # | Heuristic | Check in the screen file / brief |
 |---|---|---|
 | H1 | Visibility of system status | Loading, saving and success are visible (a state, an `FBK` or a haptic); a multi-step task shows where the user is |
 | H2 | Match the real world | Copy uses the persona's words and the PRD §8 vocabulary, not internal terms; actions are specific verbs ("Save entry", never "Learn more" or a vague "Continue"); dates, numbers and currency follow the locale |
 | H3 | User control and freedom | Back or close on every pushed screen and sheet; undo or confirmation after a destructive action; a long task can be left and resumed |
-| H4 | Consistency and standards | iOS patterns (tab bar for top-level areas, navigation bar, sheets for short independent tasks); the same action has the same `CMP`, icon and place on every screen |
+| H4 | Consistency and standards | platform patterns (`primary-nav` for top-level areas, `top-bar`, `modal` layers for short independent tasks); the same action has the same `CMP`, icon and place on every screen |
 | H5 | Error prevention | Inline validation, the right keyboard and `textContentType`, sensible defaults, a disabled action says why |
 | H6 | Recognition over recall | Choices are shown (chips, pickers, recent values), not typed from memory; what the task needs is on the screen |
 | H7 | Flexibility and efficiency | A shortcut for frequent users where the PRD supports it (swipe actions, long press, App Shortcuts, widget, quick entry) |
@@ -60,7 +60,7 @@ Nielsen's ten heuristics, read for iOS and for what the spec can already show:
 
 ## 3. Mobile checks
 
-- **Touch and gestures:** hit targets at least 44×44 pt with at least 8 pt between them; the primary action of a frequent task sits in the thumb zone (lower half) or a bottom bar; a destructive action sits away from it and looks different; a gesture is never the only way, and system edges are not overridden.
+- **Touch and gestures:** hit targets at least 44×44 px with at least 8 px between them; the primary action of a frequent task sits in the thumb zone (lower half) or a bottom bar; a destructive action sits away from it and looks different; a gesture is never the only way, and system edges are not overridden.
 - **Navigation:** 3–5 tabs, each a top-level area; a sheet warns before closing with unsaved input; returning to a screen keeps its scroll position and filters.
 - **Input:** ask only what the task needs now; pickers, chips and steppers for small sets; labels stay visible (a placeholder is not a label); the keyboard never covers the active field.
 - **Attention (Von Restorff, Hick):** only the primary action stands out; a screen that asks for a quick decision shows few choices, one of them recommended.
@@ -68,7 +68,7 @@ Nielsen's ten heuristics, read for iOS and for what the spec can already show:
 - **Progress and memory (Goal-gradient, Zeigarnik, Peak-End):** progress is visible and never resets; unfinished work is kept to resume; people judge the experience by its peak and its end, so delight moments sit at the core-loop reward and at task end.
 - **Permissions and motion:** a priming screen before the system prompt and a path for "denied"; each animation guides, confirms or keeps context and never blocks input (values live in motion `TOK`).
 
-Accessibility (contrast, Dynamic Type, VoiceOver, colour not the only signal, Reduce Motion) is checked by the direction's colour guide and `mobile-wireframe` 4c; here only flag what the structure already breaks (information carried only by colour, a control with no possible label).
+Accessibility (contrast, `text-scaling`, `screen-reader`, colour not the only signal, `reduced-motion`) is checked by the direction's colour guide and `mobile-wireframe` 4c; here only flag what the structure already breaks (information carried only by colour, a control with no possible label).
 
 ## 4. Severity and priority
 
@@ -88,10 +88,10 @@ Priority = severity (BLOCKER 4 · HIGH 3 · MEDIUM 2 · LOW 1) × reach (1 few �
 Score each viable option 1–5 on:
 
 1. **Task efficiency** — steps, time, chance of error.
-2. **Familiarity** — iOS conventions and patterns users already know.
-3. **Accessibility** — Dynamic Type, VoiceOver, one-handed use.
-4. **Room to grow** — holds more content and the PRD's later releases without a redesign.
-5. **Build cost** — high score = cheap (iOS feasibility, existing `CMP`).
+2. **Familiarity** — platform conventions and patterns users already know.
+3. **Accessibility** — `text-scaling`, `screen-reader`, one-handed use.
+4. **Space to grow** — holds more content and the PRD's later releases without a redesign.
+5. **Build cost** — high score = cheap (platform feasibility, existing `CMP`).
 6. **Risk** — what it breaks for habits the persona already has.
 
 When two options score close, take the one with fewer steps and the more familiar pattern. Write the chosen option, the reason, and a **revisit condition** tied to a `KPI` or the screen's Goal metric ("if check-in completion stays under 60 % after two weeks, try option B").

@@ -5,22 +5,22 @@
 | Situation | Do |
 |---|---|
 | The agent has a web search tool | Use it; open every result you cite |
-| No web search tool | `bash SKILL_DIR/scripts/ddg.sh "query"` → `URL | title` per line; open the page with your fetch tool or `curl -sL <url>` |
-| No network at all | Ask the user to paste App Store pages, reviews or reports; every claim becomes `Assumption:` |
+| No web search tool | `bash SKILL_DIR/scripts/ddg.sh "query"` → one line per result (the URL, a bar, the page title); open the page with your fetch tool or `curl -sL <url>` |
+| No network at all | Ask the user to paste store listings, reviews or reports; every claim becomes `Assumption:` |
 
 Useful queries: `"<category> app" site:apps.apple.com`, `"<competitor>" review reddit`, `"<competitor>" pricing`, `"<category> app" downloads <year>`.
 
 **Freshness.** Prefer sources from the last 18 months. Older material is allowed only as background and says so in the insight text. Every `MKT` records `Collected: YYYY-MM-DD` (the day you read it); store data (ratings, price, last update) is only valid as of that date.
 
-**Data quality order** (high → low): App Store page and reviews > app-intelligence platforms (Sensor Tower, AppMagic, data.ai — often cited through press) > the company's own pages > reputable tech press > community threads (Reddit, Hacker News). Third-party download or revenue numbers are estimates; say so.
+**Data quality order** (high → low): store listing and reviews > app-intelligence platforms (Sensor Tower, AppMagic, data.ai — often cited through press) > the company's own pages > reputable tech press > community threads (Reddit, Hacker News). Third-party download or revenue numbers are estimates; say so.
 
 ## 2. Choosing competitors
 
 | Group | Count | How to find |
 |---|---|---|
-| Direct (same problem, same platform) | 3–5 | Main keywords on the App Store, category charts |
+| Direct (same problem, same platform) | 3–5 | Main keywords in the store, category charts |
 | Indirect (solves the problem another way) | 1–2 | Notes, journals, spreadsheets, built-in habits |
-| Platform | 1 | What Apple ships that could replace the app (built-in apps, system APIs) |
+| Platform | 1 | What the platform vendor ships that could replace the app (built-in apps, system APIs) |
 
 Do not pick a competitor just because it is famous. The competitors worth studying are the ones your persona **actually uses**.
 
@@ -61,7 +61,7 @@ A bad MKT (forbidden): "The mental health app market is growing fast." — no so
 | Reach | 1–10 | What share of personas touch this feature each week? (10 = nearly all) |
 | Impact | 0.25 / 0.5 / 1 / 2 / 3 | How much pain does it remove? Which MKT? |
 | Confidence | 50% / 80% / 100% | How much evidence (sourced MKT) versus assumption? |
-| Effort | person-weeks | Rough estimate for one iOS developer |
+| Effort | person-weeks | Rough estimate for one developer |
 
 Score = Reach × Impact × Confidence ÷ Effort. Use the score to **sort and argue** within a role, never to replace the user's decision. RICE favours cheap, broad features; it does not see whether a feature brings the user back, so the core loop and `Role:` decide what is Must, and RICE orders what is left.
 
@@ -72,7 +72,7 @@ Score = Reach × Impact × Confidence ÷ Effort. Use the score to **sort and arg
 - **Could**: nice if time allows. A later release.
 - **Won't**: considered and rejected for this version (write the reason; later steps need it). `Release: none`.
 
-Optional targets (watch, widget, extensions) rarely belong in `MVP` unless the core problem only happens away from the iPhone screen (for example a glanceable count that must be visible without opening the app).
+Optional targets (watch, widget, extensions) rarely belong in `MVP` unless the core problem only happens away from the phone screen (for example a glanceable count that must be visible without opening the app).
 
 ## 7. Role and growth
 

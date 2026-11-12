@@ -38,22 +38,22 @@ updated: YYYY-MM-DD
 
 ## Screen inventory
 
-<!-- Every screen, one row each. Order = the order users meet the iPhone screens (splash → onboarding → home → inner
+<!-- Every screen, one row each. Order = the order users meet the phone screens (splash → onboarding → home → inner
      screens), then the other surfaces; mobile-trace checks the order from this column, never from the ID number.
      IDs only grow: a screen added later keeps its new ID and takes its place through Order.
      Name = the standard name used in the screen file, Figma and conversation (1–3 words, Title Case, unique). -->
 
 | Order | SCR | Name | Kind | User goal | Type | Surface |
 |---|---|---|---|---|---|---|
-| 1 | SCR-0w | <Welcome> | onboarding | <one sentence> | system | iphone |
-| 9 | SCR-0x | <Today> | home | <one sentence> | main | iphone |
-| 10 | SCR-0y | <Entry Detail> | main | <one sentence> | secondary | iphone |
+| 1 | SCR-0w | <Welcome> | onboarding | <one sentence> | system | phone |
+| 9 | SCR-0x | <Today> | home | <one sentence> | main | phone |
+| 10 | SCR-0y | <Entry Detail> | main | <one sentence> | secondary | phone |
 
 ## F → SCR matrix
 
 | F | Priority | Target | SCR |
 |---|---|---|---|
-| F-01 | Must | iphone | SCR-01, SCR-03 |
+| F-01 | Must | phone | SCR-01, SCR-03 |
 
 ## Journey walkthrough
 
@@ -100,13 +100,13 @@ Status: active
 
 ## Other targets
 
-<!-- One subsection per optional target in 01-prd targets:. When targets is only iphone, replace everything below with: iPhone only. -->
+<!-- One subsection per optional target in 01-prd targets:. When targets is only phone, replace everything below with: phone only. -->
 
 ### widget
 
 | SCR | Name | Kind of surface | Families / presentations | Refresh | Tap opens | Trace |
 |---|---|---|---|---|---|---|
-| SCR-1x | <name> | widget / Live Activity | systemSmall, accessoryRectangular | <when content changes> | SCR-0x | F-.. |
+| SCR-1x | <name> | widget / `ongoing-activity` | systemSmall, accessoryRectangular | <when content changes> | SCR-0x | F-.. |
 
 ### watch
 
@@ -114,7 +114,7 @@ Status: active
 |---|---|---|---|---|---|
 | SCR-1x | <name> | <one sentence> | <families or none> | yes / partly / no | F-.. |
 
-### extension:<type>
+### extension:<kind>
 
 | SCR | Name | Host | Hand-off to app | Trace |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ Status: active
 
 ## Self-check
 
-- ⬜ `## Screen inventory` has Order and Name columns and a row for every screen; Order runs splash (optional, with a reason) → 7–13 onboarding screens → one home → inner screens; iPhone surface only for splash/onboarding/home
+- ⬜ `## Screen inventory` has Order and Name columns and a row for every screen; Order runs splash (optional, with a reason) → 7–13 onboarding screens → one home → inner screens; phone surface only for splash/onboarding/home
 - ⬜ Every screen has a standard name: 1–3 words, Title Case, unique
 - ⬜ Every toast, banner, dialog and alert is an FBK; every first-visit tip is a TIP; each traces its screen
 - ⬜ Onboarding philosophy, aha moment and category leaders written; every onboarding screen has an archetype, an image need and a personalization-map row or a stated non-question job
@@ -132,10 +132,10 @@ Status: active
 - ⬜ Every Must/Should F has at least one SCR
 - ⬜ Screens grouped by user goal, not one per F
 - ⬜ Required system screens present (onboarding, permissions, settings…) per NFR; a paywall screen reachable after onboarding when the PRD sells a plan
-- ⬜ Screen count is sensible (8–15 iPhone main screens for a small app, not counting splash and onboarding) or explained
-- ⬜ Every SCR's Surface is a target declared in `01-prd` `targets:`; iPhone screens ordered before other surfaces
+- ⬜ Screen count is sensible (8–15 phone main screens for a small app, not counting splash and onboarding) or explained
+- ⬜ Every SCR's Surface is a target declared in `01-prd` `targets:`; phone screens ordered before other surfaces
 - ⬜ Each optional target has ≥ 1 SCR with that Surface; every F with `Target: <t>` maps to a screen of surface `<t>`
-- ⬜ Other targets lists every non-iPhone surface, or says `iPhone only.`
+- ⬜ Other targets lists every non-phone surface, or says `phone only.`
 
 ## Changelog
 

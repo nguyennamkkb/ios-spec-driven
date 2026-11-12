@@ -38,7 +38,7 @@ A direction's DNA is described on these axes. Write each as a behavior, not an a
 | Typography | "nice fonts" | "Display size is intentionally oversized relative to body; numbers use a monospaced-digit variant" |
 | Geometry | "rounded" | "Two radius families: controls and containers; nothing else gets its own radius" |
 | Depth | "soft shadows" | "Groups separate by tonal surface; elevation only for content that floats above (sheets, popovers)" |
-| Iconography | "simple icons" | "SF Symbols, one weight, filled only for the selected state" |
+| Iconography | "simple icons" | "`system-icons`, one weight, filled only for the selected state" |
 | Imagery | "photos" | "Illustration only in empty and success states; 1:1 crops" |
 | Motion | "smooth" | "Feedback ≤ quick spring; no motion on data refresh" |
 
@@ -64,7 +64,7 @@ A small semantic vocabulary: `page`, `section`, `primary`, `secondary`, `control
 
 ### 4.2 Surface decision levels
 
-| Level | Use when | SwiftUI realisation (semantic) |
+| Level | Use when | Native realisation (semantic) |
 |---|---|---|
 | L0 · No surface | Whitespace and type already group the content | Plain background; grouping by spacing and type |
 | L1 · Tonal | Gentle grouping without looking like a card | Grouped/secondary system background, tinted fill |

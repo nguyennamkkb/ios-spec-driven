@@ -1,6 +1,6 @@
 ---
 name: mobile-prd
-description: Step 1/7 of the iOS SwiftUI spec set — optional market research (spec/00-market.md with competitor insights MKT, business model and business metrics KPI) followed by the PRD (spec/01-prd.md) focused on building the product: target platforms (iPhone plus optional watchOS, widget, app extensions), personas PER, prioritised features F with releases, NFRs and a release plan, every item carrying a traceable ID. Use whenever the user wants to start a new iOS app from an idea, research competitors, write or edit a PRD, plan releases, or calls /mobile-prd — even when they only say "I have an app idea…" without mentioning a PRD.
+description: Step 1/7 of the mobile spec set (iOS or Android) — optional market research (spec/00-market.md with competitor insights MKT, business model and business metrics KPI) followed by the PRD (spec/01-prd.md) focused on building the product: target platforms (platforms, phone plus optional wearable, widget, app extensions), personas PER, prioritised features F with releases, NFRs and a release plan, every item carrying a traceable ID. Use whenever the user wants to start a new mobile app (iOS or Android) from an idea, research competitors, write or edit a PRD, plan releases, or calls /mobile-prd — even when they only say "I have an app idea…" without mentioning a PRD.
 ---
 
 # mobile-prd — Market research and PRD
@@ -29,17 +29,17 @@ Ask at most 6 questions in a single turn, then **stop and wait for the answers**
 
 - Who is the main user and what problem do they have?
 - What makes this app different from the apps that already exist?
-- Constraints: timeline, budget, monetization, minimum iOS version, backend or not.
+- Constraints: timeline, budget, monetization, minimum operating-system version per platform, backend or not.
 - Competitors or reference apps they already know?
-- **Targets:** iPhone is always built. Do they also want an Apple Watch app, widgets (including Live Activities), or app extensions (share, action, notification, intents, keyboard, safari)?
+- **Targets:** phone is always built. Which platforms (`ios`, `android`, or both)? Do they also want a `wearable` app, widgets (including `ongoing-activity` surfaces), or app extensions (the kinds the selected profiles support: `share`, `action`, `notification`, `quick-action`, `keyboard`, `web-extension`)?
 - **Market research:** run it now (recommended when the user cannot name competitors, or plans to charge money), or skip it?
 
 Skip any question already answered in the request. The answers go into `## 1. Overview` and the `targets:` / `market:` frontmatter of `01-prd.md`.
 
 ## Step A — Market research → `00-market.md` (only when the user wants research)
 
-1. **Find sources.** Use your web search tool if the agent has one. Otherwise run the bundled fallback `bash SKILL_DIR/scripts/ddg.sh "query"` (prints `URL | title` per line) and open the results with your fetch tool or `curl -sL <url>`. If neither works, tell the user and ask them to paste material; mark every claim as `Assumption:`.
-2. **Competitors** (`## 1. Competitors`): 3–5 direct, 1–2 indirect, 1 platform (what Apple already ships). Table: name, type, App Store link, price model, strengths, weaknesses from reviews. Keep the weaknesses column concrete — `mobile-design-direction` reads it. Below it, a **feature matrix**: the jobs the category offers (rows) against the competitors (columns), each row marked `saturated` (most competitors have it — table stakes, match it, never compete on it) or `gap` (few or none have it, or users complain about every version of it) (`research-method.md` §3).
+1. **Find sources.** Use your web search tool if the agent has one. Otherwise run the bundled fallback `bash SKILL_DIR/scripts/ddg.sh "query"` (prints one line per result: the URL, a bar, the page title) and open the results with your fetch tool or `curl -sL <url>`. If neither works, tell the user and ask them to paste material; mark every claim as `Assumption:`.
+2. **Competitors** (`## 1. Competitors`): 3–5 direct, 1–2 indirect, 1 platform (what the platform vendor already ships). Table: name, type, store link, price model, strengths, weaknesses from reviews. Keep the weaknesses column concrete — `mobile-design-direction` reads it. Below it, a **feature matrix**: the jobs the category offers (rows) against the competitors (columns), each row marked `saturated` (most competitors have it — table stakes, match it, never compete on it) or `gap` (few or none have it, or users complain about every version of it) (`research-method.md` §3).
 3. **Insights `MKT`** (`## 2. Market insights`): each `MKT` is one finding with product consequences (a pain point recurring in reviews, a gap nobody covers, a reason users stay, a reason users leave, a platform trend), not a description of a competitor. `Source:` is a link you **actually opened**; `Collected:` is the date you read it. No link, no MKT.
 4. **Business model** (`## 3. Business model`): `Monetization:` line (free, paid, freemium, subscription, IAP, ads), price points benchmarked against competitors (cite `MKT`), cost drivers, rough break-even. Mark guesses as `Assumption:`.
 5. **Business metrics `KPI`** (`## 4. Business metrics`): 3–6 measurable targets (activation, D1/D7/D30 retention, conversion to paid, crash-free sessions…), each with a number, a measurement window and `Trace:` to the `MKT` that justifies the target. Also list the analytics events needed to measure them.
@@ -58,23 +58,23 @@ Gate first when research was run: `python3 SKILL_DIR/scripts/trace.py gate 00-ma
    - **Core loop** — trigger → action → reward → reason to return, each step naming the `F` that delivers it. The loop is what brings the user back next week; a product without one is a set of tools that gets used once.
    - **Aha moment** — the first time the loop pays off for a new user; `mobile-onboarding` builds toward it.
    - **North star** — the one number that grows only when users get the core job done again and again (a `KPI` when researched; otherwise a metric with a target and window).
-2. **Target platforms** (`## 2. Target platforms`): set `targets:` in the frontmatter — `iphone` always first, then the optional targets the user chose (`watch`, `widget`, `extension:<type>`). For each target write one short subsection: what job it does for the user, which features use it, platform limits that shape scope (widget timeline refresh budget, watch session length, extension memory limits). No layout.
+2. **Target platforms** (`## 2. Target platforms`): set `platforms:` in the frontmatter — `ios`, `android` or both (default `ios`; each value needs `references/profiles/<platform>.md`) — and `targets:` — `phone` always first, then the optional targets the user chose (`wearable`, `widget`, `extension:<kind>`). For each target write one short subsection: what job it does for the user, which features use it, platform limits that shape scope (the limits listed in the selected profiles, for example widget refresh budget, wearable session length, extension memory). No layout.
 3. **Personas `PER`** (`## 3. Personas`): 2–3 personas, each tracing to the `MKT` that proves they exist (no trace needed when `market: skipped`). Write them around **moments of use** (when, where, which mood) because screen design needs exactly that.
-4. **Features `F`** (`## 4. Features`): each `F` has `Trace:` (`MKT` or `PER`), `Priority:` (Must/Should/Could/Won't), `Release:` (`MVP`, `v1.1`… — `none` for Won't), `Target:` when it is not iPhone-only, `Role:` (see below), optional `KPI:`. State the user value, the **difference from a named competitor**, and a RICE score (see `research-method.md`).
+4. **Features `F`** (`## 4. Features`): each `F` has `Trace:` (`MKT` or `PER`), `Priority:` (Must/Should/Could/Won't), `Release:` (`MVP`, `v1.1`… — `none` for Won't), `Target:` when it is not phone-only, `Role:` (see below), optional `KPI:`. State the user value, the **difference from a named competitor**, and a RICE score (see `research-method.md`).
    - Keep the MVP small: at most 6–8 `Must`. More than that → ask the user what to cut. A bloated MVP is the main reason a roadmap never finishes.
    - Every `Must` ships in `MVP`. A feature that only copies a competitor with no difference drops to Could or goes.
    - Each optional target needs at least one feature with that `Target:`.
    - **Role** says why the feature exists: `core loop` (a step of the loop), `table stakes` (users expect it because the category has it — a `saturated` row; build it as well as the leaders, no more), `differentiator` (a `gap` the product wins on — few and deep), `expansion` (a later bet that grows the loop). Every `Must` is `core loop` or `table stakes`; a feature that feeds no step of the loop and is not expected goes to Out of scope, whatever its RICE.
-5. **NFR** (`## 5. Non-functional requirements`): at minimum the minimum iOS version, data storage (local / synced), privacy, offline behaviour, accessibility (Dynamic Type, VoiceOver), performance with numbers. Sensitive data (health, mood, finance) needs its own data-protection NFR. Per optional target: minimum watchOS version for `watch`; data sharing between app and widget/extension (App Group) for `widget` and `extension:*`. **Lock state:** whenever a widget, Live Activity, extension or watch surface reads or writes user data, state the file-protection class of the shared store and what each surface can do while the device is locked — the strictest class (complete protection) makes the store unreadable while locked, so a Lock Screen check-in needs a different class or a separate write path. Never leave this implicit.
+5. **NFR** (`## 5. Non-functional requirements`): at minimum the minimum operating-system version for each selected platform, data storage (local / synced), privacy, offline behaviour, accessibility (`text-scaling`, `screen-reader`), performance with numbers. Sensitive data (health, mood, finance) needs its own data-protection NFR. Per optional target: minimum operating-system version for `wearable`; data sharing between app and widget/extension (`shared-storage`) for `widget` and `extension:*`. **Lock state:** whenever a widget, `ongoing-activity`, extension or watch surface reads or writes user data, state the file-protection class of the shared store and what each surface can do while the device is locked — the strictest class (complete protection) makes the store unreadable while locked, so a Lock Screen check-in needs a different class or a separate write path. Never leave this implicit.
 6. **Release plan** (`## 6. Release plan`): one row per release — features (`F` IDs), targets, the **hypothesis** the release tests (with the `KPI` or north star that confirms it), exit criteria a tester can check. `MVP` holds every Must. Later releases first **deepen** the loop (more value per use, a stronger reason to return) before they **widen** it; an `expansion` feature opens only when the earlier hypothesis held. `mobile-roadmap` orders its phases by this table.
 7. **Out of scope** (`## 7. Out of scope`): what this version will **not** do and why. This section stops later steps from adding features.
 8. **Value vocabulary** (`## 8. Value vocabulary`): every user-facing scale the product records or shows (mood, energy, ratings, levels, quick entries such as a "rough day"): its words in order with one plain line each, the count, the stored value of each word, and how a skipped or quick entry is stored and shown. Every later file uses exactly these words (conventions 10.9) — define the scale once, here, before anyone draws it.
 
-**Examples must be buildable.** Any example in a feature or insight ("your best days were the days you slept over 7 h") may only use data the same release collects; if the data arrives in a later release (HealthKit sleep in v1.1), use an example from the MVP's own data.
+**Examples must be buildable.** Any example in a feature or insight ("your best days were the days you slept over 7 h") may only use data the same release collects; if the data arrives in a later release (sleep data from the health store in v1.1), use an example from the MVP's own data.
 
 ## Output
 
-Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `spec: 01-prd`, `market: researched|skipped`, `targets: iphone[, …]`, `built_from: [00-market@<version>]` when researched, otherwise `built_from: []`.
+Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep the template's `##` headings exactly — the script checks them. Frontmatter: `spec: 01-prd`, `market: researched|skipped`, `platforms: ios[, android]` (default `ios`), `targets: phone[, …]`, `built_from: [00-market@<version>]` when researched, otherwise `built_from: []`.
 
 ## Self-check (already in the templates — turn ⬜ into ✅/❌)
 
@@ -87,14 +87,14 @@ Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep
 - No vague words without evidence (conventions 10.7).
 
 `01-prd.md`:
-- `targets:` starts with `iphone`; each optional target has a subsection, a feature and an NFR.
+- `targets:` starts with `phone`; each optional target has a subsection, a feature and an NFR.
 - `market:` matches whether `00-market.md` exists.
 - Every `PER` and `F` has a valid `Trace:`.
 - `## 1. Overview` states the core job, a core loop whose every step names an `F`, the aha moment and the north star.
 - Every `F` has `Priority:`, `Release:`, `Role:` and a concrete difference; every Must ships in `MVP` and is `core loop` or `table stakes`.
 - Every release states a hypothesis; later releases deepen the loop before widening it.
 - At most 8 `Must`, or the user agreed to more.
-- NFRs cover minimum iOS, storage, privacy, accessibility; when widget/extension/watch surfaces exist, the lock-state data-protection NFR says what each surface can do while locked.
+- NFRs cover the minimum operating-system version per platform, storage, privacy, accessibility; when widget/extension/watch surfaces exist, the lock-state data-protection NFR says what each surface can do while locked.
 - `## 8. Value vocabulary` defines every scale once (words, count, stored value, skipped/quick entry).
 - Every example uses data the same release collects.
 - The release plan lists every non-Won't feature exactly once.
@@ -118,4 +118,4 @@ Copy `SKILL_DIR/assets/01-prd.template.md` to `spec/01-prd.md` and fill it. Keep
 - **UI in the PRD** ("big button in the middle") → that is steps 3–4. The PRD states *value*, not *layout*.
 - **Two vocabularies.** A mood scale written as five words in one feature and four in another → define it once in §8.
 - **Protection vs Lock Screen.** "Complete" file protection plus a Lock Screen check-in is a contradiction; decide the class per surface.
-- **Targets without substance.** Declaring `watch` with no watch feature, no watch NFR and no reason in the persona's moment of use → drop the target or ask the user.
+- **Targets without substance.** Declaring `wearable` with no watch feature, no watch NFR and no reason in the persona's moment of use → drop the target or ask the user.

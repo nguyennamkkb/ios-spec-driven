@@ -59,7 +59,7 @@ updated: YYYY-MM-DD
 | Rule | How it looks and behaves | Example node |
 |---|---|---|
 | Tappable text | <weight / colour / chevron that marks a text that acts> | <node id, or the 00-figma-todo row> |
-| Hit targets | ≥ 44 × 44 pt, also for icon-only and inline controls | |
+| Hit targets | ≥ 44 × 44 px, also for icon-only and inline controls | |
 | Navigation chrome | <which screens show a tab bar, a navigation bar, back, close> | |
 | Dismissal | <how a sheet, the keyboard and a dialog close> | |
 | Paid lock | <how a locked feature looks to a free user and what a tap does — drop the row when nothing is sold> | |
@@ -80,7 +80,7 @@ updated: YYYY-MM-DD
   - DD-01 — <When … competes with …, … wins.>
   - DD-02 — <…>
 - Anti-goals: <measurable prohibitions>
-- Interaction rules: tappable text <…> · targets ≥ 44 pt · chrome <…> · dismissal <…> · lock <…>
+- Interaction rules: tappable text <…> · targets ≥ 44 px · chrome <…> · dismissal <…> · lock <…>
 - Motifs: <signature motifs>
 - Tokens: <TOK names by group>
 - Components: <CMP-NN names>
@@ -113,7 +113,7 @@ Evidence: <node id>, <node id>
 
 Strategy: <Adopt — system styles + brand layer | Derive — new system>
 
-<!-- Foundations: the concrete values every screen, wireframe and line of SwiftUI is built from. Read from the Figma
+<!-- Foundations: the concrete values every screen, wireframe and line of code is built from. Read from the Figma
      file (clustered, confirmed by the user, written back as variables and styles). mobile-trace computes the contrast.
      The values below only show the format: replace every one with the file's values and variable ids. -->
 
@@ -144,7 +144,7 @@ Strategy: <Adopt — system styles + brand layer | Derive — new system>
 | type.label | subheadline | medium | default | controls, chips |
 | type.caption | footnote | regular | default | metadata |
 
-<!-- Text style = a Dynamic Type style (sizes scale with the user's setting); Design = default | rounded | serif | monospaced, or a custom font with its Dynamic Type mapping. -->
+<!-- Text style = a text role (sizes scale with the user's setting); Design = default | rounded | serif | monospaced, or a custom font with its `text-scaling` mapping. -->
 
 ### Spacing scale
 
@@ -162,15 +162,15 @@ Strategy: <Adopt — system styles + brand layer | Derive — new system>
 
 | Metric | Value | Token | Note |
 |---|---|---|---|
-| Screen margin | 16 pt | space.m | 20 pt from 430 pt wide screens up |
-| Section gap | 32 pt | space.xl | |
-| Card padding | 16 pt | space.m | |
-| Control height | 50 pt | — | primary buttons; secondary 44 pt |
-| Touch target | 44 pt | — | minimum for every tappable element |
-| List row min height | 52 pt | — | |
-| Corner radius · control | 12 pt | shape.control | continuous |
-| Corner radius · container | 20 pt | shape.container | continuous |
-| Icon size | 20 / 24 pt | — | inline / standalone SF Symbols |
+| Screen margin | 16 px | space.m | 20 px from 430 px wide screens up |
+| Section gap | 32 px | space.xl | |
+| Card padding | 16 px | space.m | |
+| Control height | 50 px | — | primary buttons; secondary 44 px |
+| Touch target | 44 px | — | minimum for every tappable element |
+| List row min height | 52 px | — | |
+| Corner radius · control | 12 px | shape.control | continuous |
+| Corner radius · container | 20 px | shape.container | continuous |
+| Icon size | 20 / 24 px | — | inline / standalone `system-icons` |
 
 ### Color
 
@@ -221,21 +221,21 @@ Figma: color/surface/primary · VariableID:1:2
 - When things stay still:
 - Motion kinds: <motion.feedback, motion.transition, motion.celebrate TOKs>
 - Haptics per action: <reference haptic TOKs>
-- With Reduce Motion on:
+- With `reduced-motion` on:
 
 ## 6. Accessibility
 
-- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text ≥ 3:1 — checked in light, dark and Increase Contrast
-- Touch targets: ≥ 44 × 44 pt
-- Dynamic Type: supported up to <…>; at the largest sizes <what reflows>
-- Reduce Motion / Reduce Transparency: <fallbacks>
+- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text ≥ 3:1 — checked in light, dark and `increased-contrast`
+- Touch targets: ≥ 44 × 44 px
+- `text-scaling`: supported up to <…>; at the largest sizes <what reflows>
+- `reduced-motion` / `reduced-transparency`: <fallbacks>
 - Color is never the only carrier of meaning: <how>
-- VoiceOver: <labelling principle>
+- `screen-reader`: <labelling principle>
 
 ## 7. Platform targets
 
 <!-- Fill only when 01-prd `targets:` declares optional targets: one subsection per target.
-Delete this section's body and write `iPhone only.` when targets is just iphone — the heading itself stays. -->
+Delete this section's body and write `phone only.` when targets is just phone — the heading itself stays. -->
 
 ### <Watch | Widget | Extension: type>
 
@@ -266,9 +266,9 @@ Status: active
 - ⬜ The Direction brief lists the direction, signatures, every DD with its arbitration sentence, the anti-goals, interaction rules, motifs, TOK and CMP names
 - ⬜ Visual positioning cites MKT / competitor weaknesses, or is marked `Assumption:` when market is skipped
 - ⬜ Every `TOK` has a `Trace:` to a DD and a semantic name; strategy recorded; state token matrix present
-- ⬜ Foundations hold concrete values: Color palette (light + dark, contrast passes), Type scale (Dynamic Type styles), Spacing scale, Layout metrics (margin, gaps, padding, control height, 44 pt targets, radii)
+- ⬜ Foundations hold concrete values: Color palette (light + dark, contrast passes), Type scale (text roles), Spacing scale, Layout metrics (margin, gaps, padding, control height, 44 px targets, radii)
 - ⬜ Imagery: roles defined; style (style library), character, metaphors and the Imagery palette are confirmed by the user (hex values only here)
-- ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency
+- ⬜ Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 px targets, `text-scaling` range, `reduced-motion` and `reduced-transparency`
 - ⬜ Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn from the draft variables and styles only in Light and Dark, then bound to the locked system; every DD shows on one; audit_design, stress_test, mobile-ui-master highfi review and the scorecard are clean; the system changes they caused are recorded
 - ⬜ No screen layout is described (the Direction proof table lists only names, IDs, node ids and results)
 - ⬜ No vague words without evidence

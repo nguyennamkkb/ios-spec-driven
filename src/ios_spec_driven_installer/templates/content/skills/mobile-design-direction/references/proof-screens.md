@@ -31,7 +31,7 @@ For each screen, settle these in the conversation, not in the spec, before drawi
 
 ## 3. Assets
 
-Generate an image only where it carries meaning for the screen's job. Geometry (rings, bars, dots, charts), icons (SF Symbols) and loading states are drawn natively, never generated.
+Generate an image only where it carries meaning for the screen's job. Geometry (rings, bars, dots, charts), icons (`system-icons`) and loading states are drawn natively, never generated.
 
 | Kind | Example | Chain |
 |---|---|---|
@@ -47,7 +47,7 @@ Generate an image only where it carries meaning for the screen's job. Geometry (
 
 Use the `figma-ui-flow` build loop for each screen (New build: layout → fill → lock), one screen finished before the next:
 
-- Page `📱 Screens`, section `Direction proof`, frames `Proof · <Name> · Default · Light` and `Proof · <Name> · Default · Dark`, at the reference iPhone frame of `figma-ui-flow` `references/file-standards.md` §4.
+- Page `📱 Screens`, section `Direction proof`, frames `Proof · <Name> · Default · Light` and `Proof · <Name> · Default · Dark`, at the reference phone frame of `figma-ui-flow` `references/file-standards.md` §4.
 - Build only from the draft variables and styles. A repeated block is a plain frame bound to them; it becomes a component set once the user confirms (`figma-read.md` section 6). Make Dark a clone with the variable mode switched, never a repaint.
 - On the screen with the most text, check the largest accessibility size on a temporary clone of `Default` (section 5), then delete it: no `Largest Text` frame is kept (conventions 3.2).
 - Images from section 3, copy from section 2, verbatim.
@@ -61,7 +61,7 @@ Every screen must pass all of these:
 | System | `audit_design{rootId}` | no raw colour, text style or spacing |
 | Numbers | `get_node{ids, depth}` | gaps, paddings, radii and sizes equal the draft variable values; nothing clipped |
 | Stress | `stress_test` | longest copy and compact width hold |
-| Largest text (temporary) | `clone_node` Default → largest Dynamic Type → `stress_test` + `screenshot` → fix in the variable, style or block → `delete_nodes` the clone and the `Stress / …` section | the screen reflows without clipping; the result is in the Review column; no clone or stress section is left on the page |
+| Largest text (temporary) | `clone_node` Default → largest `text-scaling` → `stress_test` + `screenshot` → fix in the variable, style or block → `delete_nodes` the clone and the `Stress / …` section | the screen reflows without clipping; the result is in the Review column; no clone or stress section is left on the page |
 | Look | `screenshot` → `mobile-ui-master` `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules | no BLOCKER or HIGH finding |
 | Direction | the scorecard below | every line answered yes, with a node id |
 
@@ -74,7 +74,7 @@ Every screen must pass all of these:
 5. **Logo-hidden test**: next to the competitors named in `## 2`, a user could tell this screen apart; name what differs.
 6. **Brand spirit**: each quality reads and its "not" does not ("calm — not dull").
 7. Light and Dark both read; contrast passes in both.
-8. Every tappable element is ≥ 44 pt and tappable text follows the interaction rule.
+8. Every tappable element is ≥ 44 px and tappable text follows the interaction rule.
 9. Imagery: palette hex only, the ground matches the screen behind it, the art fills its slot, no text inside the image.
 
 ## 6. Fix the system, not the frame

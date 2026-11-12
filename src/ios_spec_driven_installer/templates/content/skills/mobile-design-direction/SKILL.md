@@ -1,6 +1,6 @@
 ---
 name: mobile-design-direction
-description: Step 2/7 of the iOS SwiftUI spec set — the project-wide design direction (spec/02-design-direction.md) and component catalogue (spec/02-components.md), read from the product's Figma file — or, when nothing of the product is drawn yet, from a read-only reference file whose style the product inherits — through the figma-agent MCP. It reads the few screens the product or the reference holds, clusters their raw values into draft foundations (colour, type, spacing, layout) written into the product's file as variables and styles, distils the design philosophy as principles DD with Figma evidence and interaction rules, and proves the draft by drawing three key screens in Figma with it (generated assets where a picture carries meaning), fixing what breaks in the draft. Only then does the user confirm the sample, foundations and components together; the system is locked in Figma (bound screens, component sets) and recorded as tokens TOK with variable ids, components CMP and measurable accessibility rules. The user is never asked to pre-draw screens: the proof screens are the gate. Stops only when no Figma file — product or reference — is connected. Use whenever the user wants to settle the style, design language, colours, typography or motion of an iOS app, mentions "design direction", "design system from Figma" or "design director", or calls /mobile-design-direction.
+description: Step 2/7 of the mobile spec set (iOS or Android) — the project-wide design direction (spec/02-design-direction.md) and component catalogue (spec/02-components.md), read from the product's Figma file — or, when nothing of the product is drawn yet, from a read-only reference file whose style the product inherits — through the figma-agent MCP. It reads the few screens the product or the reference holds, clusters their raw values into draft foundations (colour, type, spacing, layout) written into the product's file as variables and styles, distils the design philosophy as principles DD with Figma evidence and interaction rules, and proves the draft by drawing three key screens in Figma with it (generated assets where a picture carries meaning), fixing what breaks in the draft. Only then does the user confirm the sample, foundations and components together; the system is locked in Figma (bound screens, component sets) and recorded as tokens TOK with variable ids, components CMP and measurable accessibility rules. The user is never asked to pre-draw screens: the proof screens are the gate. Stops only when no Figma file — product or reference — is connected. Use whenever the user wants to settle the style, design language, colours, typography or motion of an iOS app, mentions "design direction", "design system from Figma" or "design director", or calls /mobile-design-direction.
 ---
 
 # mobile-design-direction — Design direction from Figma
@@ -78,7 +78,7 @@ Follow `proof-screens.md`. Until the direction carries real screens, it is only 
 1. **Choose** one daily anchor, one core action and one emotional peak from the MVP `Must` features and the `PER` moments of use. Together they must show every `DD` and the three signatures. When the source was a reference file nothing of the product is drawn yet, so all three are new and they are the only proof the borrowed system works here. They get names, never `SCR` IDs. Present the trio and **stop** for the user to confirm or swap.
 2. **Assets**, only where a picture carries meaning. Scenes: the `asset-generator` skill Part A in Series mode (Imagery palette, `Ground` hex, coverage) → `gemini-image-mcp` `image_generate`. Cut-out subjects: the `asset-generator` skill Part B (chroma key → `remove_bg.py`). The first image is the style anchor: the user confirms it before the rest are generated.
 3. **Draw** with the `figma-agent-tools` and `figma-ui-flow` skills (build loop: layout → fill → lock) on `📱 Screens`, in the section `Direction proof`, with frames named `Proof · <Name> · <State> · <Dark|Light>`. Use the draft variables and styles only, copy from the PRD, and make Dark by switching the variable mode. Repeated blocks are plain frames for now; step 9 turns them into component sets.
-4. **Review** each screen: `audit_design`, `stress_test`, largest text on a temporary clone that is deleted afterwards (conventions 3.2), the `mobile-ui-master` skill `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules, and the direction scorecard (First Glance, every mapped DD and signature visible, anti-goals counted, logo-hidden test against the competitors, brand spirit, both appearances, 44 pt targets, imagery). Fix findings **in the draft** (variable, style, block, DD). Ask before changing the Imagery palette or the style anchor. At most three rounds.
+4. **Review** each screen: `audit_design`, `stress_test`, largest text on a temporary clone that is deleted afterwards (conventions 3.2), the `mobile-ui-master` skill `mode=review target=highfi` with the DDs, signatures, anti-goals and interaction rules, and the direction scorecard (First Glance, every mapped DD and signature visible, anti-goals counted, logo-hidden test against the competitors, brand spirit, both appearances, the profile's `min-touch-target`, imagery). Fix findings **in the draft** (variable, style, block, DD). Ask before changing the Imagery palette or the style anchor. At most three rounds.
 5. **Record** `### Direction proof` under `## 2. Visual positioning`: one row per screen with its name, role, the `F`/`PER` it serves, the `DD`s it proves, the Light and Dark node ids, the review result, and what the proof changed.
 
 ### 8. Confirm the sample and the foundations — internal gate
@@ -95,19 +95,19 @@ Record the strategy (Adopt / Derive). The foundations tables hold the values loc
 
 ### 11. Motion, feedback and accessibility — with numbers
 
-- Motion: when things move and when they stay still, one `motion.*` kind per purpose (feedback, transition, celebration), the Reduce Motion variant of each, haptics per kind of action.
-- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text (icons, borders, focus indicators, chart marks) ≥ 3:1 (WCAG 1.4.3 / 1.4.11), in light, dark and Increase Contrast.
-- Touch targets ≥ 44 × 44 pt. Dynamic Type through the accessibility sizes, stating what reflows at the largest sizes.
-- Reduce Transparency fallback for every material; meaning never carried by colour alone; VoiceOver labelling principle.
+- Motion: when things move and when they stay still, one `motion.*` kind per purpose (feedback, transition, celebration), the `reduced-motion` variant of each, haptics per kind of action.
+- Contrast: text ≥ 4.5:1, large text ≥ 3:1, non-text (icons, borders, focus indicators, chart marks) ≥ 3:1 (WCAG 1.4.3 / 1.4.11), in light, dark and `increased-contrast`.
+- Touch targets ≥ `min-touch-target` square (the selected profiles' value). `text-scaling` through the accessibility sizes, stating what reflows at the largest sizes.
+- `reduced-transparency` fallback for every material; meaning never carried by colour alone; `screen-reader` labelling principle.
 
-### 12. Platform targets (only when `targets:` has more than `iphone`)
+### 12. Platform targets (only when `targets:` has more than `phone`)
 
 For each optional target, one subsection in `## 7. Platform targets`:
 - **Which DDs apply and which are overridden** for that target and why.
-- **Target-specific `TOK`s**, each tracing a `DD`: `watch` — glance typography on small faces, complication-safe colours, wrist haptics, always-on dimmed state; `widget` — full-colour, accented and tinted rendering, legibility on any wallpaper and in StandBy, no reliance on colour alone; `extension:<type>` — inherits the host's chrome; tokens limit themselves to the content area.
-- Do not repeat iPhone tokens that apply unchanged — reference them by ID.
+- **Target-specific `TOK`s**, each tracing a `DD`: `wearable` — glance typography on small faces, complication-safe colours, wrist haptics, always-on dimmed state; `widget` — full-colour, accented and tinted rendering, legibility on any wallpaper and in StandBy, no reliance on colour alone; `extension:<kind>` — inherits the host's chrome; tokens limit themselves to the content area.
+- Do not repeat phone tokens that apply unchanged — reference them by ID.
 
-When `targets:` is just `iphone`, keep the heading and write `iPhone only.` under it.
+When `targets:` is just `phone`, keep the heading and write `phone only.` under it.
 
 ### 13. Components → `02-components.md`
 
@@ -142,7 +142,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - Every `TOK` has a `Trace:` to a `DD` and a semantic name; strategy recorded; state token matrix present.
 - Imagery roles defined; style, character, metaphors and the Imagery palette are confirmed by the user.
 - Colours pass `color-guide.md`: one primary, no status colour doubling it, every gap built from a ramp of the drawn colours, dark appearance per section 3, domain set per section 4; every finding was shown to the user, none applied silently.
-- Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, 44 pt targets, Dynamic Type range, Reduce Motion and Reduce Transparency.
+- Accessibility states numbers: 4.5:1 / 3:1 contrast in light and dark, the `min-touch-target`, `text-scaling` range, `reduced-motion` and `reduced-transparency`.
 - Three proof screens (daily anchor, core action, emotional peak), confirmed by the user, are drawn in Figma from the draft variables and styles only, in Light and Dark, and bound to the locked system. Every `DD` shows on one of them. `audit_design`, `stress_test`, the `mobile-ui-master` highfi review and the scorecard are clean. Every system change they caused is recorded.
 - No screen layout is described (the Direction proof table lists only names, IDs, node ids and results); no vague words without evidence (conventions 10.7).
 - Every open gap is a row in `00-figma-todo.md`.
@@ -162,10 +162,10 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 - **One screen is a pattern** → a principle needs evidence on ≥ 2 screens; one occurrence is a question for the user.
 - **Empty adjectives** ("minimal, refined, modern") → every quality needs an opposite, every direction an anti-goal with a number.
 - **Merging too eagerly** → two greys with different jobs are two roles; show the merge list and let the user decide.
-- **A default theme in disguise** — system blue, grey cards and 16 pt everywhere because nobody chose; name what the screens actually do.
-- **Ignoring iOS conventions**: Back, tab bars, sheets and system gestures behave as users expect; a DD may break a convention only for a traceable reason.
+- **A default theme in disguise** — system blue, grey cards and 16 px everywhere because nobody chose; name what the screens actually do.
+- **Ignoring platform conventions**: Back, `primary-nav`, `modal` layers and system gestures behave as users expect on the selected platform; a DD may break a convention only for a traceable reason.
 - **Card soup** → every surface needs a reason (style vocabulary section 4); tonal grouping and spacing come before containers.
-- **Porting iPhone tokens to the watch or a widget unchanged** → give each optional target its own legibility tokens.
+- **Porting phone tokens to the watch or a widget unchanged** → give each optional target its own legibility tokens.
 - **Fixing the proof frame instead of the system** → a fix made only in one frame is lost on the next twenty screens; change the variable, style or DD, or the block that becomes a component in step 9.
 - **Proof with fake content** → lorem ipsum, invented features or round numbers hide what breaks; use real PRD content and the longest value. A feature the screen seems to need is a `CR`.
 - **A reference copied as a template** → its screens, copy, flow and layout are not yours; read colour, type, spacing, radius, component shape and imagery treatment only, then prove the borrowed values on this product's proof screens.

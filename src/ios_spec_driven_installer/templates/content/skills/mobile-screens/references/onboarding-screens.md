@@ -2,9 +2,9 @@
 
 Read this file **before** building the screen inventory. The onboarding itself is designed with the `mobile-onboarding` skill (philosophy, 7–13 screen sequence, personalization map, compliance); this file covers what `mobile-screens` records. Splash and onboarding are handled **first**: inventoried first, ordered first, written first. Reason: this is every new user's first experience, and it decides when permissions are requested and which personalisation data the main screens will use. Done last, it usually becomes a "bolted-on" part that contradicts the main screens.
 
-Splash and onboarding exist **only on the iPhone surface**. Watch, widget and extension surfaces never carry `Kind: splash` or `Kind: onboarding`; they are ordered after every iPhone screen.
+Splash and onboarding exist **only on the phone surface**. Watch, widget and extension surfaces never carry `Kind: splash` or `Kind: onboarding`; they are ordered after every phone screen.
 
-Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human-interface-guidelines/launching), [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) (read 2026-10-17).
+Main sources: the `platform-guidelines` of each selected platform for launching and onboarding; the links are listed in `profiles/<platform>.md`.
 
 ---
 
@@ -17,11 +17,11 @@ Main sources: Apple HIG — [Launching](https://developer.apple.com/design/human
 | **Onboarding** | The first-run argument: 7–13 steps that personalise, prove the promise and let the user do the core action once (`mobile-onboarding`). Required. | Yes, `Kind: onboarding`, one SCR per step |
 | **Home** | The first main screen; onboarding hands over to it. | Yes, exactly one `Kind: home`, the inventory row right after the last onboarding step |
 
-Apple rules to keep:
+Platform rules to keep:
 
 - **The launch screen is nearly identical to the first screen**, has no text (it cannot be localised), and no logo or advertising unless that is a fixed part of the first screen. It is not a splash.
 - **A splash, if any, sits at the start of the onboarding flow**; with no onboarding it shows right after launch completes. It shows only long enough to glance at and must never feel like a forced wait.
-- **Onboarding happens after launch completes**, is skippable as a whole, never repeats, and is quick per screen (one decision each) even when it is 7–13 screens long — see `mobile-onboarding` `philosophy.md` §4 for how this squares with the HIG.
+- **Onboarding happens after launch completes**, is skippable as a whole, never repeats, and is quick per screen (one decision each) even when it is 7–13 screens long — see `mobile-onboarding` `philosophy.md` §4 for how this squares with the `platform-guidelines`.
 - **Returning users** never see splash/onboarding again: the app restores exactly where they left off.
 
 ## 2. Do you need a splash?
@@ -37,13 +37,13 @@ A splash never: blocks returning users, shows on every launch, contains terms or
 
 Invoke the `mobile-onboarding` skill. It reads the category leaders' flows, writes the philosophy and aha moment, and picks 7–13 archetypes (welcome, goal and context questions, personalised insight, first-value action, permission priming, commitment, plan building, soft paywall when the PRD monetizes, handover), each justified by the personalization map. Record its output in `_inventory.md` `## Splash and onboarding`.
 
-Never put in onboarding: terms/licences (the App Store shows them), how to use iOS or the device, questions that change nothing, rating prompts, required account/name/email unless the PRD is account-based, or a purchase prompt before the first-value step.
+Never put in onboarding: terms/licences (the store listing shows them), how to use the operating system or the device, questions that change nothing, rating prompts, required account/name/email unless the PRD is account-based, or a purchase prompt before the first-value step.
 
 ## 4. Numbering and inventory
 
 In `_inventory.md`, the **Splash and onboarding** section comes first:
 
-- The `Order` column sets the order, never the ID number (conventions 12): the splash (if any) takes the first row, the 7–13 onboarding steps the next rows in display order, **then** the home (`Kind: home`), then the other iPhone main screens, then other surfaces. IDs come from `trace.py next-id SCR` and are never renumbered; a screen added later takes its place through `Order`.
+- The `Order` column sets the order, never the ID number (conventions 12): the splash (if any) takes the first row, the 7–13 onboarding steps the next rows in display order, **then** the home (`Kind: home`), then the other phone main screens, then other surfaces. IDs come from `trace.py next-id SCR` and are never renumbered; a screen added later takes its place through `Order`.
 - Each splash/onboarding SCR carries `Kind: splash` or `Kind: onboarding`; the home carries `Kind: home`. The script checks, from the `Order` column, that the onboarding rows follow each other, that home comes right after them, and the 7–13 count.
 - Write the **Launch screen** line: which first screen it resembles (for new users: the splash or the first onboarding step; for returning users: the restored screen). These two cases may differ — say how that is handled.
 - Write the **Returning users** line: how splash/onboarding are skipped and state restored; where onboarding/tutorial can be reopened (usually Settings or Help).

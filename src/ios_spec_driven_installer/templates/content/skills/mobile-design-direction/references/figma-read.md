@@ -22,7 +22,7 @@ Read everything before proposing anything. **A reference is read for appearance 
 ## 3. Cluster
 
 - **Colours**: group hex values within a small distance; one role per group (ground, card, text, secondary text, accent, border, status). Count uses.
-- **Type**: group by size + weight; map each group to the nearest Dynamic Type style.
+- **Type**: group by size + weight; map each group to the nearest text role.
 - **Spacing and radius**: list every gap, padding and radius with its count; merge 15/16, 23/24; order the survivors.
 - **Components**: a block repeated ≥ 2× with the same structure is a candidate `CMP`, with the states the screens show (rest, selected, disabled…).
 
@@ -43,7 +43,7 @@ After the proof screens pass their review (`proof-screens.md`), show the user, i
 1. The three proof screens side by side in Light and Dark, their scorecard and what the proof changed in the draft.
 2. Observations with node ids (direction-method section 2).
 3. The four foundation tables, each row with its use count and the merges made ("#F4F2EF ← #F5F2EE, #F3F1EE").
-4. The gap values, each with the proof node where it shows, and the largest Dynamic Type size checked.
+4. The gap values, each with the proof node where it shows, and the `largest-text` size checked.
 5. Candidate components with the node ids of their copies on the drawn and the proof screens, including blocks the proof added.
 
 Wait for the user to confirm, change or drop each item. Nothing is bound and no component set is created before that.

@@ -22,7 +22,7 @@ Figma: <node id of the component set>
 - Purpose: <what it is for, in one line>
 - Variants: State = rest | pressed | disabled · Theme = Light | Dark · Size = <…>
 - Tokens: <TOK names it binds: colour, type, spacing, radius>
-- Accessibility: <VoiceOver label pattern, traits, minimum target 44 pt, behaviour at the largest Dynamic Type size>
+- Accessibility: <`screen-reader` label pattern, traits, minimum target 44 px, behaviour at the `largest-text` size>
 - Not for: <where another component must be used instead>
 - Used at: <node ids of instances on the drawn screens>
 
@@ -31,7 +31,7 @@ Figma: <node id of the component set>
 - ⬜ Every component set in Figma has one `CMP`, and every `CMP` names its set's node id
 - ⬜ Variant properties are only `State`, `Theme`, `Size`
 - ⬜ Every `CMP` traces a `DD` or the `TOK`s it binds, and binds tokens only (no raw value in Figma)
-- ⬜ Accessibility stated: label, traits, 44 pt target, largest Dynamic Type behaviour
+- ⬜ Accessibility stated: label, traits, 44 px target, largest `text-scaling` behaviour
 
 ## Changelog
 

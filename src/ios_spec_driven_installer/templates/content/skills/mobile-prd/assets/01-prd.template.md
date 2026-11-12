@@ -3,7 +3,8 @@ spec: 01-prd
 version: 0.1
 status: draft
 market: researched
-targets: iphone
+platforms: ios
+targets: phone
 built_from:
   - 00-market@X.Y
 updated: YYYY-MM-DD
@@ -17,7 +18,7 @@ updated: YYYY-MM-DD
 - Problem: <whose problem, when it happens>
 - Main user: <PER-01>
 - Core differentiator: <1 sentence, cite MKT>
-- Constraints: <timeline, monetization, backend, minimum iOS>
+- Constraints: <timeline, monetization, backend, minimum operating-system version per platform>
 - Core job: When <moment>, I want <progress>, so I can <outcome>
 - Core loop: <trigger — F-xx> → <action — F-xx> → <reward — F-xx> → <reason to return — F-xx>
 - Aha moment: <the first time the loop pays off for a new user>
@@ -25,12 +26,12 @@ updated: YYYY-MM-DD
 
 ## 2. Target platforms
 
-### iPhone (base target)
+### phone (base target)
 
 - Job for the user: <…>
 - Features: <F-01, …>
 
-<!-- One subsection per optional target in `targets:` (watch, widget, extension:<type>); delete this comment.
+<!-- One subsection per optional target in `targets:` (wearable, widget, extension:<kind>); delete this comment.
 ### Widget
 - Job for the user: <…>
 - Features: <F-xx>
@@ -52,7 +53,7 @@ Status: active
 
 | ID | Feature | Priority | Release | Role | Target | RICE |
 |---|---|---|---|---|---|---|
-| F-01 | | Must | MVP | core loop | iphone | |
+| F-01 | | Must | MVP | core loop | phone | |
 
 ### F-01 · <feature name>
 Trace: MKT-01, PER-01
@@ -68,7 +69,7 @@ Status: active
 
 ## 5. Non-functional requirements
 
-### NFR-01 · Minimum iOS version
+### NFR-01 · Minimum operating-system version
 Trace: PER-01
 Status: active
 
@@ -78,7 +79,7 @@ Status: active
 
 | Release | Features | Targets | Hypothesis | Exit criteria |
 |---|---|---|---|---|
-| MVP | F-01 | iphone | <what this release proves — KPI-xx> | <what a tester can verify> |
+| MVP | F-01 | phone | <what this release proves — KPI-xx> | <what a tester can verify> |
 
 ## 7. Out of scope
 
@@ -98,14 +99,14 @@ Status: active
 
 ## Self-check
 
-- ⬜ `targets:` starts with `iphone`; each optional target has a subsection, a feature and an NFR
+- ⬜ `targets:` starts with `phone`; each optional target has a subsection, a feature and an NFR
 - ⬜ `market:` matches whether `00-market.md` exists
 - ⬜ Every `PER` and `F` has a valid `Trace:`
 - ⬜ Overview states the core job, a core loop whose every step names an `F`, the aha moment and the north star
 - ⬜ Every `F` has `Priority:`, `Release:`, `Role:` and a concrete difference; every Must ships in `MVP` and is `core loop` or `table stakes`
 - ⬜ Every release states a hypothesis; later releases deepen the loop before widening it
 - ⬜ At most 8 `Must`, or the user agreed to more
-- ⬜ NFRs cover minimum iOS, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
+- ⬜ NFRs cover the minimum operating-system version per platform, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
 - ⬜ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects
 - ⬜ The release plan lists every non-Won't feature exactly once
 - ⬜ Every assumption is an `Assumption:` line (at most 3)
