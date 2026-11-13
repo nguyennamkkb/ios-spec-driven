@@ -21,12 +21,12 @@ app/
 ## Feature
 
 - `UiState`: an immutable data class or sealed interface, one case per state of the screen.
-- `ViewModel`: constructor-injected repositories and dispatcher; exposes `val state: StateFlow<UiState>`; handles intents in plain functions; one-off effects through a `Channel`/`SharedFlow` collected once.
+- `ViewModel`: constructor-injected repositories and dispatcher; exposes `val state: StateFlow<UiState>`; handles intents in plain functions; one-off effects modelled as state the screen consumes, or a buffered `Channel` collected while `STARTED`; never a `SharedFlow` without replay, which drops events.
 - `Screen`: a stateful wrapper that collects state with lifecycle awareness and a stateless inner composable that takes state and lambdas; previews call the stateless one.
 
 ## Navigation
 
-One `NavHost` in `navigation/`. `Routes` lists every destination. `AppNavigator` exposes one function per `FL.E` use (`openEntryDetail(id)`, `closeSettings()`); composables receive lambdas, never the controller. `modal` destinations use a sheet or dialog destination; `tab` uses the bottom navigation bar with a back stack per tab (verify the current navigation API for multiple back stacks).
+One `NavHost` in `navigation/`. `Routes` lists every destination. `AppNavigator` exposes one function per `FL.E` use (`openEntryDetail(id)`, `closeSettings()`); composables receive lambdas, never the controller. `modal` destinations use a sheet or dialog destination; `modal-full` is a cover graph; `tab` uses the bottom navigation bar with one nested graph per tab and `saveState`/`restoreState`. The bar is shown from the current destination, never from a feature callback (`delivery-safety.md` §1).
 
 ## Data
 

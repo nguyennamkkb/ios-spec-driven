@@ -1,0 +1,74 @@
+# CLAUDE.md — [Project name]
+
+Guidance for Claude when working in this repo. Concise, specific, updated when decisions change.
+
+## Project
+- Description: [what the app does, for whom]
+- Platform: Android [+ iOS via KMP?]
+- minSdk: [26] · targetSdk/compileSdk: [36] · JDK 17 · AGP 9.x · Kotlin 2.x
+- Main market: [VN / ...] — test on low-end devices.
+
+## Common commands
+```bash
+./gradlew assembleDevDebug            # build dev
+./gradlew testDevDebugUnitTest        # unit test
+./gradlew verifyRoborazziDevDebug     # screenshot test
+./gradlew detekt ktlintCheck lint     # quality checks
+./gradlew :app:generateBaselineProfile
+```
+
+## Architecture (mandatory)
+- UI layer (Compose + ViewModel) → Domain (UseCase, only when logic is reused) → Data (Repository → Room/DataStore + Retrofit/Ktor).
+- UDF: ViewModel exposes a single `StateFlow<XxxUiState>`; UI calls `onAction(...)` or the ViewModel's functions.
+- Repository is the single source of truth, offline-first: read from Room, network only writes into Room.
+- Collect state with `collectAsStateWithLifecycle()`.
+- Separate `XxxRoute` (gets the ViewModel) and `XxxScreen(state, onAction)` (stateless, has `@Preview`).
+- DI: [Hilt / Koin]. Inject `CoroutineDispatcher`, do not hardcode `Dispatchers.IO`.
+- Navigation: [Navigation 3], type-safe `@Serializable` routes.
+- Back: use `BackHandler`/`OnBackPressedDispatcher` (predictive back), do not override `onBackPressed()`.
+
+## Module
+```
+:app  :core:{designsystem,ui,model,data,database,network,datastore,common,testing}
+:feature:{...}  :sync  :build-logic
+```
+- `feature` must not depend on another `feature`.
+- Add a new module with a convention plugin (`id("[project].android.feature")`).
+- Library versions are declared only in `gradle/libs.versions.toml`.
+
+## Code conventions
+- Official Kotlin style; ktlint + detekt must be clean.
+- Names: `XxxViewModel`, `XxxUiState`, `XxxRepository` / `OfflineFirstXxxRepository`, `GetXxxUseCase`, `XxxEntity`, `NetworkXxx`.
+- Do not pass DTOs or Entities to the UI; map them in the data layer.
+- Display strings go in `strings.xml`. Colors and typography come from the design system.
+- Do not catch generic `Exception` in a way that swallows `CancellationException`.
+- Do not log personal data.
+- No comments in code (including KDoc); names carry the meaning.
+
+## Testing
+- Every new ViewModel/Repository has unit tests, using fakes from `:core:testing`.
+- `runTest` + `MainDispatcherRule`; Flow tests with Turbine.
+- New design system components have screenshot tests.
+
+## When Claude makes changes
+1. Read the relevant code and follow the existing patterns in `:feature:[example]` before writing something new.
+2. Keep changes small and focused; do not refactor outside scope unless asked.
+3. Run the build + tests of the affected modules before reporting completion.
+4. Adding a new library: state the reason, update the version catalog, ask first if it affects architecture.
+5. New architecture decision → propose an ADR in `docs/decisions/`.
+
+## When debugging
+- Collect the stack trace/logcat, Android version, and device before changing anything.
+- Fix the root cause, add a regression test; do not wrap errors in try/catch that swallows them.
+- Release-only bugs: check R8 keep rules first.
+
+## Related skill
+Use the `master-android-architecture` skill for architecture decisions, review, debugging, migration and release.
+
+## Settled decisions (ADR) — details in `docs/decisions/`
+- ADR-001: [...]
+- ADR-002: [...]
+
+## Project-specific notes
+- [Legacy code areas / technical debt to know about]
+- [Special third-party integrations]

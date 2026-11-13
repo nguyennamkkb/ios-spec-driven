@@ -30,7 +30,7 @@ FOUNDATIONS = (
     "\n### Layout metrics\n\n| Metric | Value | Token | Note |\n|---|---|---|---|\n"
     "| Screen margin | 16 pt | space.m | |\n| Section gap | 32 pt | — | |\n| Card padding | 16 pt | space.m | |\n"
     "| Control height | 50 pt | — | |\n| Touch target | 44 pt | — | |\n")
-UI_SKILLS = ["android-compose-architect", "mobile-spec", "mobile-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "mobile-app-imagery", "figma-agent-tools",
+UI_SKILLS = ["android-compose-architect", "master-android-architecture", "mobile-spec", "mobile-onboarding", "mobile-ui-master", "liquid-glass-design", "icon-scout", "asset-generator", "mobile-app-imagery", "figma-agent-tools",
              "figma-layout-scout", "figma-screen-reader", "q-motion-scout", "swiftui-animation"]
 
 
