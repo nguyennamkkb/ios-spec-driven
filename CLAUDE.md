@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
@@ -66,30 +64,38 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
-## Skill invocation (Human-decreed 2026-10-07)
-When a skill says "Invoke skill X", invoke it through the harness skill mechanism — never substitute by reading X's SKILL.md file directly. Reading is not invoking: it bypasses the skill's context isolation and lifecycle. All fallback "read SKILL.md instead" clauses have been removed from skills; there is no read-instead path.
+## Building from the spec
 
-## Authoritative iOS spec pipeline (Human-decreed 2026-10-18, revised 2026-10-27)
-The spec flow is exactly these steps in order, no more, no less:
-`ios-prd` (optional market research `spec/00-market.md` → `spec/01-prd.md`) → `ios-design-direction` → `ios-screens` → `ios-wireframe` → `ios-flow` → `ios-logic` → `ios-roadmap`, with `ios-trace` checking IDs throughout and `ios-spec` as the entry point that starts, resumes and routes the chain.
-Rules: iPhone is always the base target; watchOS, widget and app extensions are optional targets declared in the PRD. The design lives in one product Figma file worked through the figma-agent MCP and is mandatory and fail-closed: `ios-design-direction` reads either the product's drawn screens or a read-only reference file whose style it inherits (a reference lends appearance only, never content, screens or flow), clusters them into foundations the user confirms, draws the three proof screens itself — the user is never asked to pre-draw — and records `DD`/`TOK`/`CMP` with node and variable ids; it stops only when no file at all is connected. Appearance goes Figma → spec, behaviour goes spec → Figma, and the other side follows the same day; what Figma still has to draw is listed in `spec/00-figma-todo.md`. Every screen has one standard name used in the inventory, the screen file and Figma (`SCR-NN · <Name> · <State> · <Dark|Light>`), a state matrix and a copy deck; `ios-wireframe` runs 4a brief → 4b draw in Figma → 4c self-review → 4d sync node ids back into the spec. Every screen and wireframe carries a `## Direction check` against the approved design direction; drifting files, including subagent output, are redone. Screen order is splash (optional) → 7–13 onboarding screens (`ios-onboarding`) → one home → inner screens, read from the inventory's `Order` column; images are planned as `AST` assets exported from Figma or generated from prompts; an open CR blocks approval of every file it affects; every scale uses the PRD's value vocabulary. Skills and spec output are English only. Anything unused must not be mentioned (no dead references to skills/files/commands); every step's inputs come only from earlier steps; `tools/ios-spec-shared/` holds the masters of `spec-conventions.md` and `trace.py` (sync with `sync.sh`), and templates, skills and tests must match them.
+- **Never invent.** Every colour, size, spacing, radius, string and behaviour has a source in Figma or `spec/`. Missing → read more of both; still missing → record a change request (`spec/00-change-requests.md`) or ask.
+- **Figma vs spec** (spec conventions 13.2): appearance (colour, type, layout, drawn states) follows Figma; behaviour (flows, edge cases, errors, haptics, Reduce Motion, accessibility) follows the spec. Every disagreement is recorded as a change request; the user accepts or rejects it.
+- **Copy** is quoted verbatim from the screen's `## Copy`; its `area.screen.element` keys are the localization keys.
+- **Tokens and images come from Figma**, never from screenshots: tokens from its variables and styles (`get_design_system`) into the project's token files; images with `export_assets` as PNG 1x/2x/3x into the asset catalogue under the names of `spec/04-wireframes/_assets.md`. Check that no export is empty — a hidden instance exports blank, so export its main component. Never hard-code a value a token covers; add a token only when a matching Figma variable exists.
+- **No comments in code** — no `//`, `///`, `/* */` or `// MARK:` in new or edited Swift. The only exception is a `/q-plan` skeleton's step comments, deleted with `fatalError("TODO q-plan")` when the body is filled.
+- **Plans:** implement `/q-plan` plans one slice at a time; a slice starts only when the previous one meets its Done criteria. With subagents: the lead writes a compiling skeleton and owns the shared files, the spec and the change requests; one agent takes models, services, ViewModels and tests (plus a DEBUG `preview(...)` factory per ViewModel), one takes views, components, Figma assets and previews; no two agents edit the same file; the lead reviews the whole diff against Figma and the spec before committing.
+- **Build and test** only with the `xcodebuild-runner` skill. Routine verification is the build plus unit tests; UI tests run only for the screens a change touched (map in Project facts), the whole UI bundle only after a large plan or on request.
+- **Xcode project:** never add a target by hand-editing `project.pbxproj`; the user creates targets in Xcode. Do not run the app on a simulator unless asked.
+- **Git:** stage only your own paths; leave another session's uncommitted files alone.
 
-## Commands
+## Project facts
 
-```bash
-python3 -m pytest -q tests                                   # all tests (~7s)
-python3 -m pytest -q tests/test_ios_spec_trace.py -k widget  # single test
-bash tools/ios-spec-shared/sync.sh                           # after editing spec-conventions.md or trace.py
-PYTHONPATH=src python3 -m ios_spec_driven_installer.cli install ./TestAgent --ide claude --force   # local install to try skills
-```
+<!-- Filled by mobile-spec when the spec hands over to code. A value still written as <…> is unknown: ask, never guess. -->
 
-## Architecture
+- Bundle id: `<com.example.app>` · App Group: `<group.com.example.app or none>` · Scheme: `<App>` · Unit-test target: `<AppTests>` · UI-test target: `<AppUITests>`
+- Figma file and spec: the `figma:` line of `spec/02-design-direction.md`; the spec lives in `<spec/>`
+- Token files: colour `<path>` · type `<path>` · spacing and radius `<path>` · motion `<path>`
+- Asset catalogue: `<App/Resources/Assets.xcassets>`
+- Localization: `<String Catalog path or strings files>` · areas `<common, onboarding, …>`
+- UI tests per screen:
 
-This repo is a pip/uvx-installable Python CLI (`ios-spec-driven`, click + rich) that copies a set of agent skills into an iOS project. The product is the skill content; the Python code is only the installer.
+  | Changed area | UI tests |
+  |---|---|
+  | `<Screen name>` | `<Class/testName>` |
 
-- `src/ios_spec_driven_installer/installer.py` copies `templates/content/skills/*` into `.claude/`, `.opencode/`, `.trae/` or `.agents/` (`--ide`). For `.md` files it replaces `{{IDE_CONFIG_DIR}}` (and hardcoded `.claude/`) with the target directory. It then applies `templates/formats/<ide>/` (settings, CLAUDE.md/AGENTS.md, json config). `validate()` derives the expected file list from the templates, so adding or removing template files needs no installer change. Install never touches the user's `spec/` at the project root (`tests/test_installer_preserves_specs.py`).
-- `templates/content/skills/ios-*` are the spec pipeline skills (see the pipeline rules above); the other skills (figma-*, swiftui-*, ios-swiftui-architect, etc.) ship alongside them as helpers.
-- `tools/ios-spec-shared/` holds the masters: `spec-conventions.md` (the ID scheme `F`/`SCR`/`WF`/`FL`/`FR`/`PH`/`CR`…, the `spec/` file layout, required headings) and `trace.py` (stdlib-only checker: `scan`, `gate`, `next-id`, `context`, `mark-stale`). `sync.sh` copies both into every `ios-*` spec skill's `references/` and `scripts/`. Never edit the copies; `tests/test_ios_spec_trace.py` fails if they drift from the master, and it also checks that every skill template has the headings `trace.py` requires.
-- `tests/test_shipped_references.py` enforces "no dead references": every `skills/...md` path named in shipped content must exist.
-- `TestAgent/` is a local install target for trying skills by hand; root `/.claude/`, `/.opencode/` and `/.mcp.json` are gitignored test installs.
-- `AGENTS.md` is kept identical to this file.
+## Toolkit Skills (invoke by name)
+
+- Invoke the `mobile-spec` skill to start, resume or check the iOS spec — it routes to the right step. The spec is written by the `mobile-*` skills, one per step, in this order: `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`. `mobile-prd` first offers optional market research (`spec/00-market.md`), then writes the PRD with iPhone as the base target plus optional watchOS, widget and app-extension targets. `mobile-design-direction` reads the product's Figma file — or, when nothing of the product is drawn yet, a read-only reference file whose style it inherits — through the figma-agent MCP (it stops only without a file), and turns it into foundations, components and the three proof screens it draws itself; `mobile-wireframe` draws every screen and state in that file and syncs the node ids back into the spec. Screens and wireframes follow splash → a 7–13 screen onboarding designed with `mobile-onboarding` → home → inner screens, and every image is art-directed with `mobile-app-imagery` (surface, concept, composition, checks) and prompted with `asset-generator`. Each step writes into `spec/` in English and refuses to run until the previous step is `approved`. `mobile-trace` checks IDs and traceability throughout, and its `trace.py ready` command answers the one question that matters before code: does this spec cover every feature, state, action, edge, requirement and data entity, with every logic group mapped in mermaid (`## Logic diagram`, an ID on every box) and every file approved. `NOT READY` lists what is missing.
+- **Figma design skill set.** `figma-ui-flow` (how to read a Figma file and draw in it: page map, file standards, build loop, quality bar), `figma-agent-tools` (how to call every figma-agent tool), `asset-generator` (Part A image prompts in the confirmed style, Part B cut-out art and background removal) is part of the toolkit for Figma design. Steps 2 (`mobile-design-direction`) and 3 (`mobile-screens`) invoke all three before their first figma-agent call, skipping any already loaded in this session; later steps invoke the ones they name.
+- Invoke the `project-recon` skill to map an unfamiliar codebase into RECON.md (what it does, how it runs, layering, flows, risks) before editing, adding features, or estimating.
+- Invoke the `master-swiftui-architecture` skill to design and write iOS SwiftUI code (MVVM, iOS 17/18/26) or review SwiftUI code.
+- Invoke the `q-plan` skill before coding a change, and the `xcodebuild-runner` skill for every build and test.
+- Always invoke skills by name; read a skill's SKILL.md file directly only when the harness has no skill invocation.
