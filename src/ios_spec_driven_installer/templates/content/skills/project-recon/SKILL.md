@@ -70,7 +70,7 @@ Repo with > ~2,000 files or a monorepo with many packages: after L1–L3, hand e
 
 ## Connecting with other skills
 
-After recon, if a specialist skill exists (e.g. `ios-swiftui-architect`), switch to it for writing code — **but** the "Extracted conventions" section in `RECON.md` takes precedence when it conflicts with that skill's defaults (e.g. the project uses `ObservableObject` and targets iOS 16 → don't switch to `@Observable` on your own; raise the upgrade as a separate proposal).
+After recon, if a specialist skill exists (e.g. `master-swiftui-architecture`), switch to it for writing code — **but** the "Extracted conventions" section in `RECON.md` takes precedence when it conflicts with that skill's defaults (e.g. the project uses `ObservableObject` and targets iOS 16 → don't switch to `@Observable` on your own; raise the upgrade as a separate proposal).
 
 ## Output format
 

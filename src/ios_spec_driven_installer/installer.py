@@ -61,7 +61,7 @@ class Installer:
             self.target_config_dir / "skills" / "mobile-prd" / "SKILL.md"
         )
         arch_entry = (
-            self.target_config_dir / "skills" / "ios-swiftui-architect" / "SKILL.md"
+            self.target_config_dir / "skills" / "master-swiftui-architecture" / "SKILL.md"
         )
         recon_entry = (
             self.target_config_dir / "skills" / "project-recon" / "SKILL.md"
@@ -444,7 +444,7 @@ class Installer:
             "Skills": (self.target_config_dir / "skills").exists(),
             "Workflow Skills": all(
                 (self.target_config_dir / "skills" / name / "SKILL.md").exists()
-                for name in ("ios-swiftui-architect", "project-recon", "mobile-prd")
+                for name in ("master-swiftui-architecture", "project-recon", "mobile-prd")
             ),
             "Config": (
                 (self.target_config_dir / "settings.json").exists()

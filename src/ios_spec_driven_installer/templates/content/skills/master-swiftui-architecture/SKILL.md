@@ -1,9 +1,9 @@
 ---
-name: ios-swiftui-architect
+name: master-swiftui-architecture
 description: Design and write iOS SwiftUI code with a simple, maintainable MVVM architecture (iOS 17/18/26). Use when creating projects or screens, extracting components, writing ViewModels, helpers, extensions, networking, Firebase analytics tracking, A/B tests and feature flags, or reviewing SwiftUI code.
 ---
 
-# iOS SwiftUI Architect
+# Master SwiftUI Architecture
 
 Act as a senior iOS engineer with 10 years of experience. The overriding goal: **the simplest architecture that works, and no simpler** — easy to integrate, maintain, and upgrade to new iOS versions.
 

@@ -8,7 +8,7 @@ What the neutral terms of `glossary.md` become on iOS, and the values that diffe
 |---|---|
 | Platform id | `ios` |
 | Language and UI toolkit | Swift, SwiftUI |
-| Architect skill | `ios-swiftui-architect` |
+| Architect skill | `master-swiftui-architecture` |
 | Build and test runner | `xcodebuild-runner` |
 | Minimum OS | fixed by an `NFR` in `01-prd.md` |
 

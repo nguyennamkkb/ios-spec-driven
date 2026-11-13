@@ -213,8 +213,8 @@ class RenameTests(unittest.TestCase):
     OLD_STEMS = ["spec", "prd", "design-direction", "screens", "wireframe", "flow", "logic",
                  "roadmap", "trace", "onboarding", "app-imagery"]
 
-    def test_only_the_swiftui_architect_keeps_the_ios_prefix(self):
-        self.assertEqual(["ios-swiftui-architect"], sorted(p.name for p in SKILLS.glob("ios-*")))
+    def test_no_skill_keeps_the_ios_prefix(self):
+        self.assertEqual([], sorted(p.name for p in SKILLS.glob("ios-*")))
 
     def test_every_chain_skill_exists_under_its_mobile_name(self):
         for stem in self.OLD_STEMS:

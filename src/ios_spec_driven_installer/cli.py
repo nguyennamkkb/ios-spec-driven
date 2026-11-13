@@ -259,7 +259,7 @@ def status(target_dir, ide):
         components = installer.get_installed_components()
         details = {
             "Skills": "30 skills: mobile-spec chain, design, Figma, SwiftUI, Compose",
-            "Workflow Skills": "mobile-prd, ios-swiftui-architect, project-recon entry points",
+            "Workflow Skills": "mobile-prd, master-swiftui-architecture, project-recon entry points",
             "Config": "IDE settings",
         }
 
@@ -299,7 +299,7 @@ def info():
     )
 
     console.print("\n[bold cyan]Components:[/bold cyan]")
-    console.print("• 26 Skills (mobile-spec, mobile-prd … mobile-roadmap, mobile-onboarding, mobile-app-imagery, mobile-ui-master, ios-swiftui-architect, android-compose-architect, ...)")
+    console.print("• 27 Skills (mobile-spec, mobile-prd … mobile-roadmap, mobile-onboarding, mobile-app-imagery, mobile-ui-master, master-swiftui-architecture, android-compose-architect, master-android-architecture, ...)")
     console.print("• iOS spec chain (mobile-prd → mobile-roadmap, checked by mobile-trace)")
 
     console.print("\n[bold cyan]Features:[/bold cyan]")

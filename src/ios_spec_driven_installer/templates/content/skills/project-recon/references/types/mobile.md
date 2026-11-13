@@ -65,4 +65,4 @@ Tap a button on the home screen → handler in the View → intent function in t
 
 ## When moving on to writing code
 
-iOS SwiftUI → the `ios-swiftui-architect` skill may apply, but the RECON *Extracted conventions* section wins on conflicts (target, `ObservableObject` vs `@Observable`, folder structure, existing DI).
+iOS SwiftUI → the `master-swiftui-architecture` skill may apply, but the RECON *Extracted conventions* section wins on conflicts (target, `ObservableObject` vs `@Observable`, folder structure, existing DI).

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (breaking)
 
+- **`ios-swiftui-architect` is renamed `master-swiftui-architecture`.** Re-run
+  `ios-spec-driven install`; the old directory is removed with the rest of the
+  toolkit's skills.
 - **The spec chain skills are renamed `ios-*` → `mobile-*`** (`mobile-spec`,
   `mobile-prd`, `mobile-design-direction`, `mobile-screens`,
   `mobile-wireframe`, `mobile-flow`, `mobile-logic`, `mobile-roadmap`,

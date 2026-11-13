@@ -99,4 +99,4 @@ State the reason when used (e.g. fixed height for a brand-locked component).
 - Do not let several `maxWidth:.infinity` compete in one row.
 
 Full detail, extended patterns and the complete stress-test matrix: invoke the `swiftui-layout` skill.
-path: src/ios_spec_driven_installer/templates/content/skills/ios-swiftui-architect/references/layout.md
+path: src/ios_spec_driven_installer/templates/content/skills/master-swiftui-architecture/references/layout.md
