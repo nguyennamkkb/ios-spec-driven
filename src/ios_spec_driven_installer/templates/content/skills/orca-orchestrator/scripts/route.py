@@ -47,6 +47,7 @@ AGENTS = {
     "claude":   {"effort": "flag",   "catalog": None,                "newChild": True},
     "omp":      {"effort": "suffix", "catalog": "omp models --json", "newChild": True},
     "opencode": {"effort": None,     "catalog": "opencode models",   "newChild": False},
+    "codex":    {"effort": None,     "catalog": None,                "newChild": True},
 }
 CLAUDE_EFFORTS = ("low", "medium", "high")
 CLAUDE_ID = re.compile(r"^claude-(opus|sonnet|haiku|fable)-\d+-\d+$")

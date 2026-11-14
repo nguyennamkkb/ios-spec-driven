@@ -12,16 +12,17 @@
       ],
       "fallback": [
         "claude:claude-sonnet-5-5@low",
-        "omp:op-go-nam/muse-spark-1.3-contributor@medium"
+        "omp:op-go/deepseek-v4.1-flash@low"
       ]
     },
     "engineer": {
       "use": [
         "claude:claude-sonnet-5-5@low",
-        "omp:op-go-nam/muse-spark-1.3-contributor@medium"
+        "omp:op-go/deepseek-v4.1-flash@low"
       ],
       "fallback": [
-        "omp:op-go-nam/deepseek-v4.1-flash@low"
+        "omp:op-go/deepseek-v4.1-flash@low",
+        "codex:opencode-go/muse-spark-1.3-contributor"
       ],
       "escalate": [
         "claude:claude-opus-5-5@medium"
@@ -40,7 +41,7 @@
     },
     "reviewer": {
       "use": [
-        "omp:op-go-nam/muse-spark-1.3-contributor@medium",
+        "omp:op-go/deepseek-v4.1-flash@low",
         "claude:claude-sonnet-5-5@low"
       ],
       "fallback": [
@@ -52,11 +53,11 @@
     },
     "tester": {
       "use": [
-        "omp:op-go-nam/muse-spark-1.3-contributor@medium",
+        "omp:op-go/deepseek-v4.1-flash@low",
         "claude:claude-haiku-5-5@low"
       ],
       "fallback": [
-        "omp:op-go-nam/deepseek-v4.1-flash@low"
+        "omp:op-go/deepseek-v4.1-flash@low"
       ],
       "escalate": [
         "claude:claude-sonnet-5-5@low"
@@ -67,7 +68,7 @@
         "claude:claude-sonnet-5-5@low"
       ],
       "fallback": [
-        "omp:op-go-nam/muse-spark-1.3-contributor@medium"
+        "omp:op-go/deepseek-v4.1-flash@low"
       ],
       "escalate": [
         "claude:claude-opus-5-5@medium"
@@ -75,11 +76,11 @@
     },
     "writer": {
       "use": [
-        "opencode:opencode-go/deepseek-v4.1-flash",
+        "opencode:openrouter/deepseek/deepseek-v4.1-flash",
         "claude:claude-haiku-5-5@low"
       ],
       "fallback": [
-        "omp:op-go-nam/deepseek-v4.1-flash@low"
+        "omp:op-go/deepseek-v4.1-flash@low"
       ],
       "escalate": [
         "claude:claude-sonnet-5-5@low"
