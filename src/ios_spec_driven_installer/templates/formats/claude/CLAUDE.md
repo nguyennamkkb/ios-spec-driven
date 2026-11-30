@@ -1,3 +1,4 @@
+<!-- ios-spec-driven:start -->
 # CLAUDE.md
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
@@ -76,6 +77,19 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - **Xcode project:** never add a target by hand-editing `project.pbxproj`; the user creates targets in Xcode. Do not run the app on a simulator unless asked.
 - **Git:** stage only your own paths; leave another session's uncommitted files alone.
 
+## Toolkit Skills (invoke by name)
+
+- Invoke the `mobile-spec` skill to start, resume or check the mobile spec (iOS or Android) — it routes to the right step. The spec is written by the `mobile-*` skills, one per step, in this order: `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`. `mobile-prd` first offers optional market research (`spec/00-market.md`), then writes the PRD with the phone as the base target plus optional wearable, widget and app-extension targets, and the platforms (`ios`, `android`) it is built for. `mobile-design-direction` reads the product's Figma file — or, when nothing of the product is drawn yet, a read-only reference file whose style it inherits — through the figma-agent MCP (it stops only without a file), and turns it into foundations, components and the three proof screens it draws itself; `mobile-wireframe` draws every screen and state in that file and syncs the node ids back into the spec. Screens and wireframes follow splash → a 7–13 screen onboarding designed with `mobile-onboarding` → home → inner screens, and every image is art-directed with `mobile-app-imagery` (surface, concept, composition, checks) and prompted with `asset-generator`. Each step writes into `spec/` in English and refuses to run until the previous step is `approved`. `mobile-trace` checks IDs and traceability throughout, and its `trace.py ready` command answers the one question that matters before code: does this spec cover every feature, state, action, edge, requirement and data entity, with every logic group mapped in mermaid (`## Logic diagram`, an ID on every box) and every file approved. `NOT READY` lists what is missing.
+- **Figma design skill set.** `figma-ui-flow` (how to read a Figma file and draw in it: page order, file standards, build loop, quality bar), `figma-agent-tools` (how to call every figma-agent tool) and `asset-generator` (Part A image prompts in the confirmed style, Part B cut-out art and background removal) ship with the figma-agent-UI project, not with this toolkit — install them from there. Steps 2 (`mobile-design-direction`) and 3 (`mobile-screens`) invoke all three before their first figma-agent call, skipping any already loaded in this session; later steps invoke the ones they name.
+- Invoke the `figma-screen-reader` skill before coding a screen or state from Figma — it reads the screen read-only through figma-agent and returns a platform-neutral screen map (regions, layout, tokens, components, copy, assets, states).
+- Invoke the `project-recon` skill to map an unfamiliar codebase into RECON.md (what it does, how it runs, layering, flows, risks) before editing, adding features, or estimating.
+- Invoke the `master-swiftui-architecture` skill to design and write iOS SwiftUI code (MVVM, iOS 17/18/26) or review SwiftUI code.
+- Invoke the `android-compose-architect` skill to design and write Android code (Kotlin, Jetpack Compose, MVVM) from the spec, or review Compose code. The `platforms:` key of `spec/01-prd.md` says which architect skill builds the spec; there is no Android build runner skill yet, so record the project's own Gradle tasks in Project facts.
+- Invoke the `master-android-architecture` skill for Android architecture depth: modules, data and migrations, crash prevention, performance, security, release, code review and debugging.
+- Invoke the `q-plan` skill before coding a change, and the `xcodebuild-runner` skill for every build and test.
+- Always invoke skills by name; read a skill's SKILL.md file directly only when the harness has no skill invocation.
+<!-- ios-spec-driven:end -->
+
 ## Project facts
 
 <!-- Filled by mobile-spec when the spec hands over to code. A value still written as <…> is unknown: ask, never guess. -->
@@ -90,15 +104,3 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
   | Changed area | UI tests |
   |---|---|
   | `<Screen name>` | `<Class/testName>` |
-
-## Toolkit Skills (invoke by name)
-
-- Invoke the `mobile-spec` skill to start, resume or check the mobile spec (iOS or Android) — it routes to the right step. The spec is written by the `mobile-*` skills, one per step, in this order: `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`. `mobile-prd` first offers optional market research (`spec/00-market.md`), then writes the PRD with the phone as the base target plus optional wearable, widget and app-extension targets, and the platforms (`ios`, `android`) it is built for. `mobile-design-direction` reads the product's Figma file — or, when nothing of the product is drawn yet, a read-only reference file whose style it inherits — through the figma-agent MCP (it stops only without a file), and turns it into foundations, components and the three proof screens it draws itself; `mobile-wireframe` draws every screen and state in that file and syncs the node ids back into the spec. Screens and wireframes follow splash → a 7–13 screen onboarding designed with `mobile-onboarding` → home → inner screens, and every image is art-directed with `mobile-app-imagery` (surface, concept, composition, checks) and prompted with `asset-generator`. Each step writes into `spec/` in English and refuses to run until the previous step is `approved`. `mobile-trace` checks IDs and traceability throughout, and its `trace.py ready` command answers the one question that matters before code: does this spec cover every feature, state, action, edge, requirement and data entity, with every logic group mapped in mermaid (`## Logic diagram`, an ID on every box) and every file approved. `NOT READY` lists what is missing.
-- **Figma design skill set.** `figma-ui-flow` (how to read a Figma file and draw in it: page order, file standards, build loop, quality bar), `figma-agent-tools` (how to call every figma-agent tool) and `asset-generator` (Part A image prompts in the confirmed style, Part B cut-out art and background removal) ship with the figma-agent-UI project, not with this toolkit — install them from there. Steps 2 (`mobile-design-direction`) and 3 (`mobile-screens`) invoke all three before their first figma-agent call, skipping any already loaded in this session; later steps invoke the ones they name.
-- Invoke the `figma-screen-reader` skill before coding a screen or state from Figma — it reads the screen read-only through figma-agent and returns a platform-neutral screen map (regions, layout, tokens, components, copy, assets, states).
-- Invoke the `project-recon` skill to map an unfamiliar codebase into RECON.md (what it does, how it runs, layering, flows, risks) before editing, adding features, or estimating.
-- Invoke the `master-swiftui-architecture` skill to design and write iOS SwiftUI code (MVVM, iOS 17/18/26) or review SwiftUI code.
-- Invoke the `android-compose-architect` skill to design and write Android code (Kotlin, Jetpack Compose, MVVM) from the spec, or review Compose code. The `platforms:` key of `spec/01-prd.md` says which architect skill builds the spec; there is no Android build runner skill yet, so record the project's own Gradle tasks in Project facts.
-- Invoke the `master-android-architecture` skill for Android architecture depth: modules, data and migrations, crash prevention, performance, security, release, code review and debugging.
-- Invoke the `q-plan` skill before coding a change, and the `xcodebuild-runner` skill for every build and test.
-- Always invoke skills by name; read a skill's SKILL.md file directly only when the harness has no skill invocation.

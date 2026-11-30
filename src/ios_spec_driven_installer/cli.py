@@ -40,26 +40,28 @@ def main():
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
+    "ides",
+    multiple=True,
     type=click.Choice(["claude", "opencode", "trae", "agents"]),
-    help="Target IDE (claude, opencode, trae, or agents)",
+    help="Target IDE (claude, opencode, trae, or agents); repeat to install for several",
 )
-@click.option("--no-backup", is_flag=True, help="Skip backup of existing files")
-@click.option("--force", is_flag=True, help="Force overwrite without confirmation")
-def install(target_dir, ide, no_backup, force):
-    """Install the toolkit to TARGET_DIR (default: current directory)
+@click.option("--force", is_flag=True, help="Update an existing installation without confirmation")
+def install(target_dir, ides, force):
+    """Install or update the toolkit in TARGET_DIR (default: current directory)
 
     This will install:
     - Skills (mobile-spec entry point, 8 mobile-* spec steps, design, research, SwiftUI and Compose skills)
     - Config (IDE-specific configuration)
 
+    An update replaces each toolkit skill in place, removes skills the
+    toolkit no longer ships, and keeps your own skills and the Project
+    facts section of CLAUDE.md / AGENTS.md.
+
     Examples:
         ios-spec-driven install
         ios-spec-driven install --ide claude
-        ios-spec-driven install --ide opencode
-        ios-spec-driven install --ide trae
-        ios-spec-driven install --ide agents
+        ios-spec-driven install --ide claude --ide opencode --ide agents
         ios-spec-driven install ~/MyiOSApp
-        ios-spec-driven install --no-backup
     """
 
     console.print(
@@ -71,68 +73,50 @@ def install(target_dir, ide, no_backup, force):
     )
 
     # Interactive IDE selection if not provided
-    if not ide:
-        console.print("\n[bold cyan]? Select target IDE:[/bold cyan]")
+    if not ides:
+        console.print("\n[bold cyan]? Select target IDEs:[/bold cyan]")
         console.print("  [1] Claude Code")
         console.print("  [2] OpenCode")
         console.print("  [3] Trae IDE")
         console.print("  [4] Agents (.agents/)")
 
-        choice = click.prompt(
-            "\nEnter your choice", type=click.IntRange(1, 4), default=1
-        )
-        ide_map = {1: "claude", 2: "opencode", 3: "trae", 4: "agents"}
-        ide = ide_map[choice]
-        console.print(f"\n[green]✓[/green] Selected: {ide.title()}\n")
+        ide_map = {"1": "claude", "2": "opencode", "3": "trae", "4": "agents"}
+        while True:
+            choice = click.prompt(
+                "\nEnter one or more choices, comma-separated", default="1"
+            )
+            picked = [c.strip() for c in choice.split(",") if c.strip()]
+            if picked and all(c in ide_map for c in picked):
+                break
+            console.print("[red]Enter numbers from 1 to 4, e.g. 1,2[/red]")
+        ides = [ide_map[c] for c in picked]
+        console.print(f"\n[green]✓[/green] Selected: {', '.join(i.title() for i in ides)}\n")
 
+    ides = list(dict.fromkeys(ides))
     target_path = Path(target_dir).resolve()
-    installer = Installer(target_path, ide=ide, backup=not no_backup)
+    installers = [Installer(target_path, ide=ide) for ide in ides]
 
     try:
-        # Check if already installed
-        if installer.is_installed() and not force:
+        installed = [i.ide for i in installers if i.is_installed()]
+        if installed and not force:
             console.print(
-                f"\n[yellow]⚠️  Toolkit already installed in:[/yellow] {target_path}"
+                f"\n[yellow]⚠️  Toolkit already installed for {', '.join(installed)} in:[/yellow] {target_path}"
             )
-            if not click.confirm("Overwrite existing installation?", default=False):
+            if not click.confirm("Update existing installation?", default=False):
                 console.print("[yellow]Installation cancelled[/yellow]")
                 return
 
-        # Install
         console.print(f"\n[cyan]Installing to:[/cyan] {target_path}\n")
 
-        with console.status("[bold green]Installing...") as status:
-            # Backup contract: backup is performed AT MOST ONCE per install.
-            # CLI takes responsibility for the backup so we can show a user-facing
-            # message; install() then sees `backup=False` and skips its own backup.
-            # If user passed --no-backup, neither side backs up.
-            # Backup triggers on ANY existing config dir (not just toolkit-owned),
-            # so user data is always preserved before overwriting.
-            already_backed_up = False
-            if not no_backup and installer.target_config_dir.exists():
-                status.update("[bold yellow]📦 Backing up existing files...")
-                backup_path = installer.backup()
-                console.print(
-                    f"[green]✓[/green] Backup created: [dim]{backup_path.name}[/dim]"
-                )
-                already_backed_up = True
+        for installer in installers:
+            with console.status(f"[bold green]📂 Installing {installer.ide}..."):
+                installer.install()
+            console.print(f"[green]✓[/green] {installer.ide}: files copied")
 
-            # Install: if CLI already backed up, mark force=True so install()
-            # skips guardrail (data is safe in backup dir). install() handles
-            # its own backup only if CLI did not.
-            status.update("[bold green]📂 Copying files...")
-            installer.install(
-                force=force or already_backed_up,
-                backup=not already_backed_up and not no_backup,
-            )
-            console.print("[green]✓[/green] Files copied")
-
-            # Validate
-            status.update("[bold green]🔍 Validating installation...")
             if installer.validate():
-                console.print("[green]✓[/green] Validation passed")
+                console.print(f"[green]✓[/green] {installer.ide}: validation passed")
             else:
-                console.print("[red]✗[/red] Validation failed")
+                console.print(f"[red]✗[/red] {installer.ide}: validation failed")
                 console.print(
                     "\n[red]Installation incomplete. Please check the error messages above.[/red]"
                 )
@@ -143,13 +127,14 @@ def install(target_dir, ide, no_backup, force):
 
         # Show what was installed
         table = Table(show_header=True, header_style="bold cyan")
+        table.add_column("IDE", style="cyan")
         table.add_column("Component", style="cyan")
         table.add_column("Status", justify="center")
 
-        components = installer.get_installed_components()
-        for name, installed in components.items():
-            status_icon = "[green]✓[/green]" if installed else "[red]✗[/red]"
-            table.add_row(name, status_icon)
+        for installer in installers:
+            for name, ok in installer.get_installed_components().items():
+                status_icon = "[green]✓[/green]" if ok else "[red]✗[/red]"
+                table.add_row(installer.ide, name, status_icon)
 
         console.print(table)
 
@@ -181,12 +166,12 @@ def install(target_dir, ide, no_backup, force):
 def uninstall(target_dir, ide, force):
     """Uninstall the toolkit from TARGET_DIR
 
-    This will remove:
-    - .claude/ directory (Claude Code)
-    - .opencode/ directory (OpenCode)
-    - .trae/ directory (Trae IDE)
-    - .agents/ directory (Agents)
-    - Config files (opencode.json, agents.json, .trae/trae.json)
+    Removes only what the installer generated:
+    - The toolkit's skills (your own skills stay)
+    - Config files still identical to the template (settings.json,
+      settings.local.json, opencode.json, agents.json, .trae/trae.json)
+    - The toolkit block of CLAUDE.md / AGENTS.md (Project facts you filled stay)
+    - The config dir, only if nothing else is left in it
 
     Examples:
         ios-spec-driven uninstall
@@ -213,10 +198,12 @@ def uninstall(target_dir, ide, force):
 
     try:
         with console.status("[bold red]Removing files..."):
-            installer.uninstall()
+            kept = installer.uninstall()
 
         console.print("\n[green]✅ Uninstall complete![/green]")
         console.print(f"[dim]Removed from: {target_path}[/dim]\n")
+        for path in kept:
+            console.print(f"[yellow]Kept (changed after install):[/yellow] {path.relative_to(target_path)}")
 
     except Exception as e:
         console.print(f"\n[bold red]❌ Uninstall failed:[/bold red] {e}")

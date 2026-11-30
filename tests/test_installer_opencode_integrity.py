@@ -19,8 +19,8 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
     def test_fresh_opencode_install_validates(self):
         with tempfile.TemporaryDirectory(prefix="installer-opencode-") as tmp:
             target = Path(tmp)
-            inst = Installer(target, ide="opencode", backup=False)
-            inst.install(force=True, backup=False)
+            inst = Installer(target, ide="opencode")
+            inst.install()
             self.assertTrue(inst.validate())
 
             for name in (
@@ -42,9 +42,7 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
         source_skills = ROOT / "src/ios_spec_driven_installer/templates/content/skills"
         with tempfile.TemporaryDirectory(prefix="installer-exec-") as tmp:
             target = Path(tmp)
-            Installer(target, ide="opencode", backup=False).install(
-                force=True, backup=False
-            )
+            Installer(target, ide="opencode").install()
             checked = 0
             for source in source_skills.glob("*/scripts/*"):
                 if not (source.is_file() and os.access(source, os.X_OK)):
@@ -60,9 +58,7 @@ class OpencodeInstallIntegrityTests(unittest.TestCase):
     def test_no_unreplaced_tokens_or_stale_claude_refs(self):
         with tempfile.TemporaryDirectory(prefix="installer-tokens-") as tmp:
             target = Path(tmp)
-            Installer(target, ide="opencode", backup=False).install(
-                force=True, backup=False
-            )
+            Installer(target, ide="opencode").install()
             for md in (target / ".opencode").rglob("*.md"):
                 text = md.read_text(encoding="utf-8")
                 self.assertNotIn("{{IDE_CONFIG_DIR}}", text, f"token left in {md}")

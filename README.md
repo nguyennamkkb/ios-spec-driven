@@ -21,7 +21,7 @@ uvx --from git+https://github.com/nguyennamkkb/ios-spec-driven@dev ios-spec-driv
 | `trae` | `.trae/` |
 | `agents` | `.agents/` |
 
-Không truyền `--ide` thì CLI hỏi. Thư mục cũ được sao lưu thành `.claude.backup.<thời gian>` (bỏ qua bằng `--no-backup`); `--force` ghi đè không hỏi.
+Lặp `--ide` để cài cho nhiều agent trong một lần, ví dụ `--ide claude --ide opencode --ide agents`. Không truyền `--ide` thì CLI hỏi (nhập `1,2` để chọn nhiều). Chạy lại để cập nhật: mỗi skill của toolkit được ghi đè tại chỗ, skill toolkit đã bỏ bị xoá, skill riêng của bạn và phần `## Project facts` trong `CLAUDE.md`/`AGENTS.md` được giữ nguyên; không tạo bản sao lưu. `--force` cập nhật không hỏi.
 
 ## Lệnh khác
 

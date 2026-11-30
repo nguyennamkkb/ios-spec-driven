@@ -2,10 +2,11 @@
 Installation logic for iOS Spec-Driven Toolkit
 """
 
+import json
+import re
 import shutil
 import sys
 from pathlib import Path
-from datetime import datetime
 from typing import Dict, Literal
 
 IDEType = Literal["claude", "opencode", "trae", "agents"]
@@ -14,17 +15,43 @@ IDEType = Literal["claude", "opencode", "trae", "agents"]
 class Installer:
     """Handles installation, uninstallation, and validation of the toolkit"""
 
-    def __init__(self, target_dir: Path, ide: IDEType = "claude", backup: bool = True):
+    # Lists the skills the toolkit installed, so an update can remove the
+    # ones it no longer ships without touching skills the user added.
+    _MANIFEST = "skills/.ios-spec-driven.json"
+
+    # Skills shipped by releases made before the manifest existed. Removed on
+    # the first update of such an install.
+    _LEGACY_SKILLS = (
+        "ios-app-imagery", "ios-architecture", "ios-components", "ios-debug",
+        "ios-design-direction", "ios-execute", "ios-flow", "ios-logic",
+        "ios-onboarding", "ios-prd", "ios-project-docs", "ios-roadmap",
+        "ios-screens", "ios-spec", "ios-swiftui-architect", "ios-trace",
+        "ios-ui-ux", "ios-wireframe",
+        "project-docs-contract", "project-docs-design-direction",
+        "project-docs-experience", "project-docs-feature-screens",
+        "project-docs-flow", "project-docs-flows", "project-docs-fr",
+        "project-docs-functional-requirements", "project-docs-lifecycle",
+        "project-docs-overview", "project-docs-prd", "project-docs-prd-quality",
+        "project-docs-quality-gates", "project-docs-review",
+        "project-docs-roadmap", "project-docs-uc", "project-docs-ui",
+        "project-docs-use-cases", "project-docs-ux-flows",
+        "project-docs-wireframes", "project-docs-workflow",
+    )
+
+    # CLAUDE.md / AGENTS.md: only the text between these markers belongs to
+    # the toolkit; everything outside them (Project facts) is the user's.
+    _GUIDE_START = "<!-- ios-spec-driven:start -->"
+    _GUIDE_END = "<!-- ios-spec-driven:end -->"
+
+    def __init__(self, target_dir: Path, ide: IDEType = "claude"):
         """Initialize installer
 
         Args:
             target_dir: Target directory for installation
             ide: Target IDE ("claude", "opencode", "trae", or "agents")
-            backup: Whether to backup existing files
         """
         self.target_dir = Path(target_dir).resolve()
         self.ide = ide
-        self.backup_enabled = backup
 
         # Get templates directory
         self.templates_dir = Path(__file__).parent / "templates"
@@ -70,22 +97,8 @@ class Installer:
             docs_entry.exists() and arch_entry.exists() and recon_entry.exists()
         )
 
-    def backup(self) -> Path:
-        """Backup existing installation
-
-        Returns:
-            Path to backup directory
-        """
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        backup_dir = self.target_dir / f".{self.ide}.backup.{timestamp}"
-
-        if self.target_config_dir.exists():
-            shutil.copytree(self.target_config_dir, backup_dir)
-
-        return backup_dir
-
-    # Marker file that indicates a previous toolkit installation.
-    # Used to distinguish toolkit-owned dirs from user-owned dirs of the same name.
+    # Marker files that indicate a toolkit installation made before the
+    # manifest existed, so its legacy skills can be removed safely.
     _INSTALL_MARKER_FILES = (
         "skills/mobile-trace/SKILL.md",
         "skills/ios-trace/SKILL.md",  # installs made before the mobile-* rename
@@ -93,13 +106,7 @@ class Installer:
     )
 
     def _looks_like_existing_installation(self) -> bool:
-        """Return True if target_config_dir contains toolkit marker files.
-
-        This is a guardrail to avoid wiping a user-owned directory of the same
-        name (e.g. .opencode/, .claude/, .trae/) that was NOT created by the
-        toolkit. The marker files are the same ones the installer writes, so
-        if any of them are present we can be confident the dir belongs to us.
-        """
+        """Return True if target_config_dir contains toolkit marker files."""
         if not self.target_config_dir.exists():
             return False
         for rel in self._INSTALL_MARKER_FILES:
@@ -107,18 +114,12 @@ class Installer:
                 return True
         return False
 
-    def install(self, force: bool = False, backup: bool = True):
-        """Install toolkit files
+    def install(self):
+        """Install or update toolkit files in place
 
-        Copies content and applies IDE-specific format.
-
-        Args:
-            force: If True, skip marker check and overwrite any existing
-                directory of the same name without confirmation. Use with
-                caution — may destroy user data.
-            backup: If True (default) and a config directory exists,
-                copy it to a timestamped backup dir before rmtree.
-                Set False to skip backup (e.g. in CI clean installs).
+        Each shipped skill directory is replaced as a whole; skills the
+        toolkit no longer ships are removed; everything else in the config
+        directory (the user's own skills, agents, commands) is left alone.
         """
         # Ensure target directory exists
         self.target_dir.mkdir(parents=True, exist_ok=True)
@@ -132,44 +133,79 @@ class Installer:
         if legacy_specs.is_dir() and not new_specs.exists():
             shutil.move(str(legacy_specs), str(new_specs))
 
-        # Remove existing if present — with guardrails to prevent data loss.
-        if self.target_config_dir.exists():
-            # Backup FIRST — before any guardrail or destructive action.
-            # This ensures user data is preserved even if the directory
-            # was not created by this toolkit (e.g. user's own .opencode/).
-            if backup:
-                try:
-                    self.backup()
-                    # Backup successful — override force so guardrail passes.
-                    # Data is safe in the backup dir, no need to refuse.
-                    force = True
-                except Exception as e:
-                    raise RuntimeError(
-                        f"Backup failed: {e}. Aborting install to preserve data. "
-                        "Pass backup=False to skip (NOT recommended for interactive use)."
-                    ) from e
-
-            # Guardrail: if dir is not toolkit-owned AND force is not set,
-            # refuse to delete (no backup was done, data would be lost).
-            if not self._looks_like_existing_installation() and not force:
-                raise RuntimeError(
-                    f"Refusing to delete '{self.target_config_dir}': "
-                    "directory exists but does not contain toolkit marker "
-                    f"files ({', '.join(self._INSTALL_MARKER_FILES)}). "
-                    "It may contain user data. "
-                    "If you are sure you want to install here, pass force=True."
-                )
-
-            shutil.rmtree(self.target_config_dir)
-
         # Create config directory
         self.target_config_dir.mkdir(parents=True, exist_ok=True)
+
+        self._remove_obsolete_skills()
 
         # Copy content (skills)
         self._copy_content()
 
+        self._write_manifest()
+
         # Apply IDE-specific format
         self._apply_format()
+
+    def _shipped_skills(self) -> list:
+        skills_dir = self.content_dir / "skills"
+        if not skills_dir.exists():
+            return []
+        return sorted(p.name for p in skills_dir.iterdir() if p.is_dir())
+
+    def _remove_obsolete_skills(self):
+        """Remove skills a previous install shipped that this one does not."""
+        manifest = self.target_config_dir / self._MANIFEST
+        if manifest.is_file():
+            previous = json.loads(manifest.read_text(encoding="utf-8")).get("skills", [])
+        elif self._looks_like_existing_installation():
+            previous = self._LEGACY_SKILLS
+        else:
+            previous = []
+
+        shipped = set(self._shipped_skills())
+        for name in previous:
+            if name in shipped or Path(name).name != name or name in ("", ".", ".."):
+                continue
+            path = self.target_config_dir / "skills" / name
+            if path.is_dir():
+                shutil.rmtree(path)
+
+    def _write_manifest(self):
+        manifest = self.target_config_dir / self._MANIFEST
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text(
+            json.dumps({"skills": self._shipped_skills()}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    def _write_guide(self, source: Path, target: Path):
+        """Write CLAUDE.md / AGENTS.md, replacing only the toolkit block.
+
+        - No file yet: write the whole template.
+        - File with markers: replace the text between them.
+        - File without markers (made before markers existed): keep its
+          `## Project facts` section under the new block; a file without
+          that section is the user's own, so the block goes on top of it.
+        """
+        template = source.read_text(encoding="utf-8")
+        start = template.index(self._GUIDE_START)
+        end = template.index(self._GUIDE_END) + len(self._GUIDE_END)
+        block = template[start:end]
+
+        if not target.exists():
+            target.write_text(template, encoding="utf-8")
+            return
+
+        current = target.read_text(encoding="utf-8")
+        if self._GUIDE_START in current and self._GUIDE_END in current:
+            cur_start = current.index(self._GUIDE_START)
+            cur_end = current.index(self._GUIDE_END) + len(self._GUIDE_END)
+            updated = current[:cur_start] + block + current[cur_end:]
+        else:
+            facts = re.search(r"^## Project facts\n.*?(?=^## |\Z)", current, re.M | re.S)
+            kept = facts.group(0) if facts else current
+            updated = block + "\n\n" + kept.rstrip("\n") + "\n"
+        target.write_text(updated, encoding="utf-8")
 
 
     def _transform_content_file(
@@ -223,6 +259,8 @@ class Installer:
                 if not skill_dir.is_dir():
                     continue
                 skill_target_dir = skills_target / skill_dir.name
+                if skill_target_dir.exists():
+                    shutil.rmtree(skill_target_dir)
                 skill_target_dir.mkdir(parents=True, exist_ok=True)
 
                 # Copy ALL files inside the skill (not just .md). Subdirs
@@ -275,7 +313,7 @@ class Installer:
 
             # Copy CLAUDE.md to project root (same level as .claude/)
             if (self.format_dir / "CLAUDE.md").exists():
-                shutil.copy2(
+                self._write_guide(
                     self.format_dir / "CLAUDE.md",
                     self.target_dir / "CLAUDE.md",
                 )
@@ -287,7 +325,7 @@ class Installer:
 
             # Copy AGENTS.md to project root (same level as opencode.json)
             if (self.format_dir / "AGENTS.md").exists():
-                shutil.copy2(
+                self._write_guide(
                     self.format_dir / "AGENTS.md",
                     self.target_dir / "AGENTS.md",
                 )
@@ -299,7 +337,7 @@ class Installer:
 
             # Copy AGENTS.md to project root (same level as agents.json)
             if (self.format_dir / "AGENTS.md").exists():
-                shutil.copy2(
+                self._write_guide(
                     self.format_dir / "AGENTS.md",
                     self.target_dir / "AGENTS.md",
                 )
@@ -405,34 +443,85 @@ class Installer:
 
         return True
 
-    def uninstall(self):
-        """Remove toolkit files
+    def uninstall(self) -> list:
+        """Remove only what the installer generated
 
-        Removes:
-        - Config directory (.claude/, .opencode/, .agents/, or .trae/)
-        - Config files (opencode.json, agents.json, or .trae/trae.json)
-        - Behavioral guidelines (CLAUDE.md or AGENTS.md)
+        Removes the toolkit's skills (from the manifest), config files still
+        identical to the template, the toolkit block of CLAUDE.md / AGENTS.md
+        (the file itself only when nothing else is left), then the skills
+        and config dirs if they are empty. Anything the user added stays.
+
+        Returns:
+            Generated files kept because they were changed after install.
         """
-        # Remove config directory
-        if self.target_config_dir.exists():
-            shutil.rmtree(self.target_config_dir)
+        kept = []
+        skills_dir = self.target_config_dir / "skills"
+        manifest = self.target_config_dir / self._MANIFEST
+        if manifest.is_file():
+            names = json.loads(manifest.read_text(encoding="utf-8")).get("skills", [])
+            manifest.unlink()
+        else:
+            names = self._shipped_skills()
+        for name in names:
+            if Path(name).name != name or name in ("", ".", ".."):
+                continue
+            path = skills_dir / name
+            if path.is_dir():
+                shutil.rmtree(path)
 
-        # Remove config files
-        if self.ide == "opencode" and self.target_config_file and self.target_config_file.exists():
-            self.target_config_file.unlink()
-        elif self.ide == "agents" and self.target_config_file and self.target_config_file.exists():
-            self.target_config_file.unlink()
-        elif self.ide == "trae" and self.target_config_file and self.target_config_file.exists():
-            self.target_config_file.unlink()
-        # Remove behavioral guidelines from project root
+        for source, target in self._config_files():
+            if target.is_file():
+                if target.read_bytes() == source.read_bytes():
+                    target.unlink()
+                else:
+                    kept.append(target)
+
+        guide = {"claude": "CLAUDE.md", "opencode": "AGENTS.md", "agents": "AGENTS.md"}.get(self.ide)
+        shared_with = {"opencode": "agents", "agents": "opencode"}.get(self.ide)
+        if guide and not (shared_with and Installer(self.target_dir, ide=shared_with).is_installed()):
+            if not self._remove_guide(self.format_dir / guide, self.target_dir / guide):
+                kept.append(self.target_dir / guide)
+
+        for directory in (skills_dir, self.target_config_dir):
+            if directory.is_dir() and not any(directory.iterdir()):
+                directory.rmdir()
+        return kept
+
+    def _config_files(self) -> list:
+        """(template, installed path) for each config file install writes."""
         if self.ide == "claude":
-            claude_md = self.target_dir / "CLAUDE.md"
-            if claude_md.exists():
-                claude_md.unlink()
-        elif self.ide in ("opencode", "agents"):
-            agents_md = self.target_dir / "AGENTS.md"
-            if agents_md.exists():
-                agents_md.unlink()
+            pairs = [
+                (self.format_dir / name, self.target_config_dir / name)
+                for name in ("settings.json", "settings.local.json")
+            ]
+        else:
+            pairs = [(self.format_dir / self.target_config_file.name, self.target_config_file)]
+        return [(source, target) for source, target in pairs if source.is_file()]
+
+    def _remove_guide(self, source: Path, target: Path) -> bool:
+        """Remove the toolkit block; delete the file if nothing of the user's is left.
+
+        Returns False when the file has no toolkit block and was left alone.
+        """
+        if not target.is_file():
+            return True
+        text = target.read_text(encoding="utf-8")
+        if self._GUIDE_START not in text or self._GUIDE_END not in text:
+            return False
+        start = text.index(self._GUIDE_START)
+        end = text.index(self._GUIDE_END) + len(self._GUIDE_END)
+        rest = (text[:start] + text[end:]).strip()
+
+        template = source.read_text(encoding="utf-8")
+        t_start = template.index(self._GUIDE_START)
+        t_end = template.index(self._GUIDE_END) + len(self._GUIDE_END)
+        template_rest = (template[:t_start] + template[t_end:]).strip()
+
+        if not rest or rest == template_rest:
+            target.unlink()
+        else:
+            target.write_text(rest + "\n", encoding="utf-8")
+        return True
 
     def get_installed_components(self) -> Dict[str, bool]:
         """Get status of installed components

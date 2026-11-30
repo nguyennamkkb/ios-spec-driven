@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (breaking)
 
+- **`install` updates in place instead of wiping and backing up.** Each
+  toolkit skill directory is replaced as a whole, skills the toolkit no longer
+  ships are removed (tracked in `skills/.ios-spec-driven.json`; older installs
+  lose their `ios-*` and `project-docs-*` skills), and everything else in the
+  config dir stays. `CLAUDE.md` / `AGENTS.md` keep their `## Project facts`:
+  only the block between `<!-- ios-spec-driven:start -->` and
+  `<!-- ios-spec-driven:end -->` is rewritten. `--no-backup` is gone and no
+  `.<ide>.backup.<timestamp>` dir is made. `--ide` can be repeated to install
+  for several IDEs in one run.
+- **`uninstall` removes only what the installer generated:** the toolkit's
+  skills, config files still identical to the template, and the toolkit block
+  of `CLAUDE.md` / `AGENTS.md` (the file goes only when nothing else is left;
+  a shared `AGENTS.md` stays while the other IDE is installed). Your own
+  skills, edited config files and Project facts stay, and the config dir is
+  removed only when empty.
 - **`ios-swiftui-architect` is renamed `master-swiftui-architecture`.** Re-run
   `ios-spec-driven install`; the old directory is removed with the rest of the
   toolkit's skills.
