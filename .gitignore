@@ -70,3 +70,6 @@ herdr-context/
 
 # Local architectural blueprints (quick-plan output) — same class as herdr-context/
 /q-plan/
+
+# Skill routing cache (local state)
+/.plans/

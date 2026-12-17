@@ -222,7 +222,7 @@ class RenameTests(unittest.TestCase):
 
     def test_no_tracked_text_still_names_an_old_skill(self):
         old = re.compile(r"(?<![\w.-])ios-(?:" + "|".join(self.OLD_STEMS) + r")(?![\w]|-driven|-shared)")
-        allowed = {"CHANGELOG.md", "src/ios_spec_driven_installer/installer.py", "tests/test_neutral_vocabulary.py"}
+        allowed = {"CHANGELOG.md", "src/ios_spec_driven_installer/installer.py", "tests/test_neutral_vocabulary.py", "tests/test_installer_update.py"}
         files = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0")
         left = []
         for f in files:

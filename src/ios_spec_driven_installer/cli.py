@@ -13,6 +13,37 @@ import importlib.metadata
 
 console = Console()
 
+IDE_NAMES = ("claude", "opencode", "trae", "agents")
+IDE_NUMBERS = {"1": "claude", "2": "opencode", "3": "trae", "4": "agents"}
+IDE_CHOICES = [*IDE_NAMES, *IDE_NUMBERS, "all"]
+
+
+def _normalize_ides(ides):
+    """Expand 'all' and the numbers 1-4 to IDE names, de-duplicated in order."""
+    out = []
+    for ide in ides or ():
+        for name in IDE_NAMES if ide == "all" else (IDE_NUMBERS.get(ide, ide),):
+            if name not in out:
+                out.append(name)
+    return out
+
+
+def _pick_ides_interactive(title, default="1"):
+    """Ask for IDEs by number: one number, or several comma-separated (e.g. 1,2)."""
+    console.print(f"\n[bold cyan]? {title}:[/bold cyan]")
+    console.print("  [1] Claude Code")
+    console.print("  [2] OpenCode")
+    console.print("  [3] Trae IDE")
+    console.print("  [4] Agents (.agents/)")
+    while True:
+        choice = click.prompt("\nEnter one or more choices, comma-separated", default=default)
+        picked = [c.strip() for c in choice.split(",") if c.strip()]
+        if picked and all(c in IDE_NUMBERS for c in picked):
+            ides = _normalize_ides(picked)
+            console.print(f"\n[green]✓[/green] Selected: {', '.join(i.title() for i in ides)}\n")
+            return ides
+        console.print("[red]Enter numbers from 1 to 4, e.g. 1,2[/red]")
+
 # Get version from package metadata
 try:
     __version__ = importlib.metadata.version("ios-spec-driven-installer")
@@ -42,8 +73,8 @@ def main():
     "--ide",
     "ides",
     multiple=True,
-    type=click.Choice(["claude", "opencode", "trae", "agents"]),
-    help="Target IDE (claude, opencode, trae, or agents); repeat to install for several",
+    type=click.Choice(IDE_CHOICES),
+    help="Target IDE by name or number (1=claude, 2=opencode, 3=trae, 4=agents), or all; repeat to install for several",
 )
 @click.option("--force", is_flag=True, help="Update an existing installation without confirmation")
 def install(target_dir, ides, force):
@@ -60,7 +91,8 @@ def install(target_dir, ides, force):
     Examples:
         ios-spec-driven install
         ios-spec-driven install --ide claude
-        ios-spec-driven install --ide claude --ide opencode --ide agents
+        ios-spec-driven install --ide 1 --ide 2
+        ios-spec-driven install --ide all
         ios-spec-driven install ~/MyiOSApp
     """
 
@@ -72,27 +104,11 @@ def install(target_dir, ides, force):
         )
     )
 
-    # Interactive IDE selection if not provided
+    # Interactive IDE selection if not provided: type one number (1) or several, comma-separated (1,2)
     if not ides:
-        console.print("\n[bold cyan]? Select target IDEs:[/bold cyan]")
-        console.print("  [1] Claude Code")
-        console.print("  [2] OpenCode")
-        console.print("  [3] Trae IDE")
-        console.print("  [4] Agents (.agents/)")
+        ides = _pick_ides_interactive("Select target IDEs")
 
-        ide_map = {"1": "claude", "2": "opencode", "3": "trae", "4": "agents"}
-        while True:
-            choice = click.prompt(
-                "\nEnter one or more choices, comma-separated", default="1"
-            )
-            picked = [c.strip() for c in choice.split(",") if c.strip()]
-            if picked and all(c in ide_map for c in picked):
-                break
-            console.print("[red]Enter numbers from 1 to 4, e.g. 1,2[/red]")
-        ides = [ide_map[c] for c in picked]
-        console.print(f"\n[green]✓[/green] Selected: {', '.join(i.title() for i in ides)}\n")
-
-    ides = list(dict.fromkeys(ides))
+    ides = _normalize_ides(ides)
     target_path = Path(target_dir).resolve()
     installers = [Installer(target_path, ide=ide) for ide in ides]
 
@@ -158,12 +174,13 @@ def install(target_dir, ides, force):
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode", "trae", "agents"]),
-    default="claude",
-    help="Target IDE",
+    "ides",
+    multiple=True,
+    type=click.Choice(IDE_CHOICES),
+    help="Target IDE by name or number (1=claude, 2=opencode, 3=trae, 4=agents), or all; repeat for several. Without it, choose by number interactively",
 )
 @click.option("--force", is_flag=True, help="Force uninstall without confirmation")
-def uninstall(target_dir, ide, force):
+def uninstall(target_dir, ides, force):
     """Uninstall the toolkit from TARGET_DIR
 
     Removes only what the installer generated:
@@ -177,28 +194,45 @@ def uninstall(target_dir, ide, force):
         ios-spec-driven uninstall
         ios-spec-driven uninstall ~/MyiOSApp
         ios-spec-driven uninstall --ide trae --force
+        ios-spec-driven uninstall --ide all --force
     """
 
     console.print("[bold red]🗑️  iOS Spec-Driven Toolkit Uninstaller[/bold red]\n")
 
     target_path = Path(target_dir).resolve()
-    installer = Installer(target_path, ide=ide)
-
-    if not installer.is_installed():
+    installers = [Installer(target_path, ide=name) for name in _normalize_ides(ides)] if ides else [
+        Installer(target_path, ide=name) for name in IDE_NAMES
+    ]
+    present = [i for i in installers if i.is_installed()]
+    if not present:
         console.print(f"[yellow]Toolkit is not installed in:[/yellow] {target_path}")
         return
 
+    if not ides:
+        numbers = {name: str(n) for n, name in IDE_NUMBERS.items()}
+        default = ",".join(numbers[i.ide] for i in present)
+        picked = _pick_ides_interactive("Select target IDEs to uninstall", default=default)
+        present = [Installer(target_path, ide=name) for name in picked if Installer(target_path, ide=name).is_installed()]
+        if not present:
+            console.print(f"[yellow]Toolkit is not installed in:[/yellow] {target_path}")
+            return
+
     if not force:
         console.print(
-            f"[yellow]This will remove the toolkit from:[/yellow] {target_path}\n"
+            f"[yellow]This will remove the toolkit for {', '.join(i.ide for i in present)} from:[/yellow] {target_path}\n"
         )
         if not click.confirm("Are you sure?", default=False):
             console.print("[yellow]Uninstall cancelled[/yellow]")
             return
 
     try:
-        with console.status("[bold red]Removing files..."):
-            kept = installer.uninstall()
+        kept = []
+        for installer in present:
+            with console.status(f"[bold red]Removing {installer.ide} files..."):
+                for path in installer.uninstall():
+                    if path not in kept:
+                        kept.append(path)
+            console.print(f"[green]✓[/green] {installer.ide}: removed")
 
         console.print("\n[green]✅ Uninstall complete![/green]")
         console.print(f"[dim]Removed from: {target_path}[/dim]\n")
@@ -214,60 +248,62 @@ def uninstall(target_dir, ide, force):
 @click.argument("target_dir", type=click.Path(), default=".")
 @click.option(
     "--ide",
-    type=click.Choice(["claude", "opencode", "trae", "agents"]),
-    default="claude",
-    help="Target IDE",
+    "ides",
+    multiple=True,
+    type=click.Choice(IDE_CHOICES),
+    help="Target IDE by name or number (1=claude, 2=opencode, 3=trae, 4=agents), or all; repeat for several. Without it, all four are checked",
 )
-def status(target_dir, ide):
+def status(target_dir, ides):
     """Check installation status in TARGET_DIR
 
-    Shows which components are installed and their status.
+    Shows which components are installed and their status, per IDE.
+    Without --ide, all four IDEs are checked.
 
     Examples:
         ios-spec-driven status
         ios-spec-driven status ~/MyiOSApp
+        ios-spec-driven status --ide 2
     """
 
     target_path = Path(target_dir).resolve()
-    installer = Installer(target_path, ide=ide)
+    names = _normalize_ides(ides) or list(IDE_NAMES)
+    config_dir_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae", "agents": ".agents"}
 
-    console.print(f"\n[cyan]Checking installation in:[/cyan] {target_path}")
-    console.print(f"[dim]IDE: {ide.title()}[/dim]\n")
+    for ide in names:
+        installer = Installer(target_path, ide=ide)
+        console.print(f"\n[cyan]Checking installation in:[/cyan] {target_path}")
+        console.print(f"[dim]IDE: {ide.title()}[/dim]\n")
 
-    if installer.is_installed():
-        console.print("[green]✓[/green] Toolkit is installed\n")
+        if installer.is_installed():
+            console.print("[green]✓[/green] Toolkit is installed\n")
 
-        # Show components
-        table = Table(show_header=True, header_style="bold cyan")
-        table.add_column("Component", style="cyan")
-        table.add_column("Status", justify="center")
-        table.add_column("Details", style="dim")
+            table = Table(show_header=True, header_style="bold cyan")
+            table.add_column("Component", style="cyan")
+            table.add_column("Status", justify="center")
+            table.add_column("Details", style="dim")
 
-        components = installer.get_installed_components()
-        details = {
-            "Skills": "30 skills: mobile-spec chain, design, Figma, SwiftUI, Compose",
-            "Workflow Skills": "mobile-prd, master-swiftui-architecture, project-recon entry points",
-            "Config": "IDE settings",
-        }
+            components = installer.get_installed_components()
+            details = {
+                "Skills": "28 skills: mobile-spec chain, design, Figma, SwiftUI, Compose",
+                "Workflow Skills": "mobile-prd, master-swiftui-architecture, project-recon entry points",
+                "Config": "IDE settings",
+            }
 
-        for name, installed in components.items():
-            status_icon = "[green]✓[/green]" if installed else "[red]✗[/red]"
-            detail = details.get(name, "")
-            table.add_row(name, status_icon, detail)
+            for name, installed in components.items():
+                status_icon = "[green]✓[/green]" if installed else "[red]✗[/red]"
+                detail = details.get(name, "")
+                table.add_row(name, status_icon, detail)
 
-        console.print(table)
+            console.print(table)
 
-        # Version info
-        config_dir_map = {"claude": ".claude", "opencode": ".opencode", "trae": ".trae", "agents": ".agents"}
-        config_dir = config_dir_map.get(ide, ".trae")
-        console.print(f"\n[dim]Version: {__version__}[/dim]")
-        console.print(f"[dim]IDE: {ide.title()}[/dim]")
-        console.print(f"[dim]Location: {target_path / config_dir}[/dim]\n")
-
-    else:
-        console.print("[yellow]✗[/yellow] Toolkit is not installed\n")
-        console.print("[cyan]To install, run:[/cyan]")
-        console.print(f"  ios-spec-driven install {target_path}\n")
+            config_dir = config_dir_map.get(ide, ".trae")
+            console.print(f"\n[dim]Version: {__version__}[/dim]")
+            console.print(f"[dim]IDE: {ide.title()}[/dim]")
+            console.print(f"[dim]Location: {target_path / config_dir}[/dim]\n")
+        else:
+            console.print("[yellow]✗[/yellow] Toolkit is not installed\n")
+            console.print("[cyan]To install, run:[/cyan]")
+            console.print(f"  ios-spec-driven install {target_path}\n")
 
 
 @main.command()

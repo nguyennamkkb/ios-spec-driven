@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (breaking)
 
+- **CLAUDE.md / AGENTS.md slimmed to one shared guide template.** The three
+  per-IDE copies (106 lines, ~9.2k characters, already drifting apart) are
+  replaced by a single `templates/formats/guide.md` (44 lines): the generic
+  coding guidelines survive as a five-step working rule (Reasoning → Evidence
+  → Options → Solution → Execute & verify) where Solution is the best option
+  by long-term and prior user direction, not merely the smallest; the spec
+  rules keep only the hard constraints whose owner is not a skill/convention,
+  and each toolkit skill is one line. The installer generates `CLAUDE.md`/`AGENTS.md` from it,
+  swapping only the title heading; an update rewrites just the marked block,
+  so existing Project facts survive and the next install shrinks old guides.
+- **One install command, choose the agents by number.** `install` keeps its
+  numbered prompt (type `1`, or several comma-separated like `1,2`); `--ide`
+  now also accepts the numbers `1`–`4` and `all`. `uninstall` accepts the same
+  selection (interactive by number when no `--ide` is given, defaulting to the
+  agents actually installed), and `status` without `--ide` now reports all
+  four agents instead of only Claude.
+
 - **Steps 3 and 4 swap names and merge into one document per screen (spec conventions
   v1.13).** Step 3 is now `mobile-wireframe`: one semantic document per screen in
   `spec/03-wireframes/WF-SCR-NN-<slug>.md` (inventory, blocks, information grid, content slots,
@@ -61,6 +78,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the features they unlock and the offer moment, plus a funnel with targets
   for `paywall-view`, `purchase` and `renewal`. `Access: plus` on a screen
   block requires a selling product. `trace.py` checks all of it.
+
+### Added
+
+- **`revenuecat-purchases` skill.** Integrates iOS subscriptions with
+  RevenueCat behind an `EntitlementStore` protocol (StoreKit 2 fallback,
+  paywall ViewModel, restore, trial/offline/expiry handling, UI-test mocks).
+  The toolkit now ships 28 skills.
 
 ## [4.0.0] - 2026-11-06
 

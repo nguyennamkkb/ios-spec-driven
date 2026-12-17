@@ -135,6 +135,68 @@ class InstallerUpdateTests(unittest.TestCase):
         self.assertEqual(again.exit_code, 0, again.output)
         self.assertEqual(list(self.target.glob(".*.backup.*")), [])
 
+    def test_cli_install_prompt_accepts_one_or_several_numbers(self):
+        result = CliRunner().invoke(main, ["install", str(self.target)], input="2\n")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertTrue((self.target / ".opencode/skills/mobile-prd/SKILL.md").is_file())
+        self.assertFalse((self.target / ".claude").exists())
+
+        other = self.target / "second"
+        result = CliRunner().invoke(main, ["install", str(other)], input="1, 4\n")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertTrue((other / ".claude/skills/mobile-prd/SKILL.md").is_file())
+        self.assertTrue((other / ".agents/skills/mobile-prd/SKILL.md").is_file())
+        self.assertFalse((other / ".opencode").exists())
+
+    def test_cli_ide_by_number_all_and_status(self):
+        result = CliRunner().invoke(main, ["install", str(self.target), "--ide", "all", "--force"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        for dot in (".claude", ".opencode", ".trae", ".agents"):
+            self.assertTrue((self.target / dot / "skills/mobile-prd/SKILL.md").is_file(), dot)
+
+        result = CliRunner().invoke(main, ["status", str(self.target)])
+        self.assertEqual(result.exit_code, 0, result.output)
+        for label in ("Claude", "Opencode", "Trae", "Agents"):
+            self.assertIn(label, result.output)
+
+        result = CliRunner().invoke(main, ["status", str(self.target), "--ide", "2"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("Opencode", result.output)
+        self.assertNotIn("Trae", result.output)
+
+    def test_cli_uninstall_by_number(self):
+        CliRunner().invoke(main, ["install", str(self.target), "--ide", "1", "--ide", "2"])
+        result = CliRunner().invoke(main, ["uninstall", str(self.target)], input="2\ny\n")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertFalse((self.target / ".opencode/skills/mobile-prd/SKILL.md").exists())
+        self.assertTrue((self.target / ".claude/skills/mobile-prd/SKILL.md").is_file())
+
+        result = CliRunner().invoke(main, ["uninstall", str(self.target), "--ide", "all", "--force"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertFalse((self.target / ".claude/skills/mobile-prd/SKILL.md").exists())
+
+    def test_guides_come_from_one_slim_template(self):
+        # CLAUDE.md / AGENTS.md are generated from the single shared guide
+        # template (only the title heading differs); no per-IDE copy remains
+        # to drift, and the template stays short enough to load every session.
+        template = ROOT / "src/ios_spec_driven_installer/templates/formats/guide.md"
+        text = template.read_text(encoding="utf-8")
+        self.assertLess(len(text.splitlines()), 50)
+        self.assertLess(len(text), 4000)
+        for rule in ("Reasoning", "Evidence", "Options", "Solution", "Execute & verify"):
+            self.assertIn(f"**{rule}:**", text)
+        for ide_dir in ("claude", "agents", "opencode"):
+            self.assertFalse((template.parent / ide_dir / "CLAUDE.md").exists())
+            self.assertFalse((template.parent / ide_dir / "AGENTS.md").exists())
+
+        Installer(self.target, ide="claude").install()
+        Installer(self.target, ide="opencode").install()
+        claude_guide = (self.target / "CLAUDE.md").read_text(encoding="utf-8")
+        agents_guide = (self.target / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("# CLAUDE.md", claude_guide)
+        self.assertEqual(claude_guide.replace("# CLAUDE.md", "# AGENTS.md", 1), agents_guide)
+        self.assertEqual(claude_guide.count("<!-- ios-spec-driven:start -->"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

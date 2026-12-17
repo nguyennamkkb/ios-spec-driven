@@ -59,6 +59,9 @@ class Installer:
         # Source paths
         self.content_dir = self.templates_dir / "content"
         self.format_dir = self.templates_dir / "formats" / ide
+        # One shared guide template for CLAUDE.md / AGENTS.md; _write_guide
+        # only swaps its "# AGENTS.md" title for the target file's name.
+        self.guide_template = self.templates_dir / "formats" / "guide.md"
 
         # Target paths based on IDE
         if ide == "claude":
@@ -187,7 +190,9 @@ class Installer:
           `## Project facts` section under the new block; a file without
           that section is the user's own, so the block goes on top of it.
         """
-        template = source.read_text(encoding="utf-8")
+        template = source.read_text(encoding="utf-8").replace(
+            "# AGENTS.md", f"# {target.name}", 1
+        )
         start = template.index(self._GUIDE_START)
         end = template.index(self._GUIDE_END) + len(self._GUIDE_END)
         block = template[start:end]
@@ -312,9 +317,9 @@ class Installer:
                 )
 
             # Copy CLAUDE.md to project root (same level as .claude/)
-            if (self.format_dir / "CLAUDE.md").exists():
+            if self.guide_template.exists():
                 self._write_guide(
-                    self.format_dir / "CLAUDE.md",
+                    self.guide_template,
                     self.target_dir / "CLAUDE.md",
                 )
 
@@ -324,9 +329,9 @@ class Installer:
                 shutil.copy2(self.format_dir / "opencode.json", self.target_config_file)
 
             # Copy AGENTS.md to project root (same level as opencode.json)
-            if (self.format_dir / "AGENTS.md").exists():
+            if self.guide_template.exists():
                 self._write_guide(
-                    self.format_dir / "AGENTS.md",
+                    self.guide_template,
                     self.target_dir / "AGENTS.md",
                 )
 
@@ -336,9 +341,9 @@ class Installer:
                 shutil.copy2(self.format_dir / "agents.json", self.target_config_file)
 
             # Copy AGENTS.md to project root (same level as agents.json)
-            if (self.format_dir / "AGENTS.md").exists():
+            if self.guide_template.exists():
                 self._write_guide(
-                    self.format_dir / "AGENTS.md",
+                    self.guide_template,
                     self.target_dir / "AGENTS.md",
                 )
 
@@ -479,7 +484,7 @@ class Installer:
         guide = {"claude": "CLAUDE.md", "opencode": "AGENTS.md", "agents": "AGENTS.md"}.get(self.ide)
         shared_with = {"opencode": "agents", "agents": "opencode"}.get(self.ide)
         if guide and not (shared_with and Installer(self.target_dir, ide=shared_with).is_installed()):
-            if not self._remove_guide(self.format_dir / guide, self.target_dir / guide):
+            if not self._remove_guide(self.guide_template, self.target_dir / guide):
                 kept.append(self.target_dir / guide)
 
         for directory in (skills_dir, self.target_config_dir):
