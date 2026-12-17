@@ -72,4 +72,4 @@ Interactions:
 - The permission step has `S-default`, `S-permission`, `S-success`, `S-error`, and declining still continues.
 - The primary action and Skip remain reachable at the largest text size; continuing does not rely on a swipe gesture alone.
 - `screen-reader` reads the progress ("Step x of N") and a clear label for every control.
-- Series review (4c, after the last onboarding step is drawn): `screenshot` every onboarding frame and compare them side by side — same region order, title above description, one alignment, one progress form in one place, Back / Skip / action in the same place; no step label beside the progress, no description restating the title, no note repeating what the screen shows. A drifting step is fixed before 4d.
+- Series review (after the last onboarding step is drawn): `screenshot` every onboarding frame and compare them side by side — same region order, title above description, one alignment, one progress form in one place, Back / Skip / action in the same place; no step label beside the progress, no description restating the title, no note repeating what the screen shows. A drifting step is fixed before sync.

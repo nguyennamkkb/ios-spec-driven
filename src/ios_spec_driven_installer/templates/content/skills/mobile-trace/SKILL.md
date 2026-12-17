@@ -9,7 +9,7 @@ Position in the chain: **utility, any step** · Writes `spec/00-registry.md`, `s
 
 This skill writes no spec content. It runs a script that answers with certainty the questions a model tends to miscount: which ID has no screen, which screen has no wireframe, which FR has no task, which declared target has no surface, which file was written from an old version of its upstream. The seven writing skills run this script at the start (gate) and end (scan) of every step; the user can also call it directly.
 
-The chain it checks, in order: `00-market.md` (optional, `mobile-prd` step A) → `01-prd.md` → `02-design-direction.md` → `03-screens/` → `04-wireframes/` → `05-flows.md` → `06-logic/` → `07-roadmap.md`.
+The chain it checks, in order: `00-market.md` (optional, `mobile-prd` step A) → `01-prd.md` → `02-design-direction.md` → `03-wireframes/` → `04-screens/_assets.md` → `05-flows.md` → `06-logic/` → `07-roadmap.md`.
 
 ## Before you start
 
@@ -23,13 +23,14 @@ The chain it checks, in order: `00-market.md` (optional, `mobile-prd` step A) �
 |---|---|
 | Scan and check everything, write `00-registry.md` + `00-matrix.md` | `python3 SKILL_DIR/scripts/trace.py scan` |
 | Only report errors up to one layer | `python3 SKILL_DIR/scripts/trace.py scan --layer 3` |
-| Check approval gates | `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-screens` |
+| Also verify the Figma mapping against a read-only snapshot | `python3 SKILL_DIR/scripts/trace.py scan --figma snapshot.json` — fails on claimed node ids that no longer exist, frames no document claims, and nodes claimed by two screens (`[figma-map]`) |
+| Check approval gates | `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-wireframes` |
 | Go/no-go for building | `python3 SKILL_DIR/scripts/trace.py ready` — one line per condition; exit code 1 and the blocking list when the spec is not buildable |
 | Next ID | `python3 SKILL_DIR/scripts/trace.py next-id F` (or `SCR-05.B`, `FL-02.E`, `FR-018.AC`, `PH-09.T`, `CR`) |
 | Context / impact of one ID | `python3 SKILL_DIR/scripts/trace.py context SCR-05` |
 | Write `status: stale` into drifted files | `python3 SKILL_DIR/scripts/trace.py mark-stale` (only after the user agrees) |
 
-`scan` infers the current layer from the files present (once `03-screens/` exists it checks up to layer 3), so errors like "SCR has no wireframe" do not appear before the wireframe step.
+`scan` infers the current layer from the files present (once `03-wireframes/` exists it checks up to layer 3; once `04-screens/_assets.md` exists, layer 4), so errors like "state has no Figma node id" do not appear before the drawing step.
 
 `gate 00-market` passes when `01-prd.md` says `market: skipped` — research was skipped on purpose, so there is no file to approve.
 
@@ -57,21 +58,21 @@ Every line starts with a tag. Group them like this:
 | IDs | `[orphan]`, `[field]`, `[sub-item]`, `[duplicate]`, `[undefined]`, `[vanished]`, `[deprecated]` | the skill that owns the file |
 | Market / PRD mode | `[prd]` (`market:` does not match whether `00-market.md` exists) | `mobile-prd` |
 | Targets and surfaces | `[target]` in `01-prd.md` (unknown or missing `phone`, undeclared `Target:`, target with no `F`) | `mobile-prd` |
-| | `[target]` on a screen (undeclared `Surface:`, target with no `SCR`) | `mobile-screens` |
+| | `[target]` on a screen (undeclared `Surface:`, target with no `SCR`) | `mobile-wireframe` |
 | | `[target] … has no roadmap task` | `mobile-roadmap` |
 | Releases | `[release]` on an `F` (Must not in `MVP`, Won't with a release; a missing `Release:` shows as `[field]`) | `mobile-prd` |
 | | `[release] … ships in MVP but its tasks only sit in …` | `mobile-roadmap` |
 | KPI | `[kpi]` (KPI not measured by any `F`) | `mobile-prd` (add `KPI:` to a feature, or drop the KPI) |
-| Coverage | `[coverage]` — F without screen → `mobile-screens`; SCR without wireframe, a state without its WF.S, or unused DD/TOK → `mobile-wireframe`; SCR.B, non-default WF.S, FBK, TIP, open-app / data-entry edge or Must/Should F without FR, FR without AC → `mobile-logic`; FR, CMP or SCR without task → `mobile-roadmap` | as listed |
-| Screens | `[order]` (read from the inventory `Order` column: splash first, consecutive onboarding, exactly one `Kind: home`, inner screens after home; missing Order/Name columns or rows), `[onboarding]` (not 7–13 onboarding screens) | `mobile-screens` with `mobile-onboarding` |
-| Screen data | `[states]` (`## States` without `default` in every declared appearance (13.3), a `largest-text` row (it is a 4c check), a widget without `placeholder`, bad state or undeclared appearance), `[copy]` (key not `area.screen.element`), `[appearance]` (`appearances:` not `dark|light`) | `mobile-screens` / `mobile-design-direction` |
+| Coverage | `[coverage]` — F without screen, a screen without its wireframe document, a capability without its states, or unused DD/TOK → `mobile-wireframe`; SCR.B, non-default WF.S, FBK, TIP, open-app / data-entry edge or Must/Should F without FR, FR without AC → `mobile-logic`; FR, CMP or SCR without task → `mobile-roadmap` | as listed |
+| Screens | `[order]` (read from the inventory `Order` column as written: unique and strictly increasing, splash first, consecutive onboarding, exactly one `Kind: home`, inner screens after home; missing Order/Name columns or rows), `[onboarding]` (not 7–13 onboarding screens) | `mobile-wireframe` with `mobile-onboarding` |
+| Screen data | `[states]` (no `WF.S` for `default`, or `default` missing a declared appearance (13.3), a `largest-text` state (it is a step‑4 check), a widget without `placeholder`, a capability whose states are missing — camera without permission, storage without saving/save-error, network without offline/error, search without no-results, list/grid without loading/empty/error — bad state or undeclared appearance), `[copy]` (key not `area.screen.element`), `[appearance]` (`appearances:` not `dark\|light`) | `mobile-wireframe` / `mobile-design-direction` |
 | Figma | `[figma]` at layer 2 (no `figma:` frontmatter, DD without ≥ 2 `Evidence:` node ids, colour row or `TOK` without its variable, `CMP` without its node id) | `mobile-design-direction` |
 | | `[proof]` (no `### Direction proof`, fewer than 3 proof screens, a row without its `F`, `DD` or Light/Dark node id; warning: a `DD` no proof screen shows) | `mobile-design-direction` |
-| | `[figma]` at layer 4 (screen without `Figma:` section id, `## States` row without a standard frame name or node id, empty `## Figma index`) | `mobile-wireframe` (step 4d) |
+| | `[figma]` at layer 4 (screen without `Figma:` section id, `WF.S` without a standard frame name or node id, empty `## Figma index`) and `[figma-map]` (only with `--figma snapshot.json`: claimed node id missing from the file, unclaimed `SCR/FBK/TIP` frame, node claimed by two screens, frame outside its screen's section) | `mobile-screens` (sync) |
 | Direction | `[direction]` (Direction check without a DD or `Vocabulary: PRD §8` line, `built_from` without the design direction, Direction brief missing a DD) | `mobile-design-direction` for the brief, otherwise the file's owner |
-| Naming | `[naming]` on a screen (no `Name:`, name differs from the inventory, duplicate name) | `mobile-screens` |
-| | `[naming]` on a wireframe (file not named `WF-SCR-NN-<slug>.md` like its screen) | `mobile-wireframe` |
-| Assets | `[asset]` (image slot without `AST`, missing `Source:` or spec line, invalid aspect, generated prompt with hex outside the Imagery palette, onboarding wireframe without an image) | `mobile-wireframe` (palette: `mobile-design-direction`) |
+| Naming | `[naming]` on a screen (no `Name:`, name differs from the inventory, duplicate name) | `mobile-wireframe` |
+| | `[naming]` on a wireframe (file not named `03-wireframes/WF-SCR-NN-<slug>.md` with the slug from the screen `Name:`) | `mobile-wireframe` |
+| Assets | `[asset]` (image slot without `AST`, missing `Source:` or spec line, invalid aspect, generated prompt with hex outside the Imagery palette, onboarding wireframe without an image) | `mobile-wireframe` for slots, `mobile-screens` for `_assets.md` (palette: `mobile-design-direction`) |
 | Logic | `[data]` (FR without `Data:`, `Data:` naming a non-DM or an undefined id, an FR that says `none` but persists something), `[diagram]` (missing `## Logic diagram` / `## Diagram`, a non-mermaid block, an ID that the spec does not define, or a state/edge/entity the map leaves out), `[ears]` (an FR with several conditional clauses) | `mobile-logic` |
 | Change requests | `[CR]` — an open CR on an approved file is an **error**, and `gate` fails on any file an open CR affects | the user accepts or rejects the CR first |
 | Flow | `[flow]` (screen not in any edge, unreachable, dead end incl. a sheet with no way out, a wireframe interaction `→ SCR-NN` with no edge) | `mobile-flow` |

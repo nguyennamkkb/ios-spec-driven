@@ -5,7 +5,7 @@ description: Step 2/7 of the mobile spec set (iOS or Android) — the project-wi
 
 # mobile-design-direction — Design direction from Figma
 
-Position in the chain: **step 2/7** · Reads `spec/00-market.md` (when researched), `spec/01-prd.md` and the Figma file · Writes `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md` and the Figma file's foundations and components · Next step: `mobile-screens`.
+Position in the chain: **step 2/7** · Reads `spec/00-market.md` (when researched), `spec/01-prd.md` and the Figma file · Writes `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md` and the Figma file's foundations and components · Next step: `mobile-wireframe`.
 
 The direction starts from what exists, in one of two forms: **the product's own drawn screens**, or — when nothing of this product is drawn yet — **a read-only reference file**, another product whose style this one inherits. Either way the output is the same: foundations and components that live in the product's Figma file, and principles that let every later screen be decided the same way. Appearance goes Figma → spec, never the other way (conventions 13.2); a reference lends appearance only, never content, screens or flow (13.2 rule 5). The direction **never specifies a product screen** — wireframes in step 4 call `DD`, `TOK` and `CMP` by name, so everything here needs an ID and a meaningful name — and it **never asks the user to draw**: the three proof screens (step 7) are where the borrowed or clustered values are judged and where the user decides.
 
@@ -74,7 +74,7 @@ Write `### Interaction rules` under `## 2. Visual positioning` (`direction-metho
 
 ### 6. Imagery
 
-Name the imagery already in the file (node ids) and decide the treatment for images not drawn yet — **one style** from the `asset-generator` skill's `references/style-library.md` §2 (its tone table is in `mobile-onboarding` `references/visual-patterns.md` §5), the recurring character or mascot with its sheet (or none), and the app's visual metaphors. Propose an **Imagery palette** of 2–5 hex values from the draft colours — `Ground` is the screen background the images sit on — and **ask the user to confirm it**; the proof assets and the generated image prompts (`04-wireframes/_assets.md`) may use only these.
+Name the imagery already in the file (node ids) and decide the treatment for images not drawn yet — **one style** from the `asset-generator` skill's `references/style-library.md` §2 (its tone table is in `mobile-onboarding` `references/visual-patterns.md` §5), the recurring character or mascot with its sheet (or none), and the app's visual metaphors. Propose an **Imagery palette** of 2–5 hex values from the draft colours — `Ground` is the screen background the images sit on — and **ask the user to confirm it**; the proof assets and the generated image prompts (`04-screens/_assets.md`) may use only these.
 
 ### 7. Proof screens — three key screens drawn with the draft
 
@@ -120,7 +120,7 @@ Copy `SKILL_DIR/assets/02-components.template.md` to `spec/02-components.md`. On
 
 ### 14. Direction brief
 
-Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the direction in one line, the three signatures, every `DD` on its own line as `DD-NN — <its arbitration sentence>` (mobile-trace fails a brief that misses a DD), the anti-goals, the interaction rules in one line each, the signature motifs, and the `TOK` and `CMP` names by group. It is written after the proof and the lock, so it already carries what they changed. `mobile-screens` and `mobile-wireframe` re-read it before every file and every Figma screen, and it goes verbatim into every subagent brief (conventions 14).
+Last, write `### Direction brief` under `## 2. Visual positioning` (≤ 20 lines): the direction in one line, the three signatures, every `DD` on its own line as `DD-NN — <its arbitration sentence>` (mobile-trace fails a brief that misses a DD), the anti-goals, the interaction rules in one line each, the signature motifs, and the `TOK` and `CMP` names by group. It is written after the proof and the lock, so it already carries what they changed. `mobile-wireframe` and `mobile-screens` re-read it before every document and every Figma screen, and it goes verbatim into every subagent brief (conventions 14).
 
 ### 15. What Figma still has to draw
 
@@ -157,7 +157,7 @@ Write `spec/00-figma-todo.md` (conventions 13.5): one row per gap found here —
 
 1. Set `status: review` on both spec files (never `approved` yourself). Run `python3 SKILL_DIR/scripts/trace.py scan --layer 02` and fix every error in these files, including `[figma]`, `[foundation]` and `[proof]`.
 2. Present: the Figma file and what was written into it, the three proof screens side by side in every declared appearance with their scorecard and what they changed in the system, the direction and Identity Statement, the DD list (one line each), TOK count per group, the CMP list, interaction rules, per-target overrides, the open rows of `00-figma-todo.md`, open questions.
-3. Stop and wait for approval. Only when the user agrees set `status: approved`. Next step: `mobile-screens`.
+3. Stop and wait for approval. Only when the user agrees set `status: approved`. Next step: `mobile-wireframe`.
 4. Never change product scope here (features, intents, data, permissions) — that is the PRD's. Missing information in the PRD (no accessibility NFR, a paid plan with no entitlement list, a feature a drawn screen suggests)? Do not add it yourself — record a `CR` in `spec/00-change-requests.md` (conventions 10.2).
 
 ## Common traps

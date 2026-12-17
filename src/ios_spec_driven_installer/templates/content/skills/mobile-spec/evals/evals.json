@@ -10,7 +10,7 @@
     {
       "id": 2,
       "prompt": "Continue the spec.",
-      "expected_output": "Agent runs trace.py scan from the mobile-trace skill, reads 00-registry.md, shows the status table, finds that 02-design-direction.md is in review and asks the user to approve it before invoking mobile-screens; it does not set approved itself.",
+      "expected_output": "Agent runs trace.py scan from the mobile-trace skill, reads 00-registry.md, shows the status table, finds that 02-design-direction.md is in review and asks the user to approve it before invoking mobile-wireframe; it does not set approved itself.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md"
@@ -19,11 +19,11 @@
     {
       "id": 3,
       "prompt": "Where are we with the spec? Anything outdated?",
-      "expected_output": "Status table for all 7 steps; reports the stale screen files whose built_from is older than the current design direction and asks whether to re-run mobile-screens or mark them stale; lists open CRs without accepting them.",
+      "expected_output": "Status table for all 7 steps; reports the stale screen files whose built_from is older than the current design direction and asks whether to re-run mobile-wireframe or mark them stale; lists open CRs without accepting them.",
       "files": [
         "spec/01-prd.md",
         "spec/02-design-direction.md",
-        "spec/03-screens/"
+        "spec/03-wireframes/"
       ]
     },
     {

@@ -130,7 +130,7 @@ background, theme, or structure than the first screen, causing a visible flash.
 | Spec surface | What to write |
 |---|---|
 | `05-flows.md` entry edges + launch-time `NFR` | One `ENTRY:first-launch` / `ENTRY:launch` edge per launch condition with its destination; time budget (<~2s) in the NFR; failure-fallback edge with recovery action |
-| `03-screens/_inventory.md` › Splash and onboarding | List at most: launch screen (not an SCR), gate (if branching), splash only if justified, onboarding entry as first-run destination |
+| `03-wireframes/_inventory.md` › Splash and onboarding | List at most: launch screen (not an SCR), gate (if branching), splash only if justified, onboarding entry as first-run destination |
 | Splash / gate `SCR` › Functional blocks | Gate: entry condition, route table, time budget, fallback; splash only if kept: justification, max duration, skip path |
 | `WF-SCR` › States | Launch check states: loading (checking), success (routed), error (timed out → fallback); no stranded checking state |
 | `FR` acceptance criteria | No-splash acceptance for fast cold starts; fallback fires on timeout/failure |

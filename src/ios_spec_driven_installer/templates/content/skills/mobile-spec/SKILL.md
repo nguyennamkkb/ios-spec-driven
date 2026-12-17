@@ -1,6 +1,6 @@
 ---
 name: mobile-spec
-description: Entry point and orchestrator of the mobile spec set (iOS or Android) (mobile-prd → mobile-design-direction → mobile-screens → mobile-wireframe → mobile-flow → mobile-logic → mobile-roadmap). Starts a new spec, resumes an interrupted one at the right step, reports where the spec stands (approved / in review / not started, stale files, open change requests) and hands off to the skill that owns the next step. Use whenever the user wants to start an iOS app spec or project docs, continue or resume the spec, asks "what's next", "where are we", "status of the spec", or calls /mobile-spec.
+description: Entry point and orchestrator of the mobile spec set (iOS or Android) (mobile-prd → mobile-design-direction → mobile-wireframe → mobile-screens → mobile-flow → mobile-logic → mobile-roadmap). Starts a new spec, resumes an interrupted one at the right step, reports where the spec stands (approved / in review / not started, stale files, open change requests) and hands off to the skill that owns the next step. Use whenever the user wants to start an iOS app spec or project docs, continue or resume the spec, asks "what's next", "where are we", "status of the spec", or calls /mobile-spec.
 ---
 
 # mobile-spec — Start, resume and route the spec
@@ -13,8 +13,8 @@ This skill writes no spec content. It decides **which step comes next** and invo
 |---|---|---|---|
 | 1 | `mobile-prd` | `spec/00-market.md` (optional), `spec/01-prd.md` | approve market file · approve PRD |
 | 2 | `mobile-design-direction` (+ `asset-generator`) | `spec/02-design-direction.md`, `spec/02-components.md`, `spec/00-figma-todo.md`; foundations, components and three proof screens in Figma | confirm the Imagery palette · confirm the three proof screens and the style anchor image · confirm the drawn proof with the foundations and components · approve |
-| 3 | `mobile-screens` (+ `mobile-onboarding`) | `spec/03-screens/` (inventory with order, names, FBK and TIP, then one file per screen with states and copy: splash → 7–13 onboarding → home → inner) | approve inventory · approve screens |
-| 4 | `mobile-wireframe` (+ `mobile-onboarding`, `asset-generator`) | per screen: 4a brief `spec/04-wireframes/WF-SCR-NN-<slug>.md` → 4b draw in Figma → 4c self-review → 4d sync node ids; `_assets.md` | review splash + onboarding · approve |
+| 3 | `mobile-wireframe` (+ `mobile-onboarding`) | `spec/03-wireframes/` (inventory with order, names, FBK and TIP, then one semantic document per screen `WF-SCR-NN-<slug>.md` with blocks, information grid, capability states and copy: splash → 7–13 onboarding → home → inner) | approve inventory · approve wireframes |
+| 4 | `mobile-screens` (+ `mobile-onboarding`, `asset-generator`) | draws each document in Figma (one frame per `WF.S` in its `SCR-NN` section) → self-review → sync node ids back into the document; `04-screens/_assets.md` | review splash + onboarding · approve drawn set |
 | 5 | `mobile-flow` | `spec/05-flows.md`; prototype links and the flow board `00 · Flow · Overall map` in Figma | approve |
 | 6 | `mobile-logic` | `spec/06-logic/` | approve |
 | 7 | `mobile-roadmap` | `spec/07-roadmap.md` | approve, then hand off to `/q-plan` |
@@ -27,7 +27,7 @@ Trace commands below use the copy shipped with `mobile-trace`: `python3 {{IDE_CO
 
 1. No `spec/` folder → **new spec**, go to section 2.
 2. Otherwise run `trace.py scan` and read `spec/00-registry.md` (Files table: version, status, drift) and `spec/00-matrix.md` (coverage, errors).
-3. Map files to steps: `00-market` + `01-prd` → 1 · `02-design-direction` + `02-components` → 2 · `03-screens/` → 3 · `04-wireframes/` → 4 · `05-flows` → 5 · `06-logic/` → 6 · `07-roadmap` → 7.
+3. Map files to steps: `00-market` + `01-prd` → 1 · `02-design-direction` + `02-components` → 2 · `03-wireframes/` → 3 · `04-screens/_assets.md` → 4 · `05-flows` → 5 · `06-logic/` → 6 · `07-roadmap` → 7.
 4. The **current step** is the first step whose files are missing or not all `approved`. Within it:
    - files in `review` → the step is waiting for the user: present what is ready and ask for approval (or the requested changes);
    - files in `draft`, or missing → the step is unfinished: invoke its skill to continue;
@@ -54,7 +54,7 @@ Trace commands below use the copy shipped with `mobile-trace`: `python3 {{IDE_CO
 |---|---|---|---|---|
 | 1 | mobile-prd | 00-market, 01-prd | approved | — |
 | 2 | mobile-design-direction | 02-design-direction | review | waiting for your approval |
-| 3 | mobile-screens | 03-screens/ | not started | blocked by step 2 |
+| 3 | mobile-wireframe | 03-wireframes/ | not started | blocked by step 2 |
 ``
 
 Add one line each for: scan errors per layer, stale files, open CRs, the open rows of `spec/00-figma-todo.md`, the Figma connection (`figma_status`) when step 2, 3, 4 or 5 is next, and — once step 7 is approved — how many `<…>` values are still unfilled under `## Project facts` in the project guide (`CLAUDE.md` / `AGENTS.md`).

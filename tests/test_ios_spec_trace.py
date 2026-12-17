@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / "tools" / "ios-spec-shared"
 TRACE = SHARED / "trace.py"
 SKILLS = ROOT / "src" / "ios_spec_driven_installer" / "templates" / "content" / "skills"
-SPEC_SKILLS = ["mobile-prd", "mobile-design-direction", "mobile-screens", "mobile-wireframe",
+SPEC_SKILLS = ["mobile-prd", "mobile-design-direction", "mobile-wireframe", "mobile-screens",
                "mobile-flow", "mobile-logic", "mobile-roadmap", "mobile-trace"]
 FOUNDATIONS = (
     "### Color palette\n\n| Token | Role | Light | Dark | Against | Min | Figma |\n|---|---|---|---|---|---|---|\n"
@@ -86,9 +86,9 @@ PROOF = ("\n### Direction proof\n\n| Screen | Role | Serves | Proves | Light | D
          "| First Insight | emotional peak | F-01 | DD-01 | 5:5 | 5:6 | pass |\n")
 
 N_ONB = 7  # onboarding screens SCR-01..SCR-07; home is SCR-08, the widget SCR-09
-HOME, WIDGET = "03-screens/SCR-08-home.md", "03-screens/SCR-09-widget.md"
-WF_HOME, WF_WIDGET = "04-wireframes/WF-SCR-08-home.md", "04-wireframes/WF-SCR-09-widget.md"
-INVENTORY = "03-screens/_inventory.md"
+HOME, WIDGET = "03-wireframes/WF-SCR-08-home.md", "03-wireframes/WF-SCR-09-glance-widget.md"
+WF_HOME, WF_WIDGET = HOME, WIDGET
+INVENTORY = "03-wireframes/_inventory.md"
 
 
 def phases(n_mvp=13, n_later=2):
@@ -102,31 +102,29 @@ def phases(n_mvp=13, n_later=2):
     return "\n".join(out)
 
 
-def screen(n, slug, name, head_fields, block, extra_states=()):
+def doc(n, slug, name, head_fields, block_fields, states=("default",), slots="- **body** · text · Uses TOK-01."):
+    """One merged wireframe document per screen (step 3 owns it, step 4 syncs node ids into it)."""
     sid = f"SCR-{n:02d}"
-    states = [("default", "Dark"), ("default", "Light"), *extra_states]
-    rows = "".join(f"| {st} | {ap} | base | {sid} · {name} · {st.title()} · {ap} | {n}:{i} |\n"
-                   for i, (st, ap) in enumerate(states, 1))
-    return (f"03-screens/{sid}-{slug}.md",
-            fm(f"03-screens/{sid}-{slug}", ["01-prd", "02-design-direction"]) +
-            f"# {sid} · {slug}\nName: {name}\nFigma: {n}:0\n{head_fields}" + heads("Goal", "Usage context") +
-            f"\n## Functional blocks\n\n### {sid}.B01 · Block\n{block}" +
-            heads("Options") +
-            "\n## States\n\n| State | Appearance | Why | Frame | Node |\n|---|---|---|---|---|\n" + rows +
-            f"\n## Copy\n\n| Key | Text | Note |\n|---|---|---|\n| screen.{slug.replace('-', '')}.title | {name} | |\n" +
-            heads("Delight moments", "Edge cases") + DIRECTION_CHECK + tail())
-
-
-def wireframe(n, slug, states, slots):
     wid = f"WF-SCR-{n:02d}"
-    state_heads = "".join(f"\n### {wid}.S-{st} · State\n" for st in states)
-    return (f"04-wireframes/{wid}-{slug}.md",
-            fm(f"04-wireframes/{wid}-{slug}", ["02-design-direction"]) + f"# {wid} · Wireframe\nTrace: SCR-{n:02d}, DD-01\n"
-            + heads("References", "Layout regions") + f"\n## Content slots\n\n{slots}\n"
-            + heads("Interactions") + "\n## States\n" + state_heads
-            + heads("Adaptivity")
-            + f"\n## Figma index\n\n| Region | CMP | Node |\n|---|---|---|\n| body | — | {n}:9 |\n"
-            + DIRECTION_CHECK + tail())
+    state_heads = ""
+    for i, st in enumerate(states, 1):
+        state_heads += (f"\n### {wid}.S-{st} · State\nAppearance: Dark, Light\n"
+                        f"Frame: {sid} · {name} · {st.title()} · Dark | {sid} · {name} · {st.title()} · Light\n"
+                        f"Node: {n}:{100 + i} | {n}:{200 + i}\n")
+    return (f"03-wireframes/{wid}-{slug}.md",
+            fm(f"03-wireframes/{wid}-{slug}", ["01-prd", "02-design-direction"]) +
+            f"# {sid} · {name}\nName: {name}\nFigma: {n}:0\n{head_fields}"
+            f"# {wid} · Wireframe {name}\nTrace: {sid}, DD-01\nStatus: active\n" +
+            heads("Goal", "Usage context") +
+            f"\n## Functional blocks\n\n### {sid}.B01 · Block\n{block_fields}" +
+            heads("Options", "Information grid") +
+            f"\n## Content slots\n\n{slots}\n" +
+            heads("Interactions") +
+            "\n## States\n" + state_heads +
+            f"\n## Copy\n\n| Key | Text | Note |\n|---|---|---|\n| screen.{slug.replace('-', '')}.title | {name} | |\n" +
+            heads("Delight moments", "Edge cases", "Adaptivity") +
+            f"\n## Figma index\n\n| Item | CMP | Node |\n|---|---|---|\n| Section `{sid} · {name}` | — | {n}:0 |\n| body | — | {n}:9 |\n" +
+            DIRECTION_CHECK + tail())
 
 
 def inventory_table(n_onb):
@@ -163,7 +161,7 @@ def build(market=True, n_onb=N_ONB):
         "\n### TOK-01 · color.surface.calm\nTrace: DD-01\nFigma: color/surface/calm · VariableID:1:5\n"
         "\n### Imagery palette\n\n- ground #FAF6F0 · ink #1A1918 (confirmed by the user 2026-10-18)\n" +
         heads("5. Motion and feedback", "6. Accessibility", "7. Platform targets", "Open questions") + tail(),
-        "03-screens/_inventory.md": fm("03-screens/_inventory", ["01-prd"]) + "# Inventory\n" +
+        "03-wireframes/_inventory.md": fm("03-wireframes/_inventory", ["01-prd"]) + "# Inventory\n" +
         heads("Splash and onboarding") + inventory_table(n_onb) +
         f"\n## F → SCR matrix\n\n| SCR-{home_n:02d} | F-01 |\n| SCR-{widget_n:02d} | F-02 |\n" +
         heads("Features without screens", "Other targets") + tail(),
@@ -196,26 +194,22 @@ def build(market=True, n_onb=N_ONB):
         "07-roadmap.md": fm("07-roadmap", ["01-prd"]) + "# Roadmap\n" +
         heads("1. Overview", "2. Dependency graph") + "\n## 3. Phases\n\n" + phases() +
         heads("4. Risks") + tail(),
-        "04-wireframes/_assets.md": fm("04-wireframes/_assets", ["02-design-direction"]) + "# Assets\n" +
+        "04-screens/_assets.md": fm("04-screens/_assets", ["02-design-direction"]) + "# Assets\n" +
         "\n## AST-01 · Welcome hero\nSource: generated\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n"
         "\n```prompt\nEditorial flat vector scene on a solid ground #FAF6F0 with ink #1A1918, spanning 90 percent of the width\n```\n"
         "\n```negative\ntext, letters, logos\n```\n" + tail(),
     }
     for i in range(1, n_onb + 1):
-        rel, text = screen(i, f"onboarding-{i}", f"Intro {i}", "Trace: F-01\nKind: onboarding\n", "Trace: F-01\nStatic: true\n")
+        rel, text = doc(i, f"intro-{i}", f"Intro {i}", "Trace: F-01\nKind: onboarding\nStatus: active\n",
+                        "Trace: F-01\nStatic: true\n",
+                        slots="- **hero** · image · AST-01 · full-bleed · 9:19.5 · surface: onb-hero" if i == 1
+                        else "- **hero** · image · AST-01 · reused · surface: onb-hero")
         files[rel] = text
-        rel, text = wireframe(i, f"onboarding-{i}", ["default"],
-                              "- **hero** · image · AST-01 · full-bleed · 9:19.5 · surface: onb-hero" if i == 1
-                              else "- **hero** · image · AST-01 · reused · surface: onb-hero")
-        files[rel] = text
-    rel, text = screen(home_n, "home", "Home", "Trace: F-01\nKind: home\n", "Trace: F-01\n")
+    rel, text = doc(home_n, "home", "Home", "Trace: F-01\nKind: home\nStatus: active\n", "Trace: F-01\n")
     files[rel] = text
-    rel, text = screen(widget_n, "widget", "Glance Widget", "Trace: F-02\nSurface: widget\n", "Trace: F-02\n",
-                       [("placeholder", "Dark")])
+    rel, text = doc(widget_n, "glance-widget", "Glance Widget", "Trace: F-02\nSurface: widget\nStatus: active\n",
+                    "Trace: F-02\n", states=("default", "placeholder"))
     files[rel] = text
-    for n, slug, states in ((home_n, "home", ["default"]), (widget_n, "widget", ["default", "placeholder"])):
-        rel, text = wireframe(n, slug, states, "Uses TOK-01.")
-        files[rel] = text
     if market:
         files["00-market.md"] = (
             fm("00-market") + "# Market\n" + heads("1. Competitors") +
@@ -419,15 +413,16 @@ class TraceScan(unittest.TestCase):
         self.assertEqual(0, res.returncode, res.stdout)
         self.assertNotIn("CMP-01 has no task", res.stdout)
 
-    def test_every_state_needs_a_wireframe_state(self):
+    def test_every_screen_needs_a_default_state(self):
         files = build()
-        files[HOME] = files[HOME].replace("| default | Light |", "| empty | Dark | no data | SCR-08 · Home · Empty · Dark | 8:7 |\n| default | Light |", 1)
-        self.assert_error(files, "SCR-08 state 'empty' has no WF-SCR-08.S-empty in its wireframe")
+        files[HOME] = files[HOME].replace("### WF-SCR-08.S-default · State\n", "", 1)
+        self.assert_error(files, "no WF-SCR-08.S-default")
 
     def test_every_non_default_state_needs_an_fr(self):
         files = build()
-        files[HOME] = files[HOME].replace("| default | Light |", "| empty | Dark | no data | SCR-08 · Home · Empty · Dark | 8:7 |\n| default | Light |", 1)
-        files[WF_HOME] = files[WF_HOME].replace("### WF-SCR-08.S-default · State\n", "### WF-SCR-08.S-default · State\n\n### WF-SCR-08.S-empty · State\n", 1)
+        files[WF_HOME] = files[WF_HOME].replace(
+            "### WF-SCR-08.S-default · State\n",
+            "### WF-SCR-08.S-default · State\nAppearance: Dark, Light\nFrame: SCR-08 · Home · Default · Dark | SCR-08 · Home · Default · Light\nNode: 8:101 | 8:201\n\n### WF-SCR-08.S-empty · State\nAppearance: Dark, Light\nFrame: SCR-08 · Home · Empty · Dark | SCR-08 · Home · Empty · Light\nNode: 8:301 | 8:401\n", 1)
         self.assert_error(files, "WF-SCR-08.S-empty has no FR saying when it shows")
         files["06-logic/FR-core.md"] = files["06-logic/FR-core.md"].replace(
             "#### FR-001.AC1 · Saved\n", "#### FR-001.AC1 · Saved\n\nWith no entries the screen shows WF-SCR-08.S-empty.\n", 1)
@@ -503,10 +498,8 @@ class TraceScan(unittest.TestCase):
         files["02-design-direction.md"] = files["02-design-direction.md"].replace(
             "updated:", "appearances: light\nupdated:", 1)
         for rel in list(files):
-            if rel.startswith("03-screens/SCR-"):
-                text = files[rel].replace("| placeholder | Dark |", "| placeholder | Light |") \
-                    .replace("· Placeholder · Dark", "· Placeholder · Light")
-                files[rel] = "\n".join(l for l in text.splitlines() if "| Dark |" not in l) + "\n"
+            if rel.startswith("03-wireframes/WF-SCR-"):
+                files[rel] = re.sub(r"(Frame: )[^|\n]*· Dark \| ", r"\1", files[rel].replace("Appearance: Dark, Light", "Appearance: Light"))
         self.assert_clean(files)
 
     def test_undeclared_appearance_is_an_error(self):
@@ -561,12 +554,64 @@ class TraceScan(unittest.TestCase):
         files[WF_HOME] = files[WF_HOME].replace("status: approved", "status: review", 1)
         res = self.scan(files, "ready")
         self.assertEqual(1, res.returncode, res.stdout)
-        self.assertIn("04-wireframes/WF-SCR-08-home.md: review", res.stdout)
+        self.assertIn("03-wireframes/WF-SCR-08-home.md: review", res.stdout)
 
     def test_widget_needs_a_placeholder_state(self):
         files = build()
-        files[WIDGET] = files[WIDGET].replace("| placeholder | Dark |", "| loading | Dark |", 1)
-        self.assert_error(files, "a widget screen needs a 'placeholder' row")
+        files[WIDGET] = files[WIDGET].replace("### WF-SCR-09.S-placeholder · State", "### WF-SCR-09.S-loading · State", 1)
+        self.assert_error(files, "a widget screen needs a WF.S-placeholder")
+
+    def test_inventory_order_must_be_unique_and_increasing_as_written(self):
+        files = build()
+        files[INVENTORY] = files[INVENTORY].replace("| 8 | SCR-08 |", "| 7 | SCR-08 |")
+        self.assert_error(files, "Order 7 is used twice")
+        files = build()
+        files[INVENTORY] = files[INVENTORY].replace("| 7 | SCR-07 |", "| 10 | SCR-07 |")
+        self.assert_error(files, "must be written in increasing Order")
+
+    def test_figma_todo_status_vocabulary_is_closed(self):
+        files = build()
+        files["00-figma-todo.md"] = ("# Figma to-do\n\n## To draw\n\n| ID | What | Raised by | Status |\n"
+                                    "|---|---|---|---|\n| X-01 | Draw a thing | mobile-wireframe | planned · PH-01 |\n")
+        self.assert_error(files, "status must be open|done")
+        files["00-figma-todo.md"] = files["00-figma-todo.md"].replace("planned · PH-01", "open — 2 of 5 states drawn")
+        self.assert_error(files, "is still open")
+
+    def test_camera_capability_needs_its_states(self):
+        files = build()
+        files[HOME] = files[HOME].replace("### SCR-08.B01 · Block\nTrace: F-01\n",
+                                          "### SCR-08.B01 · Block\nTrace: F-01\nCapability: camera\n", 1)
+        self.assert_error(files, "declares a camera capability but has no permission or camera-* state")
+
+    def test_figma_snapshot_verifies_claimed_nodes(self):
+        files = build()
+        nodes = []
+        names = {**{i: f"Intro {i}" for i in range(1, 8)}, 8: "Home", 9: "Glance Widget"}
+        for n, nm in names.items():
+            nodes.append({"id": f"{n}:0", "name": f"SCR-{n:02d} · {nm}", "type": "SECTION"})
+            for i, st in enumerate(["default"] + (["placeholder"] if n == 9 else []), 1):
+                for suf, ap in (("Dark", 100), ("Light", 200)):
+                    nodes.append({"id": f"{n}:{ap + i}", "name": f"SCR-{n:02d} · {nm} · {st.title()} · {suf}",
+                                  "type": "FRAME", "section": f"SCR-{n:02d} · {nm}"})
+            nodes.append({"id": f"{n}:9", "name": "body", "type": "FRAME"})
+        nodes += [{"id": x, "name": "evidence", "type": "FRAME"} for x in ("1:2", "3:4", "5:1", "5:2", "5:3", "5:4", "5:5", "5:6")]
+        with tempfile.TemporaryDirectory(prefix="mobile-trace-") as tmp:
+            spec = Path(tmp) / "spec"
+            for rel, text in files.items():
+                p = spec / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8")
+            snap = Path(tmp) / "snapshot.json"
+            snap.write_text(__import__("json").dumps(nodes), encoding="utf-8")
+            res = subprocess.run([sys.executable, str(TRACE), "--spec", str(spec), "scan", "--figma", str(snap)],
+                                 capture_output=True, text=True)
+            self.assertEqual(0, res.returncode, res.stdout)
+            files[HOME] = files[HOME].replace("Node: 8:101", "Node: 8:999", 1)
+            (spec / HOME).write_text(files[HOME], encoding="utf-8")
+            res = subprocess.run([sys.executable, str(TRACE), "--spec", str(spec), "scan", "--figma", str(snap)],
+                                 capture_output=True, text=True)
+            self.assertEqual(1, res.returncode, res.stdout)
+            self.assertIn("node 8:999 is not in the Figma snapshot", res.stdout)
 
     def test_feedback_surface_needs_an_fr(self):
         files = build()
@@ -608,19 +653,20 @@ class TraceScan(unittest.TestCase):
 
     def test_largest_text_is_a_check_not_a_state(self):
         files = build()
-        row = "| largest-text | Dark | base | SCR-08 · Home · Largest Text · Dark | 8:9 |\n"
-        files[HOME] = files[HOME].replace("| default | Light |", row + "| default | Light |", 1)
+        files[HOME] = files[HOME].replace(
+            "### WF-SCR-08.S-default · State\n",
+            "### WF-SCR-08.S-default · State\nAppearance: Dark, Light\nFrame: SCR-08 · Home · Default · Dark | SCR-08 · Home · Default · Light\nNode: 8:101 | 8:201\n\n### WF-SCR-08.S-largest-text · Largest Text\nAppearance: Dark, Light\nFrame: SCR-08 · Home · Largest Text · Dark | SCR-08 · Home · Largest Text · Light\nNode: 8:301 | 8:401\n", 1)
         self.assert_error(files, "'largest-text' is a 4c check, not a state")
 
     def test_state_frame_follows_the_naming_rule(self):
         files = build()
         files[HOME] = files[HOME].replace("SCR-08 · Home · Default · Dark", "Home dark")
-        self.assert_error(files, "frame 'Home dark' for default/Dark must be named 'SCR-08 · Home · <State> · Dark'")
+        self.assert_error(files, "no frame named 'SCR-08 · Home · <State> · Dark' for default/Dark")
 
     def test_state_needs_a_node_id(self):
         files = build()
-        files[HOME] = files[HOME].replace("| 8:1 |", "| node-1 |")
-        self.assert_error(files, "default/Dark has no Figma node id")
+        files[HOME] = files[HOME].replace("Node: 8:101 | 8:201", "Node: node-1 | node-2")
+        self.assert_error(files, "default has no Figma node id for every declared appearance")
 
     def test_copy_keys_follow_area_screen_element(self):
         files = build()
@@ -629,7 +675,8 @@ class TraceScan(unittest.TestCase):
 
     def test_wireframe_needs_a_figma_index(self):
         files = build()
-        files[WF_HOME] = files[WF_HOME].replace("| body | — | 8:9 |", "| body | — | — |")
+        files[WF_HOME] = files[WF_HOME].replace("| body | — | 8:9 |", "| body | — | — |").replace(
+            "| Section `SCR-08 · Home` | — | 8:0 |", "| Section `SCR-08 · Home` | — | — |")
         self.assert_error(files, "## Figma index has no row with a node id")
 
     def test_screen_needs_direction_check(self):
@@ -676,7 +723,7 @@ class TraceScan(unittest.TestCase):
 
     def test_main_screen_before_home_fails(self):
         files = build()
-        key = "03-screens/SCR-07-onboarding-7.md"
+        key = "03-wireframes/WF-SCR-07-intro-7.md"
         files[key] = files[key].replace("Kind: onboarding", "Kind: main")
         self.assert_error(files, "main screen SCR-07 comes before home SCR-08 in the inventory")
 
@@ -690,9 +737,7 @@ class TraceScan(unittest.TestCase):
 
     def test_late_splash_is_ordered_by_the_inventory(self):
         files = build()
-        rel, text = screen(10, "splash", "Splash", "Trace: F-01\nKind: splash\n", "Trace: F-01\nStatic: true\n")
-        files[rel] = text
-        rel, text = wireframe(10, "splash", ["default"], "Uses TOK-01.")
+        rel, text = doc(10, "splash", "Splash", "Trace: F-01\nKind: splash\nStatus: active\n", "Trace: F-01\nStatic: true\n")
         files[rel] = text
         files[INVENTORY] = files[INVENTORY].replace("|---|---|---|---|\n", "|---|---|---|---|\n| 0 | SCR-10 | Splash | — |\n")
         files["05-flows.md"] = files["05-flows.md"].replace(
@@ -700,21 +745,21 @@ class TraceScan(unittest.TestCase):
             "From: ENTRY:first-launch\nTo: SCR-10\nNav: replace\n\n#### FL-03.E20 · Splash done\nFrom: SCR-10\nTo: SCR-01\nNav: replace\n")
         self.assert_clean(files)
 
-    def test_wireframe_file_mirrors_screen_slug(self):
+    def test_wireframe_file_slug_comes_from_the_screen_name(self):
         files = build()
-        files["04-wireframes/WF-SCR-08.md"] = files.pop(WF_HOME).replace(
-            "spec: 04-wireframes/WF-SCR-08-home", "spec: 04-wireframes/WF-SCR-08")
-        self.assert_error(files, "rename to 04-wireframes/WF-SCR-08-home.md")
+        files["03-wireframes/WF-SCR-08.md"] = files.pop(WF_HOME).replace(
+            "spec: 03-wireframes/WF-SCR-08-home", "spec: 03-wireframes/WF-SCR-08")
+        self.assert_error(files, "rename to 03-wireframes/WF-SCR-08-home.md")
 
     def test_image_slot_needs_an_asset(self):
         files = build()
-        key = "04-wireframes/WF-SCR-01-onboarding-1.md"
+        key = "03-wireframes/WF-SCR-01-intro-1.md"
         files[key] = files[key].replace("· image · AST-01 ·", "· image ·")
         self.assert_error(files, "image slot without an AST-NN")
 
     def test_image_slot_needs_a_known_surface(self):
         files = build()
-        key = "04-wireframes/WF-SCR-01-onboarding-1.md"
+        key = "03-wireframes/WF-SCR-01-intro-1.md"
         files[key] = files[key].replace("· surface: onb-hero", "")
         self.assert_error(files, "image slot without a surface code")
         files = build()
@@ -723,26 +768,26 @@ class TraceScan(unittest.TestCase):
 
     def test_asset_needs_spec_line(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n", "")
         self.assert_error(files, "AST-01 needs one line `<aspect> · <size> · SCR-NN`")
 
     def test_asset_spec_line_parts(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01", "5:4 · 402 × 874 · SCR-01")
         self.assert_error(files, "aspect '5:4' is invalid")
         self.assert_error(files, "AST-01 size needs px and the 3× pixel size")
 
     def test_asset_fields_are_rejected(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n", "Placed-on: SCR-01\n9:19.5 · 402 × 874 pt (@3x 1206 × 2622 px) · SCR-01\n")
         self.assert_error(files, "AST-01 needs one line")
 
     def test_figma_asset_has_free_aspect_and_no_prompt(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         start = files[key].index("Source: generated")
         end = files[key].index("\n## Self-check")
         files[key] = (files[key][:start] + "Source: figma 40:2\n321:181 · 321 × 181 pt (@3x 963 × 543 px) · SCR-01\n"
@@ -751,43 +796,43 @@ class TraceScan(unittest.TestCase):
 
     def test_asset_needs_a_source(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("Source: generated\n", "")
         self.assert_error(files, "AST-01 needs Source: figma <node id> | generated")
 
     def test_asset_hex_must_come_from_the_palette(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("with ink #1A1918", "with ink #123456")
         self.assert_error(files, "outside the confirmed Imagery palette: #123456")
 
     def test_asset_prompt_needs_hex(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918, spanning", "on a warm cream ground, spanning")
         self.assert_error(files, "AST-01 prompt names no hex colour")
 
     def test_asset_prompt_needs_screen_ground(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("on a solid ground #FAF6F0 with ink #1A1918, spanning", "in ink #1A1918, spanning")
         self.assert_error(files, "AST-01 prompt does not name the screen ground (#faf6f0)")
 
     def test_asset_needs_negative_block(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("\n```negative\ntext, letters, logos\n```\n", "")
         self.assert_error(files, "AST-01 is missing its ```negative block")
 
     def test_prompt_must_state_coverage(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace(", spanning 90 percent of the width", "")
         self.assert_error(files, "AST-01 prompt states no coverage")
 
     def test_prompt_must_not_ask_for_transparency(self):
         files = build()
-        key = "04-wireframes/_assets.md"
+        key = "04-screens/_assets.md"
         files[key] = files[key].replace("scene on a solid ground #FAF6F0", "scene with transparent background on #FAF6F0", 1)
         self.assert_error(files, "AST-01 prompt asks for 'transparent' in words")
 
@@ -879,14 +924,13 @@ class ShippedSpecSkills(unittest.TestCase):
             "prd": "mobile-prd/assets/01-prd.template.md",
             "dd": "mobile-design-direction/assets/02-design-direction.template.md",
             "components": "mobile-design-direction/assets/02-components.template.md",
-            "inventory": "mobile-screens/assets/_inventory.template.md",
-            "screen": "mobile-screens/assets/SCR.template.md",
+            "inventory": "mobile-wireframe/assets/_inventory.template.md",
             "wireframe": "mobile-wireframe/assets/WF.template.md",
             "flows": "mobile-flow/assets/05-flows.template.md",
             "fr": "mobile-logic/assets/FR.template.md",
             "datamodel": "mobile-logic/assets/data-model.template.md",
             "roadmap": "mobile-roadmap/assets/07-roadmap.template.md",
-            "assets": "mobile-wireframe/assets/_assets.template.md",
+            "assets": "mobile-screens/assets/_assets.template.md",
             "cr": "mobile-trace/assets/00-change-requests.template.md",
         }
         for kind, rel in templates.items():

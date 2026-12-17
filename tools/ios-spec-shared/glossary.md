@@ -111,6 +111,8 @@ A legacy spelling never has a different meaning from the new term that lists it.
 | `system-icons` | concept | The platform's own icon set | SF Symbols | Material Symbols | `SF Symbols` |
 | `haptic` | concept | Touch feedback named by meaning: `success`, `warning`, `error`, `selection`, `impact` | feedback generators | haptic feedback constants | — |
 
+**Capability names** (the `Capability:` field of a block, spec-conventions 4.1 — each brings its own states, 3.2): `camera`, `photo-library`, `network`, `storage`, `notification:<kind>`, `background-sync`. Search and list/grid/collection/feed are functional patterns, not capabilities; they bring `no-results` and the loading/empty/error family when a block names them.
+
 ### 3.8 Accessibility and appearance
 
 | Term | Kind | Definition | ios | android | Legacy |

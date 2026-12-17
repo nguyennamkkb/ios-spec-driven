@@ -1,6 +1,6 @@
 # Personalization map
 
-The map proves that every question earns its screen. It lives in `03-screens/_inventory.md` under `## Splash and onboarding`, and every onboarding SCR file repeats its own row.
+The map proves that every question earns its screen. It lives in `03-wireframes/_inventory.md` under `## Splash and onboarding`, and every onboarding SCR file repeats its own row.
 
 ## Template
 

@@ -1,6 +1,6 @@
 # UX review before drawing
 
-A screen is cheapest to fix while it is still a line in the inventory, then a screen file, then a brief. This file is the UX yardstick used at those three points — `mobile-screens` Phase A (journey walkthrough), Phase B (options and the heuristic pass on each screen file) and `mobile-wireframe` 4a (the brief) — so that Figma draws structures that already work. The `mobile-ui-master` skill's review mode supplies the perceptual questions; this file supplies the task, heuristic and severity side.
+A screen is cheapest to fix while it is still a line in the inventory, then a line in the inventory, then a wireframe document. This file is the UX yardstick used at those points — `mobile-wireframe` Phase A (journey walkthrough) and Phase B (options, heuristic pass and information grid on each document) — so that Figma draws structures that already work. The `mobile-ui-master` skill's review mode supplies the perceptual questions; this file supplies the task, heuristic and severity side.
 
 Every finding answers three questions: **who** (the persona and moment of use from `01-prd`), **which job** (the core loop or core task it serves), and **what it costs** the user (steps, time, thinking, errors). A finding without evidence (the screen, block or region, and the rule it breaks) or without a concrete fix is not written. "Looks better" is not a reason; a fix ties to a task or a `KPI`.
 
@@ -8,7 +8,7 @@ Every finding answers three questions: **who** (the persona and moment of use fr
 
 Long work drifts: by the tenth screen the persona, the direction and the fix made on the last screen have faded. Before each screen, ask yourself these questions and answer them from the upstream files (PER, F, DD, SCR, node ids, the journey walkthrough), not from memory. The answers are not written into the spec; they are the yardstick the finished file is checked against before it is marked done. An answer the upstream files do not give is never guessed — ask the user or raise a `CR`.
 
-**Before a screen file** (`mobile-screens` Phase B):
+**Before a wireframe document** (`mobile-wireframe` Phase B):
 1. Who uses this screen, when and in what mood? (PER, moment of use)
 2. Which job or core-loop step does it serve, and what does "done" look like? (F, Goal metric)
 3. What must win the First Glance, and what can wait?
@@ -18,13 +18,13 @@ Long work drifts: by the tenth screen the persona, the direction and the fix mad
 7. What can go wrong (edge cases), and which PRD §8 scale does it show?
 8. What did the review of the previous screen fix that must not repeat here?
 
-**Before a brief and its drawing** (`mobile-wireframe` 4a):
+**Before drawing** (`mobile-screens`, with the grid from the same document):
 1. What are the Goal and First Glance in the screen file?
 2. What is the primary action, where does it sit, and is it in the thumb zone?
 3. Which regions, in priority order, and which `CMP` builds each?
 4. Which states must be drawn (rows of `## States`)?
 5. Which DDs, anti-goals and motifs apply?
-6. What did the previous screen's 4c review fix that must not repeat here?
+6. What did the previous screen's Figma review (mobile-screens) fix that must not repeat here?
 
 ## 1. Journey walkthrough (Phase A, before the inventory is approved)
 
@@ -41,7 +41,7 @@ At every step ask the four cognitive-walkthrough questions; each "no" is a findi
 
 Then run the `mobile-ui-master` skill with `mode=review target=prototype` on the same paths (state sequence per task). Fix BLOCKER and HIGH findings by changing the inventory — add, merge, remove or reorder screens — before asking for approval; show the table and the remaining findings with the inventory.
 
-## 2. Heuristics (each screen file in Phase B, each brief in 4a)
+## 2. Heuristics (each wireframe document in Phase B)
 
 Nielsen's ten heuristics, read for the selected platforms and for what the spec can already show:
 
@@ -68,7 +68,7 @@ Nielsen's ten heuristics, read for the selected platforms and for what the spec 
 - **Progress and memory (Goal-gradient, Zeigarnik, Peak-End):** progress is visible and never resets; unfinished work is kept to resume; people judge the experience by its peak and its end, so delight moments sit at the core-loop reward and at task end.
 - **Permissions and motion:** a priming screen before the system prompt and a path for "denied"; each animation guides, confirms or keeps context and never blocks input (values live in motion `TOK`).
 
-Accessibility (contrast, `text-scaling`, `screen-reader`, colour not the only signal, `reduced-motion`) is checked by the direction's colour guide and `mobile-wireframe` 4c; here only flag what the structure already breaks (information carried only by colour, a control with no possible label).
+Accessibility (contrast, `text-scaling`, `screen-reader`, colour not the only signal, `reduced-motion`) is checked by the direction's colour guide and the `mobile-screens` Figma review; here only flag what the structure already breaks (information carried only by colour, a control with no possible label).
 
 ## 4. Severity and priority
 

@@ -6,7 +6,7 @@ The spec describes behaviour in neutral words (`glossary.md`). This file says ho
 
 1. `spec/01-prd.md` — confirm `platforms:` contains `ios` (or is absent: default `ios`); note the minimum OS `NFR`, the targets, the releases.
 2. `spec/02-design-direction.md` and `02-components.md` — tokens `TOK` (with Figma variable ids) and components `CMP`.
-3. The screen being built: `03-screens/SCR-NN-*.md`, `04-wireframes/WF-SCR-NN-*.md`, the edges `FL.E` in `05-flows.md` that name it, the `FR` entries of its blocks in `06-logic/`, and the phase in `07-roadmap.md` that schedules it.
+3. The screen being built: `03-wireframes/WF-SCR-NN-*.md`, the edges `FL.E` in `05-flows.md` that name it, the `FR` entries of its blocks in `06-logic/`, and the phase in `07-roadmap.md` that schedules it.
 4. Figma: the screen's section (`Figma:` node id) for appearance; behaviour comes from the spec. A disagreement is a change request.
 
 ## Neutral term → iOS
@@ -35,7 +35,7 @@ The spec describes behaviour in neutral words (`glossary.md`). This file says ho
 - **Blocks.** Each functional block `SCR-NN.BNN` becomes a subview named for its function; an action's result (`→ SCR-NN`, `→ FBK-NN`, `→ data:`) is the ViewModel's or router's behaviour, nothing more.
 - **Copy.** Quoted verbatim from `## Copy`; the `area.screen.element` keys are the localization keys.
 - **Capability.** A block that names a permission gets its `Info.plist` usage string (text from `system.permission.<name>`) and the priming and denial behaviour the spec states.
-- **Images and tokens** come from Figma, never from screenshots: tokens from variables and styles, images exported as PNG 1x/2x/3x under the names of `04-wireframes/_assets.md`; check no export is empty.
+- **Images and tokens** come from Figma, never from screenshots: tokens from variables and styles, images exported as PNG 1x/2x/3x under the names of `04-screens/_assets.md`; check no export is empty.
 
 ## Not building
 

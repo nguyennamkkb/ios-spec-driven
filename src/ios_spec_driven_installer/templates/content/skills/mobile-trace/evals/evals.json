@@ -22,7 +22,7 @@
     {
       "id": 4,
       "prompt": "Is the widget target covered?",
-      "expected_output": "Agent runs trace.py scan and reports the [target] findings for widget: whether it is declared in 01-prd targets, has an F with Target: widget, an SCR with Surface: widget and roadmap tasks; routes F/declaration gaps to mobile-prd, Surface gaps to mobile-screens and missing tasks to mobile-roadmap; says which layers are not written yet.",
+      "expected_output": "Agent runs trace.py scan and reports the [target] findings for widget: whether it is declared in 01-prd targets, has an F with Target: widget, an SCR with Surface: widget and roadmap tasks; routes F/declaration gaps to mobile-prd, Surface gaps to mobile-wireframe and missing tasks to mobile-roadmap; says which layers are not written yet.",
       "files": ["spec/"]
     }
   ]

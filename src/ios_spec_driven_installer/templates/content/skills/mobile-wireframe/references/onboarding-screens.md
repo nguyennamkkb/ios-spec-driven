@@ -1,6 +1,6 @@
 # Splash and onboarding — knowledge for step 3 (screens)
 
-Read this file **before** building the screen inventory. The onboarding itself is designed with the `mobile-onboarding` skill (philosophy, 7–13 screen sequence, personalization map, compliance); this file covers what `mobile-screens` records. Splash and onboarding are handled **first**: inventoried first, ordered first, written first. Reason: this is every new user's first experience, and it decides when permissions are requested and which personalisation data the main screens will use. Done last, it usually becomes a "bolted-on" part that contradicts the main screens.
+Read this file **before** building the screen inventory. The onboarding itself is designed with the `mobile-onboarding` skill (philosophy, 7–13 screen sequence, personalization map, compliance); this file covers what `mobile-wireframe` records. Splash and onboarding are handled **first**: inventoried first, ordered first, written first. Reason: this is every new user's first experience, and it decides when permissions are requested and which personalisation data the main screens will use. Done last, it usually becomes a "bolted-on" part that contradicts the main screens.
 
 Splash and onboarding exist **only on the phone surface**. Watch, widget and extension surfaces never carry `Kind: splash` or `Kind: onboarding`; they are ordered after every phone screen.
 
@@ -62,7 +62,7 @@ Use the SCR template like any screen, plus:
 - **Archetype and map row**: the archetype from `mobile-onboarding`, the principle it uses, and its personalization-map row (what the answer changes later).
 - **Image need**: role and reason, or "none" (`mobile-onboarding` `onboarding-imagery.md`).
 - **Options**: compare at least 2 viable ways for the step, assessed by time to first value and DD.
-- **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart). Largest text is not an edge case or a state here: `mobile-wireframe` checks it on a temporary clone in 4c (conventions 3.2).
+- **Edge cases**: skipping halfway; denying a permission (the app still continues, with reduced features); no network at the account step; opening the app a second time before finishing onboarding (resume the step or restart). Largest text is not an edge case or a state here: `mobile-screens` checks it on a temporary clone in step 4 (conventions 3.2).
 - **Copy deck**: follows the series skeleton and "say it once" (`mobile-onboarding` `visual-patterns.md` §4b) — title before description, the progress as the only step marker, a description that adds to the title, an action label that does not repeat it.
 - **Delight moments**: usually at the moment the user completes their first action, not in an illustration.
 

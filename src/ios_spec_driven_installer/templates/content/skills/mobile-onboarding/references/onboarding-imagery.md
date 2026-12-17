@@ -35,4 +35,4 @@ How images carry the onboarding without becoming a slideshow. Surfaces, sizes, c
 
 - The SCR file states the image need (role and why) per onboarding screen.
 - The wireframe's image slot states the layout pattern, role, placement, aspect, coverage, text zone, alt and native layers, and cites its `AST-NN`.
-- `04-wireframes/_assets.md` holds the spec line and the prompt (conventions 15).
+- `04-screens/_assets.md` holds the spec line and the prompt (conventions 15).

@@ -196,7 +196,7 @@ Figma: color/surface/primary · VariableID:1:2
 
 ### Imagery palette
 
-<!-- Hex values the USER has confirmed for generated images. Asset prompts (04-wireframes/_assets.md) may use only these; mobile-trace checks it. -->
+<!-- Hex values the USER has confirmed for generated images. Asset prompts (04-screens/_assets.md) may use only these; mobile-trace checks it. -->
 
 - Style: <S1–S9 from asset-generator style-library.md §2> · style block: <the filled sentence pasted into every prompt>
 - Character: <mascot or recurring figure with its sheet: shape, proportions, colours by hex, face, signature prop — or none>

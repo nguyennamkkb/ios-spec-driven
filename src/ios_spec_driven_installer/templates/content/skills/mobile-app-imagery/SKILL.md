@@ -1,6 +1,6 @@
 ---
 name: mobile-app-imagery
-description: Plans and art-directs every image a mobile (iOS or Android) app shows — launch mark, onboarding heroes and choice tiles, paywall headers and IAP / premium upsell banners, store listing promoted-purchase art, empty / success / error states, milestone badges, home headers, feature cards, insight art, default avatars, widget backgrounds, notification attachments, share cards and store listing screenshot backgrounds. For each surface it decides whether a picture is needed at all, the concept and visual metaphor, the exact size and composition, which layers are generated and which are native SwiftUI, and how the result is checked (coverage, ground, text contrast), then hands the prompts to asset-generator. Use whenever the user needs a background, banner, illustration, hero, empty-state art, badge, widget art or any app image — "I need a background for the premium banner", "make the empty state less boring", "what images does my app need" — and from mobile-screens / mobile-wireframe whenever a screen has an image need.
+description: Plans and art-directs every image a mobile (iOS or Android) app shows — launch mark, onboarding heroes and choice tiles, paywall headers and IAP / premium upsell banners, store listing promoted-purchase art, empty / success / error states, milestone badges, home headers, feature cards, insight art, default avatars, widget backgrounds, notification attachments, share cards and store listing screenshot backgrounds. For each surface it decides whether a picture is needed at all, the concept and visual metaphor, the exact size and composition, which layers are generated and which are native SwiftUI, and how the result is checked (coverage, ground, text contrast), then hands the prompts to asset-generator. Use whenever the user needs a background, banner, illustration, hero, empty-state art, badge, widget art or any app image — "I need a background for the premium banner", "make the empty state less boring", "what images does my app need" — and from mobile-wireframe / mobile-screens whenever a screen has an image slot.
 ---
 
 # mobile-app-imagery — every picture earns its place
@@ -51,7 +51,7 @@ From the surface's row in `surfaces.md` and `composition.md`:
 
 ### 5. Prompts
 
-Invoke the `asset-generator` skill Part A in Series mode with: the style and its style block, the character sheet, the chosen concept, the composition and coverage, the palette hex and the `Ground`. It applies its taste gate. In the `mobile-*` chain each generated layer becomes an `AST` in `spec/04-wireframes/_assets.md`; the wireframe slot names the surface code (`surface: <code>`), the concept and the native layers.
+Invoke the `asset-generator` skill Part A in Series mode with: the style and its style block, the character sheet, the chosen concept, the composition and coverage, the palette hex and the `Ground`. It applies its taste gate. In the `mobile-*` chain each generated layer becomes an `AST` in `spec/04-screens/_assets.md`; the wireframe slot names the surface code (`surface: <code>`), the concept and the native layers.
 
 ### 6. Check the result (when images are generated)
 

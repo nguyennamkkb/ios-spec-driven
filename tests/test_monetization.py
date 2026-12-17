@@ -20,7 +20,7 @@ def paid_spec(monetization="subscription", section=PAID):
     files = dict(base.build())
     prd = files["01-prd.md"].replace("market: researched", f"market: researched\nmonetization: {monetization}", 1)
     files["01-prd.md"] = prd.replace("\n## Open questions", section + "\n## Open questions", 1)
-    key = next(k for k in files if k.startswith("03-screens/SCR-08"))
+    key = next(k for k in files if k.startswith("03-wireframes/WF-SCR-08"))
     files[key] = files[key].replace("· Block\n", "· Block\nAccess: plus\n", 1)
     return files
 

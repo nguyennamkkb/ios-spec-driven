@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (breaking)
 
+- **Steps 3 and 4 swap names and merge into one document per screen (spec conventions
+  v1.13).** Step 3 is now `mobile-wireframe`: one semantic document per screen in
+  `spec/03-wireframes/WF-SCR-NN-<slug>.md` (inventory, blocks, information grid, content slots,
+  interactions, capability-derived `WF.S` states, copy, adaptivity — the old SCR file and WF
+  brief are one document, so states and the direction check are written once). Step 4 is now
+  `mobile-screens`: it draws Figma frames per `WF.S` in the screen's own section and syncs node
+  ids back into the document; image assets live in `spec/04-screens/_assets.md`. Screen/block/
+  state IDs (`SCR`, `SCR.B`, `WF-SCR`, `WF.S`) keep their names and trace chain. Existing specs
+  keep working until their files are touched — migration is renaming `03-screens/` →
+  `03-wireframes/` (files become `WF-SCR-NN-<slug>.md`) and `04-wireframes/` → `04-screens/`,
+  then merging each SCR/WF pair.
+- **`trace.py` gains evidence-backed checks:** the inventory `Order` column is read as written
+  (duplicates and decreases are errors, no more silent sort), `00-figma-todo.md` statuses are a
+  closed `open|done` vocabulary (first word of the cell), each declared capability brings its
+  states (camera → permission/camera-*, storage → saving + save-error/error, network →
+  offline/error, search → no-results, list/grid → loading/empty/error), and
+  `scan --figma <snapshot.json>` verifies every claimed Figma node id exists, no frame is
+  unclaimed, and no node is claimed by two screens. Roadmap phases/tasks gain a separate
+  `Progress:` field so build progress never overwrites `Status:`.
+
 - **`install` updates in place instead of wiping and backing up.** Each
   toolkit skill directory is replaced as a whole, skills the toolkit no longer
   ships are removed (tracked in `skills/.ios-spec-driven.json`; older installs

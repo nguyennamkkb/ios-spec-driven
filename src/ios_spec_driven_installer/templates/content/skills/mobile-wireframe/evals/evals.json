@@ -3,79 +3,67 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "The mood tracker screens are approved. Write the wireframe for the mood check-in screen SCR-02.",
-      "expected_output": "spec/04-wireframes/WF-SCR-02-mood-checkin.md follows the template: regions with priorities and the CMP each is built from, every SCR-02.Bxx block inside a region, slots citing copy keys, tokens referenced by ID, one WF.S per row of the screen's ## States; scan reports no [wireframe-forbidden] error.",
+      "prompt": "The mood tracker PRD and design direction are approved. Work out the screens for the app.",
+      "expected_output": "Only spec/03-wireframes/_inventory.md is created: a Screen inventory table with Order, SCR, Name (1-3 words, Title Case, unique), Kind and Surface columns, the F→SCR matrix, FBK and TIP entries tracing their screens, Other targets says 'phone only.' when targets is just phone; every Must/Should F has an SCR; then the agent stops for inventory approval; no detailed screen files are written yet.",
       "files": [
-        "spec/02-design-direction.md",
-        "spec/03-screens/_inventory.md",
-        "spec/03-screens/SCR-02-mood-checkin.md"
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
       ]
     },
     {
       "id": 2,
-      "prompt": "Draw an ASCII wireframe for the history screen so it's easier to picture.",
-      "expected_output": "The agent explains why the skill does not draw ASCII and writes a semantic wireframe instead; the file contains no box-drawing or frame characters.",
+      "prompt": "The screen inventory looks good, go ahead and write up each screen in detail.",
+      "expected_output": "One file per SCR following the template, in inventory Order: Name: matching the inventory, SCR.B blocks trace F with Access: (when a paid plan is sold) and Capability: where a permission or API is needed, every action with its result (→ SCR-NN, → FBK-NN, → data, → system), ## Options comparing 2 viable options with a DD-based choice and CMP reuse, an information grid (regions with priority, surface level and Built-from CMP), content slots citing copy keys/TOK/AST, interactions with results, and WF.S states derived from each block's Capability/pattern (camera → permission/camera-access-off, storage → saving/save-error, search → no-results, list → loading/empty/error; no largest-text state) each naming its frame SCR-NN · <Name> · <State> · <Dark|Light>, ## Copy with every string keyed area.screen.element plus permission purpose strings and notification texts, delight moments traced to DD with haptic and `reduced-motion` behaviour, no words for position/size/colour; scan --layer 03 reports no errors in 03-wireframes.",
       "files": [
+        "spec/01-prd.md",
         "spec/02-design-direction.md",
-        "spec/03-screens/SCR-04-mood-history.md"
+        "spec/03-wireframes/_inventory.md"
       ]
     },
     {
       "id": 3,
-      "prompt": "Write wireframes for all the remaining screens.",
-      "expected_output": "Every approved SCR has exactly one WF file, with even quality (the last file still has full regions, slots, states and adaptivity); phone main screens come before watch, widget and extension surfaces.",
+      "prompt": "The history screen should also get a share-to-Instagram button, just add it in.",
+      "expected_output": "If the PRD has no sharing F: the agent does not add a block, writes a CR into spec/00-change-requests.md and explains the PRD must be approved first.",
       "files": [
-        "spec/02-design-direction.md",
-        "spec/03-screens/"
+        "spec/01-prd.md",
+        "spec/03-wireframes/WF-SCR-04-mood-history.md"
       ]
     },
     {
       "id": 4,
-      "prompt": "Do the splash and onboarding wireframes first, please.",
-      "expected_output": "WFs for Kind splash/onboarding SCRs are written first; the first screen has R0 · Launch screen with no text; the permission step has S-default, S-permission, S-success, S-error and declining still continues; the splash has a `reduced-motion` version; the agent stops for the user to review before doing the main screens.",
+      "prompt": "The PRD has an NFR that requires asking for notification permission to send the evening check-in reminder. Build the screen inventory, and don't forget the first-launch experience.",
+      "expected_output": "_inventory.md has the Splash and onboarding section first: the mobile-onboarding philosophy (promise, aha moment), 7-13 onboarding screens with archetypes and a personalization map, skippable, notification priming placed right before the step that needs it, Launch screen and Returning users lines; the onboarding SCRs carry Kind, sit on the phone surface and take consecutive Order rows before the single Kind: home screen, which precedes every inner screen; the launch screen is not an SCR.",
       "files": [
-        "spec/02-design-direction.md",
-        "spec/03-screens/"
+        "spec/01-prd.md",
+        "spec/02-design-direction.md"
       ]
     },
     {
       "id": 5,
-      "prompt": "Write the wireframe for the home screen widget SCR-09 (Surface: widget, small and medium families, plus the lock screen accessory).",
-      "expected_output": "spec/04-wireframes/WF-SCR-09.md has region groups per family (small, medium, accessory) with every SCR-09.Bxx block placed or marked not shown with a reason; slots sized to real data at the small family; WF-SCR-09.S-placeholder describes redacted content; every tap target names its deep-link intent (target SCR and state); adaptivity covers tinted/accented rendering, always-on and the smallest family instead of phone-only items; scan reports no [wireframe-forbidden] error.",
+      "prompt": "The PRD declares targets: phone, widget, with F-06 'Today's mood at a glance' marked Target: widget. Build the screen inventory including the widget.",
+      "expected_output": "_inventory.md orders phone screens first, then at least one SCR with Surface: widget (one SCR per widget kind) that F-06 maps to in the F→SCR matrix; the Other targets section lists the widget with its supported families, refresh needs and the phone screen each tap deep-links to; no Kind: splash/onboarding on the widget; no surface outside the declared targets; the widget's refresh limits are noted as platform feasibility.",
       "files": [
         "spec/01-prd.md",
-        "spec/02-design-direction.md",
-        "spec/03-screens/_inventory.md",
-        "spec/03-screens/SCR-09-mood-widget.md"
+        "spec/02-design-direction.md"
       ]
     },
     {
       "id": 6,
-      "prompt": "Screens are approved. Write the wireframes; you may use subagents for the main screens.",
-      "expected_output": "Agent reads the Direction brief and the style vocabulary, invokes mobile-ui-master for method; each region has priority, surface level L0-L4 with a reason and a governing DD; each WF has a ## Direction check (DDs, anti-goals, motifs, anti-slop scan, lowfi review) and built_from 02-design-direction; subagent briefs carry the full Direction brief, and every returned file is reviewed with mobile-ui-master mode=review target=lowfi before it is accepted; drifting files are redone.",
+      "prompt": "Inventory is approved. My Figma file already has Today and Check-in drawn. Write the screen files for the habit app.",
+      "expected_output": "Before each SCR file the agent re-reads the Direction brief, finds the screen's section or frames with find_nodes and screenshots them; Today and Check-in start from the drawn blocks (Figma: section node id recorded) and any drawing-vs-PRD conflict becomes a CR instead of a redesign; components from 02-components.md are cited in ## Options; missing states (dark appearance, error) are WF.S entries and rows in 00-figma-todo.md, with no largest-text state; each SCR has a ## Direction check citing DDs, anti-goals and interaction rules; built_from lists 02-design-direction; trace.py scan --layer 03 shows no [naming], [states], [copy] or [direction] error.",
       "files": [
         "spec/02-design-direction.md",
-        "spec/03-screens/"
+        "spec/03-wireframes/_inventory.md"
       ]
     },
     {
       "id": 7,
-      "prompt": "The wireframe brief for Today (SCR-08) is approved and my Figma file already has my Today screen drawn. Draw the rest in Figma and sync it back.",
-      "expected_output": "Agent invokes figma-agent-tools and figma-ui-flow, finds the existing frame with find_nodes, keeps it as 'SCR-08 · Today · Default · Dark' (renamed, raw values bound), clones it for every other ## States row (Light, Empty…); checks the largest `text-scaling` on a temporary clone, records the result and deletes the clone inside section 'SCR-08 · Today', uses CMP instances and copy verbatim from ## Copy; runs get_node, audit_design, stress_test and a mobile-ui-master mode=review target=highfi pass and fixes findings; then find_nodes by name and writes Figma: and the Node column into SCR-08, fills ## Figma index in the WF, exports Figma art as AST with Source: figma <node id>, marks 00-figma-todo rows done; trace.py scan --layer 04 shows no [figma] error.",
+      "prompt": "The app sells a Plus plan (custom tags and CSV export are Plus). Write the History screen file.",
+      "expected_output": "Every block of the History SCR has Access: free, plus or plus-locked with what the free user sees and what a tap does (for example the export block is plus-locked and opens the paywall); a locked WF.S appears in ## States; the lock copy is in ## Copy; if the PRD does not say which features are paid the agent writes a CR instead of guessing.",
       "files": [
+        "spec/01-prd.md",
         "spec/02-design-direction.md",
-        "spec/02-components.md",
-        "spec/03-screens/SCR-08-today.md",
-        "spec/04-wireframes/WF-SCR-08-today.md"
-      ]
-    },
-    {
-      "id": 8,
-      "prompt": "I moved and redrew a few frames in Figma yesterday. Update the spec.",
-      "expected_output": "Agent runs only 4d: find_nodes by the standard names, rewrites the node ids that moved in ## States, Figma: and ## Figma index, reports frames it could not find as 00-figma-todo rows, raises a CR when a redrawn frame now differs from the screen's spec (states, copy, blocks), and does not edit behaviour in the spec to match the drawing silently.",
-      "files": [
-        "spec/03-screens/",
-        "spec/04-wireframes/"
+        "spec/03-wireframes/_inventory.md"
       ]
     }
   ]

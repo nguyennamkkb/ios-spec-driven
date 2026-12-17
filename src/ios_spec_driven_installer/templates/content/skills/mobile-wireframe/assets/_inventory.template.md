@@ -1,5 +1,5 @@
 ---
-spec: 03-screens/_inventory
+spec: 03-wireframes/_inventory
 version: 0.1
 status: draft
 built_from:

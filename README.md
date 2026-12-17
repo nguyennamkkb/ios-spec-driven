@@ -1,6 +1,6 @@
 # Mobile Spec-Driven Toolkit
 
-Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec ứng dụng di động (iOS hoặc Android) theo chuỗi `mobile-prd` → `mobile-design-direction` → `mobile-screens` → `mobile-wireframe` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP. Spec dùng từ vựng trung lập (`tools/ios-spec-shared/glossary.md`); khóa `platforms:` trong `01-prd.md` chọn profile `ios` hoặc `android`, rồi `master-swiftui-architecture` hoặc `android-compose-architect` biến spec thành code.
+Bộ skill cho agent (Claude Code, OpenCode, Trae, `.agents/`) để viết spec ứng dụng di động (iOS hoặc Android) theo chuỗi `mobile-prd` → `mobile-design-direction` → `mobile-wireframe` → `mobile-screens` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`, với thiết kế làm trên Figma qua figma-agent MCP. Spec dùng từ vựng trung lập (`tools/ios-spec-shared/glossary.md`); khóa `platforms:` trong `01-prd.md` chọn profile `ios` hoặc `android`, rồi `master-swiftui-architecture` hoặc `android-compose-architect` biến spec thành code.
 
 ## Cài nhanh
 

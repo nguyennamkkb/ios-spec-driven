@@ -12,9 +12,9 @@ The roadmap is the bridge from spec to code: each phase will later be fed into `
 ## Before you start
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/spec-conventions.md` (when it disagrees with this file, it wins) and `SKILL_DIR/references/phase-guide.md`.
-2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction 02-components 03-screens 04-wireframes 05-flows 06-logic`. Anything not `approved` → stop and name the blocking file.
+2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction 02-components 03-wireframes 04-screens 05-flows 06-logic`. Anything not `approved` → stop and name the blocking file.
 3. Run `python3 SKILL_DIR/scripts/trace.py scan --layer 6`. It **must report 0 errors** before you write the roadmap — a roadmap built on a spec with holes carries those holes into the code. If errors remain, stop, tell the user and name the skill that must run again.
-4. Read `00-figma-todo.md`. Any `open` row → stop, list the rows and tell the user `mobile-wireframe` must draw them first: a phase would plan code for a screen or state the file does not show yet (conventions 13.5).
+4. Read `00-figma-todo.md`. Any `open` row → stop, list the rows and tell the user `mobile-screens` must draw them first: a phase would plan code for a screen or state the file does not show yet (conventions 13.5).
 5. Read `01-prd.md`: the `targets:` frontmatter and `## 6. Release plan` (release → features, targets, exit criteria). The roadmap follows this table; it never invents or moves releases.
 
 ## Process
@@ -26,7 +26,8 @@ The roadmap is the bridge from spec to code: each phase will later be fed into `
    - Each phase has a one-sentence goal and **demoable done-criteria** ("run the app, log an entry, quit and reopen, it is still there").
    - `Depends:` only points to lower-numbered phases.
    - `QPlan:` suggests level L1–L4 for `/q-plan` (see the table in `phase-guide.md`).
-   - A list of covered IDs (SCR, CMP, FR, DM, TOK) — this is the "read before coding" list. The SCR and CMP entries lead the developer to the Figma nodes (`Figma:` in the screen file and in `02-components.md`).
+   - `Progress: pending` on every phase and task tracks build progress (`pending`/`in-progress`/`done`); `Status:` stays `active`/`deprecated` and never records progress.
+   - A list of covered IDs (SCR, CMP, FR, DM, TOK) — this is the "read before coding" list. The SCR and CMP entries lead the developer to the Figma nodes (`Figma:` in the wireframe document and in `02-components.md`).
 3. **Tasks** `PH-NN.TNN` (IDs from `next-id PH-NN.T`): each task is one unit of work with `Trace:` to an FR, SCR, DM, TOK, CMP or NFR. Every `CMP` gets a task in the design-system phase. Every FR must appear in at least one task, and every SCR is built by some task — directly, or through the FRs of its blocks; a screen of static blocks only (an onboarding message) gets a task tracing the SCR. The state FRs (empty, error, offline…) sit in the phase of their screen, or in the states phase. Tasks for an `MVP` feature sit in `MVP` phases.
 4. **Overview**: list each release with its phase range and its exit criteria copied from the PRD release plan.
 5. **Risks**: which phases are high-risk (new system APIs, permissions, performance, widget timeline budget, watch connectivity) and how to reduce the risk (early spike, do it first).

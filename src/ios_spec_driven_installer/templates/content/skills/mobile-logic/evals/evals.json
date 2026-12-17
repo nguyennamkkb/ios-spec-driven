@@ -5,7 +5,7 @@
       "id": 1,
       "prompt": "The flows are approved. Write the logic for the whole mood tracker app.",
       "expected_output": "spec/06-logic/ holds FR-<group>.md files and data-model.md; every non-static SCR.B, every non-default WF.S (with cause, copy keys and way out), every FBK and TIP, every open-app edge and every Must/Should F has an FR, every FR has an AC; onboarding answers are stored and applied; FRs use EARS with measurable ACs; state machines exist for streaks and reminders; an edge case the screen has no state for (e.g. notification permission revoked) gets a CR for step 3 and a 00-figma-todo.md row; scan shows no layer-06 errors.",
-      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/04-wireframes/", "spec/05-flows.md"]
+      "files": ["spec/01-prd.md", "spec/03-wireframes/", "spec/04-screens/", "spec/05-flows.md"]
     },
     {
       "id": 2,
@@ -17,7 +17,7 @@
       "id": 3,
       "prompt": "The PRD has targets: phone, widget. Write the logic for the home-screen widget that shows today's mood.",
       "expected_output": "An FR group (e.g. FR-widget.md) states what the app writes to the shared `shared-storage`, which events trigger a widget timeline reload, and what the widget shows when the shared store is empty; the widget tap's open-app edge has an FR stating what the app receives; every FR traces the widget SCR.B or the FL.E where it happens and has measurable ACs; data-model.md ## Storage names the entities in the `shared-storage`; the cross-target self-check items are ✅.",
-      "files": ["spec/01-prd.md", "spec/03-screens/", "spec/05-flows.md"]
+      "files": ["spec/01-prd.md", "spec/03-wireframes/", "spec/05-flows.md"]
     }
   ]
 }

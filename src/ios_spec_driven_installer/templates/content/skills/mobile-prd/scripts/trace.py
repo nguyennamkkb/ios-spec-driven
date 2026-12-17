@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""mobile-trace v1.12 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
+"""mobile-trace v1.13 — scan spec/, check ID traceability, write 00-registry.md and 00-matrix.md.
 
 Python 3.8+ standard library only.
 
 Commands:
-  trace.py scan [--layer N]          scan, check, write registry + matrix (exit 1 on errors)
+  trace.py scan [--layer N] [--figma snapshot.json]
+                                     scan, check, write registry + matrix (exit 1 on errors);
+                                     --figma also verifies every claimed Figma node id exists
   trace.py gate <spec> [<spec> ...]  check that files/folders are approved
   trace.py ready                     go/no-go: is this spec complete enough to build? (exit 1 when not)
   trace.py next-id <TYPE>            next ID: F, SCR, FR, KPI, SCR-05.B, FL-02.E, FR-018.AC, PH-09.T ...
@@ -14,6 +16,7 @@ Commands:
 Common option: --spec <spec directory> (default ./spec)
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -34,7 +37,7 @@ LAYER = {
     "MKT": 1, "KPI": 1, "PER": 1, "F": 1, "NFR": 1,
     "DD": 2, "TOK": 2, "CMP": 2,
     "SCR": 3, "SCR.B": 3, "FBK": 3, "TIP": 3,
-    "WF": 4, "WF.S": 4, "AST": 4,
+    "WF": 3, "WF.S": 3, "AST": 4,
     "FL": 5, "FL.E": 5,
     "FR": 6, "FR.AC": 6, "DM": 6,
     "PH": 7, "PH.T": 7,
@@ -71,8 +74,7 @@ KIND_TYPES = {
     "dd": {"DD", "TOK"},
     "components": {"CMP"},
     "inventory": {"FBK", "TIP"},
-    "screen": {"SCR", "SCR.B"},
-    "wireframe": {"WF", "WF.S"},
+    "wireframe": {"SCR", "SCR.B", "WF", "WF.S"},
     "assets": {"AST"},
     "flows": {"FL", "FL.E"},
     "fr": {"FR", "FR.AC"},
@@ -82,7 +84,7 @@ KIND_TYPES = {
     "figmatodo": set(),
 }
 
-KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "components": 2, "inventory": 3, "screen": 3, "wireframe": 4,
+KIND_LAYER = {"market": 1, "prd": 1, "dd": 2, "components": 2, "inventory": 3, "wireframe": 3,
               "assets": 4, "flows": 5, "fr": 6, "datamodel": 6, "roadmap": 7, "cr": 0, "figmatodo": 0}
 # Kinds without frontmatter: change requests and the Figma to-do list are running logs, not versioned layers.
 NO_FRONTMATTER = {"cr", "figmatodo"}
@@ -99,9 +101,8 @@ REQUIRED_HEADINGS = {
     "inventory": ["Splash and onboarding", "Screen inventory", "F → SCR matrix",
                   "Features without screens", "Self-check", "Changelog"],
     "components": ["Components", "Self-check", "Changelog"],
-    "screen": ["Goal", "Usage context", "Functional blocks", "Options", "States", "Copy",
-               "Delight moments", "Edge cases", "Direction check", "Self-check", "Changelog"],
-    "wireframe": ["References", "Layout regions", "Content slots", "Interactions", "States",
+    "wireframe": ["Goal", "Usage context", "Functional blocks", "Options", "Information grid",
+                  "Content slots", "Interactions", "States", "Copy", "Delight moments", "Edge cases",
                   "Adaptivity", "Figma index", "Direction check", "Self-check", "Changelog"],
     "flows": ["1. Entry points", "2. Navigation structure", "3. Flows", "4. Overall map",
               "Self-check", "Changelog"],
@@ -532,14 +533,12 @@ def classify(rel):
         return "components"
     if rel == "00-figma-todo.md":
         return "figmatodo"
-    if rel == "03-screens/_inventory.md":
+    if rel == "03-wireframes/_inventory.md":
         return "inventory"
-    if rel.startswith("03-screens/") and re.match(r"SCR-\d{2}", name):
-        return "screen"
-    if rel == "04-wireframes/_assets.md":
-        return "assets"
-    if rel.startswith("04-wireframes/") and re.match(r"WF-SCR-\d{2}", name):
+    if rel.startswith("03-wireframes/") and re.match(r"WF-SCR-\d{2}", name):
         return "wireframe"
+    if rel == "04-screens/_assets.md":
+        return "assets"
     if rel == "05-flows.md":
         return "flows"
     if rel == "06-logic/data-model.md":
@@ -697,7 +696,8 @@ def read_old_registry(spec_dir):
 # ---------------------------------------------------------------- analysis
 
 class Model:
-    def __init__(self, spec_dir, layer=None):
+    def __init__(self, spec_dir, layer=None, figma_nodes=None):
+        self.figma_nodes = {str(n.get("id")): n for n in (figma_nodes or []) if n.get("id")}
         self.spec_dir = spec_dir
         self.files, raw_items, self.refs = load(spec_dir)
         self.bad_heads = [x for x in raw_items if isinstance(x, tuple)]
@@ -827,6 +827,7 @@ class Model:
         self._check_targets(r)
         self._check_business(r)
         self._check_figma(r)
+        self._check_figma_snapshot(r)
         self._check_screen_data(r)
         self._check_direction(r)
         self._check_brief(r)
@@ -951,7 +952,7 @@ class Model:
                     r.err(f"[sub-item] {loc}: {it.id} has no parent {cont}")
                 st = it.id.split(".S-")[1]
                 if st not in WF_STATES | self.declared_states(cont[3:]):
-                    r.err(f"[state] {loc}: S-{st} is neither in the shared state list nor in {cont[3:]}'s ## States table")
+                    r.err(f"[state] {loc}: S-{st} is neither in the shared state list nor declared for {cont[3:]} in its wireframe document (conventions 3.2)")
             status = it.status
             if it.type == "CR":
                 if clean_enum(it.fields.get("Status", "")) not in CR_STATUS:
@@ -1041,7 +1042,7 @@ class Model:
             if rid in self.by_id:
                 continue
             locs[rid].append(f"{rel}:{ln}")
-            if rel != "03-screens/_inventory.md":
+            if rel != "03-wireframes/_inventory.md":
                 inventory_only[rid] = False
         for rid, where in sorted(locs.items()):
             shown = ", ".join(where[:3]) + (f" (+{len(where) - 3})" if len(where) > 3 else "")
@@ -1171,12 +1172,14 @@ class Model:
         it = self.by_id.get(scr_id)
         return next((f for f in self.files if it and f.rel == it.file), None)
 
+    def _wf_states(self, scr_id):
+        """The WF.S items of a screen, defined in its wireframe document (03-wireframes/)."""
+        pref = "WF-" + scr_id + ".S-"
+        return [it for it in self.items_list if it.id.startswith(pref)]
+
     def declared_states(self, scr_id):
-        """States listed in a screen's ## States table."""
-        f = self._screen_file(scr_id)
-        if not f:
-            return set()
-        return {clean_enum(row.get("state", "")) for row in self._table_dicts(self._section(f, "States"))}
+        """States declared for a screen: its WF.S items (largest-text excluded, conventions 3.2)."""
+        return self._screen_states(scr_id)
 
     def inventory_rows(self):
         """Rows of the ## Screen inventory table: (order, SCR id, name), or None when the columns are missing."""
@@ -1192,7 +1195,7 @@ class Model:
             m = re.match(r"\d+", row.get("order", ""))
             if ids and m:
                 out.append((int(m.group(0)), ids[0], row.get("name", "").strip()))
-        return sorted(out)
+        return out  # file order: the physical order is itself checked (conventions 12)
 
     def _check_figma(self, r):
         """The design direction and components are read from one Figma file and carry its node and variable ids."""
@@ -1222,12 +1225,71 @@ class Model:
                 r.err(f"[figma] {c.file}:{c.line}: {c.id} needs Figma: <node id> of its component set", 2)
 
     def _screen_states(self, sid):
-        """States of a screen's ## States table (largest-text excluded: it is a check, not a state)."""
-        f = self._screen_file(sid)
-        if not f:
-            return set()
-        rows = self._table_dicts(self._section(f, "States"))
-        return {clean_enum(x.get("state", "")) for x in rows} - CHECK_ONLY_STATES - {""}
+        """States of a screen, from its WF.S items (largest-text excluded: it is a check, not a state)."""
+        return {it.id.split(".S-", 1)[1] for it in self._wf_states(sid)} - CHECK_ONLY_STATES - {""}
+
+    def _check_figma_snapshot(self, r):
+        """With --figma <snapshot.json>: every node id the spec claims exists in the file, no frame is unclaimed,
+        and no node is claimed by two screens (conventions 13.4). Snapshot rows: {id, name, type, section?}."""
+        if not self.figma_nodes:
+            return
+        claimed = {}
+        indexed = set()
+
+        def claim(nid, scr_id, loc):
+            claimed.setdefault(nid, set()).add(scr_id)
+            node = self.figma_nodes.get(nid)
+            if not node:
+                r.err(f"[figma-map] {loc}: node {nid} is not in the Figma snapshot — re-find the frame by name and re-sync (mobile-screens step 4)", 4)
+
+        for s in self.of_type("SCR"):
+            loc = f"{s.file}:{s.line}"
+            for nid in NODE_RE.findall(s.fields.get("Figma", "")):
+                claim(nid, s.id, loc)
+                node = self.figma_nodes.get(nid)
+                if node:
+                    if node.get("type") and str(node["type"]).upper() != "SECTION":
+                        r.err(f"[figma-map] {loc}: {s.id} Figma: {nid} ('{node.get('name', '?')}' {node.get('type')}) is not a section — Figma: must name the screen's section SCR-NN · <Name>", 4)
+                    want = f"{s.id} · {s.fields.get('Name', '').strip()}"
+                    if node.get("name") and str(node["name"]) != want:
+                        r.err(f"[figma-map] {loc}: {s.id} Figma: section is named '{node['name']}', expected '{want}'", 4)
+        for w in self.of_type("WF.S"):
+            scr_id = w.id.split(".S-")[0][3:]
+            for nid in NODE_RE.findall(w.fields.get("Node", "")):
+                claim(nid, scr_id, f"{w.file}:{w.line}")
+        for f in self.files:
+            if f.kind == "wireframe":
+                for row in self._table_dicts(self._section(f, "Figma index")):
+                    for nid in NODE_RE.findall(" ".join(row.values())):
+                        indexed.add(nid)
+                        if nid not in self.figma_nodes:
+                            r.err(f"[figma-map] {f.rel}: Figma index node {nid} is not in the Figma snapshot — re-find it by name (mobile-screens step 4)", 4)
+        for d in self.of_type("DD"):
+            for nid in NODE_RE.findall(d.fields.get("Evidence", "")):
+                if nid not in self.figma_nodes:
+                    r.err(f"[figma-map] {d.file}:{d.line}: {d.id} Evidence node {nid} is not in the Figma snapshot", 4)
+        for c in self.of_type("CMP", active_only=False):
+            for nid in NODE_RE.findall(c.fields.get("Figma", "")):
+                if nid not in self.figma_nodes:
+                    r.err(f"[figma-map] {c.file}:{c.line}: {c.id} Figma node {nid} is not in the Figma snapshot", 4)
+        dd = next((f for f in self.files if f.kind == "dd"), None)
+        if dd:
+            for line in self._section(dd, "2. Visual positioning"):
+                for nid in NODE_RE.findall(line):
+                    if nid not in self.figma_nodes:
+                        r.err(f"[figma-map] {dd.rel}: proof/evidence node {nid} is not in the Figma snapshot — the proof screens must exist (conventions 13.6)", 4)
+        for nid, scr_ids in claimed.items():
+            if len(scr_ids) > 1:
+                r.err(f"[figma-map] node {nid} is claimed by {', '.join(sorted(scr_ids))} — one frame belongs to one screen", 4)
+        known = set(claimed) | indexed
+        for nid, node in self.figma_nodes.items():
+            name = str(node.get("name", ""))
+            if re.match(r"(?:SCR|FBK|TIP)-\d{2} ·", name) and nid not in known:
+                r.err(f"[figma-map] frame '{name}' ({nid}) exists in Figma but no wireframe document claims it — add its state row or remove the frame", 4)
+            m = re.match(r"(SCR-\d{2}) ·", name)
+            section = str(node.get("section", "") or "")
+            if m and section and not section.startswith(m.group(1)):
+                r.err(f"[figma-map] frame '{name}' ({nid}) sits in section '{section}' — a screen's frames live in its own SCR-NN section (conventions 13.3)", 4)
 
     def _check_screen_data(self, r):
         """Screen files carry their standard name, state matrix, copy keys and, once drawn, their Figma frames."""
@@ -1247,34 +1309,48 @@ class Model:
             f = self._screen_file(s.id)
             if not f:
                 continue
-            rows = self._table_dicts(self._section(f, "States"))
-            have = {(clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))) for x in rows}
+            wfs = self._wf_states(s.id)
+            states = {w.id.split(".S-", 1)[1] for w in wfs}
             posts = " or ".join(self.appearances)
-            need = [("default", ap) for ap in self.appearances]
-            for st, ap in need:
-                if (st, ap) not in have:
-                    r.err(f"[states] {f.rel}: ## States has no '{st}' row in {ap} (declared: {posts})", 3)
-            for x in rows:
-                st, ap = clean_enum(x.get("state", "")), clean_enum(x.get("appearance", ""))
+            default_w = next((w for w in wfs if w.id.split(".S-", 1)[1] == "default"), None)
+            if not default_w:
+                r.err(f"[states] {f.rel}: no WF-{s.id}.S-default (declared appearances: {posts})", 3)
+            else:
+                have_aps = {a.strip().title() for a in clean_enum(default_w.fields.get("Appearance", "")).split(",")}
+                for ap in self.appearances:
+                    if ap not in have_aps:
+                        r.err(f"[states] {f.rel}: WF-{s.id}.S-default has no frame in {ap} (declared: {posts})", 3)
+            for w in wfs:
+                st = w.id.split(".S-", 1)[1]
+                loc = f"{w.file}:{w.line}"
                 if st in CHECK_ONLY_STATES:
-                    r.err(f"[states] {f.rel}: '{st}' is a 4c check, not a state — remove the row; the result goes in the wireframe's 4c review (conventions 3.2)", 3)
+                    r.err(f"[states] {loc}: '{st}' is a 4c check, not a state — remove the WF.S; the result goes in the Figma review line (conventions 3.2)", 3)
                     continue
                 if not STATE_RE.match(st):
-                    r.err(f"[states] {f.rel}: state '{st}' must be lowercase words joined by '-'", 3)
-                if ap not in APPEARANCES:
-                    r.err(f"[states] {f.rel}: appearance '{ap}' must be dark or light", 3)
-                elif ap not in self.appearances:
-                    r.err(f"[states] {f.rel}: appearance '{ap}' is not declared in 02-design-direction.md "
-                          f"appearances: {', '.join(self.appearances)}", 3)
-                frame, node = x.get("frame", "").strip(), x.get("node", "").strip()
+                    r.err(f"[states] {loc}: state '{st}' must be lowercase words joined by '-'", 3)
+                aps = [a.strip().title() for a in clean_enum(w.fields.get("Appearance", "")).split(",") if a.strip()]
+                if not aps:
+                    r.err(f"[states] {loc}: {w.id} needs Appearance: <declared appearances>", 3)
+                for ap in aps:
+                    if ap not in APPEARANCES:
+                        r.err(f"[states] {loc}: appearance '{ap}' must be dark or light", 3)
+                    elif ap not in self.appearances:
+                        r.err(f"[states] {loc}: appearance '{ap}' is not declared in 02-design-direction.md "
+                              f"appearances: {', '.join(self.appearances)}", 3)
+                frames = [p.strip() for p in w.fields.get("Frame", "").split("|") if p.strip()]
                 prefix = f"{s.id} · {name} · "
-                if not (frame.startswith(prefix) and frame.endswith(f" · {ap}")):
-                    r.err(f"[figma] {f.rel}: frame '{frame or '—'}' for {st}/{ap} must be named "
-                          f"'{prefix}<State> · {ap}'", 4)
-                if not NODE_RE.fullmatch(node):
-                    r.err(f"[figma] {f.rel}: {st}/{ap} has no Figma node id — sync the frame (mobile-wireframe step 4d)", 4)
-            if s.surface == "widget" and "placeholder" not in have_states(rows):
-                r.err(f"[states] {f.rel}: a widget screen needs a 'placeholder' row (redacted / not yet loaded, conventions 3.2)", 3)
+                if len(self.appearances) > 1:
+                    for ap in self.appearances:
+                        if not any(fr.startswith(prefix) and fr.endswith(f" · {ap}") for fr in frames):
+                            r.err(f"[figma] {loc}: no frame named '{prefix}<State> · {ap}' for {st}/{ap} (conventions 13.3)", 4)
+                elif not any(fr.startswith(prefix) for fr in frames):
+                    r.err(f"[figma] {loc}: frame '{' | '.join(frames) or '—'}' for {st} must start '{prefix}<State>' (conventions 13.3)", 4)
+                nodes = NODE_RE.findall(w.fields.get("Node", ""))
+                if len(nodes) < max(1, len(self.appearances)):
+                    r.err(f"[figma] {loc}: {st} has no Figma node id for every declared appearance — sync the frame (mobile-screens step 4)", 4)
+            if s.surface == "widget" and "placeholder" not in states:
+                r.err(f"[states] {f.rel}: a widget screen needs a WF.S-placeholder (redacted / not yet loaded, conventions 3.2)", 3)
+            self._check_capability_states(r, s, f, states)
             for x in self._table_dicts(self._section(f, "Copy")):
                 key = x.get("key", "")
                 if key and not COPY_KEY_RE.match(key):
@@ -1293,7 +1369,38 @@ class Model:
                 continue
             rows = self._table_dicts(self._section(f, "Figma index"))
             if not any(NODE_RE.search(" ".join(x.values())) for x in rows):
-                r.err(f"[figma] {f.rel}: ## Figma index has no row with a node id — sync it (mobile-wireframe step 4d)", 4)
+                r.err(f"[figma] {f.rel}: ## Figma index has no row with a node id — sync it (mobile-screens step 4)", 4)
+
+    def _check_capability_states(self, r, s, f, states):
+        """Each declared capability and each functional pattern brings its own states (conventions 3.2)."""
+        blocks = [it for it in self.items_list if it.type == "SCR.B" and it.id.startswith(s.id + ".")]
+        caps = " ".join(it.fields.get("Capability", "") for it in blocks).lower()
+        text = " ".join(self._section(f, "Functional blocks")).lower()
+
+        def has(pred):
+            return any(pred(x) for x in states)
+
+        def err(msg):
+            r.err(f"[states] {f.rel}: {s.id} {msg}", 3)
+
+        if "camera" in caps and not ("permission" in states or has(lambda x: x.startswith("camera-"))):
+            err("declares a camera capability but has no permission or camera-* state")
+        if ("photo-library" in caps or "photo library" in caps) \
+                and not ("permission" in states or has(lambda x: x.startswith("camera-"))):
+            err("declares a photo-library capability but has no permission state")
+        if any(k in caps for k in ("storage", "persist", "save")):
+            if not has(lambda x: "sav" in x):
+                err("declares storage/save but has no saving/saved state")
+            elif not ("save-error" in states or "error" in states):
+                err("declares storage/save but has no save-error or error state for a failed save")
+        if "network" in caps and not ({"offline", "error"} & states):
+            err("declares a network capability but has no offline or error state")
+        if re.search(r"\bsearch(ing|ed)?\b", text) \
+                and not has(lambda x: "no-results" in x or x in ("empty", "no-result")):
+            err("has a search block but no no-results or empty state")
+        if re.search(r"\b(list|grid|collection|feed|gallery|results)\b", text) \
+                and not {"loading", "empty", "error"} <= states:
+            err("has a list/grid block but is missing loading, empty or error state")
 
     def _check_direction(self, r):
         """Screens and wireframes are checked against the approved design direction, file by file."""
@@ -1308,7 +1415,7 @@ class Model:
             if len({v.strip().title() for v in declared}) != len(declared):
                 r.err("[appearance] 02-design-direction.md: appearances lists the same value twice", 2)
         for f in self.files:
-            layer = {"screen": 3, "wireframe": 4}.get(f.kind)
+            layer = {"wireframe": 3}.get(f.kind)
             if not layer:
                 continue
             if not any(e.partition("@")[0].strip() == "02-design-direction" for e in f.built_from):
@@ -1458,19 +1565,19 @@ class Model:
                 r.warn(f"[proof] {d.id} is not shown on any proof screen", 2)
 
     def _check_naming(self, r):
-        """Wireframe files mirror their screen file: SCR-NN-<slug>.md ↔ WF-SCR-NN-<slug>.md."""
-        slugs = {}
+        """One file per screen: 03-wireframes/WF-SCR-NN-<slug>.md, the slug taken from the screen Name."""
         for f in self.files:
-            m = re.match(r"SCR-(\d{2})-(.+)\.md$", os.path.basename(f.rel))
-            if f.kind == "screen" and m:
-                slugs[m.group(1)] = m.group(2)
-        for f in self.files:
-            m = re.match(r"WF-SCR-(\d{2})(?:-(.+))?\.md$", os.path.basename(f.rel))
-            if f.kind != "wireframe" or not m:
+            if f.kind != "wireframe":
                 continue
-            want = slugs.get(m.group(1))
-            if want and m.group(2) != want:
-                r.err(f"[naming] {f.rel}: rename to 04-wireframes/WF-SCR-{m.group(1)}-{want}.md (same slug as its screen file)", 4)
+            m = re.match(r"WF-SCR-(\d{2})(?:-(.+))?\.md$", os.path.basename(f.rel))
+            if not m:
+                continue
+            scr = next((it for it in self.items_list if it.file == f.rel and it.type == "SCR"), None)
+            if not scr:
+                continue
+            slug = re.sub(r"[^a-z0-9]+", "-", scr.fields.get("Name", "").lower()).strip("-")
+            if slug and m.group(2) != slug:
+                r.err(f"[naming] {f.rel}: rename to 03-wireframes/WF-SCR-{m.group(1)}-{slug}.md (slug from the screen Name)", 4)
 
     def _check_assets(self, r):
         """Image assets: a Source and one spec line per AST; generated ones carry copy-ready prompts that state the palette and screen ground."""
@@ -1530,9 +1637,9 @@ class Model:
             generated = [a for a in self.of_type("AST") if a.fields.get("Source", "").strip() == "generated"]
             used = {h.lower() for a in generated for b in AST_BLOCKS for h in HEX_RE.findall(a.blocks.get(b, ""))}
             if used and palette is None:
-                r.err("[asset] 04-wireframes/_assets.md uses hex values but 02-design-direction.md has no '### Imagery palette' under ## 4. Design tokens", 4)
+                r.err("[asset] 04-screens/_assets.md uses hex values but 02-design-direction.md has no '### Imagery palette' under ## 4. Design tokens", 4)
             elif used - allowed:
-                r.err("[asset] 04-wireframes/_assets.md uses hex values outside the confirmed Imagery palette: " + ", ".join(sorted(used - allowed)), 4)
+                r.err("[asset] 04-screens/_assets.md uses hex values outside the confirmed Imagery palette: " + ", ".join(sorted(used - allowed)), 4)
             # Every generated prompt names the screen background it sits on, so the image matches the app.
             grounds = {h.lower() for line in palette or [] for h in GROUND_RE.findall(line)}
             for a in generated:
@@ -1574,9 +1681,17 @@ class Model:
             return
         rows = self.inventory_rows()
         if rows is None:
-            r.err("[order] 03-screens/_inventory.md needs a '## Screen inventory' table with Order and Name columns", 3)
+            r.err("[order] 03-wireframes/_inventory.md needs a '## Screen inventory' table with Order and Name columns", 3)
             return
         order = {scr: o for (o, scr, _) in rows}
+        seen_orders, prev_order = set(), None
+        for (o, scr, _) in rows:
+            if o in seen_orders:
+                r.err(f"[order] 03-wireframes/_inventory.md: Order {o} is used twice (latest: {scr}) — Order values are unique (conventions 12)", 3)
+            seen_orders.add(o)
+            if prev_order is not None and o < prev_order:
+                r.err(f"[order] 03-wireframes/_inventory.md: {scr} has Order {o} after Order {prev_order} — rows must be written in increasing Order (conventions 12)", 3)
+            prev_order = o
         for s in (x for k in by_kind.values() for x in k):
             if s.id not in order:
                 r.err(f"[order] {s.file}:{s.line}: {s.id} has no row in the inventory's ## Screen inventory table", 3)
@@ -1901,6 +2016,12 @@ class Model:
                       f"{up.status or 'without status'} — approve the upstream layer first "
                       f"(mobile-logic, Before you start 3)", layer)
 
+    @staticmethod
+    def _todo_token(cell):
+        """First token of a figma-todo status cell: the status vocabulary is open|done (conventions 13.5)."""
+        parts = [p for p in re.split(r"[\s—–·|/]+", clean_enum(cell or "")) if p]
+        return parts[0].lower() if parts else ""
+
     def readiness(self):
         """Go/no-go for building: [(condition, ok, [reasons])]. Used by `trace.py ready`."""
         out = []
@@ -1918,8 +2039,10 @@ class Model:
         open_rows = []
         if todo:
             for row in self._table_rows(self._section(todo, "To draw")):
-                if len(row) >= 4 and clean_enum(row[3]).lower() == "open":
+                if len(row) >= 4 and self._todo_token(row[3]) == "open":
                     open_rows.append(f"{row[0]} · {row[1]}")
+                elif len(row) >= 4 and self._todo_token(row[3]) not in ("done",):
+                    open_rows.append(f"{row[0]} · {row[1]} (status must be open|done, is '{row[3]}')")
         add("Figma has drawn every open row", open_rows)
         add("every Must/Should feature reaches an FR",
             [f"{f.id} ({f.fields.get('Priority', '?')}) has no FR" for f in self.of_type("F")
@@ -1994,8 +2117,10 @@ class Model:
         todo = next((f for f in self.files if f.kind == "figmatodo"), None)
         if todo:
             for row in self._table_rows(self._section(todo, "To draw")):
-                if len(row) >= 4 and clean_enum(row[3]).lower() == "open":
-                    r.err(f"[figma-todo] {todo.rel}: '{row[0]} · {row[1]}' is still open — Figma must draw it (mobile-wireframe) before the roadmap (conventions 13.5)", 7)
+                if len(row) >= 4 and self._todo_token(row[3]) not in ("open", "done"):
+                    r.err(f"[figma-todo] {todo.rel}: '{row[0]}' status must be open|done (first word of the cell), is '{row[3]}' — planned/closed are not statuses (conventions 13.5)", 7)
+                elif len(row) >= 4 and self._todo_token(row[3]) == "open":
+                    r.err(f"[figma-todo] {todo.rel}: '{row[0]} · {row[1]}' is still open — Figma must draw it (mobile-screens) before the roadmap (conventions 13.5)", 7)
         phase_release = {p.id: clean_enum(p.fields.get("Release", "")) for p in phases}
         for f in self.of_type("F"):
             if clean_enum(f.fields.get("Release", "")) != "MVP":
@@ -2143,7 +2268,15 @@ def write_matrix(m, report):
 # ---------------------------------------------------------------- commands
 
 def cmd_scan(args):
-    m = Model(args.spec, args.layer)
+    figma_nodes = None
+    if getattr(args, "figma", None):
+        try:
+            with open(args.figma, encoding="utf-8") as fh:
+                figma_nodes = json.load(fh)
+        except (OSError, ValueError) as e:
+            print(f"Cannot read Figma snapshot {args.figma}: {e}")
+            return 2
+    m = Model(args.spec, args.layer, figma_nodes=figma_nodes)
     report = m.check()
     write_registry(m, report)
     write_matrix(m, report)
@@ -2221,7 +2354,7 @@ def cmd_ready(args):
 def cmd_next_id(args):
     m = Model(args.spec)
     t = args.type.strip()
-    pool = set(m.by_id) | m.old_ids | {r[0] for r in m.refs if r[1] == "03-screens/_inventory.md"}
+    pool = set(m.by_id) | m.old_ids | {r[0] for r in m.refs if r[1] == "03-wireframes/_inventory.md"}
     if "." in t:
         base, letter = t.split(".", 1)
         letter = letter.rstrip("0123456789")
@@ -2304,6 +2437,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("scan")
     p.add_argument("--layer", type=int, default=None, help="only apply checks up to this layer (1–7)")
+    p.add_argument("--figma", default=None, help="read-only Figma snapshot JSON [{id,name,type,section?}] — check every claimed node id exists")
     p = sub.add_parser("gate")
     p.add_argument("targets", nargs="+")
     sub.add_parser("ready")

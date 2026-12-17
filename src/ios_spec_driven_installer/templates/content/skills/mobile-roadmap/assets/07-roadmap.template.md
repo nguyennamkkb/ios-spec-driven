@@ -42,6 +42,7 @@ flowchart LR
 Release: MVP
 QPlan: L2
 Status: active
+Progress: pending
 
 - Goal:
 - Demo:
@@ -50,6 +51,7 @@ Status: active
 #### PH-01.T01 · <task name>
 Trace: NFR-01
 Status: active
+Progress: pending
 
 ### PH-02 · <phase name>
 Release: MVP

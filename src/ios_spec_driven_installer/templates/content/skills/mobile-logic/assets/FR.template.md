@@ -4,7 +4,7 @@ version: 0.1
 status: draft
 built_from:
   - 01-prd@X.Y
-  - 03-screens/SCR-NN-slug@X.Y   # one line per screen whose blocks this group traces
+  - 03-wireframes/WF-SCR-NN-slug@X.Y   # one line per screen whose blocks this group traces
   - 05-flows@X.Y
 updated: YYYY-MM-DD
 ---

@@ -1,5 +1,5 @@
 ---
-spec: 04-wireframes/_assets
+spec: 04-screens/_assets
 version: 0.1
 status: draft
 built_from:

@@ -1,6 +1,6 @@
 ---
 name: mobile-onboarding
-description: Research and design a professional 7–13 screen mobile (iOS or Android) onboarding — a stated philosophy and "aha" moment, a personalization map where every question changes something later, an interactive first-value step, permission priming done the `platform-guidelines` way, honest progress, a soft paywall after value when the app monetizes, and planned hero images — grounded in category leaders' flows and onboarding research, built on the screens already drawn in Figma, and checked against Apple's `platform-guidelines` and store listing Review Guidelines. Used by mobile-screens (onboarding plan and screen files) and mobile-wireframe (onboarding wireframes), or on its own whenever the user wants to design, critique or rebuild an app's onboarding, first-run flow, welcome screens, quiz funnel or onboarding paywall.
+description: Research and design a professional 7–13 screen mobile (iOS or Android) onboarding — a stated philosophy and "aha" moment, a personalization map where every question changes something later, an interactive first-value step, permission priming done the `platform-guidelines` way, honest progress, a soft paywall after value when the app monetizes, and planned hero images — grounded in category leaders' flows and onboarding research, built on the screens already drawn in Figma, and checked against Apple's `platform-guidelines` and store listing Review Guidelines. Used by mobile-wireframe (onboarding plan and wireframe documents) and mobile-screens (drawing them in Figma), or on its own whenever the user wants to design, critique or rebuild an app's onboarding, first-run flow, welcome screens, quiz funnel or onboarding paywall.
 ---
 
 # mobile-onboarding — Onboarding that earns every screen
@@ -41,7 +41,7 @@ Write, in `_inventory.md` `## Splash and onboarding`:
 
 Fill the table in `personalization-map.md` for every input: options (PRD §8 words for scales), default when skipped, the concrete screen and element it changes, and how it is stored. A question without a row is removed.
 
-### 4. Screen files (`mobile-screens` Phase B)
+### 4. Wireframe documents (`mobile-wireframe` Phase B)
 
 For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen template:
 - **Goal** names the archetype and the principle it uses; **First Glance** and **value contract** as intent.
@@ -50,10 +50,10 @@ For each onboarding `SCR` (`Kind: onboarding`), on top of the normal screen temp
 - Its personalization-map row, the copy draft (marked UI copy), and edge cases (skip, back, interrupted, returning user).
 - A9 priming screens follow `platform/ios-compliance.md` §1 exactly; A12 follows the paywall checklist (§4).
 
-### 5. Wireframes (`mobile-wireframe`)
+### 5. Screens in Figma (`mobile-screens`)
 
 - Regions: content, image (when the archetype has one), progress, Skip, primary action; the text zone and image subject zone never overlap (`onboarding-imagery.md` §2).
-- Image slots follow the screen's layout pattern (`visual-patterns.md` §2): they cite their `AST-NN`, give role, placement, aspect and coverage, and list the native layers (text, chips, bubbles, cards) laid over the picture; spec lines and prompts go to `04-wireframes/_assets.md` via the `asset-generator` skill Part A in Series mode, which applies its taste gate.
+- Image slots follow the screen's layout pattern (`visual-patterns.md` §2): they cite their `AST-NN`, give role, placement, aspect and coverage, and list the native layers (text, chips, bubbles, cards) laid over the picture; spec lines and prompts go to `04-screens/_assets.md` via the `asset-generator` skill Part A in Series mode, which applies its taste gate.
 - States: default, skipped (default applied), permission declined (the flow continues), paywall closed (Home with the free tier), interrupted (resume at the same step).
 
 ### 6. Compliance pass and handover

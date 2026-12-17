@@ -6,7 +6,7 @@ The spec describes behaviour in neutral words (`glossary.md`). This file says ho
 
 1. `spec/01-prd.md` — confirm `platforms:` contains `android`; note the minimum API level `NFR`, the targets, the releases.
 2. `spec/02-design-direction.md` and `02-components.md` — the tokens `TOK` (with their Figma variable ids) and components `CMP`.
-3. The screen being built: `03-screens/SCR-NN-*.md`, `04-wireframes/WF-SCR-NN-*.md`, the edges `FL.E` in `05-flows.md` that name it, the `FR` entries of its blocks in `06-logic/`, and the phase in `07-roadmap.md` that schedules it.
+3. The screen being built: `03-wireframes/WF-SCR-NN-*.md`, the edges `FL.E` in `05-flows.md` that name it, the `FR` entries of its blocks in `06-logic/`, and the phase in `07-roadmap.md` that schedules it.
 4. Figma: the screen's section (`Figma:` node id) for appearance — colour, type, layout, drawn states. Behaviour comes from the spec. A disagreement is a change request.
 
 ## Neutral term → Android
@@ -38,7 +38,7 @@ The spec describes behaviour in neutral words (`glossary.md`). This file says ho
 - **Access.** `Access: plus-locked` blocks render the locked state the spec describes and route taps as specified.
 - **Capability.** A block that names a permission or capability gets its manifest entry and a run-time request flow that follows the spec's priming and denial behaviour.
 - **Haptics and motion.** Use the haptic kind and `motion.*` token the delight moment names; give every motion its `reduced-motion` variant.
-- **Images.** Export from Figma at the densities the project uses (or as vector when the asset is a drawable); names from `04-wireframes/_assets.md`. Check no export is empty (a hidden instance exports blank — export its main component).
+- **Images.** Export from Figma at the densities the project uses (or as vector when the asset is a drawable); names from `04-screens/_assets.md`. Check no export is empty (a hidden instance exports blank — export its main component).
 
 ## Tokens
 

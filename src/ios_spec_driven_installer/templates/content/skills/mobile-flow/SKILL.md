@@ -5,15 +5,15 @@ description: Step 5/7 of the mobile spec set (iOS or Android) — connects the s
 
 # mobile-flow — Flows and navigation
 
-Position in the chain: **step 5/7** · Reads `01-prd.md` (F, `targets:`), `03-screens/` (SCR, `Surface:`, `Order`), `04-wireframes/` (controls that trigger screen changes, `## Figma index`) and the Figma file · Writes `spec/05-flows.md`, the Figma prototype links and flow board, rows of `00-figma-todo.md` · Next step: `mobile-logic`.
+Position in the chain: **step 5/7** · Reads `01-prd.md` (F, `targets:`), `03-wireframes/` (SCR, `Surface:`, `Order`, the `## Interactions` that trigger screen changes, `## Figma index`) and the Figma file · Writes `spec/05-flows.md`, the Figma prototype links and flow board, rows of `00-figma-todo.md` · Next step: `mobile-logic`.
 
 Each `FL.E` edge is a real screen transition the code will have to perform: where it starts, what triggers it, under which condition, with which navigation style, carrying which data. The logic step writes `FR` for exactly these edges, so any vague edge forces the logic step to guess.
 
 ## Before you start
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; it wins on conflict) and `SKILL_DIR/references/navigation-guide.md`.
-2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 03-screens 04-wireframes`. Not `approved` → stop and name the blocking file.
-3. Read `00-registry.md` for the list of SCR and F. Read `targets:` in the `01-prd.md` frontmatter, the `Order` column of `03-screens/_inventory.md` and the `Surface:` of every SCR. In the wireframes you only need the **Interactions**, **States** and **Figma index** sections (where screen changes come from, and the node of each control).
+2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 03-wireframes 04-screens`. Not `approved` → stop and name the blocking file.
+3. Read `00-registry.md` for the list of SCR and F. Read `targets:` in the `01-prd.md` frontmatter, the `Order` column of `03-wireframes/_inventory.md` and the `Surface:` of every SCR. In the wireframe documents you only need the **Interactions**, **States** and **Figma index** sections (where screen changes come from, and the node of each control).
 4. **Figma:** invoke the `figma-agent-tools` skill and the `figma-ui-flow` skill (`references/file-standards.md` §5.1 for the flow board); `figma_status` to connect. No connection → write `05-flows.md`, keep `status: draft` and tell the user that Process step 8 (Into Figma) waits for the file. These skills ship with the figma-agent-UI project, not with this toolkit; one of them missing → **stop**, name it, and ask the user to install it from figma-agent-UI. Then check the open file's key equals `figma:` in `02-design-direction.md`; a different file → **stop** and ask (conventions 13.4).
 5. If `spec/05-flows.md` already exists, this is an **edit**: keep every ID, add edges with `next-id`, bump `version` and add a `## Changelog` row. Never renumber existing edges.
 
@@ -32,7 +32,7 @@ Each `FL.E` edge is a real screen transition the code will have to perform: wher
    - Body: trigger (which wireframe control/slot), condition, data passed along, and the **way back**.
    - Cancel and error paths are edges too — do not draw only the happy path.
    - **Cross-surface edges** (widget, extension or watch → phone app) use `Nav: open-app` and state the deep-link URL or handoff payload (`handoff-payload` type, `shared-storage` key) plus the stack the app builds on arrival.
-   - **A state the screen does not have**: when an edge lands on or starts from a state missing from the screen's `## States` (permission denied, offline, locked), keep the edge, add a `CR` for step 3 (conventions 10.2) and a row in `00-figma-todo.md` (13.5). Never add the state to the screen file yourself.
+   - **A state the screen does not have**: when an edge lands on or starts from a state missing from the screen's `WF.S` states (permission denied, offline, locked), keep the edge, add a `CR` for step 3 (conventions 10.2) and a row in `00-figma-todo.md` (13.5). Never add the state to the wireframe document yourself.
 5. **Roots and reachability**: widget and extension screens are roots — the system enters them, so they need no incoming edge from another SCR, but each must appear in at least one edge and state how it ends (`open-app` edge, or completion back to the host written on its `ENTRY:extension` edge). Watch screens must be reachable from an `ENTRY:wearable-launch` edge.
 6. **Overall map** (`## 4. Overall map`): one Mermaid diagram for the whole app, and a small one for each complex flow. Name nodes without hyphens (`SCR02["SCR-02 Check-in"]`) so Mermaid does not misread them. Group surfaces with `subgraph` when there is more than one.
 7. Run `trace.py scan`: the script checks that every SCR appears in some edge, is reachable from an ENTRY (or is a widget/extension root), that screens entered by `modal-full`/`replace` or by a `modal` have a way out, and that every interaction opening a screen has its edge.

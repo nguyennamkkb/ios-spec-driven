@@ -5,7 +5,7 @@ description: Step 6/7 of the mobile spec set (iOS or Android) — writes the log
 
 # mobile-logic — Functional requirements and data
 
-Position in the chain: **step 6/7** · Reads `01-prd.md` (targets, features, NFRs), `00-market.md` (KPI events, when it exists), `03-screens/`, `04-wireframes/`, `05-flows.md` · Writes `spec/06-logic/`, rows of `00-figma-todo.md` · Next step: `mobile-roadmap`.
+Position in the chain: **step 6/7** · Reads `01-prd.md` (targets, features, NFRs), `00-market.md` (KPI events, when it exists), `03-wireframes/`, `05-flows.md` · Writes `spec/06-logic/`, rows of `00-figma-todo.md` · Next step: `mobile-roadmap`.
 
 This step turns "what each screen holds" and "where each flow goes" into **testable behaviour**. The goal is completeness (every non-static block and every edge with logic has an FR) without writing code — code belongs to the roadmap and its phases.
 
@@ -13,7 +13,7 @@ This step turns "what each screen holds" and "where each flow goes" into **testa
 
 1. Let `SKILL_DIR` be the directory holding this SKILL.md.
 2. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; it wins when it disagrees with this file) and `SKILL_DIR/references/ears-guide.md`.
-3. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-screens 04-wireframes 05-flows`. Anything not `approved` → stop and name the blocking file.
+3. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 03-wireframes 04-screens 05-flows`. Anything not `approved` → stop and name the blocking file.
 4. Read the `targets:` frontmatter of `01-prd.md`. Every optional target (`wearable`, `widget`, `extension:<kind>`) adds cross-target data work below.
 5. Run `python3 SKILL_DIR/scripts/trace.py scan --layer 6` to get the `[coverage]` errors — blocks, states, feedback surfaces, tips, edges and features with no FR, and FRs with no AC. That list is your work list; Process step 1 adds what the script cannot see.
 6. If `spec/06-logic/` already exists, this is an **edit**: keep every ID, edit in place, bump `version`, add a `## Changelog` row. Get new IDs with `trace.py next-id FR` and `trace.py next-id FR-NNN.AC`.
@@ -38,7 +38,7 @@ This step turns "what each screen holds" and "where each flow goes" into **testa
 6. **Analytics** — only when a feature or an NFR needs it. When a feature carries `KPI:` and `00-market.md` lists the analytics event that measures that KPI, the FR may name the KPI and the event it emits (for example `emits event mood_logged for KPI-02`), still tracing the `SCR.B` or `FL.E` where the event fires. No KPI, no analytics NFR → no analytics FR.
 7. **Data model** (`spec/06-logic/data-model.md` from `SKILL_DIR/assets/data-model.template.md`): each entity `DM-NN` traces to the FR that needs it; fields, types, constraints, relations; storage that fits the NFRs (for example local `local-database`) and a migration strategy. The `## Storage` section also states which entities live in the shared `shared-storage` (widget, extension) and what the watch keeps locally.
 8. **State machines**: for anything with several states over time (streaks, reminder schedules, sync), write a state → event → new state table in that group's FR file.
-9. **Edge cases**: for each group list the edge cases (time-zone change, midnight, empty data, delete then undo, revoked permission, phone unreachable from the watch, widget reading a store mid-write) and the FR that handles each. When an edge case changes what a screen shows and the screen's `## States` has no row for it, keep the FR, add a `CR` for step 3 (conventions 10.2) and a row in `00-figma-todo.md` (13.5); never add the state to the screen file yourself.
+9. **Edge cases**: for each group list the edge cases (time-zone change, midnight, empty data, delete then undo, revoked permission, phone unreachable from the watch, widget reading a store mid-write) and the FR that handles each. When an edge case changes what a screen shows and the screen has no `WF.S` for it, keep the FR, add a `CR` for step 3 (conventions 10.2) and a row in `00-figma-todo.md` (13.5); never add the state to the wireframe document yourself.
 10. **Draw the logic map** (conventions 13.7): `## Logic diagram` in every group and `## Diagram` in `data-model.md`, each one `mermaid` block whose every box is labelled with its ID — `FR_034["FR-034 · …"]`, `WF_SCR_08_S_empty["WF-SCR-08.S-empty · …"]`, `DM_01["DM-01 · …"]` — and whose edges carry the trigger. The map must show every FR of the group plus every state, edge and entity those FRs name: it is how the next agent sees that a state is reachable and an action has a destination.
 11. Run `trace.py scan` until no layer-06 errors remain, then `trace.py ready`.
 

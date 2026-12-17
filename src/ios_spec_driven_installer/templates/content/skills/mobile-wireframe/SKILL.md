@@ -1,140 +1,121 @@
 ---
 name: mobile-wireframe
-description: Step 4/7 of the mobile spec set (iOS or Android) — for every screen and surface, (4a) writes a SEMANTIC wireframe brief (spec/04-wireframes/WF-SCR-NN-<slug>.md, same number and slug as its screen file) describing regions, hierarchy, content slots, interactions, states and adaptivity through DD, TOK and CMP IDs, never ASCII drawings, coordinates or colour codes; (4b) draws the screen in the Figma file through the figma-agent MCP, one frame per state and appearance, keeping the user's drawn screens as the base; (4c) self-reviews the frames against tokens, copy and states (audit_design, stress_test, mobile-ui-master review); (4d) syncs node ids back into the spec and exports Figma art as assets. Plans every image as an asset (04-wireframes/_assets.md). Works splash → onboarding (with mobile-onboarding) → home → inner screens, then watch, widget (including `ongoing-activity` surfaces) and extension surfaces. Use whenever the user wants wireframes, a layout spec, to draw or update screens in Figma, to sync Figma back into the spec, or calls /mobile-wireframe.
+description: Step 3/7 of the mobile spec set (iOS or Android) — turns the feature list F into one semantic wireframe document per screen (spec/03-wireframes/WF-SCR-NN-<slug>.md): the screen inventory (splash → 7–13 onboarding → home → inner, with FBK/TIP), then per screen the goal and First Glance, functional blocks SCR.B with controlled Capability names, the best option compared against the design direction, the information grid (regions, priorities, surface levels), content slots by TOK/CMP/AST, interactions with results, the state matrix derived from each block's capability and pattern (camera, save, network, search, list/grid… each brings its own WF.S states), the full copy deck, delight moments, edge cases and adaptivity — every item carrying an ID that traces to the PRD and design direction, with no visual values. Step 4 (mobile-screens) draws exactly this document in Figma. Use whenever the user wants to list screens, decide what each screen holds, wireframe a screen semantically, design onboarding or a splash, plan widget/watch/extension surfaces, or calls /mobile-wireframe.
 ---
 
-# mobile-wireframe — Brief, draw, review, sync
+# mobile-wireframe — One semantic document per screen
 
-Position in the chain: **step 4/7** · Reads `02-design-direction.md`, `02-components.md`, `03-screens/`, `00-figma-todo.md` and the Figma file · Writes `spec/04-wireframes/`, the `Figma:` / `## States` node ids of `03-screens/SCR-*.md`, rows of `00-figma-todo.md`, and the Figma file's screens · Next step: `mobile-flow`.
+Position in the chain: **step 3/7** · Reads `01-prd.md`, `02-design-direction.md`, `02-components.md` and (read-only) the Figma file · Writes `spec/03-wireframes/` and rows of `spec/00-figma-todo.md` · Next step: `mobile-screens`.
 
-Each screen goes through four passes, one screen at a time:
+This document is the **single semantic source** for a screen: what the user comes to do, which blocks it offers in order of value, how the information is gridded into regions, which capability and pattern each block declares, which states those bring, every word the screen shows, and how each action resolves. Step 4 draws it — it invents nothing. Nothing here carries a visual value (no sizes, hex, coordinates): tokens are cited by `TOK` id, components by `CMP` id, images by `AST` id.
 
-| Pass | Output | Done when |
-|---|---|---|
-| **4a Brief** | `WF-SCR-NN-<slug>.md` — semantic wireframe | regions, slots, interactions, states, adaptivity written; no values |
-| **4b Draw** | Figma section `SCR-NN · <Name>` with one frame per `## States` row | every row of the screen's `## States` has a frame |
-| **4c Review** | fixes in Figma | `audit_design` and `stress_test` clean, review findings fixed, copy and states match the spec |
-| **4d Sync** | node ids in the spec, `## Figma index`, exported assets | `trace.py scan --layer 04` has no `[figma]` error for the screen |
-
-4d also runs on its own whenever Figma or the spec changed (conventions 13.2 rule 3).
-
-## Why the brief is never drawn
-
-The brief describes **what matters more than what, why, and which conditions it must survive**; the drawing happens in Figma, where values come from variables and components. An ASCII frame or a list of coordinates in the brief gets copied literally — so the script reports an error for colour codes, px/pt sizes, coordinates or box-drawing characters in a wireframe file.
+A "screen" here is any user-facing surface: a phone screen, a watch screen, a widget kind (including an `ongoing-activity`), or an app-extension surface. Each is one `SCR` with a `Surface:` field, defined in its wireframe document.
 
 ## Before you start
 
-1. Let `SKILL_DIR` be the directory holding this SKILL.md.
-2. Read `SKILL_DIR/references/spec-conventions.md` — shared rules (IDs, states in 3.2, fields in 4.1, headings in 5.5, order in 12, **Figma in 13**, direction in 14, imagery in 15). When it disagrees with this file, it wins.
-3. Read `SKILL_DIR/references/wireframe-guide.md` (brief format, forbidden list, examples), `{{IDE_CONFIG_DIR}}skills/mobile-screens/references/ux-review.md` (heuristics, mobile checks, severity), `SKILL_DIR/references/figma-draw.md` (draw, review and sync), and `SKILL_DIR/references/onboarding-wireframes.md` (launch screen, splash, onboarding steps).
-4. If `01-prd.md` `targets:` declares `wearable`, `widget` or `extension:*`, also read `SKILL_DIR/references/surface-wireframes.md`.
-5. Gate: `python3 SKILL_DIR/scripts/trace.py gate 02-design-direction 02-components 03-screens`. Not `approved` → stop and name the blocking file.
-6. Read the DD, TOK and CMP lists (names and roles only), plus `## 7. Platform targets` when it exists. Read `## Splash and onboarding`, `## Screen inventory`, `## Feedback surfaces`, `## Tips` and `## Other targets` in `03-screens/_inventory.md`, and the open rows of `00-figma-todo.md`.
-7. **Figma:** invoke the `figma-agent-tools` skill (tool mechanics) and the `figma-ui-flow` skill (build loop and quality bar); `figma_status` to connect. No connection → write briefs (4a) only and say that 4b–4d wait for the file. These skills ship with the figma-agent-UI project, not with this toolkit; one of them missing → **stop**, name it, and ask the user to install it from figma-agent-UI. Then check the open file's key equals `figma:` in `02-design-direction.md`; a different file → **stop** and ask (conventions 13.4).
-8. **UI/UX method:** invoke the `mobile-ui-master` skill for its screen-architecture, creative-composition and accessibility methods. Take its reasoning, not its values: tokens stay `TOK` IDs, layout stays semantic in the brief.
-9. **Direction brief and vocabulary:** read `### Direction brief` in `02-design-direction.md` (with its interaction rules) and the surface levels, depth levels and anti-slop list in `{{IDE_CONFIG_DIR}}skills/mobile-design-direction/references/style-vocabulary.md`. Re-read the brief before every screen (conventions 14).
-10. If a `WF-SCR-NN-<slug>.md` already exists, this is an **edit**: keep every ID, edit in place, bump `version` and add a `## Changelog` row.
+1. Let `SKILL_DIR` be the directory holding this SKILL.md. Read `SKILL_DIR/references/spec-conventions.md` (shared rules; when it disagrees with this file, it wins), `SKILL_DIR/references/screen-guide.md`, `SKILL_DIR/references/ux-review.md` (journey walkthrough, heuristics, severity, option scoring), `SKILL_DIR/references/onboarding-screens.md` (launch screen, splash, onboarding), `SKILL_DIR/references/wireframe-guide.md` (information grid, slots, forbidden list), `SKILL_DIR/references/capability-states.md` (which states each capability/pattern brings) and `SKILL_DIR/references/onboarding-wireframes.md` where onboarding is involved.
+2. Gate: `python3 SKILL_DIR/scripts/trace.py gate 01-prd 02-design-direction 02-components`. Not `approved` → stop and name the blocking file.
+3. Read `spec/00-registry.md` (run `scan` first if it is missing) to see every existing F, PER, DD. Open only the items you need in detail (`trace.py context F-03`).
+4. Read `targets:` in the `01-prd.md` frontmatter, the `Target:` of every feature and, when present, `## 7. Platform targets` in `02-design-direction.md`. These decide which surfaces you must cover.
+5. **Figma (read-only).** Invoke the Figma design skill set — each one not loaded yet in this session: `figma-ui-flow` (how to read the file: page order, sections and frame names, the screens already drawn), `figma-agent-tools` (how to call every figma-agent tool), `asset-generator` (what an image need can become, so a slot asks only for what can be made). Then `figma_status` to connect. Read `02-components.md` (the `CMP`s that exist) and look at the drawn screens (`get_document_info`, `screenshot`) — a screen the user already drew, or a step‑2 proof screen, is the starting point of its document, not something to redesign. No connection → Phase A may run, but stop before Phase B and tell the user to connect the file: a document written without looking at its drawing redesigns it. These skills ship with the figma-agent-UI project, not with this toolkit; one of them missing → **stop**, name it, and ask the user to install it from figma-agent-UI. Then check the open file's key equals `figma:` in `02-design-direction.md`; a different file → **stop** and ask (conventions 13.4).
+6. **Direction brief.** Read `### Direction brief` in `02-design-direction.md` (direction, signatures, every DD with its arbitration sentence, anti-goals, interaction rules, motifs, TOK and CMP names). Re-read it before every document — it is the yardstick for the Direction check (conventions 14).
+7. **UI/UX method for every screen:** apply the `mobile-ui-master` skill's perceptual method (First Glance, Screen Value Contract, information budget) to state each screen's intent and to argue its information grid — intent and structure, never values.
+8. **Onboarding:** invoke the `mobile-onboarding` skill for the splash and onboarding — category leaders, philosophy, the 7–13 screen sequence, the personalization map, priming and paywall rules. For any block that showcases a system capability (widget, `ongoing-activity`, notification, `quick-action`) on a main screen, invoke the `mobile-ui-master` skill with `mode=ui` target `showcase`. Keep their decisions; values stay with `02-design-direction`.
+9. **Paid plan:** when `01-prd` sells a paid plan, list which features are free and which are paid before Phase A; a missing or unclear entitlement is a `CR` against the PRD, never a guess. The inventory then has a paywall screen that can be opened after onboarding (the onboarding soft paywall alone is not enough), and every `plus-locked` tap names it as its result.
+10. **Vocabulary and citations:** every scale uses the words of `01-prd` `## 8. Value vocabulary`; never attribute a rule to a section that does not contain it — a missing or contradictory upstream rule becomes a `CR` (conventions 10.8–10.9).
 
-## Order of work
+## Process
 
-1. **phone splash + onboarding first**, in the inventory's `Order`. Invoke the `mobile-onboarding` skill (its wireframe step) and apply `onboarding-wireframes.md`. The screen the launch screen must resemble gets an extra region `R0 · Launch screen` (the only region allowed to hold no `SCR.B` block). When all splash + onboarding screens are drawn and reviewed, **show them to the user before continuing** — this is where style drifts most easily.
-2. **Home** (`Kind: home`), then the **inner phone screens**, in `Order`.
-3. **Feedback surfaces and tips** (`FBK`, `TIP`) once their screens are drawn.
-4. **Other surfaces** (`Surface: wearable`, `widget`, `extension:<kind>`), in `Order`, applying `surface-wireframes.md`.
+### Phase A — Screen inventory (internal gate)
 
-## 4a — Brief
+**Splash and onboarding always come first.** The first-launch experience decides when permissions are requested and which personalisation data the main screens use, so settle it before everything else.
 
-For each approved `SCR-NN`. **Before each screen, re-read the "Forbidden list" section of `wireframe-guide.md`, then answer the brief questions in `ux-review.md` §0 for yourself.**
+1. **Splash + onboarding** per `onboarding-screens.md` and the `mobile-onboarding` skill: decide whether there is a splash (only with a real job and a reason), design the 7–13 onboarding screens (philosophy, sequence, personalization map), state which screen the launch screen resembles and how returning users are handled. These screens take the first rows of the inventory's `Order` column (splash if there is one, then the onboarding steps consecutively), carry `Kind: splash` / `Kind: onboarding`, and exist **only on the phone surface**.
+2. **Home:** the first main screen, `Kind: home`, the row right after the last onboarding step; the onboarding hands over to it.
+3. Group the remaining phone `F` into inner screens by **user goal**, not by feature: one screen serves one main goal and may hold several F (grouping method in `screen-guide.md`). Order them after home.
+4. **Other surfaces** (only when `targets:` declares them): for every feature with `Target: wearable`, `widget` or `extension:<kind>`, plan the surfaces that serve it — one SCR per widget kind, per wearable screen, per extension surface (guidance in `screen-guide.md` section 6). Each optional target needs **at least one** SCR with that `Surface:`, and every feature with `Target: <t>` must map to a screen of surface `<t>`.
+5. Get IDs with `trace.py next-id SCR`. IDs only grow and are never renumbered; the order users meet the screens lives in the `Order` column (conventions 12).
+6. **Name every screen** (conventions 13.3): one to three words, Title Case, unique — `Today`, `Check-in`, `Entry Detail`. The name is used unchanged in the document, the Figma section and frames, and conversation; a screen the user already drew, or a step 2 proof screen, keeps the name it has in Figma unless the user renames it. The file is `WF-SCR-NN-<slug>.md`, the slug taken from the name.
+7. **Feedback surfaces and tips:** every toast, banner, dialog, popover and system alert the features need is an `FBK` (`next-id FBK`), every first-visit tip a `TIP` (`next-id TIP`), each tracing its screen, with trigger, copy keys and dismissal.
+8. Write `spec/03-wireframes/_inventory.md` from `SKILL_DIR/assets/_inventory.template.md`: **Splash and onboarding** first (the onboarding philosophy, sequence and personalization map from `mobile-onboarding`, plus the Launch screen and Returning users lines), then the screen inventory with `Order`, `Name`, `Kind` and `Surface` columns, the F → SCR matrix, the feedback surfaces and tips, features intentionally left without a screen (Could/Won't only, with a reason), and **Other targets** (watch/widget/extension surfaces; write `phone only.` when `targets:` is just `phone` — the heading stays). One onboarding design only: a superseded design moves to the Changelog or a CR, never a second live table.
+9. **Journey walkthrough** (`ux-review.md` §1): walk the core loop and the 1–3 most important other tasks through the inventory as a first-time and a returning user, asking the four walkthrough questions at every step; fill `## Journey walkthrough`, run the `mobile-ui-master` skill `mode=review target=prototype` on the same paths, and fix every BLOCKER and HIGH finding by changing the inventory now.
+10. Run `trace.py scan` — every Must/Should F must have a screen in the matrix, every declared target a surface, and the Order column as written must be unique and strictly increasing.
+11. Set the inventory to `status: review` and **stop for the user to approve the inventory**, showing the journey walkthrough and its remaining findings. Adding or removing a screen now is cheap; after the documents are written and drawn it is expensive.
 
-1. Run `trace.py context SCR-NN` and read that screen's file (goal, blocks, chosen option, `## States`, `## Copy`, `Surface:`). If the screen is already drawn in Figma, `screenshot` it — the brief describes that drawing's structure and what it still lacks.
-2. Copy `SKILL_DIR/assets/WF.template.md` to `spec/04-wireframes/WF-SCR-NN-<slug>.md`, with the **same number and slug** as `03-screens/SCR-NN-<slug>.md`. Trace to `SCR-NN` and the governing `DD`s.
-3. **Layout regions**: named regions (R1, R2…), each with role, the `SCR-NN.Bxx` blocks it holds, priority (`primary` / `secondary` / `tertiary`), surface level (L0–L4) with its reason, governing DD, the `CMP` it is built from (or "new" with a reason), and its relation to other regions. Every block sits in exactly one region; add no element that belongs to no block.
-   - Widget: regions **per supported family**; `ongoing-activity`: per presentation.
-   - Watch: one glance region is `primary`; the rest scrolls or uses the Digital Crown.
-   - Extension: name the host-provided chrome, keep the app's own regions minimal, name the hand-off.
-4. **Content slots**: kind, data source, realistic length/value range, the copy key from the screen's `## Copy`, type and colour token by ID, overflow behaviour. Widgets and watch: size slots to real data at the smallest family/case.
-   - **Image slots** (from the screen's Image need): `· image · AST-NN · <role> · <placement> · <aspect>` plus `surface: <code>` (the `mobile-app-imagery` skill's `surfaces.md`), concept, layout pattern (onboarding: `mobile-onboarding` `visual-patterns.md` §2), coverage, the zone kept free for text and controls, the native layers laid over it, and alt text or `decorative`. Mint the `AST-NN` (`trace.py next-id AST`) in `spec/04-wireframes/_assets.md` (from `SKILL_DIR/assets/_assets.template.md`): art already in Figma → `Source: figma <node id>`; art to generate → `Source: generated` and the `asset-generator` skill Part A in Series mode writes its spec line, `` ``prompt `` and `` ``negative `` blocks with only the Imagery palette hex values. Sizes and hex never appear in the wireframe file itself.
-5. **Interactions**: one row for every action of every block in the screen file, plus system gestures (swipe back, swipe to dismiss): gesture, result, feedback (haptic/motion TOK), intent, and the interaction rule it follows (tappable text, dismissal, lock). The Result copies the action's result from the screen file: a control that opens another screen writes `→ SCR-NN` (step 5 must draw that edge — the script checks it), one that shows a feedback surface `→ FBK-NN`, one that changes data `→ data: …`, one that changes the screen's state `→ S-<state>`. Widget: every tap target names the deep-link intent. Watch: Digital Crown and scroll. Extension: what is handed back to the host or to the app.
-6. **States**: one `WF-SCR-NN.S-<state>` for every state in the screen's `## States` table (shared states from conventions 3.2, or a state the table declares) — the script checks none is missing. Each: what puts the screen in it (the edge case from the screen file), which regions change, what content replaces them (copy keys), and the way out (the control and its `→` result) — step 6 writes the FR from this. Widget surfaces **must** have `S-placeholder`.
-7. **Adaptivity**: phone — largest `text-scaling`, smallest supported screen, both appearances, `screen-reader` reading order, `reduced-motion`. Widget / watch — tinted and accented rendering, always-on, smallest family or case, largest `text-scaling`, `screen-reader`. Extension — host size limits, appearances, `text-scaling`, `screen-reader`.
-8. **Review the brief before drawing**: check it against `ux-review.md` §2, §3 and §6 (the layout now shows what the screen file could not: thumb zone, primary action placement, hit-target spacing, destructive actions next to confirm) and run the `mobile-ui-master` skill `mode=review target=lowfi` with the Direction brief. Fix every BLOCKER and HIGH finding in the brief before 4b; record the result in the Direction check's `Review:` line.
+### Phase B — One document per screen
 
-## 4b — Draw in Figma
+Start only when `_inventory.md` is `approved`. Write **splash and the onboarding steps first**, in `Order`, also applying section 6 of `onboarding-screens.md`; then the phone main screens; then the other surfaces. Work **one screen at a time**; before each screen, re-read this section, the Direction brief and the trap list at the end, then answer the pre-flight questions in `ux-review.md` §0 for yourself (quality tends to drop on later screens).
 
-Follow `figma-draw.md` sections 1–2 and the `figma-ui-flow` build loop (layout → fill → lock), one screen at a time:
+**Start from what exists.** Before each screen: `find_nodes` for its section or frames by name, `screenshot` what is drawn, and `search_design_system` for components that already solve its blocks. A drawn screen, including an approved `Direction proof` frame from step 2 (`### Direction proof` in `02-design-direction.md`), fixes the blocks and regions it shows; the document records them and adds what the PRD needs that the drawing lacks (states, errors, copy). A difference between the drawing and the PRD is a `CR`, never a silent choice.
 
-- Work on `05 · Screens & Flows` inside the section `SCR-NN · <Name>`; one frame per row of `## States`, named `SCR-NN · <Name> · <State>[ · <Dark|Light>]` (conventions 13.3), states as columns.
-- A screen the user already drew is **kept** as its `Default` frame: rename it to the standard name, bind its raw values, and build the other states from it (`clone_node`). Never redraw it; a conflict with the spec is a `CR`.
-- A step 2 proof screen (`Proof · <Name> · …` in the `Direction proof` section on `06 · Explore (WIP)`) is treated the same way: move it to `05 · Screens & Flows`, into its `SCR-NN · <Name>` section, rename each frame to the `SCR-NN` name, and record its placed art in `_assets.md` with `Source: figma <node id>` (conventions 13.6).
-- Build from `CMP` instances and bound variables only; text comes verbatim from `## Copy`; images from the `AST` sources.
-- Draw `FBK` and `TIP` frames next to their screen (`FBK-NN · <Screen name> · <Event>`, `TIP-NN · <Screen name> · <Target>`).
-- Work down the open rows of `00-figma-todo.md` that belong to the screen.
+**Subagents.** If documents are written by subagents, each brief carries the full Direction brief, the screen's governing DDs, its Figma section (name and node id, if drawn) and this Phase B. The subagent answers the `ux-review.md` §0 questions before it starts. Re-check every returned document against the brief before accepting it; a document whose Direction check is thin or whose choices contradict a DD is redone (conventions 14).
 
-## 4c — Self-review
+For each `SCR-NN`, copy `SKILL_DIR/assets/WF.template.md` to `spec/03-wireframes/WF-SCR-NN-<slug>.md`:
 
-Follow `figma-draw.md` section 3. A screen is finished only when all of these are clean:
+0. **Definition fields**: `Name:` — the standard name from the inventory; `Trace:` to the F (or NFR) it serves; `Kind:` for phone screens only (`main`, `home`, `splash`, `onboarding`); `Surface:` — omit the line or write `phone` for phone screens, otherwise `wearable`, `widget` or `extension:<kind>`, which must be a declared target; `Status:`. Leave `Figma:` for step 4 to fill (the section node id, once drawn).
+1. **Goal**: one sentence, with a measurable success metric (e.g. "an entry is logged in ≤ 3 taps"), then **First Glance** (what must win attention first and why) and the **value contract** (what the user must understand without reading every block).
+2. **Usage context**: which persona, when, coming from where, in what mood (trace PER). For non-phone surfaces add the host context (wrist raise, Home Screen glance, share sheet inside another app).
+3. **Functional blocks** `SCR-NN.BNN` (IDs from `next-id SCR-NN.B`), ordered by value. Each block: trace to F (or NFR for splash/onboarding, permissions, security), its function, the data shown/entered **and its pattern** (list/grid/collection, search, camera capture, save…), the actions the user can take — each action with its result: `→ SCR-NN` (opens a screen), `→ FBK-NN` (shows a feedback surface), `→ data: <what changes>`, `→ S-<state>` or `→ system: <alert, system share panel…>`. Step 4 turns these into interactions, step 5 into edges, step 6 into FRs, so an action without a result is a gap in all three. Split blocks by what the user sees as one part — a block never spans two regions of the grid. A block that only shows static content gets `Static: true`. When the PRD sells a paid plan, every block gets `Access: free | plus | plus-locked — <what the free user sees and what a tap does>`. A block that needs a permission or system capability names it in `Capability:` with a controlled name (`camera`, `photo-library`, `network`, `storage`, `notification:<kind>`, `background-sync`, or the `permission-manifest` entry) — and if a selected platform cannot do what the block promises (background limits, widget refresh budgets, missing API), say so now and write a `CR`.
+4. **Options**: for the most important block (and any block with a hard choice), compare **at least 2 viable options**, argued with the `mobile-ui-master` skill and the relevant DDs; reuse a `CMP` or a drawn frame where one fits and cite its ID or node id; state the platform feasibility of each; score them with `ux-review.md` §5, choose one, give the reason and a revisit condition. This is where you answer "what is the best, most valuable way to build this".
+5. **Information grid**: named regions (`R1`, `R2`…; `R0` launch screen only on the screen it must resemble), each with the `SCR.B` blocks it holds — every block in exactly one region — its priority (`primary`/`secondary`/`tertiary`), surface level (L0–L4) with its reason, governing DD, the `CMP` it is built from (or "new" with a reason), and its relation to the other regions (what scrolls, what pins, what overlaps). Widget: regions per supported family; `ongoing-activity`: per presentation. Watch: one glance region is `primary`. Extension: name the host-provided chrome and keep the app's own regions minimal.
+6. **Content slots**: one per piece of content a region shows — kind, data source, realistic length/value range, the copy key from `## Copy` below, type and colour token by ID, overflow behaviour. **Image slots** (where a picture carries meaning): `AST-NN` (mint with `next-id AST`), role, placement, aspect, `surface: <code>` (the `mobile-app-imagery` skill's `surfaces.md`), concept in one line, layout pattern (onboarding: `mobile-onboarding` `visual-patterns.md` §2), coverage, the zone kept free for text and controls, the native layers laid over it, and alt text or `decorative`. Sizes and hex never appear here; step 4 writes the asset's spec line and prompt into `04-screens/_assets.md`. No meaning, no picture: geometry and loading are native.
+7. **Interactions**: one row for every action of every block — gesture, result, feedback (haptic/motion `TOK`), intent, and the interaction rule it follows. The Result copies the block action's result exactly; step 5 must draw every `→ SCR-NN` edge. Widget: every tap target names the deep-link intent. Watch: Digital Crown and scroll. Extension: what is handed back to the host or the app.
+8. **States**: one `WF-SCR-NN.S-<state>` per state the screen can be in — **derived from the blocks' capabilities and patterns** (`capability-states.md`), not picked from a generic list: `camera` brings `permission` + `camera-access-off`; `storage` brings `saving` + `save-error`; `network` brings `offline` + `error`; search brings `no-results`; a list/grid brings `loading`, `empty`, `error` (+ `loading-more` when it paginates). Plus `default` in every declared appearance, `placeholder` on widget screens, and a screen-specific state per edge case that changes what the screen shows. Each `WF.S` carries `Appearance:`, `Frame:` and `Node:` fields (step 4 fills `Node:`), then cause, regions that change, replacement content (copy keys) and way out — step 6 writes the FR from this. Largest text is not a state (step 4 checks it on a temporary clone, conventions 3.2). A state Figma has not drawn yet is a row in `00-figma-todo.md`, not a reason to drop the state.
+9. **Copy**: every string the screen shows, in English, keyed `area.screen.element` — titles, labels, buttons, placeholders, empty and error texts, FBK and TIP texts on this screen, accessibility labels, and the longest realistic value used for stress tests. Also the strings the system shows for this screen: the purpose string of every permission (a `permission-manifest` entry) its blocks name in `Capability:` (`system.permission.<name>`), and the notifications it sends or that open it (`notification.<kind>.title`, `.body`, `.hiddenPreview`). Steps 4 and 5 use these texts verbatim.
+10. **Delight moments**: 1–2 moments that create a positive feeling, placed at the core-loop reward or the end of the task (Peak-End), traced to DD, described as behaviour and feeling, not as visuals. Each names its haptic (`TOK` or none) and what replaces its motion under `reduced-motion`.
+11. **Edge cases**: first launch, no data, a lot of data, lost access/permission, errors, and success when an action needs a confirmation the user can see — each naming the `WF.S` that shows it, or why the screen does not change. For widgets and extensions add stale data and the app never having been opened; for watch add a disconnected phone.
+12. **Adaptivity**: phone — largest `text-scaling`, smallest supported screen, both declared appearances, `screen-reader` reading order, `reduced-motion`. Widget/watch — tinted and accented rendering, always-on, smallest family or case, largest `text-scaling`, `screen-reader`. Extension — host size limits, appearances, `text-scaling`, `screen-reader`.
+13. **Direction check** (after the grid, before Self-check): the DDs governing the screen and how each is honoured (name the block, region, slot, option or delight moment), every anti-goal and how the screen stays inside it, the interaction rules it uses, the signature motifs used, an anti-slop scan, a `Vocabulary: PRD §8` line confirming every scale uses the PRD's words, and a verdict. Fix any drift before writing the verdict. `built_from` lists `02-design-direction@<version>`. Step 4 appends its Figma review lines to this same section — there is no second check.
 
-1. `get_node` on the frames — sizes, gaps and radii match the `TOK` values; fixed sizes kept, children fit.
-2. `audit_design` — no raw colour, text style or spacing; every repeated block is a `CMP` instance.
-3. `stress_test` — the longest copy from `## Copy` and the smallest screen.
-4. **Largest-text check (temporary).** Clone `Default`, set it to the `largest-text` size (AX5), run `stress_test` and one `screenshot`; fix every clipped, overlapping or pushed-off element in the component or the `Default` frame; write one line `Largest text (AX5): <pass / what was fixed>` in the wireframe's 4c review; then **delete the clone** and the `Stress / …` section `stress_test` left. No frame, node id or `## States` row is kept (conventions 3.2).
-5. `screenshot` each frame → the `mobile-ui-master` skill `mode=review target=highfi` with the Direction brief; fix every BLOCKER and HIGH finding in Figma, and carry each fix into question 6 of the next screen's pre-flight.
-6. Compare every frame with `## States` and every string with `## Copy`: a missing state, a changed word or an extra element is fixed in Figma, or — if the drawing is right and the spec is wrong — becomes a `CR`.
+## Self-check (each document)
 
-## 4d — Sync
-
-Follow `figma-draw.md` section 4:
-
-1. `find_nodes` by name for the section and every frame (names are the key; node ids may have changed).
-2. Write the node ids into the screen file: `Figma:` (section id) and the `Node` column of every `## States` row. Node ids are bookkeeping: writing them changes neither the `version` nor the approval of the screen file.
-3. Fill `## Figma index` in the wireframe: region → `CMP` → node id of the instance, plus each state frame's node id.
-4. `export_assets` (1x/2x/3x) for art that lives in Figma → `_assets.md` with `Source: figma <node id>`.
-5. Mark done rows in `00-figma-todo.md`; add rows for anything still missing; a disagreement between Figma and the spec is a `CR`.
-
-## Direction check (in each wireframe, before Self-check)
-
-The governing DDs and how each region / slot / interaction honours them, every anti-goal measured here, the interaction rules used, which region carries which signature motif, an anti-slop scan against the style vocabulary, a `Vocabulary: PRD §8` line, the 4c review result, and a verdict. `built_from` lists `02-design-direction@<version>`.
-
-**Subagents.** If screens are briefed or drawn by subagents, each brief carries the full Direction brief, the screen's SCR file, its section name and this process; the subagent answers the `ux-review.md` §0 questions before it starts. Every returned brief goes through `mobile-ui-master` `mode=review target=lowfi`, every returned Figma screen through 4c, both checked against the Direction brief before acceptance; a drifting file or frame is redone (conventions 14). Parallel agents pass `page` to every figma-agent call.
-
-## Self-check (already in the template — turn ⬜ into ✅/❌)
-
-- File named `WF-SCR-NN-<slug>.md` like its screen; order follows the inventory `Order`.
-- Traces to the right `SCR-NN` and at least one DD; every region names its `CMP` or "new" with a reason.
-- Every `SCR-NN.Bxx` block sits in exactly one region; no element outside a block.
-- Every region has a visual priority, a surface level (L0–L4) with a reason, and a governing DD.
-- One `WF.S` per row of the screen's `## States`, each with its cause and way out; slots cite copy keys from `## Copy`.
-- Every action of the screen's blocks is an `## Interactions` row; every result names `→ SCR-NN`, `→ FBK-NN`, `→ data` or `→ S-<state>`.
-- Every image slot cites an `AST`; each `AST` has its `Source:` and spec line, and a generated one a prompt using only the Imagery palette.
-- Figma: every `## States` row has a frame with the standard name; the user's drawn screen is kept as `Default`; `audit_design` and `stress_test` are clean; review findings fixed.
-- Sync: the screen file's `Figma:` and `Node` column are filled; `## Figma index` lists region → CMP → node; `00-figma-todo.md` is up to date.
-- Colour, type, spacing, motion and haptics are referenced only by `TOK` ID; no ASCII, coordinates, px/pt, colour codes or "like app X" in the file.
-- Adaptivity complete for the surface; surface-specific checks (widget placeholder and families, watch glance region, extension host chrome) hold.
+- Goal is one sentence with a measurable metric; First Glance and value contract stated as intent.
+- `Name:` matches the inventory; the file is `WF-SCR-NN-<slug>.md` with the slug from the name; a drawn screen was the starting point, and every drawing-vs-PRD difference is a CR.
+- Direction check cites the governing DDs, every anti-goal, the interaction rules and the motifs; verdict "on direction".
+- Every block sits in exactly one region; every region has priority, surface level with reason, governing DD and Built-from (`CMP` or new with reason).
+- Every capability/pattern brings its states (camera/photo-library → `permission` or `camera-*`; storage → saving/saved + save-error or error; network → offline or error; search → no-results or empty; list/grid/feed → loading, empty, error); widget has `placeholder`; no `largest-text` state.
+- Every action names its result and is an `## Interactions` row with the same result; every edge case names its `WF.S`.
+- `## Copy` holds every string, error and accessibility label, keyed `area.screen.element`, plus the permission purpose strings and notification texts of this screen.
+- `Access:` on every block when a paid plan is sold; `Capability:` (controlled name) on every block that needs a permission or system API; platform limits raised as CRs.
+- `Surface:` is omitted/`phone` for phone screens, otherwise a target declared in `01-prd` `targets:`; it matches the Surface column in `_inventory.md`.
+- (Splash/onboarding) Has `Kind:`, is on the phone surface, ordered splash → onboarding → home in the inventory; 7–13 onboarding screens with their archetype and map row; skippable; no terms, rating prompts or how-to for the device.
+- Every image slot cites an `AST` with role, concept and surface code (or the block states "none" with its meaning missing by design); scales use PRD §8 words; every "per §X" points to text that really says it.
+- (Non-phone surface) No `Kind:` other than `main`; the F it serves has a matching `Target:`; regions respect the surface limits (glanceable, few actions, hand-off to the app).
+- Every block has `Trace:` to an F (or NFR); the screen's main F matches `_inventory.md`.
+- Blocks are ordered by value and have data and actions.
+- UX pass (`ux-review.md` §2, §3, §6) leaves no open BLOCKER or HIGH; the chosen option has a §5 score and a revisit condition.
+- At least one comparison of 2 options with a choice and a DD-based reason; existing CMPs reused where they fit.
+- A delight moment traced to DD, with its haptic and `reduced-motion` behaviour.
+- Edge cases for: first time, empty, error — each mapped to a `WF.S`.
+- No sizes, hex, coordinates or values anywhere in the file; no feature added beyond the PRD (if something is missing → write a CR).
 
 ## End of step (gate)
 
-1. Set every wireframe file to `status: review` (never `approved` yourself).
-2. Run `python3 SKILL_DIR/scripts/trace.py scan --layer 04`. Fix every `[wireframe-forbidden]`, `[figma]` and `[asset]` error. Review the `[coverage]` warnings: an unused token may be superfluous, or a screen may be missing a principle.
-3. Present: a table (WF, name, surface, regions, states drawn / required, governing DD), screenshots of the drawn screens (`select_nodes` to show them in Figma), the hierarchy decisions worth discussing, the open rows of `00-figma-todo.md`, CRs raised, scan result.
-4. Stop. Ask the user to approve. Only when they agree set `status: approved` and name the next step: `mobile-flow`.
+1. Every document `status: review`. Run `trace.py scan` and fix every error in `03-wireframes/`.
+2. Present: splash + onboarding first (chosen style, number of steps, where permissions are requested), then the main screen table (order, ID, name, goal, block count, states), then the other surfaces per target, FBK and TIP counts, the key option choices, any drift found and fixed by the Direction checks, any CRs written, open questions.
+3. Stop for approval. When the user agrees, set `approved` on the approved files. Next step: `mobile-screens` (drawing).
 
 ## Common traps
 
-- **Redrawing the user's screen** → keep it as `Default`, bind it, build the other states from it.
-- **Raw values in Figma** → every colour, text style and gap is bound to a variable or style; `audit_design` must be clean before the screen counts as done.
-- **Placeholder copy** → text comes verbatim from `## Copy`; "Lorem ipsum" or invented labels fail 4c.
-- **Frames without the standard name** → 4d cannot find them and the spec loses its node ids.
-- **Stale node ids** → ids move when a frame is redrawn; 4d always re-finds by name.
-- **Image as an afterthought**: every image is an `AST` with a source, placement, aspect and size.
-- **Sizes in the wireframe file**: pixel or point sizes belong in `_assets.md` and Figma, not in the brief.
-- **Sneaky drawing**: `|`, frames of `+` and dashes, or `[ Button ]` inside a code block "to illustrate". Describe instead.
-- **Too vague**: "the main content area displays information". Slots need real data and real limits.
-- **Adding elements**: a button, banner or promo card that belongs to no block → raise a CR if it is needed.
-- **Forgotten states**: a screen with a list almost always needs `empty` and `loading`; they come from `## States`.
-- **Permission step as a dead end**: declining always has a way forward.
-- **Launch screen turned into a splash**: the launch screen only keeps the unchanging parts of the first screen.
-- **Widget as a shrunken phone screen**: one glanceable answer per family; `S-placeholder` is mandatory.
-- **Watch screen that needs reading**: one glance region wins; the rest scrolls.
-- **Extension redrawing the host**: do not draw a navigation bar or Cancel button the host provides.
-- **Card soup**: start from L0 (spacing and type), climb only with a reason from the style vocabulary.
-- **Direction drift across screens**: re-read the Direction brief before every screen.
+- **Screen = feature** (one screen per F) → a fragmented app. Group by goal.
+- **Two documents for one screen** → the old SCR/WF pair restated states and the direction check twice and drifted apart. One document, one definition per fact.
+- **Generic states** (`loading`/`error` everywhere) → states come from the blocks' capabilities and patterns (`capability-states.md`); a camera block without `permission`, a save without `save-error`, a search without `no-results` are gaps, not simplifications.
+- **Fake options**: two options where one is obviously bad just to have a comparison. Both options must be viable.
+- **Forgotten secondary screens**: permissions, settings, app-lock state, the paywall — if the PRD has a related NFR or sells a plan, it needs a screen.
+- **Dead-end actions**: "Tap to see more" with no `→ SCR-NN` — the flow step cannot connect it and the logic step cannot test it.
+- **Onboarding as a manual**: feature-tour slides. A long onboarding is fine only when every screen asks, proves or lets the user act (`mobile-onboarding`); users remember what they did, not the slides they swiped past.
+- **Confusing the launch screen with a splash**: the launch screen has no text, no logo unless the first screen has one, and lives as region R0 of the first screen's document, not as its own screen.
+- **Requesting every permission on first launch**: prime a permission right before the step that needs it (one Continue, no cancel); request the rest when the user reaches the feature.
+- **Inventing upstream rules**: "per §7 privacy rule" when §7 says no such thing. Write a CR instead.
+- **A second vocabulary**: four mood words on the widget, five in the check-in. Use PRD §8 everywhere.
+- **Adding features** because "every app has it" → write a CR, do not add it.
+- **Redesigning a drawn screen** → the user's drawing is the starting point; record it, add what the PRD needs, raise a CR for real conflicts.
+- **States only in prose** → an edge case that changes the screen is a `WF.S`, or step 4 never draws it.
+- **Copy left to the drawing step** → every string is decided here, including errors and accessibility labels.
+- **Layout values** (sizes, hex) in the document → they lock the drawing; cite TOK/CMP/AST ids instead.
+- **Free/Plus left implicit** → each block says what a free user sees; the lock is designed, not discovered during coding.
+- **Direction drift across files** → screen 9 quietly stops following the motifs screen 1 used. Re-read the Direction brief before every file; the Direction check is not a formality.
+- **Shrunken phone screens on other surfaces**: a widget or watch screen that copies the phone screen's blocks. Pick the one thing worth a glance and hand off the rest to the app.
+- **Undeclared surfaces**: planning a widget or a share extension the PRD did not declare in `targets:` → write a CR instead.
+- **Ordering other surfaces in between**: a widget ordered before the phone main screens. Phone screens first, then other surfaces.
+- **Renumbering to fix the order** → IDs never change; move the row's `Order` instead.

@@ -4,8 +4,8 @@ version: 0.1
 status: draft
 built_from:
   - 01-prd@X.Y
-  - 03-screens/_inventory@X.Y
-  - 04-wireframes/WF-SCR-NN-slug@X.Y   # one line per wireframe read
+  - 03-wireframes/_inventory@X.Y
+  - 03-wireframes/WF-SCR-NN-slug@X.Y   # one line per wireframe read
 updated: YYYY-MM-DD
 ---
 
