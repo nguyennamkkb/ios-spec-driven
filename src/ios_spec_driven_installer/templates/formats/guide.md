@@ -16,17 +16,18 @@
 - **Copy** is quoted verbatim from the screen's `## Copy`; its `area.screen.element` keys are the localization keys.
 - **Tokens/images** come from Figma (`get_design_system`, `export_assets` PNG 1x/2x/3x into the catalogue named in `spec/04-screens/_assets.md`), never screenshots; never hard-code a value a token covers.
 - **No comments** in new/edited Swift, except a `/q-plan` skeleton's step comments, deleted when its body is filled.
-- **Build/test:** build and test only with `xcodebuild-runner` (Android: the Gradle tasks in Project facts), UI tests only for touched screens.
+- **Build/test:** only with `xcodebuild-runner` (Android: the Gradle tasks in Project facts), UI tests only for touched screens.
+- **Store page:** every app has a root `store-listing/` (layout: `mobile-release`); keep its text and images true to the app.
 - **Xcode/git:** never add a target by editing `project.pbxproj` and never run a simulator unless asked; stage only your own paths.
 
 ## Toolkit Skills (invoke by name)
 
 - `mobile-spec` — start/resume/check the spec; routes `mobile-prd` → `mobile-design-direction` → `mobile-wireframe` → `mobile-screens` → `mobile-flow` → `mobile-logic` → `mobile-roadmap`, with `mobile-trace` checking IDs/readiness throughout.
-- `mobile-onboarding`, `mobile-app-imagery`, `asset-generator` — onboarding screens, in-app imagery, image prompts and cut-outs (`figma-ui-flow`/`figma-agent-tools` ship with figma-agent-UI, not this toolkit).
-- `figma-screen-reader` — map a Figma screen (regions, tokens, copy, states) before coding it; `project-recon` — map an unfamiliar codebase into RECON.md before editing.
+- `mobile-onboarding`, `mobile-app-imagery`, `asset-generator` — onboarding screens, in-app imagery, image prompts and cut-outs (`figma-ui-flow`/`figma-agent-tools` ship with figma-agent-UI).
+- `figma-screen-reader` — map a Figma screen before coding it; `project-recon` — map an unfamiliar codebase into RECON.md.
 - `master-swiftui-architecture` — iOS SwiftUI code; `android-compose-architect`, `master-android-architecture` — Android/Compose code.
-- `revenuecat-purchases` for purchases; `mobile-release` before an App Store release.
-- `q-plan` before coding a change; `xcodebuild-runner` for every build/test. Invoke skills by name; read a SKILL.md directly only if the harness cannot.
+- `revenuecat-purchases` for purchases; `mobile-release` before a release.
+- `q-plan` before coding; `xcodebuild-runner` for builds/tests. Invoke skills by name; read a SKILL.md directly only if the harness cannot.
 <!-- ios-spec-driven:end -->
 
 ## Project facts

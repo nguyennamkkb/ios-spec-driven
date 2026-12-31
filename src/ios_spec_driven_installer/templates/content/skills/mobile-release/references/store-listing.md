@@ -2,12 +2,16 @@
 
 ## Files
 
+Every app has this folder at the project root, with these names. Create it when it is missing. When a project already has store files in another shape, move their content into this one (`git mv` for images) and leave no second copy of the text.
+
 ```
 store-listing/
+├── README.md                 what is live now, what blocks the next submission, evidence
 ├── app-store-connect.md      decisions, English master text, review notes (from the template)
 ├── localizations.json        text for all 12 locales, en-US and vi included
 ├── screenshots/<locale>/     iphone-01…06, ipad-01…03, duo-01…, watch-01…, header, search
 ├── paywall/                  one review screenshot per product
+├── research/                 competitors, keywords, conversion: dated, with sources
 └── release-checklist.md
 ```
 

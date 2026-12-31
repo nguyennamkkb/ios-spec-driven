@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   languages, purchases, ads with consent, tracking, local notifications, privacy and legal pages, store
   text and images (screenshots, header, search results) in 12 locales, submission. Its
   `scripts/release_check.py` checks string tables, store text, store images and the built app.
+- **Shared guide rule:** every app keeps a root `store-listing/` folder in one layout, updated when a
+  change makes its text or images untrue.
 - **`revenuecat-purchases`** covers Lifetime (non-consumable) products, moving existing buyers to
   RevenueCat, one key per build configuration, and trial eligibility per person.
 - **PRD and roadmap plan the release early:** the PRD states interface languages (12 by default) and
