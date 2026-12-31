@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`mobile-release` skill:** takes an iOS app from working to submitted, distilled from three shipped
+  apps. Audit → `store-listing/release-checklist.md` → eight parts, each with a proof: 12 interface
+  languages, purchases, ads with consent, tracking, local notifications, privacy and legal pages, store
+  text and images (screenshots, header, search results) in 12 locales, submission. Its
+  `scripts/release_check.py` checks string tables, store text, store images and the built app.
+- **`revenuecat-purchases`** covers Lifetime (non-consumable) products, moving existing buyers to
+  RevenueCat, one key per build configuration, and trial eligibility per person.
+- **PRD and roadmap plan the release early:** the PRD states interface languages (12 by default) and
+  third-party services (ads, purchases, analytics, or none); the phase skeleton gains a services phase
+  and a languages phase, and release prep points to `mobile-release`.
+
 ### Changed (breaking)
 
 - **CLAUDE.md / AGENTS.md slimmed to one shared guide template.** The three

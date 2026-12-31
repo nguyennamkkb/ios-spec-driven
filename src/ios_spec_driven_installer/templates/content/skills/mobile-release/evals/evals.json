@@ -1,0 +1,23 @@
+{
+  "skill_name": "mobile-release",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "App xong rồi, chuẩn bị release lên App Store giúp tôi.",
+      "expected_output": "Agent audits code, plists, packages and the store folder first, reports the 8 parts as present/partial/missing with file evidence, asks at most 6 questions in one message, writes store-listing/release-checklist.md and stops for agreement before changing code.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Thêm quảng cáo App Open và native ở Home. Người mua Pro không thấy quảng cáo.",
+      "expected_output": "Agent settles placements and first-session behaviour with the user, records a change request when the spec promises no ads, puts ads behind one AdService, uses test ids in Debug and real ids only in Release, asks consent then tracking before the first request, never requests an ad for payers, and lists the privacy, age-rating and store-text changes.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Làm ảnh App Store, header và search result đủ 12 tiếng.",
+      "expected_output": "Agent gets the English storyboard approved first, then produces one folder per store locale including vi and en-US with iphone images, header and search at accepted pixel sizes, uses app screens in that language, runs release_check.py images and reports leftovers instead of claiming 12 when a locale is missing.",
+      "files": []
+    }
+  ]
+}

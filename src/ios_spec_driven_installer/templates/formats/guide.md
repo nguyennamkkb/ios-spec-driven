@@ -25,6 +25,7 @@
 - `mobile-onboarding`, `mobile-app-imagery`, `asset-generator` — onboarding screens, in-app imagery, image prompts and cut-outs (`figma-ui-flow`/`figma-agent-tools` ship with figma-agent-UI, not this toolkit).
 - `figma-screen-reader` — map a Figma screen (regions, tokens, copy, states) before coding it; `project-recon` — map an unfamiliar codebase into RECON.md before editing.
 - `master-swiftui-architecture` — iOS SwiftUI code; `android-compose-architect`, `master-android-architecture` — Android/Compose code.
+- `revenuecat-purchases` for purchases; `mobile-release` before an App Store release.
 - `q-plan` before coding a change; `xcodebuild-runner` for every build/test. Invoke skills by name; read a SKILL.md directly only if the harness cannot.
 <!-- ios-spec-driven:end -->
 
@@ -36,7 +37,7 @@
 - Figma file and spec: the `figma:` line of `spec/02-design-direction.md`; the spec lives in `<spec/>`
 - Token files: colour `<path>` · type `<path>` · spacing and radius `<path>` · motion `<path>`
 - Asset catalogue: `<App/Resources/Assets.xcassets>`
-- Localization: `<String Catalog path or strings files>` · areas `<common, onboarding, …>`
+- Localization: `<String Catalog path or strings files>` · areas `<common, onboarding, …>` · languages `<en, vi, ja, …>`
 - UI tests per screen:
 
   | Changed area | UI tests |

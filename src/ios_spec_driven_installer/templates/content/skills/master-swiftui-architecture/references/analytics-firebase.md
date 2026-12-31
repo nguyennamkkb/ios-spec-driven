@@ -1,6 +1,6 @@
 # (Optional) Analytics & Firebase Deep Tracking
 
-Use this only when the project wants tracking. The design goal: **features never import Firebase**. They talk to one protocol, `AnalyticsTracking`; Firebase is just one provider plugged in at `AppContainer`. Removing or replacing Firebase (Mixpanel, Amplitude, your own backend) touches only `Core/Analytics/`.
+Use this only when the project wants tracking. Which events a release needs: `mobile-release` skill, `references/tracking.md`. The design goal: **features never import Firebase**. They talk to one protocol, `AnalyticsTracking`; Firebase is just one provider plugged in at `AppContainer`. Removing or replacing Firebase (Mixpanel, Amplitude, your own backend) touches only `Core/Analytics/`.
 
 ```
 Core/Analytics/

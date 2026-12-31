@@ -131,7 +131,7 @@ Free gives: <F-xx …>. Plans give: <F-xx …>. After expiry or cancel: <what th
 - ⬜ Every `F` has `Priority:`, `Release:`, `Role:` and a concrete difference; every Must ships in `MVP` and is `core loop` or `table stakes`
 - ⬜ Every release states a hypothesis; later releases deepen the loop before widening it
 - ⬜ At most 8 `Must`, or the user agreed to more
-- ⬜ NFRs cover the minimum operating-system version per platform, storage, privacy, accessibility; lock-state data protection stated per surface when widget/extension/watch targets exist
+- ⬜ NFRs cover the minimum operating-system version per platform, storage, privacy, accessibility, interface languages (12 unless the user chose fewer), third-party services (ads, purchases, analytics, or none); lock-state data protection stated per surface when widget/extension/watch targets exist
 - ⬜ `## 8. Value vocabulary` defines every scale once; every example uses data the same release collects
 - ⬜ `## 9. Success criteria` has a row (metric, numeric target, window) for every release
 - ⬜ `monetization:` matches the product; when it sells, `## 10. Monetization` lists each plan with price, the `F` it unlocks and the offer moment, and the funnel has a numeric target for `paywall-view`, `purchase` (and `renewal` for a subscription); every `Access: plus` block belongs to a plan

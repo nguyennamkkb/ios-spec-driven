@@ -23,7 +23,9 @@ Phases follow the PRD release plan: every `MVP` phase first, then `v1.1`, `v1.2`
 | 13 | Motion and feedback | Feedback surfaces and delight moments play and respect `reduced-motion` | motion/haptic TOK, FBK, `## Delight moments` of SCR |
 | 14 | Performance and stability | Meets the numbers in the performance AC | performance FR/NFR |
 | 15 | Optional target in MVP (e.g. widget), only if the PRD puts it in MVP | Widget shows live data from the shared container, tap opens the right screen | F with `Target:`, SCR with `Surface:` |
-| 16 | Full test pass, MVP release prep | `beta-channel` build, store listing checklist, MVP exit criteria met | everything in MVP |
+| 16 | Services the PRD names: purchases, ads with consent, tracking | A test purchase unlocks the plan, a test ad shows for free users only, events arrive | purchase FR, third-party-services NFR |
+| 17 | Interface languages | Every screen, target, permission text and notification reads in each PRD language | languages NFR |
+| 18 | Full test pass, MVP release prep (`mobile-release` skill) | `beta-channel` build, `release-checklist.md` with a proof per row, store text and images in every language, MVP exit criteria met | everything in MVP |
 
 ### Later releases (v1.1, v1.2, v2 …)
 
@@ -33,7 +35,7 @@ Each later release repeats the same order at a smaller scale:
 |---|---|---|
 | Phone slices for the release's features (Should/Could) | Each feature works end to end on phone | FR + SCR of those F |
 | Optional target phases assigned to the release (widget, watch, extension) — one target per phase, after the phone slice and shared data it reads | Target works on device and hands off to the app correctly | F with `Target:`, SCR with `Surface:` |
-| Release prep for the release | Build submitted, the release's exit criteria met | everything in the release |
+| Release prep for the release (`mobile-release` skill), new strings translated, update over the released version tested | Build submitted, the release's exit criteria met | everything in the release |
 
 Target notes:
 

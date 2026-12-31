@@ -39,6 +39,10 @@ Mở dự án trong agent và gọi `/mobile-spec`. Skill sẽ tạo `spec/`, đ
 
 Từ bước 2 cần một file Figma mở qua plugin **figma-agent-UI** (Figma desktop → Plugins → Development → figma-agent-UI): file của chính sản phẩm nếu đã có vài màn, hoặc một file tham chiếu để học phong cách. Bạn không phải vẽ màn nào — skill gom giá trị từ nguồn đó thành variables/styles rồi tự vẽ 3 proof screen bằng nội dung PRD để bạn duyệt.
 
+## Trước khi phát hành (iOS)
+
+Gọi `/mobile-release`. Skill kiểm tra dự án đang có gì, lập `store-listing/release-checklist.md`, rồi làm từng phần: 12 ngôn ngữ, mua hàng (`revenuecat-purchases`), quảng cáo, tracking Firebase, thông báo local, quyền riêng tư, và trang App Store (chữ, screenshot, header, ảnh kết quả tìm kiếm) đủ 12 tiếng.
+
 ## Phát triển
 
 ```bash

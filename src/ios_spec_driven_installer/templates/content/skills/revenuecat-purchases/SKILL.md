@@ -134,7 +134,7 @@ Key behaviours, copy these exactly:
 | Init | Load cached `Entitlement` from `UserDefaults` (JSON), then `.lapsed(at: now())`, so a cold launch offline shows the right state instantly and never keeps an expired plan. |
 | `start()` | Idempotent (`isStarted` guard). Set `Purchases.logLevel` (`.debug` in DEBUG, `.warn` otherwise), `Purchases.configure(withAPIKey:)`, spawn a Task iterating `Purchases.shared.customerInfoStream` → `apply(map(info))`, and a Task calling `refresh()`. Call it once from the composition root. |
 | `refresh()` | `customerInfo(fetchPolicy:)`: `.fetchCurrent` when the cached entitlement has lapsed, else `.cachedOrFetched`. On failure `apply(entitlement.lapsed(at: now()))`, never grant Plus on error. Call it on every `scenePhase == .active`. |
-| `offers()` | Guard `isStarted`; `Purchases.shared.offerings()`; read `current?.monthly` and `current?.annual`; map `package.storeProduct` to `PlanOffer` (`localizedPriceString`, `price`, `currencyCode`, `priceFormatter?.locale`, trial from `introductoryDiscount` only when `paymentMode == .freeTrial`). Throw `plansUnavailable` on SDK error or when no plan resolved. |
+| `offers()` | Guard `isStarted`; `Purchases.shared.offerings()`; read `current?.monthly` and `current?.annual`; map `package.storeProduct` to `PlanOffer` (`localizedPriceString`, `price`, `currencyCode`, `priceFormatter?.locale`, trial from `introductoryDiscount` only when `paymentMode == .freeTrial` **and** the user is eligible, section 12). Throw `plansUnavailable` on SDK error or when no plan resolved. |
 | `purchase(_:)` | Fetch the package again from `offerings().current`, `Purchases.shared.purchase(package:)`; `result.userCancelled` → `.cancelled`; success → `apply(map(customerInfo))`, log `trialStarted` KPI if `trialEndsOn != nil`, return `.purchased`; catch `ErrorCode.paymentPendingError` → `.pending`; anything else → `.failed`. `.free` → `.failed`. |
 | `restore()` | `Purchases.shared.restorePurchases()`; on error return the current entitlement; else `apply`. |
 | `map(_ info:)` | `info.entitlements[entitlementID]` → `RevenueCatMapping.entitlement(productID:isActive:expirationDate:isTrial:checkedAt:)`. |
@@ -240,7 +240,7 @@ UI tests drive the mock through launch arguments (`UITestLaunch`): `-uiTestPurch
 
 - Granting Plus when `customerInfo` fails: always fall back to the cached, lapsed-checked value, never optimistic.
 - Reading `offerings().current` as non-nil: the dashboard offering may not be current or products may be missing in a region; handle empty with the unavailable state.
-- Trial label for ineligible users: RevenueCat/StoreKit report intro eligibility; if a user already used the trial, hide trial copy (StoreKit store checks `isEligibleForIntroOffer`).
+- Trial label for ineligible users: `introductoryDiscount` describes the product, not the person, so it is there even for someone who already used the trial. Ask `Purchases.shared.checkTrialOrIntroDiscountEligibility(productIdentifiers:)` and keep `trialDays` only when the status is `.eligible` (StoreKit store: `isEligibleForIntroOffer`).
 - Showing a trial price you did not read from the store: always take `displayPrice` and `trialDays` from the offer.
 - Calling `Purchases.shared` before `configure`: guard on `isStarted` in every method.
 - Forgetting the expiry timer: Plus stays on until next launch.
@@ -290,3 +290,19 @@ Task {
 ```
 
 Add `cachedOffers: [PlanOffer]?` to the store (not to the protocol if only the paywall needs it); invalidate it on locale or storefront change and when a purchase succeeds.
+
+## 14. Lifetime purchases and apps already on the store
+
+Distilled from a letter app that sells one non-consumable and moved to RevenueCat in an update.
+
+- **Product**: non-consumable, attached to the entitlement, in the current offering as the Lifetime package (`$rc_lifetime`, `offerings.current?.lifetime`). Check that the package's product id is the expected one; fall back to `Purchases.shared.products([id])`.
+- **No expiry**: `expirationDate == nil`, no renewal copy, no "manage subscription". Refunds still revoke it, so keep listening to `customerInfoStream`.
+- **Existing buyers**: on the first launch with RevenueCat call `Purchases.shared.syncPurchases()` once (a `UserDefaults` flag, set after success). It hands over old purchases without a sign-in prompt; `restorePurchases()` may show one.
+- **Two sources, either one unlocks**: owned = StoreKit `Transaction.currentEntitlements` **or** the RevenueCat entitlement. Someone who paid keeps access offline, without a key, or when RevenueCat is down. The same value hides ads.
+- **One finisher**: when RevenueCat is active it finishes transactions; the local StoreKit listener only triggers a re-check.
+- **What the old version sold or gave stays theirs.** List it before changing the gates.
+- **Key per configuration**: `Info.plist` reads `RevenueCatAPIKey = $(REVENUECAT_PUBLIC_API_KEY)` from an `.xcconfig`; an empty key means StoreKit only. Release uses the `appl_` key.
+- **Less data**: `Configuration.Builder(withAPIKey:).with(deviceIdentifierCollectionMode: .manualOnly)` stops the SDK sending the vendor identifier.
+- **Tests on a simulator**: right after a reinstall the first purchase test can reach the real sandbox and hang at the Apple sign-in; set a time limit per test and run the purchase tests once first.
+
+The release side (product localisations, review screenshot, App Privacy, `.storekit` file kept out of the app) is in the `mobile-release` skill.
